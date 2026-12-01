@@ -104,13 +104,15 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 
 Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Sturm-Tank provoziert weiterhin).
 
-**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff):
+**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Zahlen sind Platzhalter:
 
-| Material | Rüstung | Schild | Anfällig für |
-|---|---|---|---|
-| Stahl | hoch | gering | Durchdringend (kinetisch) |
-| Legierung | mittel | mittel | – (keine Spitze) |
-| Phase | gering | hoch | Schildbrecher (Energie) |
+| Material | Rüstung | Shieldgate | Schild | Am besten bekämpft mit |
+|---|---|---|---|---|
+| Stahl | 40 % | 10 % | gering | **Energie** (oder Kinetik mit Durchdringung) |
+| Legierung | 25 % | 25 % | mittel | gemischt |
+| Phase | 10 % | 40 % | hoch | **Kinetik** (oder Energie mit Schildbrecher) |
+
+Durchdringung und Schildbrecher **heben einen Nachteil auf**, statt einen Vorteil zu verdoppeln (siehe 5.4).
 
 Fraktionen haben **Resonanzboni** mit bestimmten Materialien. **[OFFEN]** konkrete Resonanzboni.
 
@@ -155,32 +157,62 @@ Ergänzende Regeln:
 - Timepuls- und Combatpuls-Leiste werden zusätzlich leicht unterschiedlich eingefärbt.
 - Begriff „Puls“ ist bewusst getrennt von „Energieschaden“: Es gibt keine inhaltliche Verbindung.
 
-### 5.4 Schaden und Verteidigung [ENTWURF]
+### 5.4 Schaden und Verteidigung
 
-**Schadensarten [FEST]:** Kinetisch, Energie.
+**Schadensarten [FEST]:**
+- **Kinetisch** und **Energie** – jeder Waffentreffer ist genau eines von beiden.
+- **Statusschaden** – nur der Schaden, den ein Statuseffekt selbst verursacht (z. B. Brand). Keine Waffen-Schadensart.
 
-**Waffeneigenschaften [ENTWURF]:**
-- **Durchdringend** (kinetisch): ignoriert einen Teil der Rüstung.
-- **Schildbrecher** (Energie): verstärkter Schaden gegen Schild.
+**Zwei Lebensleisten [FEST]:**
+- **Leben (HP)** – geschützt durch **Rüstung**. Wird durch **Heilung** aufgefüllt.
+- **Schild** – zweite Lebensleiste, wird **zuerst** getroffen. Geschützt durch **Shieldgate**. Wird durch **Schildgabe** aufgefüllt. Heilung und Schildgabe sind getrennt.
 
-**Verteidigung:**
-- **Leben (HP)** – geschützt durch **Rüstung**.
-- **Schild** – eine **zweite Lebensleiste**, kein Effekt. Rüstung wirkt **nicht** auf den Schild. Der Schild hat einen eigenen Schutzwert (Arbeitsname: *Schildhärte*\*).
+**Wirkungsmatrix [FEST]:**
 
-**Entwurf der Schadensformel:**
+| | auf Schild | auf Leben |
+|---|---|---|
+| **Kinetisch** | ×0,8 (Shieldgate wirkt nicht) | × (1 − Rüstung) |
+| **Energie** | × (1 − Shieldgate) | ×0,8 (Rüstung wirkt nicht) |
+| **Statusschaden** | ×1,0 | ×1,0 |
+
+- **Rüstung** wirkt nur gegen kinetischen Schaden und nur auf Leben. **Shieldgate** wirkt nur gegen Energieschaden und nur auf Schild.
+- Beide sind **direkte Prozentwerte** („Rüstung 35“ = 35 %) mit **Deckel 50 %** nach allen Buffs. Überschuss verfällt; die Anzeige macht das sichtbar.
+- **Kipp-Schwelle 20 %:** Über 20 % Rüstung ist Energie gegen Leben stärker; über 20 % Shieldgate ist Kinetik gegen Schild stärker.
+
+**Waffeneigenschaften [FEST]:**
+- **Durchdringung** (kinetisch): zieht Prozentpunkte von der Rüstung ab. `wirksame Rüstung = max(0, Rüstung − Durchdringung)`. Keine negative Rüstung; Überschuss verfällt. Waffen mit Durchdringung haben dafür etwas weniger Grundschaden.
+- **Schildbrecher** (Energie): gleiche Regel für Shieldgate.
+- Verwundbarkeit (Bonusschaden) gibt es nur über eigene Werkzeuge (Ripper, Korrosion), nicht über Durchdringung.
+
+**Schadensformel [FEST]:**
 ```
-1. Rohschaden = Waffenschaden × Chassis-Faktor × Buffs
-2. Schild     trifft zuerst; Schildhärte* reduziert; Schildbrecher verstärkt
-3. Rest       geht auf Leben; Rüstung reduziert: R / (R + 100)
-              Durchdringend ignoriert X % der Rüstung
-4. Element    Status anwenden / stapeln
+1. Rohschaden      R  = Waffenschaden × Chassis-Faktor × Buffs (× Krit)
+2. Reduktion       R  = R × (1 − Schadensreduktion)   ← allgemeine Stufe, z. B. Bulwark
+3. Schild          f_S = Kinetik 0,8 | Energie (1 − wirksames Shieldgate) | Status 1,0
+                   Schildschaden = min(Schild, R × f_S)
+                   verbrauchter Rohschaden = Schildschaden / f_S
+4. Leben           f_L = Kinetik (1 − wirksame Rüstung) | Energie 0,8 | Status 1,0
+                   Lebensschaden = Rest-R × f_L
+5. Element         Statuseffekt anwenden
 ```
+- Bricht ein Schild mitten im Treffer, läuft der **Rohschaden** auf das Leben über (keine doppelte Reduktion).
+- **Schadensreduktion** ist eine eigene Stufe für Typ-Effekte (z. B. Bulwark), wirkt auf allen Schaden und hat einen eigenen Deckel. **[OFFEN]** Höhe des Deckels.
+- Intern wird **ganzzahlig in Promille** gerechnet (deterministisch). **[OFFEN]** Rundungsregel.
 
-**[OFFEN]** – eigene Sitzung:
-- Was unterscheidet Schild und Leben außer Rüstung vs. Schildhärte? (Regeneration? Überlauf?)
-- Unterschied kinetisch vs. Energie *ohne* Zusatzeigenschaften (Optionen: A gleich, B Rüstung wirkt halb gegen Energie, C eigene Energieabwehr).
-- Elemente und Statuseffekte. Arbeitsentwurf: Thermal (Schaden über Zeit, evtl. weniger Heilung), Kryo (Verlangsamung), EMP (Schild/Puls), Korrosion (Rüstung runter). Maximal 3–4.
-- Konkrete Zahlen und Rundungsregeln (deterministisch, ganzzahlig).
+**Overshield [FEST]:**
+- Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % des maximalen Schilds, mindestens aber 20 % des maximalen Lebens** (damit Schildgabe auch auf BACKs mit wenig Schild wirkt).
+- Overshield ist technisch normaler Schild.
+
+**Schildregeneration [ENTWURF]:**
+- Nach 3 s ohne Schaden regeneriert der Schild mit 10 % des Maximums pro Sekunde (Platzhalter). Overshield regeneriert nicht.
+- Jeder Schaden (auch Statusschaden) unterbricht die Regeneration.
+- Zweck: Leben ist Substanz, Schild ist ein Puffer, der sich erholt. Belohnt Fokusfeuer und Schutz der Backline; Dauerdruck und Statusschaden kontern Schilde.
+
+**Elemente [FEST: Einordnung]:**
+- Ein Element ist **keine Schadensart**, sondern ein Zusatz an einer kinetischen oder Energiewaffe, der einen Statuseffekt auslöst (z. B. kinetisch + Kryo, Energie + Thermal).
+- **Statusschaden** ist absolut (Faktor 1,0, keine Rüstung, kein Shieldgate), **kein Treffer** (lädt keinen Hit- oder Combatpuls) und trifft zuerst den Schild.
+- Leitplanken: Statusschaden berechnet sich **in Prozent des auslösenden Treffers** (z. B. Brand = 20 % des Rohschadens über 4 s), nicht als feste Zahl; begrenzte Stapelung; eigener Prüfpunkt in der Power-Creep-Prüfung (Anteil am Gesamtschaden).
+- **[OFFEN]** Die Elemente im Einzelnen. Arbeitsentwurf: Thermal (Schaden über Zeit, evtl. weniger Heilung), Kryo (Verlangsamung), EMP (Schild/Puls), Korrosion (Rüstung runter). Maximal 3–4.
 
 ### 5.5 Stapelregeln [ENTWURF]
 
@@ -323,6 +355,7 @@ Ziel: ca. 7–8 BACKs je Fraktion. Weniger zu Beginn ist okay, solange das erste
 **Automatisierter Test** (läuft bei jeder Änderung an den Spieldaten):
 - **Dominanzprüfung:** Kein BACK darf einen anderen seiner Klasse in *allen* Testszenarien schlagen oder gleichziehen.
 - **Ausreißerprüfung:** Kein BACK darf mit seiner Siegquote zu weit vom Durchschnitt abweichen.
+- **Statusschaden-Prüfung:** Der Anteil des Statusschadens am Gesamtschaden eines BACKs wird überwacht.
 - Grundlage: tausende headless Simulationen (Standard-Squads × Gegner-Squads).
 
 ---
@@ -366,7 +399,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 ## 11. Offene Punkte (nächste Sitzungen)
 
-1. **Schadensformel**, Unterschied Schild ↔ Leben, kinetisch ↔ Energie, Elemente/Statuseffekte → Glossar finalisieren
+1. **Elemente und Statuseffekte** im Einzelnen; Schildregeneration bestätigen; Deckel der Schadensreduktion; Rundungsregel
 2. **Stapelregeln** im Detail
 3. **Spielfeld und Aufstellung** (Raster, Zonen, Arenaformen)
 4. Typen der Klasse Mage\* final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
