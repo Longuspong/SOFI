@@ -1,0 +1,110 @@
+# Tech- und Style-Doc
+
+> Stand: v0.1 · Markierungen wie im Game Design Doc: **[FEST]**, **[ENTWURF]**, **[OFFEN]**
+
+---
+
+## 1. Plattformen [FEST]
+
+| Plattform | Priorität | Weg |
+|---|---|---|
+| Web / PWA | **Hauptziel** | Vite-Build, Service Worker, installierbar |
+| Android | später | Capacitor (WebView) |
+| iOS | keine | wird nicht gezielt unterstützt |
+
+- **Hochformat first**, Querformat als Variante (kein Hauptziel).
+- **Touch first**, PC als zweite Eingabeform.
+- Läuft **offline**, keine Online-Pflicht.
+
+## 2. Technik-Stack [FEST]
+
+- **Sprache:** TypeScript
+- **Build:** Vite
+- **3D:** Three.js (WebGL2)
+- **Menüs/UI:** HTML/CSS über dem 3D-Canvas, mit leichtem Framework (Vorschlag: Preact) **[ENTWURF]**
+- **Speichern:** IndexedDB, versionierter Spielstand mit Migrationen, **Export/Import als Datei** (Backup)
+- **Android:** Capacitor
+- **Tests:** Unit-Tests für die Simulation, Playwright für UI und Screenshots im Handy-Format
+
+**Warum nicht Godot:** Der Web-Export ist auf den Compatibility-Renderer beschränkt, lädt länger und ist im mobilen Browser schwerer. Godots Stärken (Editor, Animationswerkzeuge) nutzt ein Mensch im Editor; hier schreibt Claude allen Code und alle Assets als Text. Mit TypeScript kann Claude das Spiel im Container starten, Screenshots machen und die Bedienung selbst prüfen. Neu bewerten, falls die native Android-App zum Hauptziel wird.
+
+## 3. Architektur [FEST]
+
+```
+┌───────────────────────────┐      ┌────────────────────────────┐
+│  Simulation (reines TS)   │ ───► │  Darstellung (Three.js)    │
+│  - fester Zeitschritt     │ Zu-  │  - interpoliert zwischen   │
+│  - deterministisch        │ stand│    Simulationsschritten    │
+│  - Zufall mit Seed        │      │  - Effekte, Kamera, Audio  │
+│  - keine Grafik, kein DOM │      └────────────────────────────┘
+└───────────────────────────┘      ┌────────────────────────────┐
+             ▲                     │  UI (HTML/CSS)             │
+             │                     │  - Menüs, Tabs, Sammlung   │
+   Spieldaten (JSON/TS)            └────────────────────────────┘
+   BACKs, Waffen, Chassis,
+   Traits, Fraktionen
+```
+
+- **Simulation** ist komplett von Darstellung und UI getrennt und läuft auch headless (Tests, Balancing, evtl. Web Worker).
+- **Determinismus:** gleiche Build-Version + gleiche Eingabe = gleiches Ergebnis. Plattformübergreifende Bit-Gleichheit ist ohne PvP nicht nötig. Trotzdem: Seed-RNG, feste Iterationsreihenfolge, feste Tiebreak-Regeln, möglichst Ganzzahl- bzw. Festkomma-Mathematik in der Kampflogik.
+- **Datengetrieben:** BACKs, Waffen, Chassis, Traits und Typ-Passiven sind Daten. Neue Inhalte brauchen keine Änderung am Kampfsystem.
+- **Modulare Verhaltensbausteine** statt Sonderfälle:
+
+| Baustein | Funktion |
+|---|---|
+| Targeting Modifier | Zielprioritäten |
+| Movement Modifier | Bewegungsentscheidungen |
+| Defense Modifier | defensive Berechnung |
+| Aggro Modifier | Gegnerpriorisierung |
+| Ally Interaction | Interaktion mit Verbündeten |
+| Formation Check | Position anderer Einheiten prüfen |
+| Faction Threshold | Fraktionsboni (skalierend mit Obergrenze) |
+| Combat Trigger | Effekte bei Kampfereignissen |
+| Pulse | Hitpuls / Timepuls / Combatpuls |
+
+## 4. Balancing-Werkzeuge [FEST]
+
+- Headless-Simulator für Massensimulationen (Squads × Gegner-Squads).
+- **Power-Creep-Prüfung** (Dominanz- und Ausreißertest, siehe Game Design Doc, Kapitel 8) läuft bei jeder Änderung an den Spieldaten.
+- Replays = Seed + Aufstellung + Operator-Eingaben.
+
+## 5. Backend [FEST]
+
+- **Keins.** Spielstand lokal, Backup per Datei.
+- **Hosting:** statisch und kostenlos (z. B. Cloudflare Pages; GitHub Pages braucht für private Repos ein bezahltes Konto).
+- Sobald etwas Geld oder einen Server braucht, wird das vorher angesprochen. Mögliche spätere Kandidaten: Cloud-Backup über das Google-Drive-Konto des Spielers, Fehlerberichte über einen Gratis-Tarif.
+
+## 6. Performance-Budgets [ENTWURF]
+
+- Zielgerät: günstiges Android-Handy; Untergrenze 30 fps, Ziel 60 fps.
+- 10v10 + Projektile + Effekte: Instancing, wenige Draw Calls (Richtwert < 100), Dreiecke im Kampf grob < 200k.
+- Erster Download klein halten (Richtwert < 10 MB), Weiteres nachladen.
+- **[OFFEN]** Budgets nach dem Kampf-Prototyp mit Messwerten festlegen.
+
+## 7. Grafikstil [FEST]
+
+**Grundsatz:** Alle Assets erstellt Claude. 3D-Modelle entstehen **als Code** (parametrisch zur Laufzeit), nicht als modellierte Dateien. Machbarkeit vor Hochglanz – aber es soll *schön* sein.
+
+- **Look:** Low-Poly, Flat Shading, „SVG in 3D“-Optik. Toon-Shading mit Umrisslinien, leuchtende Akzente.
+- **Keine Texturen**, sondern eine Farbpalette (Vertex-Farben / Palettentextur).
+- **Kamera:** feste, schräge Iso-Ansicht von oben (spitzer Winkel), nicht drehbar, nur Zoom. Echtes 3D → korrekte Verdeckung ohne Sprite-Reihenfolge.
+- **BACKs:** humanoide und tierartige Roboter aus **starren Segmenten**. Parametrisch aus Daten gebaut (Körperbau, Aufbauten, Waffenmodul, Material, Farben). Varianten kosten dadurch fast nichts.
+- **Animation:** ohne Skelett-Rigs. Laufen per Code (einfache inverse Kinematik, Schrittzyklen), Schweben, Rückstoß, drehende Türme, Mündungsfeuer. Ergebnis eher funktional als filmreif. Schwebende Typen brauchen keine Laufanimation.
+- **Terrain, Arenen, Effekte:** prozedural (Noise, Shader, Partikel).
+- **2D:** UI, Icons, Embleme als SVG (auch über die Design-Oberfläche).
+- **Lesbarkeitsregeln:** siehe Game Design Doc, Kapitel 9.
+
+**[OFFEN]** Farbpaletten je Fraktion, Teamfarben, Proportions- und Größenregeln, Formsprache je Spielweise als Style-Guide mit Beispielen.
+
+## 8. Audio [ENTWURF]
+
+- Soundeffekte prozedural (sfxr-Stil).
+- **Musik ist die Lücke:** CC0-Musik oder einfache generative Musik. **[OFFEN]**
+
+## 9. Bedienung [FEST]
+
+- Bedienung ist ein Hauptkriterium für Spielbarkeit: alles muss sich verhalten, wie man es erwartet.
+- Touch first; Daumenreichweite im Hochformat beachten; Safe Areas (Notch, abgerundete Ecken).
+- Terrain: Ziel antippen → Schiff fliegt hin.
+- Kampf: Antippen einer Einheit zeigt Details; Operator-Fähigkeit per Timing.
+- Audio startet erst nach der ersten Berührung (Browser-Vorgabe).

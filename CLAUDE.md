@@ -1,0 +1,12 @@
+# Hinweise für Claude
+
+- Projekt: taktischer 3D-Squad-Autobattler (BACKs), Web/PWA first, Hochformat, später Android via Capacitor.
+- Kommunikation und Dokumentation auf **Deutsch**.
+- Verbindliche Grundlage: `docs/game-design.md`, `docs/tech-and-style.md`, `docs/glossar.md`.
+  - Nur **[FEST]**-Punkte ohne Rückfrage umsetzen. **[ENTWURF]** und **[OFFEN]** vor der Umsetzung mit dem Nutzer klären.
+  - Neue Entscheidungen sofort in die Docs übernehmen; Begriffe nur so verwenden, wie im Glossar definiert.
+- Stack: TypeScript, Vite, Three.js, UI in HTML/CSS. Kein Backend.
+- Architektur: Simulation (deterministisch, headless, Seed-RNG, fester Zeitschritt) strikt getrennt von Darstellung und UI. Inhalte datengetrieben.
+- Alle 3D-Assets werden parametrisch im Code erzeugt (Low-Poly, Flat Shading, Toon + Umrisse, keine Texturen).
+- Kein Power-Creep: Änderungen an Spieldaten müssen die automatische Dominanz-/Ausreißerprüfung bestehen (sobald vorhanden).
+- Bestehende Spiele nicht nachbauen (Namen, Figuren, Grafik, Welt sind eigen).
