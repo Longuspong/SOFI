@@ -1,0 +1,12 @@
+# BACK Autobattler (Arbeitstitel)
+
+Taktischer 3D-Squad-Autobattler für Web/PWA (Hochformat, Touch first), später Android.
+Der Spieler erkundet mit seinem Mutterschiff prozedurale Areale und schickt seine BACKs in deterministische Arena-Kämpfe.
+
+**Status:** Konzeptphase – noch kein Code.
+
+## Dokumente
+
+- [Game Design Doc](docs/game-design.md) – Spielablauf, Ebenenmodell, Kampfsystem, Klassen, Fraktionen, MVP
+- [Tech- und Style-Doc](docs/tech-and-style.md) – Stack, Architektur, Grafikstil, Bedienung
+- [Glossar](docs/glossar.md) – verbindliche Begriffe

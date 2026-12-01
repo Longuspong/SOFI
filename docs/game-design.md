@@ -1,0 +1,378 @@
+# Game Design Doc – BACK Autobattler
+
+> Arbeitstitel offen · Stand: v0.1 · Sprache: Deutsch
+>
+> Markierungen: **[FEST]** = entschieden · **[ENTWURF]** = Richtung steht, Details offen · **[OFFEN]** = muss noch geklärt werden.
+> Platzhalter-Namen sind mit \* gekennzeichnet.
+
+---
+
+## 1. Vision
+
+Ein taktischer 3D-Squad-Autobattler mit Fokus auf **Mobile (Hochformat)** und Web als Hauptplattform.
+Der Spieler steuert ein **Mutterschiff**, erkundet prozedural generierte Areale verschiedener Fraktionen und schickt seine **BACKs** in deterministische Arena-Kämpfe.
+
+**Kernversprechen:** Nicht die stärksten Einheiten gewinnen, sondern die am besten zusammengestellte Kampfgruppe.
+
+**Leitwerte (in dieser Priorität):**
+1. **Bedienung** – alles funktioniert so, wie man es erwartet. Touch-first.
+2. **Lesbarkeit** – auch bei 10v10 auf dem Handy ist sofort erkennbar, was welche Einheit ist und tut.
+3. **Taktische Tiefe** über Zusammenstellung, nicht über Zahlenwachstum.
+4. **Kein Power-Creep** – neue BACKs sind Seitwärts-, keine Aufwärtsschritte.
+5. Machbarkeit vor Hochglanz.
+
+**Rahmen [FEST]:** keine Online-Pflicht, kein PvP, nicht kommerziell. Später evtl. Skins / Spenden. Lootboxen bzw. Inhalte nur gegen Ingame-Währung.
+
+---
+
+## 2. Begriff: BACK
+
+**BACK** = **B**attle **A**utomated **C**yber **K**iller (ausgesprochen wie engl. „Bug“).
+Kampfroboter, die vom Mutterschiff in die Arena gelauncht werden und dort autonom kämpfen. Humanoide und tierartige Roboter sind möglich.
+
+---
+
+## 3. Spielablauf
+
+### 3.1 Core Loop [FEST]
+
+```
+Sternkarte ──► Fraktion wählen ──► Areal wählen (= Level)
+   ▲                                    │
+   │                                    ▼
+Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural)
+ (Upgrades,                              │  ├─ Ressourcen finden
+  Sammlung)                              │  ├─ kleine Rätsel
+                                         │  └─ wilde Rudel ──► Arena-Kampf
+                                         ▼
+                                   Stützpunkt / Mutterschiff ──► Arena-Kampf
+```
+
+- **Sternkarte:** Das Schiff fliegt top-down zwischen Fraktionen und Arealen.
+- **Areale** sind die Level. Jede Fraktion hat eigene Areale; man kämpft sich von Areal zu Areal und von Fraktion zu Fraktion.
+- **Terrains** werden prozedural generiert. Je Areal bestimmte Terrain-Arten, je Terrain andere Gegner. Das Schiff fliegt hier tief über den Boden.
+- **Steuerung im Terrain:** Ziel antippen → Schiff fliegt hin. [FEST]
+- **Wilde Rudel:** kleine Gruppen wilder Roboter. Aufstellung ist **vorher sichtbar**. Quelle für Ressourcen und Loot.
+- **Gegnerische Schiffe / Mutterschiffe:** Man sieht vorher nur, *welche* BACKs der Gegner hat, nicht deren Aufstellung.
+- **Stützpunkte:** können eingenommen werden. Kämpfe dort sind **symmetrisch** (gleiche Squad-Größe).
+
+### 3.2 Meta-Game [FEST]
+
+- Story-Fortschritt
+- Erweiterung der Basis (im MVP nur angedeutet)
+- Sammeln von BACKs, Chassis, Waffenvarianten
+- Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
+- **Ascension** [ENTWURF]: BACKs, die man oft spielt, lassen sich aufwerten und schalten alternative Waffenvarianten frei („der Grind lohnt sich“).
+
+### 3.3 Arenen [ENTWURF]
+
+- Feste Arenen, Form abhängig vom Terrain: **länglich** (Long-Range-Gegner), **rund** (Skirmisher) usw.
+- Hochformat: lange Achse vertikal, eigenes Team unten, Gegner oben.
+- **[OFFEN]** Spielfeld-Struktur, Aufstellungszonen, Raster ja/nein → eigene Sitzung.
+
+---
+
+## 4. Das Ebenenmodell
+
+Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener **Signaturwaffe**. Der Spieler passt über Chassis und Mutterschiff an.
+
+| # | Ebene | Wer bestimmt | Inhalt |
+|---|---|---|---|
+| 1 | **Klasse** | fest | Rolle, Stat-Profil, Grundverhalten |
+| 2 | **Typ** | fest | **eine** passive Identitätsmechanik + Verhaltensmodifikator |
+| 3 | **Fraktion** | fest | Herkunft → Signaturwaffe, Optik, Fraktions-Trait |
+| 4 | **Chassis** | Spieler | Bauform (defensiv ↔ offensiv) + Material |
+| 5 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Squad-Größe) |
+
+[FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
+
+**Designregeln:**
+- Die Identität eines BACKs funktioniert **unabhängig** von seiner Fraktion.
+- Nicht jede Fraktion hat jeden Typ. Fehlende Typen sind Teil der Fraktionsidentität.
+- **Rollen-Synergien sind keine eigene Ebene**, sondern stecken in Typ-Passiven (z. B. „der nächste Ranged-Verbündete erhält …“).
+- Die Fraktionswaffe muss in den Rahmen des Typs passen (Reichweite, Zielwahl, Angriffsmuster).
+
+### 4.1 Chassis [ENTWURF]
+
+**Bauform** – verschiebt Defensive gegen Offensive:
+
+| Bauform | Leben/Rüstung | Schaden | Beispiel |
+|---|---|---|---|
+| Bollwerk | ×1,3 | ×0,7 | standfester Midrange-Schütze |
+| Standard | ×1,0 | ×1,0 | – |
+| Sturm | ×0,7 | ×1,3 | Kamikaze-Bomber-Tank |
+
+Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Sturm-Tank provoziert weiterhin).
+
+**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff):
+
+| Material | Rüstung | Schild | Anfällig für |
+|---|---|---|---|
+| Stahl | hoch | gering | Durchdringend (kinetisch) |
+| Legierung | mittel | mittel | – (keine Spitze) |
+| Phase | gering | hoch | Schildbrecher (Energie) |
+
+Fraktionen haben **Resonanzboni** mit bestimmten Materialien. **[OFFEN]** konkrete Resonanzboni.
+
+### 4.2 Mutterschiff [ENTWURF]
+
+- Das Schiff bleibt dasselbe; es schaltet **Operator-Fähigkeiten** und **Hangar-Plätze** frei.
+- Die Operator-Fähigkeit ist der **einzige mechanische Skill** im Kampf: reines Timing.
+- Squad-Größe wächst über den Hangar: **5 → 6 → … → 10** (Endgame 10v10). Schnelle Progression zu großen Squads.
+- **[OFFEN]** konkrete Operator-Fähigkeiten, wie viele gleichzeitig, wie sie aufladen.
+
+---
+
+## 5. Kampfsystem
+
+### 5.1 Grundsätze [FEST]
+
+- **Deterministisch:** gleiche Aufstellung + gleiche Version = gleiches Ergebnis.
+- Die BACKs kämpfen autonom. Der Spieler greift nur über die Operator-Fähigkeit ein.
+
+### 5.2 Kampfbausteine eines BACKs [FEST]
+
+| Baustein | Herkunft | Funktion |
+|---|---|---|
+| Angriff | Waffe | Schadensart, Element, Angriffsmuster |
+| Waffenfähigkeit | Waffe | wird über den **Puls** ausgelöst |
+| Passive | Typ | Identität: Verhalten + Sonderregel |
+
+### 5.3 Puls-System [FEST]
+
+Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer und langsame Angreifer getrennt balancieren.
+
+| Puls | Regel | Anzeige |
+|---|---|---|
+| **Hitpuls** | Fähigkeit löst nach **N treffenden Angriffen** aus (Hitpuls 4 = nach 4 Treffern). Gezählt werden Angriffe, nicht getroffene Ziele. | **Segmente** |
+| **Timepuls** | Klassischer Cooldown. Kein Animation-Cancel: Der laufende Angriff wird beendet, dann wird die Fähigkeit sauber ausgeführt. | **Leiste läuft von rechts nach links ab** |
+| **Combatpuls** | Angreifen gibt *x*, Getroffenwerden gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je BACK einstellbar. | **Leiste füllt sich von links nach rechts** |
+
+Ergänzende Regeln:
+- Ein Treffer auf einen Schild zählt als Treffer (der Schild ist eine Lebensleiste, siehe 5.4).
+- **Betäubung pausiert alle drei Pulse.**
+- Angriffstempo beschleunigt Hit- und Combatpuls, **nicht** den Timepuls. Timepuls-BACKs brauchen eigene Cooldown-Effekte.
+- Timepuls- und Combatpuls-Leiste werden zusätzlich leicht unterschiedlich eingefärbt.
+- Begriff „Puls“ ist bewusst getrennt von „Energieschaden“: Es gibt keine inhaltliche Verbindung.
+
+### 5.4 Schaden und Verteidigung [ENTWURF]
+
+**Schadensarten [FEST]:** Kinetisch, Energie.
+
+**Waffeneigenschaften [ENTWURF]:**
+- **Durchdringend** (kinetisch): ignoriert einen Teil der Rüstung.
+- **Schildbrecher** (Energie): verstärkter Schaden gegen Schild.
+
+**Verteidigung:**
+- **Leben (HP)** – geschützt durch **Rüstung**.
+- **Schild** – eine **zweite Lebensleiste**, kein Effekt. Rüstung wirkt **nicht** auf den Schild. Der Schild hat einen eigenen Schutzwert (Arbeitsname: *Schildhärte*\*).
+
+**Entwurf der Schadensformel:**
+```
+1. Rohschaden = Waffenschaden × Chassis-Faktor × Buffs
+2. Schild     trifft zuerst; Schildhärte* reduziert; Schildbrecher verstärkt
+3. Rest       geht auf Leben; Rüstung reduziert: R / (R + 100)
+              Durchdringend ignoriert X % der Rüstung
+4. Element    Status anwenden / stapeln
+```
+
+**[OFFEN]** – eigene Sitzung:
+- Was unterscheidet Schild und Leben außer Rüstung vs. Schildhärte? (Regeneration? Überlauf?)
+- Unterschied kinetisch vs. Energie *ohne* Zusatzeigenschaften (Optionen: A gleich, B Rüstung wirkt halb gegen Energie, C eigene Energieabwehr).
+- Elemente und Statuseffekte. Arbeitsentwurf: Thermal (Schaden über Zeit, evtl. weniger Heilung), Kryo (Verlangsamung), EMP (Schild/Puls), Korrosion (Rüstung runter). Maximal 3–4.
+- Konkrete Zahlen und Rundungsregeln (deterministisch, ganzzahlig).
+
+### 5.5 Stapelregeln [ENTWURF]
+
+- Gleiche Passiven stapeln nicht – nur die stärkste wirkt.
+- Kontrolleffekte nutzen sich ab: Nach Betäubung/Provokation ist das Ziel kurz immun.
+- **[OFFEN]** dedizierte Sitzung: welche Effekte stapeln, wie lange Immunität, Reihenfolge bei gleichzeitigen Effekten.
+
+---
+
+## 6. Klassen und Typen
+
+6 Klassen. Die Rolle wird über den Typ geschärft. Namen mit \* sind Platzhalter.
+
+| Klasse | Rolle | Profil |
+|---|---|---|
+| **Tank** | Front halten, binden | viel Leben/Rüstung, wenig Schaden, Nahkampf |
+| **Brawler** | Nahkampfdruck | mittlere Defensive, hoher Schaden |
+| **Ranged**\* | kinetischer Fernkampf | wenig Leben, große Reichweite |
+| **Mage**\* | Fähigkeitenschaden und Kontrolle | wenig Leben, viel Schild |
+| **Sustainer**\* | Heilung, Schilde | wenig Leben/Schaden, mittlere Reichweite |
+| **Amplifier**\* | Buffs, Debuffs | wenig Leben/Schaden, mittlere Reichweite |
+
+Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke, **Schwäche**, Konter, sichtbares Merkmal.
+
+### Tank
+| Typ | Passive | Verhalten | Stärke | Schwäche |
+|---|---|---|---|---|
+| **Bastion** | *Schutzwall:* 25 % des Schadens an Verbündeten im Radius gehen auf ihn | stellt sich zwischen Gegner und Backline | schützt Backline gegen Fokusfeuer | Flächenschaden trifft ihn doppelt |
+| **Warden** | *Bindung:* der nächste BACK bei der Aufstellung erhält +20 % Schaden auf Ziele, die den Warden angreifen. (Die Provokation liegt auf der Waffe.) | sucht den gefährlichsten Nahkämpfer | fängt Dives ab, Kombo mit Partner | schwach gegen Fernkampf-Squads |
+| **Bulwark** | *Verhärtung:* +3 % Schadensreduktion je Treffer, max. 45 %, zerfällt nach 2 s ohne Treffer | hält Position, weicht nie | gegen viele kleine Treffer | große Einzeltreffer, Ripper |
+
+„Nächster BACK“ (Warden) = geringster Abstand bei der Aufstellung; bei Gleichstand der weiter vorne. **[OFFEN]** endgültig mit dem Aufstellungssystem.
+
+### Brawler
+| Typ | Passive | Verhalten | Stärke | Schwäche |
+|---|---|---|---|---|
+| **Berserker** | *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben | nächstes Ziel, weicht nie | lange Kämpfe; Synergie mit Sustainern | Burst, Betäubung |
+| **Stalker** | *Sprung:* springt zu Kampfbeginn auf das schwächste Backline-Ziel; erster Treffer kritisch | Ziele mit wenig max. Leben | tötet Backline | danach isoliert; Warden/Bastion |
+| **Ripper** | *Zerfetzen:* −5 % Rüstung je Treffer, max. −50 %, gilt für alle Angreifer | Ziel mit der meisten Rüstung | gegen Tanks/Stahl | gegen Phase-Chassis |
+
+### Ranged\*
+| Typ | Passive | Verhalten | Stärke | Schwäche |
+|---|---|---|---|---|
+| **Sniper** | *Zielerfassung:* erster Schuss auf neues Ziel +100 %, durchdringend | Mage > Sustainer/Amplifier > Ranged | schaltet Schlüsseleinheiten aus | langsam; Schilde schlucken den ersten Schuss; Stalker |
+| **Flankierer** | *Flankenfeuer:* +X % Schaden auf Ziele, die gerade einen anderen BACK angreifen | positioniert sich seitlich | bestraft gebundene Gegner | **[OFFEN]** Schwäche schärfen |
+| **Artillery** | *Flächenbeschuss:* Flächenschaden; im Nahbereich −40 % Schaden (kann aber **immer** angreifen) | dichteste Gegnergruppe | stark gegen Gruppen, wertvoll bei 10v10 | Brawler im Nahbereich |
+
+### Mage\* (inkl. Kontrolle)
+| Typ | Passive | Stärke | Schwäche |
+|---|---|---|---|
+| **Conduit** | *Leitung:* Fähigkeit springt über, +1 Sprung je Gegner mit Statuseffekt | gegen viele Einheiten; Synergie mit Elementen | wenige starke Einheiten, Bulwark |
+| **Lancer** | Fähigkeit = Strahl durch alle Gegner in einer Linie | längliche Arenen | **[OFFEN]** |
+| **Disruptor** | *Puls-Störung:* Hitpuls −1 / Timepuls +X s / Combatpuls −X | universeller Fähigkeiten-Konter | wenig Schaden |
+| **Gravitor** | zieht Gegner zusammen | Kombo mit Artillery/Conduit | **[OFFEN]** |
+| **Kryostat** | Zonen mit Verlangsamung | Kontrolle von Räumen | **[OFFEN]** |
+| **Resonator** | *Resonanz:* jede verbündete Waffenfähigkeit lädt seinen Puls (Hitpuls +1 Segment / Timepuls −X s / Combatpuls +X) | Fähigkeiten-Squads; funktioniert mit jedem Puls-Typ | Autoangriff-Squads; Disruptor doppelt |
+
+**[OFFEN]** Typen-Auswahl für die Klasse (zu viele Kandidaten; Resonator ist Konzept, nicht MVP).
+
+### Sustainer\*
+| Typ | Passive | Schwäche |
+|---|---|---|
+| **Medic** | heilt periodisch den Verbündeten mit dem niedrigsten Leben in %; Überheilung wird kleiner Schild | Burst, Heilungsreduktion |
+| **Shielder** | gibt der Frontlinie periodisch Schilde | Schildbrecher |
+| **Recycler** | *später, nicht MVP:* recycelt gefallene BACKs zu einer Drohne | – |
+
+### Amplifier\*
+| Typ | Passive | Schwäche |
+|---|---|---|
+| **Tempo** | Aura: +Angriffstempo (stark mit Hit-/Combatpuls) | Verbündete müssen dicht stehen → Artillery/Conduit |
+| **Pulsar** | beschleunigt den Puls von Verbündeten; Gegenstück zum Disruptor | **[OFFEN]** |
+| **Breaker** | Debuffs: Rüstung runter, Anfälligkeit für Statuseffekte | **[OFFEN]** |
+
+Heilverstärker und Debuffs gehören zum Amplifier oder kommen über Statuseffekte.
+
+### Konter-Netz [ENTWURF]
+```
+Stalker ──► Backline            Warden / Bastion ──► Stalker
+Ranged-Squads ──► Warden        Sniper ──► Mage / Sustainer
+Artillery / Conduit ──► dichte Squads (Tempo)
+Ripper ──► Bulwark / Stahl      Bulwark ──► viele kleine Treffer
+Disruptor ──► Fähigkeiten-Squads / Resonator
+Schildbrecher ──► Shielder / Phase
+```
+Regel: Jeder Typ hat mindestens einen Konter und kontert mindestens einen anderen.
+
+### Bewusst nicht (vorerst)
+- **Beschwörungen** neuer Einheiten – widersprechen der Lesbarkeit.
+- **Wiederbelebung** – wenn überhaupt, stark gedeckelt, nicht im MVP.
+
+---
+
+## 7. Fraktionen und Traits
+
+### 7.1 Fraktionen [FEST]
+
+Eine Fraktion hat doppelte Tiefe: ihre **Schiffe und Areale** als Gegner und ihre **BACKs** als Gegner und Sammelobjekte. BACKs einer Fraktion bekommt man, indem man in ihren Arealen kämpft.
+
+| Fraktion | Stimmung / Areale | Spielweise | Schaden | Typische Lücke |
+|---|---|---|---|---|
+| **Factory 10** („Ten“) | Fabrik | Startfraktion des Spielers | gemischt | – |
+| **Solaris** | Sonne, Pflanzen, Oase in der Wüste | Teamwork, Schilde | eher Energie | wenige Brawler |
+| **Ferronova** | Vulkan, Schrott | Rüstung, Durchhalten, Druck | eher kinetisch | wenige Sustainer |
+| **Iskaria** | Schnee, Eis | Kontrolle, Statuseffekte | Elemente | wenige Tanks |
+
+Fraktionen dürfen den Schadensschwerpunkt ihrer Klassen brechen (z. B. Solaris-Sniper mit Energiewaffe = Schildbrecher).
+Ziel: ca. 7–8 BACKs je Fraktion. Weniger zu Beginn ist okay, solange das erste Areal spielbar ist. Weitere Fraktionen sind später möglich, ohne das Kampfsystem zu ändern.
+
+### 7.2 Traits [FEST]
+
+- Fraktions-Traits **verändern Verhalten**, nicht nur Werte.
+- Sie **skalieren mit der Anzahl** der Fraktionsmitglieder, **mit Obergrenze** (z. B. 5). So funktionieren sie bei 5v5 wie bei 10v10, und gemischte Squads (3-3-4, 5-5) bleiben konkurrenzfähig.
+- Alle Traits im Squad sind gleichzeitig aktiv.
+- Für Traits zählen nur **verschiedene** BACKs (Duplikate zählen einmal).
+
+**Beispiel Solaris – „Solaris Unite“:** Der Solaris-BACK mit dem wenigsten Leben erhält zu Kampfbeginn einen Schild in Höhe von *Anzahl Solaris-BACKs × X*. Bei Gleichstand entscheidet eine feste Regel (deterministisch). **[OFFEN]** Tiebreak-Regel.
+
+**Factory 10 – zwei Effekte, immer aktiv:**
+- *Adapter:* Jeder F10-BACK zählt als ½ Mitglied für den stärksten anderen Fraktions-Trait im Squad.
+- *Serienfertigung:* +X % Grundwerte je F10-BACK, max. 5. → Ein reines F10-Squad hat einen einfachen, spürbaren Bonus; in gemischten Squads ist F10 Lückenfüller.
+
+**[OFFEN]** Traits von Ferronova und Iskaria; Wert für X; Obergrenze.
+
+### 7.3 Doppelbesetzung [FEST]
+
+- Mehrere gleiche BACKs im Squad sind **erlaubt** (man muss sie mehrfach besitzen).
+- Gleicher Typ aus anderer Fraktion ist frei kombinierbar.
+- Traits zählen nur verschiedene BACKs.
+- Die Stapelregeln (5.5) verhindern Ausreißer. Wenn die Balancing-Simulation trotzdem dominante Stacks findet, wird nachgeschärft.
+
+---
+
+## 8. Anti-Power-Creep [FEST]
+
+**Regeln:**
+1. Neue BACKs sind **Seitwärtsschritte**: anders, nie in allem besser.
+2. Jeder BACK hat eine **dokumentierte Schwäche und einen Konter** – ohne beides kein Release.
+3. **Gleiches Wertebudget** auf gleichem Level / gleicher Ascension-Stufe. Starke Passive kostet Grundwerte.
+
+**Automatisierter Test** (läuft bei jeder Änderung an den Spieldaten):
+- **Dominanzprüfung:** Kein BACK darf einen anderen seiner Klasse in *allen* Testszenarien schlagen oder gleichziehen.
+- **Ausreißerprüfung:** Kein BACK darf mit seiner Siegquote zu weit vom Durchschnitt abweichen.
+- Grundlage: tausende headless Simulationen (Standard-Squads × Gegner-Squads).
+
+---
+
+## 9. Lesbarkeit [FEST]
+
+Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
+
+| Eigenschaft | Darstellung |
+|---|---|
+| Masse (Leben + Rüstung) | **Größe** (dicker Bulwark = groß; Mage mit viel Leben = dicke, glockenförmige Drohne) |
+| Spielweise | **Formsprache**: kantig/schwer = defensiv, spitz/schlank = offensiv, rund/schwebend = fähigkeitslastig |
+| Typ | **Körperbau** (z. B. Sniper kniend wie ein Heckenschütze, Artillery mit Spinnenbeinen) + Aufbau an Kopf/Schultern |
+| Chassis-Material | **Oberfläche**: Stahl matt, Legierung glänzend, Phase halbtransparent leuchtend |
+| Waffe | sichtbares Modul + Form/Farbe des Projektils |
+| Team | **Farbe des Bodenrings** – hat immer Vorrang |
+| Fraktion | Farbakzent / Muster |
+| Klasse | kleines Icon an der Lebensleiste |
+| Puls | Segmente / Leisten (siehe 5.3) |
+| Zustände | am Modell sichtbar (Bulwark-Platten schließen sich, Berserker-Schlitze glühen, Sniper-Ziellinie zeigt das Ziel) |
+
+---
+
+## 10. MVP
+
+**Prinzip [FEST]:** strukturell vollständig, inhaltlich minimal. Jede Kategorie mit einem funktionierenden Beispiel, damit das Zusammenspiel testbar ist.
+
+**Reihenfolge [FEST]:**
+1. **Kampf-Prototyp:** headless Simulation + eine Arena, Lesbarkeit und Performance bei 10v10 auf einem günstigen Android-Handy prüfen.
+2. **Skelett aller Screens:** Hauptmenü mit allen Tabs (Anpassung angedeutet), Sternkarte, eine Fraktion, Story-Menü, Areal-Menü, ein prozedurales Terrain, eine Arena, Basis angedeutet.
+
+**Inhalt:**
+- Startsquad (Spieler, Factory 10): **Bastion, Sniper, Artillery, Medic, Berserker**
+- Gegner (Solaris): dieselben fünf Typen → symmetrischer Einstieg, Stärken/Schwächen werden spürbar
+- = 5 Typen, 2 Fraktionen, 10 Waffen
+- Wilde Rudel als Gegner im Terrain
+- Ein Chassis-Beispiel je Bauform/Material
+- Eine Operator-Fähigkeit
+
+---
+
+## 11. Offene Punkte (nächste Sitzungen)
+
+1. **Schadensformel**, Unterschied Schild ↔ Leben, kinetisch ↔ Energie, Elemente/Statuseffekte → Glossar finalisieren
+2. **Stapelregeln** im Detail
+3. **Spielfeld und Aufstellung** (Raster, Zonen, Arenaformen)
+4. Typen der Klasse Mage\* final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
+5. Traits von Ferronova und Iskaria; Material-Resonanzboni
+6. Operator-Fähigkeiten des Mutterschiffs
+7. Ascension-System im Detail
+8. Ökonomie: Ressourcen, Ingame-Währung, Loot
+9. Rätsel im Terrain
+10. Finale Namen (Klassen mit \*, Spieltitel)
