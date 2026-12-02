@@ -208,8 +208,9 @@ Ergänzende Regeln:
 - Intern wird **ganzzahlig in Promille** gerechnet (deterministisch). **[OFFEN]** Rundungsregel.
 
 **Overshield [FEST]:**
-- Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % des maximalen Schilds, mindestens aber 20 % des maximalen Lebens** (damit Schildgabe auch auf BACKs mit wenig Schild wirkt).
+- Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % der maximalen SP**. Keine Kopplung an das Leben.
 - Overshield ist technisch normaler Schild.
+- **Jedes Chassis bringt standardmäßig etwas SP mit.** Wer den Schild per Anpassung ganz entfernt, verzichtet bewusst auf den Nutzen von Schild-Buffern.
 
 **Schildregeneration [FEST]:**
 - Verzögerung (Zeit ohne Schaden) und Rate kommen **vom Chassis-Material** (siehe 4.1). Overshield regeneriert nicht.

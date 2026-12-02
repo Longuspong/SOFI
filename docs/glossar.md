@@ -56,7 +56,7 @@
 | **Shieldgate** | Direkter Prozentwert, reduziert nur Energieschaden auf Schild. Deckel 50 %. Kein Material-Wert: kommt vor allem von Shieldern/Buffern; Tanks haben einen kleinen Grundwert. | FEST |
 | **Heilung** | Füllt nur Leben auf. | FEST |
 | **Schildgabe** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
-| **Overshield** | Schild über dem Maximum: bis +50 % des max. Schilds, mindestens 20 % des max. Lebens. Technisch normaler Schild, regeneriert nicht. | FEST |
+| **Overshield** | Schild über dem Maximum: bis +50 % der max. SP (keine Kopplung an das Leben). Technisch normaler Schild, regeneriert nicht. | FEST |
 | **Schildregeneration** | Verzögerung und Rate kommen vom Chassis-Material (Stahl langsam, Phase schnell). Jeder Schaden setzt die Verzögerung zurück. | FEST (Werte offen) |
 | **Element** | Zusatz an einer kinetischen oder Energiewaffe, der einen Statuseffekt auslöst. Keine Schadensart. Arbeitsentwurf: Thermal, Kryo, EMP, Korrosion. | FEST (Einordnung) / OFFEN (Liste) |
 | **Statuseffekt** | Zeitlich begrenzter Zustand durch ein Element. | OFFEN |
