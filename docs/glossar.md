@@ -76,5 +76,5 @@
 | **Zustellart** | Wie ein Angriff ankommt: Bolzen, Kugel, Laser, Mörser/Pfeil, Stich, Schlag, Drehung … | ENTWURF |
 | **Einschlag** | Moment, in dem der Schaden entsteht. | FEST |
 | **Salve** | Ein Angriff aus mehreren Treffern. | FEST |
-| **Attackspeed** | Angriffe pro 10 Sekunden, ganze Zahl, höher = schneller. | FEST |
+| **Attackspeed** | Angriffe pro 100 Sekunden (100 = ein Angriff pro Sekunde), ganze Zahl, höher = schneller, Obergrenze 300. Buffs fest oder prozentual: `(Grundwert + fest) × (1 + Prozent)`. | FEST |
 | **Virusschaden\*** | Ab 90 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Name, Lore offen) |

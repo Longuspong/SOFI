@@ -311,7 +311,13 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 
 **Kommas sind der Feind.** Alle Werte für Spieler werden als **ganze Zahlen** angezeigt, die man sofort richtig versteht:
 - „Rüstung 20“ statt „20 %“ (bedeutet 20 % Reduktion), ebenso Shieldgate.
-- **Attackspeed = Angriffe pro 10 Sekunden.** Höher = schneller. Beispiele: 3 = alle 3,3 s (Sniper-Tempo), 5 = alle 2 s, 10 = jede Sekunde, 15 = sehr schnell. Intern wird das Intervall exakt gerechnet; angezeigt wird immer eine ganze Zahl (Buffs werden für die Anzeige gerundet).
+- **Attackspeed = Angriffe pro 100 Sekunden.** **100 = ein Angriff pro Sekunde.** Höher = schneller; der Wert ist linear (200 = doppelt so oft wie 100).
+  - Zeit zwischen zwei Angriffen = 100 ÷ Attackspeed (s).
+  - Richtwerte (Platzhalter): Sniper 30 · Artillery 35 · Tank 50 · Berserker 80 · Flankierer 120 · Stalker 150. **Obergrenze 300** (Animationen).
+  - **Buffs fest oder prozentual:** feste Buffs („+20 Attackspeed“) wirken stark auf langsame BACKs, Prozent-Buffs („+20 %“) auf alle gleich. Reihenfolge: `(Grundwert + fest) × (1 + Prozent)`.
+  - Attackspeed beschleunigt über Hit- und Combatpuls auch die Fähigkeiten (Timepuls nicht).
+  - Anzeige: „Attackspeed 50“, mit Buff „50 → 70 (+20)“; in der Detailansicht zusätzlich „ein Angriff alle 2,0 s“. Intern exakt, angezeigt als ganze Zahl.
+- Dieselbe Logik (Rate, ganze Zahl, höher = besser, feste und prozentuale Buffs) ist das Vorbild für weitere Tempo-Werte (z. B. Bewegungstempo). **[OFFEN]** im Einzelnen.
 - Intern wird in Millisekunden und Promille gerechnet.
 
 ---
