@@ -171,9 +171,15 @@ Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer un
 
 | Puls | Regel | Anzeige |
 |---|---|---|
-| **Hitpuls** | Fähigkeit löst nach **N treffenden Angriffen** aus (Hitpuls 4 = nach 4 Treffern). Gezählt werden Angriffe, nicht getroffene Ziele. | **Segmente** |
+| **Hitpuls**\* | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Hitpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente** |
 | **Timepuls** | Klassischer Cooldown. Kein Animation-Cancel: Der laufende Angriff wird beendet, dann wird die Fähigkeit sauber ausgeführt. | **Leiste läuft von rechts nach links ab** |
-| **Combatpuls** | Angreifen gibt *x*, Getroffenwerden gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je BACK einstellbar. | **Leiste füllt sich von links nach rechts** |
+| **Combatpuls** | Jeder eigene Angriff gibt *x*, jeder erlittene Angriff gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je BACK einstellbar. | **Leiste füllt sich von links nach rechts** |
+
+**Angriff und Treffer [FEST]** – zwei getrennte Begriffe:
+- **Angriff** = eine Angriffsaktion. Eine Salve (z. B. drei Stiche) und ein Flächenschuss sind jeweils **ein** Angriff.
+- **Treffer** = jedes Mal, wenn ein Gegner getroffen wird. Drei Stiche = 3 Treffer; ein Artillerieschuss auf 4 Gegner = 4 Treffer.
+- **Pulse zählen Angriffe.** **Treffereffekte** (On-Hit, z. B. Ripper, Elemente) lösen **je Treffer** aus. Ein mehrfach zustechender Stalker löst also mehrere Treffereffekte aus, lädt den Hitpuls aber nur um eins.
+- **[OFFEN]** Name: Da der Hitpuls Angriffe zählt, ist eine Umbenennung (Vorschlag: **Attackpuls**) zu prüfen.
 
 Ergänzende Regeln:
 - Ein Treffer auf einen Schild zählt als Treffer (der Schild ist eine Lebensleiste, siehe 5.4).
@@ -267,7 +273,10 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 - Jede Waffe hat ein **Angriffsprofil**: Vorlauf, Zustellart, Tempo bzw. Aufbauzeit.
 - Die Einschlagszeit wird beim Auslösen fest berechnet; Fernkampfangriffe treffen immer. Stirbt das Ziel vorher, verpufft der Angriff (Überschussschaden ist verschwendet).
 - **Salven und Mehrfachtreffer** sind möglich (z. B. drei kleine Stiche statt eines Angriffs).
-- **[OFFEN]** Zählt eine Salve als ein Treffer für den Hitpuls? (Vorschlag: ja, eine Salve = ein Angriff.) Was passiert, wenn das Ziel während des Ausholens stirbt? (Vorschlag: Angriff bricht ab, Intervall läuft normal weiter.)
+- **Ziel stirbt während des Ausholens [FEST]:**
+  - **Normaler Angriff:** bricht ab bzw. geht ins Leere; das Intervall läuft normal weiter.
+  - **Fähigkeit:** bricht ab und wird **auf ein neues Ziel neu gewirkt**; der Puls bleibt voll.
+  - **Bereits fliegende Projektile** fliegen weiter. Auf ein Ziel gerichtete verpuffen; auf eine Position gerichtete (z. B. Mörser) **explodieren trotzdem** am Zielort.
 
 **Zustellarten [ENTWURF]** – je eine eigene, angedeutete Optik:
 
@@ -291,7 +300,9 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 - **Ab Zeit X** beginnt **Virusschaden**\* (Arbeitsname, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste BACK überlebt**.
 - **Kämpfe mit Ziel (Objective):** Nach **5 Minuten** ist das Ziel erreicht oder nicht erreicht.
 - Gleichstand (beide Seiten fallen im selben Schritt): zählt gegen den Spieler; bei Stützpunkten gewinnt der Verteidiger.
-- **[OFFEN]** Wert für X (Richtwert 60–90 s); ob Virusschaden SP ignoriert (Vorschlag: ja, geht direkt auf Leben); Ziele der Objective-Kämpfe.
+- Virusschaden beginnt nach **90 s** (wird auf 60 s gesenkt, falls Kämpfe zu lang wirken).
+- Er trifft **SP und Leben gleichzeitig** (jeweils in Prozent des eigenen Maximums). Der Schild schützt also nicht davor. Leben auf 0 = ausgeschaltet.
+- **[OFFEN]** Name und Lore; Steigerungskurve; Ziele der Objective-Kämpfe.
 - Optional: doppelte Kampfgeschwindigkeit.
 
 **Operator-Eingaben [FEST]:** werden auf den Schritt genau gespeichert. Replay = Seed + beide Aufstellungen + Eingaben.
@@ -300,7 +311,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 
 **Kommas sind der Feind.** Alle Werte für Spieler werden als **ganze Zahlen** angezeigt, die man sofort richtig versteht:
 - „Rüstung 20“ statt „20 %“ (bedeutet 20 % Reduktion), ebenso Shieldgate.
-- Angriffstempo als ganze Zahl. **[OFFEN]** Vorschlag: **Attackspeed = Angriffe pro Minute** (z. B. 50 = alle 1,2 s), damit „höher = schneller“ gilt.
+- **Attackspeed = Angriffe pro 10 Sekunden.** Höher = schneller. Beispiele: 3 = alle 3,3 s (Sniper-Tempo), 5 = alle 2 s, 10 = jede Sekunde, 15 = sehr schnell. Intern wird das Intervall exakt gerechnet; angezeigt wird immer eine ganze Zahl (Buffs werden für die Anzeige gerundet).
 - Intern wird in Millisekunden und Promille gerechnet.
 
 ---
@@ -484,7 +495,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 **A. Nötig für den Kampf-Prototyp** (in dieser Reihenfolge):
 1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
-2. Kampfablauf: Rest-Punkte aus 5.6/5.7 (Salven-Zählung, Abbruch beim Ausholen, Zeit X, Virusschaden und SP, Attackspeed-Einheit)
+2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Name „Hitpuls“/„Attackpuls“, Steigerungskurve des Virusschadens
 3. **Stapelregeln** im Detail; **Krit-Regeln** (z. B. Stalker)
 4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Materialien
 5. **Eine Operator-Fähigkeit** fürs MVP

@@ -26,13 +26,14 @@
 
 | Begriff | Definition | Status |
 |---|---|---|
-| **Angriff** | Normaler Angriff der Waffe. | FEST |
-| **Treffer** | Ein Angriff, der ein Ziel erreicht (auch wenn ein Schild ihn aufnimmt). Flächenangriffe zählen als **ein** Treffer. | FEST |
+| **Angriff** | Eine Angriffsaktion. Eine Salve oder ein Flächenschuss ist **ein** Angriff. Pulse zählen Angriffe. | FEST |
+| **Treffer** | Jedes Mal, wenn ein Gegner getroffen wird (auch wenn ein Schild ihn aufnimmt). Drei Stiche = 3 Treffer; Flächenschuss auf 4 Gegner = 4 Treffer. | FEST |
+| **Treffereffekt** | Effekt, der je Treffer auslöst (On-Hit), z. B. Ripper, Elemente. | FEST |
 | **Waffenfähigkeit** | Fähigkeit der Waffe, ausgelöst durch den Puls. | FEST |
 | **Puls** | Auslösemechanik der Waffenfähigkeit. Hat nichts mit Energieschaden zu tun. | FEST |
-| **Hitpuls** | Auslösen nach N Treffern. Anzeige: Segmente. | FEST |
+| **Hitpuls\*** | Auslösen nach N Angriffen, die mindestens ein Ziel treffen. Anzeige: Segmente. Umbenennung in „Attackpuls“ wird geprüft. | FEST (Name offen) |
 | **Timepuls** | Cooldown; laufender Angriff wird beendet, dann folgt die Fähigkeit. Anzeige: Leiste läuft von rechts nach links ab. | FEST |
-| **Combatpuls** | Angreifen gibt x, Getroffenwerden gibt y, Auslösen bei z. Anzeige: Leiste füllt sich von links nach rechts. | FEST |
+| **Combatpuls** | Eigener Angriff gibt x, erlittener Angriff gibt y, Auslösen bei z. Anzeige: Leiste füllt sich von links nach rechts. | FEST |
 | **Passive** | Identitätsmechanik des Typs. | FEST |
 | **Operator-Fähigkeit** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
 | **Trait** | Fraktionsbonus; skaliert mit der Anzahl verschiedener BACKs der Fraktion, mit Obergrenze. | FEST |
@@ -74,6 +75,6 @@
 | **Vorlauf** | Zeit des Ausholens vor dem Auslösen. | FEST |
 | **Zustellart** | Wie ein Angriff ankommt: Bolzen, Kugel, Laser, Mörser/Pfeil, Stich, Schlag, Drehung … | ENTWURF |
 | **Einschlag** | Moment, in dem der Schaden entsteht. | FEST |
-| **Salve** | Angriff aus mehreren Teiltreffern. | ENTWURF |
-| **Attackspeed** | Angriffstempo als ganze Zahl. Vorschlag: Angriffe pro Minute. | OFFEN |
-| **Virusschaden\*** | Ab Zeit X steigender absoluter Schaden in % des max. Lebens, beendet jeden Kampf. | FEST (Werte, Name, Lore offen) |
+| **Salve** | Ein Angriff aus mehreren Treffern. | FEST |
+| **Attackspeed** | Angriffe pro 10 Sekunden, ganze Zahl, höher = schneller. | FEST |
+| **Virusschaden\*** | Ab 90 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Name, Lore offen) |
