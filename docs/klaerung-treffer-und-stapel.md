@@ -125,7 +125,7 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 | **Gebrochen** | nicht elementar | Rüstung weg |
 | **Verwundbar** | nicht elementar | erleidet mehr Schaden |
 | **Leitungsschaden** | nicht elementar | entspricht Blutung; skaliert mit dem Schaden des auslösenden Treffers |
-| **EMP** | nicht elementar | Schild regeniert nicht |
+| **EMP** | nicht elementar | Schild regeneriert nicht |
 | **Reparaturblockade** | nicht elementar | Leben kann nicht geheilt werden |
 
 **Widersprüche zu bisherigen Festlegungen** (nicht korrigiert, nur markiert):
