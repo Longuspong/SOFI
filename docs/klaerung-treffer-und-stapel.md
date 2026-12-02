@@ -21,26 +21,30 @@ Status: ☐ offen · ☑ entschieden
 - ☑ **Alle Verstärkungen addieren sich** (Volltreffer + 20 % = +120 %; zwei Volltreffer = +200 %).
 - ☑ Ein Volltreffer-Angriff, den eine Hitpuls-Fähigkeit vorbereitet hat, zählt ganz normal für den Hitpuls.
 - ☑ Stalker: „der erste Angriff nach dem Sprung ist ein Volltreffer“ (alle Stiche). Das folgt aus der Regel oben.
+- ☑ (1.1) Allgemeine Schadensbuffs sind Verstärkungen im selben additiven Topf; der Chassis-Faktor bleibt ein eigener Faktor.
+- ☑ (1.2) Kein Deckel für die Summe der Verstärkungen (vorerst).
+- ☑ (1.3) Statusschaden skaliert **nicht** mit Volltreffern.
+- ☑ (1.4) „Jeder dritte Treffer ist ein Volltreffer“ meint genau diesen einen Treffer. Die Regel sagt also, ob ein Volltreffer für einen Angriff oder einen Treffer gilt. „Nach drei Treffern ist der nächste Angriff ein Volltreffer“ wäre eine andere, ausdrücklich so formulierte Regel.
+- ☑ (1.6) Angriff ausgeführt, trifft aber niemanden → Volltreffer verbraucht. Vor dem Auslösen abgebrochen → bleibt für den wiederholten Angriff.
+- ☑ (1.8) Reihenfolge der Treffer: zuerst der Getroffene, der am nächsten am Ziel bzw. Einschlag ist. Bei Flächentreffern und Gleichstand zuerst der, der am nächsten an einem bereits getroffenen BACK steht.
+- ☑ (1.10) SP-Einsatz für aktive Verstärkung ist kein Schaden, setzt aber die Regenerations-Verzögerung zurück.
+- ☑ (1.12) Sniper: erster Schuss auf ein neues Ziel ist ein Volltreffer (+ durchdringend).
+- ☑ (1.15) Hitpuls heißt jetzt **Attackpuls**.
 
 **Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 1.1 | **Allgemeine Schadensbuffs** (Berserker +60 %, Warden-Bindung +20 %, Trait-Boni): Sind das ebenfalls Verstärkungen, also im selben additiven Topf? Bleibt der **Chassis-Faktor** ein eigener Faktor? | Ja, ein Topf für alle Prozentwerte. Der Chassis-Faktor bleibt ein eigener Faktor (er ist ein Grundwert, kein Buff). |
-| 1.2 | **Deckel** für die Summe der Verstärkungen? (Das Schild-Beispiel allein kann +250 % geben, mit Volltreffer +350 %.) | Ja, z. B. +300 %; Höhe per Simulation. |
-| 1.3 | **Statusschaden** berechnet sich in % des auslösenden Treffers. Zählen die Verstärkungen dieses Treffers mit? Wenn ja, wirkt „+20 % gesamter Schaden“ doppelt (einmal im Treffer, einmal im Status). | Status rechnet vom Treffer **ohne** Verstärkungen; nur Verstärkungen auf den gesamten Schaden wirken direkt auf den Statusschaden. |
-| 1.4 | „**Jeder dritte Treffer**“ als Quelle: Wird dann der *nächste Angriff* zum Volltreffer, oder kann auch ein **einzelner Treffer** ein Volltreffer sein? | Die Zählung darf über Treffer laufen; der Volltreffer gilt immer für den nächsten ganzen Angriff. |
-| 1.5 | Dieselbe Quelle lädt **zweimal** „nächster Angriff ist ein Volltreffer“, bevor angegriffen wird: doppelter Volltreffer auf einem Angriff oder zwei Volltreffer-Angriffe nacheinander? | Nacheinander (gleiche Quelle = Ladungen). Verschiedene Quellen auf demselben Angriff = +200 %. |
-| 1.6 | **Verpuffter Angriff** (Ziel stirbt im Ausholen, Projektil verpufft): Ist die Ladung verbraucht? | Bleibt geladen, bis ein Angriff trifft. |
-| 1.7 | Verfällt eine **geladene Verstärkung** nach einer Zeit? | Nein, außer die Regel sagt es. |
-| 1.8 | „**3 Treffer verstärkt**“, aber der Mörser trifft 5 Gegner: Welche 3 bekommen die Verstärkung? | Feste Reihenfolge: zuerst das anvisierte Ziel, danach nach Abstand zum Einschlag, dann nach fester ID. |
-| 1.9 | **Heilung und Schildgabe:** Werden sie von Schadens-Verstärkungen nie berührt? Brauchen sie ein eigenes Gegenstück? | Nie berührt; eigene „Heilverstärkung“ später beim Amplifier. |
-| 1.10 | **Aktive Verstärkung mit SP:** Ist das Verbrauchen eigener SP Schaden? Setzt es die Verzögerung der Schildregeneration zurück? | Kein Schaden, setzt aber die Verzögerung zurück (sonst wäre es gratis). |
-| 1.11 | Darf ein Volltreffer **weitere Effekte auslösen** („bei Volltreffer: …“)? | Ja, als Auslöser erlaubt; sparsam. |
-| 1.12 | **Sniper:** „erster Schuss auf ein neues Ziel +100 %“ wird zu „ist ein Volltreffer“ (+ durchdringend)? | Ja. |
-| 1.13 | **Lesbarkeit:** Wie sieht man Volltreffer, Verstärkung und geladene Ladungen? | Volltreffer: eigener Einschlag-Effekt und große Zahl; Verstärkung: getönte Zahl; geladene Ladung am Modell sichtbar. |
-| 1.14 | **Gegenwehr:** Gibt es Effekte, die Volltreffer oder Verstärkungen abschwächen? | Vorerst nein. |
-| 1.15 | Du schreibst „Attack Puls“: Ist die Umbenennung **Hitpuls → Attackpuls** damit entschieden? | Ja, da der Puls Angriffe zählt. |
+| 1.3a | Statusschaden skaliert nicht mit Volltreffern. Skaliert er mit **anderen Verstärkungen** des auslösenden Treffers (z. B. Feuer-Debuff +20 %, Berserker +60 %)? | Nein, gleiche Regel wie beim Volltreffer: Status rechnet vom unverstärkten Treffer. Nur Verstärkungen auf den gesamten Schaden wirken direkt auf den Statusschaden. |
+| 1.5 | **Zwei Ladungen aus derselben Quelle:** z. B. „nach jedem Kill ist der nächste Angriff ein Volltreffer“, und ein Mörser tötet mit einem Schuss zwei Gegner. Bekommt der nächste Angriff +200 %, oder sind die nächsten zwei Angriffe je ein Volltreffer? | Die nächsten zwei Angriffe je +100 %. |
+| 1.8a | **Gleichstand ohne bereits getroffenen BACK:** Zwei BACKs sind gleich weit vom Einschlag entfernt, und es wurde noch keiner getroffen. Wer kommt zuerst? Und ein Gleichstand auch beim Abstand zu getroffenen BACKs? | Dann der, der am nächsten am Angreifer steht (wie bei Einzelzielen); zuletzt feste Reihenfolge nach Aufstellungsplatz. |
+| 1.8b | Die Regel für Einzelziele mit mehreren Getroffenen (z. B. Strahl, Kette) lautet: Gleichstand → am nächsten am Angreifer. Für Flächentreffer gilt: → am nächsten an einem bereits getroffenen BACK. Zwei Gleichstandsregeln gewollt? | Ja, wenn bewusst; sonst eine Regel für alle. |
+| 1.7 | **Verfall** geladener Volltreffer/Verstärkungen: Verfallen sie nach einer Zeit, wenn der BACK nicht angreift (z. B. betäubt)? | Nein, außer die Regel sagt es. |
+| 1.9 | **Heilung und Schildgabe:** Bleiben sie von Schadens-Verstärkungen unberührt (eigenes Gegenstück „Heilverstärkung“ später)? | Ja. |
+| 1.11 | Darf ein Volltreffer **weitere Effekte auslösen** („bei Volltreffer: …“)? | Ja, sparsam. |
+| 1.13 | **Lesbarkeit:** Volltreffer = eigener Einschlag-Effekt und große Zahl; Verstärkung = getönte Zahl; geladener Volltreffer am Modell sichtbar. | Passt so? |
+| 1.14 | **Gegenwehr:** Gibt es Effekte, die Verstärkungen oder Volltreffer abschwächen (z. B. „erleidet keine Volltreffer“)? | Vorerst nein. |
+| 1.16 | **Combatpuls:** Zählen Treffer statt Angriffe? (Dann laden Salven und Flächenschüsse ihn schneller, auch beim Getroffenen.) | Eigene Frage in Block 2 (2.7). |
 
 ---
 
@@ -105,14 +109,48 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 
 ---
 
-## Block 6 – Statusschaden und Elemente (nur die Stapelfragen)
+## Block 6 – Statuseffekte
 
-| # | Frage | Empf. |
+**Arbeitsliste [ENTWURF]:**
+
+| Status | Art | Wirkung (bisher) |
 |---|---|---|
-| 6.1 | Mehrere gleiche Statuseffekte (zweimal Brand): **ein gemeinsamer** Effekt mit Deckel oder **einer je Quelle**? | Gemeinsamer Effekt am Ziel, Stapel bis Deckel. |
-| 6.2 | Neuer Treffer erneuert Brand: wird der **Schaden neu berechnet** (vom neuen Treffer) oder bleibt der alte? | Der stärkere Wert bleibt, die Dauer wird erneuert. |
-| 6.3 | **Taktung** des Statusschadens (alle 0,5 s? jede Sekunde?) und **Rundung**. | Fester Takt für alle (z. B. 500 ms). |
-| 6.4 | Verschiedene Elemente auf einem Ziel: **Wechselwirkungen** (Kombos)? | Im MVP keine. |
+| **Kabelbrand** | Element Feuer | offen |
+| **Freeze** | Element Kälte | offen |
+| **Überbrückung** | Element Elektro | offen |
+| **Terra** | Element Erde | offen |
+| **Virus** | Element Gift | offen |
+| **Kurzschluss** | Element Wasser | offen |
+| **Instabil** | nicht elementar | Jeder Stapel reserviert 1 % der max. HP. Mehr Stapel als Prozent Leben → der BACK zerfällt. |
+| **Gebrochen** | nicht elementar | Rüstung weg |
+| **Verwundbar** | nicht elementar | erleidet mehr Schaden |
+| **Leitungsschaden** | nicht elementar | entspricht Blutung; skaliert mit dem Schaden des auslösenden Treffers |
+| **EMP** | nicht elementar | Schild regeniert nicht |
+| **Reparaturblockade** | nicht elementar | Leben kann nicht geheilt werden |
+
+**Widersprüche zu bisherigen Festlegungen** (nicht korrigiert, nur markiert):
+- **Namenskonflikt:** „Virus“ (Gift) ↔ „Virusschaden“ (Kampfende ab 90 s). Das Glossar verlangt eine Bedeutung je Begriff.
+- **Anzahl:** Bisheriger Arbeitsentwurf „maximal 3–4 Elemente“, jetzt 6.
+- **Skalierung:** Fest ist „Statusschaden berechnet sich in Prozent des auslösenden Treffers“. Beim Leitungsschaden steht ausdrücklich „skaliert tatsächlich mit dem Treffer“. Heißt das, die anderen Statusschäden skalieren **nicht** mit dem Treffer (feste Werte oder % des max. Lebens)?
+- **Einordnung:** Fest ist „ein Element löst einen Statuseffekt aus“. Wer löst die nicht elementaren Stati aus (Typ-Passiven, Fähigkeiten, Waffeneigenschaften)?
+- **Rüstung runter:** Ripper senkt Rüstung schon über Stapel. Gebrochen = Rüstung komplett 0? Wie verhält sich das zum Ripper?
+- **Verwundbar:** Bisher galt „Verwundbarkeit nur über eigene Werkzeuge (Ripper, Korrosion)“. Korrosion ist aus der Liste verschwunden. Ist Verwundbar eine Verstärkung im additiven Topf (passive Verstärkung am Ziel) oder ein eigener Faktor?
+
+**Fragen je Status** (für jeden Eintrag zu beantworten):
+
+| # | Frage |
+|---|---|
+| 6.1 | Wirkung: Schaden über Zeit, Kontrolle, Debuff, oder eine Mischung? |
+| 6.2 | Grundlage des Schadens: % des auslösenden Treffers, % des max. Lebens des Ziels, oder fest? |
+| 6.3 | Dauer, Takt (z. B. alle 500 ms) und Rundung. |
+| 6.4 | Stapelart: Stapeln bis Deckel / nur der stärkste wirkt / erneuern? Wie hoch ist der Deckel? |
+| 6.5 | Mehrere Quellen: ein gemeinsamer Effekt am Ziel oder einer je Quelle? |
+| 6.6 | Wird der Schaden bei einem neuen Treffer neu berechnet, oder bleibt der alte bzw. der stärkere? |
+| 6.7 | Wirkt der Status auf Schild, auf Leben oder auf beide? (Fest: Statusschaden trifft zuerst den Schild.) |
+| 6.8 | Konter: Wer oder was entfernt ihn oder macht immun? |
+| 6.9 | Wechselwirkungen zwischen Elementen (z. B. Wasser + Elektro)? Im MVP? |
+| 6.10 | Welcher Status kommt ins MVP (A.6: mindestens ein Element)? |
+| 6.11 | Lesbarkeit: Wie sieht man jeden Status am Modell? |
 
 ---
 

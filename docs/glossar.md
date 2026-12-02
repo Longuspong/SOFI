@@ -30,11 +30,11 @@
 | **Treffer** | Jedes Mal, wenn ein Gegner getroffen wird (auch wenn ein Schild ihn aufnimmt). Drei Stiche = 3 Treffer; Flächenschuss auf 4 Gegner = 4 Treffer. | FEST |
 | **Treffereffekt** | Effekt, der je Treffer auslöst (On-Hit), z. B. Ripper, Elemente. | FEST |
 | **Normaler Angriff** | Ein Angriff, der eine Aktion der Waffe ist. Eine Fähigkeit zählt nur als normaler Angriff, wenn sie selbst einen normalen Angriff auslöst. | FEST |
-| **Verstärkung** | Erhöht den Rohschaden um einen Prozentwert. Bezieht sich auf Treffer, auf Angriffe (alle Treffer eines normalen Angriffs) oder auf den gesamten Schaden einer Einheit. Passiv (Bedingung, z. B. Debuff am Ziel) oder aktiv (der Angreifer setzt etwas ein). Verstärkungen addieren sich. | FEST |
-| **Volltreffer** | Verstärkung um +100 % für einen ganzen normalen Angriff. Immer durch eine feste Regel ausgelöst, nie durch Zufall; es gibt keine Krit-Chance. Zwei Volltreffer auf einem Angriff = +200 %. | FEST |
+| **Verstärkung** | Erhöht den Rohschaden um einen Prozentwert. Bezieht sich auf Treffer, auf Angriffe (alle Treffer eines normalen Angriffs) oder auf den gesamten Schaden einer Einheit. Passiv (Bedingung, z. B. Debuff am Ziel) oder aktiv (der Angreifer setzt etwas ein). Alle Verstärkungen (auch allgemeine Schadensbuffs) addieren sich in einem Topf; vorerst ohne Deckel. | FEST |
+| **Volltreffer** | Verstärkung um +100 % – je nach auslösender Regel für einen ganzen normalen Angriff (alle seine Treffer) oder für einen einzelnen Treffer. Skaliert keinen Statusschaden. Immer durch eine feste Regel ausgelöst, nie durch Zufall; es gibt keine Krit-Chance. Zwei Volltreffer auf einem Angriff = +200 %. | FEST |
 | **Waffenfähigkeit** | Fähigkeit der Waffe, ausgelöst durch den Puls. | FEST |
 | **Puls** | Auslösemechanik der Waffenfähigkeit. Hat nichts mit Energieschaden zu tun. | FEST |
-| **Hitpuls\*** | Auslösen nach N Angriffen, die mindestens ein Ziel treffen. Anzeige: Segmente. Umbenennung in „Attackpuls“ wird geprüft. | FEST (Name offen) |
+| **Attackpuls** | Auslösen nach N Angriffen, die mindestens ein Ziel treffen. Anzeige: Segmente. (Früher „Hitpuls“.) | FEST |
 | **Timepuls** | Cooldown; laufender Angriff wird beendet, dann folgt die Fähigkeit. Anzeige: Leiste läuft von rechts nach links ab. | FEST |
 | **Combatpuls** | Eigener Angriff gibt x, erlittener Angriff gibt y, Auslösen bei z. Anzeige: Leiste füllt sich von links nach rechts. | FEST |
 | **Passive** | Identitätsmechanik des Typs. | FEST |

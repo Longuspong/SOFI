@@ -179,15 +179,16 @@ Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer un
 
 | Puls | Regel | Anzeige |
 |---|---|---|
-| **Hitpuls**\* | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Hitpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente** |
+| **Attackpuls** | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Attackpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente** |
 | **Timepuls** | Klassischer Cooldown. Kein Animation-Cancel: Der laufende Angriff wird beendet, dann wird die Fähigkeit sauber ausgeführt. | **Leiste läuft von rechts nach links ab** |
 | **Combatpuls** | Jeder eigene Angriff gibt *x*, jeder erlittene Angriff gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je BACK einstellbar. | **Leiste füllt sich von links nach rechts** |
 
 **Angriff und Treffer [FEST]** – zwei getrennte Begriffe:
 - **Angriff** = eine Angriffsaktion. Eine Salve (z. B. drei Stiche) und ein Flächenschuss sind jeweils **ein** Angriff.
 - **Treffer** = jedes Mal, wenn ein Gegner getroffen wird. Drei Stiche = 3 Treffer; ein Artillerieschuss auf 4 Gegner = 4 Treffer.
-- **Pulse zählen Angriffe.** **Treffereffekte** (On-Hit, z. B. Ripper, Elemente) lösen **je Treffer** aus. Ein mehrfach zustechender Stalker löst also mehrere Treffereffekte aus, lädt den Hitpuls aber nur um eins.
-- **[OFFEN]** Name: Da der Hitpuls Angriffe zählt, ist eine Umbenennung (Vorschlag: **Attackpuls**) zu prüfen.
+- **Pulse zählen Angriffe.** **Treffereffekte** (On-Hit, z. B. Ripper, Elemente) lösen **je Treffer** aus. Ein mehrfach zustechender Stalker löst also mehrere Treffereffekte aus, lädt den Attackpuls aber nur um eins.
+- Name [FEST]: **Attackpuls** (früher „Attackpuls“), weil er Angriffe zählt.
+- **[OFFEN]** Ob beim **Combatpuls** statt Angriffen jeder Treffer zählt.
 
 Ergänzende Regeln:
 - Ein Treffer auf einen Schild zählt als Treffer (der Schild ist eine Lebensleiste, siehe 5.4).
@@ -250,13 +251,17 @@ Ergänzende Regeln:
 | **Angriff** | **alle Treffer** eines normalen Angriffs | „3 Angriffe verstärkt“: Für den Berserker kein Unterschied zu 3 Treffern, der Mörser profitiert stark. |
 | **Gesamter Schaden** der Einheit | **jeder Schaden**: Angriffe, Fähigkeiten, Passiven, Statusschaden | „+20 % Schaden“ |
 
-- **Normaler Angriff** = eine Aktion der Waffe. Eine Fähigkeit profitiert von Angriffs-Verstärkungen und kann ein Volltreffer sein **nur, wenn sie selbst einen normalen Angriff auslöst**. Fähigkeiten, die keinen normalen Angriff auslösen, laden auch den Hitpuls nicht.
+- **Normaler Angriff** = eine Aktion der Waffe. Eine Fähigkeit profitiert von Angriffs-Verstärkungen und kann ein Volltreffer sein **nur, wenn sie selbst einen normalen Angriff auslöst**. Fähigkeiten, die keinen normalen Angriff auslösen, laden auch den Attackpuls nicht.
 - **Passive Verstärkung:** kommt von einer Bedingung, z. B. ein Debuff am Ziel: „Feuertreffer machen +20 % Schaden.“
 - **Aktive Verstärkung:** Der Angreifer setzt selbst etwas ein, z. B. „Verbrauche bis zu 50 SP; dein nächster Angriff wird um 5 % je verbrauchtem SP verstärkt.“
-- Der **Volltreffer** ist eine Verstärkung um **+100 %**. Er gilt immer für einen **ganzen normalen Angriff**, also für jeden Treffer dieses Angriffs. Salven, Stichfolgen und Mörser profitieren deshalb stark, bekommen Volltreffer aber selten.
+- Der **Volltreffer** ist eine Verstärkung um **+100 %**. Die auslösende Regel sagt, ob er für einen **ganzen normalen Angriff** gilt (jeder Treffer dieses Angriffs, z. B. „der nächste Angriff ist ein Volltreffer“) oder für **einen einzelnen Treffer** (z. B. „jeder dritte Treffer ist ein Volltreffer“). Salven, Stichfolgen und Mörser profitieren von Volltreffer-Angriffen stark, bekommen sie aber selten.
+- **Verbrauch:** Wurde der Angriff ausgeführt (Projektil abgefeuert, Schlag ausgeführt), trifft aber niemanden (z. B. Ziel stirbt im Flug), ist der Volltreffer **verbraucht**. Wird der Angriff vor dem Auslösen abgebrochen (nur gezielt, Schlag abgebrochen), bleibt der Volltreffer für den wiederholten Angriff erhalten.
+- **Reihenfolge der Treffer** bei mehreren Zielen (wichtig für „jeder dritte Treffer“, „3 Treffer verstärkt“ usw.): zuerst der Getroffene, der am nächsten am Ziel bzw. Einschlagpunkt ist. **Flächentreffer (z. B. Mörser):** bei gleichem Abstand zum Einschlag zuerst der BACK, der am nächsten an einem bereits getroffenen BACK steht. **[OFFEN]** endgültiger Gleichstand (siehe Klärungsliste).
+- **Statusschaden skaliert nicht mit Volltreffern.**
+- Aktive Verstärkung mit SP: Der Einsatz ist kein Schaden, setzt aber die Verzögerung der Schildregeneration zurück.
 - **Quellen für Volltreffer sind immer feste Regeln**, nie Zufall. Beispiele: nach jedem Kill, nach jedem Sprung, jeder dritte Angriff, oder eine Fähigkeit „der nächste Angriff ist ein Volltreffer“.
-- **Alle Verstärkungen addieren sich:** Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %.
-- **Puls:** Löst eine Hitpuls-Fähigkeit „der nächste Angriff ist ein Volltreffer“ aus, ist der Puls damit verbraucht. Der folgende Volltreffer-Angriff zählt **ganz normal** für den Hitpuls.
+- **Alle Verstärkungen addieren sich** in einem Topf, auch allgemeine Schadensbuffs (Berserker, Warden-Bindung, Traits): Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %. Der Chassis-Faktor bleibt ein eigener Faktor. **Kein Deckel** (vorerst).
+- **Puls:** Löst eine Attackpuls-Fähigkeit „der nächste Angriff ist ein Volltreffer“ aus, ist der Puls damit verbraucht. Der folgende Volltreffer-Angriff zählt **ganz normal** für den Attackpuls.
 - **[OFFEN]** Restliche Fragen: siehe `klaerung-treffer-und-stapel.md`, Block 1.
 
 **Overshield [FEST]:**
@@ -274,7 +279,10 @@ Ergänzende Regeln:
 - Ein Element ist **keine Schadensart**, sondern ein Zusatz an einer kinetischen oder Energiewaffe, der einen Statuseffekt auslöst (z. B. kinetisch + Kryo, Energie + Thermal).
 - **Statusschaden** ist absolut (Faktor 1,0, keine Rüstung, kein Shieldgate), **kein Treffer** (lädt keinen Hit- oder Combatpuls) und trifft zuerst den Schild.
 - Leitplanken: Statusschaden berechnet sich **in Prozent des auslösenden Treffers** (z. B. Brand = 20 % des Rohschadens über 4 s), nicht als feste Zahl; begrenzte Stapelung; eigener Prüfpunkt in der Power-Creep-Prüfung (Anteil am Gesamtschaden).
-- **[OFFEN]** Die Elemente im Einzelnen. Arbeitsentwurf: Thermal (Schaden über Zeit, evtl. weniger Heilung), Kryo (Verlangsamung), EMP (Schild/Puls), Korrosion (Rüstung runter). Maximal 3–4.
+- **[ENTWURF]** Statuseffekte (Arbeitsliste, Wirkungen werden in der Klärungsliste, Block 6, besprochen):
+  - **Elementar:** Kabelbrand (Feuer), Freeze (Kälte), Überbrückung (Elektro), Terra (Erde), Virus (Gift), Kurzschluss (Wasser).
+  - **Nicht elementar:** Instabil (jeder Stapel reserviert 1 % der max. HP; mehr Stapel als Prozent Leben → der BACK zerfällt), Gebrochen (Rüstung weg), Verwundbar (erleidet mehr Schaden), Leitungsschaden (entspricht Blutung; skaliert mit dem Schaden des auslösenden Treffers), EMP (Schild regeneriert nicht), Reparaturblockade (Leben kann nicht geheilt werden).
+- **[OFFEN]** Widerspruch zum bisherigen Arbeitsentwurf „maximal 3–4 Elemente“ (jetzt 6) und Namenskonflikt „Virus“ ↔ „Virusschaden“ – siehe Klärungsliste.
 
 ### 5.5 Stapelregeln [ENTWURF]
 
@@ -385,7 +393,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 ### Ranged\*
 | Typ | Passive | Verhalten | Stärke | Schwäche |
 |---|---|---|---|---|
-| **Sniper** | *Zielerfassung:* erster Schuss auf neues Ziel +100 %, durchdringend | Mage > Sustainer/Amplifier > Ranged | schaltet Schlüsseleinheiten aus | langsam; Schilde schlucken den ersten Schuss; Stalker |
+| **Sniper** | *Zielerfassung:* erster Schuss auf ein neues Ziel ist ein Volltreffer, durchdringend | Mage > Sustainer/Amplifier > Ranged | schaltet Schlüsseleinheiten aus | langsam; Schilde schlucken den ersten Schuss; Stalker |
 | **Flankierer** | *Flankenfeuer:* +X % Schaden auf Ziele, die gerade einen anderen BACK angreifen | positioniert sich seitlich | bestraft gebundene Gegner | **[OFFEN]** Schwäche schärfen |
 | **Artillery** | *Flächenbeschuss:* Flächenschaden; im Nahbereich −40 % Schaden (kann aber **immer** angreifen) | dichteste Gegnergruppe | stark gegen Gruppen, wertvoll bei 10v10 | Brawler im Nahbereich |
 
@@ -394,10 +402,10 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 |---|---|---|---|
 | **Conduit** | *Leitung:* Fähigkeit springt über, +1 Sprung je Gegner mit Statuseffekt | gegen viele Einheiten; Synergie mit Elementen | wenige starke Einheiten, Bulwark |
 | **Lancer** | Fähigkeit = Strahl durch alle Gegner in einer Linie | längliche Arenen | **[OFFEN]** |
-| **Disruptor** | *Puls-Störung:* Hitpuls −1 / Timepuls +X s / Combatpuls −X | universeller Fähigkeiten-Konter | wenig Schaden |
+| **Disruptor** | *Puls-Störung:* Attackpuls −1 / Timepuls +X s / Combatpuls −X | universeller Fähigkeiten-Konter | wenig Schaden |
 | **Gravitor** | zieht Gegner zusammen | Kombo mit Artillery/Conduit | **[OFFEN]** |
 | **Kryostat** | Zonen mit Verlangsamung | Kontrolle von Räumen | **[OFFEN]** |
-| **Resonator** | *Resonanz:* jede verbündete Waffenfähigkeit lädt seinen Puls (Hitpuls +1 Segment / Timepuls −X s / Combatpuls +X) | Fähigkeiten-Squads; funktioniert mit jedem Puls-Typ | Autoangriff-Squads; Disruptor doppelt |
+| **Resonator** | *Resonanz:* jede verbündete Waffenfähigkeit lädt seinen Puls (Attackpuls +1 Segment / Timepuls −X s / Combatpuls +X) | Fähigkeiten-Squads; funktioniert mit jedem Puls-Typ | Autoangriff-Squads; Disruptor doppelt |
 
 **[OFFEN]** Typen-Auswahl für die Klasse (zu viele Kandidaten; Resonator ist Konzept, nicht MVP).
 
@@ -530,7 +538,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 **A. Nötig für den Kampf-Prototyp** (in dieser Reihenfolge):
 1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
-2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Name „Hitpuls“/„Attackpuls“, Steigerungskurve des Virusschadens
+2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve des Virusschadens
 3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
 4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Materialien
 5. **Eine Operator-Fähigkeit** fürs MVP
