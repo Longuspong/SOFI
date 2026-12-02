@@ -62,7 +62,15 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - Erweiterung der Basis (im MVP nur angedeutet)
 - Sammeln von BACKs, Chassis, Waffenvarianten
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
-- **Ascension** [ENTWURF]: BACKs, die man oft spielt, lassen sich aufwerten und schalten alternative Waffenvarianten frei („der Grind lohnt sich“).
+- **Waffenvarianten** [FEST]:
+  - Die **Signaturwaffe** (Standard) ist der vorgesehene Weg.
+  - Die **erste Variante** ist ein **Alternativweg** mit anderer Spielweise. Sie ist **früh und günstig erreichbar** (auch für Anfänger: geringe Kosten, niedrige Hürde).
+  - Das Thema der Alternative hängt vom BACK ab, nicht immer „schnell gegen schwer“. Beispiele:
+    - **Sniper:** klassisch langsam und schwer auf große Distanz ↔ blasterartig, viele schnelle Schüsse.
+    - **Tank:** verlangsamend ↔ provozierend.
+    - **Assassine:** gleicher Attackspeed und Schaden, aber Blutung ↔ Treffereffekte lösen doppelt aus.
+  - Varianten sehen der Standardwaffe **optisch ähnlich** (wenig Grafikaufwand).
+- **Ascension** [ENTWURF]: BACKs, die man oft spielt, lassen sich aufwerten („der Grind lohnt sich“). **[OFFEN]** ob darüber weitere Waffenvarianten kommen.
 
 ### 3.3 Spielfeld, Arenen und Aufstellung
 
@@ -211,7 +219,8 @@ Ergänzende Regeln:
 - **Kipp-Schwelle 20 %:** Über 20 % Rüstung ist Energie gegen Leben stärker; über 20 % Shieldgate ist Kinetik gegen Schild stärker.
 
 **Waffeneigenschaften [FEST]:**
-- **Durchdringung** (kinetisch): zieht Prozentpunkte von der Rüstung ab. `wirksame Rüstung = max(0, Rüstung − Durchdringung)`. Keine negative Rüstung; Überschuss verfällt. Waffen mit Durchdringung haben dafür etwas weniger Grundschaden.
+- **Durchdringung** (kinetisch): zieht Prozentpunkte von der Rüstung ab. `wirksame Rüstung = max(0, Rüstung − Durchdringung)`. Keine negative Rüstung; Überschuss verfällt.
+- **Designregel [FEST]:** Weil Rüstung rein prozentual wirkt, machen 1 × 100 und 3 × 33 Schaden gleich viel. Der Vorteil schwerer Treffer gegen Rüstung entsteht deshalb über die Werte: **Nur schwere, langsame Waffen bekommen Durchdringung**, schnelle Waffen keine. Schnelle Waffen haben dafür mehr Treffer (Treffereffekte) und setzen die Schildregeneration öfter zurück.
 - **Schildbrecher** (Energie): gleiche Regel für Shieldgate.
 - Verwundbarkeit (Bonusschaden) gibt es nur über eigene Werkzeuge (Ripper, Korrosion), nicht über Durchdringung.
 

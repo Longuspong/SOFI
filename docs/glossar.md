@@ -12,7 +12,7 @@
 | **Typ** | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. | FEST |
 | **Fraktion** | Herkunft eines BACKs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
 | **Signaturwaffe** | Die feste Waffe eines BACKs (abhängig von Fraktion und Typ). | FEST |
-| **Waffenvariante** | Alternative Waffe, freigeschaltet über Ascension. | ENTWURF |
+| **Waffenvariante** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
 | **Ascension** | Aufwertung eines oft gespielten BACKs. | OFFEN |
 | **Chassis** | Vom Spieler gewählte Konfiguration aus Bauform und Material. | FEST |
 | **Bauform** | Bollwerk / Standard / Sturm. Verschiebt Leben und Rüstung gegen Schaden per Faktor. | ENTWURF (Werte) |
@@ -49,7 +49,7 @@
 | **Statusschaden** | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Berechnet in Prozent des auslösenden Treffers. | FEST |
 | **Rohschaden** | Waffenschaden × Chassis-Faktor × Buffs (× Krit), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
 | **Schadensreduktion** | Allgemeine Reduktion auf allen Schaden (z. B. Bulwark), eigene Stufe mit eigenem Deckel. | FEST (Deckel offen) |
-| **Durchdringung** | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. | FEST |
+| **Durchdringung** | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. Nur schwere, langsame Waffen bekommen Durchdringung. | FEST |
 | **Schildbrecher** | Eigenschaft von Energiewaffen: zieht Prozentpunkte vom Shieldgate ab, minimal bis 0. Überschuss verfällt. | FEST |
 | **Leben (HP)** | Primäre Lebensleiste; durch Rüstung geschützt; wird durch Heilung aufgefüllt. | FEST |
 | **Rüstung** | Ganzzahliger Wert, reduziert nur kinetischen Schaden auf Leben (Rüstung 20 = 20 % Reduktion). Deckel 50. | FEST |
