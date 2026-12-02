@@ -104,15 +104,23 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 
 Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Sturm-Tank provoziert weiterhin).
 
-**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Zahlen sind Platzhalter:
+**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Es bestimmt Rüstung, Schildmenge (SP) **und Schildregeneration**. Zahlen sind Platzhalter:
 
-| Material | Rüstung | Shieldgate | Schild | Am besten bekämpft mit |
-|---|---|---|---|---|
-| Stahl | 40 % | 10 % | gering | **Energie** (oder Kinetik mit Durchdringung) |
-| Legierung | 25 % | 25 % | mittel | gemischt |
-| Phase | 10 % | 40 % | hoch | **Kinetik** (oder Energie mit Schildbrecher) |
+| Material | Rüstung | SP | Regen-Verzögerung | Regen-Rate | Charakter |
+|---|---|---|---|---|---|
+| Stahl | 40 % | gering | 6 s | 4 %/s | zäh, Schild erholt sich kaum |
+| Legierung | 25 % | mittel | 4 s | 8 %/s | ausgewogen |
+| Phase | 10 % | hoch | 2 s | 15 %/s | verwundbar, Schild erholt sich schnell |
 
-Durchdringung und Schildbrecher **heben einen Nachteil auf**, statt einen Vorteil zu verdoppeln (siehe 5.4).
+[FEST] **Die Wahl des Materials ist die Frage: zäh oder regenerierend?** Daraus folgen unterschiedliche Builds, z. B. Backline mit Phase-Chassis und Schild-Supportern gegen Backline hinter Tanks mit Stahl-Chassis.
+
+[FEST] **Shieldgate ist kein Material-Wert.** Es kommt vor allem von Shieldern und Buffern. Tanks haben einen kleinen Grundwert (Klassenwert, Platzhalter 10 %); alle anderen Klassen starten bei 0 %.
+
+Folgen für Schadensarten (siehe 5.4):
+- Gegen **Stahl** ist **Energie** stärker (Rüstung bremst Kinetik). Kinetik braucht Durchdringung.
+- Gegen **Phase ohne Shieldgate** ist ebenfalls **Energie** stärker (Faktor 1,0 auf Schild gegen 0,8 bei Kinetik).
+- Erst **Shieldgate vom Support** macht Schilde gegen Energie zäh. **Schildbrecher** ist damit der gezielte Konter gegen Squads mit Schild-Support.
+- Durchdringung und Schildbrecher **heben einen Nachteil auf**, statt einen Vorteil zu verdoppeln.
 
 Fraktionen haben **Resonanzboni** mit bestimmten Materialien. **[OFFEN]** konkrete Resonanzboni.
 
@@ -203,10 +211,11 @@ Ergänzende Regeln:
 - Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % des maximalen Schilds, mindestens aber 20 % des maximalen Lebens** (damit Schildgabe auch auf BACKs mit wenig Schild wirkt).
 - Overshield ist technisch normaler Schild.
 
-**Schildregeneration [ENTWURF]:**
-- Nach 3 s ohne Schaden regeneriert der Schild mit 10 % des Maximums pro Sekunde (Platzhalter). Overshield regeneriert nicht.
-- Jeder Schaden (auch Statusschaden) unterbricht die Regeneration.
-- Zweck: Leben ist Substanz, Schild ist ein Puffer, der sich erholt. Belohnt Fokusfeuer und Schutz der Backline; Dauerdruck und Statusschaden kontern Schilde.
+**Schildregeneration [FEST]:**
+- Verzögerung (Zeit ohne Schaden) und Rate kommen **vom Chassis-Material** (siehe 4.1). Overshield regeneriert nicht.
+- Jeder Schaden (auch Statusschaden) setzt die Verzögerung zurück.
+- Zweck: Leben (HP) ist Substanz, Schild (SP) ist ein Puffer, der sich erholt. HP und SP sind zwei getrennte Systeme mit eigenen Schutzwerten (Rüstung / Shieldgate), eigener Versorgung (Heilung / Schildgabe + Regeneration) und eigenen Builds.
+- Belohnt Fokusfeuer und Schutz der Backline; Dauerdruck und Statusschaden kontern Schilde.
 
 **Elemente [FEST: Einordnung]:**
 - Ein Element ist **keine Schadensart**, sondern ein Zusatz an einer kinetischen oder Energiewaffe, der einen Statuseffekt auslöst (z. B. kinetisch + Kryo, Energie + Thermal).
@@ -399,13 +408,21 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 ## 11. Offene Punkte (nächste Sitzungen)
 
-1. **Elemente und Statuseffekte** im Einzelnen; Schildregeneration bestätigen; Deckel der Schadensreduktion; Rundungsregel
-2. **Stapelregeln** im Detail
-3. **Spielfeld und Aufstellung** (Raster, Zonen, Arenaformen)
-4. Typen der Klasse Mage\* final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
-5. Traits von Ferronova und Iskaria; Material-Resonanzboni
-6. Operator-Fähigkeiten des Mutterschiffs
-7. Ascension-System im Detail
-8. Ökonomie: Ressourcen, Ingame-Währung, Loot
-9. Rätsel im Terrain
-10. Finale Namen (Klassen mit \*, Spieltitel)
+**A. Nötig für den Kampf-Prototyp** (in dieser Reihenfolge):
+1. **Spielfeld und Aufstellung** (Raster, Zonen, Arenaformen, Maßstab)
+2. **Kampfablauf:** Start (Launch/Landung), Bewegung und Grund-Zielwahl, Reichweiten, Angriffstempo, **Kampfende und Zeitlimit** (was passiert bei Patt?)
+3. **Stapelregeln** im Detail; **Krit-Regeln** (z. B. Stalker)
+4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Materialien
+5. **Eine Operator-Fähigkeit** fürs MVP
+6. **Mindestens ein Element** fürs MVP; Deckel der Schadensreduktion; Rundungsregel
+7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen
+
+**B. Kann nach dem Kampf-Prototyp kommen:**
+8. Restliche Elemente und Statuseffekte
+9. Typen der Klasse Mage\* final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
+10. Traits von Ferronova und Iskaria; Material-Resonanzboni
+11. Weitere Operator-Fähigkeiten
+12. Ascension-System im Detail
+13. Ökonomie: Ressourcen, Ingame-Währung, Loot
+14. Rätsel im Terrain
+15. Finale Namen (Klassen mit \*, Spieltitel)
