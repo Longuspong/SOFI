@@ -29,6 +29,8 @@
 | **Angriff** | Eine Angriffsaktion. Eine Salve oder ein Flächenschuss ist **ein** Angriff. Pulse zählen Angriffe. | FEST |
 | **Treffer** | Jedes Mal, wenn ein Gegner getroffen wird (auch wenn ein Schild ihn aufnimmt). Drei Stiche = 3 Treffer; Flächenschuss auf 4 Gegner = 4 Treffer. | FEST |
 | **Treffereffekt** | Effekt, der je Treffer auslöst (On-Hit), z. B. Ripper, Elemente. | FEST |
+| **Volltreffer** | Treffer mit erhöhtem Schaden, der immer durch eine Regel garantiert ist (Fähigkeit, Passive, Effekt). Ersetzt den zufälligen kritischen Treffer; eine Krit-Chance gibt es nicht. | FEST (Höhe/Details offen) |
+| **Verstärkter Treffer** | Treffer mit Bonus, getrennt vom Volltreffer. Ein Treffer kann beides zugleich sein. | ENTWURF (Definition offen) |
 | **Waffenfähigkeit** | Fähigkeit der Waffe, ausgelöst durch den Puls. | FEST |
 | **Puls** | Auslösemechanik der Waffenfähigkeit. Hat nichts mit Energieschaden zu tun. | FEST |
 | **Hitpuls\*** | Auslösen nach N Angriffen, die mindestens ein Ziel treffen. Anzeige: Segmente. Umbenennung in „Attackpuls“ wird geprüft. | FEST (Name offen) |
@@ -47,7 +49,7 @@
 | **Kinetischer Schaden** | Waffen-Schadensart. Auf Leben × (1 − Rüstung), auf Schild ×0,8. | FEST |
 | **Energieschaden** | Waffen-Schadensart. Auf Schild × (1 − Shieldgate), auf Leben ×0,8. | FEST |
 | **Statusschaden** | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Berechnet in Prozent des auslösenden Treffers. | FEST |
-| **Rohschaden** | Waffenschaden × Chassis-Faktor × Buffs (× Krit), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
+| **Rohschaden** | Waffenschaden × Chassis-Faktor × Buffs (× Volltreffer / Verstärkung), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
 | **Schadensreduktion** | Allgemeine Reduktion auf allen Schaden (z. B. Bulwark), eigene Stufe mit eigenem Deckel. | FEST (Deckel offen) |
 | **Durchdringung** | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. Nur schwere, langsame Waffen bekommen Durchdringung. | FEST |
 | **Schildbrecher** | Eigenschaft von Energiewaffen: zieht Prozentpunkte vom Shieldgate ab, minimal bis 0. Überschuss verfällt. | FEST |

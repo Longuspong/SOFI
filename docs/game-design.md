@@ -226,7 +226,7 @@ Ergänzende Regeln:
 
 **Schadensformel [FEST]:**
 ```
-1. Rohschaden      R  = Waffenschaden × Chassis-Faktor × Buffs (× Krit)
+1. Rohschaden      R  = Waffenschaden × Chassis-Faktor × Buffs (× Volltreffer / Verstärkung)
 2. Reduktion       R  = R × (1 − Schadensreduktion)   ← allgemeine Stufe, z. B. Bulwark
 3. Schild          f_S = Kinetik 0,8 | Energie (1 − wirksames Shieldgate) | Status 1,0
                    Schildschaden = min(Schild, R × f_S)
@@ -238,6 +238,12 @@ Ergänzende Regeln:
 - Bricht ein Schild mitten im Treffer, läuft der **Rohschaden** auf das Leben über (keine doppelte Reduktion).
 - **Schadensreduktion** ist eine eigene Stufe für Typ-Effekte (z. B. Bulwark), wirkt auf allen Schaden und hat einen eigenen Deckel. **[OFFEN]** Höhe des Deckels.
 - Intern wird **ganzzahlig in Promille** gerechnet (deterministisch). **[OFFEN]** Rundungsregel.
+
+**Volltreffer und verstärkte Treffer [FEST: Grundsatz]:**
+- Es gibt **keinen zufälligen kritischen Schaden** und keine Krit-Chance.
+- Ein **Volltreffer** ist immer **garantiert** durch eine Regel, z. B. eine Fähigkeit („der nächste Angriff ist ein Volltreffer“), eine Passive oder einen anderen Effekt. Damit bleibt der Kampf deterministisch und nachvollziehbar.
+- Davon getrennt gibt es den **verstärkten Treffer**. Ein verstärkter Treffer ist nicht automatisch ein Volltreffer und umgekehrt. Ein Treffer kann beides zugleich sein; dann wirken beide.
+- **[OFFEN]** Höhe, Verrechnung und Details: siehe `klaerung-treffer-und-stapel.md`, Block 1.
 
 **Overshield [FEST]:**
 - Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % der maximalen SP**. Keine Kopplung an das Leben.
@@ -260,7 +266,7 @@ Ergänzende Regeln:
 
 - Gleiche Passiven stapeln nicht – nur die stärkste wirkt.
 - Kontrolleffekte nutzen sich ab: Nach Betäubung/Provokation ist das Ziel kurz immun.
-- **[OFFEN]** dedizierte Sitzung: welche Effekte stapeln, wie lange Immunität, Reihenfolge bei gleichzeitigen Effekten.
+- **[OFFEN]** dedizierte Sitzung: welche Effekte stapeln, wie lange Immunität, Reihenfolge bei gleichzeitigen Effekten. Arbeitsliste: `klaerung-treffer-und-stapel.md`, Blöcke 3–7.
 
 ---
 
@@ -359,7 +365,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 | Typ | Passive | Verhalten | Stärke | Schwäche |
 |---|---|---|---|---|
 | **Berserker** | *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben | nächstes Ziel, weicht nie | lange Kämpfe; Synergie mit Sustainern | Burst, Betäubung |
-| **Stalker** | *Sprung:* springt zu Kampfbeginn auf das schwächste Backline-Ziel; erster Treffer kritisch | Ziele mit wenig max. Leben | tötet Backline | danach isoliert; Warden/Bastion |
+| **Stalker** | *Sprung:* springt zu Kampfbeginn auf das schwächste Backline-Ziel; erster Treffer ist ein Volltreffer | Ziele mit wenig max. Leben | tötet Backline | danach isoliert; Warden/Bastion |
 | **Ripper** | *Zerfetzen:* −5 % Rüstung je Treffer, max. −50 %, gilt für alle Angreifer | Ziel mit der meisten Rüstung | gegen Tanks/Stahl | gegen Phase-Chassis |
 
 ### Ranged\*
@@ -511,7 +517,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 **A. Nötig für den Kampf-Prototyp** (in dieser Reihenfolge):
 1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
 2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Name „Hitpuls“/„Attackpuls“, Steigerungskurve des Virusschadens
-3. **Stapelregeln** im Detail; **Krit-Regeln** (z. B. Stalker)
+3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
 4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Materialien
 5. **Eine Operator-Fähigkeit** fürs MVP
 6. **Mindestens ein Element** fürs MVP; Deckel der Schadensreduktion; Rundungsregel
