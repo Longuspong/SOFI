@@ -51,7 +51,7 @@
 | **Durchdringung** | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. | FEST |
 | **Schildbrecher** | Eigenschaft von Energiewaffen: zieht Prozentpunkte vom Shieldgate ab, minimal bis 0. Überschuss verfällt. | FEST |
 | **Leben (HP)** | Primäre Lebensleiste; durch Rüstung geschützt; wird durch Heilung aufgefüllt. | FEST |
-| **Rüstung** | Direkter Prozentwert, reduziert nur kinetischen Schaden auf Leben. Deckel 50 %. | FEST |
+| **Rüstung** | Ganzzahliger Wert, reduziert nur kinetischen Schaden auf Leben (Rüstung 20 = 20 % Reduktion). Deckel 50. | FEST |
 | **Schild (SP)** | Shieldpoints. Zweite Lebensleiste, wird zuerst getroffen; durch Shieldgate geschützt; wird durch Schildgabe und Regeneration aufgefüllt. | FEST |
 | **Shieldgate** | Direkter Prozentwert, reduziert nur Energieschaden auf Schild. Deckel 50 %. Kein Material-Wert: kommt vor allem von Shieldern/Buffern; Tanks haben einen kleinen Grundwert. | FEST |
 | **Heilung** | Füllt nur Leben auf. | FEST |
@@ -61,3 +61,19 @@
 | **Element** | Zusatz an einer kinetischen oder Energiewaffe, der einen Statuseffekt auslöst. Keine Schadensart. Arbeitsentwurf: Thermal, Kryo, EMP, Korrosion. | FEST (Einordnung) / OFFEN (Liste) |
 | **Statuseffekt** | Zeitlich begrenzter Zustand durch ein Element. | OFFEN |
 | **Stapeln** | Regeln, ob und wie gleiche Effekte sich addieren. | OFFEN |
+
+## Spielfeld und Ablauf
+
+| Begriff | Definition | Status |
+|---|---|---|
+| **Feld** | Längeneinheit: Breite eines Hexfelds der Aufstellung. Reichweite, Radien und Tempo werden in Feldern angegeben. | FEST |
+| **Aufstellung** | Platzierung der BACKs auf dem Hexraster vor dem Kampf. | FEST |
+| **Kollisionskreis** | Platz, den ein BACK im Kampf belegt; BACKs überlappen nie. | FEST |
+| **Schritt (Tick)** | Ein Rechenschritt der Simulation (20 pro Sekunde). | FEST |
+| **Angriffsprofil** | Vorlauf, Zustellart und Tempo bzw. Aufbauzeit eines Angriffs. | FEST |
+| **Vorlauf** | Zeit des Ausholens vor dem Auslösen. | FEST |
+| **Zustellart** | Wie ein Angriff ankommt: Bolzen, Kugel, Laser, Mörser/Pfeil, Stich, Schlag, Drehung … | ENTWURF |
+| **Einschlag** | Moment, in dem der Schaden entsteht. | FEST |
+| **Salve** | Angriff aus mehreren Teiltreffern. | ENTWURF |
+| **Attackspeed** | Angriffstempo als ganze Zahl. Vorschlag: Angriffe pro Minute. | OFFEN |
+| **Virusschaden\*** | Ab Zeit X steigender absoluter Schaden in % des max. Lebens, beendet jeden Kampf. | FEST (Werte, Name, Lore offen) |

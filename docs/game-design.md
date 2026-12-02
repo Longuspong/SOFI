@@ -64,11 +64,28 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
 - **Ascension** [ENTWURF]: BACKs, die man oft spielt, lassen sich aufwerten und schalten alternative Waffenvarianten frei („der Grind lohnt sich“).
 
-### 3.3 Arenen [ENTWURF]
+### 3.3 Spielfeld, Arenen und Aufstellung
 
-- Feste Arenen, Form abhängig vom Terrain: **länglich** (Long-Range-Gegner), **rund** (Skirmisher) usw.
-- Hochformat: lange Achse vertikal, eigenes Team unten, Gegner oben.
-- **[OFFEN]** Spielfeld-Struktur, Aufstellungszonen, Raster ja/nein → eigene Sitzung.
+**Spielfeld [FEST]: Mischform.**
+- **Aufstellung auf einem Hexraster** im eigenen Aufstellungsbereich (unten, Hochformat; Gegner oben).
+- **Im Kampf freie Bewegung** auf einer kontinuierlichen Fläche. Das Raster verschwindet nach der Aufstellung.
+- Jeder BACK hat einen **Kollisionskreis** (Radius abhängig von der Größe). BACKs überlappen nie; ein einfaches, deterministisches Ausweichverhalten hält sie auseinander. Positionen werden intern ganzzahlig gerechnet, ohne Physik-Engine.
+- Grund: Ein reines Hexraster wäre zu starr (Bewegung nur in ganzen Feldern, Positionierung zu grob, Flächenschaden würde feldgenau bestrafen).
+
+**Längeneinheit [FEST]:** **1 Feld** = Breite eines Hexfelds der Aufstellung. Reichweiten, Radien und Bewegungstempo werden in Feldern angegeben und im freien Raum als Abstand gemessen. Es gibt kein unsichtbares Raster im Kampf.
+
+**Arenen [ENTWURF]:**
+- Feste Arenen, Form abhängig vom Terrain: **länglich** (Fernkampf, Richtwert 7 × 14 Felder), **rund** (Skirmish, Richtwert 11 Felder Durchmesser). Später auch mit Hindernissen.
+- Hochformat: lange Achse vertikal.
+
+**Aufstellung [FEST]:**
+- Frei per Ziehen und Ablegen auf Hexfelder.
+- **Formationen je Squad speicherbar.**
+- **„Automatisch aufstellen“** schlägt eine Aufstellung nach **gesundem Menschenverstand** vor (feste Regeln, z. B. Tanks vorn, Backline hinten, Supporter hinter der Front). Es simuliert **nichts** und kennt weder den Seed noch das Kampfergebnis. Kein Taktik-Cheat.
+- Wilde Rudel: gegnerische Aufstellung sichtbar. Mutterschiffe: nur die gegnerischen BACKs sichtbar, Aufstellung blind.
+- „Nächster BACK“ (z. B. Warden) = geringster Abstand bei der Aufstellung; bei Gleichstand der weiter vorne.
+
+**Landung [FEST]:** Nach dem Bestätigen der Aufstellung landen die BACKs auf ihren Feldern. Das ist **nur Show** zur Überbrückung (ca. 1–2 s, überspringbar). Die Simulation startet danach.
 
 ---
 
@@ -229,6 +246,62 @@ Ergänzende Regeln:
 - Gleiche Passiven stapeln nicht – nur die stärkste wirkt.
 - Kontrolleffekte nutzen sich ab: Nach Betäubung/Provokation ist das Ziel kurz immun.
 - **[OFFEN]** dedizierte Sitzung: welche Effekte stapeln, wie lange Immunität, Reihenfolge bei gleichzeitigen Effekten.
+
+---
+
+### 5.6 Kampfablauf
+
+**Takt [FEST]:** Die Simulation rechnet in festen Schritten (20 pro Sekunde). Die Grafik zeichnet dazwischen flüssig. Alle Zeiten intern in ganzen Millisekunden.
+
+**Gleichzeitigkeit [FEST]:** Alle BACKs entscheiden im selben Schritt; Schaden wird danach gemeinsam verrechnet. Zwei BACKs können sich gegenseitig ausschalten.
+
+**Zielwahl [FEST]:**
+- Grundregel (wenn der Typ nichts anderes vorgibt): nächster Gegner; bei Gleichstand der mit dem niedrigsten Leben in Prozent; danach feste Reihenfolge.
+- Ein BACK **bleibt an seinem Ziel**, statt ständig zu wechseln.
+- **Neubewertung bei Ereignissen:** Das Ziel wird neu gewählt, wenn das Ziel stirbt oder unerreichbar wird, wenn der BACK selbst verschoben wird (Push, Pull, Sprung, Teleport), wenn eine Provokation endet oder wenn eine Typ- oder Waffenregel es verlangt (z. B. Stalker springt auf ein Ziel, das er erledigen kann, und bleibt dort). Er läuft nicht zu seinem alten Ziel zurück.
+
+**Angriffsablauf [FEST]:** Schaden entsteht erst **beim Einschlag**, nicht beim Ausholen.
+```
+Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Schwung) ──► Einschlag = Schaden
+```
+- Jede Waffe hat ein **Angriffsprofil**: Vorlauf, Zustellart, Tempo bzw. Aufbauzeit.
+- Die Einschlagszeit wird beim Auslösen fest berechnet; Fernkampfangriffe treffen immer. Stirbt das Ziel vorher, verpufft der Angriff (Überschussschaden ist verschwendet).
+- **Salven und Mehrfachtreffer** sind möglich (z. B. drei kleine Stiche statt eines Angriffs).
+- **[OFFEN]** Zählt eine Salve als ein Treffer für den Hitpuls? (Vorschlag: ja, eine Salve = ein Angriff.) Was passiert, wenn das Ziel während des Ausholens stirbt? (Vorschlag: Angriff bricht ab, Intervall läuft normal weiter.)
+
+**Zustellarten [ENTWURF]** – je eine eigene, angedeutete Optik:
+
+| Fernkampf | Wirkung |
+|---|---|
+| **Bolzen** | schnell, gerade, nicht sofort |
+| **Kugel** | sehr schnell, Mündungsfeuer und Schweif |
+| **Laser** | fast sofort; statt Flugzeit eine kurze Aufbauzeit |
+| **Mörser / Pfeil** | hoher Bogen, langsam; typisch für Flächenschaden |
+| *weitere Kandidaten* | Rakete (zielsuchend, langsam), Strahl (dauerhaft, Schaden in Intervallen), Kette (springt über), Welle/Kegel |
+
+| Nahkampf | Wirkung |
+|---|---|
+| **Stich** | schnell, einzelnes Ziel |
+| **Schlag / Hieb** | wuchtig, einzelnes Ziel |
+| **Drehung** | Fläche um den BACK |
+| *weitere Kandidaten* | Stoß/Ramme, Haken/Greifen (Pull) |
+
+**Kampfende [FEST]:**
+- Sieg, wenn eine Seite ausgeschaltet ist.
+- **Ab Zeit X** beginnt **Virusschaden**\* (Arbeitsname, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste BACK überlebt**.
+- **Kämpfe mit Ziel (Objective):** Nach **5 Minuten** ist das Ziel erreicht oder nicht erreicht.
+- Gleichstand (beide Seiten fallen im selben Schritt): zählt gegen den Spieler; bei Stützpunkten gewinnt der Verteidiger.
+- **[OFFEN]** Wert für X (Richtwert 60–90 s); ob Virusschaden SP ignoriert (Vorschlag: ja, geht direkt auf Leben); Ziele der Objective-Kämpfe.
+- Optional: doppelte Kampfgeschwindigkeit.
+
+**Operator-Eingaben [FEST]:** werden auf den Schritt genau gespeichert. Replay = Seed + beide Aufstellungen + Eingaben.
+
+### 5.7 Anzeige von Werten [FEST]
+
+**Kommas sind der Feind.** Alle Werte für Spieler werden als **ganze Zahlen** angezeigt, die man sofort richtig versteht:
+- „Rüstung 20“ statt „20 %“ (bedeutet 20 % Reduktion), ebenso Shieldgate.
+- Angriffstempo als ganze Zahl. **[OFFEN]** Vorschlag: **Attackspeed = Angriffe pro Minute** (z. B. 50 = alle 1,2 s), damit „höher = schneller“ gilt.
+- Intern wird in Millisekunden und Promille gerechnet.
 
 ---
 
@@ -410,8 +483,8 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 ## 11. Offene Punkte (nächste Sitzungen)
 
 **A. Nötig für den Kampf-Prototyp** (in dieser Reihenfolge):
-1. **Spielfeld und Aufstellung** (Raster, Zonen, Arenaformen, Maßstab)
-2. **Kampfablauf:** Start (Launch/Landung), Bewegung und Grund-Zielwahl, Reichweiten, Angriffstempo, **Kampfende und Zeitlimit** (was passiert bei Patt?)
+1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
+2. Kampfablauf: Rest-Punkte aus 5.6/5.7 (Salven-Zählung, Abbruch beim Ausholen, Zeit X, Virusschaden und SP, Attackspeed-Einheit)
 3. **Stapelregeln** im Detail; **Krit-Regeln** (z. B. Stalker)
 4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Materialien
 5. **Eine Operator-Fähigkeit** fürs MVP
