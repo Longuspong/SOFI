@@ -8,32 +8,39 @@ Status: ☐ offen · ☑ entschieden
 
 ---
 
-## Block 1 – Volltreffer und verstärkte Treffer
+## Block 1 – Verstärkung und Volltreffer
 
-**Bereits entschieden:**
-- ☑ **Kein zufälliger kritischer Schaden.** Es gibt keine Krit-Chance als Wert.
-- ☑ Stattdessen gibt es den **Volltreffer**. Er ist deterministisch und immer garantiert durch eine Regel, z. B. durch eine Fähigkeit („der nächste Angriff ist ein Volltreffer“), eine Passive oder einen sonstigen Effekt.
-- ☑ Davon getrennt gibt es den **verstärkten Treffer**. Ein verstärkter Treffer ist nicht automatisch ein Volltreffer und umgekehrt. Ein Treffer kann aber beides zugleich sein; dann wirken beide.
+**Entschieden** (übernommen in `game-design.md` 5.4 und ins Glossar):
+- ☑ Es gibt keinen kritischen Angriff oder Treffer und keinen Zufall beim Schaden.
+- ☑ **Schaden** ist alles, was Leben oder Schild abzieht.
+- ☑ **Verstärkung** erhöht den Rohschaden um einen Prozentwert. Sie bezieht sich entweder auf **Treffer**, auf **Angriffe** (alle Treffer eines normalen Angriffs) oder auf den **gesamten Schaden** der Einheit (auch Fähigkeiten, Passiven, Statusschaden).
+- ☑ Passive Verstärkung kommt von einer Bedingung (z. B. Debuff am Ziel). Bei aktiver Verstärkung setzt der Angreifer selbst etwas ein (z. B. SP).
+- ☑ **Normaler Angriff** = Aktion der Waffe. Fähigkeiten profitieren von Angriffs-Verstärkungen und können Volltreffer sein **nur, wenn sie einen normalen Angriff auslösen**. Fähigkeiten ohne normalen Angriff laden den Hitpuls nicht.
+- ☑ **Volltreffer** = Verstärkung um +100 % für einen ganzen normalen Angriff, also für jeden seiner Treffer.
+- ☑ Quellen für Volltreffer sind immer **feste Regeln**: nach Kill, nach Sprung, jeder dritte Angriff, Fähigkeit „nächster Angriff ist ein Volltreffer“ usw.
+- ☑ **Alle Verstärkungen addieren sich** (Volltreffer + 20 % = +120 %; zwei Volltreffer = +200 %).
+- ☑ Ein Volltreffer-Angriff, den eine Hitpuls-Fähigkeit vorbereitet hat, zählt ganz normal für den Hitpuls.
+- ☑ Stalker: „der erste Angriff nach dem Sprung ist ein Volltreffer“ (alle Stiche). Das folgt aus der Regel oben.
 
-**Zu klären:**
+**Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 1.1 | Was genau ist ein **verstärkter Treffer**? Ist es jeder Treffer mit Schadensbuff, oder nur ein Treffer, den eine Regel gezielt verstärkt (z. B. „nächster Angriff +50 %“)? Sind dauerhafte Buffs (Berserker, Warden-Bindung) davon getrennt? | Verstärkt = von einer Regel einzeln markierter Treffer mit eigenem Bonus. Dauerhafte Buffs sind normale Schadensbuffs, keine Verstärkung. |
-| 1.2 | Höhe des Volltreffers: ein **fester, einheitlicher Faktor** (z. B. ×2) oder je Quelle verschieden? | Einheitlich ×2, damit „Volltreffer“ überall dasselbe bedeutet. |
-| 1.3 | Gibt es Werte, die den Volltreffer **verstärken** (z. B. „Volltreffer-Schaden +X“)? | Vorerst nein (Power-Creep-Hebel). |
-| 1.4 | Wie verrechnen sich Volltreffer und Verstärkung, wenn ein Treffer beides ist: **addiert** (×2 + 50 % = ×2,5) oder **multipliziert** (×2 × 1,5 = ×3)? | Addiert, damit die Werte überschaubar bleiben. |
-| 1.5 | Volltreffer + Volltreffer: Zwei Regeln machen denselben Treffer zum Volltreffer. Ist das wirkungslos (ja/nein-Zustand), oder geht die zweite Ladung auf den nächsten Treffer über? | Ja/nein-Zustand; eine Ladung wird nur verbraucht, wenn sie wirkt (siehe 1.7). |
-| 1.6 | Gilt ein Volltreffer **pro Treffer oder pro Angriff**? Stalker sticht dreimal: Ist nur der erste Stich ein Volltreffer oder die ganze Salve? Flächenschuss auf 4 Gegner: alle 4 Treffer? | Die auslösende Regel sagt es. Standard: „nächster Angriff“ = alle Treffer dieses Angriffs, „nächster Treffer“ = nur einer. |
-| 1.7 | Was passiert mit einem garantierten Volltreffer, wenn der Angriff **verpufft** (Ziel stirbt vorher, Abbruch)? Ist er verbraucht oder bleibt er geladen? | Bleibt geladen, bis ein Treffer landet. |
-| 1.8 | Verfällt ein geladener Volltreffer nach einer Zeit? | Nein, im MVP nicht. |
-| 1.9 | Stelle in der Schadensformel: Stufe 1 (Rohschaden), also vor Schild und Reduktion, mit Überlauf bei Schildbruch? | Ja, wie bisher. |
-| 1.10 | Bekommt der **Statusschaden**, der in Prozent des auslösenden Treffers berechnet wird, den Volltreffer und die Verstärkung mit? | Nein, er rechnet vom Rohschaden ohne Volltreffer und ohne Verstärkung. |
-| 1.11 | Können **Fähigkeiten** Volltreffer sein? Können **Heilung und Schildgabe** „voll“ treffen? | Fähigkeiten nur, wenn ihre Regel es sagt. Heilung und Schildgabe nie. |
-| 1.12 | Löst ein Volltreffer **eigene Effekte** aus (z. B. „bei Volltreffer: …“)? Dürfen Passiven darauf reagieren? | Ja, als Auslöser erlaubt; mit Bedacht einsetzen. |
-| 1.13 | **Sniper:** Ist „erster Schuss auf ein neues Ziel +100 %“ ein Volltreffer oder ein verstärkter Treffer? **Stalker:** „erster Treffer kritisch“ wird zu „erster Treffer ist ein Volltreffer“? | Sniper = Volltreffer + durchdringend; Stalker = Volltreffer. Damit gibt es ein Konzept statt zwei. |
-| 1.14 | **Lesbarkeit:** Wie sieht man Volltreffer und verstärkte Treffer? Unterscheiden sie sich in der Anzeige? Sieht man einen geladenen Volltreffer am BACK? | Unterschiedliche Schadenszahl bzw. Einschlag-Effekt; ein geladener Volltreffer ist am Modell sichtbar. |
-| 1.15 | Gibt es Gegenwehr, also Effekte, die Volltreffer abschwächen oder verhindern (z. B. für Tanks)? | Vorerst nein; Schadensreduktion und Schild genügen. |
+| 1.1 | **Allgemeine Schadensbuffs** (Berserker +60 %, Warden-Bindung +20 %, Trait-Boni): Sind das ebenfalls Verstärkungen, also im selben additiven Topf? Bleibt der **Chassis-Faktor** ein eigener Faktor? | Ja, ein Topf für alle Prozentwerte. Der Chassis-Faktor bleibt ein eigener Faktor (er ist ein Grundwert, kein Buff). |
+| 1.2 | **Deckel** für die Summe der Verstärkungen? (Das Schild-Beispiel allein kann +250 % geben, mit Volltreffer +350 %.) | Ja, z. B. +300 %; Höhe per Simulation. |
+| 1.3 | **Statusschaden** berechnet sich in % des auslösenden Treffers. Zählen die Verstärkungen dieses Treffers mit? Wenn ja, wirkt „+20 % gesamter Schaden“ doppelt (einmal im Treffer, einmal im Status). | Status rechnet vom Treffer **ohne** Verstärkungen; nur Verstärkungen auf den gesamten Schaden wirken direkt auf den Statusschaden. |
+| 1.4 | „**Jeder dritte Treffer**“ als Quelle: Wird dann der *nächste Angriff* zum Volltreffer, oder kann auch ein **einzelner Treffer** ein Volltreffer sein? | Die Zählung darf über Treffer laufen; der Volltreffer gilt immer für den nächsten ganzen Angriff. |
+| 1.5 | Dieselbe Quelle lädt **zweimal** „nächster Angriff ist ein Volltreffer“, bevor angegriffen wird: doppelter Volltreffer auf einem Angriff oder zwei Volltreffer-Angriffe nacheinander? | Nacheinander (gleiche Quelle = Ladungen). Verschiedene Quellen auf demselben Angriff = +200 %. |
+| 1.6 | **Verpuffter Angriff** (Ziel stirbt im Ausholen, Projektil verpufft): Ist die Ladung verbraucht? | Bleibt geladen, bis ein Angriff trifft. |
+| 1.7 | Verfällt eine **geladene Verstärkung** nach einer Zeit? | Nein, außer die Regel sagt es. |
+| 1.8 | „**3 Treffer verstärkt**“, aber der Mörser trifft 5 Gegner: Welche 3 bekommen die Verstärkung? | Feste Reihenfolge: zuerst das anvisierte Ziel, danach nach Abstand zum Einschlag, dann nach fester ID. |
+| 1.9 | **Heilung und Schildgabe:** Werden sie von Schadens-Verstärkungen nie berührt? Brauchen sie ein eigenes Gegenstück? | Nie berührt; eigene „Heilverstärkung“ später beim Amplifier. |
+| 1.10 | **Aktive Verstärkung mit SP:** Ist das Verbrauchen eigener SP Schaden? Setzt es die Verzögerung der Schildregeneration zurück? | Kein Schaden, setzt aber die Verzögerung zurück (sonst wäre es gratis). |
+| 1.11 | Darf ein Volltreffer **weitere Effekte auslösen** („bei Volltreffer: …“)? | Ja, als Auslöser erlaubt; sparsam. |
+| 1.12 | **Sniper:** „erster Schuss auf ein neues Ziel +100 %“ wird zu „ist ein Volltreffer“ (+ durchdringend)? | Ja. |
+| 1.13 | **Lesbarkeit:** Wie sieht man Volltreffer, Verstärkung und geladene Ladungen? | Volltreffer: eigener Einschlag-Effekt und große Zahl; Verstärkung: getönte Zahl; geladene Ladung am Modell sichtbar. |
+| 1.14 | **Gegenwehr:** Gibt es Effekte, die Volltreffer oder Verstärkungen abschwächen? | Vorerst nein. |
+| 1.15 | Du schreibst „Attack Puls“: Ist die Umbenennung **Hitpuls → Attackpuls** damit entschieden? | Ja, da der Puls Angriffe zählt. |
 
 ---
 

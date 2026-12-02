@@ -29,8 +29,9 @@
 | **Angriff** | Eine Angriffsaktion. Eine Salve oder ein Flächenschuss ist **ein** Angriff. Pulse zählen Angriffe. | FEST |
 | **Treffer** | Jedes Mal, wenn ein Gegner getroffen wird (auch wenn ein Schild ihn aufnimmt). Drei Stiche = 3 Treffer; Flächenschuss auf 4 Gegner = 4 Treffer. | FEST |
 | **Treffereffekt** | Effekt, der je Treffer auslöst (On-Hit), z. B. Ripper, Elemente. | FEST |
-| **Volltreffer** | Treffer mit erhöhtem Schaden, der immer durch eine Regel garantiert ist (Fähigkeit, Passive, Effekt). Ersetzt den zufälligen kritischen Treffer; eine Krit-Chance gibt es nicht. | FEST (Höhe/Details offen) |
-| **Verstärkter Treffer** | Treffer mit Bonus, getrennt vom Volltreffer. Ein Treffer kann beides zugleich sein. | ENTWURF (Definition offen) |
+| **Normaler Angriff** | Ein Angriff, der eine Aktion der Waffe ist. Eine Fähigkeit zählt nur als normaler Angriff, wenn sie selbst einen normalen Angriff auslöst. | FEST |
+| **Verstärkung** | Erhöht den Rohschaden um einen Prozentwert. Bezieht sich auf Treffer, auf Angriffe (alle Treffer eines normalen Angriffs) oder auf den gesamten Schaden einer Einheit. Passiv (Bedingung, z. B. Debuff am Ziel) oder aktiv (der Angreifer setzt etwas ein). Verstärkungen addieren sich. | FEST |
+| **Volltreffer** | Verstärkung um +100 % für einen ganzen normalen Angriff. Immer durch eine feste Regel ausgelöst, nie durch Zufall; es gibt keine Krit-Chance. Zwei Volltreffer auf einem Angriff = +200 %. | FEST |
 | **Waffenfähigkeit** | Fähigkeit der Waffe, ausgelöst durch den Puls. | FEST |
 | **Puls** | Auslösemechanik der Waffenfähigkeit. Hat nichts mit Energieschaden zu tun. | FEST |
 | **Hitpuls\*** | Auslösen nach N Angriffen, die mindestens ein Ziel treffen. Anzeige: Segmente. Umbenennung in „Attackpuls“ wird geprüft. | FEST (Name offen) |
@@ -49,7 +50,8 @@
 | **Kinetischer Schaden** | Waffen-Schadensart. Auf Leben × (1 − Rüstung), auf Schild ×0,8. | FEST |
 | **Energieschaden** | Waffen-Schadensart. Auf Schild × (1 − Shieldgate), auf Leben ×0,8. | FEST |
 | **Statusschaden** | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Berechnet in Prozent des auslösenden Treffers. | FEST |
-| **Rohschaden** | Waffenschaden × Chassis-Faktor × Buffs (× Volltreffer / Verstärkung), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
+| **Schaden** | Alles, was einem Gegner Leben oder Schild abzieht. | FEST |
+| **Rohschaden** | Waffenschaden × Chassis-Faktor × (1 + Summe der Verstärkungen), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
 | **Schadensreduktion** | Allgemeine Reduktion auf allen Schaden (z. B. Bulwark), eigene Stufe mit eigenem Deckel. | FEST (Deckel offen) |
 | **Durchdringung** | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. Nur schwere, langsame Waffen bekommen Durchdringung. | FEST |
 | **Schildbrecher** | Eigenschaft von Energiewaffen: zieht Prozentpunkte vom Shieldgate ab, minimal bis 0. Überschuss verfällt. | FEST |

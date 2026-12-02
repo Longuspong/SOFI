@@ -226,7 +226,7 @@ Ergänzende Regeln:
 
 **Schadensformel [FEST]:**
 ```
-1. Rohschaden      R  = Waffenschaden × Chassis-Faktor × Buffs (× Volltreffer / Verstärkung)
+1. Rohschaden      R  = Waffenschaden × Chassis-Faktor × (1 + Summe der Verstärkungen)
 2. Reduktion       R  = R × (1 − Schadensreduktion)   ← allgemeine Stufe, z. B. Bulwark
 3. Schild          f_S = Kinetik 0,8 | Energie (1 − wirksames Shieldgate) | Status 1,0
                    Schildschaden = min(Schild, R × f_S)
@@ -239,11 +239,25 @@ Ergänzende Regeln:
 - **Schadensreduktion** ist eine eigene Stufe für Typ-Effekte (z. B. Bulwark), wirkt auf allen Schaden und hat einen eigenen Deckel. **[OFFEN]** Höhe des Deckels.
 - Intern wird **ganzzahlig in Promille** gerechnet (deterministisch). **[OFFEN]** Rundungsregel.
 
-**Volltreffer und verstärkte Treffer [FEST: Grundsatz]:**
-- Es gibt **keinen zufälligen kritischen Schaden** und keine Krit-Chance.
-- Ein **Volltreffer** ist immer **garantiert** durch eine Regel, z. B. eine Fähigkeit („der nächste Angriff ist ein Volltreffer“), eine Passive oder einen anderen Effekt. Damit bleibt der Kampf deterministisch und nachvollziehbar.
-- Davon getrennt gibt es den **verstärkten Treffer**. Ein verstärkter Treffer ist nicht automatisch ein Volltreffer und umgekehrt. Ein Treffer kann beides zugleich sein; dann wirken beide.
-- **[OFFEN]** Höhe, Verrechnung und Details: siehe `klaerung-treffer-und-stapel.md`, Block 1.
+**Verstärkung und Volltreffer [FEST]:**
+- Es gibt **keinen kritischen Angriff oder Treffer** und keinen Zufall beim Schaden.
+- **Schaden** ist alles, was einem Gegner Leben oder Schild abzieht.
+- Eine **Verstärkung** erhöht den **Rohschaden** um einen Prozentwert. Wer was verstärkt, ist genau festgelegt:
+
+| Bezug | Wirkt auf | Beispiel / Folge |
+|---|---|---|
+| **Treffer** | einzelne Treffer | „3 Treffer verstärkt“: Der Berserker muss dreimal schlagen; ein Mörser, der drei Gegner trifft, verbraucht alles mit einem Angriff. |
+| **Angriff** | **alle Treffer** eines normalen Angriffs | „3 Angriffe verstärkt“: Für den Berserker kein Unterschied zu 3 Treffern, der Mörser profitiert stark. |
+| **Gesamter Schaden** der Einheit | **jeder Schaden**: Angriffe, Fähigkeiten, Passiven, Statusschaden | „+20 % Schaden“ |
+
+- **Normaler Angriff** = eine Aktion der Waffe. Eine Fähigkeit profitiert von Angriffs-Verstärkungen und kann ein Volltreffer sein **nur, wenn sie selbst einen normalen Angriff auslöst**. Fähigkeiten, die keinen normalen Angriff auslösen, laden auch den Hitpuls nicht.
+- **Passive Verstärkung:** kommt von einer Bedingung, z. B. ein Debuff am Ziel: „Feuertreffer machen +20 % Schaden.“
+- **Aktive Verstärkung:** Der Angreifer setzt selbst etwas ein, z. B. „Verbrauche bis zu 50 SP; dein nächster Angriff wird um 5 % je verbrauchtem SP verstärkt.“
+- Der **Volltreffer** ist eine Verstärkung um **+100 %**. Er gilt immer für einen **ganzen normalen Angriff**, also für jeden Treffer dieses Angriffs. Salven, Stichfolgen und Mörser profitieren deshalb stark, bekommen Volltreffer aber selten.
+- **Quellen für Volltreffer sind immer feste Regeln**, nie Zufall. Beispiele: nach jedem Kill, nach jedem Sprung, jeder dritte Angriff, oder eine Fähigkeit „der nächste Angriff ist ein Volltreffer“.
+- **Alle Verstärkungen addieren sich:** Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %.
+- **Puls:** Löst eine Hitpuls-Fähigkeit „der nächste Angriff ist ein Volltreffer“ aus, ist der Puls damit verbraucht. Der folgende Volltreffer-Angriff zählt **ganz normal** für den Hitpuls.
+- **[OFFEN]** Restliche Fragen: siehe `klaerung-treffer-und-stapel.md`, Block 1.
 
 **Overshield [FEST]:**
 - Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % der maximalen SP**. Keine Kopplung an das Leben.
@@ -365,7 +379,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 | Typ | Passive | Verhalten | Stärke | Schwäche |
 |---|---|---|---|---|
 | **Berserker** | *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben | nächstes Ziel, weicht nie | lange Kämpfe; Synergie mit Sustainern | Burst, Betäubung |
-| **Stalker** | *Sprung:* springt zu Kampfbeginn auf das schwächste Backline-Ziel; erster Treffer ist ein Volltreffer | Ziele mit wenig max. Leben | tötet Backline | danach isoliert; Warden/Bastion |
+| **Stalker** | *Sprung:* springt zu Kampfbeginn auf das schwächste Backline-Ziel; der erste Angriff nach dem Sprung ist ein Volltreffer | Ziele mit wenig max. Leben | tötet Backline | danach isoliert; Warden/Bastion |
 | **Ripper** | *Zerfetzen:* −5 % Rüstung je Treffer, max. −50 %, gilt für alle Angreifer | Ziel mit der meisten Rüstung | gegen Tanks/Stahl | gegen Phase-Chassis |
 
 ### Ranged\*
