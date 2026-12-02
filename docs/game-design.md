@@ -62,13 +62,38 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - Erweiterung der Basis (im MVP nur angedeutet)
 - Sammeln von BACKs, Chassis, Waffenvarianten
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
-- **Ascension** [ENTWURF]: BACKs, die man oft spielt, lassen sich aufwerten und schalten alternative Waffenvarianten frei („der Grind lohnt sich“).
+- **Waffenvarianten** [FEST]:
+  - Die **Signaturwaffe** (Standard) ist der vorgesehene Weg.
+  - Die **erste Variante** ist ein **Alternativweg** mit anderer Spielweise. Sie ist **früh und günstig erreichbar** (auch für Anfänger: geringe Kosten, niedrige Hürde).
+  - Das Thema der Alternative hängt vom BACK ab, nicht immer „schnell gegen schwer“. Beispiele:
+    - **Sniper:** klassisch langsam und schwer auf große Distanz ↔ blasterartig, viele schnelle Schüsse.
+    - **Tank:** verlangsamend ↔ provozierend.
+    - **Assassine:** gleicher Attackspeed und Schaden, aber Blutung ↔ Treffereffekte lösen doppelt aus.
+  - Varianten sehen der Standardwaffe **optisch ähnlich** (wenig Grafikaufwand).
+- **Ascension** [ENTWURF]: BACKs, die man oft spielt, lassen sich aufwerten („der Grind lohnt sich“). **[OFFEN]** ob darüber weitere Waffenvarianten kommen.
 
-### 3.3 Arenen [ENTWURF]
+### 3.3 Spielfeld, Arenen und Aufstellung
 
-- Feste Arenen, Form abhängig vom Terrain: **länglich** (Long-Range-Gegner), **rund** (Skirmisher) usw.
-- Hochformat: lange Achse vertikal, eigenes Team unten, Gegner oben.
-- **[OFFEN]** Spielfeld-Struktur, Aufstellungszonen, Raster ja/nein → eigene Sitzung.
+**Spielfeld [FEST]: Mischform.**
+- **Aufstellung auf einem Hexraster** im eigenen Aufstellungsbereich (unten, Hochformat; Gegner oben).
+- **Im Kampf freie Bewegung** auf einer kontinuierlichen Fläche. Das Raster verschwindet nach der Aufstellung.
+- Jeder BACK hat einen **Kollisionskreis** (Radius abhängig von der Größe). BACKs überlappen nie; ein einfaches, deterministisches Ausweichverhalten hält sie auseinander. Positionen werden intern ganzzahlig gerechnet, ohne Physik-Engine.
+- Grund: Ein reines Hexraster wäre zu starr (Bewegung nur in ganzen Feldern, Positionierung zu grob, Flächenschaden würde feldgenau bestrafen).
+
+**Längeneinheit [FEST]:** **1 Feld** = Breite eines Hexfelds der Aufstellung. Reichweiten, Radien und Bewegungstempo werden in Feldern angegeben und im freien Raum als Abstand gemessen. Es gibt kein unsichtbares Raster im Kampf.
+
+**Arenen [ENTWURF]:**
+- Feste Arenen, Form abhängig vom Terrain: **länglich** (Fernkampf, Richtwert 7 × 14 Felder), **rund** (Skirmish, Richtwert 11 Felder Durchmesser). Später auch mit Hindernissen.
+- Hochformat: lange Achse vertikal.
+
+**Aufstellung [FEST]:**
+- Frei per Ziehen und Ablegen auf Hexfelder.
+- **Formationen je Squad speicherbar.**
+- **„Automatisch aufstellen“** schlägt eine Aufstellung nach **gesundem Menschenverstand** vor (feste Regeln, z. B. Tanks vorn, Backline hinten, Supporter hinter der Front). Es simuliert **nichts** und kennt weder den Seed noch das Kampfergebnis. Kein Taktik-Cheat.
+- Wilde Rudel: gegnerische Aufstellung sichtbar. Mutterschiffe: nur die gegnerischen BACKs sichtbar, Aufstellung blind.
+- „Nächster BACK“ (z. B. Warden) = geringster Abstand bei der Aufstellung; bei Gleichstand der weiter vorne.
+
+**Landung [FEST]:** Nach dem Bestätigen der Aufstellung landen die BACKs auf ihren Feldern. Das ist **nur Show** zur Überbrückung (ca. 1–2 s, überspringbar). Die Simulation startet danach.
 
 ---
 
@@ -104,13 +129,23 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 
 Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Sturm-Tank provoziert weiterhin).
 
-**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff):
+**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Es bestimmt Rüstung, Schildmenge (SP) **und Schildregeneration**. Zahlen sind Platzhalter:
 
-| Material | Rüstung | Schild | Anfällig für |
-|---|---|---|---|
-| Stahl | hoch | gering | Durchdringend (kinetisch) |
-| Legierung | mittel | mittel | – (keine Spitze) |
-| Phase | gering | hoch | Schildbrecher (Energie) |
+| Material | Rüstung | SP | Regen-Verzögerung | Regen-Rate | Charakter |
+|---|---|---|---|---|---|
+| Stahl | 40 % | gering | 6 s | 4 %/s | zäh, Schild erholt sich kaum |
+| Legierung | 25 % | mittel | 4 s | 8 %/s | ausgewogen |
+| Phase | 10 % | hoch | 2 s | 15 %/s | verwundbar, Schild erholt sich schnell |
+
+[FEST] **Die Wahl des Materials ist die Frage: zäh oder regenerierend?** Daraus folgen unterschiedliche Builds, z. B. Backline mit Phase-Chassis und Schild-Supportern gegen Backline hinter Tanks mit Stahl-Chassis.
+
+[FEST] **Shieldgate ist kein Material-Wert.** Es kommt vor allem von Shieldern und Buffern. Tanks haben einen kleinen Grundwert (Klassenwert, Platzhalter 10 %); alle anderen Klassen starten bei 0 %.
+
+Folgen für Schadensarten (siehe 5.4):
+- Gegen **Stahl** ist **Energie** stärker (Rüstung bremst Kinetik). Kinetik braucht Durchdringung.
+- Gegen **Phase ohne Shieldgate** ist ebenfalls **Energie** stärker (Faktor 1,0 auf Schild gegen 0,8 bei Kinetik).
+- Erst **Shieldgate vom Support** macht Schilde gegen Energie zäh. **Schildbrecher** ist damit der gezielte Konter gegen Squads mit Schild-Support.
+- Durchdringung und Schildbrecher **heben einen Nachteil auf**, statt einen Vorteil zu verdoppeln.
 
 Fraktionen haben **Resonanzboni** mit bestimmten Materialien. **[OFFEN]** konkrete Resonanzboni.
 
@@ -144,9 +179,15 @@ Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer un
 
 | Puls | Regel | Anzeige |
 |---|---|---|
-| **Hitpuls** | Fähigkeit löst nach **N treffenden Angriffen** aus (Hitpuls 4 = nach 4 Treffern). Gezählt werden Angriffe, nicht getroffene Ziele. | **Segmente** |
+| **Hitpuls**\* | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Hitpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente** |
 | **Timepuls** | Klassischer Cooldown. Kein Animation-Cancel: Der laufende Angriff wird beendet, dann wird die Fähigkeit sauber ausgeführt. | **Leiste läuft von rechts nach links ab** |
-| **Combatpuls** | Angreifen gibt *x*, Getroffenwerden gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je BACK einstellbar. | **Leiste füllt sich von links nach rechts** |
+| **Combatpuls** | Jeder eigene Angriff gibt *x*, jeder erlittene Angriff gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je BACK einstellbar. | **Leiste füllt sich von links nach rechts** |
+
+**Angriff und Treffer [FEST]** – zwei getrennte Begriffe:
+- **Angriff** = eine Angriffsaktion. Eine Salve (z. B. drei Stiche) und ein Flächenschuss sind jeweils **ein** Angriff.
+- **Treffer** = jedes Mal, wenn ein Gegner getroffen wird. Drei Stiche = 3 Treffer; ein Artillerieschuss auf 4 Gegner = 4 Treffer.
+- **Pulse zählen Angriffe.** **Treffereffekte** (On-Hit, z. B. Ripper, Elemente) lösen **je Treffer** aus. Ein mehrfach zustechender Stalker löst also mehrere Treffereffekte aus, lädt den Hitpuls aber nur um eins.
+- **[OFFEN]** Name: Da der Hitpuls Angriffe zählt, ist eine Umbenennung (Vorschlag: **Attackpuls**) zu prüfen.
 
 Ergänzende Regeln:
 - Ein Treffer auf einen Schild zählt als Treffer (der Schild ist eine Lebensleiste, siehe 5.4).
@@ -155,38 +196,138 @@ Ergänzende Regeln:
 - Timepuls- und Combatpuls-Leiste werden zusätzlich leicht unterschiedlich eingefärbt.
 - Begriff „Puls“ ist bewusst getrennt von „Energieschaden“: Es gibt keine inhaltliche Verbindung.
 
-### 5.4 Schaden und Verteidigung [ENTWURF]
+### 5.4 Schaden und Verteidigung
 
-**Schadensarten [FEST]:** Kinetisch, Energie.
+**Schadensarten [FEST]:**
+- **Kinetisch** und **Energie** – jeder Waffentreffer ist genau eines von beiden.
+- **Statusschaden** – nur der Schaden, den ein Statuseffekt selbst verursacht (z. B. Brand). Keine Waffen-Schadensart.
 
-**Waffeneigenschaften [ENTWURF]:**
-- **Durchdringend** (kinetisch): ignoriert einen Teil der Rüstung.
-- **Schildbrecher** (Energie): verstärkter Schaden gegen Schild.
+**Zwei Lebensleisten [FEST]:**
+- **Leben (HP)** – geschützt durch **Rüstung**. Wird durch **Heilung** aufgefüllt.
+- **Schild** – zweite Lebensleiste, wird **zuerst** getroffen. Geschützt durch **Shieldgate**. Wird durch **Schildgabe** aufgefüllt. Heilung und Schildgabe sind getrennt.
 
-**Verteidigung:**
-- **Leben (HP)** – geschützt durch **Rüstung**.
-- **Schild** – eine **zweite Lebensleiste**, kein Effekt. Rüstung wirkt **nicht** auf den Schild. Der Schild hat einen eigenen Schutzwert (Arbeitsname: *Schildhärte*\*).
+**Wirkungsmatrix [FEST]:**
 
-**Entwurf der Schadensformel:**
+| | auf Schild | auf Leben |
+|---|---|---|
+| **Kinetisch** | ×0,8 (Shieldgate wirkt nicht) | × (1 − Rüstung) |
+| **Energie** | × (1 − Shieldgate) | ×0,8 (Rüstung wirkt nicht) |
+| **Statusschaden** | ×1,0 | ×1,0 |
+
+- **Rüstung** wirkt nur gegen kinetischen Schaden und nur auf Leben. **Shieldgate** wirkt nur gegen Energieschaden und nur auf Schild.
+- Beide sind **direkte Prozentwerte** („Rüstung 35“ = 35 %) mit **Deckel 50 %** nach allen Buffs. Überschuss verfällt; die Anzeige macht das sichtbar.
+- **Kipp-Schwelle 20 %:** Über 20 % Rüstung ist Energie gegen Leben stärker; über 20 % Shieldgate ist Kinetik gegen Schild stärker.
+
+**Waffeneigenschaften [FEST]:**
+- **Durchdringung** (kinetisch): zieht Prozentpunkte von der Rüstung ab. `wirksame Rüstung = max(0, Rüstung − Durchdringung)`. Keine negative Rüstung; Überschuss verfällt.
+- **Designregel [FEST]:** Weil Rüstung rein prozentual wirkt, machen 1 × 100 und 3 × 33 Schaden gleich viel. Der Vorteil schwerer Treffer gegen Rüstung entsteht deshalb über die Werte: **Nur schwere, langsame Waffen bekommen Durchdringung**, schnelle Waffen keine. Schnelle Waffen haben dafür mehr Treffer (Treffereffekte) und setzen die Schildregeneration öfter zurück.
+- **Schildbrecher** (Energie): gleiche Regel für Shieldgate.
+- Verwundbarkeit (Bonusschaden) gibt es nur über eigene Werkzeuge (Ripper, Korrosion), nicht über Durchdringung.
+
+**Schadensformel [FEST]:**
 ```
-1. Rohschaden = Waffenschaden × Chassis-Faktor × Buffs
-2. Schild     trifft zuerst; Schildhärte* reduziert; Schildbrecher verstärkt
-3. Rest       geht auf Leben; Rüstung reduziert: R / (R + 100)
-              Durchdringend ignoriert X % der Rüstung
-4. Element    Status anwenden / stapeln
+1. Rohschaden      R  = Waffenschaden × Chassis-Faktor × Buffs (× Krit)
+2. Reduktion       R  = R × (1 − Schadensreduktion)   ← allgemeine Stufe, z. B. Bulwark
+3. Schild          f_S = Kinetik 0,8 | Energie (1 − wirksames Shieldgate) | Status 1,0
+                   Schildschaden = min(Schild, R × f_S)
+                   verbrauchter Rohschaden = Schildschaden / f_S
+4. Leben           f_L = Kinetik (1 − wirksame Rüstung) | Energie 0,8 | Status 1,0
+                   Lebensschaden = Rest-R × f_L
+5. Element         Statuseffekt anwenden
 ```
+- Bricht ein Schild mitten im Treffer, läuft der **Rohschaden** auf das Leben über (keine doppelte Reduktion).
+- **Schadensreduktion** ist eine eigene Stufe für Typ-Effekte (z. B. Bulwark), wirkt auf allen Schaden und hat einen eigenen Deckel. **[OFFEN]** Höhe des Deckels.
+- Intern wird **ganzzahlig in Promille** gerechnet (deterministisch). **[OFFEN]** Rundungsregel.
 
-**[OFFEN]** – eigene Sitzung:
-- Was unterscheidet Schild und Leben außer Rüstung vs. Schildhärte? (Regeneration? Überlauf?)
-- Unterschied kinetisch vs. Energie *ohne* Zusatzeigenschaften (Optionen: A gleich, B Rüstung wirkt halb gegen Energie, C eigene Energieabwehr).
-- Elemente und Statuseffekte. Arbeitsentwurf: Thermal (Schaden über Zeit, evtl. weniger Heilung), Kryo (Verlangsamung), EMP (Schild/Puls), Korrosion (Rüstung runter). Maximal 3–4.
-- Konkrete Zahlen und Rundungsregeln (deterministisch, ganzzahlig).
+**Overshield [FEST]:**
+- Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % der maximalen SP**. Keine Kopplung an das Leben.
+- Overshield ist technisch normaler Schild.
+- **Jedes Chassis bringt standardmäßig etwas SP mit.** Wer den Schild per Anpassung ganz entfernt, verzichtet bewusst auf den Nutzen von Schild-Buffern.
+
+**Schildregeneration [FEST]:**
+- Verzögerung (Zeit ohne Schaden) und Rate kommen **vom Chassis-Material** (siehe 4.1). Overshield regeneriert nicht.
+- Jeder Schaden (auch Statusschaden) setzt die Verzögerung zurück.
+- Zweck: Leben (HP) ist Substanz, Schild (SP) ist ein Puffer, der sich erholt. HP und SP sind zwei getrennte Systeme mit eigenen Schutzwerten (Rüstung / Shieldgate), eigener Versorgung (Heilung / Schildgabe + Regeneration) und eigenen Builds.
+- Belohnt Fokusfeuer und Schutz der Backline; Dauerdruck und Statusschaden kontern Schilde.
+
+**Elemente [FEST: Einordnung]:**
+- Ein Element ist **keine Schadensart**, sondern ein Zusatz an einer kinetischen oder Energiewaffe, der einen Statuseffekt auslöst (z. B. kinetisch + Kryo, Energie + Thermal).
+- **Statusschaden** ist absolut (Faktor 1,0, keine Rüstung, kein Shieldgate), **kein Treffer** (lädt keinen Hit- oder Combatpuls) und trifft zuerst den Schild.
+- Leitplanken: Statusschaden berechnet sich **in Prozent des auslösenden Treffers** (z. B. Brand = 20 % des Rohschadens über 4 s), nicht als feste Zahl; begrenzte Stapelung; eigener Prüfpunkt in der Power-Creep-Prüfung (Anteil am Gesamtschaden).
+- **[OFFEN]** Die Elemente im Einzelnen. Arbeitsentwurf: Thermal (Schaden über Zeit, evtl. weniger Heilung), Kryo (Verlangsamung), EMP (Schild/Puls), Korrosion (Rüstung runter). Maximal 3–4.
 
 ### 5.5 Stapelregeln [ENTWURF]
 
 - Gleiche Passiven stapeln nicht – nur die stärkste wirkt.
 - Kontrolleffekte nutzen sich ab: Nach Betäubung/Provokation ist das Ziel kurz immun.
 - **[OFFEN]** dedizierte Sitzung: welche Effekte stapeln, wie lange Immunität, Reihenfolge bei gleichzeitigen Effekten.
+
+---
+
+### 5.6 Kampfablauf
+
+**Takt [FEST]:** Die Simulation rechnet in festen Schritten (20 pro Sekunde). Die Grafik zeichnet dazwischen flüssig. Alle Zeiten intern in ganzen Millisekunden.
+
+**Gleichzeitigkeit [FEST]:** Alle BACKs entscheiden im selben Schritt; Schaden wird danach gemeinsam verrechnet. Zwei BACKs können sich gegenseitig ausschalten.
+
+**Zielwahl [FEST]:**
+- Grundregel (wenn der Typ nichts anderes vorgibt): nächster Gegner; bei Gleichstand der mit dem niedrigsten Leben in Prozent; danach feste Reihenfolge.
+- Ein BACK **bleibt an seinem Ziel**, statt ständig zu wechseln.
+- **Neubewertung bei Ereignissen:** Das Ziel wird neu gewählt, wenn das Ziel stirbt oder unerreichbar wird, wenn der BACK selbst verschoben wird (Push, Pull, Sprung, Teleport), wenn eine Provokation endet oder wenn eine Typ- oder Waffenregel es verlangt (z. B. Stalker springt auf ein Ziel, das er erledigen kann, und bleibt dort). Er läuft nicht zu seinem alten Ziel zurück.
+
+**Angriffsablauf [FEST]:** Schaden entsteht erst **beim Einschlag**, nicht beim Ausholen.
+```
+Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Schwung) ──► Einschlag = Schaden
+```
+- Jede Waffe hat ein **Angriffsprofil**: Vorlauf, Zustellart, Tempo bzw. Aufbauzeit.
+- Die Einschlagszeit wird beim Auslösen fest berechnet; Fernkampfangriffe treffen immer. Stirbt das Ziel vorher, verpufft der Angriff (Überschussschaden ist verschwendet).
+- **Salven und Mehrfachtreffer** sind möglich (z. B. drei kleine Stiche statt eines Angriffs).
+- **Ziel stirbt während des Ausholens [FEST]:**
+  - **Normaler Angriff:** bricht ab bzw. geht ins Leere; das Intervall läuft normal weiter.
+  - **Fähigkeit:** bricht ab und wird **auf ein neues Ziel neu gewirkt**; der Puls bleibt voll.
+  - **Bereits fliegende Projektile** fliegen weiter. Auf ein Ziel gerichtete verpuffen; auf eine Position gerichtete (z. B. Mörser) **explodieren trotzdem** am Zielort.
+
+**Zustellarten [ENTWURF]** – je eine eigene, angedeutete Optik:
+
+| Fernkampf | Wirkung |
+|---|---|
+| **Bolzen** | schnell, gerade, nicht sofort |
+| **Kugel** | sehr schnell, Mündungsfeuer und Schweif |
+| **Laser** | fast sofort; statt Flugzeit eine kurze Aufbauzeit |
+| **Mörser / Pfeil** | hoher Bogen, langsam; typisch für Flächenschaden |
+| *weitere Kandidaten* | Rakete (zielsuchend, langsam), Strahl (dauerhaft, Schaden in Intervallen), Kette (springt über), Welle/Kegel |
+
+| Nahkampf | Wirkung |
+|---|---|
+| **Stich** | schnell, einzelnes Ziel |
+| **Schlag / Hieb** | wuchtig, einzelnes Ziel |
+| **Drehung** | Fläche um den BACK |
+| *weitere Kandidaten* | Stoß/Ramme, Haken/Greifen (Pull) |
+
+**Kampfende [FEST]:**
+- Sieg, wenn eine Seite ausgeschaltet ist.
+- **Ab Zeit X** beginnt **Virusschaden**\* (Arbeitsname, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste BACK überlebt**.
+- **Kämpfe mit Ziel (Objective):** Nach **5 Minuten** ist das Ziel erreicht oder nicht erreicht.
+- Gleichstand (beide Seiten fallen im selben Schritt): zählt gegen den Spieler; bei Stützpunkten gewinnt der Verteidiger.
+- Virusschaden beginnt nach **90 s** (wird auf 60 s gesenkt, falls Kämpfe zu lang wirken).
+- Er trifft **SP und Leben gleichzeitig** (jeweils in Prozent des eigenen Maximums). Der Schild schützt also nicht davor. Leben auf 0 = ausgeschaltet.
+- **[OFFEN]** Name und Lore; Steigerungskurve; Ziele der Objective-Kämpfe.
+- Optional: doppelte Kampfgeschwindigkeit.
+
+**Operator-Eingaben [FEST]:** werden auf den Schritt genau gespeichert. Replay = Seed + beide Aufstellungen + Eingaben.
+
+### 5.7 Anzeige von Werten [FEST]
+
+**Kommas sind der Feind.** Alle Werte für Spieler werden als **ganze Zahlen** angezeigt, die man sofort richtig versteht:
+- „Rüstung 20“ statt „20 %“ (bedeutet 20 % Reduktion), ebenso Shieldgate.
+- **Attackspeed = Angriffe pro 100 Sekunden.** **100 = ein Angriff pro Sekunde.** Höher = schneller; der Wert ist linear (200 = doppelt so oft wie 100).
+  - Zeit zwischen zwei Angriffen = 100 ÷ Attackspeed (s).
+  - Richtwerte (Platzhalter): Sniper 30 · Artillery 35 · Tank 50 · Berserker 80 · Flankierer 120 · Stalker 150. **Obergrenze 300** (Animationen).
+  - **Buffs fest oder prozentual:** feste Buffs („+20 Attackspeed“) wirken stark auf langsame BACKs, Prozent-Buffs („+20 %“) auf alle gleich. Reihenfolge: `(Grundwert + fest) × (1 + Prozent)`.
+  - Attackspeed beschleunigt über Hit- und Combatpuls auch die Fähigkeiten (Timepuls nicht).
+  - Anzeige: „Attackspeed 50“, mit Buff „50 → 70 (+20)“; in der Detailansicht zusätzlich „ein Angriff alle 2,0 s“. Intern exakt, angezeigt als ganze Zahl.
+- Dieselbe Logik (Rate, ganze Zahl, höher = besser, feste und prozentuale Buffs) ist das Vorbild für weitere Tempo-Werte (z. B. Bewegungstempo). **[OFFEN]** im Einzelnen.
+- Intern wird in Millisekunden und Promille gerechnet.
 
 ---
 
@@ -323,6 +464,7 @@ Ziel: ca. 7–8 BACKs je Fraktion. Weniger zu Beginn ist okay, solange das erste
 **Automatisierter Test** (läuft bei jeder Änderung an den Spieldaten):
 - **Dominanzprüfung:** Kein BACK darf einen anderen seiner Klasse in *allen* Testszenarien schlagen oder gleichziehen.
 - **Ausreißerprüfung:** Kein BACK darf mit seiner Siegquote zu weit vom Durchschnitt abweichen.
+- **Statusschaden-Prüfung:** Der Anteil des Statusschadens am Gesamtschaden eines BACKs wird überwacht.
 - Grundlage: tausende headless Simulationen (Standard-Squads × Gegner-Squads).
 
 ---
@@ -366,13 +508,21 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 ## 11. Offene Punkte (nächste Sitzungen)
 
-1. **Schadensformel**, Unterschied Schild ↔ Leben, kinetisch ↔ Energie, Elemente/Statuseffekte → Glossar finalisieren
-2. **Stapelregeln** im Detail
-3. **Spielfeld und Aufstellung** (Raster, Zonen, Arenaformen)
-4. Typen der Klasse Mage\* final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
-5. Traits von Ferronova und Iskaria; Material-Resonanzboni
-6. Operator-Fähigkeiten des Mutterschiffs
-7. Ascension-System im Detail
-8. Ökonomie: Ressourcen, Ingame-Währung, Loot
-9. Rätsel im Terrain
-10. Finale Namen (Klassen mit \*, Spieltitel)
+**A. Nötig für den Kampf-Prototyp** (in dieser Reihenfolge):
+1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
+2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Name „Hitpuls“/„Attackpuls“, Steigerungskurve des Virusschadens
+3. **Stapelregeln** im Detail; **Krit-Regeln** (z. B. Stalker)
+4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Materialien
+5. **Eine Operator-Fähigkeit** fürs MVP
+6. **Mindestens ein Element** fürs MVP; Deckel der Schadensreduktion; Rundungsregel
+7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen
+
+**B. Kann nach dem Kampf-Prototyp kommen:**
+8. Restliche Elemente und Statuseffekte
+9. Typen der Klasse Mage\* final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
+10. Traits von Ferronova und Iskaria; Material-Resonanzboni
+11. Weitere Operator-Fähigkeiten
+12. Ascension-System im Detail
+13. Ökonomie: Ressourcen, Ingame-Währung, Loot
+14. Rätsel im Terrain
+15. Finale Namen (Klassen mit \*, Spieltitel)
