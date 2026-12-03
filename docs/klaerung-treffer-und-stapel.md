@@ -202,15 +202,26 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ Schaden je Stapel: **fester Wert** (stark gegen zerbrechliche Ziele; gegen Tanks gibt es Korrosion/Leakage).
 - ☑ Konter: Reparatur, Cleanse; Schild fängt das Platzen zuerst ab.
 
-### 6.D Frost (Kälte)
+### 6.D Frost (Kälte) ☑
 
-- ☑ Kontrolle, kein Schaden. Jede Auslösung = 1 Stapel; je Stapel −10 % **Bewegung und Attackspeed** (Platzhalter), bremst auch den **Timepuls**.
-- ☑ Höchstens **5 Stapel**; mit dem 5. Stapel ist das Ziel **eingefroren** (wirkt wie Betäubung). Danach sind alle Stapel weg.
+- ☑ Kontrolle, kein Schaden. Jede Auslösung = 1 Stapel; je Stapel −5 % **Bewegung und Attackspeed**, bremst auch den **Timepuls**.
+- ☑ Jeder Stapel hält **4 s**; neue Auslösung erneuert alle.
+- ☑ Mit dem **6. Stapel** ist das Ziel **eingefroren** (1 s, wie Betäubung). Danach alle Stapel weg und **5 s immun gegen Einfrieren**; Stapel können sich in der Zeit wieder aufbauen (verlangsamen bis −25 %).
+
+### 6.E Overload (Elektro)
+
+**Entschieden:**
+- ☑ Klassischer **Kettenblitz**: Jede Auslösung schickt einen Blitz, der weiterspringt und **x % Schaden** macht (Statusschaden).
+- ☑ Wo der Blitz Schaden weitergibt, legt er **erneut Elektro-Belastung** an.
 
 | # | Frage | Empf. |
 |---|---|---|
-| 6.D1 | Dauer des Einfrierens und der **Immunität** danach (verbunden mit Block 5). Gilt die Immunität nur gegen Einfrieren oder gegen jede harte Kontrolle (auch Betäubung)? | 1 s eingefroren, danach 3 s immun gegen Einfrieren; Frost-Stapel können sich in der Zeit schon wieder aufbauen (verlangsamen weiter). Gegen Betäubung nicht. |
-| 6.D2 | **Zerfall der Stapel**, wenn keine neue Auslösung kommt? | Jeder Stapel hält 4 s; neue Auslösung erneuert alle. |
+| 6.E1 | **x % wovon?** Vom max. Leben des jeweiligen Ziels, vom max. Leben des ersten Ziels, oder doch ein fester Wert wie bei Virus? | % vom max. Leben des **jeweiligen** Ziels (klein, z. B. 3 %). Damit unterscheidet es sich klar von Virus (fester Wert). |
+| 6.E2 | Trifft der Blitz auch das **Ziel selbst**, an dem er ausgelöst wurde? | Ja, es ist der Startpunkt der Kette. |
+| 6.E3 | **Anzahl Sprünge und Reichweite** je Sprung. | 3 Sprünge, je 2 Felder. Jedes Ziel höchstens einmal pro Kette. |
+| 6.E4 | **Kettenreaktion:** Die weitergegebene Belastung kann bei einem Ziel selbst wieder Overload auslösen → neue Kette → usw. Bei dichten Squads kann das durch das ganze Team laufen. Gewollt, oder bremsen? | Bremsen: Ein Blitz legt **weniger** Belastung an (z. B. 50 % des Elementarwerts der Waffe), und ein Ziel kann höchstens einmal pro Sekunde durch Overload ausgelöst werden. |
+| 6.E5 | Hat Overload eine **Dauer** am Ziel, oder ist es ein **sofortiges Ereignis**? „Jeder Stapel macht x %“ klingt nach Stapeln. | Sofortiges Ereignis: Jede Auslösung = ein Blitz. Kein bleibender Zustand. |
+| 6.E6 | Kann der Blitz auch springen, wenn nur das Startziel in Reichweite ist? | Dann bleibt es bei dem einen Treffer. |
 
 ## Block 7 – Rechnung und Reihenfolge (verbunden mit A.6)
 
