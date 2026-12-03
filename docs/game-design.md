@@ -204,7 +204,7 @@ Ergänzende Regeln:
 - **Statusschaden** – nur der Schaden, den ein Statuseffekt selbst verursacht (z. B. Brand). Keine Waffen-Schadensart.
 
 **Zwei Lebensleisten [FEST]:**
-- **Leben (HP)** – geschützt durch **Rüstung**. Wird durch **Heilung** aufgefüllt.
+- **Leben (HP)** – geschützt durch **Rüstung**. Wird durch **Reparatur** aufgefüllt.
 - **Schild** – zweite Lebensleiste, wird **zuerst** getroffen. Geschützt durch **Shieldgate**. Wird durch **Schildgabe** aufgefüllt. Heilung und Schildgabe sind getrennt.
 
 **Wirkungsmatrix [FEST]:**
@@ -256,8 +256,15 @@ Ergänzende Regeln:
 - **Aktive Verstärkung:** Der Angreifer setzt selbst etwas ein, z. B. „Verbrauche bis zu 50 SP; dein nächster Angriff wird um 5 % je verbrauchtem SP verstärkt.“
 - Der **Volltreffer** ist eine Verstärkung um **+100 %**. Die auslösende Regel sagt, ob er für einen **ganzen normalen Angriff** gilt (jeder Treffer dieses Angriffs, z. B. „der nächste Angriff ist ein Volltreffer“) oder für **einen einzelnen Treffer** (z. B. „jeder dritte Treffer ist ein Volltreffer“). Salven, Stichfolgen und Mörser profitieren von Volltreffer-Angriffen stark, bekommen sie aber selten.
 - **Verbrauch:** Wurde der Angriff ausgeführt (Projektil abgefeuert, Schlag ausgeführt), trifft aber niemanden (z. B. Ziel stirbt im Flug), ist der Volltreffer **verbraucht**. Wird der Angriff vor dem Auslösen abgebrochen (nur gezielt, Schlag abgebrochen), bleibt der Volltreffer für den wiederholten Angriff erhalten.
-- **Reihenfolge der Treffer** bei mehreren Zielen (wichtig für „jeder dritte Treffer“, „3 Treffer verstärkt“ usw.): zuerst der Getroffene, der am nächsten am Ziel bzw. Einschlagpunkt ist. **Flächentreffer (z. B. Mörser):** bei gleichem Abstand zum Einschlag zuerst der BACK, der am nächsten an einem bereits getroffenen BACK steht. **[OFFEN]** endgültiger Gleichstand (siehe Klärungsliste).
+- **Reihenfolge der Treffer [FEST]** bei mehreren Zielen (wichtig für „jeder dritte Treffer“, „3 Treffer verstärkt“ usw.). Ziel: Die Reihenfolge soll für den Spieler logisch wirken.
+  - **Fläche (z. B. Mörser):** 1. am nächsten am Einschlag · 2. bei Gleichstand: am nächsten an einem BACK, der in der Reihenfolge schon vorher steht (der nahe BACK „gibt den Treffer an seinen Nachbarn weiter“) · 3. am nächsten am anvisierten BACK · 4. am nächsten am Angreifer.
+  - **Springender Schaden (Kette):** 1. am nächsten am zuletzt Getroffenen · 2. geringste Richtungsänderung (springt „weiter“ statt zurück) · 3. am nächsten am Angreifer.
+  - **Immer zuletzt:** feste Reihenfolge nach Aufstellungsplatz (nur, damit die Simulation nie unentschieden ist).
 - **Statusschaden skaliert nicht mit Volltreffern.**
+- Geladene Volltreffer und Verstärkungen **verfallen nicht**, außer die Regel sagt es.
+- Schadens-Verstärkungen wirken **nie auf Reparatur oder Schildgabe**; dafür gibt es später eigene Verstärker.
+- **Keine Gegenwehr** gegen Volltreffer oder Verstärkungen (vorerst).
+- **Lesbarkeit:** Volltreffer mit eigenem Einschlag-Effekt und großer Zahl; Verstärkung als getönte Zahl; ein geladener Volltreffer ist am Modell sichtbar.
 - **Wiederholte Bedingung [FEST]:** Die Formulierung entscheidet. „Nach jedem Kill ist **der nächste Angriff** ein Volltreffer“ stapelt nicht: Bedingung erfüllt = Effekt tritt ein; doppelt erfüllt ≠ doppelter Effekt. „Angriffe **erhalten je Kill einen Volltreffer**“ stapelt als Ladungen: drei Kills mit einem Angriff → die nächsten drei Angriffe sind Volltreffer.
 - Aktive Verstärkung mit SP: Der Einsatz ist kein Schaden, setzt aber die Verzögerung der Schildregeneration zurück.
 - **Quellen für Volltreffer sind immer feste Regeln**, nie Zufall. Beispiele: nach jedem Kill, nach jedem Sprung, jeder dritte Angriff, oder eine Fähigkeit „der nächste Angriff ist ein Volltreffer“.
@@ -282,8 +289,8 @@ Ergänzende Regeln:
 - **Skalierung [FEST]:** Elementare Statuseffekte haben eine **feste innere Skalierung**; sie skalieren nicht mit dem auslösenden Treffer. **Einzige Ausnahme: Leitungsschaden** skaliert mit dem Rohschaden des auslösenden Treffers, und zwar mit dessen Verstärkungen, aber **ohne Volltreffer**. (Beispiel: Ein Feuer-Volltreffer mit +20 % Feuer-Verstärkung löst Leitungsschaden aus → der Leitungsschaden rechnet mit +20 %, nicht mit +120 %.)
 - Leitplanken: begrenzte Stapelung; eigener Prüfpunkt in der Power-Creep-Prüfung (Anteil am Gesamtschaden).
 - **[ENTWURF]** Statuseffekte (Arbeitsliste, Wirkungen werden in der Klärungsliste, Block 6, besprochen):
-  - **Elementar (6, Anzahl FEST):** Kabelbrand (Feuer), Freeze (Kälte), Überbrückung (Elektro), Terra (Erde), Virus (Gift), Kurzschluss (Wasser). Ausgelöst durch das Element einer Waffe.
-  - **Nicht elementar:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften [FEST]. Instabil (jeder Stapel reserviert 1 % der max. HP; mehr Stapel als Prozent Leben → der BACK zerfällt), Korrosion (−x Rüstung je Stapel), Gebrochen (Rüstung weg; nach einer Fähigkeit oder wenn die Korrosions-Stapel die Rüstung aufgebraucht haben), Verwundbar (erleidet mehr Schaden – **jeden** Schaden, nicht nur Treffer), Leitungsschaden (entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert), EMP (Schild regeneriert nicht), Reparaturblockade (Leben kann nicht geheilt werden).
+  - **Elementar (6, Anzahl FEST):** Kabelbrand (Feuer), **Frost** (Kälte), **Overload** (Elektro), Terra (Erde), Virus (Gift), **Flooded** (Wasser). Ausgelöst durch das Element einer Waffe.
+  - **Nicht elementar:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften [FEST]. Instabil (jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen, zerfällt der BACK sofort – unabhängig vom Schild), Korrosion (−x Rüstung je Stapel), Gebrochen (Rüstung 0 für eine feste Zeit, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht; entsteht durch eine Fähigkeit oder wenn die Korrosion die Rüstung aufgebraucht hat), Verwundbar (+X % erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden, nicht nur Treffer), Leitungsschaden (entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert), EMP (Schild regeneriert nicht), Reparaturblockade (Leben kann nicht geheilt werden).
 
 ### 5.5 Stapelregeln [ENTWURF]
 
@@ -370,7 +377,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 | **Brawler** | Nahkampfdruck | mittlere Defensive, hoher Schaden |
 | **Ranged**\* | kinetischer Fernkampf | wenig Leben, große Reichweite |
 | **Mage**\* | Fähigkeitenschaden und Kontrolle | wenig Leben, viel Schild |
-| **Sustainer**\* | Heilung, Schilde | wenig Leben/Schaden, mittlere Reichweite |
+| **Sustainer**\* | Reparatur, Schilde | wenig Leben/Schaden, mittlere Reichweite |
 | **Amplifier**\* | Buffs, Debuffs | wenig Leben/Schaden, mittlere Reichweite |
 
 Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke, **Schwäche**, Konter, sichtbares Merkmal.
@@ -389,7 +396,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 |---|---|---|---|---|
 | **Berserker** | *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben | nächstes Ziel, weicht nie | lange Kämpfe; Synergie mit Sustainern | Burst, Betäubung |
 | **Stalker** | *Sprung:* springt zu Kampfbeginn auf das schwächste Backline-Ziel; der erste Angriff nach dem Sprung ist ein Volltreffer | Ziele mit wenig max. Leben | tötet Backline | danach isoliert; Warden/Bastion |
-| **Ripper** | *Zerfetzen:* −5 % Rüstung je Treffer, max. −50 %, gilt für alle Angreifer | Ziel mit der meisten Rüstung | gegen Tanks/Stahl | gegen Phase-Chassis |
+| **Ripper** | *Zerfetzen:* jeder Treffer gibt einen Stapel **Korrosion** (−5 Rüstung je Stapel, gilt für alle Angreifer); bei Rüstung 0 ist das Ziel **Gebrochen** | Ziel mit der meisten Rüstung | gegen Tanks/Stahl | gegen Phase-Chassis |
 
 ### Ranged\*
 | Typ | Passive | Verhalten | Stärke | Schwäche |
@@ -413,7 +420,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 ### Sustainer\*
 | Typ | Passive | Schwäche |
 |---|---|---|
-| **Medic** | heilt periodisch den Verbündeten mit dem niedrigsten Leben in %; Überheilung wird kleiner Schild | Burst, Heilungsreduktion |
+| **Medic** | repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild | Burst, Heilungsreduktion |
 | **Shielder** | gibt der Frontlinie periodisch Schilde | Schildbrecher |
 | **Recycler** | *später, nicht MVP:* recycelt gefallene BACKs zu einer Drohne | – |
 
@@ -424,7 +431,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 | **Pulsar** | beschleunigt den Puls von Verbündeten; Gegenstück zum Disruptor | **[OFFEN]** |
 | **Breaker** | Debuffs: Rüstung runter, Anfälligkeit für Statuseffekte | **[OFFEN]** |
 
-Heilverstärker und Debuffs gehören zum Amplifier oder kommen über Statuseffekte.
+Reparaturverstärker und Debuffs gehören zum Amplifier oder kommen über Statuseffekte.
 
 ### Konter-Netz [ENTWURF]
 ```

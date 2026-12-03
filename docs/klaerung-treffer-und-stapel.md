@@ -33,16 +33,17 @@ Status: ☐ offen · ☑ entschieden
 - ☑ (1.3a) Nur **Leitungsschaden** skaliert mit dem Treffer: mit dessen Verstärkungen (z. B. +20 % Feuer), aber ohne Volltreffer. Elementare Stati haben feste innere Skalierung.
 - ☑ (1.5) **Die Formulierung entscheidet.** „Nach jedem Kill ist *der nächste Angriff* ein Volltreffer“ stapelt nicht (Bedingung doppelt erfüllt ≠ doppelter Effekt). „Angriffe *erhalten je Kill einen Volltreffer*“ stapelt als Ladungen (3 Kills → die nächsten 3 Angriffe).
 
+- ☑ (1.8a) Reihenfolge bei Gleichstand: Fläche → nächster am Einschlag, dann nächster an einem BACK, der in der Reihenfolge schon vorher steht („der nahe BACK gibt den Treffer an seinen Nachbarn weiter“), dann anvisierter BACK, dann Angreifer. Kette → nächster am zuletzt Getroffenen, dann geringste Richtungsänderung, dann Angreifer. Zuletzt immer der Aufstellungsplatz.
+- ☑ (1.7) Geladene Volltreffer/Verstärkungen verfallen nicht, außer die Regel sagt es.
+- ☑ (1.9) Schadens-Verstärkungen wirken nie auf Reparatur oder Schildgabe.
+- ☑ (1.13) Lesbarkeit: Volltreffer = eigener Einschlag-Effekt und große Zahl; Verstärkung = getönte Zahl; geladener Volltreffer am Modell sichtbar.
+- ☑ (1.14) Keine Gegenwehr gegen Volltreffer/Verstärkungen (vorerst).
+
 **Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 1.8a | **Erwartbare Reihenfolge bei Gleichstand.** Ziel: Der Spieler soll die Reihenfolge als logisch empfinden. Lücke der bisherigen Regel: Beim **ersten** Treffer ist noch niemand getroffen, „am nächsten an einem Getroffenen“ greift also nicht. | **Fläche:** 1. am nächsten am Einschlag · 2. am nächsten am **anvisierten BACK** (den der Mörser „meinte“) · 3. am nächsten an einem bereits Getroffenen · 4. am nächsten am Angreifer. **Springender Schaden (Kette):** 1. am nächsten am zuletzt Getroffenen · 2. **geringste Richtungsänderung** (springt „weiter“ statt zurück) · 3. am nächsten am Angreifer. **Immer zuletzt:** feste Reihenfolge nach Aufstellungsplatz (nur, damit die Simulation nie unentschieden ist). |
-| 1.7 | **Verfall** geladener Volltreffer/Verstärkungen: Verfallen sie nach einer Zeit, wenn der BACK nicht angreift (z. B. betäubt)? | Nein, außer die Regel sagt es. |
-| 1.9 | **Heilung und Schildgabe:** Bleiben sie von Schadens-Verstärkungen unberührt (eigenes Gegenstück „Heilverstärkung“ später)? | Ja. |
 | 1.11 | Darf ein Volltreffer **weitere Effekte auslösen** („bei Volltreffer: …“)? | Ja, sparsam. |
-| 1.13 | **Lesbarkeit:** Volltreffer = eigener Einschlag-Effekt und große Zahl; Verstärkung = getönte Zahl; geladener Volltreffer am Modell sichtbar. | Passt so? |
-| 1.14 | **Gegenwehr:** Gibt es Effekte, die Verstärkungen oder Volltreffer abschwächen (z. B. „erleidet keine Volltreffer“)? | Vorerst nein. |
 | 1.16 | **Combatpuls:** Zählen Treffer statt Angriffe? (Dann laden Salven und Flächenschüsse ihn schneller, auch beim Getroffenen.) | Eigene Frage in Block 2 (2.7). |
 
 ---
@@ -134,16 +135,19 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ Elementare Stati haben feste innere Skalierung. Nur Leitungsschaden skaliert mit dem Treffer.
 - ☑ Nicht elementare Stati kommen von Passiven, Fähigkeiten oder Waffeneigenschaften.
 
+- ☑ (6.0a) Ripper: jeder Treffer gibt **Korrosion**; der eigene Deckel −50 % entfällt.
+- ☑ (6.0b) Gebrochen = Rüstung 0 für eine feste Zeit; Rüstungs-Buffs wirken nicht; Korrosion zerfällt währenddessen nicht.
+- ☑ (6.0d) Verwundbar ist **additiv** (wie eine Verstärkung) und gilt für **jeden** Schaden.
+- ☑ (6.0f) Instabil: Beispiel Tank mit 250 max. HP → 1 Stapel = 2,5 HP. Bei 100 HP (40 %) überlebt er 39 Stapel. Ein weiterer Stapel oder 2,5 Schaden → er zerfällt sofort, egal wie viel Schild er hat. Geprüft wird bei jeder Änderung.
+
 **Noch zu klären (Grundgerüst):**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 6.0a | **Ripper und Korrosion:** Wird die Ripper-Passive „−5 % Rüstung je Treffer, max. −50 %“ zu „Treffer geben Korrosion“? Dann gilt statt des Ripper-Deckels: Korrosion bis Rüstung 0 → Gebrochen. | Ja, der Ripper verteilt Korrosion. Das vereinheitlicht die Regeln. |
-| 6.0b | **Was macht Gebrochen zusätzlich?** Wenn die Korrosion die Rüstung schon auf 0 gebracht hat, ändert „Rüstung weg“ nichts mehr. | Gebrochen = Rüstung 0 für eine feste Zeit; Rüstungs-Buffs wirken nicht; Korrosion zerfällt währenddessen nicht. |
-| 6.0c | „Korrosion bis Rüstung N“: Ist N die **aktuelle** Rüstung (mit Buffs) oder die Grundrüstung? Ist x ein fester Wert in Prozentpunkten je Stapel (z. B. 5)? | Aktuelle Rüstung; x = feste Prozentpunkte. |
-| 6.0d | **Verwundbar und der Topf:** Bei Treffern wird es zu den Verstärkungen addiert (Volltreffer + Verwundbar 20 = +120 %)? Beim Statusschaden, der sonst nicht verstärkt wird, wirkt es als eigener Faktor? | Ja, beides. So ist es überall „+X % erlittener Schaden“. |
+| 6.0c | „Korrosion bis Rüstung 0“: Zählt die **aktuelle** Rüstung (mit Buffs) oder die Grundrüstung? | Aktuelle Rüstung. |
 | 6.0e | Gilt Verwundbar auch für die **Kernschmelze**? | Nein. Die Kernschmelze soll für alle gleich sein. |
-| 6.0f | **Instabil:** Ist mit „Prozent Leben“ das aktuelle Leben in Prozent des max. Lebens gemeint, ohne Schild? Wird bei jeder Änderung sofort geprüft? | Ja zu beidem. |
+| 6.0g | **Instabil, Grenzfall:** Ursprünglich hieß es „**mehr** Stapel als Prozent Leben“. Nach deinem Beispiel (39 Stapel, Leben fällt auf 39 % → tot) reicht aber **Gleichstand**. Eingetragen ist jetzt „sobald die Stapel das Leben in Prozent erreichen“. Richtig so? | Ja (folgt dem Beispiel). |
+| 6.0h | Instabil wirkt **an Schild vorbei**. Ist das als Konter gegen Schild-Builds gewollt? Dann braucht er selbst einen Konter (z. B. Omnireparatur oder Reparatur senkt das Risiko). | Ja; Konter über Reparatur. |
 
 **Fragen je Status** (für jeden Eintrag zu beantworten):
 
@@ -176,18 +180,22 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 
 ## Block 8 – Spielsprache Englisch
 
-**Entschieden:** ☑ Das Spiel wird auf **Englisch** gemacht.
+**Entschieden:**
+- ☑ Das **Spiel** ist englisch; Docs und Kommunikation bleiben deutsch. Das Glossar hat jetzt eine Spalte **EN**.
+- ☑ Volltreffer = **Perfect Hit**.
+- ☑ Elektro = **Overload**, Kälte = **Frost**.
+- ☑ **Reparatur** (Repair) ersetzt „Heilung“ für HP. **Shield Charge** = Schildgabe. **Omnirepair** (Omnireparatur) = repariert Leben und füllt Schild zugleich.
+- ☑ Hitpuls → **Attack Pulse**; Virusschaden → **Meltdown**; **Raw Damage**.
+
+**Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 8.1 | Umfang: Sind nur **Spielbegriffe und Oberfläche** englisch, während Docs und Kommunikation deutsch bleiben (laut `CLAUDE.md`)? | Ja. Das Glossar bekommt eine Spalte „Spielbegriff (EN)“. |
-| 8.2 | **Volltreffer** auf Englisch. „Radial Hit“ klingt nach Flächenschaden und passt nicht zu einem Treffer, der auch einzeln wirkt. | **Clean Hit** (kurz, ohne Krit-Beiklang). Alternativen: Perfect Hit, True Hit. „Direct Hit“ klingt beim Mörser nach „Mitte des Einschlags“. |
-| 8.3 | **Verstärkung:** „Amplify“ kollidiert mit der Klasse **Amplifier**. | **Boost** (Boosted Hit, Boosted Attack). |
-| 8.4 | **Bauform „Bollwerk“** heißt auf Englisch „Bulwark“, das ist aber schon ein Tank-Typ. | Bauformen z. B. **Heavy / Standard / Assault**. |
-| 8.5 | **Kurzschluss (Wasser)** heißt auf Englisch „Short Circuit“ und klingt nach Elektro. **Überbrückung (Elektro)** heißt „Bypass/Jumper“ und klingt nicht nach Elektro. Auf Englisch sind die beiden quasi vertauscht. | Elektro: **Short Circuit** oder **Overload**; Wasser: **Flood**. |
-| 8.6 | **Leitungsschaden = „Leakage“**: passt, solange Wasser nicht „Leak“ heißt. | Leitungsschaden **Leakage**, Wasser **Flood**. |
-| 8.7 | **Freeze** klingt nach kompletter Starre (wie Betäubung). Wenn der Kälte-Status nur verlangsamt: **Chill** oder **Frost**. | Name nach der Wirkung festlegen. |
-| 8.8 | **Heilung ↔ Reparatur:** Der Status heißt „Reparaturblockade“, im Glossar steht aber „Heilung“. Bei Robotern passt **Repair**. | Überall **Repair** (Reparatur) statt Heilung; Status **Repair Lock**. |
-| 8.9 | **Schildgabe vs. Schildregeneration:** „Shield Recharge“ und „Shield Regen“ sind zu nah beieinander. | Schildgabe = **Shield Grant**, Regeneration = **Shield Regen**. |
+| 8.3 | **Verstärkung:** „Buff“ ist in den Docs schon der allgemeine Begriff für jeden positiven Effekt (Attackspeed-Buffs, Rüstungs-Buffs, Amplifier „Buffs“). Hieße die Verstärkung „Buff“, wäre jeder Attackspeed-Buff begrifflich eine Schadensverstärkung. Alternative: Klasse Amplifier → **Enhancer**, dann ist „Amplify“ frei. | **Boost** (kein Konflikt). Die Umbenennung des Amplifier (Name hat ohnehin \*) davon unabhängig entscheiden. |
+| 8.4 | **Bauform:** „Bollwerk“ ist die **defensive** Bauform (Leben ×1,3, Schaden ×0,7). „Bully“ und „Brawler“ klingen offensiv, und **Brawler** ist schon eine Klasse. Gemeint für Bollwerk oder für Sturm? | Defensiv **Fortified**, Standard, offensiv **Assault**. (Bully wäre als Name für Sturm möglich.) |
+| 8.5 | Wasser: **Flood** oder **Flooded**? Andere Zustände sind Adjektive (Unstable, Broken, Vulnerable), Elemente eher Substantive (Frost, Overload, Virus). | **Flooded**, weil es ein Zustand am Ziel ist. |
+| 8.6 | Leitungsschaden = **Leakage**? | Ja. |
 | 8.10 | **Kabelbrand** auf Englisch. | **Wirefire** oder **Burnout**. |
-| 8.11 | Restliche Begriffe (Vorschlag, keine Konflikte gefunden) | Raw Damage, Status Damage, Hit, Attack, On-Hit, Armor, Penetration, Shieldbreaker, Damage Reduction, Overshield, Attack Pulse / Time Pulse / Combat Pulse, Meltdown, Unstable, Corrosion, Broken, Vulnerable, EMP, Virus, Terra, Mothership, Operator Ability, Chassis, Steel / Alloy / Phase. |
+| 8.12 | **Shield Charge** und „Ladung“: Geladene Volltreffer hätten auf Englisch auch „Charges“. Damit es nicht kollidiert: | Im Spiel heißen geladene Volltreffer einfach „Perfect Hit ×3“ (als Stapel), nie „Charge“. |
+| 8.13 | **Omnirepair:** Wird Überschuss beim Schild zu Overshield? Zählt es für Effekte, die auf „Reparatur“ oder „Schildgabe“ reagieren (z. B. Reparaturblockade blockiert dann nur den Leben-Anteil)? | Overshield ja; Reparaturblockade blockiert nur den Leben-Anteil. |
+| 8.11 | Restliche Begriffe: siehe Spalte EN im Glossar (*kursiv* = Vorschlag). Bitte einmal drüberschauen. | – |
