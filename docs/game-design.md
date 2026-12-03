@@ -129,7 +129,7 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 | **Standard** | ×1,0 | ×1,0 | – |
 | **Assault** | ×0,7 | ×1,3 | Off-Tank; Glaskanonen-Sniper |
 
-- Die Bauform skaliert **direkt Leben und SP**, **nicht** die Rüstung oder andere Verteidigungswerte. Sie wirkt **nach dem Chassis** (das Chassis kann das Verhältnis von SP zu Leben verändern).
+- Die Bauform verändert die **Gesamtgröße der Lebensleisten** (Leben + SP) und die Hauptwirkung, **nicht** die Rüstung oder andere Verteidigungswerte. Die Aufteilung in Leben und SP kommt vom Chassis.
 - Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin).
 - In wilden Rudeln können BACKs desselben Typs in verschiedenen Bauformen und mit verschiedenen Chassis auftreten und dort verschiedene Rollen übernehmen.
 - **[OFFEN]** Was „Schaden“ bei Klassen bedeutet, die nicht über Schaden wirken (Tank, Sustainer, Amplifier). Ein Tank soll mit seinen Funktionen skalieren, nicht mit Schaden – und trotzdem einen Grund haben, Phase zu tragen.
