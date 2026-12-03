@@ -223,7 +223,7 @@ Ergänzende Regeln:
 - **Durchdringung** (kinetisch): zieht Prozentpunkte von der Rüstung ab. `wirksame Rüstung = max(0, Rüstung − Durchdringung)`. Keine negative Rüstung; Überschuss verfällt.
 - **Designregel [FEST]:** Weil Rüstung rein prozentual wirkt, machen 1 × 100 und 3 × 33 Schaden gleich viel. Der Vorteil schwerer Treffer gegen Rüstung entsteht deshalb über die Werte: **Nur schwere, langsame Waffen bekommen Durchdringung**, schnelle Waffen keine. Schnelle Waffen haben dafür mehr Treffer (Treffereffekte) und setzen die Schildregeneration öfter zurück.
 - **Schildbrecher** (Energie): gleiche Regel für Shieldgate.
-- Verwundbarkeit (Bonusschaden) gibt es nur über eigene Werkzeuge (Ripper, Korrosion), nicht über Durchdringung.
+- Mehr erlittener Schaden gibt es nur über eigene Werkzeuge (Status **Verwundbar**, Korrosion/Gebrochen), nicht über Durchdringung.
 
 **Schadensformel [FEST]:**
 ```
@@ -258,6 +258,7 @@ Ergänzende Regeln:
 - **Verbrauch:** Wurde der Angriff ausgeführt (Projektil abgefeuert, Schlag ausgeführt), trifft aber niemanden (z. B. Ziel stirbt im Flug), ist der Volltreffer **verbraucht**. Wird der Angriff vor dem Auslösen abgebrochen (nur gezielt, Schlag abgebrochen), bleibt der Volltreffer für den wiederholten Angriff erhalten.
 - **Reihenfolge der Treffer** bei mehreren Zielen (wichtig für „jeder dritte Treffer“, „3 Treffer verstärkt“ usw.): zuerst der Getroffene, der am nächsten am Ziel bzw. Einschlagpunkt ist. **Flächentreffer (z. B. Mörser):** bei gleichem Abstand zum Einschlag zuerst der BACK, der am nächsten an einem bereits getroffenen BACK steht. **[OFFEN]** endgültiger Gleichstand (siehe Klärungsliste).
 - **Statusschaden skaliert nicht mit Volltreffern.**
+- **Wiederholte Bedingung [FEST]:** Die Formulierung entscheidet. „Nach jedem Kill ist **der nächste Angriff** ein Volltreffer“ stapelt nicht: Bedingung erfüllt = Effekt tritt ein; doppelt erfüllt ≠ doppelter Effekt. „Angriffe **erhalten je Kill einen Volltreffer**“ stapelt als Ladungen: drei Kills mit einem Angriff → die nächsten drei Angriffe sind Volltreffer.
 - Aktive Verstärkung mit SP: Der Einsatz ist kein Schaden, setzt aber die Verzögerung der Schildregeneration zurück.
 - **Quellen für Volltreffer sind immer feste Regeln**, nie Zufall. Beispiele: nach jedem Kill, nach jedem Sprung, jeder dritte Angriff, oder eine Fähigkeit „der nächste Angriff ist ein Volltreffer“.
 - **Alle Verstärkungen addieren sich** in einem Topf, auch allgemeine Schadensbuffs (Berserker, Warden-Bindung, Traits): Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %. Der Chassis-Faktor bleibt ein eigener Faktor. **Kein Deckel** (vorerst).
@@ -277,12 +278,12 @@ Ergänzende Regeln:
 
 **Elemente [FEST: Einordnung]:**
 - Ein Element ist **keine Schadensart**, sondern ein Zusatz an einer kinetischen oder Energiewaffe, der einen Statuseffekt auslöst (z. B. kinetisch + Kryo, Energie + Thermal).
-- **Statusschaden** ist absolut (Faktor 1,0, keine Rüstung, kein Shieldgate), **kein Treffer** (lädt keinen Hit- oder Combatpuls) und trifft zuerst den Schild.
-- Leitplanken: Statusschaden berechnet sich **in Prozent des auslösenden Treffers** (z. B. Brand = 20 % des Rohschadens über 4 s), nicht als feste Zahl; begrenzte Stapelung; eigener Prüfpunkt in der Power-Creep-Prüfung (Anteil am Gesamtschaden).
+- **Statusschaden** ist absolut (Faktor 1,0, keine Rüstung, kein Shieldgate), **kein Treffer** (lädt keinen Attack- oder Combatpuls) und trifft zuerst den Schild.
+- **Skalierung [FEST]:** Elementare Statuseffekte haben eine **feste innere Skalierung**; sie skalieren nicht mit dem auslösenden Treffer. **Einzige Ausnahme: Leitungsschaden** skaliert mit dem Rohschaden des auslösenden Treffers, und zwar mit dessen Verstärkungen, aber **ohne Volltreffer**. (Beispiel: Ein Feuer-Volltreffer mit +20 % Feuer-Verstärkung löst Leitungsschaden aus → der Leitungsschaden rechnet mit +20 %, nicht mit +120 %.)
+- Leitplanken: begrenzte Stapelung; eigener Prüfpunkt in der Power-Creep-Prüfung (Anteil am Gesamtschaden).
 - **[ENTWURF]** Statuseffekte (Arbeitsliste, Wirkungen werden in der Klärungsliste, Block 6, besprochen):
-  - **Elementar:** Kabelbrand (Feuer), Freeze (Kälte), Überbrückung (Elektro), Terra (Erde), Virus (Gift), Kurzschluss (Wasser).
-  - **Nicht elementar:** Instabil (jeder Stapel reserviert 1 % der max. HP; mehr Stapel als Prozent Leben → der BACK zerfällt), Gebrochen (Rüstung weg), Verwundbar (erleidet mehr Schaden), Leitungsschaden (entspricht Blutung; skaliert mit dem Schaden des auslösenden Treffers), EMP (Schild regeneriert nicht), Reparaturblockade (Leben kann nicht geheilt werden).
-- **[OFFEN]** Widerspruch zum bisherigen Arbeitsentwurf „maximal 3–4 Elemente“ (jetzt 6) und Namenskonflikt „Virus“ ↔ „Virusschaden“ – siehe Klärungsliste.
+  - **Elementar (6, Anzahl FEST):** Kabelbrand (Feuer), Freeze (Kälte), Überbrückung (Elektro), Terra (Erde), Virus (Gift), Kurzschluss (Wasser). Ausgelöst durch das Element einer Waffe.
+  - **Nicht elementar:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften [FEST]. Instabil (jeder Stapel reserviert 1 % der max. HP; mehr Stapel als Prozent Leben → der BACK zerfällt), Korrosion (−x Rüstung je Stapel), Gebrochen (Rüstung weg; nach einer Fähigkeit oder wenn die Korrosions-Stapel die Rüstung aufgebraucht haben), Verwundbar (erleidet mehr Schaden – **jeden** Schaden, nicht nur Treffer), Leitungsschaden (entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert), EMP (Schild regeneriert nicht), Reparaturblockade (Leben kann nicht geheilt werden).
 
 ### 5.5 Stapelregeln [ENTWURF]
 
@@ -334,12 +335,12 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 
 **Kampfende [FEST]:**
 - Sieg, wenn eine Seite ausgeschaltet ist.
-- **Ab Zeit X** beginnt **Virusschaden**\* (Arbeitsname, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste BACK überlebt**.
+- **Ab Zeit X** beginnt die **Kernschmelze** (Meltdown, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste BACK überlebt**.
 - **Kämpfe mit Ziel (Objective):** Nach **5 Minuten** ist das Ziel erreicht oder nicht erreicht.
 - Gleichstand (beide Seiten fallen im selben Schritt): zählt gegen den Spieler; bei Stützpunkten gewinnt der Verteidiger.
-- Virusschaden beginnt nach **90 s** (wird auf 60 s gesenkt, falls Kämpfe zu lang wirken).
+- Die Kernschmelze beginnt nach **90 s** (wird auf 60 s gesenkt, falls Kämpfe zu lang wirken).
 - Er trifft **SP und Leben gleichzeitig** (jeweils in Prozent des eigenen Maximums). Der Schild schützt also nicht davor. Leben auf 0 = ausgeschaltet.
-- **[OFFEN]** Name und Lore; Steigerungskurve; Ziele der Objective-Kämpfe.
+- **[OFFEN]** Lore; Steigerungskurve; Ziele der Objective-Kämpfe.
 - Optional: doppelte Kampfgeschwindigkeit.
 
 **Operator-Eingaben [FEST]:** werden auf den Schritt genau gespeichert. Replay = Seed + beide Aufstellungen + Eingaben.
@@ -538,7 +539,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 **A. Nötig für den Kampf-Prototyp** (in dieser Reihenfolge):
 1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
-2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve des Virusschadens
+2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve der Kernschmelze
 3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
 4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Materialien
 5. **Eine Operator-Fähigkeit** fürs MVP

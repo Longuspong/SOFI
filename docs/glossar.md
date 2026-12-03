@@ -49,7 +49,7 @@
 |---|---|---|
 | **Kinetischer Schaden** | Waffen-Schadensart. Auf Leben × (1 − Rüstung), auf Schild ×0,8. | FEST |
 | **Energieschaden** | Waffen-Schadensart. Auf Schild × (1 − Shieldgate), auf Leben ×0,8. | FEST |
-| **Statusschaden** | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Berechnet in Prozent des auslösenden Treffers. | FEST |
+| **Statusschaden** | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Elementare Stati: feste innere Skalierung. Einzige Ausnahme Leitungsschaden: skaliert mit dem auslösenden Treffer (mit Verstärkungen, ohne Volltreffer). | FEST |
 | **Schaden** | Alles, was einem Gegner Leben oder Schild abzieht. | FEST |
 | **Rohschaden** | Waffenschaden × Chassis-Faktor × (1 + Summe der Verstärkungen), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
 | **Schadensreduktion** | Allgemeine Reduktion auf allen Schaden (z. B. Bulwark), eigene Stufe mit eigenem Deckel. | FEST (Deckel offen) |
@@ -81,4 +81,4 @@
 | **Einschlag** | Moment, in dem der Schaden entsteht. | FEST |
 | **Salve** | Ein Angriff aus mehreren Treffern. | FEST |
 | **Attackspeed** | Angriffe pro 100 Sekunden (100 = ein Angriff pro Sekunde), ganze Zahl, höher = schneller, Obergrenze 300. Buffs fest oder prozentual: `(Grundwert + fest) × (1 + Prozent)`. | FEST |
-| **Virusschaden\*** | Ab 90 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Name, Lore offen) |
+| **Kernschmelze** (Meltdown) | Früher „Virusschaden“. Ab 90 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |

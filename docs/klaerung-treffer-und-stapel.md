@@ -30,15 +30,14 @@ Status: ☐ offen · ☑ entschieden
 - ☑ (1.10) SP-Einsatz für aktive Verstärkung ist kein Schaden, setzt aber die Regenerations-Verzögerung zurück.
 - ☑ (1.12) Sniper: erster Schuss auf ein neues Ziel ist ein Volltreffer (+ durchdringend).
 - ☑ (1.15) Hitpuls heißt jetzt **Attackpuls**.
+- ☑ (1.3a) Nur **Leitungsschaden** skaliert mit dem Treffer: mit dessen Verstärkungen (z. B. +20 % Feuer), aber ohne Volltreffer. Elementare Stati haben feste innere Skalierung.
+- ☑ (1.5) **Die Formulierung entscheidet.** „Nach jedem Kill ist *der nächste Angriff* ein Volltreffer“ stapelt nicht (Bedingung doppelt erfüllt ≠ doppelter Effekt). „Angriffe *erhalten je Kill einen Volltreffer*“ stapelt als Ladungen (3 Kills → die nächsten 3 Angriffe).
 
 **Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 1.3a | Statusschaden skaliert nicht mit Volltreffern. Skaliert er mit **anderen Verstärkungen** des auslösenden Treffers (z. B. Feuer-Debuff +20 %, Berserker +60 %)? | Nein, gleiche Regel wie beim Volltreffer: Status rechnet vom unverstärkten Treffer. Nur Verstärkungen auf den gesamten Schaden wirken direkt auf den Statusschaden. |
-| 1.5 | **Zwei Ladungen aus derselben Quelle:** z. B. „nach jedem Kill ist der nächste Angriff ein Volltreffer“, und ein Mörser tötet mit einem Schuss zwei Gegner. Bekommt der nächste Angriff +200 %, oder sind die nächsten zwei Angriffe je ein Volltreffer? | Die nächsten zwei Angriffe je +100 %. |
-| 1.8a | **Gleichstand ohne bereits getroffenen BACK:** Zwei BACKs sind gleich weit vom Einschlag entfernt, und es wurde noch keiner getroffen. Wer kommt zuerst? Und ein Gleichstand auch beim Abstand zu getroffenen BACKs? | Dann der, der am nächsten am Angreifer steht (wie bei Einzelzielen); zuletzt feste Reihenfolge nach Aufstellungsplatz. |
-| 1.8b | Die Regel für Einzelziele mit mehreren Getroffenen (z. B. Strahl, Kette) lautet: Gleichstand → am nächsten am Angreifer. Für Flächentreffer gilt: → am nächsten an einem bereits getroffenen BACK. Zwei Gleichstandsregeln gewollt? | Ja, wenn bewusst; sonst eine Regel für alle. |
+| 1.8a | **Erwartbare Reihenfolge bei Gleichstand.** Ziel: Der Spieler soll die Reihenfolge als logisch empfinden. Lücke der bisherigen Regel: Beim **ersten** Treffer ist noch niemand getroffen, „am nächsten an einem Getroffenen“ greift also nicht. | **Fläche:** 1. am nächsten am Einschlag · 2. am nächsten am **anvisierten BACK** (den der Mörser „meinte“) · 3. am nächsten an einem bereits Getroffenen · 4. am nächsten am Angreifer. **Springender Schaden (Kette):** 1. am nächsten am zuletzt Getroffenen · 2. **geringste Richtungsänderung** (springt „weiter“ statt zurück) · 3. am nächsten am Angreifer. **Immer zuletzt:** feste Reihenfolge nach Aufstellungsplatz (nur, damit die Simulation nie unentschieden ist). |
 | 1.7 | **Verfall** geladener Volltreffer/Verstärkungen: Verfallen sie nach einer Zeit, wenn der BACK nicht angreift (z. B. betäubt)? | Nein, außer die Regel sagt es. |
 | 1.9 | **Heilung und Schildgabe:** Bleiben sie von Schadens-Verstärkungen unberührt (eigenes Gegenstück „Heilverstärkung“ später)? | Ja. |
 | 1.11 | Darf ein Volltreffer **weitere Effekte auslösen** („bei Volltreffer: …“)? | Ja, sparsam. |
@@ -54,7 +53,7 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 
 | # | Frage | Empf. |
 |---|---|---|
-| 2.1 | Ist **Virusschaden** ein Treffer? | Nein. |
+| 2.1 | Ist die **Kernschmelze** ein Treffer? | Nein. |
 | 2.2 | Ist der **umgeleitete Schaden** beim Schutzwall der Bastion ein Treffer an der Bastion (lädt z. B. Bulwark-Verhärtung, Combatpuls)? | Nein. |
 | 2.3 | Lösen **Fähigkeiten** Treffer aus (Conduit-Sprünge, Lancer-Strahl)? Lädt das den Combatpuls des Getroffenen? | Ja, jeder getroffene Gegner zählt als Treffer. |
 | 2.4 | Trägt eine Fähigkeit das **Element** der Waffe? | Nur, wenn die Fähigkeit es ausdrücklich angibt. |
@@ -111,7 +110,7 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 
 ## Block 6 – Statuseffekte
 
-**Arbeitsliste [ENTWURF]:**
+**Arbeitsliste [ENTWURF]** (englische Namen siehe Block 8):
 
 | Status | Art | Wirkung (bisher) |
 |---|---|---|
@@ -119,22 +118,32 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 | **Freeze** | Element Kälte | offen |
 | **Überbrückung** | Element Elektro | offen |
 | **Terra** | Element Erde | offen |
-| **Virus** | Element Gift | offen |
+| **Virus** | Element Gift | klassischer Schaden über Zeit (Dot) |
 | **Kurzschluss** | Element Wasser | offen |
 | **Instabil** | nicht elementar | Jeder Stapel reserviert 1 % der max. HP. Mehr Stapel als Prozent Leben → der BACK zerfällt. |
-| **Gebrochen** | nicht elementar | Rüstung weg |
-| **Verwundbar** | nicht elementar | erleidet mehr Schaden |
-| **Leitungsschaden** | nicht elementar | entspricht Blutung; skaliert mit dem Schaden des auslösenden Treffers |
+| **Korrosion** | nicht elementar | −x Rüstung je Stapel |
+| **Gebrochen** | nicht elementar | Rüstung weg. Entsteht durch eine Fähigkeit oder wenn die Korrosions-Stapel die Rüstung aufgebraucht haben. |
+| **Verwundbar** | nicht elementar | erleidet mehr Schaden – **jeden** Schaden (auch Status, Fähigkeiten), nicht nur Treffer |
+| **Leitungsschaden** | nicht elementar | entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert (mit Verstärkungen, ohne Volltreffer) |
 | **EMP** | nicht elementar | Schild regeneriert nicht |
 | **Reparaturblockade** | nicht elementar | Leben kann nicht geheilt werden |
 
-**Widersprüche zu bisherigen Festlegungen** (nicht korrigiert, nur markiert):
-- **Namenskonflikt:** „Virus“ (Gift) ↔ „Virusschaden“ (Kampfende ab 90 s). Das Glossar verlangt eine Bedeutung je Begriff.
-- **Anzahl:** Bisheriger Arbeitsentwurf „maximal 3–4 Elemente“, jetzt 6.
-- **Skalierung:** Fest ist „Statusschaden berechnet sich in Prozent des auslösenden Treffers“. Beim Leitungsschaden steht ausdrücklich „skaliert tatsächlich mit dem Treffer“. Heißt das, die anderen Statusschäden skalieren **nicht** mit dem Treffer (feste Werte oder % des max. Lebens)?
-- **Einordnung:** Fest ist „ein Element löst einen Statuseffekt aus“. Wer löst die nicht elementaren Stati aus (Typ-Passiven, Fähigkeiten, Waffeneigenschaften)?
-- **Rüstung runter:** Ripper senkt Rüstung schon über Stapel. Gebrochen = Rüstung komplett 0? Wie verhält sich das zum Ripper?
-- **Verwundbar:** Bisher galt „Verwundbarkeit nur über eigene Werkzeuge (Ripper, Korrosion)“. Korrosion ist aus der Liste verschwunden. Ist Verwundbar eine Verstärkung im additiven Topf (passive Verstärkung am Ziel) oder ein eigener Faktor?
+**Entschieden:**
+- ☑ 6 Elemente; die Anzahl passt.
+- ☑ „Virusschaden“ (Kampfende) heißt jetzt **Kernschmelze** (Meltdown). „Virus“ ist der Gift-Status.
+- ☑ Elementare Stati haben feste innere Skalierung. Nur Leitungsschaden skaliert mit dem Treffer.
+- ☑ Nicht elementare Stati kommen von Passiven, Fähigkeiten oder Waffeneigenschaften.
+
+**Noch zu klären (Grundgerüst):**
+
+| # | Frage | Empf. |
+|---|---|---|
+| 6.0a | **Ripper und Korrosion:** Wird die Ripper-Passive „−5 % Rüstung je Treffer, max. −50 %“ zu „Treffer geben Korrosion“? Dann gilt statt des Ripper-Deckels: Korrosion bis Rüstung 0 → Gebrochen. | Ja, der Ripper verteilt Korrosion. Das vereinheitlicht die Regeln. |
+| 6.0b | **Was macht Gebrochen zusätzlich?** Wenn die Korrosion die Rüstung schon auf 0 gebracht hat, ändert „Rüstung weg“ nichts mehr. | Gebrochen = Rüstung 0 für eine feste Zeit; Rüstungs-Buffs wirken nicht; Korrosion zerfällt währenddessen nicht. |
+| 6.0c | „Korrosion bis Rüstung N“: Ist N die **aktuelle** Rüstung (mit Buffs) oder die Grundrüstung? Ist x ein fester Wert in Prozentpunkten je Stapel (z. B. 5)? | Aktuelle Rüstung; x = feste Prozentpunkte. |
+| 6.0d | **Verwundbar und der Topf:** Bei Treffern wird es zu den Verstärkungen addiert (Volltreffer + Verwundbar 20 = +120 %)? Beim Statusschaden, der sonst nicht verstärkt wird, wirkt es als eigener Faktor? | Ja, beides. So ist es überall „+X % erlittener Schaden“. |
+| 6.0e | Gilt Verwundbar auch für die **Kernschmelze**? | Nein. Die Kernschmelze soll für alle gleich sein. |
+| 6.0f | **Instabil:** Ist mit „Prozent Leben“ das aktuelle Leben in Prozent des max. Lebens gemeint, ohne Schild? Wird bei jeder Änderung sofort geprüft? | Ja zu beidem. |
 
 **Fragen je Status** (für jeden Eintrag zu beantworten):
 
@@ -162,3 +171,23 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 | 7.2 | **Deckel der Schadensreduktion** (Bulwark u. a.). | Platzhalter 50 %, wie Rüstung/Shieldgate. |
 | 7.3 | **Gleichzeitige Effekte** im selben Schritt (z. B. Heilung und Schaden, Buff und Treffer): feste Reihenfolge der Phasen im Schritt. | Bewegung → Angriffe auslösen → Einschläge (Schaden) → Treffereffekte → Heilung/Schildgabe → Tod prüfen → Zeiten fortschreiben. |
 | 7.4 | Tod und **Heilung im selben Schritt**: Wird erst geheilt oder erst der Tod geprüft? | Nach 7.3: Heilung vor der Todesprüfung. |
+
+---
+
+## Block 8 – Spielsprache Englisch
+
+**Entschieden:** ☑ Das Spiel wird auf **Englisch** gemacht.
+
+| # | Frage | Empf. |
+|---|---|---|
+| 8.1 | Umfang: Sind nur **Spielbegriffe und Oberfläche** englisch, während Docs und Kommunikation deutsch bleiben (laut `CLAUDE.md`)? | Ja. Das Glossar bekommt eine Spalte „Spielbegriff (EN)“. |
+| 8.2 | **Volltreffer** auf Englisch. „Radial Hit“ klingt nach Flächenschaden und passt nicht zu einem Treffer, der auch einzeln wirkt. | **Clean Hit** (kurz, ohne Krit-Beiklang). Alternativen: Perfect Hit, True Hit. „Direct Hit“ klingt beim Mörser nach „Mitte des Einschlags“. |
+| 8.3 | **Verstärkung:** „Amplify“ kollidiert mit der Klasse **Amplifier**. | **Boost** (Boosted Hit, Boosted Attack). |
+| 8.4 | **Bauform „Bollwerk“** heißt auf Englisch „Bulwark“, das ist aber schon ein Tank-Typ. | Bauformen z. B. **Heavy / Standard / Assault**. |
+| 8.5 | **Kurzschluss (Wasser)** heißt auf Englisch „Short Circuit“ und klingt nach Elektro. **Überbrückung (Elektro)** heißt „Bypass/Jumper“ und klingt nicht nach Elektro. Auf Englisch sind die beiden quasi vertauscht. | Elektro: **Short Circuit** oder **Overload**; Wasser: **Flood**. |
+| 8.6 | **Leitungsschaden = „Leakage“**: passt, solange Wasser nicht „Leak“ heißt. | Leitungsschaden **Leakage**, Wasser **Flood**. |
+| 8.7 | **Freeze** klingt nach kompletter Starre (wie Betäubung). Wenn der Kälte-Status nur verlangsamt: **Chill** oder **Frost**. | Name nach der Wirkung festlegen. |
+| 8.8 | **Heilung ↔ Reparatur:** Der Status heißt „Reparaturblockade“, im Glossar steht aber „Heilung“. Bei Robotern passt **Repair**. | Überall **Repair** (Reparatur) statt Heilung; Status **Repair Lock**. |
+| 8.9 | **Schildgabe vs. Schildregeneration:** „Shield Recharge“ und „Shield Regen“ sind zu nah beieinander. | Schildgabe = **Shield Grant**, Regeneration = **Shield Regen**. |
+| 8.10 | **Kabelbrand** auf Englisch. | **Wirefire** oder **Burnout**. |
+| 8.11 | Restliche Begriffe (Vorschlag, keine Konflikte gefunden) | Raw Damage, Status Damage, Hit, Attack, On-Hit, Armor, Penetration, Shieldbreaker, Damage Reduction, Overshield, Attack Pulse / Time Pulse / Combat Pulse, Meltdown, Unstable, Corrosion, Broken, Vulnerable, EMP, Virus, Terra, Mothership, Operator Ability, Chassis, Steel / Alloy / Phase. |
