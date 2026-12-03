@@ -287,4 +287,6 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
 
 - ☑ (11.1) **Waffe** bringt mit: Schaden je Treffer, Schadensart, Durchdringung/Schildbrecher, Attackspeed, Angriffsprofil (Zustellart, Vorlauf, Projektiltempo), Reichweite, Treffer je Angriff, Fläche, Element + Elementarwert, Puls-Typ + Parameter, Waffenfähigkeit, Treffereffekte ohne Zahl (z. B. Provokation). Zielwahl kommt von Klasse/Typ. (übernommen in `game-design.md` 5.2)
 - ☑ (11.2) **Kein klassischer Healer:** Jede Waffe ist eine Schadenswaffe, auch bei Sustainern. Reparatur/Schildgabe nur aus Fähigkeiten oder Passiven. Folge: Terra (6.G) verworfen.
+- ☑ (11.4) **Shieldgate ist kein Grundwert**, auch nicht beim Tank. Schadensreduktion ebenso: beides nur aus Passiven/Fähigkeiten/Buffs, nicht Teil der Grundwerte.
+- ☐ (11.5) Grundwerte eines BACKs (ohne Waffe, ohne Passiven-Sonderregeln), noch ohne Zuordnung: max. HP, max. SP, Rüstung, Regen-Verzögerung, Regen-Rate, Power (evtl. inkl. Reparatur- und Buff-Stärke), Bewegungstempo, Größe; Kandidat Gewicht (Push/Pull). Dazu Merkmale (Klasse, Typ, Fraktion, Frame, Material) und Verhalten (Zielwahl, Grundverhalten).
 - ☐ (11.3) Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?

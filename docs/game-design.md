@@ -162,7 +162,7 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 
 [FEST] **Die Wahl des Materials ist die Frage: zäh oder regenerierend?** Daraus folgen unterschiedliche Builds, z. B. Backline mit Phase-Chassis und Schild-Supportern gegen Backline hinter Tanks mit Stahl-Chassis.
 
-[FEST] **Shieldgate ist kein Material-Wert.** Es kommt vor allem von Shieldern und Buffern. Tanks haben einen kleinen Grundwert (Klassenwert, Platzhalter 10 %); alle anderen Klassen starten bei 0 %. Shieldgate soll gezielt Schild-Builds tragen, die mit sehr wenig Leben direkt mit dem Schild als Ressource arbeiten.
+[FEST] **Shieldgate ist kein Material-Wert.** **Kein BACK hat einen Grundwert** (alle starten bei 0 %); Shieldgate kommt nur aus Passiven, Fähigkeiten und Buffs, vor allem von Shieldern und Buffern. Shieldgate soll gezielt Schild-Builds tragen, die mit sehr wenig Leben direkt mit dem Schild als Ressource arbeiten.
 
 Folgen für Schadensarten (siehe 5.4):
 - Gegen **Stahl** ist **Energie** stärker (Rüstung bremst Kinetik). Kinetik braucht Durchdringung.

@@ -59,7 +59,7 @@
 | **Leben (HP)** | **HP** | Primäre Lebensleiste; durch Rüstung geschützt; wird durch Reparatur aufgefüllt. | FEST |
 | **Rüstung** | **Armor** | Ganzzahliger Wert, reduziert nur kinetischen Schaden auf Leben (Rüstung 20 = 20 % Reduktion). Deckel 50. | FEST |
 | **Schild (SP)** | **Shield (SP)** | Shieldpoints. Zweite Lebensleiste, wird zuerst getroffen; durch Shieldgate geschützt; wird durch Schildgabe und Regeneration aufgefüllt. | FEST |
-| **Shieldgate** | Shieldgate | Direkter Prozentwert, reduziert nur Energieschaden auf Schild. Deckel 50 %. Kein Material-Wert: kommt vor allem von Shieldern/Buffern; Tanks haben einen kleinen Grundwert. | FEST |
+| **Shieldgate** | Shieldgate | Direkter Prozentwert, reduziert nur Energieschaden auf Schild. Deckel 50 %. Kein Grundwert (alle starten bei 0 %): kommt nur aus Passiven, Fähigkeiten und Buffs, vor allem von Shieldern/Buffern. | FEST |
 | **Reparatur** | **Repair** | Füllt nur Leben auf (früher „Heilung“). | FEST |
 | **Omnireparatur** | **Omnirepair** | Repariert Leben und Schild zugleich, aber nur bereits entstandenen Schaden: füllt keinen Overshield und erzeugt keinen Überschuss. | FEST |
 | **Schildgabe** | **Shield Recharge** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
