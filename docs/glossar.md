@@ -15,10 +15,10 @@
 | **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines BACKs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten BACKs. | OFFEN |
-| **Chassis** | Chassis | Austauschbares Teil, das der Spieler sammelt und wählt. Bestimmt über sein Material die Art der Verteidigung. | ENTWURF |
-| **Bauform** | **Frame** | **Heavy / Standard / Assault.** Eigenschaft des einzelnen BACKs; man fängt ihn in einer bestimmten Bauform. Verteilt das Wertebudget der Klasse um: Lebensleisten (Leben + SP) gegen die Power. Die Aufteilung in Leben und SP kommt vom Material. | ENTWURF (Werte) |
-| **Material** | Material | Stahl / Legierung / Phase. Bestimmt Rüstung, Schildmenge (SP) und Schildregeneration. Kein Shieldgate. | FEST |
-| **Resonanzbonus** | **Resonance Bonus** | Bonus, wenn ein Material zur Fraktion passt. | OFFEN |
+| **Chassis** | – | Verworfen (früher austauschbares Teil mit Material). Als Idee für später vorgemerkt (Ausrüstungsteil, Skill-Tree). | VERWORFEN |
+| **Battleframe** | **Battleframe** | **Heavy / Balanced / Assault.** Eigenschaft des einzelnen BACKs; man fängt ihn in einem bestimmten Battleframe. Festes Paket: Integrität ↔ Power (Faktoren auf die Klassen-Grundwerte), Anteil SP, Rüstung, Recovery, Tempo. Früher „Bauform“ + „Material“. | FEST (Werte ENTWURF) |
+| **Material** | – | Nur noch Optik/Lore des Battleframes (Stahl = Heavy, Legierung = Balanced, Phase = Assault); kein eigener Spielwert. | FEST |
+| **Resonanzbonus** | **Resonance Bonus** | Bisher: Bonus, wenn ein Material zur Fraktion passt. Braucht neue Grundlage oder entfällt. | OFFEN |
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
 | **Hangar-Plätze** | **Hangar Slots** | Anzahl BACKs im Squad (5 → 10). | FEST |
 | **Squad** | Squad | Die Gruppe von BACKs, die in einen Kampf geht. | FEST |
@@ -52,7 +52,7 @@
 | **Energieschaden** | **Energy Damage** | Waffen-Schadensart. Auf Schild × (1 − Shieldgate), auf Leben ×0,8. | FEST |
 | **Statusschaden** | **Status Damage** | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Elementare Stati: feste innere Skalierung. Einzige Ausnahme Leitungsschaden: skaliert mit dem auslösenden Treffer (mit Verstärkungen, ohne Volltreffer). | FEST |
 | **Schaden** | **Damage** | Alles, was einem Gegner Leben oder Schild abzieht. | FEST |
-| **Power** | **Power** | Ein Wert für die gesamte Ausgabe eines BACKs (Faktor, Standard ×1,0). Skaliert alles, was der BACK anderen gibt oder antut (Schaden, Reparatur, Schildgabe, Buffs, Debuffs inkl. Prozentwerten; aus Waffe, Fähigkeit oder Passive); nicht Werte nur für sich selbst, Dauern, Reichweiten, Statusschaden, Elementarbelastung. Von der Bauform gegen die Lebensleisten umverteilt. | FEST (Werte Platzhalter) |
+| **Power** | **Power** | Ein Wert für die gesamte Ausgabe eines BACKs (Faktor, Standard ×1,0). Skaliert alles, was der BACK anderen gibt oder antut (Schaden, Reparatur, Schildgabe, Buffs, Debuffs inkl. Prozentwerten; aus Waffe, Fähigkeit oder Passive); nicht Werte nur für sich selbst, Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kommt vom Battleframe (Heavy ×0,8, Balanced ×1,0, Assault ×1,25). | FEST (Werte Platzhalter) |
 | **Rohschaden** | **Raw Damage** | Waffenschaden × Power × (1 + Summe der Verstärkungen), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
 | **Schadensreduktion** | **Damage Reduction** | Allgemeine Reduktion auf allen Schaden (z. B. Bulwark), eigene Stufe mit eigenem Deckel. | FEST (Deckel offen) |
 | **Durchdringung** | **Penetration** | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. Nur schwere, langsame Waffen bekommen Durchdringung. | FEST |
@@ -65,7 +65,7 @@
 | **Omnireparatur** | **Omnirepair** | Repariert Leben und Schild zugleich, aber nur bereits entstandenen Schaden: füllt keinen Overshield und erzeugt keinen Überschuss. | FEST |
 | **Schildgabe** | **Shield Recharge** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
 | **Overshield** | Overshield | Schild über dem Maximum: bis +50 % der max. SP (keine Kopplung an das Leben). Technisch normaler Schild, regeneriert nicht. | FEST |
-| **Schildregeneration** | **Shield Recovery** | Wert **Recovery** (ganze Zahl, Legierung = 100): Verzögerung = 400 ÷ Recovery s, Rate = 6 % der max. SP × Recovery ÷ 100 je s. Kommt vom Material (Stahl 65, Legierung 100, Phase 200). Jeder Schaden setzt die Verzögerung zurück. | FEST (Konstanten Platzhalter) |
+| **Schildregeneration** | **Shield Recovery** | Wert **Recovery** (ganze Zahl, Balanced = 100): Verzögerung = 400 ÷ Recovery s, Rate = 6 % der max. SP × Recovery ÷ 100 je s. Kommt vom Battleframe (Heavy 65, Balanced 100, Assault 200). Jeder Schaden setzt die Verzögerung zurück. | FEST (Konstanten Platzhalter) |
 | **Element** | **Element** | Zusatz an einer kinetischen oder Energiewaffe, der über die Elementarbelastung einen Statuseffekt auslöst. Keine Schadensart. Feuer (Burnout), Kälte (Frost), Elektro (Overload), Erde (Terra, Wirkung offen), Gift (Virus), Wasser (Flooded). | FEST |
 | **Elementarwert** | **Element Power** | Wie viel Elementarbelastung eine Waffe je Treffer anlegt. | FEST |
 | **Elementarbelastung** | **Buildup** | Verborgenes Konto je Element und Ziel, gemeinsam für alle Angreifer. Bei 100 wird der Status ausgelöst, der Überschuss bleibt. | FEST |

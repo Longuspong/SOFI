@@ -41,13 +41,13 @@
              ▲                     │  UI (HTML/CSS)             │
              │                     │  - Menüs, Tabs, Sammlung   │
    Spieldaten (JSON/TS)            └────────────────────────────┘
-   BACKs, Waffen, Chassis,
+   BACKs, Waffen, Battleframes,
    Traits, Fraktionen
 ```
 
 - **Simulation** ist komplett von Darstellung und UI getrennt und läuft auch headless (Tests, Balancing, evtl. Web Worker).
 - **Determinismus:** gleiche Build-Version + gleiche Eingabe = gleiches Ergebnis. Plattformübergreifende Bit-Gleichheit ist ohne PvP nicht nötig. Trotzdem: Seed-RNG, feste Iterationsreihenfolge, feste Tiebreak-Regeln, möglichst Ganzzahl- bzw. Festkomma-Mathematik in der Kampflogik.
-- **Datengetrieben:** BACKs, Waffen, Chassis, Traits und Typ-Passiven sind Daten. Neue Inhalte brauchen keine Änderung am Kampfsystem.
+- **Datengetrieben:** BACKs, Waffen, Battleframes, Traits und Typ-Passiven sind Daten. Neue Inhalte brauchen keine Änderung am Kampfsystem.
 - **Modulare Verhaltensbausteine** statt Sonderfälle:
 
 | Baustein | Funktion |

@@ -226,6 +226,8 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 
 ## Block 9 – Bauform (Frame), Chassis, Fang
 
+> **Abgelöst durch 11.14 (Battleframe).** Variante C ist aufgehoben; Bauform + Material sind zu drei festen Battleframes zusammengelegt, das Chassis ist verworfen. Die Punkte unten sind Archiv; was noch gilt, steht in `game-design.md` 4.1.
+
 **Entschieden:**
 - ☑ Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform**. Derselbe BACK kann in mehreren Bauformen gesammelt werden. Nur das **Chassis** ist frei austauschbar.
 - ☑ Rudel können denselben Typ in verschiedenen Bauformen/Chassis mit verschiedenen Rollen enthalten.
@@ -303,3 +305,38 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
 - ☑ (11.11) **Power** = ein Wert für die gesamte Ausgabe (Umfang siehe 11.13); nicht Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kein eigener Heilfaktor.
 - ☑ (11.12) **Kein BACK ist allein nutzlos.** Sustainer/Amplifier füllen eine etablierte Kampfrolle (Front/Back, Nah/Fern) mit passender Waffe und Verhalten aus, zielen aber mit Fähigkeit/Passive vor allem auf Verbündete; wirken auch auf sich selbst; Amplifier mit etwas mehr Grundschaden als Sustainer.
 - ☑ (11.13) **Power skaliert alles, was ein BACK anderen gibt oder antut** (auch Buffs/Debuffs aus Passiven, z. B. Tempo-Aura, Warden-Bindung). Fest bleiben nur Werte für sich selbst (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten.
+- ☑ (11.14) **Battleframe ersetzt Bauform + Chassis/Material** (hebt Variante C auf). Drei feste Pakete: **Heavy** (= Stahl), **Balanced** (= Legierung, früher „Standard“), **Assault** (= Phase). Je Paket: Integrität ×1,25/×1,0/×0,8 auf den Klassenwert, Power ×0,8/×1,0/×1,25, SP-Anteil 20/40/60 %, Rüstung 40/25/10 (je Klasse anpassbar: Tank-Frames mehr), Recovery 65/100/200, Tempo −10/±0/+10 %. Begründung: funktionierender, gut balancebarer Kern; keine sinnlosen Kombinationen; bessere Lesbarkeit. Der frühere Einwand gegen Variante B (Rollen-Indikator beim Fang fällt weg) greift nicht, weil der Battleframe mitgefangen wird und sichtbar ist.
+- ☑ (11.15) **Chassis verworfen**, als Idee vorgemerkt (Ausrüstungsteil mit Werten/Passive oder Skill-Tree, später). Resonanzboni brauchen eine neue Grundlage.
+- ☑ (11.16) Die **Klasse** liefert Grundwerte (Integrität, Tempo, Größe); Rüstung u. a. werden je **Klasse × Battleframe** im Werteblatt festgelegt.
+
+---
+
+## Block 12 – Matchups: Kinetik, Energie, Status gegen die Battleframes
+
+Rechnung: Haltbarkeit (Rohschaden bis zum Ausfall) bei Klassen-Integrität 1000, ohne Shieldgate, ohne Regeneration.
+
+**Befund Kinetik ↔ Energie (heutige Matrix):**
+
+| Battleframe | gegen Kinetik | gegen Energie | stärker |
+|---|---|---|---|
+| Heavy | 1979 | 1500 | Energie +24 % |
+| Balanced | 1300 | 1150 | Energie +12 % |
+| Assault | 956 | 880 | Energie +8 % |
+
+Ursache: Leben ist immer geschützt (Rüstung ≥ 10 gegen Kinetik, fester Faktor 0,8 gegen Energie), der Schild ist **ohne Shieldgate gegen Energie ungeschützt** (×1,0), gegen Kinetik aber mit ×0,8 gebremst. Kinetik ist nur gegen Leben mit Rüstung < 20 besser. Seit Shieldgate kein Grundwert mehr ist, ist Kinetik damit gegen **jeden** Battleframe die schwächere Schadensart.
+
+| # | Option | Ergebnis (Heavy / Balanced / Assault) | Für | Gegen |
+|---|---|---|---|---|
+| 12.1 A | **Shieldgate je Battleframe** gespiegelt zur Rüstung (Heavy 10, Balanced 25, Assault 40) | Energie +23 % / ≈ gleich / **Kinetik +20 %** | Matrix bleibt; klassisch „Energie gegen Rüstung, Kinetik gegen Schild“; Schildbrecher wirkt immer | widerspricht 11.4 (Shieldgate kein Grundwert); Shielder verliert seine Nische (Assault ist schnell am Deckel 50); Schild wird so zäh wie Leben |
+| 12.1 C | **Matrix ändern:** Kinetik auf Schild ×1,0 (statt 0,8), Energie auf Leben ×0,7 (statt 0,8) | **Energie +12 %** / Kinetik +5 % / **Kinetik +11 %** | eine einfache Regel: Schild ist neutral, das **Leben entscheidet** (Kipp-Schwelle Rüstung 30); Shieldgate bleibt reines Support-Werkzeug; „Kinetik braucht Durchdringung“ gegen Heavy bleibt (Rüstung 40 − 20 → Kinetik wieder vorn) | ändert eine FEST-Matrix; Energie verliert das Bild „gut gegen Schilde“ und wird zur Anti-Heavy-Art |
+
+**Empf.: C.** Begründung: hält 11.4 und „Schild weniger standfest als Leben“, gibt jeder Schadensart einen klaren Gegner (Energie → Heavy, Kinetik → Assault/Balanced), und Shieldgate/Schildbrecher bleiben ein eigenes Duell zwischen Schild-Support und seinem Konter.
+
+**Befund Status:**
+- Statusschaden ignoriert Rüstung und Shieldgate. Er ist damit grundsätzlich **am stärksten gegen Heavy**; Heavy schützt nur seine Menge an Integrität. Das ist gewollt (Konter gegen zähe Ziele).
+- Gegen **Assault** wirken die Stati, die Schild und Regeneration angreifen: **EMP** (50 % von 60 % SP = 30 % der Integrität sofort, dann 7 s kein Nachschub), **Burnout** (blockiert Recovery 200 dauerhaft), **Virus** (fester Schaden gegen wenig Integrität).
+- **Kandidaten für „zu stark“** (in der Simulation beobachten, A.4 legt nur Platzhalter fest):
+  - 12.2 **Leakage:** 50 % des Rohschadens ohne jede Reduktion. Gegen Heavy macht ein kinetischer Treffer 0,6 aufs Leben + 0,5 Leakage = fast doppelt. Stärkstes Anti-Heavy-Werkzeug. Empf.: nur an wenigen, langsamen Einzeltreffer-Waffen oder Passiven; eigener Prüfpunkt im Statusschaden-Anteil (8).
+  - 12.3 **Overload:** bis 5 × 3 % max. HP je Ziel und Sekunde, auf bis zu 4 Ziele, ignoriert Verteidigung und wächst mit der Größe des Ziels. In 10v10 mit dichten Squads sehr stark gegen Heavy/Tanks. Empf.: in der Simulation beobachten; Stellschrauben x %, Stapel je Blitz, Abklingzeit.
+  - 12.4 **Verwundbar** verstärkt auch Statusschaden und Kernschmelze; zusammen mit Leakage/Overload ein Multiplikator auf Schaden, den sonst nichts reduziert.
+- Im **MVP** ist nur Burnout als Element vorgesehen; die Kandidaten oben betreffen den Prototyp kaum.
