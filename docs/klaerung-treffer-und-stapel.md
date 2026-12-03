@@ -293,7 +293,7 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
 - ☑ (11.8) **Zielwahl und Grundverhalten** kommen von **Klasse und Typ**.
 - ☑ (11.9) Das **Chassis** ist eine **Einstellung**, kein Grundwert: Es verändert Grundwerte, ist aber selbst keiner.
 - ☐ (11.5) **Verbleibende Grundwerte:** max. HP, max. SP, Rüstung, **Recovery**, Power, Bewegungstempo. Merkmale: Klasse, Typ, Fraktion, Frame, Material.
-- ☐ (11.10) **Recovery** (Empf.): **ein** Wert statt Regen-Verzögerung und Regen-Rate. Ganze Zahl, höher = besser, **Legierung = 100** (wie Attackspeed: Rate, linear, 200 = doppelt so schnell).
+- ☑ (11.10) **Recovery** (übernommen in `game-design.md` 4.1/5.4): **ein** Wert statt Regen-Verzögerung und Regen-Rate. Ganze Zahl, höher = besser, **Legierung = 100** (wie Attackspeed: Rate, linear, 200 = doppelt so schnell).
   - Verzögerung = 400 ÷ Recovery (s) · Rate = 6 % der max. SP × Recovery ÷ 100 (je s)
   - Folge: **doppelte Recovery = halbe Wartezeit und doppelte Rate**, also auch halbe Zeit bis zum vollen Schild (≈ 2070 ÷ Recovery s, aus leerem Schild).
   - Stahl **65** (6,2 s / 3,9 %/s / voll nach ≈ 32 s) · Legierung **100** (4 s / 6 %/s / ≈ 21 s) · Phase **200** (2 s / 12 %/s / ≈ 10 s).

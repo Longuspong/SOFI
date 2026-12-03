@@ -154,11 +154,11 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 
 **Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Es bestimmt Rüstung, die Aufteilung der Lebensleisten in Leben und SP, **Schildregeneration und Bewegungstempo**. Zahlen sind Platzhalter:
 
-| Material | Rüstung | Anteil SP | Regen-Verzögerung | Regen-Rate | Tempo | Charakter |
+| Material | Rüstung | Anteil SP | Recovery | Tempo | Charakter |
 |---|---|---|---|---|---|
-| Stahl | 40 % | gering | 6 s | 4 %/s | −10 % | zäh, langsam, Schild erholt sich kaum |
-| Legierung | 25 % | mittel | 4 s | 8 %/s | ±0 | ausgewogen |
-| Phase | 10 % | hoch | 2 s | 15 %/s | +10 % | leichtfüßig, Schild erholt sich schnell; viel SP, damit ein Flächentreffer ihn nicht ganz nimmt |
+| Stahl | 40 % | gering | 65 | −10 % | zäh, langsam, Schild erholt sich kaum |
+| Legierung | 25 % | mittel | 100 | ±0 | ausgewogen |
+| Phase | 10 % | hoch | 200 | +10 % | leichtfüßig, Schild erholt sich schnell; viel SP, damit ein Flächentreffer ihn nicht ganz nimmt |
 
 [FEST] **Die Wahl des Materials ist die Frage: zäh oder regenerierend?** Daraus folgen unterschiedliche Builds, z. B. Backline mit Phase-Chassis und Schild-Supportern gegen Backline hinter Tanks mit Stahl-Chassis.
 
@@ -316,6 +316,8 @@ Ergänzende Regeln:
 - **Jedes Chassis bringt standardmäßig etwas SP mit.** Wer den Schild per Anpassung ganz entfernt, verzichtet bewusst auf den Nutzen von Schild-Buffern.
 
 **Schildregeneration [FEST]:**
+- **Recovery** (EN: Shield Recovery) ist **ein** Wert für Wartezeit und Rate: ganze Zahl, höher = besser, Legierung = 100 (Logik wie Attackspeed, 5.7). **Verzögerung = 400 ÷ Recovery (s)**, **Rate = 6 % der max. SP × Recovery ÷ 100 je s**. Doppelte Recovery = halbe Wartezeit, doppelte Rate, halbe Zeit bis zum vollen Schild (≈ 2070 ÷ Recovery s aus leerem Schild). Konstanten 400 und 6 % sind Platzhalter.
+  - Anzeige: „Recovery 200“; Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs: `(Grundwert + fest) × (1 + Prozent)`.
 - Verzögerung (Zeit ohne Schaden) und Rate kommen **vom Chassis-Material** (siehe 4.1). Overshield regeneriert nicht.
 - Jeder Schaden (auch Statusschaden) setzt die Verzögerung zurück.
 - Zweck: Leben (HP) ist Substanz, Schild (SP) ist ein Puffer, der sich erholt. HP und SP sind zwei getrennte Systeme mit eigenen Schutzwerten (Rüstung / Shieldgate), eigener Versorgung (Reparatur / Schildgabe + Regeneration) und eigenen Builds.
