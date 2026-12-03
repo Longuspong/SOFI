@@ -31,7 +31,7 @@
 | **Treffer** | *Hit* | Jedes Mal, wenn ein Gegner getroffen wird (auch wenn ein Schild ihn aufnimmt). Drei Stiche = 3 Treffer; Flächenschuss auf 4 Gegner = 4 Treffer. | FEST |
 | **Treffereffekt** | *On-Hit Effect* | Effekt, der je Treffer auslöst (On-Hit), z. B. Ripper, Elemente. | FEST |
 | **Normaler Angriff** | *Basic Attack* | Ein Angriff, der eine Aktion der Waffe ist. Eine Fähigkeit zählt nur als normaler Angriff, wenn sie selbst einen normalen Angriff auslöst. | FEST |
-| **Verstärkung** | offen (8.3) | Erhöht den Rohschaden um einen Prozentwert. Bezieht sich auf Treffer, auf Angriffe (alle Treffer eines normalen Angriffs) oder auf den gesamten Schaden einer Einheit. Passiv (Bedingung, z. B. Debuff am Ziel) oder aktiv (der Angreifer setzt etwas ein). Alle Verstärkungen (auch allgemeine Schadensbuffs) addieren sich in einem Topf; vorerst ohne Deckel. | FEST |
+| **Verstärkung** | **Boost** | Erhöht den Rohschaden um einen Prozentwert. Bezieht sich auf Treffer, auf Angriffe (alle Treffer eines normalen Angriffs) oder auf den gesamten Schaden einer Einheit. Passiv (Bedingung, z. B. Debuff am Ziel) oder aktiv (der Angreifer setzt etwas ein). Alle Verstärkungen (auch allgemeine Schadensbuffs) addieren sich in einem Topf; vorerst ohne Deckel. | FEST |
 | **Volltreffer** | **Perfect Hit** | Verstärkung um +100 % – je nach auslösender Regel für einen ganzen normalen Angriff (alle seine Treffer) oder für einen einzelnen Treffer. Skaliert keinen Statusschaden. Immer durch eine feste Regel ausgelöst, nie durch Zufall; es gibt keine Krit-Chance. Zwei Volltreffer auf einem Angriff = +200 %. | FEST |
 | **Waffenfähigkeit** | *Weapon Ability* | Fähigkeit der Waffe, ausgelöst durch den Puls. | FEST |
 | **Puls** | *Pulse* | Auslösemechanik der Waffenfähigkeit. Hat nichts mit Energieschaden zu tun. | FEST |
@@ -61,8 +61,8 @@
 | **Schild (SP)** | *Shield (SP)* | Shieldpoints. Zweite Lebensleiste, wird zuerst getroffen; durch Shieldgate geschützt; wird durch Schildgabe und Regeneration aufgefüllt. | FEST |
 | **Shieldgate** | Shieldgate | Direkter Prozentwert, reduziert nur Energieschaden auf Schild. Deckel 50 %. Kein Material-Wert: kommt vor allem von Shieldern/Buffern; Tanks haben einen kleinen Grundwert. | FEST |
 | **Reparatur** | **Repair** | Füllt nur Leben auf (früher „Heilung“). | FEST |
-| **Omnireparatur** | **Omnirepair** | Repariert Leben und füllt Schild auf, beides zugleich. | ENTWURF (Details offen) |
-| **Schildgabe** | **Shield Charge** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
+| **Omnireparatur** | **Omnirepair** | Repariert Leben und Schild zugleich, aber nur bereits entstandenen Schaden: füllt keinen Overshield und erzeugt keinen Überschuss. | FEST |
+| **Schildgabe** | **Shield Recharge** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
 | **Overshield** | Overshield | Schild über dem Maximum: bis +50 % der max. SP (keine Kopplung an das Leben). Technisch normaler Schild, regeneriert nicht. | FEST |
 | **Schildregeneration** | *Shield Regen* | Verzögerung und Rate kommen vom Chassis-Material (Stahl langsam, Phase schnell). Jeder Schaden setzt die Verzögerung zurück. | FEST (Werte offen) |
 | **Element** | *Element* | Zusatz an einer kinetischen oder Energiewaffe, der einen Statuseffekt auslöst. Keine Schadensart. Arbeitsentwurf: Thermal, Kryo, EMP, Korrosion. | FEST (Einordnung) / OFFEN (Liste) |

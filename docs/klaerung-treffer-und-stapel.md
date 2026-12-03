@@ -39,11 +39,12 @@ Status: ☐ offen · ☑ entschieden
 - ☑ (1.13) Lesbarkeit: Volltreffer = eigener Einschlag-Effekt und große Zahl; Verstärkung = getönte Zahl; geladener Volltreffer am Modell sichtbar.
 - ☑ (1.14) Keine Gegenwehr gegen Volltreffer/Verstärkungen (vorerst).
 
+- ☑ (1.11) Volltreffer dürfen weitere Effekte auslösen („bei Volltreffer: …“, „wenn ein Volltreffer tötet: …“).
+
 **Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 1.11 | Darf ein Volltreffer **weitere Effekte auslösen** („bei Volltreffer: …“)? | Ja, sparsam. |
 | 1.16 | **Combatpuls:** Zählen Treffer statt Angriffe? (Dann laden Salven und Flächenschüsse ihn schneller, auch beim Getroffenen.) | Eigene Frage in Block 2 (2.7). |
 
 ---
@@ -115,7 +116,7 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 
 | Status | Art | Wirkung (bisher) |
 |---|---|---|
-| **Kabelbrand** | Element Feuer | offen |
+| **Kabelbrand** (Burnout) | Element Feuer | offen |
 | **Freeze** | Element Kälte | offen |
 | **Überbrückung** | Element Elektro | offen |
 | **Terra** | Element Erde | offen |
@@ -125,9 +126,9 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 | **Korrosion** | nicht elementar | −x Rüstung je Stapel |
 | **Gebrochen** | nicht elementar | Rüstung weg. Entsteht durch eine Fähigkeit oder wenn die Korrosions-Stapel die Rüstung aufgebraucht haben. |
 | **Verwundbar** | nicht elementar | erleidet mehr Schaden – **jeden** Schaden (auch Status, Fähigkeiten), nicht nur Treffer |
-| **Leitungsschaden** | nicht elementar | entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert (mit Verstärkungen, ohne Volltreffer) |
+| **Leitungsschaden** (Leakage) | nicht elementar | entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert (mit Verstärkungen, ohne Volltreffer) |
 | **EMP** | nicht elementar | Schild regeneriert nicht |
-| **Reparaturblockade** | nicht elementar | Leben kann nicht geheilt werden |
+| **Reparaturblockade** | nicht elementar | blockiert Reparatur, Schildgabe und Omnireparatur |
 
 **Entschieden:**
 - ☑ 6 Elemente; die Anzahl passt.
@@ -140,14 +141,18 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ (6.0d) Verwundbar ist **additiv** (wie eine Verstärkung) und gilt für **jeden** Schaden.
 - ☑ (6.0f) Instabil: Beispiel Tank mit 250 max. HP → 1 Stapel = 2,5 HP. Bei 100 HP (40 %) überlebt er 39 Stapel. Ein weiterer Stapel oder 2,5 Schaden → er zerfällt sofort, egal wie viel Schild er hat. Geprüft wird bei jeder Änderung.
 
+- ☑ (6.0c) Korrosion zersetzt die **aktuelle** Rüstung, also auch gebuffte.
+- ☑ (6.0e) Verwundbar gilt für allen Schaden, **auch für die Kernschmelze**.
+- ☑ (6.0g) Instabil: Gleichstand reicht (Stapel ≥ Leben in Prozent → Zerfall).
+- ☑ (6.0h) Instabil wirkt bewusst am Schild vorbei.
+- ☑ Reparaturblockade blockiert Reparatur, Schildgabe und Omnireparatur.
+
 **Noch zu klären (Grundgerüst):**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 6.0c | „Korrosion bis Rüstung 0“: Zählt die **aktuelle** Rüstung (mit Buffs) oder die Grundrüstung? | Aktuelle Rüstung. |
-| 6.0e | Gilt Verwundbar auch für die **Kernschmelze**? | Nein. Die Kernschmelze soll für alle gleich sein. |
-| 6.0g | **Instabil, Grenzfall:** Ursprünglich hieß es „**mehr** Stapel als Prozent Leben“. Nach deinem Beispiel (39 Stapel, Leben fällt auf 39 % → tot) reicht aber **Gleichstand**. Eingetragen ist jetzt „sobald die Stapel das Leben in Prozent erreichen“. Richtig so? | Ja (folgt dem Beispiel). |
-| 6.0h | Instabil wirkt **an Schild vorbei**. Ist das als Konter gegen Schild-Builds gewollt? Dann braucht er selbst einen Konter (z. B. Omnireparatur oder Reparatur senkt das Risiko). | Ja; Konter über Reparatur. |
+| 6.0i | Blockiert die Reparaturblockade auch die **Schildregeneration** des Materials? Wenn ja, deckt sie EMP (Schild regeneriert nicht) komplett ab, und EMP wäre überflüssig. | Nein, die Regeneration bleibt. So bleiben EMP und Reparaturblockade getrennte Werkzeuge. |
+| 6.0j | Da Verwundbar auch die Kernschmelze verstärkt, entscheidet es am Kampfende mit, wer „der gesündeste BACK“ ist. So gewollt? | Ja, als bewusster Endspiel-Hebel; in der Simulation beobachten. |
 
 **Fragen je Status** (für jeden Eintrag zu beantworten):
 
@@ -181,21 +186,26 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 ## Block 8 – Spielsprache Englisch
 
 **Entschieden:**
-- ☑ Das **Spiel** ist englisch; Docs und Kommunikation bleiben deutsch. Das Glossar hat jetzt eine Spalte **EN**.
-- ☑ Volltreffer = **Perfect Hit**.
-- ☑ Elektro = **Overload**, Kälte = **Frost**.
-- ☑ **Reparatur** (Repair) ersetzt „Heilung“ für HP. **Shield Charge** = Schildgabe. **Omnirepair** (Omnireparatur) = repariert Leben und füllt Schild zugleich.
+- ☑ Das **Spiel** ist englisch; Docs und Kommunikation bleiben deutsch. Das Glossar hat eine Spalte **EN**.
+- ☑ Volltreffer = **Perfect Hit**; Verstärkung = **Boost**.
+- ☑ Elektro = **Overload**, Kälte = **Frost**, Kabelbrand = **Burnout**, Leitungsschaden = **Leakage**.
+- ☑ **Reparatur** (Repair) ersetzt „Heilung“. Schildgabe = **Shield Recharge**. **Omnirepair** (Omnireparatur) = repariert Leben und Schild, nur bereits entstandenen Schaden.
 - ☑ Hitpuls → **Attack Pulse**; Virusschaden → **Meltdown**; **Raw Damage**.
+- ☑ Damit ist der Konflikt „Charge“ ↔ geladene Volltreffer erledigt; geladene Volltreffer werden als „Perfect Hit ×3“ angezeigt.
 
 **Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 8.3 | **Verstärkung:** „Buff“ ist in den Docs schon der allgemeine Begriff für jeden positiven Effekt (Attackspeed-Buffs, Rüstungs-Buffs, Amplifier „Buffs“). Hieße die Verstärkung „Buff“, wäre jeder Attackspeed-Buff begrifflich eine Schadensverstärkung. Alternative: Klasse Amplifier → **Enhancer**, dann ist „Amplify“ frei. | **Boost** (kein Konflikt). Die Umbenennung des Amplifier (Name hat ohnehin \*) davon unabhängig entscheiden. |
-| 8.4 | **Bauform:** „Bollwerk“ ist die **defensive** Bauform (Leben ×1,3, Schaden ×0,7). „Bully“ und „Brawler“ klingen offensiv, und **Brawler** ist schon eine Klasse. Gemeint für Bollwerk oder für Sturm? | Defensiv **Fortified**, Standard, offensiv **Assault**. (Bully wäre als Name für Sturm möglich.) |
-| 8.5 | Wasser: **Flood** oder **Flooded**? Andere Zustände sind Adjektive (Unstable, Broken, Vulnerable), Elemente eher Substantive (Frost, Overload, Virus). | **Flooded**, weil es ein Zustand am Ziel ist. |
-| 8.6 | Leitungsschaden = **Leakage**? | Ja. |
-| 8.10 | **Kabelbrand** auf Englisch. | **Wirefire** oder **Burnout**. |
-| 8.12 | **Shield Charge** und „Ladung“: Geladene Volltreffer hätten auf Englisch auch „Charges“. Damit es nicht kollidiert: | Im Spiel heißen geladene Volltreffer einfach „Perfect Hit ×3“ (als Stapel), nie „Charge“. |
-| 8.13 | **Omnirepair:** Wird Überschuss beim Schild zu Overshield? Zählt es für Effekte, die auf „Reparatur“ oder „Schildgabe“ reagieren (z. B. Reparaturblockade blockiert dann nur den Leben-Anteil)? | Overshield ja; Reparaturblockade blockiert nur den Leben-Anteil. |
-| 8.11 | Restliche Begriffe: siehe Spalte EN im Glossar (*kursiv* = Vorschlag). Bitte einmal drüberschauen. | – |
+| 8.4 | **Bauform-Namen auf Englisch.** Siehe Erklärung unten. | **Heavy / Standard / Assault**. |
+| 8.5 | Wasser: **Flood** oder **Flooded**? | **Flooded** (Zustand am Ziel). |
+| 8.11 | Restliche Begriffe: Spalte EN im Glossar (*kursiv* = Vorschlag). Bitte einmal drüberschauen. | – |
+| 8.14 | **Shield Recharge** (Schildgabe) und **Shield Regen** (Regeneration vom Material) liegen nah beieinander. Reicht das, oder soll die Regeneration anders heißen (z. B. **Shield Regen** → „Recovery“)? | Regeneration = **Shield Recovery**. |
+| 8.15 | **Namen der Einheiten:** Klassen mit \* (Ranged, Mage, Sustainer, Amplifier) sind offiziell offen. Die Typnamen (Bastion, Warden, Bulwark, Stalker …) sind nirgends als endgültig markiert. Sind sie Arbeitsnamen? | Ja, Arbeitsnamen bis zur Namensrunde (Punkt B.15). |
+
+**Zu 8.4 – das Problem mit „Bollwerk“:**
+- Bollwerk ist die **defensive Bauform** (Leben/Rüstung ×1,3, Schaden ×0,7). Sie gilt für **jeden** BACK, nicht nur für Tanks.
+- Auf Englisch heißt Bollwerk „Bulwark“. **Bulwark ist schon ein Tank-Typ.** Ein „Bulwark-Bulwark“ oder ein „Bulwark Sniper“ wäre missverständlich.
+- Dasselbe gilt für naheliegende Ausweichnamen: **Bastion** ist ebenfalls ein Tank-Typ, „Warden“ auch. **Brawler** ist eine Klasse.
+- „Bully“ klingt offensiv und passt eher zur **Sturm**-Bauform.
+- Deshalb Namen wählen, die nach **Bauweise** klingen, nicht nach Rolle: **Heavy / Standard / Assault** (Alternativen: Fortified / Standard / Assault; Armored / Standard / Light).

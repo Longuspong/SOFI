@@ -205,7 +205,7 @@ Ergänzende Regeln:
 
 **Zwei Lebensleisten [FEST]:**
 - **Leben (HP)** – geschützt durch **Rüstung**. Wird durch **Reparatur** aufgefüllt.
-- **Schild** – zweite Lebensleiste, wird **zuerst** getroffen. Geschützt durch **Shieldgate**. Wird durch **Schildgabe** aufgefüllt. Reparatur und Schildgabe sind getrennt; die **Omnireparatur** macht beides zugleich.
+- **Schild** – zweite Lebensleiste, wird **zuerst** getroffen. Geschützt durch **Shieldgate**. Wird durch **Schildgabe** aufgefüllt. Reparatur und Schildgabe sind getrennt. Die **Omnireparatur** repariert beides zugleich, aber nur bereits entstandenen Schaden (kein Overshield, kein Überschuss).
 
 **Wirkungsmatrix [FEST]:**
 
@@ -261,6 +261,7 @@ Ergänzende Regeln:
   - **Springender Schaden (Kette):** 1. am nächsten am zuletzt Getroffenen · 2. geringste Richtungsänderung (springt „weiter“ statt zurück) · 3. am nächsten am Angreifer.
   - **Immer zuletzt:** feste Reihenfolge nach Aufstellungsplatz (nur, damit die Simulation nie unentschieden ist).
 - **Statusschaden skaliert nicht mit Volltreffern.**
+- Ein Volltreffer darf **weitere Effekte auslösen**, z. B. „bei Volltreffer: …“ oder „wenn ein Volltreffer tötet: …“.
 - Geladene Volltreffer und Verstärkungen **verfallen nicht**, außer die Regel sagt es.
 - Schadens-Verstärkungen wirken **nie auf Reparatur oder Schildgabe**; dafür gibt es später eigene Verstärker.
 - **Keine Gegenwehr** gegen Volltreffer oder Verstärkungen (vorerst).
@@ -289,8 +290,8 @@ Ergänzende Regeln:
 - **Skalierung [FEST]:** Elementare Statuseffekte haben eine **feste innere Skalierung**; sie skalieren nicht mit dem auslösenden Treffer. **Einzige Ausnahme: Leitungsschaden** skaliert mit dem Rohschaden des auslösenden Treffers, und zwar mit dessen Verstärkungen, aber **ohne Volltreffer**. (Beispiel: Ein Feuer-Volltreffer mit +20 % Feuer-Verstärkung löst Leitungsschaden aus → der Leitungsschaden rechnet mit +20 %, nicht mit +120 %.)
 - Leitplanken: begrenzte Stapelung; eigener Prüfpunkt in der Power-Creep-Prüfung (Anteil am Gesamtschaden).
 - **[ENTWURF]** Statuseffekte (Arbeitsliste, Wirkungen werden in der Klärungsliste, Block 6, besprochen):
-  - **Elementar (6, Anzahl FEST):** Kabelbrand (Feuer), **Frost** (Kälte), **Overload** (Elektro), Terra (Erde), Virus (Gift), **Flooded** (Wasser). Ausgelöst durch das Element einer Waffe.
-  - **Nicht elementar:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften [FEST]. Instabil (jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen, zerfällt der BACK sofort – unabhängig vom Schild), Korrosion (−x Rüstung je Stapel), Gebrochen (Rüstung 0 für eine feste Zeit, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht; entsteht durch eine Fähigkeit oder wenn die Korrosion die Rüstung aufgebraucht hat), Verwundbar (+X % erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden, nicht nur Treffer), Leitungsschaden (entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert), EMP (Schild regeneriert nicht), Reparaturblockade (Leben kann nicht geheilt werden).
+  - **Elementar (6, Anzahl FEST):** Kabelbrand (**Burnout**, Feuer), **Frost** (Kälte), **Overload** (Elektro), Terra (Erde), Virus (Gift), **Flooded** (Wasser). Ausgelöst durch das Element einer Waffe.
+  - **Nicht elementar:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften [FEST]. Instabil (jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen, zerfällt der BACK sofort – unabhängig vom Schild), Korrosion (−x Rüstung je Stapel; zersetzt die **aktuelle** Rüstung, also auch gebuffte), Gebrochen (Rüstung 0 für eine feste Zeit, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht; entsteht durch eine Fähigkeit oder wenn die Korrosion die Rüstung aufgebraucht hat), Verwundbar (+X % erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden, nicht nur Treffer – auch Statusschaden und Kernschmelze), Leitungsschaden (**Leakage**, entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert), EMP (Schild regeneriert nicht), Reparaturblockade (blockiert **Reparatur, Schildgabe und Omnireparatur**).
 
 ### 5.5 Stapelregeln [ENTWURF]
 
