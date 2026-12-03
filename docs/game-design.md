@@ -107,7 +107,7 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 | 1 | **Klasse** | fest | Rolle, Stat-Profil, Grundverhalten |
 | 2 | **Typ** | fest | **eine** passive Identitätsmechanik + Verhaltensmodifikator |
 | 3 | **Fraktion** | fest | Herkunft → Signaturwaffe, Optik, Fraktions-Trait |
-| 4 | **Bauform** | fest je BACK (beim Fang) | Heavy / Standard / Assault: Leben und SP ↔ Schaden |
+| 4 | **Bauform** | je BACK (wird mitgefangen) | Heavy / Standard / Assault: Leben und SP ↔ Schaden |
 | 5 | **Chassis** | Spieler (austauschbar) | Material: Art der Verteidigung |
 | 6 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Squad-Größe) |
 
@@ -121,7 +121,7 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 
 ### 4.1 Bauform und Chassis [ENTWURF]
 
-**Bauform** [ENTWURF] – verschiebt Lebensleisten gegen Schaden. Sie ist eine **feste Eigenschaft des einzelnen BACKs** (beim Fang festgelegt) und **nicht austauschbar**. Derselbe BACK kann in verschiedenen Bauformen gefangen werden.
+**Bauform** [ENTWURF] – verschiebt Lebensleisten gegen Schaden. Sie ist eine **Eigenschaft des einzelnen BACKs**: Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform** und kann sie gezielt suchen. Derselbe BACK kann in verschiedenen Bauformen gesammelt werden. **[OFFEN]** ob man die Bauform gegen Ressourcen ändern kann.
 
 | Bauform (EN) | Leben **und SP** | Schaden | Beispiel |
 |---|---|---|---|
@@ -135,7 +135,15 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 - **[OFFEN]** Was „Schaden“ bei Klassen bedeutet, die nicht über Schaden wirken (Tank, Sustainer, Amplifier). Ein Tank soll mit seinen Funktionen skalieren, nicht mit Schaden – und trotzdem einen Grund haben, Phase zu tragen.
 - **[OFFEN]** Woher welche Werte genau kommen (Klasse, Typ, Bauform, Chassis): wird mit den Werteblättern (11, A.4) festgelegt.
 
-**Chassis** [ENTWURF] – das **austauschbare** Teil, das der Spieler sammelt. Es bestimmt über sein **Material**, welche Verteidigungswerte dazukommen (Rüstung, Shieldgate, keins von beiden oder Sonstiges).
+**Chassis** [ENTWURF] – das **austauschbare** Teil, das der Spieler sammelt. Es bestimmt über sein **Material**, wie die Verteidigung aussieht. **Shieldgate kommt nie vom Material** (siehe unten).
+
+**Designziele für Bauform und Chassis [FEST]:**
+- Der Spieler soll einstellen können, wie **standfest oder zerbrechlich** und wie **schadensstark** eine Einheit ist: vom standfesten Gunner, der auch nah an der Frontline stehen kann, bis zur zerbrechlichen Glaskanone.
+- Die **Bauform ist ein sichtbarer Indikator der Rolle**: Ein Heavy-Tank wird dich nicht überrollen, aber du wirst ihn nicht los. Ein Assault-Tank ist ein **Off-Tank**: kein Schadensausteiler, aber die Gegner können ihn nicht ignorieren.
+- Squads sollen sich darüber deutlich unterscheiden, z. B. „Heavy-Frontline + Assault-Backline“ gegen ein Brawler-Squad mit eigener Ausrichtung.
+- **Schild ist weniger standfest als Leben** (Leben hat Rüstung). Ein Schild darf aber nicht durch einen einzelnen zufälligen Flächentreffer komplett verschwinden.
+- **[OFFEN]** Wie Bauform und Material genau wirken (Multiplikator, Umverteilung der Grundwerte, was jeweils beeinflusst wird): Varianten in der Klärungsliste, Block 9.
+
 
 **Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Es bestimmt Rüstung, Schildmenge (SP) **und Schildregeneration**. Zahlen sind Platzhalter:
 
@@ -147,8 +155,7 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 
 [FEST] **Die Wahl des Materials ist die Frage: zäh oder regenerierend?** Daraus folgen unterschiedliche Builds, z. B. Backline mit Phase-Chassis und Schild-Supportern gegen Backline hinter Tanks mit Stahl-Chassis.
 
-[FEST] **Shieldgate ist kein Material-Wert.** Es kommt vor allem von Shieldern und Buffern. Tanks haben einen kleinen Grundwert (Klassenwert, Platzhalter 10 %); alle anderen Klassen starten bei 0 %.
-**[OFFEN] Widerspruch:** Neu ist der Gedanke, dass das Material auch Shieldgate mitbringen kann (siehe oben). Klärungsliste 9.2.
+[FEST] **Shieldgate ist kein Material-Wert.** Es kommt vor allem von Shieldern und Buffern. Tanks haben einen kleinen Grundwert (Klassenwert, Platzhalter 10 %); alle anderen Klassen starten bei 0 %. Shieldgate soll gezielt Schild-Builds tragen, die mit sehr wenig Leben direkt mit dem Schild als Ressource arbeiten.
 
 Folgen für Schadensarten (siehe 5.4):
 - Gegen **Stahl** ist **Energie** stärker (Rüstung bremst Kinetik). Kinetik braucht Durchdringung.

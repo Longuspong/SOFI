@@ -16,7 +16,7 @@
 | **Waffenvariante** | *Weapon Variant* | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten BACKs. | OFFEN |
 | **Chassis** | Chassis | Austauschbares Teil, das der Spieler sammelt und wählt. Bestimmt über sein Material die Art der Verteidigung. | ENTWURF |
-| **Bauform** | *Frame* | **Heavy / Standard / Assault.** Feste Eigenschaft des einzelnen BACKs (beim Fang), nicht austauschbar. Skaliert Leben und SP gegen Schaden per Faktor, nach dem Chassis. | ENTWURF (Werte) |
+| **Bauform** | **Frame** | **Heavy / Standard / Assault.** Eigenschaft des einzelnen BACKs; man fängt ihn in einer bestimmten Bauform. Skaliert Leben und SP gegen Schaden per Faktor, nach dem Chassis. | ENTWURF (Werte) |
 | **Material** | Material | Stahl / Legierung / Phase. Bestimmt Rüstung, Schildmenge (SP) und Schildregeneration. Kein Shieldgate. | FEST |
 | **Resonanzbonus** | *Resonance Bonus* | Bonus, wenn ein Material zur Fraktion passt. | OFFEN |
 | **Mutterschiff** | *Mothership* | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |

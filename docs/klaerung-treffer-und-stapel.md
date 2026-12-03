@@ -190,6 +190,7 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ Volltreffer = **Perfect Hit**; Verstärkung = **Boost**.
 - ☑ Elektro = **Overload**, Kälte = **Frost**, Kabelbrand = **Burnout**, Leitungsschaden = **Leakage**.
 - ☑ **Reparatur** (Repair) ersetzt „Heilung“. Schildgabe = **Shield Recharge**. **Omnirepair** (Omnireparatur) = repariert Leben und Schild, nur bereits entstandenen Schaden.
+- ☑ Wasser = **Flooded**. Bauform = **Frame**.
 - ☑ Bauformen: **Heavy / Standard / Assault** (Bollwerk → Heavy, Sturm → Assault).
 - ☑ Hitpuls → **Attack Pulse**; Virusschaden → **Meltdown**; **Raw Damage**.
 - ☑ Damit ist der Konflikt „Charge“ ↔ geladene Volltreffer erledigt; geladene Volltreffer werden als „Perfect Hit ×3“ angezeigt.
@@ -198,28 +199,32 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 
 | # | Frage | Empf. |
 |---|---|---|
-| 8.5 | Wasser: **Flood** oder **Flooded**? | **Flooded** (Zustand am Ziel). |
 | 8.11 | Restliche Begriffe: Spalte EN im Glossar (*kursiv* = Vorschlag). Bitte einmal drüberschauen. | – |
 | 8.14 | **Shield Recharge** (Schildgabe) und **Shield Regen** (Regeneration vom Material) liegen nah beieinander. Reicht das, oder soll die Regeneration anders heißen (z. B. **Shield Regen** → „Recovery“)? | Regeneration = **Shield Recovery**. |
 | 8.15 | **Namen der Einheiten:** Klassen mit \* (Ranged, Mage, Sustainer, Amplifier) sind offiziell offen. Die Typnamen (Bastion, Warden, Bulwark, Stalker …) sind nirgends als endgültig markiert. Sind sie Arbeitsnamen? | Ja, Arbeitsnamen bis zur Namensrunde (Punkt B.15). |
 
 ---
 
-## Block 9 – Bauform, Chassis, Fang (Nebenstrang)
+## Block 9 – Bauform (Frame), Chassis, Fang
 
 **Entschieden:**
-- ☑ Bauform skaliert **Leben und SP** sowie den **Schaden** direkt, nicht die Rüstung. Sie wirkt **nach** dem Chassis.
-- ☑ Die **Bauform ist fest** je gefangenem BACK; nur das **Chassis** ist austauschbar. Derselbe BACK kann in mehreren Bauformen gesammelt werden.
+- ☑ Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform**. Derselbe BACK kann in mehreren Bauformen gesammelt werden. Nur das **Chassis** ist frei austauschbar.
 - ☑ Rudel können denselben Typ in verschiedenen Bauformen/Chassis mit verschiedenen Rollen enthalten.
 - ☑ **Jeder BACK nur einmal im Squad** (auch bei verschiedenen Bauformen). Gleicher Typ aus verschiedenen Fraktionen: je Fraktion einer.
+- ☑ **Shieldgate kommt nie vom Material**, nur von Passiven und Fähigkeiten (Schild-Builds). Die FEST-Regel bleibt.
+- ☑ Designziele (standfest ↔ Glaskanone, Bauform als Rollen-Indikator, Schild weniger standfest als Leben, aber nicht durch einen Flächentreffer weg): siehe `game-design.md` 4.1.
+- ☑ (9.3) Bei Klassen, die nicht über Schaden wirken, skaliert die Bauform die **Hauptwirkung** der Klasse.
+- ☑ (9.5) Fang-Mechanik (Pity-System, Bauplan, Käfig, Operator-Fähigkeit) wird in der Ökonomie-Sitzung (B.13) festgelegt.
+- ☑ (9.6) Mehrere Exemplare: Auswahl + Material für die Ascension.
 
 **Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 9.1 | Ist das Chassis damit **nur noch das Material** (Stahl / Legierung / Phase …), oder bringt es noch mehr mit (z. B. eigenes SP/Leben-Verhältnis, Sonderwerte)? Du schreibst „das Chassis kann das Verhältnis von SP zu Leben verändern“. | Chassis = Material + eigenes SP/Leben-Verhältnis; mehr erst später. |
-| 9.2 | **Widerspruch:** Fest ist „Shieldgate ist kein Material-Wert, kommt von Shieldern/Buffern“. Neu: „das Material bestimmt, ob Rüstung, Shieldgate, keins oder Sonstiges dazukommt“. Was gilt? | Material darf Shieldgate geben, aber klein; die großen Werte bleiben beim Support. Dann wird die FEST-Regel angepasst. |
-| 9.3 | Was skaliert die Bauform bei Klassen, die nicht über Schaden wirken (Tank, Sustainer, Amplifier)? | Statt „Schaden“ die **Hauptwirkung** der Klasse: Schaden, Reparatur/Schildgabe, Buff-Stärke, beim Tank z. B. der Anteil des Schutzwalls. |
-| 9.4 | Lohnt sich für einen Tank **Phase**? Grund könnte sein: Shieldgate-Grundwert der Tanks + Shielder-Support + schnelle Regeneration = Schild-Tank. | Ja, mit 9.2/9.3 prüfen. |
-| 9.5 | **Fang-Mechanik:** Pity-System, Operator-Fähigkeit „Fangchance erhöhen“ oder beides? Gilt Fang pro Kampf oder pro besiegtem BACK? | Beides; genauer in der Ökonomie-Sitzung (B.13). |
-| 9.6 | Wozu dienen **mehrere Exemplare** desselben BACKs (andere Bauform)? Nur Auswahl, oder auch Material für Ascension? | Auswahl + Ascension-Material. |
+| 9.7 | **Grundmodell:** Wie teilen sich Bauform und Material die Aufgaben? (Varianten A–C, siehe Chat vom 03.12. / unten) | Variante C. |
+| 9.8 | Kann man die Bauform gegen Ressourcen **ändern**? | Offen halten; mit B.13. |
+
+**Varianten zu 9.7:**
+- **A – Wie bisher:** Bauform und Material verschieben beide Zähigkeit gegen Schaden. Problem: zwei Achsen für dasselbe. Heavy + Phase ≈ Standard + Legierung; viele der 9 Kombinationen heben sich auf.
+- **B – Zusammenlegen:** Nur ein Teil (Chassis mit festem Profil). Einfach, aber Bauform als Rollen-Indikator beim Fang fällt weg.
+- **C – Getrennte Achsen:** Bauform = **Menge** (Leben/SP gegen Hauptwirkung, als Umverteilung eines gleichen Wertebudgets je Klasse). Material = **Art** der Verteidigung und **Gewicht** (Rüstung, Anteil SP zu Leben, Regeneration, Bewegungstempo), **kein Schadensfaktor**.
