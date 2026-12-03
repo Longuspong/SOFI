@@ -119,9 +119,9 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 | **Kabelbrand** (Burnout) | Element Feuer | kurze, schnelle Ticks; verhindert Schildregeneration; Dauer verlängert sich statt Schaden zu stapeln; Feuer-Treffer auf brennende Ziele verstärkt |
 | **Frost** | Element Kälte | Stapel verlangsamen Bewegung, Attackspeed und Timepuls; mit dem 5. Stapel eingefroren |
 | **Überbrückung** | Element Elektro | offen |
-| **Terra** | Element Erde | offen |
+| **Terra** | Element Erde | über Reparatur an Verbündete verteilt; verstärkt erhaltene Reparatur |
 | **Virus** | Element Gift | Schadens-Status: Stapel sammeln sich, ein fester Timer verbraucht sie; mehr Stapel = mehr Schaden |
-| **Kurzschluss** | Element Wasser | offen |
+| **Flooded** | Element Wasser | bis 5 Stapel, je −x % Waffenschaden; bei 5 Stapeln 5 s lang +20 % Elementarbelastung |
 | **Instabil** | nicht elementar | Jeder Stapel reserviert 1 % der max. HP. Mehr Stapel als Prozent Leben → der BACK zerfällt. |
 | **Korrosion** | nicht elementar | −x Rüstung je Stapel |
 | **Gebrochen** | nicht elementar | Rüstung weg. Entsteht durch eine Fähigkeit oder wenn die Korrosions-Stapel die Rüstung aufgebraucht haben. |
@@ -223,6 +223,33 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 
 - ☑ (6.E9) **Kritikalitätsregel [FEST]:** Sprünge × Ketten-Belastung bleibt **immer unter 100**, auch mit Buffs. Dadurch klingen Kettenreaktionen von selbst ab; die Abklingzeit begrenzt nur das Tempo.
 - ☑ (6.E10) **Besitz von Stati [FEST]:** Ein Status gehört dem Angreifer, dessen Belastung die 100 erreicht hat. Ein Folge-Blitz gehört dem Besitzer des auslösenden Blitzes (die Kette bleibt beim ursprünglichen Angreifer). Wichtig für „gesamter Schaden“-Verstärkungen und „bei Kill“-Effekte.
+
+### 6.F Flooded (Wasser)
+
+**Entschieden:**
+- ☑ Höchstens **5 Stapel**; je Stapel **−x % Waffenschaden** des Ziels.
+- ☑ Bei 5 Stapeln: **+20 % Elementarbelastung** am Ziel für **5 s**. Wasser ist das Support-Element.
+
+| # | Frage | Empf. |
+|---|---|---|
+| 6.F1 | Gilt −x % nur für **Waffenschaden** (normale Angriffe) oder für allen Schaden des Ziels (auch Fähigkeiten, Status)? | Nur Waffenschaden, wie formuliert; x = 5 (bei 5 Stapeln −25 %). |
+| 6.F2 | Wie wird −x % verrechnet: als negativer Eintrag im additiven Topf der Verstärkungen oder als eigener Faktor? | Im additiven Topf (einheitlich); Summe nie unter −50 %. |
+| 6.F3 | Gelten die +20 % Belastung auch für **Wasser selbst**? Sonst hält sich Flooded mit 5 Stapeln fast von allein oben. | Nein, nur für die anderen Elemente. |
+| 6.F4 | Was passiert mit den Stapeln bei 5: bleiben sie (und die Schwächung bleibt), oder werden sie verbraucht wie bei Frost? Kann die Phase sofort wieder ausgelöst werden? | Stapel bleiben; jeder Stapel hält 4 s (wie Frost). Die 5-s-Phase kann erst neu starten, wenn sie abgelaufen ist. |
+
+### 6.G Terra (Erde)
+
+**Entschieden:**
+- ☑ Terra wird über **Reparatur** an **Verbündete** verteilt und verstärkt die **Reparatur**, die sie erhalten.
+
+| # | Frage | Empf. |
+|---|---|---|
+| 6.G1 | **Definition anpassen:** Fest ist „Element = Zusatz an einer Waffe, löst einen Statuseffekt am Gegner aus“. Terra sitzt auf Reparatur und wirkt auf Verbündete. | Element = Zusatz an einer Waffe **oder** an einer Reparatur-/Schildgabe-Wirkung. Terra ist das einzige Element dieser Art. |
+| 6.G2 | **Belastung ohne Treffer:** Reparatur hat keine Treffer. Wie füllt sich das Konto? | Je Reparatur-Anwendung (jeder Tick oder Impuls einer Reparatur) wird der Elementarwert angelegt, wie ein Treffer. |
+| 6.G3 | **Wirkung und Stapel:** z. B. je Stapel +X % erhaltene Reparatur, max. N, Dauer? Auch Schildgabe? | Je Stapel +5 % erhaltene Reparatur, max. 5 Stapel, je 4 s. Nur Reparatur (Leben); Schild bleibt Sache der Shielder. |
+| 6.G4 | **Positiver Status:** Bisher sind alle Stati negativ. Entfernt Cleanse auch Terra? Kann der Gegner Terra entfernen? | Neue Kategorie **positiver Status**. Cleanse entfernt nur negative Stati. |
+| 6.G5 | **Reparaturblockade** blockiert alle Reparatur. Damit ist Terra wirkungslos. Gewollt als Konter? | Ja, das ist der natürliche Konter. |
+| 6.G6 | Der Platz „Unterbrechen“ (Erschütterung) ist damit frei. Später als **nicht elementarer** Status für schwere Waffen? | Ja, vormerken. |
 
 ## Block 7 – Rechnung und Reihenfolge (verbunden mit A.6)
 
