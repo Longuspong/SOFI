@@ -99,12 +99,8 @@ Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zwei
 - ☑ (6.0h) Instabil wirkt bewusst am Schild vorbei.
 - ☑ Reparaturblockade blockiert Reparatur, Schildgabe und Omnireparatur.
 
-**Noch zu klären (Grundgerüst):**
-
-| # | Frage | Empf. |
-|---|---|---|
-| 6.0i | Blockiert die Reparaturblockade auch die **Schildregeneration** des Materials? Wenn ja, deckt sie EMP (Schild regeneriert nicht) komplett ab, und EMP wäre überflüssig. | Nein, die Regeneration bleibt. So bleiben EMP und Reparaturblockade getrennte Werkzeuge. |
-| 6.0j | Da Verwundbar auch die Kernschmelze verstärkt, entscheidet es am Kampfende mit, wer „der gesündeste BACK“ ist. So gewollt? | Ja, als bewusster Endspiel-Hebel; in der Simulation beobachten. |
+- ☑ (6.0i) Reparaturblockade blockiert **nicht** die Schildregeneration.
+- ☑ (6.0j) Verwundbar verstärkt bewusst auch die Kernschmelze (Endspiel-Hebel).
 
 **Fragen je Status** (für jeden Eintrag zu beantworten):
 
@@ -209,10 +205,13 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 - ☑ Hitpuls → **Attack Pulse**; Virusschaden → **Meltdown**; **Raw Damage**.
 - ☑ Damit ist der Konflikt „Charge“ ↔ geladene Volltreffer erledigt; geladene Volltreffer werden als „Perfect Hit ×3“ angezeigt.
 
-**Noch zu klären:**
+- ☑ (8.11/8.18) Alle übrigen EN-Vorschläge bestätigt; das Glossar hat keine kursiven Einträge mehr.
+- ☑ (8.14) Schildregeneration = **Shield Recovery**.
+- ☑ (8.15) Klassen\* und Typnamen sind **Arbeitsnamen** bis zur Namensrunde (B.15).
+- ☑ (8.16) Unstable, Corrosion, Broken, Vulnerable, EMP, Repair Lock, Stagger.
+- ☑ (8.17) Positiver Status = **Buff**, negativer Status = **Debuff**.
 
-| # | Frage | Empf. |
-|---|---|---|
+---|---|---|
 | 8.11 | Restliche Begriffe: Spalte EN im Glossar (*kursiv* = Vorschlag). Bitte einmal drüberschauen. | – |
 | 8.14 | **Shield Recharge** (Schildgabe) und **Shield Regen** (Regeneration vom Material) liegen nah beieinander. Reicht das, oder soll die Regeneration anders heißen (z. B. **Shield Regen** → „Recovery“)? | Regeneration = **Shield Recovery**. |
 | 8.16 | **EN-Namen der nicht elementaren Stati** (stehen noch nicht im Glossar). | Instabil = **Unstable**, Korrosion = **Corrosion**, Gebrochen = **Broken**, Verwundbar = **Vulnerable**, EMP = **EMP**, Reparaturblockade = **Repair Lock**, Erschütterung (vorgemerkt) = **Stagger**. |
@@ -236,15 +235,34 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 - ☑ (9.7) **Variante C**: Bauform = wie viel (Umverteilung des Klassenbudgets), Material = welche Art + Gewicht, kein Schadensfaktor. Bewegungstempo relativ zum Klassen-Grundwert (Tank bleibt langsam).
 - ☑ Später möglich: Bauform verteilt weitere Werte um, nur innerhalb von Kategorien und mit Umrechnungskursen statt 1:1.
 
-**Noch zu klären:**
+**Feinschliff (Runde 2):** Rechnung mit 1000 Lebensleisten, ohne Shieldgate. „Haltbarkeit“ = wie viel Rohschaden der BACK schluckt, bis er fällt (ohne Regeneration).
+
+Befund:
+- **Bauform:** Haltbarkeit × Hauptwirkung ist bei Heavy und Assault **1,3 × 0,7 = 0,91**. Beide sind also 9 % schwächer als Standard; Standard dominiert.
+- **SP ist als Puffer immer schlechter als HP:** Kinetik trifft SP mit ×0,8, HP mit (1 − Rüstung), ab Rüstung 20 also HP besser. Energie trifft SP mit ×1,0, HP mit ×0,8, also HP immer besser. Ohne Ausgleich ist Stahl in **beiden** Schadensarten am zähesten:
+
+| Material | HP / SP | gegen Kinetik | gegen Energie |
+|---|---|---|---|
+| Stahl | 800 / 200 | 1583 | 1200 |
+| Legierung | 600 / 400 | 1300 | 1150 |
+| Phase | 400 / 600 | 1194 | 1100 |
+
+  Legierung hat damit nur Regeneration und Tempo als Vorteil gegenüber Stahl.
+- **Regeneration** in % der max. SP ist bei Phase sehr stark: 600 SP × 15 %/s = **90 SP/s** nach nur 2 s Pause, vermutlich mehr als ein Medic repariert.
+- **Tempo** steht doppelt drin: 4.1 sagt, die Bauform verteilt „dazu Tempo“ um, die Material-Tabelle gibt ebenfalls Tempo.
+- **Chassis = nur Material?** Dann sind alle Stahl-Chassis gleich, und Sammeln hat keinen Sinn.
 
 | # | Frage | Empf. |
 |---|---|---|
 | 9.8 | Kann man die Bauform gegen Ressourcen **ändern**? | Offen halten; mit B.13. |
-| 9.9 | **Hauptwirkung je Klasse** (was der Bauform-Faktor skaliert, 9.3). | Tank: Waffen- und Fähigkeitenschaden (ein Assault-Tank wird Off-Tank, die Passive bleibt gleich) · Brawler, Ranged, Mage: allen Waffen- und Fähigkeitenschaden · Sustainer: Menge von Reparatur und Schildgabe · Amplifier: Stärke seiner Buffs/Debuffs. **Nie** skaliert: Statusschaden (feste innere Skalierung), Passiven-Prozentwerte (Schutzwall 25 %, Verhärtung), Dauern, Reichweiten. |
-| 9.10 | **Anteil SP** je Material als Zahl (bisher „gering / mittel / hoch“). | Stahl 20 % · Legierung 40 % · Phase 60 % der Lebensleisten. Beispiel 1000 Lebensleisten: Stahl 800 HP + 200 SP, Phase 400 HP + 600 SP. |
-| 9.11 | Bauform-Faktoren ×1,3 / ×0,7 bleiben Platzhalter für den Prototyp? | Ja; die Balancing-Simulation legt sie fest. |
-
+| 9.9 | **Hauptwirkung je Klasse** (was der Bauform-Faktor skaliert, 9.3). | Tank: Waffen- und Fähigkeitenschaden (Assault-Tank = Off-Tank, Passive bleibt gleich) · Brawler, Ranged, Mage: allen Waffen- und Fähigkeitenschaden · Sustainer: Menge von Reparatur und Schildgabe · Amplifier: Stärke seiner Buffs/Debuffs. **Nie** skaliert: Statusschaden, Prozentwerte von Passiven, Dauern, Reichweiten. |
+| 9.11 | **Bauform-Faktoren** | Paare mit Produkt 1: **Heavy ×1,25 / ×0,8**, **Assault ×0,8 / ×1,25**. Grundsatz [vorgeschlagen FEST]: Haltbarkeit × Hauptwirkung ist für alle Bauformen gleich. |
+| 9.12 | **Tempo:** Bauform, Material oder beide? | **Nur Material** (Gewicht). Die Bauform bleibt reine Umverteilung Lebensleisten ↔ Hauptwirkung; eine Achse je Teil. Ein Heavy-BACK wirkt durch Größe schwer, nicht durch Tempo. |
+| 9.10 | **Anteil SP** je Material | Stahl 20 % · Legierung 40 % · Phase 60 % der Lebensleisten. |
+| 9.13 | **Umrechnungskurs HP → SP** als Ausgleich dafür, dass SP der schwächere Puffer ist. | **1 HP = 1,2 SP** für alle Materialien (die Lebensleisten zählen in HP). Ergebnis: gegen Energie fast gleich (1240 / 1230 / 1220), gegen Kinetik Stahl klar vorn (1633 / 1400 / 1344). Das ist genau „gegen Stahl ist Energie stärker“. Phase liegt ohne Regeneration ca. 11 % hinter Stahl; das holt sie über Regeneration und Schild-Support (Overshield +50 % der max. SP wächst mit) wieder herein. |
+| 9.14 | **Regeneration** neu bemessen | Wert erst festlegen, wenn die Grundwerte der Klassen und ein Medic-Wert stehen. Richtlinie: Die Regeneration von Phase liegt **unter** der Reparatur eines Medic auf ein Ziel. Vorläufig: Stahl 3 %/s nach 6 s · Legierung 6 %/s nach 4 s · Phase 10 %/s nach 2 s. |
+| 9.15 | **Was ist ein Chassis außer dem Material?** | Für den Prototyp nur Material. Später: Chassis-**Stufe** (Ascension-artig, gleiches Budget je Stufe) und/oder ein kleiner **Nebeneffekt** aus einer festen Liste (z. B. Resonanzbonus mit einer Fraktion). Mit B.10/B.12 klären. |
+| 9.16 | **Leben-Untergrenze:** Darf Phase mit 40 % HP auf einem Assault-BACK zu zerbrechlich werden (z. B. Assault-Sniper: 0,8 × 400 = 320 HP)? | Ja, das ist die gewollte Glaskanone. Instabil und Kernschmelze im Blick behalten, weil beide am Leben rechnen. |
 
 **Varianten zu 9.7:**
 - **A – Wie bisher:** Bauform und Material verschieben beide Zähigkeit gegen Schaden. Problem: zwei Achsen für dasselbe. Heavy + Phase ≈ Standard + Legierung; viele der 9 Kombinationen heben sich auf.
@@ -253,19 +271,9 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 
 ---
 
-## Block 10 – Werte der nicht elementaren Stati (für A.4)
+## Block 10 – Werte der nicht elementaren Stati ☑ (übernommen in `game-design.md` 5.4)
 
-Alle Zahlen sind **Platzhalter** für den Prototyp. Wo nichts anderes steht, gelten die Regeln aus 5.5 (gemeinsamer Stapel je Effekt am Ziel, Standard-Zerfall: alles auf einmal nach Zeit ohne neue Stapel). Hinweis: Keiner der fünf MVP-Typen (Bastion, Sniper, Artillery, Medic, Berserker) legt bisher einen nicht elementaren Status an. Die Werte sind also für die Datenstruktur und spätere Typen nötig, nicht für den ersten Kampf.
-
-| # | Status | Frage | Empf. |
-|---|---|---|---|
-| 10.1 | **Korrosion** | Wert, Deckel, Zerfall | −5 Rüstung je Stapel (Ripper). Stapelart **Stapeln bis Deckel**, Deckel **10 Stapel** (= −50, das Rüstungs-Maximum). Zerfall: alle Stapel nach **4 s** ohne neuen Stapel. |
-| 10.2 | **Gebrochen** | Dauer, Ende | **4 s**, Stapelart **Erneuern**. Entsteht Gebrochen durch Korrosion, **verbraucht es die Korrosions-Stapel** beim Ende. Sonst wäre das Ziel bei vollen Stapeln sofort wieder Gebrochen und der Ripper hielte es dauerhaft bei 0. So entsteht ein Rhythmus: aufbauen → brechen → neu aufbauen. Durch eine Fähigkeit ausgelöstes Gebrochen lässt vorhandene Korrosion stehen. |
-| 10.3 | **Verwundbar** | Wert, Stapelart, Dauer | **+20 %** erlittener Schaden, Stapelart **nur der stärkste wirkt** (+ Erneuern), **4 s**. Verschiedene Quellen addieren sich also nicht; nur verschiedene Effekte im Topf. |
-| 10.4 | **Leakage** | Menge, Takt, Stapelart, Besitz | Gesamt **30 % des Rohschadens** des auslösenden Treffers (mit Verstärkungen, ohne Volltreffer) über **3 s**, Tick alle **500 ms**. Neuer Leakage legt seinen Schaden in einen **gemeinsamen Vorrat** am Ziel und setzt die Dauer auf 3 s zurück; die Ticks zahlen den Vorrat gleichmäßig über die Restdauer aus. Kein Deckel (wächst nur mit echtem Schaden). Kill: Besitzer der **letzten** Auslösung. |
-| 10.5 | **Instabil** | Zerfall | Je Stapel 1 % max. HP (fest). Zerfall: alle Stapel nach **5 s** ohne neuen Stapel. Deckel ergibt sich von selbst (100). |
-| 10.6 | **EMP** | Abzug fest oder Prozent? Dauer | Abzug **20 % der max. SP** statt fester 50: EMP ist der Konter gegen Schild-Builds und soll gegen viel SP mitwachsen; fest 50 wäre gegen kleine Schilde total, gegen Phase-Tanks bedeutungslos. Overshield wird zuerst abgezogen. Der Abzug ist **kein Schaden** (kein Verwundbar, kein Überlauf aufs Leben, kein Kill), setzt aber die Regenerations-Verzögerung zurück. Dauer **3 s**, Stapelart **Erneuern**; erneutes Anlegen zieht erneut ab. |
-| 10.7 | **Reparaturblockade** | Dauer | **4 s**, Stapelart **Erneuern**. |
-| 10.8 | (= 6.0i) | Blockiert die Reparaturblockade die Schildregeneration? | Nein. EMP und Reparaturblockade bleiben getrennte Werkzeuge. |
-| 10.9 | (= 6.0j) | Verwundbar verstärkt die Kernschmelze und entscheidet so mit, wer am Ende überlebt. | Ja, bewusster Endspiel-Hebel; in der Simulation beobachten. |
-| 10.10 | Alle | Einheitliche Grunddauer? | Ja: **4 s** als Standard für Stati mit Dauer (wie Frost, Flooded, Terra), Abweichungen nur mit Grund (Leakage 3 s, EMP 3 s, Instabil 5 s). |
+Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpassungen:
+- ☑ (10.4) **Leakage: 50 %** des Rohschadens (mit Verstärkungen, ohne Volltreffer).
+- ☑ (10.5) **Instabil:** Stapel halten 5 s nach dem letzten neuen Stapel, dann geht **alle 3 s ein Stapel** weg.
+- ☑ (10.6) **EMP:** Abzug **max(50 % der max. SP, 50 SP)**; danach **7 s Schild aus** (keine Regeneration, keine Schildgabe, keine Omnireparatur auf den Schild). Abzug ist kein Schaden.

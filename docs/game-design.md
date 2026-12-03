@@ -294,7 +294,6 @@ Ergänzende Regeln:
 - **Quellen für Volltreffer sind immer feste Regeln**, nie Zufall. Beispiele: nach jedem Kill, nach jedem Sprung, jeder dritte Angriff, oder eine Fähigkeit „der nächste Angriff ist ein Volltreffer“.
 - **Alle Verstärkungen addieren sich** in einem Topf, auch allgemeine Schadensbuffs (Berserker, Warden-Bindung, Traits): Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %. Der Bauform-Faktor bleibt ein eigener Faktor. **Kein Deckel** (vorerst).
 - **Puls:** Löst eine Attackpuls-Fähigkeit „der nächste Angriff ist ein Volltreffer“ aus, ist der Puls damit verbraucht. Der folgende Volltreffer-Angriff zählt **ganz normal** für den Attackpuls.
-- **[OFFEN]** Restliche Fragen: siehe `klaerung-treffer-und-stapel.md`, Block 1.
 
 **Overshield [FEST]:**
 - Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % der maximalen SP**. Keine Kopplung an das Leben.
@@ -328,7 +327,20 @@ Ergänzende Regeln:
   - **Terra (Erde) [ENTWURF]:** das **Gegenstück**: wird nicht über Schaden, sondern über **Reparatur** an **Verbündete** verteilt und **verstärkt die Reparatur**, die sie erhalten: je Stapel +5 % (nur Leben), max. 5 Stapel, je 4 s. Jede Reparatur-Anwendung legt den Elementarwert an wie ein Treffer. Terra ist ein **positiver Status**; Cleanse entfernt nur negative Stati. Konter: Reparaturblockade.
   - **[OFFEN]** Ob es **Resonanz** (Wechselwirkungen) zwischen Elementen geben soll, z. B. Flooded + Frost. Wird noch überdacht.
   - **Elementar (6, Anzahl FEST):** Kabelbrand (**Burnout**, Feuer), **Frost** (Kälte), **Overload** (Elektro), Terra (Erde), Virus (Gift), **Flooded** (Wasser). Ausgelöst durch das Element einer Waffe.
-  - **Nicht elementar:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften [FEST]. Instabil (jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen, zerfällt der BACK sofort – unabhängig vom Schild), Korrosion (−x Rüstung je Stapel; zersetzt die **aktuelle** Rüstung, also auch gebuffte), Gebrochen (Rüstung 0 für eine feste Zeit, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht; entsteht durch eine Fähigkeit oder wenn die Korrosion die Rüstung aufgebraucht hat), Verwundbar (+X % erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden, nicht nur Treffer – auch Statusschaden und Kernschmelze), Leitungsschaden (**Leakage**, entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert), Erschütterung (vorgemerkt: unterbricht das Ausholen; für schwere Waffen), EMP (räumt Schild ab: beim Anlegen sofort −X SP, Platzhalter 50; solange aktiv **keine Schildregeneration und keine Schildgabe**), Reparaturblockade (blockiert **Reparatur, Schildgabe und Omnireparatur**).
+  - **Nicht elementar [FEST]:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften. Werte sind Platzhalter; Standarddauer **4 s**, Abweichungen nur mit Grund.
+
+| Status (EN) | Wirkung | Stapelart / Dauer |
+|---|---|---|
+| **Korrosion** (Corrosion) | −5 Rüstung je Stapel; zersetzt die **aktuelle** Rüstung, also auch gebuffte | Stapeln bis Deckel, **10 Stapel** (= −50); alle weg nach 4 s ohne neuen Stapel |
+| **Gebrochen** (Broken) | Rüstung 0, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht. Entsteht durch eine Fähigkeit oder wenn die Korrosion die Rüstung aufgebraucht hat | Erneuern, **4 s**. Kam es von der Korrosion, **verbraucht es am Ende die Korrosions-Stapel** (Rhythmus: aufbauen → brechen → neu aufbauen). Von einer Fähigkeit: vorhandene Korrosion bleibt |
+| **Verwundbar** (Vulnerable) | **+20 %** erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden (auch Statusschaden und Kernschmelze) | nur der stärkste wirkt + Erneuern, **4 s** |
+| **Leakage** (Leitungsschaden) | entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert: gesamt **50 % des Rohschadens** des auslösenden Treffers (mit Verstärkungen, ohne Volltreffer), Tick alle **500 ms** | **3 s**. Neuer Leakage legt seinen Schaden in einen **gemeinsamen Vorrat** am Ziel und setzt die Dauer auf 3 s zurück; die Ticks zahlen den Vorrat gleichmäßig über die Restdauer aus. Kein Deckel. Kill: Besitzer der letzten Auslösung |
+| **Instabil** (Unstable) | jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen (Gleichstand reicht), zerfällt der BACK sofort, unabhängig vom Schild. Geprüft bei jeder Änderung | Stapeln (Deckel ergibt sich: 100). Stapel bleiben **5 s** nach dem letzten neuen Stapel, danach geht **alle 3 s ein Stapel** weg |
+| **EMP** | schaltet den Schild ab: beim Anlegen sofort Abzug von **50 % der max. SP oder 50 SP, je nachdem, was mehr ist** (Overshield zuerst). Danach **7 s Schild aus**: keine Schildregeneration, keine Schildgabe, keine Omnireparatur auf den Schild. Der Abzug ist **kein Schaden** (kein Verwundbar, kein Überlauf aufs Leben, kein Kill), setzt aber die Regenerations-Verzögerung zurück | Erneuern, **7 s**; erneutes Anlegen zieht erneut ab |
+| **Reparaturblockade** (Repair Lock) | blockiert **Reparatur, Schildgabe und Omnireparatur**, **nicht** die Schildregeneration (EMP und Reparaturblockade bleiben getrennte Werkzeuge) | Erneuern, **4 s** |
+| **Erschütterung** (Stagger) | vorgemerkt: unterbricht das Ausholen; für schwere Waffen | offen |
+
+- Verwundbar verstärkt bewusst auch die **Kernschmelze** und entscheidet so am Kampfende mit, wer überlebt (Endspiel-Hebel; in der Simulation beobachten).
 
 ### 5.5 Treffer, Stapel und Kontrolle [FEST]
 
