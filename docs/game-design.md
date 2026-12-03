@@ -60,8 +60,8 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 
 - Story-Fortschritt
 - Erweiterung der Basis (im MVP nur angedeutet)
-- Sammeln von BACKs (in verschiedenen Bauformen), Chassis, Waffenvarianten
-- **[OFFEN] Fang-Mechanik:** Wie man BACKs aus Rudeln bekommt. Damit die Suche nach einer bestimmten Bauform kein endloser Grind wird: ein **Pity-System** (garantiert nach N Versuchen) und/oder eine **Operator-Fähigkeit**, die gegen Rudel die Fangchance erhöht.
+- Sammeln von BACKs (in verschiedenen Battleframes), Waffenvarianten
+- **[OFFEN] Fang-Mechanik:** Wie man BACKs aus Rudeln bekommt. Damit die Suche nach einem bestimmten Battleframe kein endloser Grind wird: ein **Pity-System** (garantiert nach N Versuchen) und/oder eine **Operator-Fähigkeit**, die gegen Rudel die Fangchance erhöht.
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
 - **Waffenvarianten** [FEST]:
   - Die **Signaturwaffe** (Standard) ist der vorgesehene Weg.
@@ -100,16 +100,15 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 
 ## 4. Das Ebenenmodell
 
-Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener **Signaturwaffe**. Der Spieler passt über Chassis und Mutterschiff an; die Bauform bringt der einzelne BACK mit.
+Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener **Signaturwaffe**. Der Spieler passt über Squad, Aufstellung, Waffenvarianten und Mutterschiff an; den Battleframe bringt der einzelne BACK mit.
 
 | # | Ebene | Wer bestimmt | Inhalt |
 |---|---|---|---|
 | 1 | **Klasse** | fest | Rolle, Stat-Profil, Grundverhalten |
 | 2 | **Typ** | fest | **eine** passive Identitätsmechanik + Verhaltensmodifikator |
 | 3 | **Fraktion** | fest | Herkunft → Signaturwaffe, Optik, Fraktions-Trait |
-| 4 | **Bauform** | je BACK (wird mitgefangen) | Heavy / Standard / Assault: Leben und SP ↔ Schaden |
-| 5 | **Chassis** | Spieler (austauschbar) | Material: Art der Verteidigung |
-| 6 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Squad-Größe) |
+| 4 | **Battleframe** | je BACK (wird mitgefangen) | Heavy / Balanced / Assault: Integrität ↔ Power, Art der Verteidigung, Tempo |
+| 5 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Squad-Größe) |
 
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
 
@@ -119,58 +118,43 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 - **Rollen-Synergien sind keine eigene Ebene**, sondern stecken in Typ-Passiven (z. B. „der nächste Ranged-Verbündete erhält …“).
 - Die Fraktionswaffe muss in den Rahmen des Typs passen (Reichweite, Zielwahl, Angriffsmuster).
 
-### 4.1 Bauform und Chassis [ENTWURF]
+### 4.1 Battleframe [FEST: Modell · ENTWURF: Werte]
 
-**Bauform** [ENTWURF: Werte] – verteilt Lebensleisten gegen Hauptwirkung um (siehe Grundmodell unten). Sie ist eine **Eigenschaft des einzelnen BACKs**: Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform** und kann sie gezielt suchen. Derselbe BACK kann in verschiedenen Bauformen gesammelt werden. **[OFFEN]** ob man die Bauform gegen Ressourcen ändern kann.
+Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des einzelnen BACKs**: Man fängt einen BACK **in einem bestimmten, vorher sichtbaren Battleframe** und kann ihn gezielt suchen. Derselbe BACK kann in verschiedenen Battleframes gesammelt werden. **[OFFEN]** ob man den Battleframe gegen Ressourcen ändern kann (mit B.13).
 
-| Bauform (EN) | Lebensleisten (Leben + SP) | Hauptwirkung | Beispiel |
-|---|---|---|---|
-| **Heavy** | ×1,3 | ×0,7 | standfester Gunner nah an der Front; Tank, den man nicht loswird |
-| **Standard** | ×1,0 | ×1,0 | – |
-| **Assault** | ×0,7 | ×1,3 | Off-Tank; Glaskanonen-Sniper |
+Es gibt **drei feste Battleframes**. Jeder ist ein festes, einzeln balancebares Paket aus Menge (Integrität gegen Power) und Art der Verteidigung. Es gibt **kein austauschbares Chassis** und keine freie Material-Wahl.
 
-- Die Bauform verändert die **Gesamtgröße der Lebensleisten** (Leben + SP) und die Hauptwirkung, **nicht** die Rüstung oder andere Verteidigungswerte. Die Aufteilung in Leben und SP kommt vom Chassis.
-- Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin).
-- In wilden Rudeln können BACKs desselben Typs in verschiedenen Bauformen und mit verschiedenen Chassis auftreten und dort verschiedene Rollen übernehmen.
-- **[OFFEN]** Was „Schaden“ bei Klassen bedeutet, die nicht über Schaden wirken (Tank, Sustainer, Amplifier). Ein Tank soll mit seinen Funktionen skalieren, nicht mit Schaden – und trotzdem einen Grund haben, Phase zu tragen.
-- **[OFFEN]** Woher welche Werte genau kommen (Klasse, Typ, Bauform, Chassis): wird mit den Werteblättern (11, A.4) festgelegt.
+| Battleframe | Integrität (HP + SP) | Power | Anteil SP | Rüstung | Recovery | Tempo | Optik (früher Material) | Charakter |
+|---|---|---|---|---|---|---|---|---|
+| **Heavy** | Klasse ×1,25 | ×0,8 | 20 % | hoch (40) | 65 | Klasse −10 % | Stahl, matt, groß, kantig | zäh, langsam, Schild erholt sich kaum; Tank, den man nicht loswird; standfester Gunner nah an der Front |
+| **Balanced** | Klasse ×1,0 | ×1,0 | 40 % | mittel (25) | 100 | Klasse ±0 | Legierung, glänzend | ausgewogen |
+| **Assault** | Klasse ×0,8 | ×1,25 | 60 % | niedrig (10) | 200 | Klasse +10 % | Phase, halbtransparent leuchtend, schlank | leichtfüßig, Schild erholt sich schnell; Off-Tank, Glaskanone |
 
-**Chassis** [ENTWURF] – das **austauschbare** Teil, das der Spieler sammelt. Es bestimmt über sein **Material**, wie die Verteidigung aussieht. **Shieldgate kommt nie vom Material** (siehe unten).
+- **Die Klasse liefert die Grundwerte** (Integrität, Tempo, Größe); der Battleframe wendet seine Faktoren darauf an. Ein Heavy-Tank und ein Heavy-Sniper haben also nicht dieselbe Integrität, und ein Assault-Tank bleibt ein langsamer Off-Tank.
+- **Werte je Klasse × Battleframe:** Rüstung (und bei Bedarf andere Werte) können je Klasse abweichen, z. B. haben Tank-Frames mehr Rüstung als Brawler- oder Fernkampf-Frames. Die Zahlen oben sind Ausgangswerte; das Werteblatt legt sie je Klasse fest. Das ist die **Stellschraube fürs Balancing**.
+- **Mittelweg ist nicht per se besser:** Jeder Battleframe hat klare Stärken und Schwächen. Die Dominanzprüfung (8) prüft das auch für Battleframes.
+- Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin). Werte sind Platzhalter; die Simulation legt sie fest.
+- In wilden Rudeln können BACKs desselben Typs in verschiedenen Battleframes auftreten und dort verschiedene Rollen übernehmen.
+- **Power [FEST]** ist **ein** Wert für die gesamte Ausgabe eines BACKs (früher „Hauptwirkung“ bzw. „Bauform-Faktor“). Kein eigener Heil- oder Buff-Faktor.
+  - **Skaliert alles, was ein BACK anderen gibt oder antut**, egal ob aus Waffe, Fähigkeit oder Passive: Schaden, Reparatur, Schildgabe, Overshield-Menge, Buffs und Debuffs (auch deren Prozentwerte: +20 % Attackspeed bei Power ×1,25 → +25 %; Warden-Bindung +20 % → +25 %). Die Deckel (Attackspeed 300, Verlangsamung −50 % …) fangen Ausreißer ab.
+  - **Skaliert nicht:** Werte, die nur den BACK selbst betreffen (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten, Statusschaden (feste innere Skalierung; Leakage rechnet vom Rohschaden und bekommt Power dadurch indirekt) und Elementarbelastung.
+  - Was bei einem BACK groß ist, bestimmen Klasse, Waffe, Fähigkeit und Passive, nicht Power. Ein Medic mit viel Power repariert spürbar mehr und schießt nur ein bisschen stärker; das Balancing läuft über die Waffe.
 
-**Designziele für Bauform und Chassis [FEST]:**
-- Der Spieler soll einstellen können, wie **standfest oder zerbrechlich** und wie **schadensstark** eine Einheit ist: vom standfesten Gunner, der auch nah an der Frontline stehen kann, bis zur zerbrechlichen Glaskanone.
-- Die **Bauform ist ein sichtbarer Indikator der Rolle**: Ein Heavy-Tank wird dich nicht überrollen, aber du wirst ihn nicht los. Ein Assault-Tank ist ein **Off-Tank**: kein Schadensausteiler, aber die Gegner können ihn nicht ignorieren.
+**Designziele [FEST]:**
+- Der Spieler soll wählen können, wie **standfest oder zerbrechlich** und wie **schadensstark** eine Einheit ist: vom standfesten Gunner, der auch nah an der Frontline stehen kann, bis zur zerbrechlichen Glaskanone. Die Wahl geschieht über die **Sammlung** (welchen Battleframe eines BACKs man mitnimmt).
+- Der **Battleframe ist ein sichtbarer Indikator der Rolle**: Ein Heavy-Tank wird dich nicht überrollen, aber du wirst ihn nicht los. Ein Assault-Tank ist ein **Off-Tank**: kein Schadensausteiler, aber die Gegner können ihn nicht ignorieren.
 - Squads sollen sich darüber deutlich unterscheiden, z. B. „Heavy-Frontline + Assault-Backline“ gegen ein Brawler-Squad mit eigener Ausrichtung.
-- **Schild ist weniger standfest als Leben** (Leben hat Rüstung). Ein Schild darf aber nicht durch einen einzelnen zufälligen Flächentreffer komplett verschwinden.
+- **Schild ist weniger standfest als Leben** (Leben hat Rüstung). Ein Schild darf aber nicht durch einen einzelnen zufälligen Flächentreffer komplett verschwinden (deshalb viel SP bei Assault).
+- Bewusst **keine** freien Kombinationen (z. B. Heavy mit Phase): Sie wären kaum sinnvoll zu balancen. Die Tiefe entsteht über Waffen, Waffenvarianten, Traits und Squad-Aufbau.
 
-**Grundmodell [FEST]: getrennte Achsen (Variante C).**
-- **Bauform = wie viel.** Sie **verteilt das Wertebudget der Klasse um**, statt global zu multiplizieren: Lebensleisten (Leben + SP gesamt) gegen die **Hauptwirkung** der Klasse (Schaden, Reparatur, Buff-Stärke …), dazu Tempo. Alles rechnet vom **Grundwert der Klasse**: Ein Assault-Tank gewinnt Schaden relativ zum niedrigen Tank-Schaden und bleibt Off-Tank.
-- **Material (Chassis) = welche Art.** Es teilt die Lebensleisten in Leben und SP auf und bringt Rüstung, Schildregeneration und Gewicht (Bewegungstempo). Es hat **keinen Schadensfaktor** und **nie Shieldgate**.
-- **Bewegungstempo** vom Material wirkt **relativ zum Grundwert der Klasse**: Ein Phase-Tank ist schneller als ein Stahl-Tank, bleibt aber ein langsamer Tank.
-- Zusammenspiel: Die Bauform bestimmt die Gesamtgröße der Lebensleisten, das Material ihre Aufteilung. Damit wirkt die Bauform faktisch nach dem Chassis.
-- **Später möglich:** Die Bauform verteilt bei manchen BACKs auch andere Werte um (z. B. Attackspeed, Reichweite). Dafür werden **Kategorien** gebildet; Werte werden nur innerhalb einer Kategorie getauscht, und zwar mit **Umrechnungskursen** statt 1:1 (ein Punkt Attackspeed ist nicht ein Punkt HP). Kurse legt die Balancing-Simulation fest.
+[FEST] **Shieldgate ist kein Grundwert.** Kein BACK und kein Battleframe hat Shieldgate (alle starten bei 0 %); es kommt nur aus Passiven, Fähigkeiten und Buffs, vor allem von Shieldern und Buffern. Shieldgate soll gezielt Schild-Builds tragen, die mit sehr wenig Leben direkt mit dem Schild als Ressource arbeiten.
 
+**Matchups der Schadensarten [FEST]:** Die Wirkungsmatrix (5.4) bleibt unverändert, Shieldgate bleibt ohne Grundwert. Rechnerisch ist Energie gegen alle Battleframes etwas stärker (ohne Durchdringung: Heavy +24 %, Balanced +12 %, Assault +8 %; mit Durchdringung 20 fast ausgeglichen). Ausgleich über die Waffen:
+- **Balancing-Richtlinie:** Kinetische Waffen greifen in der Regel **schneller** und mit **höherem Waffenschaden** an; Energiewaffen machen ihren Schaden vor allem über **Fähigkeiten**. Schadens-BACKs bekommen ihre Werkzeuge (Durchdringung, Korrosion, Verwundbar …).
+- Nachprüfen in der Simulation, sobald Waffen und echte Werte stehen (Rechnung und verworfene Alternativen: Klärungsliste, Block 12).
 
-
-**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Es bestimmt Rüstung, die Aufteilung der Lebensleisten in Leben und SP, **Schildregeneration und Bewegungstempo**. Zahlen sind Platzhalter:
-
-| Material | Rüstung | Anteil SP | Regen-Verzögerung | Regen-Rate | Tempo | Charakter |
-|---|---|---|---|---|---|
-| Stahl | 40 % | gering | 6 s | 4 %/s | −10 % | zäh, langsam, Schild erholt sich kaum |
-| Legierung | 25 % | mittel | 4 s | 8 %/s | ±0 | ausgewogen |
-| Phase | 10 % | hoch | 2 s | 15 %/s | +10 % | leichtfüßig, Schild erholt sich schnell; viel SP, damit ein Flächentreffer ihn nicht ganz nimmt |
-
-[FEST] **Die Wahl des Materials ist die Frage: zäh oder regenerierend?** Daraus folgen unterschiedliche Builds, z. B. Backline mit Phase-Chassis und Schild-Supportern gegen Backline hinter Tanks mit Stahl-Chassis.
-
-[FEST] **Shieldgate ist kein Material-Wert.** Es kommt vor allem von Shieldern und Buffern. Tanks haben einen kleinen Grundwert (Klassenwert, Platzhalter 10 %); alle anderen Klassen starten bei 0 %. Shieldgate soll gezielt Schild-Builds tragen, die mit sehr wenig Leben direkt mit dem Schild als Ressource arbeiten.
-
-Folgen für Schadensarten (siehe 5.4):
-- Gegen **Stahl** ist **Energie** stärker (Rüstung bremst Kinetik). Kinetik braucht Durchdringung.
-- Gegen **Phase ohne Shieldgate** ist ebenfalls **Energie** stärker (Faktor 1,0 auf Schild gegen 0,8 bei Kinetik).
-- Erst **Shieldgate vom Support** macht Schilde gegen Energie zäh. **Schildbrecher** ist damit der gezielte Konter gegen Squads mit Schild-Support.
-- Durchdringung und Schildbrecher **heben einen Nachteil auf**, statt einen Vorteil zu verdoppeln.
-
-Fraktionen haben **Resonanzboni** mit bestimmten Materialien. **[OFFEN]** konkrete Resonanzboni.
+**Verworfen, als Idee vorgemerkt:** austauschbares **Chassis** bzw. ein Ausrüstungsteil mit eigenen Werten oder einer Passive, oder ein Skill-Tree. Kann später Anpassungstiefe zurückbringen; nicht im Kern.
+**[OFFEN]** Resonanzboni (bisher Material ↔ Fraktion) brauchen eine neue Grundlage oder entfallen.
 
 ### 4.2 Mutterschiff [ENTWURF]
 
@@ -196,6 +180,21 @@ Fraktionen haben **Resonanzboni** mit bestimmten Materialien. **[OFFEN]** konkre
 | Waffenfähigkeit | Waffe | wird über den **Puls** ausgelöst |
 | Passive | Typ | Identität: Verhalten + Sonderregel |
 
+**Was die Waffe mitbringt [FEST]** (Werteblatt einer Waffe):
+
+| Gruppe | Werte |
+|---|---|
+| Schaden | Schaden je Treffer · Schadensart (kinetisch / Energie) · Durchdringung bzw. Schildbrecher (nur schwere, langsame Waffen) |
+| Tempo | Attackspeed · Angriffsprofil: Zustellart (Bolzen, Kugel, Laser, Mörser, Stich, Schlag, Drehung …), Vorlauf, Projektiltempo bzw. Aufbauzeit |
+| Form | Reichweite · Treffer je Angriff (Salve) · Fläche (Radius bzw. Form) |
+| Element | welches Element (höchstens eins) · Elementarwert je Treffer |
+| Puls | Puls-Typ + Parameter: Attackpuls N · Timepuls Intervall · Combatpuls x / y / z |
+| Fähigkeit | die Waffenfähigkeit |
+| Treffereffekte | Effekte ohne Zahl, z. B. Provokation (Warden) |
+
+- **Nicht** von der Waffe: **Zielwahl** und Grundverhalten kommen von Klasse und Typ. So verhalten sich alle Waffenvarianten eines Typs gleich.
+- **Jede Waffe ist eine Schadenswaffe**, auch bei Sustainern. Es gibt **keinen klassischen Healer**: Reparatur und Schildgabe kommen nur aus **Fähigkeiten** oder **Passiven**.
+
 ### 5.3 Puls-System [FEST]
 
 Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer und langsame Angreifer getrennt balancieren.
@@ -210,7 +209,7 @@ Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer un
 - **Angriff** = eine Angriffsaktion. Eine Salve (z. B. drei Stiche) und ein Flächenschuss sind jeweils **ein** Angriff.
 - **Treffer** = jedes Mal, wenn ein Gegner getroffen wird. Drei Stiche = 3 Treffer; ein Artillerieschuss auf 4 Gegner = 4 Treffer.
 - **Pulse zählen Angriffe.** **Treffereffekte** (On-Hit, z. B. Ripper, Elemente) lösen **je Treffer** aus. Ein mehrfach zustechender Stalker löst also mehrere Treffereffekte aus, lädt den Attackpuls aber nur um eins.
-- Name [FEST]: **Attackpuls** (früher „Attackpuls“), weil er Angriffe zählt.
+- Name [FEST]: **Attackpuls** (früher „Hitpuls“), weil er Angriffe zählt.
 - **Attackpuls zählt Angriffe, Combatpuls zählt Treffer** (eigene und erlittene) [FEST]. Flächenwaffen laden ihren Combatpuls dadurch schneller; das wird über x, y, z je BACK oder einen anderen Puls-Typ (z. B. Timepuls als „Nachladen“) ausgeglichen.
 
 Ergänzende Regeln:
@@ -250,7 +249,7 @@ Ergänzende Regeln:
 
 **Schadensformel [FEST]:**
 ```
-1. Rohschaden      R  = Waffenschaden × Bauform-Faktor × (1 + Summe der Verstärkungen)
+1. Rohschaden      R  = Waffenschaden × Power × (1 + Summe der Verstärkungen)
 2. Reduktion       R  = R × (1 − Schadensreduktion)   ← allgemeine Stufe, z. B. Bulwark
 3. Schild          f_S = Kinetik 0,8 | Energie (1 − wirksames Shieldgate) | Status 1,0
                    Schildschaden = min(Schild, R × f_S)
@@ -292,23 +291,24 @@ Ergänzende Regeln:
 - **Wiederholte Bedingung [FEST]:** Die Formulierung entscheidet. „Nach jedem Kill ist **der nächste Angriff** ein Volltreffer“ stapelt nicht: Bedingung erfüllt = Effekt tritt ein; doppelt erfüllt ≠ doppelter Effekt. „Angriffe **erhalten je Kill einen Volltreffer**“ stapelt als Ladungen: drei Kills mit einem Angriff → die nächsten drei Angriffe sind Volltreffer.
 - Aktive Verstärkung mit SP: Der Einsatz ist kein Schaden, setzt aber die Verzögerung der Schildregeneration zurück.
 - **Quellen für Volltreffer sind immer feste Regeln**, nie Zufall. Beispiele: nach jedem Kill, nach jedem Sprung, jeder dritte Angriff, oder eine Fähigkeit „der nächste Angriff ist ein Volltreffer“.
-- **Alle Verstärkungen addieren sich** in einem Topf, auch allgemeine Schadensbuffs (Berserker, Warden-Bindung, Traits): Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %. Der Bauform-Faktor bleibt ein eigener Faktor. **Kein Deckel** (vorerst).
+- **Alle Verstärkungen addieren sich** in einem Topf, auch allgemeine Schadensbuffs (Berserker, Warden-Bindung, Traits): Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %. Power bleibt ein eigener Faktor. **Kein Deckel** (vorerst).
 - **Puls:** Löst eine Attackpuls-Fähigkeit „der nächste Angriff ist ein Volltreffer“ aus, ist der Puls damit verbraucht. Der folgende Volltreffer-Angriff zählt **ganz normal** für den Attackpuls.
-- **[OFFEN]** Restliche Fragen: siehe `klaerung-treffer-und-stapel.md`, Block 1.
 
 **Overshield [FEST]:**
 - Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % der maximalen SP**. Keine Kopplung an das Leben.
 - Overshield ist technisch normaler Schild.
-- **Jedes Chassis bringt standardmäßig etwas SP mit.** Wer den Schild per Anpassung ganz entfernt, verzichtet bewusst auf den Nutzen von Schild-Buffern.
+- **Jeder Battleframe bringt SP mit** (mindestens 20 %), damit Schild-Buffer bei jedem BACK etwas bewirken.
 
 **Schildregeneration [FEST]:**
-- Verzögerung (Zeit ohne Schaden) und Rate kommen **vom Chassis-Material** (siehe 4.1). Overshield regeneriert nicht.
+- **Recovery** (EN: Shield Recovery) ist **ein** Wert für Wartezeit und Rate: ganze Zahl, höher = besser, Balanced = 100 (Logik wie Attackspeed, 5.7). **Verzögerung = 400 ÷ Recovery (s)**, **Rate = 6 % der max. SP × Recovery ÷ 100 je s**. Doppelte Recovery = halbe Wartezeit, doppelte Rate, halbe Zeit bis zum vollen Schild (≈ 2070 ÷ Recovery s aus leerem Schild). Konstanten 400 und 6 % sind Platzhalter.
+  - Anzeige: „Recovery 200“; Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs: `(Grundwert + fest) × (1 + Prozent)`.
+- Recovery kommt **vom Battleframe** (Heavy 65, Balanced 100, Assault 200; siehe 4.1). Overshield regeneriert nicht.
 - Jeder Schaden (auch Statusschaden) setzt die Verzögerung zurück.
 - Zweck: Leben (HP) ist Substanz, Schild (SP) ist ein Puffer, der sich erholt. HP und SP sind zwei getrennte Systeme mit eigenen Schutzwerten (Rüstung / Shieldgate), eigener Versorgung (Reparatur / Schildgabe + Regeneration) und eigenen Builds.
 - Belohnt Fokusfeuer und Schutz der Backline; Dauerdruck und Statusschaden kontern Schilde.
 
 **Elemente [FEST: Einordnung]:**
-- Ein Element ist **keine Schadensart**, sondern ein Zusatz an einer kinetischen oder Energiewaffe (bei **Terra**: an einer Reparatur-Wirkung), der einen Statuseffekt auslöst (z. B. kinetisch + Frost, Energie + Burnout).
+- Ein Element ist **keine Schadensart**, sondern ein Zusatz an einer kinetischen oder Energiewaffe der einen Statuseffekt auslöst (z. B. kinetisch + Frost, Energie + Burnout).
 - **Elementarbelastung [FEST]:** Eine Elementarwaffe hat einen **Elementarwert**, z. B. 20. Jeder **Treffer** legt so viel Belastung des Elements am Ziel an. Bei **100** wird der Status einmal ausgelöst; der Überschuss bleibt stehen (90 + 20 → Status ausgelöst, 10 bleiben). Ein sehr großer Wert kann in einem Treffer mehrfach auslösen.
   - **Ein Konto je Element und Ziel**, gemeinsam für alle Angreifer: Zwei Feuer-Angreifer füllen dasselbe Konto.
   - Mehr Treffer = mehr Belastung. Mörser, Flächenwaffen und Flächenfähigkeiten sind deshalb typische Elementarwaffen. Große Einzeltreffer (z. B. schwerer Sniper, Hackbeil-Brawler) passen eher zu Leitungsschaden.
@@ -325,10 +325,23 @@ Ergänzende Regeln:
   - **Frost (Kälte) [ENTWURF: Werte]:** Kontrolle, kein Schaden. Jede Auslösung legt einen Stapel an; jeder Stapel verlangsamt **Bewegung und Attackspeed** um 5 % und bremst auch den **Timepuls**. Jeder Stapel hält 4 s; eine neue Auslösung erneuert alle. Mit dem **6. Stapel** ist das Ziel **eingefroren** (1 s, wirkt wie Betäubung: handelt nicht, alle Pulse pausieren). Danach sind alle Stapel weg, und das Ziel ist **5 s immun gegen Einfrieren** (Stapel können sich in der Zeit wieder aufbauen und verlangsamen).
   - **Overload (Elektro) [ENTWURF: Werte]:** klassischer **Kettenblitz** (Statusschaden). Der Blitz springt auf weitere Gegner (Reihenfolge: Regel für springenden Schaden, 5.4) und macht **x % vom max. Leben** des jeweiligen Ziels (Platzhalter 3 %). Overload-Stapel sammeln sich am Ziel; ein Blitz **verbraucht die vorhandenen Stapel, höchstens 5**, der Schaden ist additiv (3 Stapel = 3 × x %). Je Ziel höchstens ein Blitz pro Sekunde; Stapel aus dieser Zeit gehen in den nächsten Blitz. 3 Sprünge, je 2 Felder, jedes Ziel einmal pro Kette, das Startziel wird mitgetroffen. Der Blitz legt bei jedem getroffenen Ziel **feste 20 Elektro-Belastung** an, **außer beim BACK, von dem er ausgeht** (ausdrückliche Ausnahme zur Regel, dass erzeugter Schaden nichts weiter auslöst). Löst das bei einem anderen BACK einen neuen Blitz aus, kann dieser zum ersten BACK zurückspringen und ihm erneut Schaden machen: Ein BACK kann **mehrfach als Ableiter** dienen, aber dank Abklingzeit nicht dauerhaft Blitze auslösen. Kettenreaktionen sind gewollt, aber begrenzt: **Sprünge × Ketten-Belastung bleibt immer unter 100** (auch mit Buffs), damit Ketten von selbst abklingen.
   - **Flooded (Wasser) [ENTWURF]:** das **Support-Element gegen Gegner**. Höchstens 5 Stapel (je 4 s); jeder Stapel senkt den **Waffenschaden** des Ziels um 5 % (negativer Eintrag im Topf der Verstärkungen, Summe nie unter −50 %). Bei 5 Stapeln erhält das Ziel 5 s lang **+20 % Elementarbelastung** für alle anderen Elemente.
-  - **Terra (Erde) [ENTWURF]:** das **Gegenstück**: wird nicht über Schaden, sondern über **Reparatur** an **Verbündete** verteilt und **verstärkt die Reparatur**, die sie erhalten: je Stapel +5 % (nur Leben), max. 5 Stapel, je 4 s. Jede Reparatur-Anwendung legt den Elementarwert an wie ein Treffer. Terra ist ein **positiver Status**; Cleanse entfernt nur negative Stati. Konter: Reparaturblockade.
+  - **Terra (Erde) [OFFEN]:** Die bisherige Idee (Element an einer Reparatur-Wirkung, verstärkt erhaltene Reparatur) ist **verworfen**, weil Reparatur nur aus Fähigkeiten und Passiven kommt. Terra braucht eine neue Wirkung; die Anzahl von 6 Elementen bleibt.
   - **[OFFEN]** Ob es **Resonanz** (Wechselwirkungen) zwischen Elementen geben soll, z. B. Flooded + Frost. Wird noch überdacht.
   - **Elementar (6, Anzahl FEST):** Kabelbrand (**Burnout**, Feuer), **Frost** (Kälte), **Overload** (Elektro), Terra (Erde), Virus (Gift), **Flooded** (Wasser). Ausgelöst durch das Element einer Waffe.
-  - **Nicht elementar:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften [FEST]. Instabil (jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen, zerfällt der BACK sofort – unabhängig vom Schild), Korrosion (−x Rüstung je Stapel; zersetzt die **aktuelle** Rüstung, also auch gebuffte), Gebrochen (Rüstung 0 für eine feste Zeit, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht; entsteht durch eine Fähigkeit oder wenn die Korrosion die Rüstung aufgebraucht hat), Verwundbar (+X % erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden, nicht nur Treffer – auch Statusschaden und Kernschmelze), Leitungsschaden (**Leakage**, entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert), Erschütterung (vorgemerkt: unterbricht das Ausholen; für schwere Waffen), EMP (räumt Schild ab: beim Anlegen sofort −X SP, Platzhalter 50; solange aktiv **keine Schildregeneration und keine Schildgabe**), Reparaturblockade (blockiert **Reparatur, Schildgabe und Omnireparatur**).
+  - **Nicht elementar [FEST]:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften. Werte sind Platzhalter; Standarddauer **4 s**, Abweichungen nur mit Grund.
+
+| Status (EN) | Wirkung | Stapelart / Dauer |
+|---|---|---|
+| **Korrosion** (Corrosion) | −5 Rüstung je Stapel; zersetzt die **aktuelle** Rüstung, also auch gebuffte | Stapeln bis Deckel, **10 Stapel** (= −50); alle weg nach 4 s ohne neuen Stapel |
+| **Gebrochen** (Broken) | Rüstung 0, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht. Entsteht durch eine Fähigkeit oder wenn die Korrosion die Rüstung aufgebraucht hat | Erneuern, **4 s**. Kam es von der Korrosion, **verbraucht es am Ende die Korrosions-Stapel** (Rhythmus: aufbauen → brechen → neu aufbauen). Von einer Fähigkeit: vorhandene Korrosion bleibt |
+| **Verwundbar** (Vulnerable) | **+20 %** erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden (auch Statusschaden und Kernschmelze) | nur der stärkste wirkt + Erneuern, **4 s** |
+| **Leakage** (Leitungsschaden) | entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert: gesamt **50 % des Rohschadens** des auslösenden Treffers (mit Verstärkungen, ohne Volltreffer), Tick alle **500 ms** | **3 s**. Neuer Leakage legt seinen Schaden in einen **gemeinsamen Vorrat** am Ziel und setzt die Dauer auf 3 s zurück; die Ticks zahlen den Vorrat gleichmäßig über die Restdauer aus. Kein Deckel. Kill: Besitzer der letzten Auslösung |
+| **Instabil** (Unstable) | jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen (Gleichstand reicht), zerfällt der BACK sofort, unabhängig vom Schild. Geprüft bei jeder Änderung | Stapeln (Deckel ergibt sich: 100). Stapel bleiben **5 s** nach dem letzten neuen Stapel, danach geht **alle 3 s ein Stapel** weg |
+| **EMP** | schaltet den Schild ab: beim Anlegen sofort Abzug von **50 % der max. SP oder 50 SP, je nachdem, was mehr ist** (Overshield zuerst). Danach **7 s Schild aus**: keine Schildregeneration, keine Schildgabe, keine Omnireparatur auf den Schild. Der Abzug ist **kein Schaden** (kein Verwundbar, kein Überlauf aufs Leben, kein Kill), setzt aber die Regenerations-Verzögerung zurück | Erneuern, **7 s**; erneutes Anlegen zieht erneut ab |
+| **Reparaturblockade** (Repair Lock) | blockiert **Reparatur, Schildgabe und Omnireparatur**, **nicht** die Schildregeneration (EMP und Reparaturblockade bleiben getrennte Werkzeuge) | Erneuern, **4 s** |
+| **Erschütterung** (Stagger) | vorgemerkt: unterbricht das Ausholen; für schwere Waffen | offen |
+
+- Verwundbar verstärkt bewusst auch die **Kernschmelze** und entscheidet so am Kampfende mit, wer überlebt (Endspiel-Hebel; in der Simulation beobachten).
 
 ### 5.5 Treffer, Stapel und Kontrolle [FEST]
 
@@ -446,10 +459,15 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 | **Brawler** | Nahkampfdruck | mittlere Defensive, hoher Schaden |
 | **Ranged**\* | kinetischer Fernkampf | wenig Leben, große Reichweite |
 | **Mage**\* | Fähigkeitenschaden und Kontrolle | wenig Leben, viel Schild |
-| **Sustainer**\* | Reparatur, Schilde | wenig Leben/Schaden, mittlere Reichweite |
+| **Sustainer**\* | Reparatur, Schilde | wenig Leben/Schaden, mittlere Reichweite; normale Schadenswaffe, Reparatur/Schildgabe nur über Fähigkeit oder Passive (kein klassischer Healer) |
 | **Amplifier**\* | Buffs, Debuffs | wenig Leben/Schaden, mittlere Reichweite |
 
 Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke, **Schwäche**, Konter, sichtbares Merkmal.
+
+**Kein BACK ist allein nutzlos [FEST].** Auch als letzter Überlebender muss jeder BACK etwas bewirken.
+- Es gibt **keinen klassischen Healer**. Sustainer und Amplifier füllen eine **etablierte Kampfrolle** aus (Frontline oder Backline, Nah- oder Fernkampf) mit passenden Waffen und passendem Verhalten, nur nicht als reine Schadensausteiler: Ihre Fähigkeit und Passive zielen vor allem darauf, Verbündete zu reparieren, zu schilden oder zu buffen. Ein Fernkampf-Sustainer steht in der Backline wie ein Ranged, ein Frontline-Sustainer kämpft eher im Nahkampf. Ohne sie geht es, mit ihnen entsteht mehr Synergie.
+- Sie wirken **auch auf sich selbst**: Ein Medic repariert sich, wenn er selbst das passende Ziel ist; ein Amplifier bufft sich mit.
+- Grundschaden (Balancing-Richtwert): Amplifier etwas mehr als Sustainer. Passiven und Fähigkeiten von Amplifiern, Medics und Shieldern synergieren unterschiedlich.
 
 ### Tank
 | Typ | Passive | Verhalten | Stärke | Schwäche |
@@ -465,7 +483,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 |---|---|---|---|---|
 | **Berserker** | *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben | nächstes Ziel, weicht nie | lange Kämpfe; Synergie mit Sustainern | Burst, Betäubung |
 | **Stalker** | *Sprung:* springt zu Kampfbeginn auf das schwächste Backline-Ziel; der erste Angriff nach dem Sprung ist ein Volltreffer | Ziele mit wenig max. Leben | tötet Backline | danach isoliert; Warden/Bastion |
-| **Ripper** | *Zerfetzen:* jeder Treffer gibt einen Stapel **Korrosion** (−5 Rüstung je Stapel, gilt für alle Angreifer); bei Rüstung 0 ist das Ziel **Gebrochen** | Ziel mit der meisten Rüstung | gegen Tanks/Stahl | gegen Phase-Chassis |
+| **Ripper** | *Zerfetzen:* jeder Treffer gibt einen Stapel **Korrosion** (−5 Rüstung je Stapel, gilt für alle Angreifer); bei Rüstung 0 ist das Ziel **Gebrochen** | Ziel mit der meisten Rüstung | gegen Tanks/Heavy | gegen Assault |
 
 ### Ranged\*
 | Typ | Passive | Verhalten | Stärke | Schwäche |
@@ -507,9 +525,9 @@ Reparaturverstärker und Debuffs gehören zum Amplifier oder kommen über Status
 Stalker ──► Backline            Warden / Bastion ──► Stalker
 Ranged-Squads ──► Warden        Sniper ──► Mage / Sustainer
 Artillery / Conduit ──► dichte Squads (Tempo)
-Ripper ──► Bulwark / Stahl      Bulwark ──► viele kleine Treffer
+Ripper ──► Bulwark / Heavy      Bulwark ──► viele kleine Treffer
 Disruptor ──► Fähigkeiten-Squads / Resonator
-Schildbrecher ──► Shielder / Phase
+Schildbrecher ──► Shielder / Assault
 ```
 Regel: Jeder Typ hat mindestens einen Konter und kontert mindestens einen anderen.
 
@@ -552,7 +570,7 @@ Ziel: ca. 7–8 BACKs je Fraktion. Weniger zu Beginn ist okay, solange das erste
 
 ### 7.3 Doppelbesetzung [FEST]
 
-- **Jeder BACK darf nur einmal im Squad sein**, auch wenn man ihn in verschiedenen Bauformen besitzt.
+- **Jeder BACK darf nur einmal im Squad sein**, auch wenn man ihn in verschiedenen Battleframes besitzt.
 - Gibt es denselben Typ in verschiedenen Fraktionen, darf man **von jeder Fraktion einen** mitnehmen (z. B. Solaris-Ripper und Ferronova-Ripper).
 - Traits zählen nur verschiedene BACKs.
 - Die Stapelregeln (5.5) verhindern Ausreißer. Wenn die Balancing-Simulation trotzdem dominante Stacks findet, wird nachgeschärft.
@@ -583,7 +601,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 | Masse (Leben + Rüstung) | **Größe** (dicker Bulwark = groß; Mage mit viel Leben = dicke, glockenförmige Drohne) |
 | Spielweise | **Formsprache**: kantig/schwer = defensiv, spitz/schlank = offensiv, rund/schwebend = fähigkeitslastig |
 | Typ | **Körperbau** (z. B. Sniper kniend wie ein Heckenschütze, Artillery mit Spinnenbeinen) + Aufbau an Kopf/Schultern |
-| Chassis-Material | **Oberfläche**: Stahl matt, Legierung glänzend, Phase halbtransparent leuchtend |
+| Battleframe | **Größe und Oberfläche**: Heavy groß, kantig, matt (Stahl) · Balanced glänzend (Legierung) · Assault schlank, halbtransparent leuchtend (Phase) |
 | Waffe | sichtbares Modul + Form/Farbe des Projektils |
 | Team | **Farbe des Bodenrings** – hat immer Vorrang |
 | Fraktion | Farbakzent / Muster |
@@ -606,7 +624,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Gegner (Solaris): dieselben fünf Typen → symmetrischer Einstieg, Stärken/Schwächen werden spürbar
 - = 5 Typen, 2 Fraktionen, 10 Waffen
 - Wilde Rudel als Gegner im Terrain
-- Ein Beispiel je Bauform und je Chassis-Material
+- Ein Beispiel je Battleframe
 - Eine Operator-Fähigkeit
 
 ---
@@ -617,7 +635,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
 2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve der Kernschmelze
 3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
-4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Materialien
+4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Battleframes
 5. **Eine Operator-Fähigkeit** fürs MVP
 6. **Mindestens ein Element** fürs MVP; Deckel der Schadensreduktion; Rundungsregel
 7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen
@@ -625,7 +643,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 **B. Kann nach dem Kampf-Prototyp kommen:**
 8. Restliche Elemente und Statuseffekte
 9. Typen der Klasse Mage\* final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
-10. Traits von Ferronova und Iskaria; Material-Resonanzboni
+10. Traits von Ferronova und Iskaria; Resonanzboni (neue Grundlage, siehe 4.1)
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
 13. Ökonomie: Ressourcen, Ingame-Währung, Loot

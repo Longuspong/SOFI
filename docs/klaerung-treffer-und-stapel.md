@@ -71,7 +71,7 @@ Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zwei
 | **Kabelbrand** (Burnout) | Element Feuer | kurze, schnelle Ticks; verhindert Schildregeneration; Dauer verlängert sich statt Schaden zu stapeln; Feuer-Treffer auf brennende Ziele verstärkt |
 | **Frost** | Element Kälte | Stapel verlangsamen Bewegung, Attackspeed und Timepuls; mit dem 5. Stapel eingefroren |
 | **Überbrückung** | Element Elektro | offen |
-| **Terra** | Element Erde | über Reparatur an Verbündete verteilt; verstärkt erhaltene Reparatur |
+| **Terra** | Element Erde | **offen** (alte Idee verworfen, siehe 6.G) |
 | **Virus** | Element Gift | Schadens-Status: Stapel sammeln sich, ein fester Timer verbraucht sie; mehr Stapel = mehr Schaden |
 | **Flooded** | Element Wasser | bis 5 Stapel, je −x % Waffenschaden; bei 5 Stapeln 5 s lang +20 % Elementarbelastung |
 | **Instabil** | nicht elementar | Jeder Stapel reserviert 1 % der max. HP. Mehr Stapel als Prozent Leben → der BACK zerfällt. |
@@ -99,12 +99,8 @@ Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zwei
 - ☑ (6.0h) Instabil wirkt bewusst am Schild vorbei.
 - ☑ Reparaturblockade blockiert Reparatur, Schildgabe und Omnireparatur.
 
-**Noch zu klären (Grundgerüst):**
-
-| # | Frage | Empf. |
-|---|---|---|
-| 6.0i | Blockiert die Reparaturblockade auch die **Schildregeneration** des Materials? Wenn ja, deckt sie EMP (Schild regeneriert nicht) komplett ab, und EMP wäre überflüssig. | Nein, die Regeneration bleibt. So bleiben EMP und Reparaturblockade getrennte Werkzeuge. |
-| 6.0j | Da Verwundbar auch die Kernschmelze verstärkt, entscheidet es am Kampfende mit, wer „der gesündeste BACK“ ist. So gewollt? | Ja, als bewusster Endspiel-Hebel; in der Simulation beobachten. |
+- ☑ (6.0i) Reparaturblockade blockiert **nicht** die Schildregeneration.
+- ☑ (6.0j) Verwundbar verstärkt bewusst auch die Kernschmelze (Endspiel-Hebel).
 
 **Fragen je Status** (für jeden Eintrag zu beantworten):
 
@@ -182,7 +178,10 @@ Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zwei
 - ☑ Bei 5 Stapeln: **+20 % Elementarbelastung** am Ziel für **5 s**, für alle **anderen** Elemente (nicht Wasser). Die Phase startet erst neu, wenn sie abgelaufen ist.
 - ☑ Wasser ist das **Support-Element gegen Gegner**.
 
-### 6.G Terra (Erde) ☑
+### 6.G Terra (Erde) ☐ – verworfen, neu zu klären
+
+> **Verworfen:** Sustainer haben normale Schadenswaffen; Reparatur kommt nur aus Fähigkeiten und Passiven. Ein Element an der Reparatur-Wirkung passt nicht. Die Punkte unten sind nur noch Archiv. Gültig bleiben: Kategorie **positiver Status** (Buff), Cleanse entfernt nur negative Stati, Erschütterung vorgemerkt.
+
 
 - ☑ Element = Zusatz an einer Waffe **oder** an einer Reparatur-/Schildgabe-Wirkung. Terra ist das einzige Element der zweiten Art.
 - ☑ Jede Reparatur-Anwendung (Tick oder Impuls) legt den Elementarwert an wie ein Treffer; bei 100 bekommt der **Verbündete** einen Terra-Stapel.
@@ -209,17 +208,25 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 - ☑ Hitpuls → **Attack Pulse**; Virusschaden → **Meltdown**; **Raw Damage**.
 - ☑ Damit ist der Konflikt „Charge“ ↔ geladene Volltreffer erledigt; geladene Volltreffer werden als „Perfect Hit ×3“ angezeigt.
 
-**Noch zu klären:**
+- ☑ (8.11/8.18) Alle übrigen EN-Vorschläge bestätigt; das Glossar hat keine kursiven Einträge mehr.
+- ☑ (8.14) Schildregeneration = **Shield Recovery**.
+- ☑ (8.15) Klassen\* und Typnamen sind **Arbeitsnamen** bis zur Namensrunde (B.15).
+- ☑ (8.16) Unstable, Corrosion, Broken, Vulnerable, EMP, Repair Lock, Stagger.
+- ☑ (8.17) Positiver Status = **Buff**, negativer Status = **Debuff**.
 
-| # | Frage | Empf. |
-|---|---|---|
+---|---|---|
 | 8.11 | Restliche Begriffe: Spalte EN im Glossar (*kursiv* = Vorschlag). Bitte einmal drüberschauen. | – |
 | 8.14 | **Shield Recharge** (Schildgabe) und **Shield Regen** (Regeneration vom Material) liegen nah beieinander. Reicht das, oder soll die Regeneration anders heißen (z. B. **Shield Regen** → „Recovery“)? | Regeneration = **Shield Recovery**. |
+| 8.16 | **EN-Namen der nicht elementaren Stati** (stehen noch nicht im Glossar). | Instabil = **Unstable**, Korrosion = **Corrosion**, Gebrochen = **Broken**, Verwundbar = **Vulnerable**, EMP = **EMP**, Reparaturblockade = **Repair Lock**, Erschütterung (vorgemerkt) = **Stagger**. |
+| 8.17 | Positiver Status = *Buff Status*? Im Spiel reicht ein Wort. | **Buff** (negativer Status = **Debuff**). |
+| 8.18 | Kursive Vorschläge, zu denen ich nichts anmerke (bitte nur Einspruch, sonst bestätigt): Signature Weapon, Weapon Variant, Resonance Bonus, Mothership, Hangar Slots, Attack, Hit, On-Hit Effect, Basic Attack, Weapon Ability, Pulse, Time Pulse, Combat Pulse, Passive, Operator Ability, Stun, Taunt, Kinetic/Energy/Status Damage, Damage, Damage Reduction, Penetration, Shieldbreaker, HP, Armor, Shield (SP), Element, Element Power, Buildup, Status Effect, Cleanse, Stacking, Tile, Formation, Windup, Impact, Volley, Attack Speed. | Alle bestätigen. |
 | 8.15 | **Namen der Einheiten:** Klassen mit \* (Ranged, Mage, Sustainer, Amplifier) sind offiziell offen. Die Typnamen (Bastion, Warden, Bulwark, Stalker …) sind nirgends als endgültig markiert. Sind sie Arbeitsnamen? | Ja, Arbeitsnamen bis zur Namensrunde (Punkt B.15). |
 
 ---
 
 ## Block 9 – Bauform (Frame), Chassis, Fang
+
+> **Abgelöst durch 11.14 (Battleframe).** Variante C ist aufgehoben; Bauform + Material sind zu drei festen Battleframes zusammengelegt, das Chassis ist verworfen. Die Punkte unten sind Archiv; was noch gilt, steht in `game-design.md` 4.1.
 
 **Entschieden:**
 - ☑ Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform**. Derselbe BACK kann in mehreren Bauformen gesammelt werden. Nur das **Chassis** ist frei austauschbar.
@@ -233,13 +240,106 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 - ☑ (9.7) **Variante C**: Bauform = wie viel (Umverteilung des Klassenbudgets), Material = welche Art + Gewicht, kein Schadensfaktor. Bewegungstempo relativ zum Klassen-Grundwert (Tank bleibt langsam).
 - ☑ Später möglich: Bauform verteilt weitere Werte um, nur innerhalb von Kategorien und mit Umrechnungskursen statt 1:1.
 
-**Noch zu klären:**
+**Feinschliff (Runde 2):** Rechnung mit 1000 Lebensleisten, ohne Shieldgate. „Haltbarkeit“ = wie viel Rohschaden der BACK schluckt, bis er fällt (ohne Regeneration).
+
+Befund:
+- **Bauform:** Haltbarkeit × Hauptwirkung ist bei Heavy und Assault **1,3 × 0,7 = 0,91**. Beide sind also 9 % schwächer als Standard; Standard dominiert.
+- **SP ist als Puffer immer schlechter als HP:** Kinetik trifft SP mit ×0,8, HP mit (1 − Rüstung), ab Rüstung 20 also HP besser. Energie trifft SP mit ×1,0, HP mit ×0,8, also HP immer besser. Ohne Ausgleich ist Stahl in **beiden** Schadensarten am zähesten:
+
+| Material | HP / SP | gegen Kinetik | gegen Energie |
+|---|---|---|---|
+| Stahl | 800 / 200 | 1583 | 1200 |
+| Legierung | 600 / 400 | 1300 | 1150 |
+| Phase | 400 / 600 | 1194 | 1100 |
+
+  Legierung hat damit nur Regeneration und Tempo als Vorteil gegenüber Stahl.
+- **Regeneration** in % der max. SP ist bei Phase sehr stark: 600 SP × 15 %/s = **90 SP/s** nach nur 2 s Pause, vermutlich mehr als ein Medic repariert.
+- **Tempo** steht doppelt drin: 4.1 sagt, die Bauform verteilt „dazu Tempo“ um, die Material-Tabelle gibt ebenfalls Tempo.
+- **Chassis = nur Material?** Dann sind alle Stahl-Chassis gleich, und Sammeln hat keinen Sinn.
 
 | # | Frage | Empf. |
 |---|---|---|
 | 9.8 | Kann man die Bauform gegen Ressourcen **ändern**? | Offen halten; mit B.13. |
+| 9.9 | ☑ **Hauptwirkung = Power** (siehe 11.11). | – |
+| 9.11 | **Bauform-Faktoren** | Paare mit Produkt 1: **Heavy ×1,25 / ×0,8**, **Assault ×0,8 / ×1,25**. Grundsatz [vorgeschlagen FEST]: Haltbarkeit × Hauptwirkung ist für alle Bauformen gleich. |
+| 9.12 | **Tempo:** Bauform, Material oder beide? | **Nur Material** (Gewicht). Die Bauform bleibt reine Umverteilung Lebensleisten ↔ Hauptwirkung; eine Achse je Teil. Ein Heavy-BACK wirkt durch Größe schwer, nicht durch Tempo. |
+| 9.10 | **Anteil SP** je Material | Stahl 20 % · Legierung 40 % · Phase 60 % der Lebensleisten. |
+| 9.13 | **Umrechnungskurs HP → SP** als Ausgleich dafür, dass SP der schwächere Puffer ist. | **1 HP = 1,2 SP** für alle Materialien (die Lebensleisten zählen in HP). Ergebnis: gegen Energie fast gleich (1240 / 1230 / 1220), gegen Kinetik Stahl klar vorn (1633 / 1400 / 1344). Das ist genau „gegen Stahl ist Energie stärker“. Phase liegt ohne Regeneration ca. 11 % hinter Stahl; das holt sie über Regeneration und Schild-Support (Overshield +50 % der max. SP wächst mit) wieder herein. |
+| 9.14 | **Regeneration** neu bemessen | Wert erst festlegen, wenn die Grundwerte der Klassen und ein Medic-Wert stehen. Richtlinie: Die Regeneration von Phase liegt **unter** der Reparatur eines Medic auf ein Ziel. Vorläufig: Stahl 3 %/s nach 6 s · Legierung 6 %/s nach 4 s · Phase 10 %/s nach 2 s. |
+| 9.15 | **Was ist ein Chassis außer dem Material?** | Für den Prototyp nur Material. Später: Chassis-**Stufe** (Ascension-artig, gleiches Budget je Stufe) und/oder ein kleiner **Nebeneffekt** aus einer festen Liste (z. B. Resonanzbonus mit einer Fraktion). Mit B.10/B.12 klären. |
+| 9.16 | **Leben-Untergrenze:** Darf Phase mit 40 % HP auf einem Assault-BACK zu zerbrechlich werden (z. B. Assault-Sniper: 0,8 × 400 = 320 HP)? | Ja, das ist die gewollte Glaskanone. Instabil und Kernschmelze im Blick behalten, weil beide am Leben rechnen. |
 
 **Varianten zu 9.7:**
 - **A – Wie bisher:** Bauform und Material verschieben beide Zähigkeit gegen Schaden. Problem: zwei Achsen für dasselbe. Heavy + Phase ≈ Standard + Legierung; viele der 9 Kombinationen heben sich auf.
 - **B – Zusammenlegen:** Nur ein Teil (Chassis mit festem Profil). Einfach, aber Bauform als Rollen-Indikator beim Fang fällt weg.
 - **C – Getrennte Achsen:** Bauform = **Menge** (Leben/SP gegen Hauptwirkung, als Umverteilung eines gleichen Wertebudgets je Klasse). Material = **Art** der Verteidigung und **Gewicht** (Rüstung, Anteil SP zu Leben, Regeneration, Bewegungstempo), **kein Schadensfaktor**.
+
+---
+
+## Block 10 – Werte der nicht elementaren Stati ☑ (übernommen in `game-design.md` 5.4)
+
+Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpassungen:
+- ☑ (10.4) **Leakage: 50 %** des Rohschadens (mit Verstärkungen, ohne Volltreffer).
+- ☑ (10.5) **Instabil:** Stapel halten 5 s nach dem letzten neuen Stapel, dann geht **alle 3 s ein Stapel** weg.
+- ☑ (10.6) **EMP:** Abzug **max(50 % der max. SP, 50 SP)**; danach **7 s Schild aus** (keine Regeneration, keine Schildgabe, keine Omnireparatur auf den Schild). Abzug ist kein Schaden.
+
+---
+
+## Block 11 – Werteblätter (A.4): Herkunft der Werte
+
+- ☑ (11.1) **Waffe** bringt mit: Schaden je Treffer, Schadensart, Durchdringung/Schildbrecher, Attackspeed, Angriffsprofil (Zustellart, Vorlauf, Projektiltempo), Reichweite, Treffer je Angriff, Fläche, Element + Elementarwert, Puls-Typ + Parameter, Waffenfähigkeit, Treffereffekte ohne Zahl (z. B. Provokation). Zielwahl kommt von Klasse/Typ. (übernommen in `game-design.md` 5.2)
+- ☑ (11.2) **Kein klassischer Healer:** Jede Waffe ist eine Schadenswaffe, auch bei Sustainern. Reparatur/Schildgabe nur aus Fähigkeiten oder Passiven. Folge: Terra (6.G) verworfen.
+- ☑ (11.4) **Shieldgate ist kein Grundwert**, auch nicht beim Tank. Schadensreduktion ebenso: beides nur aus Passiven/Fähigkeiten/Buffs, nicht Teil der Grundwerte.
+- ☑ (11.6) **Kein Gewicht:** Push und Pull wirken auf alle BACKs gleich (alles schwere Bots).
+- ☑ (11.7) **Größe / Kollisionskreis** kommt von der **Klasse**.
+- ☑ (11.8) **Zielwahl und Grundverhalten** kommen von **Klasse und Typ**.
+- ☑ (11.9) Das **Chassis** ist eine **Einstellung**, kein Grundwert: Es verändert Grundwerte, ist aber selbst keiner.
+- ☐ (11.5) **Verbleibende Grundwerte:** max. HP, max. SP, Rüstung, **Recovery**, Power, Bewegungstempo. Merkmale: Klasse, Typ, Fraktion, Frame, Material.
+- ☑ (11.10) **Recovery** (übernommen in `game-design.md` 4.1/5.4): **ein** Wert statt Regen-Verzögerung und Regen-Rate. Ganze Zahl, höher = besser, **Legierung = 100** (wie Attackspeed: Rate, linear, 200 = doppelt so schnell).
+  - Verzögerung = 400 ÷ Recovery (s) · Rate = 6 % der max. SP × Recovery ÷ 100 (je s)
+  - Folge: **doppelte Recovery = halbe Wartezeit und doppelte Rate**, also auch halbe Zeit bis zum vollen Schild (≈ 2070 ÷ Recovery s, aus leerem Schild).
+  - Stahl **65** (6,2 s / 3,9 %/s / voll nach ≈ 32 s) · Legierung **100** (4 s / 6 %/s / ≈ 21 s) · Phase **200** (2 s / 12 %/s / ≈ 10 s).
+  - Anzeige: „Recovery 200“, Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs wie bei Attackspeed: `(Grundwert + fest) × (1 + Prozent)`.
+  - Die Konstanten (400 und 6 %) sind Platzhalter; die Sorge aus 9.14 (Phase-Regeneration zu stark) wird über sie gelöst, ohne die Skala zu ändern.
+- ☐ (11.3) Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?
+- ☑ (11.11) **Power** = ein Wert für die gesamte Ausgabe (Umfang siehe 11.13); nicht Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kein eigener Heilfaktor.
+- ☑ (11.12) **Kein BACK ist allein nutzlos.** Sustainer/Amplifier füllen eine etablierte Kampfrolle (Front/Back, Nah/Fern) mit passender Waffe und Verhalten aus, zielen aber mit Fähigkeit/Passive vor allem auf Verbündete; wirken auch auf sich selbst; Amplifier mit etwas mehr Grundschaden als Sustainer.
+- ☑ (11.13) **Power skaliert alles, was ein BACK anderen gibt oder antut** (auch Buffs/Debuffs aus Passiven, z. B. Tempo-Aura, Warden-Bindung). Fest bleiben nur Werte für sich selbst (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten.
+- ☑ (11.14) **Battleframe ersetzt Bauform + Chassis/Material** (hebt Variante C auf). Drei feste Pakete: **Heavy** (= Stahl), **Balanced** (= Legierung, früher „Standard“), **Assault** (= Phase). Je Paket: Integrität ×1,25/×1,0/×0,8 auf den Klassenwert, Power ×0,8/×1,0/×1,25, SP-Anteil 20/40/60 %, Rüstung 40/25/10 (je Klasse anpassbar: Tank-Frames mehr), Recovery 65/100/200, Tempo −10/±0/+10 %. Begründung: funktionierender, gut balancebarer Kern; keine sinnlosen Kombinationen; bessere Lesbarkeit. Der frühere Einwand gegen Variante B (Rollen-Indikator beim Fang fällt weg) greift nicht, weil der Battleframe mitgefangen wird und sichtbar ist.
+- ☑ (11.15) **Chassis verworfen**, als Idee vorgemerkt (Ausrüstungsteil mit Werten/Passive oder Skill-Tree, später). Resonanzboni brauchen eine neue Grundlage.
+- ☑ (11.16) Die **Klasse** liefert Grundwerte (Integrität, Tempo, Größe); Rüstung u. a. werden je **Klasse × Battleframe** im Werteblatt festgelegt.
+
+---
+
+## Block 12 – Matchups: Kinetik, Energie, Status gegen die Battleframes
+
+Rechnung: Haltbarkeit (Rohschaden bis zum Ausfall) bei Klassen-Integrität 1000, ohne Shieldgate, ohne Regeneration.
+
+**Befund Kinetik ↔ Energie (heutige Matrix):**
+
+| Battleframe | gegen Kinetik | gegen Energie | stärker |
+|---|---|---|---|
+| Heavy | 1979 | 1500 | Energie +24 % |
+| Balanced | 1300 | 1150 | Energie +12 % |
+| Assault | 956 | 880 | Energie +8 % |
+
+Ursache: Leben ist immer geschützt (Rüstung ≥ 10 gegen Kinetik, fester Faktor 0,8 gegen Energie), der Schild ist **ohne Shieldgate gegen Energie ungeschützt** (×1,0), gegen Kinetik aber mit ×0,8 gebremst. Kinetik ist nur gegen Leben mit Rüstung < 20 besser. Seit Shieldgate kein Grundwert mehr ist, ist Kinetik damit gegen **jeden** Battleframe die schwächere Schadensart.
+
+| # | Option | Ergebnis (Heavy / Balanced / Assault) | Für | Gegen |
+|---|---|---|---|---|
+| 12.1 A | **Shieldgate je Battleframe** gespiegelt zur Rüstung (Heavy 10, Balanced 25, Assault 40) | Energie +23 % / ≈ gleich / **Kinetik +20 %** | Matrix bleibt; klassisch „Energie gegen Rüstung, Kinetik gegen Schild“; Schildbrecher wirkt immer | widerspricht 11.4 (Shieldgate kein Grundwert); Shielder verliert seine Nische (Assault ist schnell am Deckel 50); Schild wird so zäh wie Leben |
+| 12.1 C | **Matrix ändern:** Kinetik auf Schild ×1,0 (statt 0,8), Energie auf Leben ×0,7 (statt 0,8) | **Energie +12 %** / Kinetik +5 % / **Kinetik +11 %** | eine einfache Regel: Schild ist neutral, das **Leben entscheidet** (Kipp-Schwelle Rüstung 30); Shieldgate bleibt reines Support-Werkzeug; „Kinetik braucht Durchdringung“ gegen Heavy bleibt (Rüstung 40 − 20 → Kinetik wieder vorn) | ändert eine FEST-Matrix; Energie verliert das Bild „gut gegen Schilde“ und wird zur Anti-Heavy-Art |
+
+- ☑ (12.1) **Entschieden: Matrix und Shieldgate bleiben wie sie sind** (weder A noch C). Ausgleich über die Waffen: Kinetik meist schneller und mit höherem Waffenschaden, Energie vor allem über Fähigkeiten; Schadens-BACKs bekommen ihre Werkzeuge. Nachprüfen in der Simulation mit echten Werten.
+- Mit Durchdringung 20 (Heute / A / C): Heavy Energie +4 % / Energie +2 % / Kinetik +11 % · Balanced Kinetik +2 % / Kinetik +12 % / Kinetik +18 % · Assault Energie +4 % / Kinetik +23 % / Kinetik +15 %.
+
+~~Empf.: C.~~ (überholt) Begründung: hält 11.4 und „Schild weniger standfest als Leben“, gibt jeder Schadensart einen klaren Gegner (Energie → Heavy, Kinetik → Assault/Balanced), und Shieldgate/Schildbrecher bleiben ein eigenes Duell zwischen Schild-Support und seinem Konter.
+
+**Befund Status:**
+- Statusschaden ignoriert Rüstung und Shieldgate. Er ist damit grundsätzlich **am stärksten gegen Heavy**; Heavy schützt nur seine Menge an Integrität. Das ist gewollt (Konter gegen zähe Ziele).
+- Gegen **Assault** wirken die Stati, die Schild und Regeneration angreifen: **EMP** (50 % von 60 % SP = 30 % der Integrität sofort, dann 7 s kein Nachschub), **Burnout** (blockiert Recovery 200 dauerhaft), **Virus** (fester Schaden gegen wenig Integrität).
+- **Kandidaten für „zu stark“** (in der Simulation beobachten, A.4 legt nur Platzhalter fest):
+  - 12.2 **Leakage:** 50 % des Rohschadens ohne jede Reduktion. Gegen Heavy macht ein kinetischer Treffer 0,6 aufs Leben + 0,5 Leakage = fast doppelt. Stärkstes Anti-Heavy-Werkzeug. Empf.: nur an wenigen, langsamen Einzeltreffer-Waffen oder Passiven; eigener Prüfpunkt im Statusschaden-Anteil (8).
+  - 12.3 **Overload:** bis 5 × 3 % max. HP je Ziel und Sekunde, auf bis zu 4 Ziele, ignoriert Verteidigung und wächst mit der Größe des Ziels. In 10v10 mit dichten Squads sehr stark gegen Heavy/Tanks. Empf.: in der Simulation beobachten; Stellschrauben x %, Stapel je Blitz, Abklingzeit.
+  - 12.4 **Verwundbar** verstärkt auch Statusschaden und Kernschmelze; zusammen mit Leakage/Overload ein Multiplikator auf Schaden, den sonst nichts reduziert.
+- Im **MVP** ist nur Burnout als Element vorgesehen; die Kandidaten oben betreffen den Prototyp kaum.
