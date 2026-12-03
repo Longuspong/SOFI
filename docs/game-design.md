@@ -196,6 +196,21 @@ Fraktionen haben **Resonanzboni** mit bestimmten Materialien. **[OFFEN]** konkre
 | Waffenfähigkeit | Waffe | wird über den **Puls** ausgelöst |
 | Passive | Typ | Identität: Verhalten + Sonderregel |
 
+**Was die Waffe mitbringt [FEST]** (Werteblatt einer Waffe):
+
+| Gruppe | Werte |
+|---|---|
+| Schaden | Schaden je Treffer · Schadensart (kinetisch / Energie) · Durchdringung bzw. Schildbrecher (nur schwere, langsame Waffen) |
+| Tempo | Attackspeed · Angriffsprofil: Zustellart (Bolzen, Kugel, Laser, Mörser, Stich, Schlag, Drehung …), Vorlauf, Projektiltempo bzw. Aufbauzeit |
+| Form | Reichweite · Treffer je Angriff (Salve) · Fläche (Radius bzw. Form) |
+| Element | welches Element (höchstens eins) · Elementarwert je Treffer |
+| Puls | Puls-Typ + Parameter: Attackpuls N · Timepuls Intervall · Combatpuls x / y / z |
+| Fähigkeit | die Waffenfähigkeit |
+| Treffereffekte | Effekte ohne Zahl, z. B. Provokation (Warden) |
+
+- **Nicht** von der Waffe: **Zielwahl** und Grundverhalten kommen von Klasse und Typ. So verhalten sich alle Waffenvarianten eines Typs gleich.
+- **Jede Waffe ist eine Schadenswaffe**, auch bei Sustainern. Es gibt **keinen klassischen Healer**: Reparatur und Schildgabe kommen nur aus **Fähigkeiten** oder **Passiven**.
+
 ### 5.3 Puls-System [FEST]
 
 Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer und langsame Angreifer getrennt balancieren.
@@ -307,7 +322,7 @@ Ergänzende Regeln:
 - Belohnt Fokusfeuer und Schutz der Backline; Dauerdruck und Statusschaden kontern Schilde.
 
 **Elemente [FEST: Einordnung]:**
-- Ein Element ist **keine Schadensart**, sondern ein Zusatz an einer kinetischen oder Energiewaffe (bei **Terra**: an einer Reparatur-Wirkung), der einen Statuseffekt auslöst (z. B. kinetisch + Frost, Energie + Burnout).
+- Ein Element ist **keine Schadensart**, sondern ein Zusatz an einer kinetischen oder Energiewaffe der einen Statuseffekt auslöst (z. B. kinetisch + Frost, Energie + Burnout).
 - **Elementarbelastung [FEST]:** Eine Elementarwaffe hat einen **Elementarwert**, z. B. 20. Jeder **Treffer** legt so viel Belastung des Elements am Ziel an. Bei **100** wird der Status einmal ausgelöst; der Überschuss bleibt stehen (90 + 20 → Status ausgelöst, 10 bleiben). Ein sehr großer Wert kann in einem Treffer mehrfach auslösen.
   - **Ein Konto je Element und Ziel**, gemeinsam für alle Angreifer: Zwei Feuer-Angreifer füllen dasselbe Konto.
   - Mehr Treffer = mehr Belastung. Mörser, Flächenwaffen und Flächenfähigkeiten sind deshalb typische Elementarwaffen. Große Einzeltreffer (z. B. schwerer Sniper, Hackbeil-Brawler) passen eher zu Leitungsschaden.
@@ -324,7 +339,7 @@ Ergänzende Regeln:
   - **Frost (Kälte) [ENTWURF: Werte]:** Kontrolle, kein Schaden. Jede Auslösung legt einen Stapel an; jeder Stapel verlangsamt **Bewegung und Attackspeed** um 5 % und bremst auch den **Timepuls**. Jeder Stapel hält 4 s; eine neue Auslösung erneuert alle. Mit dem **6. Stapel** ist das Ziel **eingefroren** (1 s, wirkt wie Betäubung: handelt nicht, alle Pulse pausieren). Danach sind alle Stapel weg, und das Ziel ist **5 s immun gegen Einfrieren** (Stapel können sich in der Zeit wieder aufbauen und verlangsamen).
   - **Overload (Elektro) [ENTWURF: Werte]:** klassischer **Kettenblitz** (Statusschaden). Der Blitz springt auf weitere Gegner (Reihenfolge: Regel für springenden Schaden, 5.4) und macht **x % vom max. Leben** des jeweiligen Ziels (Platzhalter 3 %). Overload-Stapel sammeln sich am Ziel; ein Blitz **verbraucht die vorhandenen Stapel, höchstens 5**, der Schaden ist additiv (3 Stapel = 3 × x %). Je Ziel höchstens ein Blitz pro Sekunde; Stapel aus dieser Zeit gehen in den nächsten Blitz. 3 Sprünge, je 2 Felder, jedes Ziel einmal pro Kette, das Startziel wird mitgetroffen. Der Blitz legt bei jedem getroffenen Ziel **feste 20 Elektro-Belastung** an, **außer beim BACK, von dem er ausgeht** (ausdrückliche Ausnahme zur Regel, dass erzeugter Schaden nichts weiter auslöst). Löst das bei einem anderen BACK einen neuen Blitz aus, kann dieser zum ersten BACK zurückspringen und ihm erneut Schaden machen: Ein BACK kann **mehrfach als Ableiter** dienen, aber dank Abklingzeit nicht dauerhaft Blitze auslösen. Kettenreaktionen sind gewollt, aber begrenzt: **Sprünge × Ketten-Belastung bleibt immer unter 100** (auch mit Buffs), damit Ketten von selbst abklingen.
   - **Flooded (Wasser) [ENTWURF]:** das **Support-Element gegen Gegner**. Höchstens 5 Stapel (je 4 s); jeder Stapel senkt den **Waffenschaden** des Ziels um 5 % (negativer Eintrag im Topf der Verstärkungen, Summe nie unter −50 %). Bei 5 Stapeln erhält das Ziel 5 s lang **+20 % Elementarbelastung** für alle anderen Elemente.
-  - **Terra (Erde) [ENTWURF]:** das **Gegenstück**: wird nicht über Schaden, sondern über **Reparatur** an **Verbündete** verteilt und **verstärkt die Reparatur**, die sie erhalten: je Stapel +5 % (nur Leben), max. 5 Stapel, je 4 s. Jede Reparatur-Anwendung legt den Elementarwert an wie ein Treffer. Terra ist ein **positiver Status**; Cleanse entfernt nur negative Stati. Konter: Reparaturblockade.
+  - **Terra (Erde) [OFFEN]:** Die bisherige Idee (Element an einer Reparatur-Wirkung, verstärkt erhaltene Reparatur) ist **verworfen**, weil Reparatur nur aus Fähigkeiten und Passiven kommt. Terra braucht eine neue Wirkung; die Anzahl von 6 Elementen bleibt.
   - **[OFFEN]** Ob es **Resonanz** (Wechselwirkungen) zwischen Elementen geben soll, z. B. Flooded + Frost. Wird noch überdacht.
   - **Elementar (6, Anzahl FEST):** Kabelbrand (**Burnout**, Feuer), **Frost** (Kälte), **Overload** (Elektro), Terra (Erde), Virus (Gift), **Flooded** (Wasser). Ausgelöst durch das Element einer Waffe.
   - **Nicht elementar [FEST]:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften. Werte sind Platzhalter; Standarddauer **4 s**, Abweichungen nur mit Grund.
@@ -458,7 +473,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 | **Brawler** | Nahkampfdruck | mittlere Defensive, hoher Schaden |
 | **Ranged**\* | kinetischer Fernkampf | wenig Leben, große Reichweite |
 | **Mage**\* | Fähigkeitenschaden und Kontrolle | wenig Leben, viel Schild |
-| **Sustainer**\* | Reparatur, Schilde | wenig Leben/Schaden, mittlere Reichweite |
+| **Sustainer**\* | Reparatur, Schilde | wenig Leben/Schaden, mittlere Reichweite; normale Schadenswaffe, Reparatur/Schildgabe nur über Fähigkeit oder Passive (kein klassischer Healer) |
 | **Amplifier**\* | Buffs, Debuffs | wenig Leben/Schaden, mittlere Reichweite |
 
 Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke, **Schwäche**, Konter, sichtbares Merkmal.

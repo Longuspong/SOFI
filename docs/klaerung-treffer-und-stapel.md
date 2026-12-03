@@ -71,7 +71,7 @@ Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zwei
 | **Kabelbrand** (Burnout) | Element Feuer | kurze, schnelle Ticks; verhindert Schildregeneration; Dauer verlängert sich statt Schaden zu stapeln; Feuer-Treffer auf brennende Ziele verstärkt |
 | **Frost** | Element Kälte | Stapel verlangsamen Bewegung, Attackspeed und Timepuls; mit dem 5. Stapel eingefroren |
 | **Überbrückung** | Element Elektro | offen |
-| **Terra** | Element Erde | über Reparatur an Verbündete verteilt; verstärkt erhaltene Reparatur |
+| **Terra** | Element Erde | **offen** (alte Idee verworfen, siehe 6.G) |
 | **Virus** | Element Gift | Schadens-Status: Stapel sammeln sich, ein fester Timer verbraucht sie; mehr Stapel = mehr Schaden |
 | **Flooded** | Element Wasser | bis 5 Stapel, je −x % Waffenschaden; bei 5 Stapeln 5 s lang +20 % Elementarbelastung |
 | **Instabil** | nicht elementar | Jeder Stapel reserviert 1 % der max. HP. Mehr Stapel als Prozent Leben → der BACK zerfällt. |
@@ -178,7 +178,10 @@ Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zwei
 - ☑ Bei 5 Stapeln: **+20 % Elementarbelastung** am Ziel für **5 s**, für alle **anderen** Elemente (nicht Wasser). Die Phase startet erst neu, wenn sie abgelaufen ist.
 - ☑ Wasser ist das **Support-Element gegen Gegner**.
 
-### 6.G Terra (Erde) ☑
+### 6.G Terra (Erde) ☐ – verworfen, neu zu klären
+
+> **Verworfen:** Sustainer haben normale Schadenswaffen; Reparatur kommt nur aus Fähigkeiten und Passiven. Ein Element an der Reparatur-Wirkung passt nicht. Die Punkte unten sind nur noch Archiv. Gültig bleiben: Kategorie **positiver Status** (Buff), Cleanse entfernt nur negative Stati, Erschütterung vorgemerkt.
+
 
 - ☑ Element = Zusatz an einer Waffe **oder** an einer Reparatur-/Schildgabe-Wirkung. Terra ist das einzige Element der zweiten Art.
 - ☑ Jede Reparatur-Anwendung (Tick oder Impuls) legt den Elementarwert an wie ein Treffer; bei 100 bekommt der **Verbündete** einen Terra-Stapel.
@@ -255,7 +258,7 @@ Befund:
 | # | Frage | Empf. |
 |---|---|---|
 | 9.8 | Kann man die Bauform gegen Ressourcen **ändern**? | Offen halten; mit B.13. |
-| 9.9 | **Hauptwirkung je Klasse** (was der Bauform-Faktor skaliert, 9.3). | Tank: Waffen- und Fähigkeitenschaden (Assault-Tank = Off-Tank, Passive bleibt gleich) · Brawler, Ranged, Mage: allen Waffen- und Fähigkeitenschaden · Sustainer: Menge von Reparatur und Schildgabe · Amplifier: Stärke seiner Buffs/Debuffs. **Nie** skaliert: Statusschaden, Prozentwerte von Passiven, Dauern, Reichweiten. |
+| 9.9 | **Hauptwirkung je Klasse** (was der Bauform-Faktor skaliert, 9.3). | Tank: Waffen- und Fähigkeitenschaden (Assault-Tank = Off-Tank, Passive bleibt gleich) · Brawler, Ranged, Mage: allen Waffen- und Fähigkeitenschaden · Sustainer: **neu zu klären**, da sie normale Schadenswaffen haben (Schaden, Reparatur aus Fähigkeit/Passive, oder beides?) · Amplifier: Stärke seiner Buffs/Debuffs. **Nie** skaliert: Statusschaden, Prozentwerte von Passiven, Dauern, Reichweiten. |
 | 9.11 | **Bauform-Faktoren** | Paare mit Produkt 1: **Heavy ×1,25 / ×0,8**, **Assault ×0,8 / ×1,25**. Grundsatz [vorgeschlagen FEST]: Haltbarkeit × Hauptwirkung ist für alle Bauformen gleich. |
 | 9.12 | **Tempo:** Bauform, Material oder beide? | **Nur Material** (Gewicht). Die Bauform bleibt reine Umverteilung Lebensleisten ↔ Hauptwirkung; eine Achse je Teil. Ein Heavy-BACK wirkt durch Größe schwer, nicht durch Tempo. |
 | 9.10 | **Anteil SP** je Material | Stahl 20 % · Legierung 40 % · Phase 60 % der Lebensleisten. |
@@ -277,3 +280,11 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
 - ☑ (10.4) **Leakage: 50 %** des Rohschadens (mit Verstärkungen, ohne Volltreffer).
 - ☑ (10.5) **Instabil:** Stapel halten 5 s nach dem letzten neuen Stapel, dann geht **alle 3 s ein Stapel** weg.
 - ☑ (10.6) **EMP:** Abzug **max(50 % der max. SP, 50 SP)**; danach **7 s Schild aus** (keine Regeneration, keine Schildgabe, keine Omnireparatur auf den Schild). Abzug ist kein Schaden.
+
+---
+
+## Block 11 – Werteblätter (A.4): Herkunft der Werte
+
+- ☑ (11.1) **Waffe** bringt mit: Schaden je Treffer, Schadensart, Durchdringung/Schildbrecher, Attackspeed, Angriffsprofil (Zustellart, Vorlauf, Projektiltempo), Reichweite, Treffer je Angriff, Fläche, Element + Elementarwert, Puls-Typ + Parameter, Waffenfähigkeit, Treffereffekte ohne Zahl (z. B. Provokation). Zielwahl kommt von Klasse/Typ. (übernommen in `game-design.md` 5.2)
+- ☑ (11.2) **Kein klassischer Healer:** Jede Waffe ist eine Schadenswaffe, auch bei Sustainern. Reparatur/Schildgabe nur aus Fähigkeiten oder Passiven. Folge: Terra (6.G) verworfen.
+- ☐ (11.3) Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?
