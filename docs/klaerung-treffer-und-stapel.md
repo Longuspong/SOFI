@@ -116,7 +116,7 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 
 | Status | Art | Wirkung (bisher) |
 |---|---|---|
-| **Kabelbrand** (Burnout) | Element Feuer | offen |
+| **Kabelbrand** (Burnout) | Element Feuer | kurze, schnelle Ticks; verhindert Schildregeneration; Dauer verlängert sich statt Schaden zu stapeln; Feuer-Treffer auf brennende Ziele verstärkt |
 | **Freeze** | Element Kälte | offen |
 | **Überbrückung** | Element Elektro | offen |
 | **Terra** | Element Erde | offen |
@@ -171,6 +171,38 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 | 6.11 | Lesbarkeit: Wie sieht man jeden Status am Modell? |
 
 ---
+
+### 6.A Elementarbelastung
+
+**Entschieden:**
+- ☑ Waffe hat **Elementarwert** (Belastung je Treffer). Bei **100** Belastung wird der Status ausgelöst, Überschuss bleibt.
+- ☑ Ein Konto **je Element und Ziel**, gemeinsam für alle Angreifer. Nicht sichtbar; Treffer sind eingefärbt.
+
+| # | Frage | Empf. |
+|---|---|---|
+| 6.A1 | **Zerfällt** die Belastung, wenn eine Weile nichts nachkommt? Sonst löst ein einzelner Treffer pro Minute irgendwann auch aus. | Ja: nach 3 s ohne neue Belastung zerfällt sie zügig. |
+| 6.A2 | Schwelle immer 100, oder können Ziele **Resistenz** haben (höhere Schwelle)? | Immer 100; Resistenz später als eigenes Werkzeug. |
+| 6.A3 | Erhöhen **Volltreffer/Verstärkungen** die Belastung? | Nein, sie wirken nur auf Schaden. Eigene Effekte („+X Elementarwert“) sind möglich. |
+| 6.A4 | Hat eine Waffe immer **höchstens ein Element**? | Ja. |
+| 6.A5 | Legen auch **Fähigkeiten** Belastung an? | Nur, wenn sie ausdrücklich einen Elementarwert haben. |
+| 6.A6 | Während ein Status **aktiv** ist: Füllt sich das Konto weiter (und verlängert/stapelt beim nächsten Erreichen von 100)? | Ja; was die Auslösung bewirkt, sagt der Status (Burnout: verlängern). |
+
+### 6.B Burnout (Kabelbrand, Feuer)
+
+**Entschieden:**
+- ☑ Kurze, schnelle Ticks Statusschaden. Zweck: **Regeneration verhindern** (jeder Tick setzt die Verzögerung der Schildregeneration zurück), nicht Schaden austeilen.
+- ☑ Stapelt nicht im Schaden: jede Auslösung **verlängert die Dauer**.
+- ☑ **Feuer-Treffer** auf brennende Ziele machen mehr Schaden (passive Verstärkung, nur Treffer mit Element Feuer).
+- ☑ Konter: Burst-Reparatur/-Schildgabe, Cleanse.
+
+| # | Frage | Empf. |
+|---|---|---|
+| 6.B1 | **Deckel der Dauer?** Ohne Deckel hält eine Flächen-Feuerwaffe Burnout dauerhaft aufrecht = Phase wird dauerhaft abgeschaltet. | Restdauer maximal 8 s; jede Auslösung +4 s. |
+| 6.B2 | **Takt und Tick-Schaden:** z. B. alle 250 ms (alle 5 Schritte). Fester Wert oder Prozent des max. Lebens des Ziels? | Alle 250 ms, sehr kleiner fester Wert (Platzhalter). |
+| 6.B3 | **Höhe der Feuer-Verstärkung**, und gilt sie auch für den Treffer, der Burnout gerade auslöst? | +20 %; der auslösende Treffer nicht (Schaden zuerst, dann Effekt, siehe 3.1). |
+| 6.B4 | **Überschneidung mit EMP** („Schild regeneriert nicht“): Beide verhindern die Schildregeneration. Was unterscheidet sie? | EMP bekommt einen anderen Schwerpunkt, z. B. Schild-Regeneration **und Schildgabe halbiert** oder den alten Puls-Gedanken (Puls lädt langsamer). Bei EMP besprechen. |
+| 6.B5 | Wirkt Burnout auch, wenn das Ziel **keinen Schild** mehr hat? | Ja; Ticks gehen aufs Leben, die Regeneration bleibt blockiert. |
+| 6.B6 | MVP-Element? | Kandidat Nr. 1: einfach, gut lesbar, klarer Konter gegen Phase. |
 
 ## Block 7 – Rechnung und Reihenfolge (verbunden mit A.6)
 

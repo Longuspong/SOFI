@@ -65,8 +65,11 @@
 | **Schildgabe** | **Shield Recharge** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
 | **Overshield** | Overshield | Schild über dem Maximum: bis +50 % der max. SP (keine Kopplung an das Leben). Technisch normaler Schild, regeneriert nicht. | FEST |
 | **Schildregeneration** | *Shield Regen* | Verzögerung und Rate kommen vom Chassis-Material (Stahl langsam, Phase schnell). Jeder Schaden setzt die Verzögerung zurück. | FEST (Werte offen) |
-| **Element** | *Element* | Zusatz an einer kinetischen oder Energiewaffe, der einen Statuseffekt auslöst. Keine Schadensart. Arbeitsentwurf: Thermal, Kryo, EMP, Korrosion. | FEST (Einordnung) / OFFEN (Liste) |
-| **Statuseffekt** | *Status Effect* | Zeitlich begrenzter Zustand durch ein Element. | OFFEN |
+| **Element** | *Element* | Zusatz an einer kinetischen oder Energiewaffe, der über die Elementarbelastung einen Statuseffekt auslöst. Keine Schadensart. Feuer, Kälte, Elektro, Erde, Gift, Wasser. | FEST |
+| **Elementarwert** | *Element Power* | Wie viel Elementarbelastung eine Waffe je Treffer anlegt. | FEST |
+| **Elementarbelastung** | *Buildup* | Verborgenes Konto je Element und Ziel, gemeinsam für alle Angreifer. Bei 100 wird der Status ausgelöst, der Überschuss bleibt. | FEST |
+| **Statuseffekt** | *Status Effect* | Zeitlich begrenzter Zustand am Ziel, elementar (über Elementarbelastung) oder nicht elementar (über Passiven, Fähigkeiten, Waffeneigenschaften). | FEST (Liste ENTWURF) |
+| **Cleanse** | *Cleanse* | Entfernt Statuseffekte; Konter gegen jeden Status. | ENTWURF |
 | **Stapeln** | *Stacking* | Regeln, ob und wie gleiche Effekte sich addieren. | OFFEN |
 
 ## Spielfeld und Ablauf
