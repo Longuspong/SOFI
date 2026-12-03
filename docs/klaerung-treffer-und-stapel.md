@@ -211,17 +211,17 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 ### 6.E Overload (Elektro)
 
 **Entschieden:**
-- ☑ Klassischer **Kettenblitz**: Jede Auslösung schickt einen Blitz, der weiterspringt und **x % Schaden** macht (Statusschaden).
-- ☑ Wo der Blitz Schaden weitergibt, legt er **erneut Elektro-Belastung** an.
+- ☑ Klassischer **Kettenblitz** (Statusschaden): **x % vom max. Leben** des jeweils getroffenen Ziels (Platzhalter 3 %).
+- ☑ Das Startziel wird mitgetroffen; **3 Sprünge**, je **2 Felder**; jedes Ziel höchstens einmal pro Kette. Kein Ziel in Reichweite → nur der eine Treffer.
+- ☑ Overload-Stapel sammeln sich; ein Blitz **verbraucht alle** vorhandenen Stapel, der Schaden ist **additiv** (3 Stapel = 3 × x %).
+- ☑ Je Ziel höchstens **ein Blitz pro Sekunde** (Abklingzeit). Stapel aus dieser Zeit gehen in den nächsten Blitz.
+- ☑ Der Blitz legt bei jedem weiteren Ziel **feste 20 Elektro-Belastung** an (unabhängig von der Waffe).
+- ☑ **Kettenreaktionen sind gewollt**: Mit gutem Setup darf es ordentlich „britzeln“, aber **nicht unendlich**.
 
 | # | Frage | Empf. |
 |---|---|---|
-| 6.E1 | **x % wovon?** Vom max. Leben des jeweiligen Ziels, vom max. Leben des ersten Ziels, oder doch ein fester Wert wie bei Virus? | % vom max. Leben des **jeweiligen** Ziels (klein, z. B. 3 %). Damit unterscheidet es sich klar von Virus (fester Wert). |
-| 6.E2 | Trifft der Blitz auch das **Ziel selbst**, an dem er ausgelöst wurde? | Ja, es ist der Startpunkt der Kette. |
-| 6.E3 | **Anzahl Sprünge und Reichweite** je Sprung. | 3 Sprünge, je 2 Felder. Jedes Ziel höchstens einmal pro Kette. |
-| 6.E4 | **Kettenreaktion:** Die weitergegebene Belastung kann bei einem Ziel selbst wieder Overload auslösen → neue Kette → usw. Bei dichten Squads kann das durch das ganze Team laufen. Gewollt, oder bremsen? | Bremsen: Ein Blitz legt **weniger** Belastung an (z. B. 50 % des Elementarwerts der Waffe), und ein Ziel kann höchstens einmal pro Sekunde durch Overload ausgelöst werden. |
-| 6.E5 | Hat Overload eine **Dauer** am Ziel, oder ist es ein **sofortiges Ereignis**? „Jeder Stapel macht x %“ klingt nach Stapeln. | Sofortiges Ereignis: Jede Auslösung = ein Blitz. Kein bleibender Zustand. |
-| 6.E6 | Kann der Blitz auch springen, wenn nur das Startziel in Reichweite ist? | Dann bleibt es bei dem einen Treffer. |
+| 6.E7 | „Der Kettenblitz als Quelle nur einmal pro Status“: Was genau ist gemeint? (a) Ein Blitz, der selbst durch Ketten-Belastung ausgelöst wurde, legt **keine** Belastung mehr an (nur eine Generation Folge-Blitze). (b) Jedes Ziel kann pro Overload-Stapel höchstens einmal durch Ketten-Belastung einen Stapel bekommen. (c) etwas anderes. | (a): klar begrenzt (Ursprungs-Blitz → Folge-Blitze → Schluss), leicht zu rechnen. |
+| 6.E8 | Deckel für Stapel pro Blitz? Mit Flächenwaffen können in der Abklingzeit viele Stapel entstehen (z. B. 6 Stapel × 3 % an 4 Zielen). | Höchstens **5 Stapel** pro Blitz wie bei Virus; der Rest wartet. |
 
 ## Block 7 – Rechnung und Reihenfolge (verbunden mit A.6)
 
