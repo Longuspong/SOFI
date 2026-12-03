@@ -288,5 +288,15 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
 - ☑ (11.1) **Waffe** bringt mit: Schaden je Treffer, Schadensart, Durchdringung/Schildbrecher, Attackspeed, Angriffsprofil (Zustellart, Vorlauf, Projektiltempo), Reichweite, Treffer je Angriff, Fläche, Element + Elementarwert, Puls-Typ + Parameter, Waffenfähigkeit, Treffereffekte ohne Zahl (z. B. Provokation). Zielwahl kommt von Klasse/Typ. (übernommen in `game-design.md` 5.2)
 - ☑ (11.2) **Kein klassischer Healer:** Jede Waffe ist eine Schadenswaffe, auch bei Sustainern. Reparatur/Schildgabe nur aus Fähigkeiten oder Passiven. Folge: Terra (6.G) verworfen.
 - ☑ (11.4) **Shieldgate ist kein Grundwert**, auch nicht beim Tank. Schadensreduktion ebenso: beides nur aus Passiven/Fähigkeiten/Buffs, nicht Teil der Grundwerte.
-- ☐ (11.5) Grundwerte eines BACKs (ohne Waffe, ohne Passiven-Sonderregeln), noch ohne Zuordnung: max. HP, max. SP, Rüstung, Regen-Verzögerung, Regen-Rate, Power (evtl. inkl. Reparatur- und Buff-Stärke), Bewegungstempo, Größe; Kandidat Gewicht (Push/Pull). Dazu Merkmale (Klasse, Typ, Fraktion, Frame, Material) und Verhalten (Zielwahl, Grundverhalten).
+- ☑ (11.6) **Kein Gewicht:** Push und Pull wirken auf alle BACKs gleich (alles schwere Bots).
+- ☑ (11.7) **Größe / Kollisionskreis** kommt von der **Klasse**.
+- ☑ (11.8) **Zielwahl und Grundverhalten** kommen von **Klasse und Typ**.
+- ☑ (11.9) Das **Chassis** ist eine **Einstellung**, kein Grundwert: Es verändert Grundwerte, ist aber selbst keiner.
+- ☐ (11.5) **Verbleibende Grundwerte:** max. HP, max. SP, Rüstung, **Recovery**, Power, Bewegungstempo. Merkmale: Klasse, Typ, Fraktion, Frame, Material.
+- ☐ (11.10) **Recovery** (Empf.): **ein** Wert statt Regen-Verzögerung und Regen-Rate. Ganze Zahl, höher = besser, **Legierung = 100** (wie Attackspeed: Rate, linear, 200 = doppelt so schnell).
+  - Verzögerung = 400 ÷ Recovery (s) · Rate = 6 % der max. SP × Recovery ÷ 100 (je s)
+  - Folge: **doppelte Recovery = halbe Wartezeit und doppelte Rate**, also auch halbe Zeit bis zum vollen Schild (≈ 2070 ÷ Recovery s, aus leerem Schild).
+  - Stahl **65** (6,2 s / 3,9 %/s / voll nach ≈ 32 s) · Legierung **100** (4 s / 6 %/s / ≈ 21 s) · Phase **200** (2 s / 12 %/s / ≈ 10 s).
+  - Anzeige: „Recovery 200“, Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs wie bei Attackspeed: `(Grundwert + fest) × (1 + Prozent)`.
+  - Die Konstanten (400 und 6 %) sind Platzhalter; die Sorge aus 9.14 (Phase-Regeneration zu stark) wird über sie gelöst, ohne die Skala zu ändern.
 - ☐ (11.3) Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?
