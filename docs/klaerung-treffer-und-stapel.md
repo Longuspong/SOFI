@@ -216,12 +216,13 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ (9.3) Bei Klassen, die nicht über Schaden wirken, skaliert die Bauform die **Hauptwirkung** der Klasse.
 - ☑ (9.5) Fang-Mechanik (Pity-System, Bauplan, Käfig, Operator-Fähigkeit) wird in der Ökonomie-Sitzung (B.13) festgelegt.
 - ☑ (9.6) Mehrere Exemplare: Auswahl + Material für die Ascension.
+- ☑ (9.7) **Variante C**: Bauform = wie viel (Umverteilung des Klassenbudgets), Material = welche Art + Gewicht, kein Schadensfaktor. Bewegungstempo relativ zum Klassen-Grundwert (Tank bleibt langsam).
+- ☑ Später möglich: Bauform verteilt weitere Werte um, nur innerhalb von Kategorien und mit Umrechnungskursen statt 1:1.
 
 **Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 9.7 | **Grundmodell:** Wie teilen sich Bauform und Material die Aufgaben? (Varianten A–C, siehe Chat vom 03.12. / unten) | Variante C. |
 | 9.8 | Kann man die Bauform gegen Ressourcen **ändern**? | Offen halten; mit B.13. |
 
 **Varianten zu 9.7:**

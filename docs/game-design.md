@@ -121,13 +121,13 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 
 ### 4.1 Bauform und Chassis [ENTWURF]
 
-**Bauform** [ENTWURF] – verschiebt Lebensleisten gegen Schaden. Sie ist eine **Eigenschaft des einzelnen BACKs**: Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform** und kann sie gezielt suchen. Derselbe BACK kann in verschiedenen Bauformen gesammelt werden. **[OFFEN]** ob man die Bauform gegen Ressourcen ändern kann.
+**Bauform** [ENTWURF: Werte] – verteilt Lebensleisten gegen Hauptwirkung um (siehe Grundmodell unten). Sie ist eine **Eigenschaft des einzelnen BACKs**: Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform** und kann sie gezielt suchen. Derselbe BACK kann in verschiedenen Bauformen gesammelt werden. **[OFFEN]** ob man die Bauform gegen Ressourcen ändern kann.
 
-| Bauform (EN) | Leben **und SP** | Schaden | Beispiel |
+| Bauform (EN) | Lebensleisten (Leben + SP) | Hauptwirkung | Beispiel |
 |---|---|---|---|
-| **Heavy** | ×1,3 | ×0,7 | standfester Midrange-Schütze |
+| **Heavy** | ×1,3 | ×0,7 | standfester Gunner nah an der Front; Tank, den man nicht loswird |
 | **Standard** | ×1,0 | ×1,0 | – |
-| **Assault** | ×0,7 | ×1,3 | Kamikaze-Bomber-Tank |
+| **Assault** | ×0,7 | ×1,3 | Off-Tank; Glaskanonen-Sniper |
 
 - Die Bauform skaliert **direkt Leben und SP**, **nicht** die Rüstung oder andere Verteidigungswerte. Sie wirkt **nach dem Chassis** (das Chassis kann das Verhältnis von SP zu Leben verändern).
 - Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin).
@@ -142,16 +142,23 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 - Die **Bauform ist ein sichtbarer Indikator der Rolle**: Ein Heavy-Tank wird dich nicht überrollen, aber du wirst ihn nicht los. Ein Assault-Tank ist ein **Off-Tank**: kein Schadensausteiler, aber die Gegner können ihn nicht ignorieren.
 - Squads sollen sich darüber deutlich unterscheiden, z. B. „Heavy-Frontline + Assault-Backline“ gegen ein Brawler-Squad mit eigener Ausrichtung.
 - **Schild ist weniger standfest als Leben** (Leben hat Rüstung). Ein Schild darf aber nicht durch einen einzelnen zufälligen Flächentreffer komplett verschwinden.
-- **[OFFEN]** Wie Bauform und Material genau wirken (Multiplikator, Umverteilung der Grundwerte, was jeweils beeinflusst wird): Varianten in der Klärungsliste, Block 9.
+
+**Grundmodell [FEST]: getrennte Achsen (Variante C).**
+- **Bauform = wie viel.** Sie **verteilt das Wertebudget der Klasse um**, statt global zu multiplizieren: Lebensleisten (Leben + SP gesamt) gegen die **Hauptwirkung** der Klasse (Schaden, Reparatur, Buff-Stärke …), dazu Tempo. Alles rechnet vom **Grundwert der Klasse**: Ein Assault-Tank gewinnt Schaden relativ zum niedrigen Tank-Schaden und bleibt Off-Tank.
+- **Material (Chassis) = welche Art.** Es teilt die Lebensleisten in Leben und SP auf und bringt Rüstung, Schildregeneration und Gewicht (Bewegungstempo). Es hat **keinen Schadensfaktor** und **nie Shieldgate**.
+- **Bewegungstempo** vom Material wirkt **relativ zum Grundwert der Klasse**: Ein Phase-Tank ist schneller als ein Stahl-Tank, bleibt aber ein langsamer Tank.
+- Zusammenspiel: Die Bauform bestimmt die Gesamtgröße der Lebensleisten, das Material ihre Aufteilung. Damit wirkt die Bauform faktisch nach dem Chassis.
+- **Später möglich:** Die Bauform verteilt bei manchen BACKs auch andere Werte um (z. B. Attackspeed, Reichweite). Dafür werden **Kategorien** gebildet; Werte werden nur innerhalb einer Kategorie getauscht, und zwar mit **Umrechnungskursen** statt 1:1 (ein Punkt Attackspeed ist nicht ein Punkt HP). Kurse legt die Balancing-Simulation fest.
 
 
-**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Es bestimmt Rüstung, Schildmenge (SP) **und Schildregeneration**. Zahlen sind Platzhalter:
 
-| Material | Rüstung | SP | Regen-Verzögerung | Regen-Rate | Charakter |
+**Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Es bestimmt Rüstung, die Aufteilung der Lebensleisten in Leben und SP, **Schildregeneration und Bewegungstempo**. Zahlen sind Platzhalter:
+
+| Material | Rüstung | Anteil SP | Regen-Verzögerung | Regen-Rate | Tempo | Charakter |
 |---|---|---|---|---|---|
-| Stahl | 40 % | gering | 6 s | 4 %/s | zäh, Schild erholt sich kaum |
-| Legierung | 25 % | mittel | 4 s | 8 %/s | ausgewogen |
-| Phase | 10 % | hoch | 2 s | 15 %/s | verwundbar, Schild erholt sich schnell |
+| Stahl | 40 % | gering | 6 s | 4 %/s | −10 % | zäh, langsam, Schild erholt sich kaum |
+| Legierung | 25 % | mittel | 4 s | 8 %/s | ±0 | ausgewogen |
+| Phase | 10 % | hoch | 2 s | 15 %/s | +10 % | leichtfüßig, Schild erholt sich schnell; viel SP, damit ein Flächentreffer ihn nicht ganz nimmt |
 
 [FEST] **Die Wahl des Materials ist die Frage: zäh oder regenerierend?** Daraus folgen unterschiedliche Builds, z. B. Backline mit Phase-Chassis und Schild-Supportern gegen Backline hinter Tanks mit Stahl-Chassis.
 
