@@ -49,64 +49,16 @@ Status: ☐ offen · ☑ entschieden
 
 ---
 
-## Block 2 – Was ist ein Treffer?
+## Blöcke 2–5 ☑ (übernommen in `game-design.md` 5.5)
 
-Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Treffer. Pulse zählen Angriffe, Treffereffekte lösen je Treffer aus.
+Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zweimal + doppelte Belastung · 4.1 fünf Stapelarten + Schwellen-Ereignis · 4.5/4.6 durch Block 1 entschieden (Volltreffer im Topf, kein Deckel) · 4.9 nur noch gleicher Typ aus verschiedenen Fraktionen · 5.1 einheitlich 5 s Immunität je Art · 5.5 Verlangsamungen addieren sich, Deckel −50 %.
 
-| # | Frage | Empf. |
+**Noch offen:**
+
+| # | Frage | Stand |
 |---|---|---|
-| 2.1 | Ist die **Kernschmelze** ein Treffer? | Nein. |
-| 2.2 | Ist der **umgeleitete Schaden** beim Schutzwall der Bastion ein Treffer an der Bastion (lädt z. B. Bulwark-Verhärtung, Combatpuls)? | Nein. |
-| 2.3 | Lösen **Fähigkeiten** Treffer aus (Conduit-Sprünge, Lancer-Strahl)? Lädt das den Combatpuls des Getroffenen? | Ja, jeder getroffene Gegner zählt als Treffer. |
-| 2.4 | Trägt eine Fähigkeit das **Element** der Waffe? | Nur, wenn die Fähigkeit es ausdrücklich angibt. |
-| 2.5 | Ist Schaden, den ein **Treffereffekt erzeugt**, selbst ein Treffer (Gefahr von Kettenreaktionen)? | Nie, außer ausdrücklich angegeben. |
-| 2.6 | Zählt ein Treffer, der **vollständig abgefangen** wird (0 Schaden, z. B. Schild nimmt alles, Immunität)? | Schild: ja (fest). Immunität: zu klären, sobald es Immunität gibt. |
-| 2.7 | Zählt ein „erlittener Angriff“ beim **Combatpuls** auch bei Flächenschaden und Fähigkeiten? | Ja: jeder Angriff, der den BACK trifft, zählt einmal. |
-
----
-
-## Block 3 – Ablauf eines Treffers (Treffereffekte)
-
-| # | Frage | Empf. |
-|---|---|---|
-| 3.1 | **Reihenfolge innerhalb eines Treffers:** Zuerst Schaden mit dem alten Zustand, danach die Effekte? (Ripper-Treffer profitiert nicht von seinem eigenen −5 %, Bulwark-Stapel gilt erst ab dem nächsten Treffer.) | Ja, für alle Effekte. |
-| 3.2 | **Mehrere Treffer im selben Schritt:** Alle Treffer eines Schritts sehen Werte vom Schrittbeginn (Momentaufnahme)? Nur Schild und Leben werden der Reihe nach abgezogen. | Ja (keine Abhängigkeit von Einheiten-IDs). |
-| 3.3 | Feste **Reihenfolge**, in der Schild/Leben bei gleichzeitigen Treffern abgezogen werden (wichtig für Überlauf und für die Frage „wer bekommt den Kill“). | Festgelegte Reihenfolge, z. B. nach Aufstellungsplatz. |
-| 3.4 | **Tötender Treffer:** Lösen Treffereffekte noch aus? | Effekte auf den Angreifer ja, Effekte auf das tote Ziel nein. |
-| 3.5 | **Überschussschaden** beim Töten: verfällt? Wichtig für Prozentwerte (Statusschaden vom Rohschaden oder vom tatsächlich verursachten Schaden?). | Verfällt; Prozentwerte rechnen vom Rohschaden. |
-| 3.6 | **Assassinen-Variante „Treffereffekte lösen doppelt aus“:** Was heißt doppelt? Zwei Stapel? Bei nicht stapelnden Effekten nur einmal erneuern? | Hängt an Block 4; Vorschlag: doppelt = zwei Auslösungen, die Stapelregel des Effekts entscheidet. |
-| 3.7 | Brauchen Waffen mit vielen Treffern (Salven, Fläche) einen **Faktor gegen zu viele Treffereffekte**? | Nein; Deckel der Stapel und Werte reichen. |
-| 3.8 | Dürfen Treffereffekte eine **Auslösewahrscheinlichkeit** haben? | Nein, alles deterministisch (passt zu Block 1). Seltenere Effekte über „jeder N-te Treffer“. |
-
----
-
-## Block 4 – Stapelregeln
-
-| # | Frage | Empf. |
-|---|---|---|
-| 4.1 | Welche **Stapelarten** gibt es? Jeder Effekt bekommt genau eine als Datenfeld. | Drei: **Stapeln bis Deckel** (Ripper, Bulwark) · **nur der stärkste wirkt** (Passiven, Auren) · **Erneuern** (Dauer zurücksetzen, Stärke gleich). |
-| 4.2 | **Gleicher Effekt aus mehreren Quellen** (zwei Ripper): ein gemeinsamer Stapel am Ziel mit gemeinsamem Deckel oder je Quelle einer? | Gemeinsam (Schutz bei Doppelbesetzung). |
-| 4.3 | **Zerfall:** Fällt ein Stapel auf einmal weg oder Stufe für Stufe? | Je Effekt festgelegt; Standard: auf einmal nach Zeit ohne neue Stapel. |
-| 4.4 | Erneuert ein neuer Stapel die **Dauer** aller Stapel? | Ja. |
-| 4.5 | **Verrechnung von Schadensbuffs** (Berserker, Warden, Flankierer, Trait-Boni …): alle Prozent-Buffs addiert in einem Topf? Bauform-Faktor, Volltreffer, Verstärkung je eigener Faktor? | Ein additiver Topf für Prozent-Buffs; Bauform und Volltreffer eigene Faktoren. Verstärkung siehe 1.4. |
-| 4.6 | Gibt es einen **Deckel für den Topf** der Schadensbuffs? | Ja, Höhe offen. |
-| 4.7 | **Debuffs** auf dasselbe Ziel (Ripper −Rüstung, Korrosion −Rüstung): addieren sie sich? Gemeinsamer Deckel? | Addieren; Rüstung kann nicht unter 0 fallen (wie Durchdringung). |
-| 4.8 | Reihenfolge von **Debuff und Durchdringung**: Erst Rüstung senken, dann Durchdringung abziehen? | Ja: Rüstung − Debuffs − Durchdringung, minimal 0. |
-| 4.9 | **Passiven aus Doppelbesetzung** (zwei gleiche BACKs): „nur die stärkste wirkt“ gilt für Auren und Squad-Effekte. Gilt das auch für Effekte am Ziel? | Auren/Squad-Effekte: stärkste wirkt. Effekte am Ziel: Block 4.2. |
-| 4.10 | **Traits:** stapeln Traits mit Typ-Passiven? (Verschiedene Quellen = ja?) | Ja, verschiedene Effekte stapeln immer; Verrechnung über 4.5. |
-
----
-
-## Block 5 – Kontrolleffekte
-
-| # | Frage | Empf. |
-|---|---|---|
-| 5.1 | **Immunität** nach Betäubung/Provokation: wie lange? | Fester Wert (Platzhalter 2 s), gilt für die gleiche Art von Kontrolle. |
-| 5.2 | Oder statt Immunität **abnehmende Wirkung** (jede weitere Betäubung kürzer)? | Immunität, weil sie leichter zu lesen ist. |
-| 5.3 | Neue Kontrolle während laufender Kontrolle: **verlängern, ersetzen oder ignorieren**? | Die längere Restdauer gewinnt, nichts addiert sich. |
-| 5.4 | Zwei **Provokationen** gleichzeitig: Wer gewinnt? | Die neuere, solange keine Immunität besteht. |
-| 5.5 | **Verlangsamung** (Kryo): stapelt? Deckel? Wirkt sie auf Bewegung, Attackspeed oder beides? | Nur stärkste wirkt; Deckel; Wirkung pro Effekt festgelegt. |
-| 5.6 | Pausiert eine Betäubung auch **laufende Effekte** (Zerfall von Stapeln, Dauer von Buffs)? | Nein, nur Handlung und Pulse. |
+| 2.7 | **Combatpuls:** zählen Angriffe oder Treffer (eigene und erlittene)? | Meine Kritik war falsch (siehe Chat): Bei Flächenschaden wird jedes Ziel nur einmal getroffen. Unterschied nur bei Salven und beim eigenen Laden. Vorschlag: **Treffer** zählen. |
+| 3.3 | **Gleichzeitige Treffer im selben Schritt** (50 ms): Wer bekommt den Kill? | Vorschlag: alle, deren Treffer im tödlichen Schritt landen, bekommen den Kill. |
 
 ---
 
@@ -239,14 +191,9 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ Konter: Reparaturblockade macht Terra wirkungslos.
 - ☑ „Unterbrechen“ (Erschütterung) wird später als **nicht elementarer** Status für schwere Waffen vorgemerkt.
 
-## Block 7 – Rechnung und Reihenfolge (verbunden mit A.6)
+## Block 7 ☑ (übernommen in `game-design.md` 5.4/5.6)
 
-| # | Frage | Empf. |
-|---|---|---|
-| 7.1 | **Rundungsregel** (intern Promille): wann und wohin wird gerundet? | Einmal pro Treffer am Ende, abrunden, mindestens 1 Schaden. |
-| 7.2 | **Deckel der Schadensreduktion** (Bulwark u. a.). | Platzhalter 50 %, wie Rüstung/Shieldgate. |
-| 7.3 | **Gleichzeitige Effekte** im selben Schritt (z. B. Reparatur und Schaden, Buff und Treffer): feste Reihenfolge der Phasen im Schritt. | Bewegung → Angriffe auslösen → Einschläge (Schaden) → Treffereffekte → Reparatur/Schildgabe → Tod prüfen → Zeiten fortschreiben. |
-| 7.4 | Tod und **Reparatur im selben Schritt**: Wird erst repariert oder erst der Tod geprüft? | Nach 7.3: Reparatur vor der Todesprüfung. |
+Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schadensreduktion 50 % (Platzhalter) · Phasen eines Schritts inkl. Stati; Folge-Blitze im nächsten Schritt · Reparatur vor der Todesprüfung.
 
 ---
 

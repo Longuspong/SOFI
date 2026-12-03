@@ -260,8 +260,8 @@ Ergänzende Regeln:
 5. Element         Statuseffekt anwenden
 ```
 - Bricht ein Schild mitten im Treffer, läuft der **Rohschaden** auf das Leben über (keine doppelte Reduktion).
-- **Schadensreduktion** ist eine eigene Stufe für Typ-Effekte (z. B. Bulwark), wirkt auf allen Schaden und hat einen eigenen Deckel. **[OFFEN]** Höhe des Deckels.
-- Intern wird **ganzzahlig in Promille** gerechnet (deterministisch). **[OFFEN]** Rundungsregel.
+- **Schadensreduktion** ist eine eigene Stufe für Typ-Effekte (z. B. Bulwark), wirkt auf allen Schaden und hat einen eigenen Deckel (Platzhalter 50 %).
+- Intern wird **ganzzahlig in Promille** gerechnet (deterministisch). Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1.
 
 **Verstärkung und Volltreffer [FEST]:**
 - Es gibt **keinen kritischen Angriff oder Treffer** und keinen Zufall beim Schaden.
@@ -330,11 +330,36 @@ Ergänzende Regeln:
   - **Elementar (6, Anzahl FEST):** Kabelbrand (**Burnout**, Feuer), **Frost** (Kälte), **Overload** (Elektro), Terra (Erde), Virus (Gift), **Flooded** (Wasser). Ausgelöst durch das Element einer Waffe.
   - **Nicht elementar:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften [FEST]. Instabil (jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen, zerfällt der BACK sofort – unabhängig vom Schild), Korrosion (−x Rüstung je Stapel; zersetzt die **aktuelle** Rüstung, also auch gebuffte), Gebrochen (Rüstung 0 für eine feste Zeit, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht; entsteht durch eine Fähigkeit oder wenn die Korrosion die Rüstung aufgebraucht hat), Verwundbar (+X % erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden, nicht nur Treffer – auch Statusschaden und Kernschmelze), Leitungsschaden (**Leakage**, entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert), Erschütterung (vorgemerkt: unterbricht das Ausholen; für schwere Waffen), EMP (räumt Schild ab: beim Anlegen sofort −X SP, Platzhalter 50; solange aktiv **keine Schildregeneration und keine Schildgabe**), Reparaturblockade (blockiert **Reparatur, Schildgabe und Omnireparatur**).
 
-### 5.5 Stapelregeln [ENTWURF]
+### 5.5 Treffer, Stapel und Kontrolle [FEST]
 
-- Gleiche Passiven stapeln nicht – nur die stärkste wirkt.
-- Kontrolleffekte nutzen sich ab: Nach Betäubung/Provokation ist das Ziel kurz immun.
-- **[OFFEN]** dedizierte Sitzung: welche Effekte stapeln, wie lange Immunität, Reihenfolge bei gleichzeitigen Effekten. Arbeitsliste: `klaerung-treffer-und-stapel.md`, Blöcke 3–7.
+**Treffer:**
+- Kein Treffer sind: Kernschmelze, umgeleiteter Schaden (Bastion-Schutzwall), Statusschaden und jeder Schaden, den ein Effekt erzeugt (außer ausdrücklich angegeben, z. B. Overload legt Belastung an).
+- Fähigkeiten erzeugen Treffer: jeder getroffene Gegner zählt. Das Element der Waffe tragen sie nur, wenn sie es ausdrücklich angeben.
+- Ein Treffer, den der Schild ganz aufnimmt, zählt. Immunität: klären, sobald es sie gibt.
+
+**Ablauf eines Treffers:**
+- Zuerst Schaden mit dem **alten Zustand**, danach die Effekte (der Korrosions-Treffer profitiert nicht von seinem eigenen Stapel).
+- **Momentaufnahme:** Alle Treffer eines Schritts sehen die Werte vom Schrittbeginn. Nur Schild und Leben werden der Reihe nach abgezogen.
+- Tötender Treffer: Effekte auf den Angreifer lösen aus, Effekte auf das tote Ziel nicht. Überschussschaden verfällt; Prozentwerte rechnen vom Rohschaden.
+- „Treffereffekte lösen doppelt aus“ (Assassinen-Variante): jeder Treffereffekt wird zweimal angewandt, und der Treffer legt doppelte Elementarbelastung an.
+- Kein Faktor gegen viele Treffer (Salven, Fläche); Deckel und Werte reichen. Keine Auslösewahrscheinlichkeiten; seltene Effekte über „jeder N-te Treffer“.
+
+**Stapelarten** – jeder Effekt hat genau eine als Datenfeld:
+1. **Stapeln bis Deckel** (Korrosion, Verhärtung)
+2. **Nur der stärkste wirkt** (Auren, Passiven; auch bei gleichem Typ aus verschiedenen Fraktionen)
+3. **Erneuern** (neue Auslösung setzt die Dauer zurück)
+4. **Verlängern mit Deckel** (Burnout)
+5. **Verbrauchen** (ein Ereignis braucht Stapel auf: Virus, Overload)
+- Optional: **Schwellen-Ereignis** bei N Stapeln (Frost friert ein, Flooded steigert die Belastung).
+- Gleicher Effekt aus mehreren Quellen: **ein gemeinsamer Stapel am Ziel** mit gemeinsamem Deckel. Verschiedene Effekte stapeln immer (Verrechnung über den additiven Topf, 5.4).
+- Zerfall je Effekt festgelegt; Standard: alles auf einmal nach Zeit ohne neue Stapel. Ein neuer Stapel erneuert die Dauer aller Stapel.
+- Rüstungs-Debuffs addieren sich; `wirksame Rüstung = max(0, Rüstung − Debuffs − Durchdringung)`.
+
+**Kontrolle:**
+- Nach jeder harten Kontrolle (Betäubung, Einfrieren, Provokation) **5 s Immunität gegen dieselbe Art**. Keine abnehmende Wirkung.
+- Neue Kontrolle während laufender: die längere Restdauer gewinnt, nichts addiert sich. Zwei Provokationen: die neuere gewinnt.
+- **Verlangsamungen addieren sich**, Deckel **−50 %**.
+- Betäubung pausiert Handlung und Pulse, nicht den Zerfall oder die Dauer anderer Effekte.
 
 ---
 
@@ -343,6 +368,11 @@ Ergänzende Regeln:
 **Takt [FEST]:** Die Simulation rechnet in festen Schritten (20 pro Sekunde). Die Grafik zeichnet dazwischen flüssig. Alle Zeiten intern in ganzen Millisekunden.
 
 **Gleichzeitigkeit [FEST]:** Alle BACKs entscheiden im selben Schritt; Schaden wird danach gemeinsam verrechnet. Zwei BACKs können sich gegenseitig ausschalten.
+
+**Phasen eines Schritts [FEST]:** Bewegung → Angriffe auslösen → Einschläge (Schaden aus der Momentaufnahme) → Treffereffekte und Elementarbelastung → Stati (Ticks, Platzen, Kettenblitze) → Reparatur und Schildgabe → Tod prüfen (inkl. Instabil) → Zeiten fortschreiben.
+- **Folge-Blitze** (Overload) starten erst im **nächsten** Schritt: keine Rekursion innerhalb eines Schritts, und die Kette ist sichtbar.
+- Reparatur kommt vor der Todesprüfung: Ein Sustainer kann im letzten Moment retten.
+- **Rundung:** einmal pro Treffer am Ende, abrunden, mindestens 1 Schaden. **Deckel der Schadensreduktion:** 50 % (Platzhalter).
 
 **Zielwahl [FEST]:**
 - Grundregel (wenn der Typ nichts anderes vorgibt): nächster Gegner; bei Gleichstand der mit dem niedrigsten Leben in Prozent; danach feste Reihenfolge.
