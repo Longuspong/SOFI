@@ -300,6 +300,6 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
   - Anzeige: „Recovery 200“, Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs wie bei Attackspeed: `(Grundwert + fest) × (1 + Prozent)`.
   - Die Konstanten (400 und 6 %) sind Platzhalter; die Sorge aus 9.14 (Phase-Regeneration zu stark) wird über sie gelöst, ohne die Skala zu ändern.
 - ☐ (11.3) Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?
-- ☑ (11.11) **Power** = ein Wert für die gesamte Ausgabe: skaliert Mengen (Schaden, Reparatur, Schildgabe) und die Prozente von Buffs/Debuffs aus Fähigkeiten (Amplifier); nicht Passiven-Prozente, Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kein eigener Heilfaktor.
-- ☑ (11.12) **Kein BACK ist allein nutzlos.** Sustainer/Amplifier = Ersatz-Brawler (schwächer als Brawler, wertvoller fürs Team), wirken auch auf sich selbst; Amplifier mit etwas mehr Grundschaden als Sustainer.
-- ☐ (11.13) Buff-**Auren aus Passiven** (z. B. Tempo-Amplifier: +Angriffstempo; Warden-Bindung +20 %): skalieren sie mit Power wie Fähigkeiten-Buffs, oder bleiben sie fest wie andere Passiven-Prozente?
+- ☑ (11.11) **Power** = ein Wert für die gesamte Ausgabe (Umfang siehe 11.13); nicht Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kein eigener Heilfaktor.
+- ☑ (11.12) **Kein BACK ist allein nutzlos.** Sustainer/Amplifier füllen eine etablierte Kampfrolle (Front/Back, Nah/Fern) mit passender Waffe und Verhalten aus, zielen aber mit Fähigkeit/Passive vor allem auf Verbündete; wirken auch auf sich selbst; Amplifier mit etwas mehr Grundschaden als Sustainer.
+- ☑ (11.13) **Power skaliert alles, was ein BACK anderen gibt oder antut** (auch Buffs/Debuffs aus Passiven, z. B. Tempo-Aura, Warden-Bindung). Fest bleiben nur Werte für sich selbst (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten.

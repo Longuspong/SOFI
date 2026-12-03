@@ -133,9 +133,8 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 - Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin).
 - In wilden Rudeln können BACKs desselben Typs in verschiedenen Bauformen und mit verschiedenen Chassis auftreten und dort verschiedene Rollen übernehmen.
 - **Power [FEST]** ist **ein** Wert für die gesamte Ausgabe eines BACKs (früher „Hauptwirkung“ bzw. „Bauform-Faktor“). Kein eigener Heil- oder Buff-Faktor.
-  - **Skaliert Mengen:** Schaden von Waffe und Fähigkeiten, Reparatur, Schildgabe, Overshield-Menge aus Fähigkeiten.
-  - **Ausnahme Buffs/Debuffs aus Fähigkeiten:** Auch deren Prozentwerte skalieren mit Power (+20 % Attackspeed bei Power ×1,25 → +25 %). Die Deckel (Attackspeed 300, Verlangsamung −50 % …) fangen Ausreißer ab.
-  - **Skaliert nicht:** Prozentwerte von Passiven (Schutzwall, Verhärtung, Blutrausch …), Dauern, Reichweiten, Statusschaden (feste innere Skalierung; Leakage rechnet vom Rohschaden und bekommt Power dadurch indirekt) und Elementarbelastung.
+  - **Skaliert alles, was ein BACK anderen gibt oder antut**, egal ob aus Waffe, Fähigkeit oder Passive: Schaden, Reparatur, Schildgabe, Overshield-Menge, Buffs und Debuffs (auch deren Prozentwerte: +20 % Attackspeed bei Power ×1,25 → +25 %; Warden-Bindung +20 % → +25 %). Die Deckel (Attackspeed 300, Verlangsamung −50 % …) fangen Ausreißer ab.
+  - **Skaliert nicht:** Werte, die nur den BACK selbst betreffen (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten, Statusschaden (feste innere Skalierung; Leakage rechnet vom Rohschaden und bekommt Power dadurch indirekt) und Elementarbelastung.
   - Was bei einem BACK groß ist, bestimmen Klasse, Waffe, Fähigkeit und Passive, nicht Power. Ein Medic mit viel Power repariert spürbar mehr und schießt nur ein bisschen stärker; das Balancing läuft über die Waffe.
 - **[OFFEN]** Woher welche Werte genau kommen (Klasse, Typ, Bauform, Chassis): wird mit den Werteblättern (11, A.4) festgelegt.
 
@@ -485,7 +484,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke, **Schwäche**, Konter, sichtbares Merkmal.
 
 **Kein BACK ist allein nutzlos [FEST].** Auch als letzter Überlebender muss jeder BACK etwas bewirken.
-- Es gibt **keinen klassischen Healer**. Sustainer und Amplifier sind eine Art **Ersatz-Brawler**: schwächer im Schaden als ein Brawler, dafür wertvoller für die Teamaufstellung. Ohne sie geht es, mit ihnen entsteht mehr Synergie.
+- Es gibt **keinen klassischen Healer**. Sustainer und Amplifier füllen eine **etablierte Kampfrolle** aus (Frontline oder Backline, Nah- oder Fernkampf) mit passenden Waffen und passendem Verhalten, nur nicht als reine Schadensausteiler: Ihre Fähigkeit und Passive zielen vor allem darauf, Verbündete zu reparieren, zu schilden oder zu buffen. Ein Fernkampf-Sustainer steht in der Backline wie ein Ranged, ein Frontline-Sustainer kämpft eher im Nahkampf. Ohne sie geht es, mit ihnen entsteht mehr Synergie.
 - Sie wirken **auch auf sich selbst**: Ein Medic repariert sich, wenn er selbst das passende Ziel ist; ein Amplifier bufft sich mit.
 - Grundschaden (Balancing-Richtwert): Amplifier etwas mehr als Sustainer. Passiven und Fähigkeiten von Amplifiern, Medics und Shieldern synergieren unterschiedlich.
 
