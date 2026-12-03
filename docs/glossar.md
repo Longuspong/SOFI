@@ -52,7 +52,8 @@
 | **Energieschaden** | **Energy Damage** | Waffen-Schadensart. Auf Schild × (1 − Shieldgate), auf Leben ×0,8. | FEST |
 | **Statusschaden** | **Status Damage** | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Elementare Stati: feste innere Skalierung. Einzige Ausnahme Leitungsschaden: skaliert mit dem auslösenden Treffer (mit Verstärkungen, ohne Volltreffer). | FEST |
 | **Schaden** | **Damage** | Alles, was einem Gegner Leben oder Schild abzieht. | FEST |
-| **Rohschaden** | **Raw Damage** | Waffenschaden × Bauform-Faktor × (1 + Summe der Verstärkungen), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
+| **Power** | **Power** | Ein Wert für die gesamte Ausgabe eines BACKs (Faktor, Standard ×1,0). Skaliert Mengen (Schaden, Reparatur, Schildgabe) und die Prozentwerte von Buffs/Debuffs aus Fähigkeiten; nicht Passiven-Prozente, Dauern, Reichweiten, Statusschaden, Elementarbelastung. Von der Bauform gegen die Lebensleisten umverteilt. | FEST (Werte Platzhalter) |
+| **Rohschaden** | **Raw Damage** | Waffenschaden × Power × (1 + Summe der Verstärkungen), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
 | **Schadensreduktion** | **Damage Reduction** | Allgemeine Reduktion auf allen Schaden (z. B. Bulwark), eigene Stufe mit eigenem Deckel. | FEST (Deckel offen) |
 | **Durchdringung** | **Penetration** | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. Nur schwere, langsame Waffen bekommen Durchdringung. | FEST |
 | **Schildbrecher** | **Shieldbreaker** | Eigenschaft von Energiewaffen: zieht Prozentpunkte vom Shieldgate ab, minimal bis 0. Überschuss verfällt. | FEST |

@@ -121,18 +121,22 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 
 ### 4.1 Bauform und Chassis [ENTWURF]
 
-**Bauform** [ENTWURF: Werte] – verteilt Lebensleisten gegen Hauptwirkung um (siehe Grundmodell unten). Sie ist eine **Eigenschaft des einzelnen BACKs**: Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform** und kann sie gezielt suchen. Derselbe BACK kann in verschiedenen Bauformen gesammelt werden. **[OFFEN]** ob man die Bauform gegen Ressourcen ändern kann.
+**Bauform** [ENTWURF: Werte] – verteilt Lebensleisten gegen **Power** um (siehe Grundmodell unten). Sie ist eine **Eigenschaft des einzelnen BACKs**: Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform** und kann sie gezielt suchen. Derselbe BACK kann in verschiedenen Bauformen gesammelt werden. **[OFFEN]** ob man die Bauform gegen Ressourcen ändern kann.
 
-| Bauform (EN) | Lebensleisten (Leben + SP) | Hauptwirkung | Beispiel |
+| Bauform (EN) | Lebensleisten (Leben + SP) | Power | Beispiel |
 |---|---|---|---|
 | **Heavy** | ×1,3 | ×0,7 | standfester Gunner nah an der Front; Tank, den man nicht loswird |
 | **Standard** | ×1,0 | ×1,0 | – |
 | **Assault** | ×0,7 | ×1,3 | Off-Tank; Glaskanonen-Sniper |
 
-- Die Bauform verändert die **Gesamtgröße der Lebensleisten** (Leben + SP) und die Hauptwirkung, **nicht** die Rüstung oder andere Verteidigungswerte. Die Aufteilung in Leben und SP kommt vom Chassis.
+- Die Bauform verändert die **Gesamtgröße der Lebensleisten** (Leben + SP) und die Power, **nicht** die Rüstung oder andere Verteidigungswerte. Die Aufteilung in Leben und SP kommt vom Chassis.
 - Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin).
 - In wilden Rudeln können BACKs desselben Typs in verschiedenen Bauformen und mit verschiedenen Chassis auftreten und dort verschiedene Rollen übernehmen.
-- [FEST] Bei Klassen, die nicht über Schaden wirken, skaliert die Bauform die **Hauptwirkung** der Klasse. **[ENTWURF]** Was das je Klasse ist: siehe Klärungsliste 9.9.
+- **Power [FEST]** ist **ein** Wert für die gesamte Ausgabe eines BACKs (früher „Hauptwirkung“ bzw. „Bauform-Faktor“). Kein eigener Heil- oder Buff-Faktor.
+  - **Skaliert Mengen:** Schaden von Waffe und Fähigkeiten, Reparatur, Schildgabe, Overshield-Menge aus Fähigkeiten.
+  - **Ausnahme Buffs/Debuffs aus Fähigkeiten:** Auch deren Prozentwerte skalieren mit Power (+20 % Attackspeed bei Power ×1,25 → +25 %). Die Deckel (Attackspeed 300, Verlangsamung −50 % …) fangen Ausreißer ab.
+  - **Skaliert nicht:** Prozentwerte von Passiven (Schutzwall, Verhärtung, Blutrausch …), Dauern, Reichweiten, Statusschaden (feste innere Skalierung; Leakage rechnet vom Rohschaden und bekommt Power dadurch indirekt) und Elementarbelastung.
+  - Was bei einem BACK groß ist, bestimmen Klasse, Waffe, Fähigkeit und Passive, nicht Power. Ein Medic mit viel Power repariert spürbar mehr und schießt nur ein bisschen stärker; das Balancing läuft über die Waffe.
 - **[OFFEN]** Woher welche Werte genau kommen (Klasse, Typ, Bauform, Chassis): wird mit den Werteblättern (11, A.4) festgelegt.
 
 **Chassis** [ENTWURF] – das **austauschbare** Teil, das der Spieler sammelt. Es bestimmt über sein **Material**, wie die Verteidigung aussieht. **Shieldgate kommt nie vom Material** (siehe unten).
@@ -144,7 +148,7 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 - **Schild ist weniger standfest als Leben** (Leben hat Rüstung). Ein Schild darf aber nicht durch einen einzelnen zufälligen Flächentreffer komplett verschwinden.
 
 **Grundmodell [FEST]: getrennte Achsen (Variante C).**
-- **Bauform = wie viel.** Sie **verteilt das Wertebudget der Klasse um**, statt global zu multiplizieren: Lebensleisten (Leben + SP gesamt) gegen die **Hauptwirkung** der Klasse (Schaden, Reparatur, Buff-Stärke …), dazu Tempo. Alles rechnet vom **Grundwert der Klasse**: Ein Assault-Tank gewinnt Schaden relativ zum niedrigen Tank-Schaden und bleibt Off-Tank.
+- **Bauform = wie viel.** Sie **verteilt das Wertebudget der Klasse um**, statt global zu multiplizieren: Lebensleisten (Leben + SP gesamt) gegen die **Power** (gesamte Ausgabe: Schaden, Reparatur, Buff-Stärke …), dazu Tempo. Alles rechnet vom **Grundwert der Klasse**: Ein Assault-Tank gewinnt Schaden relativ zum niedrigen Tank-Schaden und bleibt Off-Tank.
 - **Material (Chassis) = welche Art.** Es teilt die Lebensleisten in Leben und SP auf und bringt Rüstung, Schildregeneration und Gewicht (Bewegungstempo). Es hat **keinen Schadensfaktor** und **nie Shieldgate**.
 - **Bewegungstempo** vom Material wirkt **relativ zum Grundwert der Klasse**: Ein Phase-Tank ist schneller als ein Stahl-Tank, bleibt aber ein langsamer Tank.
 - Zusammenspiel: Die Bauform bestimmt die Gesamtgröße der Lebensleisten, das Material ihre Aufteilung. Damit wirkt die Bauform faktisch nach dem Chassis.
@@ -265,7 +269,7 @@ Ergänzende Regeln:
 
 **Schadensformel [FEST]:**
 ```
-1. Rohschaden      R  = Waffenschaden × Bauform-Faktor × (1 + Summe der Verstärkungen)
+1. Rohschaden      R  = Waffenschaden × Power × (1 + Summe der Verstärkungen)
 2. Reduktion       R  = R × (1 − Schadensreduktion)   ← allgemeine Stufe, z. B. Bulwark
 3. Schild          f_S = Kinetik 0,8 | Energie (1 − wirksames Shieldgate) | Status 1,0
                    Schildschaden = min(Schild, R × f_S)
@@ -307,7 +311,7 @@ Ergänzende Regeln:
 - **Wiederholte Bedingung [FEST]:** Die Formulierung entscheidet. „Nach jedem Kill ist **der nächste Angriff** ein Volltreffer“ stapelt nicht: Bedingung erfüllt = Effekt tritt ein; doppelt erfüllt ≠ doppelter Effekt. „Angriffe **erhalten je Kill einen Volltreffer**“ stapelt als Ladungen: drei Kills mit einem Angriff → die nächsten drei Angriffe sind Volltreffer.
 - Aktive Verstärkung mit SP: Der Einsatz ist kein Schaden, setzt aber die Verzögerung der Schildregeneration zurück.
 - **Quellen für Volltreffer sind immer feste Regeln**, nie Zufall. Beispiele: nach jedem Kill, nach jedem Sprung, jeder dritte Angriff, oder eine Fähigkeit „der nächste Angriff ist ein Volltreffer“.
-- **Alle Verstärkungen addieren sich** in einem Topf, auch allgemeine Schadensbuffs (Berserker, Warden-Bindung, Traits): Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %. Der Bauform-Faktor bleibt ein eigener Faktor. **Kein Deckel** (vorerst).
+- **Alle Verstärkungen addieren sich** in einem Topf, auch allgemeine Schadensbuffs (Berserker, Warden-Bindung, Traits): Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %. Power bleibt ein eigener Faktor. **Kein Deckel** (vorerst).
 - **Puls:** Löst eine Attackpuls-Fähigkeit „der nächste Angriff ist ein Volltreffer“ aus, ist der Puls damit verbraucht. Der folgende Volltreffer-Angriff zählt **ganz normal** für den Attackpuls.
 
 **Overshield [FEST]:**
@@ -479,6 +483,11 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 | **Amplifier**\* | Buffs, Debuffs | wenig Leben/Schaden, mittlere Reichweite |
 
 Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke, **Schwäche**, Konter, sichtbares Merkmal.
+
+**Kein BACK ist allein nutzlos [FEST].** Auch als letzter Überlebender muss jeder BACK etwas bewirken.
+- Es gibt **keinen klassischen Healer**. Sustainer und Amplifier sind eine Art **Ersatz-Brawler**: schwächer im Schaden als ein Brawler, dafür wertvoller für die Teamaufstellung. Ohne sie geht es, mit ihnen entsteht mehr Synergie.
+- Sie wirken **auch auf sich selbst**: Ein Medic repariert sich, wenn er selbst das passende Ziel ist; ein Amplifier bufft sich mit.
+- Grundschaden (Balancing-Richtwert): Amplifier etwas mehr als Sustainer. Passiven und Fähigkeiten von Amplifiern, Medics und Shieldern synergieren unterschiedlich.
 
 ### Tank
 | Typ | Passive | Verhalten | Stärke | Schwäche |

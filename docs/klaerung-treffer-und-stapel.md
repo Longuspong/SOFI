@@ -258,7 +258,7 @@ Befund:
 | # | Frage | Empf. |
 |---|---|---|
 | 9.8 | Kann man die Bauform gegen Ressourcen **ändern**? | Offen halten; mit B.13. |
-| 9.9 | **Hauptwirkung je Klasse** (was der Bauform-Faktor skaliert, 9.3). | Tank: Waffen- und Fähigkeitenschaden (Assault-Tank = Off-Tank, Passive bleibt gleich) · Brawler, Ranged, Mage: allen Waffen- und Fähigkeitenschaden · Sustainer: **neu zu klären**, da sie normale Schadenswaffen haben (Schaden, Reparatur aus Fähigkeit/Passive, oder beides?) · Amplifier: Stärke seiner Buffs/Debuffs. **Nie** skaliert: Statusschaden, Prozentwerte von Passiven, Dauern, Reichweiten. |
+| 9.9 | ☑ **Hauptwirkung = Power** (siehe 11.11). | – |
 | 9.11 | **Bauform-Faktoren** | Paare mit Produkt 1: **Heavy ×1,25 / ×0,8**, **Assault ×0,8 / ×1,25**. Grundsatz [vorgeschlagen FEST]: Haltbarkeit × Hauptwirkung ist für alle Bauformen gleich. |
 | 9.12 | **Tempo:** Bauform, Material oder beide? | **Nur Material** (Gewicht). Die Bauform bleibt reine Umverteilung Lebensleisten ↔ Hauptwirkung; eine Achse je Teil. Ein Heavy-BACK wirkt durch Größe schwer, nicht durch Tempo. |
 | 9.10 | **Anteil SP** je Material | Stahl 20 % · Legierung 40 % · Phase 60 % der Lebensleisten. |
@@ -300,3 +300,6 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
   - Anzeige: „Recovery 200“, Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs wie bei Attackspeed: `(Grundwert + fest) × (1 + Prozent)`.
   - Die Konstanten (400 und 6 %) sind Platzhalter; die Sorge aus 9.14 (Phase-Regeneration zu stark) wird über sie gelöst, ohne die Skala zu ändern.
 - ☐ (11.3) Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?
+- ☑ (11.11) **Power** = ein Wert für die gesamte Ausgabe: skaliert Mengen (Schaden, Reparatur, Schildgabe) und die Prozente von Buffs/Debuffs aus Fähigkeiten (Amplifier); nicht Passiven-Prozente, Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kein eigener Heilfaktor.
+- ☑ (11.12) **Kein BACK ist allein nutzlos.** Sustainer/Amplifier = Ersatz-Brawler (schwächer als Brawler, wertvoller fürs Team), wirken auch auf sich selbst; Amplifier mit etwas mehr Grundschaden als Sustainer.
+- ☐ (11.13) Buff-**Auren aus Passiven** (z. B. Tempo-Amplifier: +Angriffstempo; Warden-Bindung +20 %): skalieren sie mit Power wie Fähigkeiten-Buffs, oder bleiben sie fest wie andere Passiven-Prozente?
