@@ -204,14 +204,14 @@ Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer un
 |---|---|---|
 | **Attackpuls** | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Attackpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente** |
 | **Timepuls** | Klassischer Cooldown. Kein Animation-Cancel: Der laufende Angriff wird beendet, dann wird die Fähigkeit sauber ausgeführt. | **Leiste läuft von rechts nach links ab** |
-| **Combatpuls** | Jeder eigene Angriff gibt *x*, jeder erlittene Angriff gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je BACK einstellbar. | **Leiste füllt sich von links nach rechts** |
+| **Combatpuls** | Jeder eigene **Treffer** gibt *x*, jeder erlittene **Treffer** gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je BACK einstellbar. | **Leiste füllt sich von links nach rechts** |
 
 **Angriff und Treffer [FEST]** – zwei getrennte Begriffe:
 - **Angriff** = eine Angriffsaktion. Eine Salve (z. B. drei Stiche) und ein Flächenschuss sind jeweils **ein** Angriff.
 - **Treffer** = jedes Mal, wenn ein Gegner getroffen wird. Drei Stiche = 3 Treffer; ein Artillerieschuss auf 4 Gegner = 4 Treffer.
 - **Pulse zählen Angriffe.** **Treffereffekte** (On-Hit, z. B. Ripper, Elemente) lösen **je Treffer** aus. Ein mehrfach zustechender Stalker löst also mehrere Treffereffekte aus, lädt den Attackpuls aber nur um eins.
 - Name [FEST]: **Attackpuls** (früher „Attackpuls“), weil er Angriffe zählt.
-- **[OFFEN]** Ob beim **Combatpuls** statt Angriffen jeder Treffer zählt.
+- **Attackpuls zählt Angriffe, Combatpuls zählt Treffer** (eigene und erlittene) [FEST]. Flächenwaffen laden ihren Combatpuls dadurch schneller; das wird über x, y, z je BACK oder einen anderen Puls-Typ (z. B. Timepuls als „Nachladen“) ausgeglichen.
 
 Ergänzende Regeln:
 - Ein Treffer auf einen Schild zählt als Treffer (der Schild ist eine Lebensleiste, siehe 5.4).
@@ -340,6 +340,7 @@ Ergänzende Regeln:
 **Ablauf eines Treffers:**
 - Zuerst Schaden mit dem **alten Zustand**, danach die Effekte (der Korrosions-Treffer profitiert nicht von seinem eigenen Stapel).
 - **Momentaufnahme:** Alle Treffer eines Schritts sehen die Werte vom Schrittbeginn. Nur Schild und Leben werden der Reihe nach abgezogen.
+- **Kill bei gleichzeitigen Treffern:** Landen im tödlichen Schritt mehrere Treffer, bekommen **alle** diese Angreifer den Kill. Die interne Reihenfolge beim Abziehen ist dann ohne Bedeutung.
 - Tötender Treffer: Effekte auf den Angreifer lösen aus, Effekte auf das tote Ziel nicht. Überschussschaden verfällt; Prozentwerte rechnen vom Rohschaden.
 - „Treffereffekte lösen doppelt aus“ (Assassinen-Variante): jeder Treffereffekt wird zweimal angewandt, und der Treffer legt doppelte Elementarbelastung an.
 - Kein Faktor gegen viele Treffer (Salven, Fläche); Deckel und Werte reichen. Keine Auslösewahrscheinlichkeiten; seltene Effekte über „jeder N-te Treffer“.

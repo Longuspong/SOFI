@@ -53,10 +53,10 @@ Status: ☐ offen · ☑ entschieden
 
 Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zweimal + doppelte Belastung · 4.1 fünf Stapelarten + Schwellen-Ereignis · 4.5/4.6 durch Block 1 entschieden (Volltreffer im Topf, kein Deckel) · 4.9 nur noch gleicher Typ aus verschiedenen Fraktionen · 5.1 einheitlich 5 s Immunität je Art · 5.5 Verlangsamungen addieren sich, Deckel −50 %.
 
-**Noch offen:**
+- ☑ (2.7) **Combatpuls zählt Treffer** (eigene und erlittene); Attackpuls zählt Angriffe.
+- ☑ (3.3) Gleichzeitige tödliche Treffer im selben Schritt: **alle** Angreifer bekommen den Kill.
 
-| # | Frage | Stand |
-|---|---|---|
+---|---|---|
 | 2.7 | **Combatpuls:** zählen Angriffe oder Treffer (eigene und erlittene)? | Meine Kritik war falsch (siehe Chat): Bei Flächenschaden wird jedes Ziel nur einmal getroffen. Unterschied nur bei Salven und beim eigenen Laden. Vorschlag: **Treffer** zählen. |
 | 3.3 | **Gleichzeitige Treffer im selben Schritt** (50 ms): Wer bekommt den Kill? | Vorschlag: alle, deren Treffer im tödlichen Schritt landen, bekommen den Kill. |
 

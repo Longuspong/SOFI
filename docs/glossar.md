@@ -37,7 +37,7 @@
 | **Puls** | *Pulse* | Auslösemechanik der Waffenfähigkeit. Hat nichts mit Energieschaden zu tun. | FEST |
 | **Attackpuls** | **Attack Pulse** | Auslösen nach N Angriffen, die mindestens ein Ziel treffen. Anzeige: Segmente. (Früher „Hitpuls“.) | FEST |
 | **Timepuls** | *Time Pulse* | Cooldown; laufender Angriff wird beendet, dann folgt die Fähigkeit. Anzeige: Leiste läuft von rechts nach links ab. | FEST |
-| **Combatpuls** | *Combat Pulse* | Eigener Angriff gibt x, erlittener Angriff gibt y, Auslösen bei z. Anzeige: Leiste füllt sich von links nach rechts. | FEST |
+| **Combatpuls** | *Combat Pulse* | Eigener Treffer gibt x, erlittener Treffer gibt y, Auslösen bei z. Anzeige: Leiste füllt sich von links nach rechts. | FEST |
 | **Passive** | *Passive* | Identitätsmechanik des Typs. | FEST |
 | **Operator-Fähigkeit** | *Operator Ability* | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
 | **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener BACKs der Fraktion, mit Obergrenze. | FEST |
