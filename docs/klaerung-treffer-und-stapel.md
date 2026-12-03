@@ -120,14 +120,14 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 | **Freeze** | Element Kälte | offen |
 | **Überbrückung** | Element Elektro | offen |
 | **Terra** | Element Erde | offen |
-| **Virus** | Element Gift | klassischer Schaden über Zeit (Dot) |
+| **Virus** | Element Gift | Schadens-Status: Stapel sammeln sich, ein fester Timer verbraucht sie; mehr Stapel = mehr Schaden |
 | **Kurzschluss** | Element Wasser | offen |
 | **Instabil** | nicht elementar | Jeder Stapel reserviert 1 % der max. HP. Mehr Stapel als Prozent Leben → der BACK zerfällt. |
 | **Korrosion** | nicht elementar | −x Rüstung je Stapel |
 | **Gebrochen** | nicht elementar | Rüstung weg. Entsteht durch eine Fähigkeit oder wenn die Korrosions-Stapel die Rüstung aufgebraucht haben. |
 | **Verwundbar** | nicht elementar | erleidet mehr Schaden – **jeden** Schaden (auch Status, Fähigkeiten), nicht nur Treffer |
 | **Leitungsschaden** (Leakage) | nicht elementar | entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert (mit Verstärkungen, ohne Volltreffer) |
-| **EMP** | nicht elementar | Schild regeneriert nicht |
+| **EMP** | nicht elementar | beim Anlegen −X SP (Platzhalter 50); solange aktiv keine Schildregeneration und keine Schildgabe |
 | **Reparaturblockade** | nicht elementar | blockiert Reparatur, Schildgabe und Omnireparatur |
 
 **Entschieden:**
@@ -194,15 +194,30 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ Stapelt nicht im Schaden: jede Auslösung **verlängert die Dauer**.
 - ☑ **Feuer-Treffer** auf brennende Ziele machen mehr Schaden (passive Verstärkung, nur Treffer mit Element Feuer).
 - ☑ Konter: Burst-Reparatur/-Schildgabe, Cleanse.
+- ☑ Abgrenzung zu **EMP**: Burnout verhindert nur die Schildregeneration (plus Feuer-Verstärkung). EMP schaltet alles ab, was Schild macht: sofort −X SP, keine Regeneration, keine Schildgabe. EMP ist **nicht** der Elektro-Status (Elektro = Overload), sondern nicht elementar.
 
 | # | Frage | Empf. |
 |---|---|---|
 | 6.B1 | **Deckel der Dauer?** Ohne Deckel hält eine Flächen-Feuerwaffe Burnout dauerhaft aufrecht = Phase wird dauerhaft abgeschaltet. | Restdauer maximal 8 s; jede Auslösung +4 s. |
 | 6.B2 | **Takt und Tick-Schaden:** z. B. alle 250 ms (alle 5 Schritte). Fester Wert oder Prozent des max. Lebens des Ziels? | Alle 250 ms, sehr kleiner fester Wert (Platzhalter). |
 | 6.B3 | **Höhe der Feuer-Verstärkung**, und gilt sie auch für den Treffer, der Burnout gerade auslöst? | +20 %; der auslösende Treffer nicht (Schaden zuerst, dann Effekt, siehe 3.1). |
-| 6.B4 | **Überschneidung mit EMP** („Schild regeneriert nicht“): Beide verhindern die Schildregeneration. Was unterscheidet sie? | EMP bekommt einen anderen Schwerpunkt, z. B. Schild-Regeneration **und Schildgabe halbiert** oder den alten Puls-Gedanken (Puls lädt langsamer). Bei EMP besprechen. |
 | 6.B5 | Wirkt Burnout auch, wenn das Ziel **keinen Schild** mehr hat? | Ja; Ticks gehen aufs Leben, die Regeneration bleibt blockiert. |
 | 6.B6 | MVP-Element? | Kandidat Nr. 1: einfach, gut lesbar, klarer Konter gegen Phase. |
+
+### 6.C Virus (Toxic, Gift)
+
+**Entschieden:**
+- ☑ Virus ist der eigentliche **Schadens-Status**. Stapel (je 100 Elementarbelastung einer) sammeln sich am Ziel.
+- ☑ Ein **fester Timer** lässt die Stapel platzen und **verbraucht** sie. Mehr Stapel = mehr Schaden; wer schneller stapelt, macht mehr Schaden.
+- ☑ Es braucht eine Bremse, damit viele Stapel ein Ziel nicht sofort platzen lassen.
+
+| # | Frage | Empf. |
+|---|---|---|
+| 6.C1 | **Bremse:** (a) alle Stapel platzen, Schaden ab 10 Stapeln abgeschwächt; (b) pro Platzen höchstens N Stapel (z. B. 5) verbraucht, Rest wartet auf den nächsten Timer; (c) beides. | **(b)**: einfach zu lesen, kein Burst. Schnelles Stapeln lohnt sich bis N je Timer; darüber hinaus wird es zu **längerer** Wirkung statt zu mehr Spitzenschaden. |
+| 6.C2 | **Timer:** global im Kampf oder **je Ziel ab dem ersten Stapel**? Intervall? | Je Ziel ab dem ersten Stapel; alle 3 s; läuft, solange Stapel da sind. |
+| 6.C3 | **Schaden je Stapel:** fester Wert (stark gegen zerbrechliche Ziele) oder Prozent des max. Lebens (stark gegen Tanks)? | Fester Wert; Tanks kontert man mit Korrosion/Leakage. |
+| 6.C4 | Zerfallen Stapel, die nicht verbraucht werden (z. B. bei Variante b)? | Nein, sie warten auf den nächsten Timer. |
+| 6.C5 | Konter | Reparatur (Schaden kommt planbar), Cleanse; Schild schluckt das Platzen zuerst. |
 
 ## Block 7 – Rechnung und Reihenfolge (verbunden mit A.6)
 
