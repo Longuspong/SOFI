@@ -117,7 +117,7 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 | Status | Art | Wirkung (bisher) |
 |---|---|---|
 | **Kabelbrand** (Burnout) | Element Feuer | kurze, schnelle Ticks; verhindert Schildregeneration; Dauer verlängert sich statt Schaden zu stapeln; Feuer-Treffer auf brennende Ziele verstärkt |
-| **Freeze** | Element Kälte | offen |
+| **Frost** | Element Kälte | Stapel verlangsamen Bewegung, Attackspeed und Timepuls; mit dem 5. Stapel eingefroren |
 | **Überbrückung** | Element Elektro | offen |
 | **Terra** | Element Erde | offen |
 | **Virus** | Element Gift | Schadens-Status: Stapel sammeln sich, ein fester Timer verbraucht sie; mehr Stapel = mehr Schaden |
@@ -166,7 +166,7 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 | 6.6 | Wird der Schaden bei einem neuen Treffer neu berechnet, oder bleibt der alte bzw. der stärkere? |
 | 6.7 | Wirkt der Status auf Schild, auf Leben oder auf beide? (Fest: Statusschaden trifft zuerst den Schild.) |
 | 6.8 | Konter: Wer oder was entfernt ihn oder macht immun? |
-| 6.9 | Wechselwirkungen zwischen Elementen (z. B. Wasser + Elektro)? Im MVP? |
+| 6.9 | **[OFFEN, wird vom Nutzer überdacht]** Resonanz/Wechselwirkungen zwischen Elementen (z. B. Wasser + Elektro)? Im MVP? |
 | 6.10 | Welcher Status kommt ins MVP (A.6: mindestens ein Element)? |
 | 6.11 | Lesbarkeit: Wie sieht man jeden Status am Modell? |
 
@@ -201,6 +201,16 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ Pro Platzen höchstens **5 Stapel**; der Rest wartet auf den nächsten Timer und zerfällt nicht. Schnelles Stapeln lohnt sich bis 5 je Timer, darüber wird es zu längerer Wirkung statt zu mehr Spitzenschaden.
 - ☑ Schaden je Stapel: **fester Wert** (stark gegen zerbrechliche Ziele; gegen Tanks gibt es Korrosion/Leakage).
 - ☑ Konter: Reparatur, Cleanse; Schild fängt das Platzen zuerst ab.
+
+### 6.D Frost (Kälte)
+
+- ☑ Kontrolle, kein Schaden. Jede Auslösung = 1 Stapel; je Stapel −10 % **Bewegung und Attackspeed** (Platzhalter), bremst auch den **Timepuls**.
+- ☑ Höchstens **5 Stapel**; mit dem 5. Stapel ist das Ziel **eingefroren** (wirkt wie Betäubung). Danach sind alle Stapel weg.
+
+| # | Frage | Empf. |
+|---|---|---|
+| 6.D1 | Dauer des Einfrierens und der **Immunität** danach (verbunden mit Block 5). Gilt die Immunität nur gegen Einfrieren oder gegen jede harte Kontrolle (auch Betäubung)? | 1 s eingefroren, danach 3 s immun gegen Einfrieren; Frost-Stapel können sich in der Zeit schon wieder aufbauen (verlangsamen weiter). Gegen Betäubung nicht. |
+| 6.D2 | **Zerfall der Stapel**, wenn keine neue Auslösung kommt? | Jeder Stapel hält 4 s; neue Auslösung erneuert alle. |
 
 ## Block 7 – Rechnung und Reihenfolge (verbunden mit A.6)
 
