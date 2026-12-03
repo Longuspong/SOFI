@@ -60,7 +60,7 @@
 | Formation Check | Position anderer Einheiten prüfen |
 | Faction Threshold | Fraktionsboni (skalierend mit Obergrenze) |
 | Combat Trigger | Effekte bei Kampfereignissen |
-| Pulse | Hitpuls / Timepuls / Combatpuls |
+| Pulse | Attackpuls / Timepuls / Combatpuls |
 
 ## 4. Balancing-Werkzeuge [FEST]
 

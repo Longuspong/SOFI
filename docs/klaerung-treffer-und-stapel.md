@@ -1,0 +1,245 @@
+# Klärungsliste: Volltreffer, Treffereffekte, Stapelregeln
+
+> Arbeitsliste für die Sitzung zu Punkt A.3 der offenen Punkte (`game-design.md`, Kap. 11).
+> Wir gehen die Blöcke der Reihe nach durch. Jede Entscheidung wird sofort in `game-design.md` und `glossar.md` übernommen und hier abgehakt.
+> **Empf.** = Vorschlag von Claude, noch nicht entschieden.
+
+Status: ☐ offen · ☑ entschieden
+
+---
+
+## Block 1 – Verstärkung und Volltreffer
+
+**Entschieden** (übernommen in `game-design.md` 5.4 und ins Glossar):
+- ☑ Es gibt keinen kritischen Angriff oder Treffer und keinen Zufall beim Schaden.
+- ☑ **Schaden** ist alles, was Leben oder Schild abzieht.
+- ☑ **Verstärkung** erhöht den Rohschaden um einen Prozentwert. Sie bezieht sich entweder auf **Treffer**, auf **Angriffe** (alle Treffer eines normalen Angriffs) oder auf den **gesamten Schaden** der Einheit (auch Fähigkeiten, Passiven, Statusschaden).
+- ☑ Passive Verstärkung kommt von einer Bedingung (z. B. Debuff am Ziel). Bei aktiver Verstärkung setzt der Angreifer selbst etwas ein (z. B. SP).
+- ☑ **Normaler Angriff** = Aktion der Waffe. Fähigkeiten profitieren von Angriffs-Verstärkungen und können Volltreffer sein **nur, wenn sie einen normalen Angriff auslösen**. Fähigkeiten ohne normalen Angriff laden den Hitpuls nicht.
+- ☑ **Volltreffer** = Verstärkung um +100 % für einen ganzen normalen Angriff, also für jeden seiner Treffer.
+- ☑ Quellen für Volltreffer sind immer **feste Regeln**: nach Kill, nach Sprung, jeder dritte Angriff, Fähigkeit „nächster Angriff ist ein Volltreffer“ usw.
+- ☑ **Alle Verstärkungen addieren sich** (Volltreffer + 20 % = +120 %; zwei Volltreffer = +200 %).
+- ☑ Ein Volltreffer-Angriff, den eine Hitpuls-Fähigkeit vorbereitet hat, zählt ganz normal für den Hitpuls.
+- ☑ Stalker: „der erste Angriff nach dem Sprung ist ein Volltreffer“ (alle Stiche). Das folgt aus der Regel oben.
+- ☑ (1.1) Allgemeine Schadensbuffs sind Verstärkungen im selben additiven Topf; der Bauform-Faktor bleibt ein eigener Faktor.
+- ☑ (1.2) Kein Deckel für die Summe der Verstärkungen (vorerst).
+- ☑ (1.3) Statusschaden skaliert **nicht** mit Volltreffern.
+- ☑ (1.4) „Jeder dritte Treffer ist ein Volltreffer“ meint genau diesen einen Treffer. Die Regel sagt also, ob ein Volltreffer für einen Angriff oder einen Treffer gilt. „Nach drei Treffern ist der nächste Angriff ein Volltreffer“ wäre eine andere, ausdrücklich so formulierte Regel.
+- ☑ (1.6) Angriff ausgeführt, trifft aber niemanden → Volltreffer verbraucht. Vor dem Auslösen abgebrochen → bleibt für den wiederholten Angriff.
+- ☑ (1.8) Reihenfolge der Treffer: zuerst der Getroffene, der am nächsten am Ziel bzw. Einschlag ist. Bei Flächentreffern und Gleichstand zuerst der, der am nächsten an einem bereits getroffenen BACK steht.
+- ☑ (1.10) SP-Einsatz für aktive Verstärkung ist kein Schaden, setzt aber die Regenerations-Verzögerung zurück.
+- ☑ (1.12) Sniper: erster Schuss auf ein neues Ziel ist ein Volltreffer (+ durchdringend).
+- ☑ (1.15) Hitpuls heißt jetzt **Attackpuls**.
+- ☑ (1.3a) Nur **Leitungsschaden** skaliert mit dem Treffer: mit dessen Verstärkungen (z. B. +20 % Feuer), aber ohne Volltreffer. Elementare Stati haben feste innere Skalierung.
+- ☑ (1.5) **Die Formulierung entscheidet.** „Nach jedem Kill ist *der nächste Angriff* ein Volltreffer“ stapelt nicht (Bedingung doppelt erfüllt ≠ doppelter Effekt). „Angriffe *erhalten je Kill einen Volltreffer*“ stapelt als Ladungen (3 Kills → die nächsten 3 Angriffe).
+
+- ☑ (1.8a) Reihenfolge bei Gleichstand: Fläche → nächster am Einschlag, dann nächster an einem BACK, der in der Reihenfolge schon vorher steht („der nahe BACK gibt den Treffer an seinen Nachbarn weiter“), dann anvisierter BACK, dann Angreifer. Kette → nächster am zuletzt Getroffenen, dann geringste Richtungsänderung, dann Angreifer. Zuletzt immer der Aufstellungsplatz.
+- ☑ (1.7) Geladene Volltreffer/Verstärkungen verfallen nicht, außer die Regel sagt es.
+- ☑ (1.9) Schadens-Verstärkungen wirken nie auf Reparatur oder Schildgabe.
+- ☑ (1.13) Lesbarkeit: Volltreffer = eigener Einschlag-Effekt und große Zahl; Verstärkung = getönte Zahl; geladener Volltreffer am Modell sichtbar.
+- ☑ (1.14) Keine Gegenwehr gegen Volltreffer/Verstärkungen (vorerst).
+
+- ☑ (1.11) Volltreffer dürfen weitere Effekte auslösen („bei Volltreffer: …“, „wenn ein Volltreffer tötet: …“).
+
+**Noch zu klären:**
+
+| # | Frage | Empf. |
+|---|---|---|
+| 1.16 | **Combatpuls:** Zählen Treffer statt Angriffe? (Dann laden Salven und Flächenschüsse ihn schneller, auch beim Getroffenen.) | Eigene Frage in Block 2 (2.7). |
+
+---
+
+## Blöcke 2–5 ☑ (übernommen in `game-design.md` 5.5)
+
+Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zweimal + doppelte Belastung · 4.1 fünf Stapelarten + Schwellen-Ereignis · 4.5/4.6 durch Block 1 entschieden (Volltreffer im Topf, kein Deckel) · 4.9 nur noch gleicher Typ aus verschiedenen Fraktionen · 5.1 einheitlich 5 s Immunität je Art · 5.5 Verlangsamungen addieren sich, Deckel −50 %.
+
+- ☑ (2.7) **Combatpuls zählt Treffer** (eigene und erlittene); Attackpuls zählt Angriffe.
+- ☑ (3.3) Gleichzeitige tödliche Treffer im selben Schritt: **alle** Angreifer bekommen den Kill.
+
+---|---|---|
+| 2.7 | **Combatpuls:** zählen Angriffe oder Treffer (eigene und erlittene)? | Meine Kritik war falsch (siehe Chat): Bei Flächenschaden wird jedes Ziel nur einmal getroffen. Unterschied nur bei Salven und beim eigenen Laden. Vorschlag: **Treffer** zählen. |
+| 3.3 | **Gleichzeitige Treffer im selben Schritt** (50 ms): Wer bekommt den Kill? | Vorschlag: alle, deren Treffer im tödlichen Schritt landen, bekommen den Kill. |
+
+---
+
+## Block 6 – Statuseffekte
+
+**Arbeitsliste [ENTWURF]** (englische Namen siehe Block 8):
+
+| Status | Art | Wirkung (bisher) |
+|---|---|---|
+| **Kabelbrand** (Burnout) | Element Feuer | kurze, schnelle Ticks; verhindert Schildregeneration; Dauer verlängert sich statt Schaden zu stapeln; Feuer-Treffer auf brennende Ziele verstärkt |
+| **Frost** | Element Kälte | Stapel verlangsamen Bewegung, Attackspeed und Timepuls; mit dem 5. Stapel eingefroren |
+| **Überbrückung** | Element Elektro | offen |
+| **Terra** | Element Erde | über Reparatur an Verbündete verteilt; verstärkt erhaltene Reparatur |
+| **Virus** | Element Gift | Schadens-Status: Stapel sammeln sich, ein fester Timer verbraucht sie; mehr Stapel = mehr Schaden |
+| **Flooded** | Element Wasser | bis 5 Stapel, je −x % Waffenschaden; bei 5 Stapeln 5 s lang +20 % Elementarbelastung |
+| **Instabil** | nicht elementar | Jeder Stapel reserviert 1 % der max. HP. Mehr Stapel als Prozent Leben → der BACK zerfällt. |
+| **Korrosion** | nicht elementar | −x Rüstung je Stapel |
+| **Gebrochen** | nicht elementar | Rüstung weg. Entsteht durch eine Fähigkeit oder wenn die Korrosions-Stapel die Rüstung aufgebraucht haben. |
+| **Verwundbar** | nicht elementar | erleidet mehr Schaden – **jeden** Schaden (auch Status, Fähigkeiten), nicht nur Treffer |
+| **Leitungsschaden** (Leakage) | nicht elementar | entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert (mit Verstärkungen, ohne Volltreffer) |
+| **EMP** | nicht elementar | beim Anlegen −X SP (Platzhalter 50); solange aktiv keine Schildregeneration und keine Schildgabe |
+| **Reparaturblockade** | nicht elementar | blockiert Reparatur, Schildgabe und Omnireparatur |
+
+**Entschieden:**
+- ☑ 6 Elemente; die Anzahl passt.
+- ☑ „Virusschaden“ (Kampfende) heißt jetzt **Kernschmelze** (Meltdown). „Virus“ ist der Gift-Status.
+- ☑ Elementare Stati haben feste innere Skalierung. Nur Leitungsschaden skaliert mit dem Treffer.
+- ☑ Nicht elementare Stati kommen von Passiven, Fähigkeiten oder Waffeneigenschaften.
+
+- ☑ (6.0a) Ripper: jeder Treffer gibt **Korrosion**; der eigene Deckel −50 % entfällt.
+- ☑ (6.0b) Gebrochen = Rüstung 0 für eine feste Zeit; Rüstungs-Buffs wirken nicht; Korrosion zerfällt währenddessen nicht.
+- ☑ (6.0d) Verwundbar ist **additiv** (wie eine Verstärkung) und gilt für **jeden** Schaden.
+- ☑ (6.0f) Instabil: Beispiel Tank mit 250 max. HP → 1 Stapel = 2,5 HP. Bei 100 HP (40 %) überlebt er 39 Stapel. Ein weiterer Stapel oder 2,5 Schaden → er zerfällt sofort, egal wie viel Schild er hat. Geprüft wird bei jeder Änderung.
+
+- ☑ (6.0c) Korrosion zersetzt die **aktuelle** Rüstung, also auch gebuffte.
+- ☑ (6.0e) Verwundbar gilt für allen Schaden, **auch für die Kernschmelze**.
+- ☑ (6.0g) Instabil: Gleichstand reicht (Stapel ≥ Leben in Prozent → Zerfall).
+- ☑ (6.0h) Instabil wirkt bewusst am Schild vorbei.
+- ☑ Reparaturblockade blockiert Reparatur, Schildgabe und Omnireparatur.
+
+**Noch zu klären (Grundgerüst):**
+
+| # | Frage | Empf. |
+|---|---|---|
+| 6.0i | Blockiert die Reparaturblockade auch die **Schildregeneration** des Materials? Wenn ja, deckt sie EMP (Schild regeneriert nicht) komplett ab, und EMP wäre überflüssig. | Nein, die Regeneration bleibt. So bleiben EMP und Reparaturblockade getrennte Werkzeuge. |
+| 6.0j | Da Verwundbar auch die Kernschmelze verstärkt, entscheidet es am Kampfende mit, wer „der gesündeste BACK“ ist. So gewollt? | Ja, als bewusster Endspiel-Hebel; in der Simulation beobachten. |
+
+**Fragen je Status** (für jeden Eintrag zu beantworten):
+
+| # | Frage |
+|---|---|
+| 6.1 | Wirkung: Schaden über Zeit, Kontrolle, Debuff, oder eine Mischung? |
+| 6.2 | Grundlage des Schadens: % des auslösenden Treffers, % des max. Lebens des Ziels, oder fest? |
+| 6.3 | Dauer, Takt (z. B. alle 500 ms) und Rundung. |
+| 6.4 | Stapelart: Stapeln bis Deckel / nur der stärkste wirkt / erneuern? Wie hoch ist der Deckel? |
+| 6.5 | Mehrere Quellen: ein gemeinsamer Effekt am Ziel oder einer je Quelle? |
+| 6.6 | Wird der Schaden bei einem neuen Treffer neu berechnet, oder bleibt der alte bzw. der stärkere? |
+| 6.7 | Wirkt der Status auf Schild, auf Leben oder auf beide? (Fest: Statusschaden trifft zuerst den Schild.) |
+| 6.8 | Konter: Wer oder was entfernt ihn oder macht immun? |
+| 6.9 | **[OFFEN, wird vom Nutzer überdacht]** Resonanz/Wechselwirkungen zwischen Elementen (z. B. Wasser + Elektro)? Im MVP? |
+| 6.10 | Welcher Status kommt ins MVP (A.6: mindestens ein Element)? |
+| 6.11 | Lesbarkeit: Wie sieht man jeden Status am Modell? |
+
+---
+
+### 6.A Elementarbelastung ☑
+
+- ☑ Waffe hat **Elementarwert** (Belastung je Treffer). Bei **100** Belastung wird der Status ausgelöst, Überschuss bleibt.
+- ☑ Ein Konto **je Element und Ziel**, gemeinsam für alle Angreifer. Nicht sichtbar; Treffer sind eingefärbt.
+- ☑ (6.A1) Nach **3 s** ohne neue Belastung zerfällt die Belastung zügig.
+- ☑ (6.A2) Schwelle immer 100; Resistenz später als eigenes Werkzeug.
+- ☑ (6.A3) Volltreffer/Verstärkungen erhöhen die Belastung **nicht**; eigene Effekte („+X Elementarwert“) sind möglich.
+- ☑ (6.A4) Höchstens **ein Element** je Waffe.
+- ☑ (6.A5) Fähigkeiten legen Belastung nur an, wenn sie ausdrücklich einen Elementarwert haben.
+- ☑ (6.A6) Das Konto füllt sich weiter, während der Status aktiv ist; was eine erneute Auslösung bewirkt, sagt der Status.
+
+### 6.B Burnout (Kabelbrand, Feuer) ☑
+
+- ☑ Kurze, schnelle Ticks Statusschaden. Zweck: **Regeneration verhindern** (jeder Tick setzt die Verzögerung der Schildregeneration zurück), nicht Schaden austeilen.
+- ☑ Stapelt nicht im Schaden: jede Auslösung **verlängert die Dauer** um 4 s, Restdauer **höchstens 8 s**.
+- ☑ Tick alle **250 ms**, sehr kleiner fester Wert (Platzhalter).
+- ☑ **Feuer-Treffer** auf brennende Ziele: **+20 %** (passive Verstärkung, nur Treffer mit Element Feuer). Der auslösende Treffer bekommt sie noch nicht.
+- ☑ Wirkt auch ohne Schild; Ticks gehen dann aufs Leben.
+- ☑ Konter: Burst-Reparatur/-Schildgabe, Cleanse.
+- ☑ Abgrenzung zu **EMP**: Burnout verhindert nur die Schildregeneration (plus Feuer-Verstärkung). EMP schaltet alles ab, was Schild macht: sofort −X SP, keine Regeneration, keine Schildgabe. EMP ist **nicht** der Elektro-Status (Elektro = Overload), sondern nicht elementar.
+- ☑ MVP-Kandidat Nr. 1.
+
+### 6.C Virus (Toxic, Gift) ☑
+
+- ☑ Virus ist der eigentliche **Schadens-Status**. Stapel (je 100 Elementarbelastung einer) sammeln sich am Ziel.
+- ☑ Ein **Timer je Ziel**, ab dem ersten Stapel, alle **3 s**, solange Stapel da sind. Er lässt Stapel platzen und **verbraucht** sie.
+- ☑ Pro Platzen höchstens **5 Stapel**; der Rest wartet auf den nächsten Timer und zerfällt nicht. Schnelles Stapeln lohnt sich bis 5 je Timer, darüber wird es zu längerer Wirkung statt zu mehr Spitzenschaden.
+- ☑ Schaden je Stapel: **fester Wert** (stark gegen zerbrechliche Ziele; gegen Tanks gibt es Korrosion/Leakage).
+- ☑ Konter: Reparatur, Cleanse; Schild fängt das Platzen zuerst ab.
+
+### 6.D Frost (Kälte) ☑
+
+- ☑ Kontrolle, kein Schaden. Jede Auslösung = 1 Stapel; je Stapel −5 % **Bewegung und Attackspeed**, bremst auch den **Timepuls**.
+- ☑ Jeder Stapel hält **4 s**; neue Auslösung erneuert alle.
+- ☑ Mit dem **6. Stapel** ist das Ziel **eingefroren** (1 s, wie Betäubung). Danach alle Stapel weg und **5 s immun gegen Einfrieren**; Stapel können sich in der Zeit wieder aufbauen (verlangsamen bis −25 %).
+
+### 6.E Overload (Elektro)
+
+**Entschieden:**
+- ☑ Klassischer **Kettenblitz** (Statusschaden): **x % vom max. Leben** des jeweils getroffenen Ziels (Platzhalter 3 %).
+- ☑ Das Startziel wird mitgetroffen; **3 Sprünge**, je **2 Felder**; jedes Ziel höchstens einmal pro Kette. Kein Ziel in Reichweite → nur der eine Treffer.
+- ☑ Overload-Stapel sammeln sich; ein Blitz **verbraucht alle** vorhandenen Stapel, der Schaden ist **additiv** (3 Stapel = 3 × x %).
+- ☑ Je Ziel höchstens **ein Blitz pro Sekunde** (Abklingzeit). Stapel aus dieser Zeit gehen in den nächsten Blitz.
+- ☑ Der Blitz legt bei jedem weiteren Ziel **feste 20 Elektro-Belastung** an (unabhängig von der Waffe).
+- ☑ **Kettenreaktionen sind gewollt**: Mit gutem Setup darf es ordentlich „britzeln“, aber **nicht unendlich**.
+
+- ☑ (6.E7) Der Blitz legt **keine** Belastung beim BACK an, von dem er ausgeht. Löst er bei einem anderen BACK einen neuen Blitz aus, darf dieser zum ersten zurückspringen und ihm erneut Schaden machen (und Belastung anlegen). Ein BACK kann mehrfach **Ableiter** sein, aber wegen der Abklingzeit nicht dauerhaft Blitze auslösen.
+- ☑ (6.E8) Höchstens **5 Stapel** pro Blitz; der Rest wartet.
+
+- ☑ (6.E9) **Kritikalitätsregel [FEST]:** Sprünge × Ketten-Belastung bleibt **immer unter 100**, auch mit Buffs. Dadurch klingen Kettenreaktionen von selbst ab; die Abklingzeit begrenzt nur das Tempo.
+- ☑ (6.E10) **Besitz von Stati [FEST]:** Ein Status gehört dem Angreifer, dessen Belastung die 100 erreicht hat. Ein Folge-Blitz gehört dem Besitzer des auslösenden Blitzes (die Kette bleibt beim ursprünglichen Angreifer). Wichtig für „gesamter Schaden“-Verstärkungen und „bei Kill“-Effekte.
+
+### 6.F Flooded (Wasser) ☑
+
+- ☑ Höchstens **5 Stapel**, je Stapel hält 4 s; je Stapel **−5 % Waffenschaden** des Ziels (nur normale Angriffe), als negativer Eintrag im additiven Topf der Verstärkungen; Summe nie unter −50 %.
+- ☑ Bei 5 Stapeln: **+20 % Elementarbelastung** am Ziel für **5 s**, für alle **anderen** Elemente (nicht Wasser). Die Phase startet erst neu, wenn sie abgelaufen ist.
+- ☑ Wasser ist das **Support-Element gegen Gegner**.
+
+### 6.G Terra (Erde) ☑
+
+- ☑ Element = Zusatz an einer Waffe **oder** an einer Reparatur-/Schildgabe-Wirkung. Terra ist das einzige Element der zweiten Art.
+- ☑ Jede Reparatur-Anwendung (Tick oder Impuls) legt den Elementarwert an wie ein Treffer; bei 100 bekommt der **Verbündete** einen Terra-Stapel.
+- ☑ Je Stapel **+5 % erhaltene Reparatur** (nur Leben), max. **5 Stapel**, je **4 s**.
+- ☑ Neue Kategorie **positiver Status**; **Cleanse entfernt nur negative Stati**.
+- ☑ Konter: Reparaturblockade macht Terra wirkungslos.
+- ☑ „Unterbrechen“ (Erschütterung) wird später als **nicht elementarer** Status für schwere Waffen vorgemerkt.
+
+## Block 7 ☑ (übernommen in `game-design.md` 5.4/5.6)
+
+Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schadensreduktion 50 % (Platzhalter) · Phasen eines Schritts inkl. Stati; Folge-Blitze im nächsten Schritt · Reparatur vor der Todesprüfung.
+
+---
+
+## Block 8 – Spielsprache Englisch
+
+**Entschieden:**
+- ☑ Das **Spiel** ist englisch; Docs und Kommunikation bleiben deutsch. Das Glossar hat eine Spalte **EN**.
+- ☑ Volltreffer = **Perfect Hit**; Verstärkung = **Boost**.
+- ☑ Elektro = **Overload**, Kälte = **Frost**, Kabelbrand = **Burnout**, Leitungsschaden = **Leakage**.
+- ☑ **Reparatur** (Repair) ersetzt „Heilung“. Schildgabe = **Shield Recharge**. **Omnirepair** (Omnireparatur) = repariert Leben und Schild, nur bereits entstandenen Schaden.
+- ☑ Wasser = **Flooded**. Bauform = **Frame**.
+- ☑ Bauformen: **Heavy / Standard / Assault** (Bollwerk → Heavy, Sturm → Assault).
+- ☑ Hitpuls → **Attack Pulse**; Virusschaden → **Meltdown**; **Raw Damage**.
+- ☑ Damit ist der Konflikt „Charge“ ↔ geladene Volltreffer erledigt; geladene Volltreffer werden als „Perfect Hit ×3“ angezeigt.
+
+**Noch zu klären:**
+
+| # | Frage | Empf. |
+|---|---|---|
+| 8.11 | Restliche Begriffe: Spalte EN im Glossar (*kursiv* = Vorschlag). Bitte einmal drüberschauen. | – |
+| 8.14 | **Shield Recharge** (Schildgabe) und **Shield Regen** (Regeneration vom Material) liegen nah beieinander. Reicht das, oder soll die Regeneration anders heißen (z. B. **Shield Regen** → „Recovery“)? | Regeneration = **Shield Recovery**. |
+| 8.15 | **Namen der Einheiten:** Klassen mit \* (Ranged, Mage, Sustainer, Amplifier) sind offiziell offen. Die Typnamen (Bastion, Warden, Bulwark, Stalker …) sind nirgends als endgültig markiert. Sind sie Arbeitsnamen? | Ja, Arbeitsnamen bis zur Namensrunde (Punkt B.15). |
+
+---
+
+## Block 9 – Bauform (Frame), Chassis, Fang
+
+**Entschieden:**
+- ☑ Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform**. Derselbe BACK kann in mehreren Bauformen gesammelt werden. Nur das **Chassis** ist frei austauschbar.
+- ☑ Rudel können denselben Typ in verschiedenen Bauformen/Chassis mit verschiedenen Rollen enthalten.
+- ☑ **Jeder BACK nur einmal im Squad** (auch bei verschiedenen Bauformen). Gleicher Typ aus verschiedenen Fraktionen: je Fraktion einer.
+- ☑ **Shieldgate kommt nie vom Material**, nur von Passiven und Fähigkeiten (Schild-Builds). Die FEST-Regel bleibt.
+- ☑ Designziele (standfest ↔ Glaskanone, Bauform als Rollen-Indikator, Schild weniger standfest als Leben, aber nicht durch einen Flächentreffer weg): siehe `game-design.md` 4.1.
+- ☑ (9.3) Bei Klassen, die nicht über Schaden wirken, skaliert die Bauform die **Hauptwirkung** der Klasse.
+- ☑ (9.5) Fang-Mechanik (Pity-System, Bauplan, Käfig, Operator-Fähigkeit) wird in der Ökonomie-Sitzung (B.13) festgelegt.
+- ☑ (9.6) Mehrere Exemplare: Auswahl + Material für die Ascension.
+- ☑ (9.7) **Variante C**: Bauform = wie viel (Umverteilung des Klassenbudgets), Material = welche Art + Gewicht, kein Schadensfaktor. Bewegungstempo relativ zum Klassen-Grundwert (Tank bleibt langsam).
+- ☑ Später möglich: Bauform verteilt weitere Werte um, nur innerhalb von Kategorien und mit Umrechnungskursen statt 1:1.
+
+**Noch zu klären:**
+
+| # | Frage | Empf. |
+|---|---|---|
+| 9.8 | Kann man die Bauform gegen Ressourcen **ändern**? | Offen halten; mit B.13. |
+
+**Varianten zu 9.7:**
+- **A – Wie bisher:** Bauform und Material verschieben beide Zähigkeit gegen Schaden. Problem: zwei Achsen für dasselbe. Heavy + Phase ≈ Standard + Legierung; viele der 9 Kombinationen heben sich auf.
+- **B – Zusammenlegen:** Nur ein Teil (Chassis mit festem Profil). Einfach, aber Bauform als Rollen-Indikator beim Fang fällt weg.
+- **C – Getrennte Achsen:** Bauform = **Menge** (Leben/SP gegen Hauptwirkung, als Umverteilung eines gleichen Wertebudgets je Klasse). Material = **Art** der Verteidigung und **Gewicht** (Rüstung, Anteil SP zu Leben, Regeneration, Bewegungstempo), **kein Schadensfaktor**.
