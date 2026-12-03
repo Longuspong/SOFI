@@ -132,7 +132,7 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 - Die Bauform verändert die **Gesamtgröße der Lebensleisten** (Leben + SP) und die Hauptwirkung, **nicht** die Rüstung oder andere Verteidigungswerte. Die Aufteilung in Leben und SP kommt vom Chassis.
 - Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin).
 - In wilden Rudeln können BACKs desselben Typs in verschiedenen Bauformen und mit verschiedenen Chassis auftreten und dort verschiedene Rollen übernehmen.
-- **[OFFEN]** Was „Schaden“ bei Klassen bedeutet, die nicht über Schaden wirken (Tank, Sustainer, Amplifier). Ein Tank soll mit seinen Funktionen skalieren, nicht mit Schaden – und trotzdem einen Grund haben, Phase zu tragen.
+- [FEST] Bei Klassen, die nicht über Schaden wirken, skaliert die Bauform die **Hauptwirkung** der Klasse. **[ENTWURF]** Was das je Klasse ist: siehe Klärungsliste 9.9.
 - **[OFFEN]** Woher welche Werte genau kommen (Klasse, Typ, Bauform, Chassis): wird mit den Werteblättern (11, A.4) festgelegt.
 
 **Chassis** [ENTWURF] – das **austauschbare** Teil, das der Spieler sammelt. Es bestimmt über sein **Material**, wie die Verteidigung aussieht. **Shieldgate kommt nie vom Material** (siehe unten).
@@ -210,7 +210,7 @@ Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer un
 - **Angriff** = eine Angriffsaktion. Eine Salve (z. B. drei Stiche) und ein Flächenschuss sind jeweils **ein** Angriff.
 - **Treffer** = jedes Mal, wenn ein Gegner getroffen wird. Drei Stiche = 3 Treffer; ein Artillerieschuss auf 4 Gegner = 4 Treffer.
 - **Pulse zählen Angriffe.** **Treffereffekte** (On-Hit, z. B. Ripper, Elemente) lösen **je Treffer** aus. Ein mehrfach zustechender Stalker löst also mehrere Treffereffekte aus, lädt den Attackpuls aber nur um eins.
-- Name [FEST]: **Attackpuls** (früher „Attackpuls“), weil er Angriffe zählt.
+- Name [FEST]: **Attackpuls** (früher „Hitpuls“), weil er Angriffe zählt.
 - **Attackpuls zählt Angriffe, Combatpuls zählt Treffer** (eigene und erlittene) [FEST]. Flächenwaffen laden ihren Combatpuls dadurch schneller; das wird über x, y, z je BACK oder einen anderen Puls-Typ (z. B. Timepuls als „Nachladen“) ausgeglichen.
 
 Ergänzende Regeln:

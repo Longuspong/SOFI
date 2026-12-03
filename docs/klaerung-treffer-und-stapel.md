@@ -215,6 +215,9 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 |---|---|---|
 | 8.11 | Restliche Begriffe: Spalte EN im Glossar (*kursiv* = Vorschlag). Bitte einmal drüberschauen. | – |
 | 8.14 | **Shield Recharge** (Schildgabe) und **Shield Regen** (Regeneration vom Material) liegen nah beieinander. Reicht das, oder soll die Regeneration anders heißen (z. B. **Shield Regen** → „Recovery“)? | Regeneration = **Shield Recovery**. |
+| 8.16 | **EN-Namen der nicht elementaren Stati** (stehen noch nicht im Glossar). | Instabil = **Unstable**, Korrosion = **Corrosion**, Gebrochen = **Broken**, Verwundbar = **Vulnerable**, EMP = **EMP**, Reparaturblockade = **Repair Lock**, Erschütterung (vorgemerkt) = **Stagger**. |
+| 8.17 | Positiver Status = *Buff Status*? Im Spiel reicht ein Wort. | **Buff** (negativer Status = **Debuff**). |
+| 8.18 | Kursive Vorschläge, zu denen ich nichts anmerke (bitte nur Einspruch, sonst bestätigt): Signature Weapon, Weapon Variant, Resonance Bonus, Mothership, Hangar Slots, Attack, Hit, On-Hit Effect, Basic Attack, Weapon Ability, Pulse, Time Pulse, Combat Pulse, Passive, Operator Ability, Stun, Taunt, Kinetic/Energy/Status Damage, Damage, Damage Reduction, Penetration, Shieldbreaker, HP, Armor, Shield (SP), Element, Element Power, Buildup, Status Effect, Cleanse, Stacking, Tile, Formation, Windup, Impact, Volley, Attack Speed. | Alle bestätigen. |
 | 8.15 | **Namen der Einheiten:** Klassen mit \* (Ranged, Mage, Sustainer, Amplifier) sind offiziell offen. Die Typnamen (Bastion, Warden, Bulwark, Stalker …) sind nirgends als endgültig markiert. Sind sie Arbeitsnamen? | Ja, Arbeitsnamen bis zur Namensrunde (Punkt B.15). |
 
 ---
@@ -238,8 +241,31 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 | # | Frage | Empf. |
 |---|---|---|
 | 9.8 | Kann man die Bauform gegen Ressourcen **ändern**? | Offen halten; mit B.13. |
+| 9.9 | **Hauptwirkung je Klasse** (was der Bauform-Faktor skaliert, 9.3). | Tank: Waffen- und Fähigkeitenschaden (ein Assault-Tank wird Off-Tank, die Passive bleibt gleich) · Brawler, Ranged, Mage: allen Waffen- und Fähigkeitenschaden · Sustainer: Menge von Reparatur und Schildgabe · Amplifier: Stärke seiner Buffs/Debuffs. **Nie** skaliert: Statusschaden (feste innere Skalierung), Passiven-Prozentwerte (Schutzwall 25 %, Verhärtung), Dauern, Reichweiten. |
+| 9.10 | **Anteil SP** je Material als Zahl (bisher „gering / mittel / hoch“). | Stahl 20 % · Legierung 40 % · Phase 60 % der Lebensleisten. Beispiel 1000 Lebensleisten: Stahl 800 HP + 200 SP, Phase 400 HP + 600 SP. |
+| 9.11 | Bauform-Faktoren ×1,3 / ×0,7 bleiben Platzhalter für den Prototyp? | Ja; die Balancing-Simulation legt sie fest. |
+
 
 **Varianten zu 9.7:**
 - **A – Wie bisher:** Bauform und Material verschieben beide Zähigkeit gegen Schaden. Problem: zwei Achsen für dasselbe. Heavy + Phase ≈ Standard + Legierung; viele der 9 Kombinationen heben sich auf.
 - **B – Zusammenlegen:** Nur ein Teil (Chassis mit festem Profil). Einfach, aber Bauform als Rollen-Indikator beim Fang fällt weg.
 - **C – Getrennte Achsen:** Bauform = **Menge** (Leben/SP gegen Hauptwirkung, als Umverteilung eines gleichen Wertebudgets je Klasse). Material = **Art** der Verteidigung und **Gewicht** (Rüstung, Anteil SP zu Leben, Regeneration, Bewegungstempo), **kein Schadensfaktor**.
+
+---
+
+## Block 10 – Werte der nicht elementaren Stati (für A.4)
+
+Alle Zahlen sind **Platzhalter** für den Prototyp. Wo nichts anderes steht, gelten die Regeln aus 5.5 (gemeinsamer Stapel je Effekt am Ziel, Standard-Zerfall: alles auf einmal nach Zeit ohne neue Stapel). Hinweis: Keiner der fünf MVP-Typen (Bastion, Sniper, Artillery, Medic, Berserker) legt bisher einen nicht elementaren Status an. Die Werte sind also für die Datenstruktur und spätere Typen nötig, nicht für den ersten Kampf.
+
+| # | Status | Frage | Empf. |
+|---|---|---|---|
+| 10.1 | **Korrosion** | Wert, Deckel, Zerfall | −5 Rüstung je Stapel (Ripper). Stapelart **Stapeln bis Deckel**, Deckel **10 Stapel** (= −50, das Rüstungs-Maximum). Zerfall: alle Stapel nach **4 s** ohne neuen Stapel. |
+| 10.2 | **Gebrochen** | Dauer, Ende | **4 s**, Stapelart **Erneuern**. Entsteht Gebrochen durch Korrosion, **verbraucht es die Korrosions-Stapel** beim Ende. Sonst wäre das Ziel bei vollen Stapeln sofort wieder Gebrochen und der Ripper hielte es dauerhaft bei 0. So entsteht ein Rhythmus: aufbauen → brechen → neu aufbauen. Durch eine Fähigkeit ausgelöstes Gebrochen lässt vorhandene Korrosion stehen. |
+| 10.3 | **Verwundbar** | Wert, Stapelart, Dauer | **+20 %** erlittener Schaden, Stapelart **nur der stärkste wirkt** (+ Erneuern), **4 s**. Verschiedene Quellen addieren sich also nicht; nur verschiedene Effekte im Topf. |
+| 10.4 | **Leakage** | Menge, Takt, Stapelart, Besitz | Gesamt **30 % des Rohschadens** des auslösenden Treffers (mit Verstärkungen, ohne Volltreffer) über **3 s**, Tick alle **500 ms**. Neuer Leakage legt seinen Schaden in einen **gemeinsamen Vorrat** am Ziel und setzt die Dauer auf 3 s zurück; die Ticks zahlen den Vorrat gleichmäßig über die Restdauer aus. Kein Deckel (wächst nur mit echtem Schaden). Kill: Besitzer der **letzten** Auslösung. |
+| 10.5 | **Instabil** | Zerfall | Je Stapel 1 % max. HP (fest). Zerfall: alle Stapel nach **5 s** ohne neuen Stapel. Deckel ergibt sich von selbst (100). |
+| 10.6 | **EMP** | Abzug fest oder Prozent? Dauer | Abzug **20 % der max. SP** statt fester 50: EMP ist der Konter gegen Schild-Builds und soll gegen viel SP mitwachsen; fest 50 wäre gegen kleine Schilde total, gegen Phase-Tanks bedeutungslos. Overshield wird zuerst abgezogen. Der Abzug ist **kein Schaden** (kein Verwundbar, kein Überlauf aufs Leben, kein Kill), setzt aber die Regenerations-Verzögerung zurück. Dauer **3 s**, Stapelart **Erneuern**; erneutes Anlegen zieht erneut ab. |
+| 10.7 | **Reparaturblockade** | Dauer | **4 s**, Stapelart **Erneuern**. |
+| 10.8 | (= 6.0i) | Blockiert die Reparaturblockade die Schildregeneration? | Nein. EMP und Reparaturblockade bleiben getrennte Werkzeuge. |
+| 10.9 | (= 6.0j) | Verwundbar verstärkt die Kernschmelze und entscheidet so mit, wer am Ende überlebt. | Ja, bewusster Endspiel-Hebel; in der Simulation beobachten. |
+| 10.10 | Alle | Einheitliche Grunddauer? | Ja: **4 s** als Standard für Stati mit Dauer (wie Frost, Flooded, Terra), Abweichungen nur mit Grund (Leakage 3 s, EMP 3 s, Instabil 5 s). |

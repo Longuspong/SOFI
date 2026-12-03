@@ -16,7 +16,7 @@
 | **Waffenvariante** | *Weapon Variant* | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten BACKs. | OFFEN |
 | **Chassis** | Chassis | Austauschbares Teil, das der Spieler sammelt und wählt. Bestimmt über sein Material die Art der Verteidigung. | ENTWURF |
-| **Bauform** | **Frame** | **Heavy / Standard / Assault.** Eigenschaft des einzelnen BACKs; man fängt ihn in einer bestimmten Bauform. Skaliert Leben und SP gegen Schaden per Faktor, nach dem Chassis. | ENTWURF (Werte) |
+| **Bauform** | **Frame** | **Heavy / Standard / Assault.** Eigenschaft des einzelnen BACKs; man fängt ihn in einer bestimmten Bauform. Verteilt das Wertebudget der Klasse um: Lebensleisten (Leben + SP) gegen die Hauptwirkung der Klasse. Die Aufteilung in Leben und SP kommt vom Material. | ENTWURF (Werte) |
 | **Material** | Material | Stahl / Legierung / Phase. Bestimmt Rüstung, Schildmenge (SP) und Schildregeneration. Kein Shieldgate. | FEST |
 | **Resonanzbonus** | *Resonance Bonus* | Bonus, wenn ein Material zur Fraktion passt. | OFFEN |
 | **Mutterschiff** | *Mothership* | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
@@ -41,7 +41,7 @@
 | **Passive** | *Passive* | Identitätsmechanik des Typs. | FEST |
 | **Operator-Fähigkeit** | *Operator Ability* | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
 | **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener BACKs der Fraktion, mit Obergrenze. | FEST |
-| **Betäubung** | *Stun* | Ziel handelt nicht; alle Pulse pausieren. | FEST (Dauer/Immunität offen) |
+| **Betäubung** | *Stun* | Ziel handelt nicht; alle Pulse pausieren. Danach 5 s Immunität gegen Betäubung. | FEST (Dauer offen) |
 | **Provokation** | *Taunt* | Ziel muss den Provokateur angreifen. | ENTWURF |
 
 ## Schaden und Verteidigung
@@ -71,7 +71,7 @@
 | **Statuseffekt** | *Status Effect* | Zeitlich begrenzter Zustand am Ziel, elementar (über Elementarbelastung) oder nicht elementar (über Passiven, Fähigkeiten, Waffeneigenschaften). | FEST (Liste ENTWURF) |
 | **Positiver Status** | *Buff Status* | Status für Verbündete (bisher nur Terra). | FEST |
 | **Cleanse** | *Cleanse* | Entfernt negative Statuseffekte; Konter gegen jeden negativen Status. | ENTWURF |
-| **Stapeln** | *Stacking* | Regeln, ob und wie gleiche Effekte sich addieren. | OFFEN |
+| **Stapeln** | *Stacking* | Regeln, ob und wie gleiche Effekte sich addieren. Fünf Stapelarten (Stapeln bis Deckel, nur der stärkste wirkt, Erneuern, Verlängern mit Deckel, Verbrauchen), optional Schwellen-Ereignis; siehe game-design 5.5. | FEST |
 
 ## Spielfeld und Ablauf
 
