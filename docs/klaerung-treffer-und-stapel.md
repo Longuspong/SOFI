@@ -343,3 +343,30 @@ Ursache: Leben ist immer geschützt (Rüstung ≥ 10 gegen Kinetik, fester Fakto
   - 12.3 **Overload:** bis 5 × 3 % max. HP je Ziel und Sekunde, auf bis zu 4 Ziele, ignoriert Verteidigung und wächst mit der Größe des Ziels. In 10v10 mit dichten Squads sehr stark gegen Heavy/Tanks. Empf.: in der Simulation beobachten; Stellschrauben x %, Stapel je Blitz, Abklingzeit.
   - 12.4 **Verwundbar** verstärkt auch Statusschaden und Kernschmelze; zusammen mit Leakage/Overload ein Multiplikator auf Schaden, den sonst nichts reduziert.
 - Im **MVP** ist nur Burnout als Element vorgesehen; die Kandidaten oben betreffen den Prototyp kaum.
+
+---
+
+## Block 13 – Grundwerte der Klassen (A.4)
+
+Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wird je **Klasse × Battleframe** gesetzt (11.16). Alles Platzhalter. Die Zahlen legen den **Maßstab** fest; Waffenschaden wird danach daran ausgerichtet (Richtwert: ein Balanced-Ranged hält gegen einen gleichwertigen Angreifer allein ca. 15–20 s, damit Kämpfe deutlich vor der Kernschmelze bei 90 s entschieden sind).
+
+| # | Wert | Empf. |
+|---|---|---|
+| 13.1 | **Integrität** (Balanced, HP + SP) | Tank **2000** · Brawler **1400** · Sustainer **1000** · Amplifier **1000** · Mage **900** · Ranged **800** |
+| 13.2 | **Bewegungstempo** – Einheit | wie Attackspeed (5.7): ganze Zahl, **100 = 1 Feld/s**, höher = schneller. Battleframe: Heavy −10 %, Assault +10 %. |
+| 13.2a | Bewegungstempo – Werte | Tank **80** · Brawler **130** · Amplifier **110** · Ranged **100** · Mage **100** · Sustainer **100**. Der Typ darf abweichen (z. B. Stalker springt, Flankierer schneller). |
+| 13.3 | **Rüstung** je Klasse × Battleframe (Heavy / Balanced / Assault) | Tank **50 / 35 / 20** · Brawler **40 / 25 / 10** · alle anderen **30 / 15 / 5**. |
+| 13.4 | **Kollisionskreis** (Radius in Feldern) | Tank **0,45** · Brawler **0,40** · alle anderen **0,35**. Der Battleframe ändert nur die **Optik** (Heavy ca. +10 %, Assault ca. −10 % Modellgröße), nicht die Kollision. |
+| 13.5 | **Mage „viel Schild“** (Profil in Kap. 6) passt nicht mehr: Der SP-Anteil kommt fest vom Battleframe. | Streichen; Mage-Profil = wenig Integrität, Fähigkeitenschaden. Schild-Builds laufen über Assault + Shielder. (Mage ist nicht im MVP.) |
+
+**Abgeleitet: HP / SP je Klasse × Battleframe** (Integrität × Faktor, SP-Anteil 20 / 40 / 60 %)
+
+| Klasse | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Tank | 2000 / 500 | 1200 / 800 | 640 / 960 |
+| Brawler | 1400 / 350 | 840 / 560 | 448 / 672 |
+| Sustainer, Amplifier | 1000 / 250 | 600 / 400 | 320 / 480 |
+| Mage | 900 / 225 | 540 / 360 | 288 / 432 |
+| Ranged | 800 / 200 | 480 / 320 | 256 / 384 |
+
+**Hinweis:** Bei Assault hat sogar der Tank mehr SP als HP (640 / 960). Das passt zum Off-Tank, macht ihn aber stark anfällig für EMP (−480 SP sofort). Bewusst so lassen und in der Simulation beobachten.
