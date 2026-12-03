@@ -221,10 +221,8 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ (6.E7) Der Blitz legt **keine** Belastung beim BACK an, von dem er ausgeht. Löst er bei einem anderen BACK einen neuen Blitz aus, darf dieser zum ersten zurückspringen und ihm erneut Schaden machen (und Belastung anlegen). Ein BACK kann mehrfach **Ableiter** sein, aber wegen der Abklingzeit nicht dauerhaft Blitze auslösen.
 - ☑ (6.E8) Höchstens **5 Stapel** pro Blitz; der Rest wartet.
 
-| # | Frage | Empf. |
-|---|---|---|
-| 6.E9 | **Kritikalitätsregel:** Ein Blitz verteilt höchstens 3 × 20 = 60 Belastung. Ein neuer Stapel braucht 100. Im Schnitt erzeugt ein Blitz also weniger als einen Folge-Blitz, und Kettenreaktionen klingen von selbst ab. Würden Sprünge oder Ketten-Belastung später erhöht (5 × 20 = 100), könnte ein dichtes Squad **dauerhaft** britzeln (jeder BACK 1 Blitz/s), und die Abklingzeit allein würde das nicht verhindern. Als feste Designregel festhalten? | Ja: **Sprünge × Ketten-Belastung < 100** gilt immer, auch mit Buffs. |
-| 6.E10 | **Wem gehört ein Folge-Blitz?** (Gilt allgemein für Stati, weil das Belastungskonto von mehreren Angreifern gefüllt wird.) Wichtig für „+X % gesamter Schaden“ des Angreifers und für „bei Kill“-Effekte. | Der Status gehört dem Angreifer, dessen Belastung die 100 erreicht hat. Ein Folge-Blitz gehört dem Besitzer des Blitzes, der ihn ausgelöst hat (die Kette bleibt beim ursprünglichen Angreifer). |
+- ☑ (6.E9) **Kritikalitätsregel [FEST]:** Sprünge × Ketten-Belastung bleibt **immer unter 100**, auch mit Buffs. Dadurch klingen Kettenreaktionen von selbst ab; die Abklingzeit begrenzt nur das Tempo.
+- ☑ (6.E10) **Besitz von Stati [FEST]:** Ein Status gehört dem Angreifer, dessen Belastung die 100 erreicht hat. Ein Folge-Blitz gehört dem Besitzer des auslösenden Blitzes (die Kette bleibt beim ursprünglichen Angreifer). Wichtig für „gesamter Schaden“-Verstärkungen und „bei Kill“-Effekte.
 
 ## Block 7 – Rechnung und Reihenfolge (verbunden mit A.6)
 
