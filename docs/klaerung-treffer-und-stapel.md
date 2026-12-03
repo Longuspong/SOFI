@@ -330,7 +330,10 @@ Ursache: Leben ist immer geschützt (Rüstung ≥ 10 gegen Kinetik, fester Fakto
 | 12.1 A | **Shieldgate je Battleframe** gespiegelt zur Rüstung (Heavy 10, Balanced 25, Assault 40) | Energie +23 % / ≈ gleich / **Kinetik +20 %** | Matrix bleibt; klassisch „Energie gegen Rüstung, Kinetik gegen Schild“; Schildbrecher wirkt immer | widerspricht 11.4 (Shieldgate kein Grundwert); Shielder verliert seine Nische (Assault ist schnell am Deckel 50); Schild wird so zäh wie Leben |
 | 12.1 C | **Matrix ändern:** Kinetik auf Schild ×1,0 (statt 0,8), Energie auf Leben ×0,7 (statt 0,8) | **Energie +12 %** / Kinetik +5 % / **Kinetik +11 %** | eine einfache Regel: Schild ist neutral, das **Leben entscheidet** (Kipp-Schwelle Rüstung 30); Shieldgate bleibt reines Support-Werkzeug; „Kinetik braucht Durchdringung“ gegen Heavy bleibt (Rüstung 40 − 20 → Kinetik wieder vorn) | ändert eine FEST-Matrix; Energie verliert das Bild „gut gegen Schilde“ und wird zur Anti-Heavy-Art |
 
-**Empf.: C.** Begründung: hält 11.4 und „Schild weniger standfest als Leben“, gibt jeder Schadensart einen klaren Gegner (Energie → Heavy, Kinetik → Assault/Balanced), und Shieldgate/Schildbrecher bleiben ein eigenes Duell zwischen Schild-Support und seinem Konter.
+- ☑ (12.1) **Entschieden: Matrix und Shieldgate bleiben wie sie sind** (weder A noch C). Ausgleich über die Waffen: Kinetik meist schneller und mit höherem Waffenschaden, Energie vor allem über Fähigkeiten; Schadens-BACKs bekommen ihre Werkzeuge. Nachprüfen in der Simulation mit echten Werten.
+- Mit Durchdringung 20 (Heute / A / C): Heavy Energie +4 % / Energie +2 % / Kinetik +11 % · Balanced Kinetik +2 % / Kinetik +12 % / Kinetik +18 % · Assault Energie +4 % / Kinetik +23 % / Kinetik +15 %.
+
+~~Empf.: C.~~ (überholt) Begründung: hält 11.4 und „Schild weniger standfest als Leben“, gibt jeder Schadensart einen klaren Gegner (Energie → Heavy, Kinetik → Assault/Balanced), und Shieldgate/Schildbrecher bleiben ein eigenes Duell zwischen Schild-Support und seinem Konter.
 
 **Befund Status:**
 - Statusschaden ignoriert Rüstung und Shieldgate. Er ist damit grundsätzlich **am stärksten gegen Heavy**; Heavy schützt nur seine Menge an Integrität. Das ist gewollt (Konter gegen zähe Ziele).

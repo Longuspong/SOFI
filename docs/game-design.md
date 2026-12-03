@@ -149,7 +149,9 @@ Es gibt **drei feste Battleframes**. Jeder ist ein festes, einzeln balancebares 
 
 [FEST] **Shieldgate ist kein Grundwert.** Kein BACK und kein Battleframe hat Shieldgate (alle starten bei 0 %); es kommt nur aus Passiven, Fähigkeiten und Buffs, vor allem von Shieldern und Buffern. Shieldgate soll gezielt Schild-Builds tragen, die mit sehr wenig Leben direkt mit dem Schild als Ressource arbeiten.
 
-**[OFFEN]** Matchups der Schadensarten gegen die Battleframes (Kinetik / Energie / Status): siehe Klärungsliste, Block 12.
+**Matchups der Schadensarten [FEST]:** Die Wirkungsmatrix (5.4) bleibt unverändert, Shieldgate bleibt ohne Grundwert. Rechnerisch ist Energie gegen alle Battleframes etwas stärker (ohne Durchdringung: Heavy +24 %, Balanced +12 %, Assault +8 %; mit Durchdringung 20 fast ausgeglichen). Ausgleich über die Waffen:
+- **Balancing-Richtlinie:** Kinetische Waffen greifen in der Regel **schneller** und mit **höherem Waffenschaden** an; Energiewaffen machen ihren Schaden vor allem über **Fähigkeiten**. Schadens-BACKs bekommen ihre Werkzeuge (Durchdringung, Korrosion, Verwundbar …).
+- Nachprüfen in der Simulation, sobald Waffen und echte Werte stehen (Rechnung und verworfene Alternativen: Klärungsliste, Block 12).
 
 **Verworfen, als Idee vorgemerkt:** austauschbares **Chassis** bzw. ein Ausrüstungsteil mit eigenen Werten oder einer Passive, oder ein Skill-Tree. Kann später Anpassungstiefe zurückbringen; nicht im Kern.
 **[OFFEN]** Resonanzboni (bisher Material ↔ Fraktion) brauchen eine neue Grundlage oder entfallen.
