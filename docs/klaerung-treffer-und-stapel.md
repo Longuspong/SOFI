@@ -21,7 +21,7 @@ Status: ☐ offen · ☑ entschieden
 - ☑ **Alle Verstärkungen addieren sich** (Volltreffer + 20 % = +120 %; zwei Volltreffer = +200 %).
 - ☑ Ein Volltreffer-Angriff, den eine Hitpuls-Fähigkeit vorbereitet hat, zählt ganz normal für den Hitpuls.
 - ☑ Stalker: „der erste Angriff nach dem Sprung ist ein Volltreffer“ (alle Stiche). Das folgt aus der Regel oben.
-- ☑ (1.1) Allgemeine Schadensbuffs sind Verstärkungen im selben additiven Topf; der Chassis-Faktor bleibt ein eigener Faktor.
+- ☑ (1.1) Allgemeine Schadensbuffs sind Verstärkungen im selben additiven Topf; der Bauform-Faktor bleibt ein eigener Faktor.
 - ☑ (1.2) Kein Deckel für die Summe der Verstärkungen (vorerst).
 - ☑ (1.3) Statusschaden skaliert **nicht** mit Volltreffern.
 - ☑ (1.4) „Jeder dritte Treffer ist ein Volltreffer“ meint genau diesen einen Treffer. Die Regel sagt also, ob ein Volltreffer für einen Angriff oder einen Treffer gilt. „Nach drei Treffern ist der nächste Angriff ein Volltreffer“ wäre eine andere, ausdrücklich so formulierte Regel.
@@ -190,6 +190,7 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 - ☑ Volltreffer = **Perfect Hit**; Verstärkung = **Boost**.
 - ☑ Elektro = **Overload**, Kälte = **Frost**, Kabelbrand = **Burnout**, Leitungsschaden = **Leakage**.
 - ☑ **Reparatur** (Repair) ersetzt „Heilung“. Schildgabe = **Shield Recharge**. **Omnirepair** (Omnireparatur) = repariert Leben und Schild, nur bereits entstandenen Schaden.
+- ☑ Bauformen: **Heavy / Standard / Assault** (Bollwerk → Heavy, Sturm → Assault).
 - ☑ Hitpuls → **Attack Pulse**; Virusschaden → **Meltdown**; **Raw Damage**.
 - ☑ Damit ist der Konflikt „Charge“ ↔ geladene Volltreffer erledigt; geladene Volltreffer werden als „Perfect Hit ×3“ angezeigt.
 
@@ -197,15 +198,28 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 
 | # | Frage | Empf. |
 |---|---|---|
-| 8.4 | **Bauform-Namen auf Englisch.** Siehe Erklärung unten. | **Heavy / Standard / Assault**. |
 | 8.5 | Wasser: **Flood** oder **Flooded**? | **Flooded** (Zustand am Ziel). |
 | 8.11 | Restliche Begriffe: Spalte EN im Glossar (*kursiv* = Vorschlag). Bitte einmal drüberschauen. | – |
 | 8.14 | **Shield Recharge** (Schildgabe) und **Shield Regen** (Regeneration vom Material) liegen nah beieinander. Reicht das, oder soll die Regeneration anders heißen (z. B. **Shield Regen** → „Recovery“)? | Regeneration = **Shield Recovery**. |
 | 8.15 | **Namen der Einheiten:** Klassen mit \* (Ranged, Mage, Sustainer, Amplifier) sind offiziell offen. Die Typnamen (Bastion, Warden, Bulwark, Stalker …) sind nirgends als endgültig markiert. Sind sie Arbeitsnamen? | Ja, Arbeitsnamen bis zur Namensrunde (Punkt B.15). |
 
-**Zu 8.4 – das Problem mit „Bollwerk“:**
-- Bollwerk ist die **defensive Bauform** (Leben/Rüstung ×1,3, Schaden ×0,7). Sie gilt für **jeden** BACK, nicht nur für Tanks.
-- Auf Englisch heißt Bollwerk „Bulwark“. **Bulwark ist schon ein Tank-Typ.** Ein „Bulwark-Bulwark“ oder ein „Bulwark Sniper“ wäre missverständlich.
-- Dasselbe gilt für naheliegende Ausweichnamen: **Bastion** ist ebenfalls ein Tank-Typ, „Warden“ auch. **Brawler** ist eine Klasse.
-- „Bully“ klingt offensiv und passt eher zur **Sturm**-Bauform.
-- Deshalb Namen wählen, die nach **Bauweise** klingen, nicht nach Rolle: **Heavy / Standard / Assault** (Alternativen: Fortified / Standard / Assault; Armored / Standard / Light).
+---
+
+## Block 9 – Bauform, Chassis, Fang (Nebenstrang)
+
+**Entschieden:**
+- ☑ Bauform skaliert **Leben und SP** sowie den **Schaden** direkt, nicht die Rüstung. Sie wirkt **nach** dem Chassis.
+- ☑ Die **Bauform ist fest** je gefangenem BACK; nur das **Chassis** ist austauschbar. Derselbe BACK kann in mehreren Bauformen gesammelt werden.
+- ☑ Rudel können denselben Typ in verschiedenen Bauformen/Chassis mit verschiedenen Rollen enthalten.
+- ☑ **Jeder BACK nur einmal im Squad** (auch bei verschiedenen Bauformen). Gleicher Typ aus verschiedenen Fraktionen: je Fraktion einer.
+
+**Noch zu klären:**
+
+| # | Frage | Empf. |
+|---|---|---|
+| 9.1 | Ist das Chassis damit **nur noch das Material** (Stahl / Legierung / Phase …), oder bringt es noch mehr mit (z. B. eigenes SP/Leben-Verhältnis, Sonderwerte)? Du schreibst „das Chassis kann das Verhältnis von SP zu Leben verändern“. | Chassis = Material + eigenes SP/Leben-Verhältnis; mehr erst später. |
+| 9.2 | **Widerspruch:** Fest ist „Shieldgate ist kein Material-Wert, kommt von Shieldern/Buffern“. Neu: „das Material bestimmt, ob Rüstung, Shieldgate, keins oder Sonstiges dazukommt“. Was gilt? | Material darf Shieldgate geben, aber klein; die großen Werte bleiben beim Support. Dann wird die FEST-Regel angepasst. |
+| 9.3 | Was skaliert die Bauform bei Klassen, die nicht über Schaden wirken (Tank, Sustainer, Amplifier)? | Statt „Schaden“ die **Hauptwirkung** der Klasse: Schaden, Reparatur/Schildgabe, Buff-Stärke, beim Tank z. B. der Anteil des Schutzwalls. |
+| 9.4 | Lohnt sich für einen Tank **Phase**? Grund könnte sein: Shieldgate-Grundwert der Tanks + Shielder-Support + schnelle Regeneration = Schild-Tank. | Ja, mit 9.2/9.3 prüfen. |
+| 9.5 | **Fang-Mechanik:** Pity-System, Operator-Fähigkeit „Fangchance erhöhen“ oder beides? Gilt Fang pro Kampf oder pro besiegtem BACK? | Beides; genauer in der Ökonomie-Sitzung (B.13). |
+| 9.6 | Wozu dienen **mehrere Exemplare** desselben BACKs (andere Bauform)? Nur Auswahl, oder auch Material für Ascension? | Auswahl + Ascension-Material. |

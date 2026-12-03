@@ -15,8 +15,8 @@
 | **Signaturwaffe** | *Signature Weapon* | Die feste Waffe eines BACKs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | *Weapon Variant* | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten BACKs. | OFFEN |
-| **Chassis** | Chassis | Vom Spieler gewählte Konfiguration aus Bauform und Material. | FEST |
-| **Bauform** | offen (8.4) | Bollwerk / Standard / Sturm. Verschiebt Leben und Rüstung gegen Schaden per Faktor. | ENTWURF (Werte) |
+| **Chassis** | Chassis | Austauschbares Teil, das der Spieler sammelt und wählt. Bestimmt über sein Material die Art der Verteidigung. | ENTWURF |
+| **Bauform** | *Frame* | **Heavy / Standard / Assault.** Feste Eigenschaft des einzelnen BACKs (beim Fang), nicht austauschbar. Skaliert Leben und SP gegen Schaden per Faktor, nach dem Chassis. | ENTWURF (Werte) |
 | **Material** | Material | Stahl / Legierung / Phase. Bestimmt Rüstung, Schildmenge (SP) und Schildregeneration. Kein Shieldgate. | FEST |
 | **Resonanzbonus** | *Resonance Bonus* | Bonus, wenn ein Material zur Fraktion passt. | OFFEN |
 | **Mutterschiff** | *Mothership* | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
@@ -52,7 +52,7 @@
 | **Energieschaden** | *Energy Damage* | Waffen-Schadensart. Auf Schild × (1 − Shieldgate), auf Leben ×0,8. | FEST |
 | **Statusschaden** | *Status Damage* | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Elementare Stati: feste innere Skalierung. Einzige Ausnahme Leitungsschaden: skaliert mit dem auslösenden Treffer (mit Verstärkungen, ohne Volltreffer). | FEST |
 | **Schaden** | *Damage* | Alles, was einem Gegner Leben oder Schild abzieht. | FEST |
-| **Rohschaden** | **Raw Damage** | Waffenschaden × Chassis-Faktor × (1 + Summe der Verstärkungen), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
+| **Rohschaden** | **Raw Damage** | Waffenschaden × Bauform-Faktor × (1 + Summe der Verstärkungen), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
 | **Schadensreduktion** | *Damage Reduction* | Allgemeine Reduktion auf allen Schaden (z. B. Bulwark), eigene Stufe mit eigenem Deckel. | FEST (Deckel offen) |
 | **Durchdringung** | *Penetration* | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. Nur schwere, langsame Waffen bekommen Durchdringung. | FEST |
 | **Schildbrecher** | *Shieldbreaker* | Eigenschaft von Energiewaffen: zieht Prozentpunkte vom Shieldgate ab, minimal bis 0. Überschuss verfällt. | FEST |

@@ -60,7 +60,8 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 
 - Story-Fortschritt
 - Erweiterung der Basis (im MVP nur angedeutet)
-- Sammeln von BACKs, Chassis, Waffenvarianten
+- Sammeln von BACKs (in verschiedenen Bauformen), Chassis, Waffenvarianten
+- **[OFFEN] Fang-Mechanik:** Wie man BACKs aus Rudeln bekommt. Damit die Suche nach einer bestimmten Bauform kein endloser Grind wird: ein **Pity-System** (garantiert nach N Versuchen) und/oder eine **Operator-Fähigkeit**, die gegen Rudel die Fangchance erhöht.
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
 - **Waffenvarianten** [FEST]:
   - Die **Signaturwaffe** (Standard) ist der vorgesehene Weg.
@@ -99,15 +100,16 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 
 ## 4. Das Ebenenmodell
 
-Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener **Signaturwaffe**. Der Spieler passt über Chassis und Mutterschiff an.
+Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener **Signaturwaffe**. Der Spieler passt über Chassis und Mutterschiff an; die Bauform bringt der einzelne BACK mit.
 
 | # | Ebene | Wer bestimmt | Inhalt |
 |---|---|---|---|
 | 1 | **Klasse** | fest | Rolle, Stat-Profil, Grundverhalten |
 | 2 | **Typ** | fest | **eine** passive Identitätsmechanik + Verhaltensmodifikator |
 | 3 | **Fraktion** | fest | Herkunft → Signaturwaffe, Optik, Fraktions-Trait |
-| 4 | **Chassis** | Spieler | Bauform (defensiv ↔ offensiv) + Material |
-| 5 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Squad-Größe) |
+| 4 | **Bauform** | fest je BACK (beim Fang) | Heavy / Standard / Assault: Leben und SP ↔ Schaden |
+| 5 | **Chassis** | Spieler (austauschbar) | Material: Art der Verteidigung |
+| 6 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Squad-Größe) |
 
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
 
@@ -117,17 +119,23 @@ Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener 
 - **Rollen-Synergien sind keine eigene Ebene**, sondern stecken in Typ-Passiven (z. B. „der nächste Ranged-Verbündete erhält …“).
 - Die Fraktionswaffe muss in den Rahmen des Typs passen (Reichweite, Zielwahl, Angriffsmuster).
 
-### 4.1 Chassis [ENTWURF]
+### 4.1 Bauform und Chassis [ENTWURF]
 
-**Bauform** – verschiebt Defensive gegen Offensive:
+**Bauform** [ENTWURF] – verschiebt Lebensleisten gegen Schaden. Sie ist eine **feste Eigenschaft des einzelnen BACKs** (beim Fang festgelegt) und **nicht austauschbar**. Derselbe BACK kann in verschiedenen Bauformen gefangen werden.
 
-| Bauform | Leben/Rüstung | Schaden | Beispiel |
+| Bauform (EN) | Leben **und SP** | Schaden | Beispiel |
 |---|---|---|---|
-| Bollwerk | ×1,3 | ×0,7 | standfester Midrange-Schütze |
-| Standard | ×1,0 | ×1,0 | – |
-| Sturm | ×0,7 | ×1,3 | Kamikaze-Bomber-Tank |
+| **Heavy** | ×1,3 | ×0,7 | standfester Midrange-Schütze |
+| **Standard** | ×1,0 | ×1,0 | – |
+| **Assault** | ×0,7 | ×1,3 | Kamikaze-Bomber-Tank |
 
-Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Sturm-Tank provoziert weiterhin).
+- Die Bauform skaliert **direkt Leben und SP**, **nicht** die Rüstung oder andere Verteidigungswerte. Sie wirkt **nach dem Chassis** (das Chassis kann das Verhältnis von SP zu Leben verändern).
+- Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin).
+- In wilden Rudeln können BACKs desselben Typs in verschiedenen Bauformen und mit verschiedenen Chassis auftreten und dort verschiedene Rollen übernehmen.
+- **[OFFEN]** Was „Schaden“ bei Klassen bedeutet, die nicht über Schaden wirken (Tank, Sustainer, Amplifier). Ein Tank soll mit seinen Funktionen skalieren, nicht mit Schaden – und trotzdem einen Grund haben, Phase zu tragen.
+- **[OFFEN]** Woher welche Werte genau kommen (Klasse, Typ, Bauform, Chassis): wird mit den Werteblättern (11, A.4) festgelegt.
+
+**Chassis** [ENTWURF] – das **austauschbare** Teil, das der Spieler sammelt. Es bestimmt über sein **Material**, welche Verteidigungswerte dazukommen (Rüstung, Shieldgate, keins von beiden oder Sonstiges).
 
 **Material** – Art der Verteidigung (vgl. Platte / Leder / Stoff). Es bestimmt Rüstung, Schildmenge (SP) **und Schildregeneration**. Zahlen sind Platzhalter:
 
@@ -140,6 +148,7 @@ Werte sind Platzhalter; das Balancing per Simulation legt sie fest. Das **Verhal
 [FEST] **Die Wahl des Materials ist die Frage: zäh oder regenerierend?** Daraus folgen unterschiedliche Builds, z. B. Backline mit Phase-Chassis und Schild-Supportern gegen Backline hinter Tanks mit Stahl-Chassis.
 
 [FEST] **Shieldgate ist kein Material-Wert.** Es kommt vor allem von Shieldern und Buffern. Tanks haben einen kleinen Grundwert (Klassenwert, Platzhalter 10 %); alle anderen Klassen starten bei 0 %.
+**[OFFEN] Widerspruch:** Neu ist der Gedanke, dass das Material auch Shieldgate mitbringen kann (siehe oben). Klärungsliste 9.2.
 
 Folgen für Schadensarten (siehe 5.4):
 - Gegen **Stahl** ist **Energie** stärker (Rüstung bremst Kinetik). Kinetik braucht Durchdringung.
@@ -227,7 +236,7 @@ Ergänzende Regeln:
 
 **Schadensformel [FEST]:**
 ```
-1. Rohschaden      R  = Waffenschaden × Chassis-Faktor × (1 + Summe der Verstärkungen)
+1. Rohschaden      R  = Waffenschaden × Bauform-Faktor × (1 + Summe der Verstärkungen)
 2. Reduktion       R  = R × (1 − Schadensreduktion)   ← allgemeine Stufe, z. B. Bulwark
 3. Schild          f_S = Kinetik 0,8 | Energie (1 − wirksames Shieldgate) | Status 1,0
                    Schildschaden = min(Schild, R × f_S)
@@ -269,7 +278,7 @@ Ergänzende Regeln:
 - **Wiederholte Bedingung [FEST]:** Die Formulierung entscheidet. „Nach jedem Kill ist **der nächste Angriff** ein Volltreffer“ stapelt nicht: Bedingung erfüllt = Effekt tritt ein; doppelt erfüllt ≠ doppelter Effekt. „Angriffe **erhalten je Kill einen Volltreffer**“ stapelt als Ladungen: drei Kills mit einem Angriff → die nächsten drei Angriffe sind Volltreffer.
 - Aktive Verstärkung mit SP: Der Einsatz ist kein Schaden, setzt aber die Verzögerung der Schildregeneration zurück.
 - **Quellen für Volltreffer sind immer feste Regeln**, nie Zufall. Beispiele: nach jedem Kill, nach jedem Sprung, jeder dritte Angriff, oder eine Fähigkeit „der nächste Angriff ist ein Volltreffer“.
-- **Alle Verstärkungen addieren sich** in einem Topf, auch allgemeine Schadensbuffs (Berserker, Warden-Bindung, Traits): Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %. Der Chassis-Faktor bleibt ein eigener Faktor. **Kein Deckel** (vorerst).
+- **Alle Verstärkungen addieren sich** in einem Topf, auch allgemeine Schadensbuffs (Berserker, Warden-Bindung, Traits): Volltreffer + Feuer-Debuff = +120 %; zwei Volltreffer auf demselben Angriff = +200 %. Der Bauform-Faktor bleibt ein eigener Faktor. **Kein Deckel** (vorerst).
 - **Puls:** Löst eine Attackpuls-Fähigkeit „der nächste Angriff ist ein Volltreffer“ aus, ist der Puls damit verbraucht. Der folgende Volltreffer-Angriff zählt **ganz normal** für den Attackpuls.
 - **[OFFEN]** Restliche Fragen: siehe `klaerung-treffer-und-stapel.md`, Block 1.
 
@@ -472,7 +481,7 @@ Ziel: ca. 7–8 BACKs je Fraktion. Weniger zu Beginn ist okay, solange das erste
 - Fraktions-Traits **verändern Verhalten**, nicht nur Werte.
 - Sie **skalieren mit der Anzahl** der Fraktionsmitglieder, **mit Obergrenze** (z. B. 5). So funktionieren sie bei 5v5 wie bei 10v10, und gemischte Squads (3-3-4, 5-5) bleiben konkurrenzfähig.
 - Alle Traits im Squad sind gleichzeitig aktiv.
-- Für Traits zählen nur **verschiedene** BACKs (Duplikate zählen einmal).
+- Für Traits zählen nur **verschiedene** BACKs (jeder BACK ist ohnehin nur einmal im Squad, siehe 7.3).
 
 **Beispiel Solaris – „Solaris Unite“:** Der Solaris-BACK mit dem wenigsten Leben erhält zu Kampfbeginn einen Schild in Höhe von *Anzahl Solaris-BACKs × X*. Bei Gleichstand entscheidet eine feste Regel (deterministisch). **[OFFEN]** Tiebreak-Regel.
 
@@ -484,8 +493,8 @@ Ziel: ca. 7–8 BACKs je Fraktion. Weniger zu Beginn ist okay, solange das erste
 
 ### 7.3 Doppelbesetzung [FEST]
 
-- Mehrere gleiche BACKs im Squad sind **erlaubt** (man muss sie mehrfach besitzen).
-- Gleicher Typ aus anderer Fraktion ist frei kombinierbar.
+- **Jeder BACK darf nur einmal im Squad sein**, auch wenn man ihn in verschiedenen Bauformen besitzt.
+- Gibt es denselben Typ in verschiedenen Fraktionen, darf man **von jeder Fraktion einen** mitnehmen (z. B. Solaris-Ripper und Ferronova-Ripper).
 - Traits zählen nur verschiedene BACKs.
 - Die Stapelregeln (5.5) verhindern Ausreißer. Wenn die Balancing-Simulation trotzdem dominante Stacks findet, wird nachgeschärft.
 
@@ -538,7 +547,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Gegner (Solaris): dieselben fünf Typen → symmetrischer Einstieg, Stärken/Schwächen werden spürbar
 - = 5 Typen, 2 Fraktionen, 10 Waffen
 - Wilde Rudel als Gegner im Terrain
-- Ein Chassis-Beispiel je Bauform/Material
+- Ein Beispiel je Bauform und je Chassis-Material
 - Eine Operator-Fähigkeit
 
 ---
