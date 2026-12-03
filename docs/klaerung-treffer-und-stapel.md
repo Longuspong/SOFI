@@ -173,8 +173,8 @@ Fest ist schon: Ein Treffer auf einen Schild zählt. Statusschaden ist kein Tref
 |---|---|---|
 | 7.1 | **Rundungsregel** (intern Promille): wann und wohin wird gerundet? | Einmal pro Treffer am Ende, abrunden, mindestens 1 Schaden. |
 | 7.2 | **Deckel der Schadensreduktion** (Bulwark u. a.). | Platzhalter 50 %, wie Rüstung/Shieldgate. |
-| 7.3 | **Gleichzeitige Effekte** im selben Schritt (z. B. Heilung und Schaden, Buff und Treffer): feste Reihenfolge der Phasen im Schritt. | Bewegung → Angriffe auslösen → Einschläge (Schaden) → Treffereffekte → Heilung/Schildgabe → Tod prüfen → Zeiten fortschreiben. |
-| 7.4 | Tod und **Heilung im selben Schritt**: Wird erst geheilt oder erst der Tod geprüft? | Nach 7.3: Heilung vor der Todesprüfung. |
+| 7.3 | **Gleichzeitige Effekte** im selben Schritt (z. B. Reparatur und Schaden, Buff und Treffer): feste Reihenfolge der Phasen im Schritt. | Bewegung → Angriffe auslösen → Einschläge (Schaden) → Treffereffekte → Reparatur/Schildgabe → Tod prüfen → Zeiten fortschreiben. |
+| 7.4 | Tod und **Reparatur im selben Schritt**: Wird erst repariert oder erst der Tod geprüft? | Nach 7.3: Reparatur vor der Todesprüfung. |
 
 ---
 

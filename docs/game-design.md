@@ -205,7 +205,7 @@ Ergänzende Regeln:
 
 **Zwei Lebensleisten [FEST]:**
 - **Leben (HP)** – geschützt durch **Rüstung**. Wird durch **Reparatur** aufgefüllt.
-- **Schild** – zweite Lebensleiste, wird **zuerst** getroffen. Geschützt durch **Shieldgate**. Wird durch **Schildgabe** aufgefüllt. Heilung und Schildgabe sind getrennt.
+- **Schild** – zweite Lebensleiste, wird **zuerst** getroffen. Geschützt durch **Shieldgate**. Wird durch **Schildgabe** aufgefüllt. Reparatur und Schildgabe sind getrennt; die **Omnireparatur** macht beides zugleich.
 
 **Wirkungsmatrix [FEST]:**
 
@@ -280,7 +280,7 @@ Ergänzende Regeln:
 **Schildregeneration [FEST]:**
 - Verzögerung (Zeit ohne Schaden) und Rate kommen **vom Chassis-Material** (siehe 4.1). Overshield regeneriert nicht.
 - Jeder Schaden (auch Statusschaden) setzt die Verzögerung zurück.
-- Zweck: Leben (HP) ist Substanz, Schild (SP) ist ein Puffer, der sich erholt. HP und SP sind zwei getrennte Systeme mit eigenen Schutzwerten (Rüstung / Shieldgate), eigener Versorgung (Heilung / Schildgabe + Regeneration) und eigenen Builds.
+- Zweck: Leben (HP) ist Substanz, Schild (SP) ist ein Puffer, der sich erholt. HP und SP sind zwei getrennte Systeme mit eigenen Schutzwerten (Rüstung / Shieldgate), eigener Versorgung (Reparatur / Schildgabe + Regeneration) und eigenen Builds.
 - Belohnt Fokusfeuer und Schutz der Backline; Dauerdruck und Statusschaden kontern Schilde.
 
 **Elemente [FEST: Einordnung]:**
@@ -420,7 +420,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 ### Sustainer\*
 | Typ | Passive | Schwäche |
 |---|---|---|
-| **Medic** | repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild | Burst, Heilungsreduktion |
+| **Medic** | repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild | Burst, Reparaturblockade |
 | **Shielder** | gibt der Frontlinie periodisch Schilde | Schildbrecher |
 | **Recycler** | *später, nicht MVP:* recycelt gefallene BACKs zu einer Drohne | – |
 
