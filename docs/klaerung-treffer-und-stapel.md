@@ -348,6 +348,8 @@ Ursache: Leben ist immer geschützt (Rüstung ≥ 10 gegen Kinetik, fester Fakto
 
 ## Block 13 – Grundwerte der Klassen (A.4)
 
+> **Überholt durch Block 14** (neue Klassen). Zahlen bleiben als Ausgangspunkt für die Schablonen.
+
 Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wird je **Klasse × Battleframe** gesetzt (11.16). Alles Platzhalter. Die Zahlen legen den **Maßstab** fest; Waffenschaden wird danach daran ausgerichtet (Richtwert: ein Balanced-Ranged hält gegen einen gleichwertigen Angreifer allein ca. 15–20 s, damit Kämpfe deutlich vor der Kernschmelze bei 90 s entschieden sind).
 
 | # | Wert | Empf. |
@@ -370,3 +372,22 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 | Ranged | 800 / 200 | 480 / 320 | 256 / 384 |
 
 **Hinweis:** Bei Assault hat sogar der Tank mehr SP als HP (640 / 960). Das passt zum Off-Tank, macht ihn aber stark anfällig für EMP (−480 SP sofort). Bewusst so lassen und in der Simulation beobachten.
+
+---
+
+## Block 14 – Neue Klassenstruktur, Körperform, Name
+
+**Entschieden:**
+- ☑ (14.1) **Fünf Klassen statt sechs:** **Frontliner** (früher Tank + Brawler), **Kinetik-DPS**, **Energie-DPS** (ersetzen Ranged und Mage), **Support** (früher Sustainer + Amplifier), **Specialist** (alles, was aus dem Raster fällt). Grund: ein sauberes System nach Meta-Rolle; die Lesbarkeit regeln die Typen.
+- ☑ (14.2) **Körperform:** immer Roboter, die sichtbar eine Waffe tragen (humanoid, Panzer, Spinne …), keine Tierformen. (übernommen in `game-design.md` 2 und `tech-and-style.md`)
+- ☑ (14.3) **Klassen-Grundwerte sind nur eine Vorschlagsschablone** fürs Balancing; die festen Werte stehen am Typ.
+- ☑ (14.4) Der Name **BACK** wird ersetzt (Missverständnis mit engl. „back“ = zurück). Neuer Name offen.
+
+**Noch zu klären:**
+
+| # | Frage | Empf. |
+|---|---|---|
+| 14.5 | **Zuordnung der Typen** | Frontliner: Bastion, Warden, Bulwark, Berserker, Ripper · Kinetik-DPS: Sniper, Flankierer, Artillery, Stalker · Energie-DPS: Conduit, Lancer · Support: Medic, Shielder, Tempo, Pulsar, Breaker (Recycler später) · Specialist: Disruptor, Gravitor, Kryostat, Resonator |
+| 14.6 | **DPS-Klasse und Fraktionswaffe:** Fraktionen dürfen den Schadensschwerpunkt brechen (Solaris-Sniper mit Energiewaffe); im MVP hat Solaris dieselben Typen „eher mit Energie“. Ist ein Solaris-Sniper dann Energie-DPS? | Die DPS-Klasse hängt am **BACK** (Fraktion × Typ), also an der Schadensart der Signaturwaffe. Der Typ bleibt über beide DPS-Klassen gleich. Waffenvarianten behalten die Schadensart. |
+| 14.7 | **„Typen haben feste Battleframes“:** (a) jeder Typ hat eigene feste Werte je Battleframe (Schablone nur als Start), oder (b) jeder BACK gibt es nur in **einem** Battleframe (statt Sammeln in mehreren)? | Rückfrage beim Nutzer. |
+| 14.8 | **Neuer Name** | Vorschläge siehe Chat. |

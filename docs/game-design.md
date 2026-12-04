@@ -28,7 +28,7 @@ Der Spieler steuert ein **Mutterschiff**, erkundet prozedural generierte Areale 
 ## 2. Begriff: BACK
 
 **BACK** = **B**attle **A**utomated **C**yber **K**iller (ausgesprochen wie engl. „Bug“).
-Kampfroboter, die vom Mutterschiff in die Arena gelauncht werden und dort autonom kämpfen. Humanoide und tierartige Roboter sind möglich.
+Kampfroboter, die vom Mutterschiff in die Arena gelauncht werden und dort autonom kämpfen. **Körperform [FEST]:** immer eine Roboterform, die **sichtbar eine Waffe trägt** (humanoid, Panzer, Spinne mit Mörser …). Keine Tierformen wie Hund oder Löwe: Sie könnten keine Waffe halten und passen nicht ins Setup.
 
 ---
 

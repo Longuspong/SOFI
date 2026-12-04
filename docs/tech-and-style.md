@@ -88,7 +88,7 @@
 - **Look:** Low-Poly, Flat Shading, „SVG in 3D“-Optik. Toon-Shading mit Umrisslinien, leuchtende Akzente.
 - **Keine Texturen**, sondern eine Farbpalette (Vertex-Farben / Palettentextur).
 - **Kamera:** feste, schräge Iso-Ansicht von oben (spitzer Winkel), nicht drehbar, nur Zoom. Echtes 3D → korrekte Verdeckung ohne Sprite-Reihenfolge.
-- **BACKs:** humanoide und tierartige Roboter aus **starren Segmenten**. Parametrisch aus Daten gebaut (Körperbau, Aufbauten, Waffenmodul, Material, Farben). Varianten kosten dadurch fast nichts.
+- **BACKs:** Roboter aus **starren Segmenten**, die sichtbar eine Waffe tragen (humanoid, Panzer, Spinne …); keine Tierformen. Parametrisch aus Daten gebaut (Körperbau, Aufbauten, Waffenmodul, Material, Farben). Varianten kosten dadurch fast nichts.
 - **Animation:** ohne Skelett-Rigs. Laufen per Code (einfache inverse Kinematik, Schrittzyklen), Schweben, Rückstoß, drehende Türme, Mündungsfeuer. Ergebnis eher funktional als filmreif. Schwebende Typen brauchen keine Laufanimation.
 - **Terrain, Arenen, Effekte:** prozedural (Noise, Shader, Partikel).
 - **2D:** UI, Icons, Embleme als SVG (auch über die Design-Oberfläche).
