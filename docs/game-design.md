@@ -192,8 +192,10 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 | Baustein | Herkunft | Funktion |
 |---|---|---|
 | Angriff | Waffe | Schadensart, Element, Angriffsmuster |
-| Waffenfähigkeit | Waffe | wird über den **Puls** ausgelöst |
-| Passive | Typ | Identität: Verhalten + Sonderregel |
+| Waffenfähigkeit | Waffe | wird über den **Puls** ausgelöst; **einzige aktive Fähigkeit** eines ARCs |
+| Passive | Typ | Identität: Verhalten + Sonderregel; **immer passiv** |
+
+**Aktiv und passiv [FEST]:** Aktive Fähigkeiten liegen **immer an der Waffe** (Waffenfähigkeit). Typ-Passiven sind passiv (Bedingungen, Auren, periodische Effekte, Verhalten) und dürfen einen Typ nicht in eine bestimmte Fraktion oder Schadensart drängen.
 
 **Was die Waffe mitbringt [FEST]** (Werteblatt einer Waffe):
 
@@ -542,7 +544,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 | Typ | Passive | Stärke | Schwäche |
 |---|---|---|---|
 | **Conduit** | *Leitung:* Fähigkeit springt über, +1 Sprung je Gegner mit Statuseffekt | gegen viele Einheiten; Synergie mit Elementen | wenige starke Einheiten, Bulwark |
-| **Lancer** | Fähigkeit = Strahl durch alle Gegner in einer Linie | längliche Arenen | **[OFFEN]** |
+| **Lancer** | **[ENTWURF]** *Bündelung:* trifft ein Angriff mehrere Gegner, +10 % je weiterem Ziel (max. +40 %); der Linienangriff liegt an der Waffe | längliche Arenen, Gruppen | verteilte Aufstellungen, runde Arenen |
 | **Disruptor** | *Puls-Störung:* Attackpuls −1 / Timepuls +X s / Combatpuls −X | universeller Fähigkeiten-Konter | wenig Schaden |
 | **Gravitor** | zieht Gegner zusammen | Kombo mit Artillery/Conduit | **[OFFEN]** |
 | **Kryostat** | Zonen mit Verlangsamung | Kontrolle von Räumen | **[OFFEN]** |
@@ -670,9 +672,8 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 2. **Skelett aller Screens:** Hauptmenü mit allen Tabs (Anpassung angedeutet), Sternkarte, eine Fraktion, Story-Menü, Areal-Menü, ein prozedurales Terrain, eine Arena, Basis angedeutet.
 
 **Inhalt:**
-- Startsquad (Spieler, Factory 10): **Bastion, Sniper, Artillery, Medic, Berserker**
-- Gegner (Solaris): dieselben fünf Typen → symmetrischer Einstieg, Stärken/Schwächen werden spürbar
-- = 5 Typen, 2 Fraktionen, 10 Waffen
+- **Factory 10 [FEST], 6 ARCs** (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Barret** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Flash** (Tempo, Support). Namen sind Arbeitsnamen.
+- Gegner (Solaris): **[OFFEN]** dieselben sechs Typen? (bisher: dieselben Typen → symmetrischer Einstieg)
 - Wilde Rudel als Gegner im Terrain
 - Ein Beispiel je Battleframe
 - Eine Operator-Fähigkeit
@@ -685,7 +686,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
 2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve der Kernschmelze
 3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
-4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Battleframes
+4. **Werteblätter** für die MVP-ARCs (Factory 10: Entwurf in `werteblaetter-factory10.md`; Solaris offen), Klassen-Schablonen erledigt (6)
 5. **Eine Operator-Fähigkeit** fürs MVP
 6. **Mindestens ein Element** fürs MVP; Deckel der Schadensreduktion; Rundungsregel
 7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen

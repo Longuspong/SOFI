@@ -406,3 +406,11 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 - ☑ (15.1) **Integrität ×5** gegenüber dem ersten Nutzer-Vorschlag (500/200/350 → 2500/1000/1750), Schaden bleibt: Kämpfe ca. 20 s statt 4–5 s; Treffer bleiben groß genug für genaue Prozent-Effekte (Richtwert ≥ 20 Schaden je Treffer).
 - ☑ Spannweiten der Battleframes wie vorgeschlagen.
 - ~~Vorschlag Claude (1800 / 900 / 1000 …)~~ verworfen.
+
+---
+
+## Block 16 – MVP-ARCs Factory 10
+
+- ☑ (16.1) **Aktive Fähigkeiten nur an der Waffe**; Passiven sind passiv und drängen keinen Typ in eine Fraktion/Schadensart. Passiven prüfen (Lancer war aktiv; Sniper „durchdringend“ erzwingt Kinetik; Conduit setzt eine springende Waffenfähigkeit voraus; Gravitor und Kryostat klingen aktiv).
+- ☑ (16.2) **Factory 10 im MVP: 6 ARCs** – Molok (Bulwark), Kingx (Berserker), Barret (Sniper), Hysterio (Lancer), Trombus (Shielder), Flash (Tempo). Stil F10: gebaut, Werkzeuge, abstrakt-industriell.
+- ☐ (16.3) Konzepte: `werteblaetter-factory10.md`, Rückfragen R1–R5 dort.
