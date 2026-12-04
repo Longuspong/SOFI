@@ -195,7 +195,9 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 | Waffenfähigkeit | Waffe | wird über den **Puls** ausgelöst; **einzige aktive Fähigkeit** eines ARCs |
 | Passive | Typ | Identität: Verhalten + Sonderregel; **immer passiv** |
 
-**Aktiv und passiv [FEST]:** Aktive Fähigkeiten liegen **immer an der Waffe** (Waffenfähigkeit). Typ-Passiven sind passiv (Bedingungen, Auren, periodische Effekte, Verhalten) und dürfen einen Typ nicht in eine bestimmte Fraktion oder Schadensart drängen.
+**Aktiv und passiv [FEST]:** Aktive Fähigkeiten liegen **immer an der Waffe** (Waffenfähigkeit). Typ-Passiven sind passiv (Bedingungen, Auren, periodische Effekte, Verhalten).
+- **Passive und Waffenfähigkeit greifen ineinander** (z. B. Sniper: Passive „erster Schuss auf ein neues Ziel = Volltreffer“, Waffenfähigkeit „Präzisionsschuss“). Deshalb muss **jede Waffe eines Typs** (Signaturwaffe und alle Varianten) eine Fähigkeit haben, die mit der Typ-Passive zusammenspielt bzw. sie auslösen kann.
+- Ein Typ hat in jeder Fraktion **dieselbe Passive** (siehe 4). Passt eine Passive nicht zum Schadensschwerpunkt einer Fraktion, bekommt diese Fraktion den Typ nicht, sondern einen **anderen Typ** (nicht jede Fraktion hat jeden Typ).
 
 **Was die Waffe mitbringt [FEST]** (Werteblatt einer Waffe):
 
@@ -544,7 +546,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 | Typ | Passive | Stärke | Schwäche |
 |---|---|---|---|
 | **Conduit** | *Leitung:* Fähigkeit springt über, +1 Sprung je Gegner mit Statuseffekt | gegen viele Einheiten; Synergie mit Elementen | wenige starke Einheiten, Bulwark |
-| **Lancer** | **[ENTWURF]** *Bündelung:* trifft ein Angriff mehrere Gegner, +10 % je weiterem Ziel (max. +40 %); der Linienangriff liegt an der Waffe | längliche Arenen, Gruppen | verteilte Aufstellungen, runde Arenen |
+| **Lancer** | *Bündelung:* trifft ein Angriff mehrere Gegner, +10 % je weiterem Ziel (max. +40 %); der Linienangriff liegt an der Waffe | längliche Arenen, Gruppen | verteilte Aufstellungen, runde Arenen |
 | **Disruptor** | *Puls-Störung:* Attackpuls −1 / Timepuls +X s / Combatpuls −X | universeller Fähigkeiten-Konter | wenig Schaden |
 | **Gravitor** | zieht Gegner zusammen | Kombo mit Artillery/Conduit | **[OFFEN]** |
 | **Kryostat** | Zonen mit Verlangsamung | Kontrolle von Räumen | **[OFFEN]** |
@@ -673,7 +675,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 **Inhalt:**
 - **Factory 10 [FEST], 6 ARCs** (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Barret** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Flash** (Tempo, Support). Namen sind Arbeitsnamen.
-- Gegner (Solaris): **[OFFEN]** dieselben sechs Typen? (bisher: dieselben Typen → symmetrischer Einstieg)
+- Gegner (Solaris) [FEST: Rahmen]: **6 ARCs, eigene Auswahl** passend zu Sonne/Pflanzen/Energie: 2 Frontliner, 2 DPS (Backline), 2 Supports. **[ENTWURF]** Auswahl siehe Klärungsliste 16.8.
 - Wilde Rudel als Gegner im Terrain
 - Ein Beispiel je Battleframe
 - Eine Operator-Fähigkeit

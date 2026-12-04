@@ -5,6 +5,9 @@
 
 ## Aufbau eines Werteblatts
 
+**Regel [FEST]:** Jede Waffe eines Typs (Signaturwaffe und Varianten) hat eine Fähigkeit, die mit der Typ-Passive zusammenspielt bzw. sie auslösen kann.
+
+
 Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder Teil hat genau seine Aufgabe:
 
 | Teil | Liefert | Quelle |
@@ -114,7 +117,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 ## Hysterio – Lancer (DPS, Energie)
 
 **Typ Lancer**
-- Passive: **offen** (siehe R1); bisher stand dort eine aktive Fähigkeit.
+- Passive *Bündelung:* Trifft ein Angriff mehrere Gegner, ist jeder seiner Treffer um +10 % je weiterem getroffenen Gegner verstärkt (max. +40 %). Greift direkt in Linienangriff und Dauerschnitt.
 - Verhaltensmodifikator: sucht eine Position, aus der möglichst viele Gegner in einer Linie stehen.
 - Körper: humanoid, hoch und schmal. Typ-Aufbau: Kühlrippen am Rücken. Anbaupunkt: **Schulter** (Schultermodul).
 
@@ -191,8 +194,8 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 ## Rückfragen
 
-- **R1 Lancer-Passive:** Die bisherige („Fähigkeit = Strahl durch alle Gegner in einer Linie“) war aktiv; der Linienangriff liegt jetzt an der Waffe. Neue Passive nötig. Vorschlag: *Bündelung* – trifft ein Angriff mehrere Gegner, +10 % je weiterem Ziel (max. +40 %).
+- ☑ **R1** Lancer-Passive *Bündelung* entschieden.
 - **R2 Blutrausch:** „bis +60 % Schaden/Angriffstempo“: beides voll wäre ×2,56. Vorschlag: +60 % nur Schaden; Tempo kommt über die Waffenfähigkeit.
-- **R3 Passive je Fraktion:** Kap. 4 sagt [FEST], dass derselbe Typ in jeder Fraktion **dieselbe Passive** hat. Du möchtest Passiven je Fraktion anpassen können (z. B. Energie-Sniper). Regel ändern zu „gleiche Identität, Passive darf je Fraktion abgewandelt werden“?
-- **R4 Solaris im MVP:** dieselben sechs Typen als Gegner (dann 12 Waffen)?
+- ☑ **R3** Regel bleibt: gleiche Passive je Typ in allen Fraktionen; passt sie nicht, bekommt die Fraktion einen anderen Typ.
+- ☑ **R4** Solaris bekommt eine eigene Auswahl (6 ARCs), siehe Klärungsliste 16.8.
 - **R5 Namen:** „Barret“ (Figur aus Final Fantasy VII; „Barrett“ ist eine Waffenmarke) und „Flash“ (Comicfigur) vor Release prüfen (B.15).
