@@ -413,4 +413,6 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 
 - ☑ (16.1) **Aktive Fähigkeiten nur an der Waffe**; Passiven sind passiv und drängen keinen Typ in eine Fraktion/Schadensart. Passiven prüfen (Lancer war aktiv; Sniper „durchdringend“ erzwingt Kinetik; Conduit setzt eine springende Waffenfähigkeit voraus; Gravitor und Kryostat klingen aktiv).
 - ☑ (16.2) **Factory 10 im MVP: 6 ARCs** – Molok (Bulwark), Kingx (Berserker), Barret (Sniper), Hysterio (Lancer), Trombus (Shielder), Flash (Tempo). Stil F10: gebaut, Werkzeuge, abstrakt-industriell.
+- ☑ (16.4) **Trennung im Werteblatt:** Typ (Passive, Verhalten, Körper) · Battleframes · Signaturwaffe (Werte, Puls, aktive Fähigkeit, Modul). Typ-Passiven werden aus Kap. 6 übernommen, nicht neu erfunden. Beispiel Sniper: Passive „erster Schuss auf neues Ziel = Volltreffer“, Waffenfähigkeit „Präzisionsschuss“ (Attackpuls 4, nächster Angriff = Volltreffer).
+- ☑ (16.5) **Optik:** einfach genug für parametrische Low-Poly-Modelle; Waffe als sichtbares Modul, Waffenvarianten optisch klar unterscheidbar (z. B. Warden: Enterhaken-Kopf ↔ anderes Kopfteil; Sniper: Gewehr mit Knall ↔ Blaster).
 - ☐ (16.3) Konzepte: `werteblaetter-factory10.md`, Rückfragen R1–R5 dort.

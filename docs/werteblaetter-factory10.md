@@ -1,95 +1,97 @@
 # Werteblätter Factory 10 (MVP)
 
-> **[ENTWURF]** Konzepte für die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter und an den Klassen-Schablonen (`game-design.md` 6) ausgerichtet; die Simulation legt sie fest.
+> **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
 
-## Stil Factory 10
+## Aufbau eines Werteblatts
 
-Gebaut statt gewachsen: Industrie- und Werkstattmaschinen, die zu Kampfrobotern umgerüstet wurden. Pressen, Hydraulik, Nieten, Schleifscheiben, Schneidlaser, Förderbänder. Kantige, zweckmäßige Formen mit sichtbaren Bolzen, Warnstreifen und Seriennummern. Jede Waffe ist erkennbar ein **Werkzeug**.
+Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder Teil hat genau seine Aufgabe:
+
+| Teil | Liefert | Quelle |
+|---|---|---|
+| **Typ** | Passive (immer passiv), Verhalten, Zielwahl, **Körper** (Silhouette, Kollisionskreis) | Kap. 6, unverändert übernommen |
+| **Battleframes** | Integrität, Power, Tempo, Rüstung (Schwerpunkt je Klasse, fester Kern HP/Rüstung ↔ SP/Recovery) | 4.1 |
+| **Signaturwaffe** | Schaden, Schadensart, Attackspeed, Reichweite, Durchdringung …, **Puls** und **aktive Fähigkeit**, sichtbares **Waffenmodul** | 5.2 |
+| **Waffenvariante** | andere Spielweise, gleicher Anbaupunkt, erkennbar anderes Waffenmodul | 3.2 (später ausarbeiten) |
+
+## Optik: Körper und Waffenmodul [ENTWURF]
+
+- **Körper = Typ.** Einfache Silhouette aus wenigen Grundkörpern (Low-Poly), damit sie parametrisch erzeugt werden kann. Ein kleiner **Typ-Aufbau** an Kopf, Schulter oder Rücken macht den Typ erkennbar (Kap. 9).
+- **Waffe = eigenes Modul** an einem festen **Anbaupunkt** des Körpers (Hand, Unterarm, Schulter oder beide Hände). Der Körper hält die Waffe sichtbar; die Waffe ist nie in den Körper eingebaut.
+- **Waffenvarianten** nutzen denselben Anbaupunkt und ähneln der Signaturwaffe, unterscheiden sich aber klar an **einem Merkmal**: Kopfteil bzw. Mündung (z. B. Enterhaken statt Klaue), Lauflänge/Form und Projektil bzw. Treffereffekt (Knall + Kugel ↔ Blasterbolzen).
+- **Factory 10:** gebaut, kantig, Werkstatt-Look; Waffen sind erkennbar Werkzeuge. Details (Warnstreifen, Nummern) nur als Farbflächen, nicht als Geometrie.
 
 ## Übersicht
 
-| Name | Typ | Klasse | Waffe | Schadensart | Puls | Rolle im Squad |
+| Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
 |---|---|---|---|---|---|---|
-| **Molok** | Bulwark | Frontliner | Stanzhammer | kinetisch | Combatpuls | hält die Front, bindet Gegner |
-| **Kingx** | Berserker | Frontliner | Trennschleifer | kinetisch | Attackpuls | Nahkampfdruck, wird gefährlicher, je kaputter er ist |
-| **Barret** | Sniper | DPS | Bolzensetzer | kinetisch | Attackpuls | nimmt Schlüsseleinheiten heraus |
-| **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls | Linienschaden, MVP-Element Burnout |
-| **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls | flickt die Schilde der Front |
-| **Flash** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls | beschleunigt das Squad |
-
-Verteilung: 5 × kinetisch, 1 × Energie (F10 ist „gemischt“; Solaris bringt die Energie). Puls-Typen alle drei vertreten.
+| **Molok** | Bulwark | Frontliner | Stanzhammer | kinetisch | Combatpuls | Stanzschlag (Fläche + Provokation) |
+| **Kingx** | Berserker | Frontliner | Trennschleifer | kinetisch | Attackpuls 5 | Überdrehen (Attackspeed, kostet Leben) |
+| **Barret** | Sniper | DPS | Bolzengewehr | kinetisch | Attackpuls 4 | Präzisionsschuss (nächster Angriff = Volltreffer) |
+| **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls 8 s | Dauerschnitt (Strahl in einer Linie) |
+| **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls 10 s | Abdichten (Schild + Shieldgate) |
+| **Flash** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
 
 ---
 
 ## Molok – Bulwark (Frontliner)
 
-**Optik:** breite, gedrungene Hydraulikpresse auf vier stämmigen Beinen; Stanzhammer als rechter Arm. Die Verhärtung zeigt sich an Panzerplatten, die sich Stück für Stück schließen.
+**Typ Bulwark**
+- Passive *Verhärtung:* +3 % Schadensreduktion je erlittenem Treffer, max. 45 %, zerfällt nach 2 s ohne Treffer.
+- Verhalten: hält Position, weicht nie.
+- Körper: breiter, kastiger Rumpf, kurze stämmige Beine. Typ-Aufbau: großer Schulterpanzer (schließt sich sichtbar mit der Verhärtung). Anbaupunkt: **rechter Arm**. Kollisionskreis groß.
 
-**Typ-Passive „Verhärtung“:** +3 % Schadensreduktion je erlittenem Treffer, höchstens 45 %, zerfällt nach 2 s ohne Treffer.
-**Verhalten:** hält Position, weicht nie.
-
-**Waffe „Stanzhammer“:** kinetisch · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden je Treffer (= 10/s).
-
-**Waffenfähigkeit „Stanzschlag“** (Combatpuls: eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100):
-Schlägt auf den Boden: Fläche Radius 1,5 Felder um Molok, 40 Schaden je getroffenem Gegner und **Provokation 2 s**.
-→ Provozierte Gegner schlagen auf ihn ein, das füllt seine Verhärtung und den Combatpuls. Einfacher, lesbarer Kreislauf.
-
-**Battleframes** (Schwerpunkt Frontliner: Mobilität, HP/SP, Synergie; Power überall ×1,0):
+**Battleframes** (Frontliner: Mobilität und HP/SP, Power ×1,0)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
 | Integrität | 3000 | 2500 | 2100 |
 | Tempo | 85 | 100 | 120 |
 | Rüstung | 45 | 35 | 20 |
-| HP / SP | 2400 / 600 | 1500 / 1000 | 840 / 1260 |
 
-Assault-Molok lohnt sich mit **Trombus**: viel Schild, den der Shielder nachfüllt.
+**Signaturwaffe „Stanzhammer“**
+- kinetisch · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
+- Puls: **Combatpuls** (eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100)
+- Fähigkeit **Stanzschlag:** Schlag auf den Boden, Fläche Radius 1,5 Felder, 40 Schaden je Gegner, **Provokation 2 s**. Provozierte schlagen auf ihn ein → Verhärtung und Combatpuls füllen sich.
+- Modul: Hammerkopf am Arm.
 
-**Stärke:** viele kleine Treffer, Dauerdruck. **Schwäche:** große Einzeltreffer (Sniper), Ripper/Korrosion, Statusschaden. **Konter:** Barret-artige Sniper, Leakage.
+**Stärke:** viele kleine Treffer. **Schwäche:** große Einzeltreffer, Korrosion, Statusschaden.
 
 ---
 
 ## Kingx – Berserker (Frontliner)
 
-**Optik:** schlanker als Molok, zwei rotierende Trennscheiben an den Armen; Abluftschlitze im Rumpf glühen mit sinkendem Leben immer heller.
+**Typ Berserker**
+- Passive *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben (Auslegung siehe R2).
+- Verhalten: nächstes Ziel, weicht nie.
+- Körper: humanoid, vorgebeugt, lange Arme. Typ-Aufbau: Abluftschlitze im Rumpf, die mit sinkendem Leben glühen. Anbaupunkt: **beide Unterarme** (paariges Modul).
 
-**Typ-Passive „Blutrausch“:** bis **+60 % Schaden** bei sinkendem Leben (linear: je fehlende 10 % Leben +6 % Verstärkung). Siehe Rückfrage R2.
-**Verhalten:** nächstes Ziel, weicht nie.
-
-**Waffe „Trennschleifer“:** kinetisch · Schlag, **Salve aus 2 Treffern** · Reichweite 1 · Attackspeed 60 · 20 Schaden je Treffer (= 24/s). Über der Frontliner-Schablone (10/s); dafür weniger Integrität.
-
-**Waffenfähigkeit „Überdrehen“** (Attackpuls 5):
-4 s lang +50 % Attackspeed. Kostet **8 % des aktuellen Lebens** (nie tödlich).
-→ Die Maschine überdreht: Der Selbstschaden schiebt ihn tiefer in den Blutrausch.
-
-**Battleframes** (Frontliner; der Unterschied liegt hier vor allem darin, wie schnell er in den Blutrausch kommt):
+**Battleframes** (Frontliner)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
 | Integrität | 2400 | 2000 | 1700 |
 | Tempo | 95 | 110 | 130 |
 | Rüstung | 35 | 25 | 10 |
-| Power | ×1,0 | ×1,0 | ×1,0 |
 
-**Stärke:** lange Kämpfe, Synergie mit Reparatur und Schild. **Schwäche:** Burst, Betäubung, Gegner, die ihn auf Abstand halten. **Konter:** Frost, hoher Einzelschaden.
+**Signaturwaffe „Trennschleifer“**
+- kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 20 Schaden (= 15/s, mit Blutrausch bis ca. 24/s)
+- Puls: **Attackpuls 5**
+- Fähigkeit **Überdrehen:** 4 s lang +50 % Attackspeed; kostet 8 % des aktuellen Lebens (nie tödlich) und schiebt ihn so tiefer in den Blutrausch.
+- Modul: je eine Trennscheibe an den Unterarmen.
+
+**Stärke:** lange Kämpfe, Synergie mit Schild und Reparatur. **Schwäche:** Burst, Betäubung, Abstand.
 
 ---
 
 ## Barret – Sniper (DPS)
 
-**Optik:** kniend auf drei Stützbeinen wie ein Messstativ, langer Bolzensetzer mit Magazin-Trommel; eine Ziellinie zeigt das Ziel.
+**Typ Sniper**
+- Passive *Zielerfassung:* Der erste Schuss auf ein neues Ziel ist ein **Volltreffer**.
+- Verhalten: Zielwahl Support > Specialist > DPS; bleibt auf maximaler Reichweite.
+- Körper: humanoid, schlank, **kniet** beim Schießen. Typ-Aufbau: Zielsensor am Kopf (zeigt die Ziellinie). Anbaupunkt: **beide Hände** (langes Zweihandmodul).
 
-**Typ-Passive „Zielerfassung“:** Der erste Schuss auf ein neues Ziel ist ein **Volltreffer**. (Neu ohne „durchdringend“, siehe R3.)
-**Verhalten:** Zielwahl Support > Specialist > DPS.
-
-**Waffe „Bolzensetzer“:** kinetisch · Kugel · Reichweite 7 · Attackspeed 30 · 170 Schaden je Treffer (= 51/s) · **Durchdringung 20** (schwer und langsam).
-
-**Waffenfähigkeit „Umzielen“** (Attackpuls 4):
-Wählt sofort ein **neues Ziel** nach seiner Zielwahl und feuert einen normalen Angriff darauf. Als erster Schuss auf ein neues Ziel ist er ein Volltreffer.
-→ Alle ca. 13 s ein Volltreffer auf die nächste Schlüsseleinheit.
-
-**Battleframes** (DPS: Spielstil standfest ↔ Glaskanone):
+**Battleframes** (DPS: standfest ↔ Glaskanone)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -98,52 +100,51 @@ Wählt sofort ein **neues Ziel** nach seiner Zielwahl und feuert einen normalen 
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 25 | 10 | 5 |
 
-**Stärke:** schaltet Supports aus. **Schwäche:** langsam; ein Schild schluckt den Volltreffer; Dives. **Konter:** Stalker, Shielder.
+**Signaturwaffe „Bolzengewehr“**
+- kinetisch · Kugel · Reichweite 7 · Attackspeed 30 · 170 Schaden (= 51/s) · **Durchdringung 20**
+- Puls: **Attackpuls 4**
+- Fähigkeit **Präzisionsschuss:** Der nächste normale Angriff ist ein Volltreffer. Zusammen mit der Passive: zweiter Volltreffer auf dasselbe Ziel bzw. doppelter Volltreffer (+200 %) beim ersten Schuss auf ein neues Ziel.
+- Modul: langes Gewehr, ein Schuss, Mündungsfeuer und Knall.
+- Variante (später, als Beispiel für die Optik): **Blaster** (Energie, schnellere Treffer) – gleicher Anbaupunkt, kürzerer Lauf mit leuchtender Mündung, Bolzen statt Kugel.
+
+**Stärke:** schaltet Supports aus. **Schwäche:** langsam; Schilde schlucken den Volltreffer; Dives.
 
 ---
 
 ## Hysterio – Lancer (DPS, Energie)
 
-**Optik:** hoher, schmaler Portalrahmen mit Schneidkopf und Linse; vor dem Schuss glüht eine Zielgerade auf dem Boden.
+**Typ Lancer**
+- Passive: **offen** (siehe R1); bisher stand dort eine aktive Fähigkeit.
+- Verhaltensmodifikator: sucht eine Position, aus der möglichst viele Gegner in einer Linie stehen.
+- Körper: humanoid, hoch und schmal. Typ-Aufbau: Kühlrippen am Rücken. Anbaupunkt: **Schulter** (Schultermodul).
 
-**Typ-Passive „Bündelung“ (neu, siehe R1):** Trifft ein Angriff mehrere Gegner, ist jeder seiner Treffer um **+10 % je weiterem getroffenen Gegner** verstärkt (höchstens +40 %).
-**Verhaltensmodifikator:** sucht eine Position, aus der möglichst viele Gegner in einer Linie stehen.
-
-**Waffe „Schneidlaser“:** Energie · Laser (Aufbauzeit 0,4 s) · trifft **alle Gegner in einer Linie** bis Reichweite 6 · Attackspeed 50 · 30 Schaden je Treffer (= 15/s gegen ein Ziel, mehr gegen Gruppen) · **Element Feuer, Elementarwert 25** (Burnout, das MVP-Element).
-
-**Waffenfähigkeit „Dauerschnitt“** (Timepuls 8 s):
-3 s lang ein Dauerstrahl in einer Linie: alle 0,5 s 40 Schaden je Gegner (6 Ticks = 240 je Ziel), jeder Tick legt Feuer-Belastung an.
-→ Energie macht ihren Schaden vor allem über die Fähigkeit (Balancing-Richtlinie, 4.1).
-
-**Battleframes** (DPS):
+**Battleframes** (DPS)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
 | Integrität | 1250 | 1000 | 800 |
 | Power | ×0,85 | ×1,0 | ×1,2 |
-| Reichweite | 5 | 6 | 6 |
+| Tempo | 110 | 120 | 130 |
 | Rüstung | 25 | 10 | 5 |
 
-**Stärke:** gegen Gruppen und Linien; Burnout blockiert die Schild-Regeneration (stark gegen Assault). **Schwäche:** verteilte Aufstellungen, runde Arenen, Dives während des Dauerstrahls. **Konter:** Stalker, auseinandergezogene Squads.
+**Signaturwaffe „Schneidlaser“**
+- Energie · Laser (Aufbauzeit 0,4 s) · trifft **alle Gegner in einer Linie** bis Reichweite 6 · Attackspeed 50 · 30 Schaden (= 15/s je Ziel) · **Element Feuer, Elementarwert 25** (Burnout = MVP-Element)
+- Puls: **Timepuls 8 s**
+- Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
+- Modul: Laserkopf auf der Schulter; vor dem Schuss glüht die Linie am Boden auf.
+
+**Stärke:** Gruppen und Linien; Burnout blockiert die Schild-Regeneration. **Schwäche:** verteilte Aufstellungen, runde Arenen, Dives.
 
 ---
 
 ## Trombus – Shielder (Support)
 
-Name: Thrombus = Pfropfen, der ein Leck verschließt.
+**Typ Shielder**
+- Passive: gibt der Frontlinie periodisch Schilde. Wert: alle **5 s** erhält der Frontliner mit dem geringsten Schild in % **120 Schildgabe** (Power; Überschuss wird Overshield).
+- Verhalten: bleibt hinter der Frontlinie in Reichweite der Frontliner.
+- Körper: humanoid, kompakt. Typ-Aufbau: Schildprojektor als Rückentank. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Optik:** Wartungsroboter mit zwei Schweiß- und Sprüharmen und einem Tank Dichtschaum auf dem Rücken.
-
-**Typ-Passive (Shielder):** Alle **5 s** erhält der Frontliner-Verbündete mit dem geringsten Schild in % **120 Schildgabe** (skaliert mit Power; Überschuss wird Overshield).
-**Verhalten:** bleibt hinter der Frontlinie in Reichweite der Frontliner.
-
-**Waffe „Nietpistole“:** kinetisch · Bolzen · Reichweite 4 · Attackspeed 100 · 30 Schaden je Treffer (= 30/s).
-
-**Waffenfähigkeit „Abdichten“** (Timepuls 10 s):
-Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **300 Schildgabe** und **4 s lang +20 Shieldgate**.
-→ Die Shielder-Nische: Shieldgate gibt es nur aus solchen Quellen (4.1).
-
-**Battleframes** (Support: Heavy steht vorn und überlebt Fokus, Assault mehr Wirkung):
+**Battleframes** (Support: Heavy steht vorn, Assault mehr Wirkung)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -152,24 +153,24 @@ Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **3
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**Stärke:** hält Assault-Frontliner (Molok) oben, macht Schilde gegen Energie zäh. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben. **Konter:** Solaris-Energiewaffen mit Schildbrecher, Burnout (blockiert nur Regeneration, nicht Schildgabe).
+**Signaturwaffe „Nietpistole“**
+- kinetisch · Bolzen · Reichweite 4 · Attackspeed 100 · 30 Schaden (= 30/s)
+- Puls: **Timepuls 10 s**
+- Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **300 Schildgabe** und **4 s lang +20 Shieldgate**.
+- Modul: kurze, klobige Pistole.
+
+**Stärke:** hält Assault-Frontliner oben, macht Schilde gegen Energie zäh. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben.
 
 ---
 
 ## Flash – Tempo (Support)
 
-**Optik:** schlanker Läufer mit Schwungrad auf dem Rücken, das sich im Takt seiner Aura dreht; Förderband-Muster an den Beinen.
+**Typ Tempo**
+- Passive: Aura **+Angriffstempo**. Wert: Radius 2,5 Felder, **+15 % Attackspeed** für Verbündete und sich selbst (Power).
+- Verhalten: hält sich nah an den meisten Verbündeten.
+- Körper: humanoid, schlank, Läufer. Typ-Aufbau: Schwungrad auf dem Rücken (einfacher Zylinder, dreht sich im Takt). Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Typ-Passive „Taktgeber“ (Tempo):** Aura Radius 2,5 Felder: **+15 % Attackspeed** für Verbündete und sich selbst (skaliert mit Power).
-**Verhalten:** hält sich nah an den meisten Verbündeten.
-
-**Waffe „Schnellnagler“:** kinetisch · Bolzen · Reichweite 4 · Attackspeed 150 · 20 Schaden je Treffer (= 30/s).
-
-**Waffenfähigkeit „Turbo“** (Attackpuls 6):
-4 s lang für alle Verbündeten in Radius 3: **+25 % Attackspeed und +30 % Bewegungstempo**.
-→ Mit seiner eigenen hohen Attackspeed lädt er den Puls schnell; der Turbo beschleunigt wiederum die Attack- und Combatpulse des Squads.
-
-**Battleframes** (Support):
+**Battleframes** (Support)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -178,14 +179,20 @@ Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **3
 | Tempo | 110 | 120 | 135 |
 | Rüstung | 30 | 20 | 5 |
 
-**Stärke:** Kingx, Barret und Molok laden schneller; alles wird schneller. **Schwäche:** Verbündete müssen dicht stehen → Flächenschaden (Artillery, Hysterio-artige Laser); wenig eigener Schaden. **Konter:** Flächenschaden, Frost.
+**Signaturwaffe „Schnellnagler“**
+- kinetisch · Bolzen · Reichweite 4 · Attackspeed 150 · 20 Schaden (= 30/s)
+- Puls: **Attackpuls 6**
+- Fähigkeit **Turbo:** 4 s lang für Verbündete im Radius 3: **+25 % Attackspeed, +30 % Bewegungstempo**.
+- Modul: kompakter Nagler mit Trommel.
+
+**Stärke:** beschleunigt Pulse und Angriffe des ganzen Squads. **Schwäche:** Verbündete stehen dicht → Flächenschaden; wenig eigener Schaden.
 
 ---
 
 ## Rückfragen
 
-- **R1 Lancer-Passive:** Der Strahl war eine aktive Fähigkeit in der Passive. Neu: Linienangriff liegt an der **Waffe**, die Passive ist „Bündelung“ (+10 % je weiterem Ziel im selben Angriff, max. +40 %). Passt das?
-- **R2 Blutrausch:** In den Docs steht „bis +60 % Schaden/Angriffstempo“. Beides zusammen wäre ×2,56. Vorschlag: nur **Schaden** +60 % (linear), das Tempo kommt über „Überdrehen“.
-- **R3 Sniper-Passive:** „durchdringend“ in der Passive zwingt den Sniper zu kinetischen Waffen (Durchdringung gibt es nur bei Kinetik). Ein Solaris-Energiesniper wäre damit ein Regelbruch. Vorschlag: Durchdringung bzw. Schildbrecher gehört an die **Waffe**.
-- **R4 Solaris im MVP:** Bisher „dieselben fünf Typen“. Sollen die Solaris-Gegner jetzt dieselben **sechs** Typen haben (dann 12 Waffen)?
-- **R5 Namen:** „Barret“ ist der Name einer bekannten Spielfigur (Final Fantasy VII), „Barrett“ eine Waffenmarke; „Flash“ ist eine bekannte Comicfigur. Als Arbeitsnamen in Ordnung, vor Release prüfen (B.15).
+- **R1 Lancer-Passive:** Die bisherige („Fähigkeit = Strahl durch alle Gegner in einer Linie“) war aktiv; der Linienangriff liegt jetzt an der Waffe. Neue Passive nötig. Vorschlag: *Bündelung* – trifft ein Angriff mehrere Gegner, +10 % je weiterem Ziel (max. +40 %).
+- **R2 Blutrausch:** „bis +60 % Schaden/Angriffstempo“: beides voll wäre ×2,56. Vorschlag: +60 % nur Schaden; Tempo kommt über die Waffenfähigkeit.
+- **R3 Passive je Fraktion:** Kap. 4 sagt [FEST], dass derselbe Typ in jeder Fraktion **dieselbe Passive** hat. Du möchtest Passiven je Fraktion anpassen können (z. B. Energie-Sniper). Regel ändern zu „gleiche Identität, Passive darf je Fraktion abgewandelt werden“?
+- **R4 Solaris im MVP:** dieselben sechs Typen als Gegner (dann 12 Waffen)?
+- **R5 Namen:** „Barret“ (Figur aus Final Fantasy VII; „Barrett“ ist eine Waffenmarke) und „Flash“ (Comicfigur) vor Release prüfen (B.15).

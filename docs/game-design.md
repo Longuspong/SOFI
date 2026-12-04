@@ -654,7 +654,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 | Spielweise | **Formsprache**: kantig/schwer = defensiv, spitz/schlank = offensiv, rund/schwebend = fähigkeitslastig |
 | Typ | **Körperbau** (z. B. Sniper kniend wie ein Heckenschütze, Artillery mit Spinnenbeinen) + Aufbau an Kopf/Schultern |
 | Battleframe | **Größe und Oberfläche**: Heavy groß, kantig, matt (Stahl) · Balanced glänzend (Legierung) · Assault schlank, halbtransparent leuchtend (Phase) |
-| Waffe | sichtbares Modul + Form/Farbe des Projektils |
+| Waffe | sichtbares **Waffenmodul** an einem festen Anbaupunkt (Hand, Unterarm, Schulter, beide Hände) + Form/Farbe des Projektils. **[FEST]** Waffenvarianten müssen optisch klar unterscheidbar sein. **[ENTWURF]** gleicher Anbaupunkt, ein klares Unterscheidungsmerkmal (Kopfteil/Mündung, Lauf, Projektil) |
 | Team | **Farbe des Bodenrings** – hat immer Vorrang |
 | Fraktion | Farbakzent / Muster |
 | Klasse | kleines Icon an der Lebensleiste (grobe Rolle: Frontliner, DPS, Support, Specialist) |
