@@ -291,7 +291,7 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
 - ☑ (11.2) **Kein klassischer Healer:** Jede Waffe ist eine Schadenswaffe, auch bei Sustainern. Reparatur/Schildgabe nur aus Fähigkeiten oder Passiven. Folge: Terra (6.G) verworfen.
 - ☑ (11.4) **Shieldgate ist kein Grundwert**, auch nicht beim Tank. Schadensreduktion ebenso: beides nur aus Passiven/Fähigkeiten/Buffs, nicht Teil der Grundwerte.
 - ☑ (11.6) **Kein Gewicht:** Push und Pull wirken auf alle ARCs gleich (alles schwere Bots).
-- ☑ (11.7) **Größe / Kollisionskreis** kommt von der **Klasse**.
+- ☑ (11.7) ~~Größe / Kollisionskreis kommt von der Klasse.~~ Ersetzt durch 14.9: vom **Typ**.
 - ☑ (11.8) **Zielwahl und Grundverhalten** kommen von **Klasse und Typ**.
 - ☑ (11.9) Das **Chassis** ist eine **Einstellung**, kein Grundwert: Es verändert Grundwerte, ist aber selbst keiner.
 - ☐ (11.5) **Verbleibende Grundwerte:** max. HP, max. SP, Rüstung, **Recovery**, Power, Bewegungstempo. Merkmale: Klasse, Typ, Fraktion, Frame, Material.
@@ -391,7 +391,7 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 | 14.6 | ☑ erledigt durch 14.1 (eine DPS-Klasse). | – |
 | 14.7 | ☑ **Battleframes je Typ, ohne starre Verhältnisse.** Schwerpunkt je Klasse (Frontliner: Mobilität, HP/SP, Synergie, nicht Schaden; DPS: Spielstil, Schaden, Mobilität). Gleicher Typ anderer Fraktion: gleiche Rollen, nicht zwingend gleiche Werte. Intuitiv bleiben. | – |
 | 14.8 | ☑ ARC (siehe 14.4). | – |
-| 14.9 | **Kollisionskreis:** 11.7 sagt „von der Klasse“. Da Körperbau und Optik jetzt am Typ hängen (Spinnen-Artillery ≠ kniender Sniper), passt er besser zum **Typ**. | Kollisionskreis vom Typ; die Klassen-Schablone gibt einen Richtwert. |
+| 14.9 | ☑ **Kollisionskreis vom Typ** (Körperbau); Battleframe ändert nur die Modellgröße. | – |
 | 14.10 | **Klassen-Schablonen** für die 4 Klassen (ersetzt Block 13) | nach 14.11–14.13 |
 | 14.11 | **Specialist** ☑ definiert: keine klassische Rolle, Battleframes mit Sonderregeln (bis zu drei Rollen), Mechaniken mit Setup-Zwang. Ideen: „Morpher“ (Heavy zäh mit Selbst-Shieldgate, Assault schnell und schadensstark), Schild-zu-Schaden-ARC. | – |
 | 14.12 | ☑ **Support:** Heavy steht vorn und überlebt Fokus, Assault mehr Wirkung und Mobilität, zerbrechlich; Feinheiten nach Typ (Nahkampf-Support Heavy → Richtung Frontliner). | – |
