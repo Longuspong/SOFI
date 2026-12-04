@@ -402,6 +402,7 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 
 ## Block 15 – Klassen-Schablonen (ersetzt Block 13) ☑ (übernommen in `game-design.md` 6)
 
-- ☑ Schablonen bleiben **unscharf**, nur grobe Richtlinie. Frontliner: Integrität 500, Schaden 10/s, Tempo 100, Rüstung 35 · DPS: 200, 50/s, 120, 10 · Support: 350, 30/s, 120, 20. Reichweite kommt von der Waffe.
+- ☑ Schablonen bleiben **unscharf**, nur grobe Richtlinie. Frontliner: Integrität 2500, Schaden 10/s, Tempo 100, Rüstung 35 · DPS: 1000, 50/s, 120, 10 · Support: 1750, 30/s, 120, 20. Reichweite kommt von der Waffe.
+- ☑ (15.1) **Integrität ×5** gegenüber dem ersten Nutzer-Vorschlag (500/200/350 → 2500/1000/1750), Schaden bleibt: Kämpfe ca. 20 s statt 4–5 s; Treffer bleiben groß genug für genaue Prozent-Effekte (Richtwert ≥ 20 Schaden je Treffer).
 - ☑ Spannweiten der Battleframes wie vorgeschlagen.
 - ~~Vorschlag Claude (1800 / 900 / 1000 …)~~ verworfen.

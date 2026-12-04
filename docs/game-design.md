@@ -482,10 +482,13 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 
 | Klasse | Integrität | Schaden | Tempo | Rüstung |
 |---|---|---|---|---|
-| **Frontliner** | 500 | 10 | 100 | 35 |
-| **DPS** | 200 | 50 | 120 | 10 |
-| **Support** | 350 | 30 (+ Wirkung aus Fähigkeit/Passive) | 120 | 20 |
+| **Frontliner** | 2500 | 10 | 100 | 35 |
+| **DPS** | 1000 | 50 | 120 | 10 |
+| **Support** | 1750 | 30 (+ Wirkung aus Fähigkeit/Passive) | 120 | 20 |
 | **Specialist** | keine Schablone; Vergleich mit der nächstliegenden Klasse | | | |
+
+- **Maßstab [FEST]:** Die ARCs sollen Zeit haben, sich zu prügeln und ihre Fähigkeiten mehrmals zu zünden. Richtwert: Ein DPS hält gegen einen gleichwertigen DPS ca. **20 s**, ein Frontliner gegen einen DPS deutlich länger.
+- **Treffergröße:** Ein einzelner Treffer soll nicht unter ca. **20 Schaden** liegen, damit Prozent-Effekte (−5 %, +20 %) trotz Rundung pro Treffer genau bleiben. Schnelle Waffen bekommen deshalb eher mehr Treffer pro Angriff als winzige Einzeltreffer.
 
 Typische Spannweite der Battleframes (Heavy ↔ Assault, Richtwert): Frontliner Integrität ×1,2 ↔ ×0,85, Power gleich, Tempo −15 % ↔ +20 % · DPS Integrität ×1,25 ↔ ×0,8, Power ×0,85 ↔ ×1,2, Tempo ±10 % · Support Integrität ×1,2 ↔ ×0,85, Power ×0,9 ↔ ×1,2, Tempo ±10 %.
 - **Jeder Typ hat seine eigenen drei Battleframes** (Heavy / Balanced / Assault) mit eigenen Werten; der Schwerpunkt der Battleframes hängt von der Klasse ab (siehe 4.1). Gleicher Typ in anderen Fraktionen: nicht zwingend gleiche Werte, aber gleiche Rollen der Battleframes.
