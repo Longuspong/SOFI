@@ -416,3 +416,10 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 - ☑ (16.4) **Trennung im Werteblatt:** Typ (Passive, Verhalten, Körper) · Battleframes · Signaturwaffe (Werte, Puls, aktive Fähigkeit, Modul). Typ-Passiven werden aus Kap. 6 übernommen, nicht neu erfunden. Beispiel Sniper: Passive „erster Schuss auf neues Ziel = Volltreffer“, Waffenfähigkeit „Präzisionsschuss“ (Attackpuls 4, nächster Angriff = Volltreffer).
 - ☑ (16.5) **Optik:** einfach genug für parametrische Low-Poly-Modelle; Waffe als sichtbares Modul, Waffenvarianten optisch klar unterscheidbar (z. B. Warden: Enterhaken-Kopf ↔ anderes Kopfteil; Sniper: Gewehr mit Knall ↔ Blaster).
 - ☐ (16.3) Konzepte: `werteblaetter-factory10.md`, Rückfragen R1–R5 dort.
+- ☑ (16.6) Lancer-Passive **Bündelung**; jede Waffe eines Typs braucht eine Fähigkeit, die zur Typ-Passive passt; Passive je Typ bleibt in allen Fraktionen gleich (sonst anderer Typ).
+
+| # | Frage | Empf. |
+|---|---|---|
+| 16.7 | **Ersatznamen** für Barret und Flash (verwertbar, ohne bekannte Vorbilder) | Sniper: **Kaliber** (Favorit), Gauge, Plumb · Tempo: **Rotor** (Favorit, passt zum Schwungrad), Torque, Takt |
+| 16.8 | **Solaris-MVP** (2 Frontliner, 2 DPS, 2 Supports; Sonne, Pflanzen, Energie, Teamwork, Schilde; wenige Nahkämpfer) | **Baobab** (Bastion) · **Tendril** (Warden, Rankenhaken) · **Zenith** (neuer DPS-Typ *Heliostat*, Energiestrahl, der sich am Ziel aufheizt) · **Flare** (Conduit) · **Chlora** (Medic) · **Bloom** (Pulsar). Details im Chat; Werteblätter nach Freigabe. |
+| 16.9 | **Blutrausch** (offen aus R2): +60 % nur Schaden, Tempo über die Waffenfähigkeit? | Ja |
