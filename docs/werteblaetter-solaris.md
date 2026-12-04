@@ -1,0 +1,186 @@
+# Werteblätter Solaris (MVP)
+
+> **[ENTWURF]** Die sechs Solaris-ARCs des MVP (Auswahl [FEST], Kap. 10). Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
+> Aufbau und Regeln wie in `werteblaetter-factory10.md`. Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
+
+## Optik Solaris [ENTWURF]
+
+- **Sonne, Pflanzen, Kollektoren:** runde und gewachsene Formen, Blattflächen als flache Platten, Kollektorscheiben. Weniger Kanten als Factory 10.
+- Waffen sind erkennbar **Energiegeräte** (Linsen, Spulen, Emitter) oder **Ranken/Wurzeln**; die Waffe ist auch hier ein eigenes Modul am Anbaupunkt.
+- Leuchtende Teile nur als Farbflächen (Emission), nicht als Geometrie.
+
+## Übersicht
+
+| Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
+|---|---|---|---|---|---|---|
+| **Baobab** | Bastion | Frontliner | Schildstoß | Energie | Timepuls 9 s | Wurzeln schlagen (Schutzwall 50 % + Schadensreduktion) |
+| **Tendril** | Warden | Frontliner | Rankenhaken | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation) |
+| **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt) |
+| **Flare** | Conduit | DPS | Lichtbogenwerfer | Energie | Timepuls 7 s | Sonnenkette (springender Blitz) |
+| **Chlora** | Medic | Support | Photonenpistole | Energie | Attackpuls 5 | Photosynthese (Reparatur doppelt, sofort) |
+| **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
+
+**Mischung:** 4 Energie, 2 kinetisch. Solaris spielt damit gegen Rüstung (Heavy) stark, gegen hohe Schilde schwächer (Matrix 4.1). Kinetik bei Tendril und Bloom sorgt dafür, dass Schilde nicht alles abfangen.
+
+---
+
+## Baobab – Bastion (Frontliner)
+
+**Typ Bastion**
+- Passive *Schutzwall:* 25 % des Schadens an Verbündeten im Radius gehen auf ihn.
+- Verhalten: stellt sich zwischen Gegner und Backline.
+- Körper: sehr breit, stammartiger Rumpf, Beine wie Wurzelfüße. Typ-Aufbau: Blätterkrone als Schulterschirm. Anbaupunkt: **linker Arm**. Kollisionskreis groß.
+
+**Battleframes** (Frontliner, ähnlich Molok)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 3000 | 2500 | 2100 |
+| Tempo | 85 | 100 | 120 |
+| Rüstung | 45 | 35 | 20 |
+
+**Signaturwaffe „Schildstoß“**
+- Energie · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
+- Puls: **Timepuls 9 s** (kein Combatpuls: umgeleiteter Schaden ist kein Treffer, er würde den Puls nicht füllen)
+- Fähigkeit **Wurzeln schlagen:** 4 s lang steht er fest (kann nicht verschoben werden), der Schutzwall steigt auf **50 %** und er erhält **25 % Schadensreduktion**.
+- Modul: Schildplatte mit Emitter am Arm; beim Stoß blitzt die Platte auf.
+
+**Stärke:** schützt die Backline gegen Fokusfeuer und Burst. **Schwäche:** Flächenschaden trifft ihn doppelt; Status und Leakage laufen weiter.
+
+---
+
+## Tendril – Warden (Frontliner)
+
+**Typ Warden**
+- Passive *Bindung:* Der nächste ARC bei der Aufstellung erhält +20 % Schaden auf Ziele, die den Warden angreifen. (Die Provokation liegt auf der Waffe.)
+- Verhalten: sucht den gefährlichsten Nahkämpfer.
+- Körper: schlank und lang, gebogene Haltung. Typ-Aufbau: Rankenbündel am Rücken. Anbaupunkt: **rechter Arm**. Kollisionskreis mittel.
+
+**Battleframes** (Frontliner: beweglicher als Baobab)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 2800 | 2400 | 2000 |
+| Tempo | 95 | 110 | 130 |
+| Rüstung | 40 | 30 | 15 |
+
+**Signaturwaffe „Rankenhaken“**
+- kinetisch · Schlag · Reichweite 2 · Attackspeed 50 · 20 Schaden (= 10/s)
+- Puls: **Attackpuls 4**
+- Fähigkeit **Einholen:** zieht den gefährlichsten gegnerischen Nahkämpfer bis zu 3 Felder zu sich heran (Pull) und **provoziert ihn 3 s**. Er greift den Warden an → Bindung greift für den Partner.
+- Modul: lange Ranke mit Hakenspitze am Arm.
+
+**Stärke:** fängt Dives und Berserker ab, Kombo mit dem Partner. **Schwäche:** Fernkampf-Squads; Pull ohne Partner bringt wenig.
+
+---
+
+## Zenith – Heliostat (DPS, Energie)
+
+**Typ Heliostat**
+- Passive *Aufheizen:* je Sekunde ununterbrochen auf demselben Ziel +5 % Schaden (max. +40 % nach 8 s); verfällt bei Zielwechsel.
+- Verhalten: Zielwahl Ziel mit der meisten max. Integrität; wechselt nur bei Neubewertung.
+- Körper: humanoid, aufrecht. Typ-Aufbau: Spiegel-/Kollektorscheibe hinter dem Kopf (glüht mit dem Aufheizen). Anbaupunkt: **beide Hände** (Zweihandmodul).
+
+**Battleframes** (DPS)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 1250 | 1000 | 800 |
+| Power | ×0,85 | ×1,0 | ×1,2 |
+| Tempo | 110 | 120 | 130 |
+| Rüstung | 25 | 10 | 5 |
+
+**Signaturwaffe „Sonnenstrahl“**
+- Energie · Strahl · Reichweite 5 · Attackspeed 150 · 25 Schaden (= 37,5/s, aufgeheizt 52,5/s) · **Element Feuer, Elementarwert 15**
+- Puls: **Timepuls 10 s**
+- Fähigkeit **Brennpunkt:** sofort voll aufgeheizt (+40 %) und 3 s lang +50 % Attackspeed (≈ 79/s in diesem Fenster).
+- Modul: Linsenkanone mit großer Sammellinse vorn.
+
+**Stärke:** Frontliner und lange Duelle; Feuer liefert Status für Flare. **Schwäche:** erzwungener Zielwechsel (Provokation, Bastion, sterbende Ziele); Rüstung wirkt bei Energie nur über die Matrix.
+
+---
+
+## Flare – Conduit (DPS, Energie)
+
+**Typ Conduit**
+- Passive *Leitung:* Fähigkeit springt über, +1 Sprung je Gegner mit Statuseffekt.
+- Verhalten: Ziel mit den meisten Gegnern in Sprungweite.
+- Körper: humanoid, leicht. Typ-Aufbau: Spulenkranz auf den Schultern. Anbaupunkt: **rechte Hand** (Einhandmodul).
+
+**Battleframes** (DPS)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 1250 | 1000 | 800 |
+| Power | ×0,85 | ×1,0 | ×1,2 |
+| Tempo | 110 | 120 | 130 |
+| Rüstung | 25 | 10 | 5 |
+
+**Signaturwaffe „Lichtbogenwerfer“**
+- Energie · Bolzen · Reichweite 5 · Attackspeed 60 · 30 Schaden (= 18/s)
+- Puls: **Timepuls 7 s**
+- Fähigkeit **Sonnenkette:** Blitz mit 80 Schaden, springt 2-mal (+1 je Gegner mit Statuseffekt, max. +3), Sprungweite 2 Felder, jedes Ziel nur einmal.
+- Modul: Emitter mit Spule; Blitze sichtbar als Linie zwischen den Zielen.
+
+**Stärke:** viele Gegner, mit Zeniths Feuer zusammen. **Schwäche:** wenige starke Einheiten, Bulwark; ohne Status nur kurze Ketten.
+
+---
+
+## Chlora – Medic (Support)
+
+**Typ Medic**
+- Passive: repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild. Wert: alle **4 s** **100 Reparatur** (Power).
+- Verhalten: bleibt hinter der Frontlinie, in Reichweite der meisten Verbündeten.
+- Körper: humanoid, kompakt. Typ-Aufbau: Blattfächer am Rücken. Anbaupunkt: **rechte Hand** (Einhandmodul).
+
+**Battleframes** (Support, wie Trombus)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 2100 | 1750 | 1500 |
+| Power | ×0,9 | ×1,0 | ×1,2 |
+| Tempo | 110 | 120 | 130 |
+| Rüstung | 30 | 20 | 5 |
+
+**Signaturwaffe „Photonenpistole“**
+- Energie · Bolzen · Reichweite 4 · Attackspeed 100 · 30 Schaden (= 30/s)
+- Puls: **Attackpuls 5**
+- Fähigkeit **Photosynthese:** löst die Passive sofort mit **doppelter Menge** aus (200 Reparatur).
+- Modul: kleine Pistole mit Lichtkristall.
+
+**Stärke:** lange Kämpfe, verteilter Schaden. **Schwäche:** Burst, Reparaturblockade.
+
+---
+
+## Bloom – Pulsar (Support)
+
+**Typ Pulsar**
+- Passive: lädt regelmäßig den Puls von Verbündeten in der Nähe. Wert: alle **6 s** Puls-Ladung für Verbündete im **Radius 3**: Attackpuls +1, Timepuls −1 s, Combatpuls +10.
+- Verhalten: hält sich in der Mitte des eigenen Squads.
+- Körper: rundlich, Blütenform. Typ-Aufbau: Blütenkelch auf dem Rücken (öffnet sich beim Laden). Anbaupunkt: **rechte Hand**.
+
+**Battleframes** (Support)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 2100 | 1750 | 1500 |
+| Power | ×0,9 | ×1,0 | ×1,2 |
+| Tempo | 110 | 120 | 130 |
+| Rüstung | 30 | 20 | 5 |
+
+**Signaturwaffe „Pollenwerfer“**
+- kinetisch · Bolzen · Reichweite 4 · Attackspeed 120 · 25 Schaden (= 30/s)
+- Puls: **Attackpuls 6**
+- Fähigkeit **Erblühen:** löst die Passive sofort aus (Timer der Passive läuft weiter).
+- Modul: kurzer Werfer mit Kapselmagazin.
+
+**Stärke:** Squads mit starken Fähigkeiten (Flare, Zenith, Baobab). **Schwäche:** Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen).
+
+---
+
+## Rückfragen [OFFEN]
+
+- **S1** Baobab: Schutzwall 50 % + 25 % Reduktion für 4 s – zu stark zusammen mit Chlora?
+- **S2** Tendril: Battleframes beweglicher als Baobab (Tempo 110 statt 100) – passt das als Frontliner-Spielraum?
+- **S3** Bloom: Waffe kinetisch (Gegengewicht zu 4× Energie) – oder doch Energie?
+- **S4** Pulsar-Passive: Bekommt Bloom selbst auch Puls-Ladung?

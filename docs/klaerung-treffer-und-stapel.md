@@ -412,7 +412,7 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 ## Block 16 – MVP-ARCs Factory 10
 
 - ☑ (16.1) **Aktive Fähigkeiten nur an der Waffe**; Passiven sind passiv und drängen keinen Typ in eine Fraktion/Schadensart. Passiven prüfen (Lancer war aktiv; Sniper „durchdringend“ erzwingt Kinetik; Conduit setzt eine springende Waffenfähigkeit voraus; Gravitor und Kryostat klingen aktiv).
-- ☑ (16.2) **Factory 10 im MVP: 6 ARCs** – Molok (Bulwark), Kingx (Berserker), Barret (Sniper), Hysterio (Lancer), Trombus (Shielder), Flash (Tempo). Stil F10: gebaut, Werkzeuge, abstrakt-industriell.
+- ☑ (16.2) **Factory 10 im MVP: 6 ARCs** – Molok (Bulwark), Kingx (Berserker), Kaliber (Sniper), Hysterio (Lancer), Trombus (Shielder), Rotor (Tempo). Stil F10: gebaut, Werkzeuge, abstrakt-industriell.
 - ☑ (16.4) **Trennung im Werteblatt:** Typ (Passive, Verhalten, Körper) · Battleframes · Signaturwaffe (Werte, Puls, aktive Fähigkeit, Modul). Typ-Passiven werden aus Kap. 6 übernommen, nicht neu erfunden. Beispiel Sniper: Passive „erster Schuss auf neues Ziel = Volltreffer“, Waffenfähigkeit „Präzisionsschuss“ (Attackpuls 4, nächster Angriff = Volltreffer).
 - ☑ (16.5) **Optik:** einfach genug für parametrische Low-Poly-Modelle; Waffe als sichtbares Modul, Waffenvarianten optisch klar unterscheidbar (z. B. Warden: Enterhaken-Kopf ↔ anderes Kopfteil; Sniper: Gewehr mit Knall ↔ Blaster).
 - ☐ (16.3) Konzepte: `werteblaetter-factory10.md`, Rückfragen R1–R5 dort.
@@ -420,6 +420,6 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 
 | # | Frage | Empf. |
 |---|---|---|
-| 16.7 | **Ersatznamen** für Barret und Flash (verwertbar, ohne bekannte Vorbilder) | Sniper: **Kaliber** (Favorit), Gauge, Plumb · Tempo: **Rotor** (Favorit, passt zum Schwungrad), Torque, Takt |
-| 16.8 | **Solaris-MVP** (2 Frontliner, 2 DPS, 2 Supports; Sonne, Pflanzen, Energie, Teamwork, Schilde; wenige Nahkämpfer) | **Baobab** (Bastion) · **Tendril** (Warden, Rankenhaken) · **Zenith** (neuer DPS-Typ *Heliostat*, Energiestrahl, der sich am Ziel aufheizt) · **Flare** (Conduit) · **Chlora** (Medic) · **Bloom** (Pulsar). Details im Chat; Werteblätter nach Freigabe. |
-| 16.9 | **Blutrausch** (offen aus R2): +60 % nur Schaden, Tempo über die Waffenfähigkeit? | Ja |
+| 16.7 | ☑ Barret → **Kaliber**, Flash → **Rotor**. | – |
+| 16.8 | ☑ Solaris-MVP: Baobab (Bastion), Tendril (Warden), Zenith (neuer DPS-Typ Heliostat), Flare (Conduit), Chlora (Medic), Bloom (Pulsar). Werteblätter: `werteblaetter-solaris.md`. | – |
+| 16.9 | ☑ Blutrausch bleibt vorerst wie in Kap. 6; Balancing später. | – |

@@ -547,6 +547,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 |---|---|---|---|
 | **Conduit** | *Leitung:* Fähigkeit springt über, +1 Sprung je Gegner mit Statuseffekt | gegen viele Einheiten; Synergie mit Elementen | wenige starke Einheiten, Bulwark |
 | **Lancer** | *Bündelung:* trifft ein Angriff mehrere Gegner, +10 % je weiterem Ziel (max. +40 %); der Linienangriff liegt an der Waffe | längliche Arenen, Gruppen | verteilte Aufstellungen, runde Arenen |
+| **Heliostat** | *Aufheizen:* je Sekunde ununterbrochen auf demselben Ziel +5 % Schaden (max. +40 %); weg bei Zielwechsel. Gegenstück zum Sniper (Dranbleiben statt erster Schuss) | Ziele mit viel Integrität, lange Duelle | alles, was den Zielwechsel erzwingt: Provokation, Umleiten (Bastion), sterbende Ziele |
 | **Disruptor** | *Puls-Störung:* Attackpuls −1 / Timepuls +X s / Combatpuls −X | universeller Fähigkeiten-Konter | wenig Schaden |
 | **Gravitor** | zieht Gegner zusammen | Kombo mit Artillery/Conduit | **[OFFEN]** |
 | **Kryostat** | Zonen mit Verlangsamung | Kontrolle von Räumen | **[OFFEN]** |
@@ -569,7 +570,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 | Typ | Passive | Schwäche |
 |---|---|---|
 | **Tempo** | Aura: +Angriffstempo (stark mit Hit-/Combatpuls) | Verbündete müssen dicht stehen → Artillery/Conduit |
-| **Pulsar** | beschleunigt den Puls von Verbündeten; Gegenstück zum Disruptor | **[OFFEN]** |
+| **Pulsar** | lädt regelmäßig den Puls von Verbündeten in seiner Nähe; Gegenstück zum Disruptor | Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen) |
 | **Breaker** | Debuffs: Rüstung runter, Anfälligkeit für Statuseffekte | **[OFFEN]** |
 
 Reparaturverstärker und Debuffs gehören zu den verstärkenden Supports oder kommen über Statuseffekte.
@@ -674,8 +675,8 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 2. **Skelett aller Screens:** Hauptmenü mit allen Tabs (Anpassung angedeutet), Sternkarte, eine Fraktion, Story-Menü, Areal-Menü, ein prozedurales Terrain, eine Arena, Basis angedeutet.
 
 **Inhalt:**
-- **Factory 10 [FEST], 6 ARCs** (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Barret** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Flash** (Tempo, Support). Namen sind Arbeitsnamen.
-- Gegner (Solaris) [FEST: Rahmen]: **6 ARCs, eigene Auswahl** passend zu Sonne/Pflanzen/Energie: 2 Frontliner, 2 DPS (Backline), 2 Supports. **[ENTWURF]** Auswahl siehe Klärungsliste 16.8.
+- **Factory 10 [FEST], 6 ARCs** (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Kaliber** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Rotor** (Tempo, Support). Namen sind Arbeitsnamen.
+- **Solaris [FEST], 6 ARCs, eigene Auswahl** (Werteblätter: `werteblaetter-solaris.md`): **Baobab** (Bastion, Frontliner), **Tendril** (Warden, Frontliner), **Zenith** (Heliostat, DPS), **Flare** (Conduit, DPS), **Chlora** (Medic, Support), **Bloom** (Pulsar, Support).
 - Wilde Rudel als Gegner im Terrain
 - Ein Beispiel je Battleframe
 - Eine Operator-Fähigkeit
@@ -688,7 +689,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
 2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve der Kernschmelze
 3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
-4. **Werteblätter** für die MVP-ARCs (Factory 10: Entwurf in `werteblaetter-factory10.md`; Solaris offen), Klassen-Schablonen erledigt (6)
+4. **Werteblätter** für die MVP-ARCs (Entwürfe: `werteblaetter-factory10.md`, `werteblaetter-solaris.md`), Klassen-Schablonen erledigt (6)
 5. **Eine Operator-Fähigkeit** fürs MVP
 6. **Mindestens ein Element** fürs MVP; Deckel der Schadensreduktion; Rundungsregel
 7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen

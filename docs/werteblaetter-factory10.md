@@ -30,10 +30,10 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 |---|---|---|---|---|---|---|
 | **Molok** | Bulwark | Frontliner | Stanzhammer | kinetisch | Combatpuls | Stanzschlag (Fläche + Provokation) |
 | **Kingx** | Berserker | Frontliner | Trennschleifer | kinetisch | Attackpuls 5 | Überdrehen (Attackspeed, kostet Leben) |
-| **Barret** | Sniper | DPS | Bolzengewehr | kinetisch | Attackpuls 4 | Präzisionsschuss (nächster Angriff = Volltreffer) |
+| **Kaliber** | Sniper | DPS | Bolzengewehr | kinetisch | Attackpuls 4 | Präzisionsschuss (nächster Angriff = Volltreffer) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls 8 s | Dauerschnitt (Strahl in einer Linie) |
 | **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls 10 s | Abdichten (Schild + Shieldgate) |
-| **Flash** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
+| **Rotor** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
 
 ---
 
@@ -65,7 +65,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 ## Kingx – Berserker (Frontliner)
 
 **Typ Berserker**
-- Passive *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben (Auslegung siehe R2).
+- Passive *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben (genaue Auslegung beim Balancing).
 - Verhalten: nächstes Ziel, weicht nie.
 - Körper: humanoid, vorgebeugt, lange Arme. Typ-Aufbau: Abluftschlitze im Rumpf, die mit sinkendem Leben glühen. Anbaupunkt: **beide Unterarme** (paariges Modul).
 
@@ -87,7 +87,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 ---
 
-## Barret – Sniper (DPS)
+## Kaliber – Sniper (DPS)
 
 **Typ Sniper**
 - Passive *Zielerfassung:* Der erste Schuss auf ein neues Ziel ist ein **Volltreffer**.
@@ -166,7 +166,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 ---
 
-## Flash – Tempo (Support)
+## Rotor – Tempo (Support)
 
 **Typ Tempo**
 - Passive: Aura **+Angriffstempo**. Wert: Radius 2,5 Felder, **+15 % Attackspeed** für Verbündete und sich selbst (Power).
@@ -195,7 +195,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 ## Rückfragen
 
 - ☑ **R1** Lancer-Passive *Bündelung* entschieden.
-- **R2 Blutrausch:** „bis +60 % Schaden/Angriffstempo“: beides voll wäre ×2,56. Vorschlag: +60 % nur Schaden; Tempo kommt über die Waffenfähigkeit.
 - ☑ **R3** Regel bleibt: gleiche Passive je Typ in allen Fraktionen; passt sie nicht, bekommt die Fraktion einen anderen Typ.
 - ☑ **R4** Solaris bekommt eine eigene Auswahl (6 ARCs), siehe Klärungsliste 16.8.
-- **R5 Namen:** „Barret“ (Figur aus Final Fantasy VII; „Barrett“ ist eine Waffenmarke) und „Flash“ (Comicfigur) vor Release prüfen (B.15).
+- ☑ **R5** Namen: Barret → **Kaliber**, Flash → **Rotor** (Namensrisiko).
+- ☑ **R2** Blutrausch bleibt vorerst wie in Kap. 6; Balancing später.

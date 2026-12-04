@@ -11,3 +11,4 @@ Der Spieler erkundet mit seinem Mutterschiff prozedurale Areale und schickt sein
 - [Tech- und Style-Doc](docs/tech-and-style.md) – Stack, Architektur, Grafikstil, Bedienung
 - [Glossar](docs/glossar.md) – verbindliche Begriffe
 - [Werteblätter Factory 10](docs/werteblaetter-factory10.md) – MVP-ARCs (Entwurf)
+- [Werteblätter Solaris](docs/werteblaetter-solaris.md) – MVP-ARCs (Entwurf)
