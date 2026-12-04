@@ -477,10 +477,21 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 
 - **Optik und Lesbarkeit hängen am Typ**, nicht an der Klasse (Körperbau, Rolle des Typs). Ein Energie-DPS wie der Conduit bekommt eine passende Optik über seinen Typ.
 - **Klassen-Grundwerte sind eine Vorschlagsschablone** fürs Balancing, keine festen Werte: Wer einem Typ mehr Integrität gibt als die Schablone, gleicht das an anderer Stelle aus (weniger Schaden, Attackspeed oder Tempo).
+
+**Klassen-Schablonen [FEST: bewusst unscharf, nur grobe Richtlinie]** (Balanced; Schaden = Rohschaden pro Sekunde; Tempo 100 = 1 Feld/s; Reichweite kommt von der Waffe):
+
+| Klasse | Integrität | Schaden | Tempo | Rüstung |
+|---|---|---|---|---|
+| **Frontliner** | 500 | 10 | 100 | 35 |
+| **DPS** | 200 | 50 | 120 | 10 |
+| **Support** | 350 | 30 (+ Wirkung aus Fähigkeit/Passive) | 120 | 20 |
+| **Specialist** | keine Schablone; Vergleich mit der nächstliegenden Klasse | | | |
+
+Typische Spannweite der Battleframes (Heavy ↔ Assault, Richtwert): Frontliner Integrität ×1,2 ↔ ×0,85, Power gleich, Tempo −15 % ↔ +20 % · DPS Integrität ×1,25 ↔ ×0,8, Power ×0,85 ↔ ×1,2, Tempo ±10 % · Support Integrität ×1,2 ↔ ×0,85, Power ×0,9 ↔ ×1,2, Tempo ±10 %.
 - **Jeder Typ hat seine eigenen drei Battleframes** (Heavy / Balanced / Assault) mit eigenen Werten; der Schwerpunkt der Battleframes hängt von der Klasse ab (siehe 4.1). Gleicher Typ in anderen Fraktionen: nicht zwingend gleiche Werte, aber gleiche Rollen der Battleframes.
 
 **Specialist [FEST]:** ARCs, die nicht in eine klassische Rolle fallen oder eine Sonderregel haben, z. B.:
-- **Battleframes mit Sonderregeln**, bis hin zu drei völlig verschiedenen Rollen (Idee „Transformer“, Arbeitsname: Heavy mit extrem viel Integrität und Shieldgate aus der eigenen Waffenfähigkeit, Assault mit kaum Integrität, aber viel Beweglichkeit und Schaden).
+- **Battleframes mit Sonderregeln**, bis hin zu drei völlig verschiedenen Rollen (Idee „Morpher“, Arbeitsname: Heavy mit extrem viel Integrität und Shieldgate aus der eigenen Waffenfähigkeit, Assault mit kaum Integrität, aber viel Beweglichkeit und Schaden).
 - **Mechaniken, die ein bestimmtes Setup brauchen**, auch wenn die Rolle eigentlich klar ist (Idee: ein ARC, der seinen eigenen Schild verbraucht, um seinen Schaden zu verstärken; ohne externen Shielder schadet er sich vor allem selbst).
 - Kontrolle und Puls-Manipulation, die in kein anderes Raster passen.
 
