@@ -393,7 +393,36 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 | 14.8 | ☑ ARC (siehe 14.4). | – |
 | 14.9 | **Kollisionskreis:** 11.7 sagt „von der Klasse“. Da Körperbau und Optik jetzt am Typ hängen (Spinnen-Artillery ≠ kniender Sniper), passt er besser zum **Typ**. | Kollisionskreis vom Typ; die Klassen-Schablone gibt einen Richtwert. |
 | 14.10 | **Klassen-Schablonen** für die 4 Klassen (ersetzt Block 13) | nach 14.11–14.13 |
-| 14.11 | **Specialist** ☑ definiert: keine klassische Rolle, Battleframes mit Sonderregeln (bis zu drei Rollen), Mechaniken mit Setup-Zwang. Ideen: „Wandler“ (Heavy zäh mit Selbst-Shieldgate, Assault schnell und schadensstark), Schild-zu-Schaden-ARC. | – |
-| 14.12 | **Schwerpunkt der Battleframes beim Support** | Heavy: steht selbst weiter vorn und überlebt Fokus; Assault: stärkere Wirkung (Power auf Reparatur/Buffs) und mehr Mobilität, aber zerbrechlich. |
-| 14.13 | Bleibt die **Art der Verteidigung** als einzige feste Konstante (Heavy = HP/Rüstung, Assault = SP/Recovery) bei allen Typen gleich? | Ja: Das ist der intuitive Kern; alles andere (Integrität, Power, Tempo, Reichweite …) setzt der Typ nach Klassen-Schwerpunkt. Werte innerhalb der Richtung frei. |
-| 14.14 | Name der Idee „Adapter“ kollidiert mit dem F10-Trait *Adapter* (7.2). | Arbeitsname **Wandler**. |
+| 14.11 | **Specialist** ☑ definiert: keine klassische Rolle, Battleframes mit Sonderregeln (bis zu drei Rollen), Mechaniken mit Setup-Zwang. Ideen: „Transformer“ (Heavy zäh mit Selbst-Shieldgate, Assault schnell und schadensstark), Schild-zu-Schaden-ARC. | – |
+| 14.12 | ☑ **Support:** Heavy steht vorn und überlebt Fokus, Assault mehr Wirkung und Mobilität, zerbrechlich; Feinheiten nach Typ (Nahkampf-Support Heavy → Richtung Frontliner). | – |
+| 14.13 | ☑ **Fester Kern:** Art der Verteidigung immer gleich gerichtet (Heavy = HP/Rüstung, Assault = SP/Recovery). | – |
+| 14.14 | ☑ Arbeitsname **Transformer**. Hinweis: „Transformers“ ist eine eingetragene Marke (Hasbro); für den finalen Namen in der Namensrunde (B.15) ersetzen, z. B. **Shifter**. | – |
+
+---
+
+## Block 15 – Klassen-Schablonen (ersetzt Block 13)
+
+Die Schablone ist der **Vergleichswert** für einen neuen Typ (14.3): Wer darüber liegt, gibt woanders ab. Alle Zahlen Platzhalter. Bezugsgröße für Schaden ist der **Referenz-Schaden** = Rohschaden pro Sekunde aus normalen Angriffen und Fähigkeiten, gemittelt über 20 s.
+
+Maßstab: Ein Balanced-DPS hält allein gegen einen Balanced-DPS ca. 15–20 s (Kämpfe enden deutlich vor der Kernschmelze bei 90 s).
+
+| Wert (Balanced) | Frontliner | DPS | Support | Specialist |
+|---|---|---|---|---|
+| Integrität (HP + SP) | **1800** | **900** | **1000** | keine Schablone; Vergleich mit der nächstliegenden Klasse |
+| Referenz-Schaden (Rohschaden/s) | **25** | **60** | **30** + Hauptwirkung (Reparatur, Schild, Buff) | 〃 |
+| Bewegungstempo (100 = 1 Feld/s) | **90** | **110** | **100** | 〃 |
+| Reichweite | 1 (Nahkampf) | 1–7 | 1–5 | 〃 |
+| Rüstung Heavy / Balanced / Assault | **50 / 35 / 20** | **30 / 15 / 5** | **35 / 20 / 5** | 〃 |
+| SP-Anteil Heavy / Balanced / Assault | 20 / 40 / 60 % (fester Kern, alle Klassen) | 〃 | 〃 | 〃 |
+| Recovery Heavy / Balanced / Assault | 65 / 100 / 200 (fester Kern) | 〃 | 〃 | 〃 |
+| Kollisionskreis (Richtwert, Feld-Radius) | 0,45 | 0,35 | 0,35 | 〃 |
+
+**Typische Spannweite der Battleframes je Klasse** (Richtwert für Heavy ↔ Assault, kein festes Verhältnis):
+
+| Klasse | Integrität | Power | Tempo | Sonst |
+|---|---|---|---|---|
+| Frontliner | ×1,2 ↔ ×0,85 | **gleich** (×1,0) | −15 % ↔ +20 % | HP/SP-Aufteilung ist der Hauptunterschied |
+| DPS | ×1,25 ↔ ×0,8 | ×0,85 ↔ ×1,2 | −10 % ↔ +10 % | je Typ auch Reichweite oder Attackspeed |
+| Support | ×1,2 ↔ ×0,85 | ×0,9 ↔ ×1,2 | −10 % ↔ +10 % | Power wirkt vor allem auf Reparatur/Buffs |
+
+Prüfstein fürs Balancing: Haltbarkeit × Referenz-Schaden (bzw. × Hauptwirkung beim Support) sollte innerhalb einer Klasse über die drei Battleframes ungefähr gleich bleiben; beim Frontliner zählt stattdessen, dass jeder Battleframe in einem anderen Setup der beste ist.

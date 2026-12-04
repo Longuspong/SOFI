@@ -126,6 +126,8 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 
 **Keine starren Verhältnisse [FEST].** Ein Heavy-Battleframe ist nicht einfach „+25 % Integrität, −20 % Schaden“. Was ein Battleframe verändert, setzt **jeder Typ individuell**, und der **Schwerpunkt hängt von der Klasse ab**. Es soll trotzdem **intuitiv** bleiben, welche Werte sich vermutlich ändern; niemand soll für jeden Typ die Battleframe-Mechanik neu lernen müssen.
 
+**Fester Kern [FEST]:** Die **Art der Verteidigung** läuft bei allen Typen in dieselbe Richtung: **Heavy = Leben und Rüstung**, **Assault = Schild und schnelle Recovery**, Balanced dazwischen. Das Prinzip lernt man einmal und kann es überall anwenden; die genauen Zahlen setzt der Typ. Alles andere (Integrität, Power, Tempo, Reichweite …) richtet sich nach dem Schwerpunkt der Klasse.
+
 **Grundmuster (Richtwerte, kein festes Verhältnis):**
 
 | Battleframe | Tendenz | Art der Verteidigung | Optik (früher Material) |
@@ -140,7 +142,7 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 |---|---|
 | **Frontliner** [FEST] | **Nicht** um Schaden (ein Assault-Tank wird kein DPS). Es geht um **Mobilität**, um die **Aufteilung HP ↔ SP** und um **Synergie**: Mit einem starken Shielder kann Assault wegen der Schild-Verteilung sinnvoll sein. |
 | **DPS** [FEST] | Um den **Spielstil**: standfest gegen Glaskanone, Schaden und Mobilität. Beispiel Sniper: standfester Sniper oder glaskanonenartiger mit mehr Schaden. Beispiel Stalker: Heavy nimmt viel Mobilität und gibt viel Integrität; Assault stellt den Schaden in den Mittelpunkt. Die Artillery darf drei Battleframes haben, die sich **weniger** unterscheiden. |
-| **Support** [ENTWURF] | siehe Klärungsliste 14.12 |
+| **Support** [FEST] | **Heavy:** steht selbst weiter vorn und überlebt Fokusfeuer · **Assault:** stärkere Wirkung (Power auf Reparatur, Schildgabe, Buffs) und mehr Mobilität, aber zerbrechlich. Feinheiten nach Typ: Ein Nahkampf-Support geht bei Heavy Richtung Frontliner, bei Assault Richtung mehr Support-Wirkung; ein Fernkampf-Support entsprechend. |
 | **Specialist** | darf Battleframes mit **Sonderregeln** haben, bis hin zu drei völlig verschiedenen Rollen (siehe 6) |
 
 - **Typ und Fraktion [FEST]:** Jeder Typ hat seine eigenen Battleframes; die Werte stehen je **Typ × Battleframe** im Werteblatt. ARCs **desselben Typs aus verschiedenen Fraktionen** müssen nicht genau dieselben Werte haben, aber ihre Battleframes füllen **dieselben Rollen** aus. Die Battleframes einer Artillery dürfen ganz anders aussehen als die eines Snipers.
@@ -478,7 +480,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 - **Jeder Typ hat seine eigenen drei Battleframes** (Heavy / Balanced / Assault) mit eigenen Werten; der Schwerpunkt der Battleframes hängt von der Klasse ab (siehe 4.1). Gleicher Typ in anderen Fraktionen: nicht zwingend gleiche Werte, aber gleiche Rollen der Battleframes.
 
 **Specialist [FEST]:** ARCs, die nicht in eine klassische Rolle fallen oder eine Sonderregel haben, z. B.:
-- **Battleframes mit Sonderregeln**, bis hin zu drei völlig verschiedenen Rollen (Idee „Wandler“: Heavy mit extrem viel Integrität und Shieldgate aus der eigenen Waffenfähigkeit, Assault mit kaum Integrität, aber viel Beweglichkeit und Schaden).
+- **Battleframes mit Sonderregeln**, bis hin zu drei völlig verschiedenen Rollen (Idee „Transformer“, Arbeitsname: Heavy mit extrem viel Integrität und Shieldgate aus der eigenen Waffenfähigkeit, Assault mit kaum Integrität, aber viel Beweglichkeit und Schaden).
 - **Mechaniken, die ein bestimmtes Setup brauchen**, auch wenn die Rolle eigentlich klar ist (Idee: ein ARC, der seinen eigenen Schild verbraucht, um seinen Schaden zu verstärken; ohne externen Shielder schadet er sich vor allem selbst).
 - Kontrolle und Puls-Manipulation, die in kein anderes Raster passen.
 
