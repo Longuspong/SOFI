@@ -387,9 +387,13 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 
 | # | Frage | Empf. |
 |---|---|---|
-| 14.5 | **Zuordnung der Typen** | Frontliner: Bastion, Warden, Bulwark, Berserker, Ripper · DPS: Sniper, Flankierer, Artillery, Stalker, Conduit, Lancer · Support: Medic, Shielder, Tempo, Pulsar, Breaker (Recycler später) · Specialist: Disruptor, Gravitor, Kryostat, Resonator. Grenzfall Stalker (DPS oder Specialist). |
+| 14.5 | ☑ Zuordnung wie vorgeschlagen; **Stalker → DPS**. Keine Trennung Melee/Ranged-DPS. Specialist-Typen werden bei der Auswahl (B.9) geschärft. | – |
 | 14.6 | ☑ erledigt durch 14.1 (eine DPS-Klasse). | – |
-| 14.7 | ☑ **Jeder Typ hat eigene, feste Battleframes** (Werte je Typ × Battleframe, für alle ARCs des Typs gleich, jeder Fraktion). Die Klassen-Schablone ist nur Vergleichswert. | – |
+| 14.7 | ☑ **Battleframes je Typ, ohne starre Verhältnisse.** Schwerpunkt je Klasse (Frontliner: Mobilität, HP/SP, Synergie, nicht Schaden; DPS: Spielstil, Schaden, Mobilität). Gleicher Typ anderer Fraktion: gleiche Rollen, nicht zwingend gleiche Werte. Intuitiv bleiben. | – |
 | 14.8 | ☑ ARC (siehe 14.4). | – |
 | 14.9 | **Kollisionskreis:** 11.7 sagt „von der Klasse“. Da Körperbau und Optik jetzt am Typ hängen (Spinnen-Artillery ≠ kniender Sniper), passt er besser zum **Typ**. | Kollisionskreis vom Typ; die Klassen-Schablone gibt einen Richtwert. |
-| 14.10 | **Klassen-Schablonen** für die 4 Klassen (ersetzt Block 13) | Kommt als nächster Schritt. |
+| 14.10 | **Klassen-Schablonen** für die 4 Klassen (ersetzt Block 13) | nach 14.11–14.13 |
+| 14.11 | **Specialist** ☑ definiert: keine klassische Rolle, Battleframes mit Sonderregeln (bis zu drei Rollen), Mechaniken mit Setup-Zwang. Ideen: „Wandler“ (Heavy zäh mit Selbst-Shieldgate, Assault schnell und schadensstark), Schild-zu-Schaden-ARC. | – |
+| 14.12 | **Schwerpunkt der Battleframes beim Support** | Heavy: steht selbst weiter vorn und überlebt Fokus; Assault: stärkere Wirkung (Power auf Reparatur/Buffs) und mehr Mobilität, aber zerbrechlich. |
+| 14.13 | Bleibt die **Art der Verteidigung** als einzige feste Konstante (Heavy = HP/Rüstung, Assault = SP/Recovery) bei allen Typen gleich? | Ja: Das ist der intuitive Kern; alles andere (Integrität, Power, Tempo, Reichweite …) setzt der Typ nach Klassen-Schwerpunkt. Werte innerhalb der Richtung frei. |
+| 14.14 | Name der Idee „Adapter“ kollidiert mit dem F10-Trait *Adapter* (7.2). | Arbeitsname **Wandler**. |

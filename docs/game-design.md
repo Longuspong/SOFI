@@ -107,7 +107,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 | 1 | **Klasse** | fest | Rolle, Stat-Profil, Grundverhalten |
 | 2 | **Typ** | fest | **eine** passive Identitätsmechanik + Verhaltensmodifikator |
 | 3 | **Fraktion** | fest | Herkunft → Signaturwaffe, Optik, Fraktions-Trait |
-| 4 | **Battleframe** | je ARC (wird mitgefangen) | Heavy / Balanced / Assault: Integrität ↔ Power, Art der Verteidigung, Tempo |
+| 4 | **Battleframe** | je ARC (wird mitgefangen) | Heavy / Balanced / Assault: Werte je Typ, Schwerpunkt je Klasse |
 | 5 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Squad-Größe) |
 
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
@@ -122,20 +122,33 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 
 Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des einzelnen ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann ihn gezielt suchen. Derselbe ARC kann in verschiedenen Battleframes gesammelt werden. **[OFFEN]** ob man den Battleframe gegen Ressourcen ändern kann (mit B.13).
 
-Es gibt **drei feste Battleframes**. Jeder ist ein festes, einzeln balancebares Paket aus Menge (Integrität gegen Power) und Art der Verteidigung. Es gibt **kein austauschbares Chassis** und keine freie Material-Wahl.
+Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austauschbares Chassis** und keine freie Material-Wahl.
 
-| Battleframe | Integrität (HP + SP) | Power | Anteil SP | Rüstung | Recovery | Tempo | Optik (früher Material) | Charakter |
-|---|---|---|---|---|---|---|---|---|
-| **Heavy** | Klasse ×1,25 | ×0,8 | 20 % | hoch (40) | 65 | Klasse −10 % | Stahl, matt, groß, kantig | zäh, langsam, Schild erholt sich kaum; Tank, den man nicht loswird; standfester Gunner nah an der Front |
-| **Balanced** | Klasse ×1,0 | ×1,0 | 40 % | mittel (25) | 100 | Klasse ±0 | Legierung, glänzend | ausgewogen |
-| **Assault** | Klasse ×0,8 | ×1,25 | 60 % | niedrig (10) | 200 | Klasse +10 % | Phase, halbtransparent leuchtend, schlank | leichtfüßig, Schild erholt sich schnell; Off-Tank, Glaskanone |
+**Keine starren Verhältnisse [FEST].** Ein Heavy-Battleframe ist nicht einfach „+25 % Integrität, −20 % Schaden“. Was ein Battleframe verändert, setzt **jeder Typ individuell**, und der **Schwerpunkt hängt von der Klasse ab**. Es soll trotzdem **intuitiv** bleiben, welche Werte sich vermutlich ändern; niemand soll für jeden Typ die Battleframe-Mechanik neu lernen müssen.
 
-- **Jeder Typ hat eigene, feste Battleframes [FEST]:** Die Tabelle oben ist die Grundlogik; die tatsächlichen Werte (Integrität, Rüstung, Tempo …) stehen je **Typ × Battleframe** im Werteblatt und gelten für alle ARCs dieses Typs, egal welcher Fraktion. Die Battleframes einer Artillery dürfen also anders aussehen als die eines Snipers.
-- **Die Klassen-Schablone** (Grundwerte je Klasse) ist dafür nur der **Vergleichswert**: Weicht ein Typ nach oben ab (z. B. mehr Integrität), muss er an anderer Stelle abgeben (Schaden, Attackspeed, Tempo). Ein Heavy-Frontliner und ein Heavy-Sniper haben nicht dieselbe Integrität, und ein Assault-Tank bleibt ein langsamer Off-Tank.
+**Grundmuster (Richtwerte, kein festes Verhältnis):**
+
+| Battleframe | Tendenz | Art der Verteidigung | Optik (früher Material) |
+|---|---|---|---|
+| **Heavy** | zäher, schwerer, langsamer | viel HP, hohe Rüstung, langsame Recovery (Richtwerte: 20 % SP, Rüstung 40, Recovery 65) | Stahl, matt, groß, kantig |
+| **Balanced** | ausgewogen | Richtwerte: 40 % SP, Rüstung 25, Recovery 100 | Legierung, glänzend |
+| **Assault** | beweglicher, schadens- bzw. wirkungsstärker, zerbrechlicher | viel SP, niedrige Rüstung, schnelle Recovery (Richtwerte: 60 % SP, Rüstung 10, Recovery 200) | Phase, halbtransparent leuchtend, schlank |
+
+**Schwerpunkt je Klasse:**
+
+| Klasse | Worum es bei der Wahl des Battleframes geht |
+|---|---|
+| **Frontliner** [FEST] | **Nicht** um Schaden (ein Assault-Tank wird kein DPS). Es geht um **Mobilität**, um die **Aufteilung HP ↔ SP** und um **Synergie**: Mit einem starken Shielder kann Assault wegen der Schild-Verteilung sinnvoll sein. |
+| **DPS** [FEST] | Um den **Spielstil**: standfest gegen Glaskanone, Schaden und Mobilität. Beispiel Sniper: standfester Sniper oder glaskanonenartiger mit mehr Schaden. Beispiel Stalker: Heavy nimmt viel Mobilität und gibt viel Integrität; Assault stellt den Schaden in den Mittelpunkt. Die Artillery darf drei Battleframes haben, die sich **weniger** unterscheiden. |
+| **Support** [ENTWURF] | siehe Klärungsliste 14.12 |
+| **Specialist** | darf Battleframes mit **Sonderregeln** haben, bis hin zu drei völlig verschiedenen Rollen (siehe 6) |
+
+- **Typ und Fraktion [FEST]:** Jeder Typ hat seine eigenen Battleframes; die Werte stehen je **Typ × Battleframe** im Werteblatt. ARCs **desselben Typs aus verschiedenen Fraktionen** müssen nicht genau dieselben Werte haben, aber ihre Battleframes füllen **dieselben Rollen** aus. Die Battleframes einer Artillery dürfen ganz anders aussehen als die eines Snipers.
+- **Die Klassen-Schablone** (Grundwerte je Klasse) ist dafür nur der **Vergleichswert**: Weicht ein Typ nach oben ab (z. B. mehr Integrität), muss er an anderer Stelle abgeben (Schaden, Attackspeed, Tempo).
 - **Mittelweg ist nicht per se besser:** Jeder Battleframe hat klare Stärken und Schwächen. Die Dominanzprüfung (8) prüft das auch für Battleframes.
 - Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin). Werte sind Platzhalter; die Simulation legt sie fest.
 - In wilden Rudeln können ARCs desselben Typs in verschiedenen Battleframes auftreten und dort verschiedene Rollen übernehmen.
-- **Power [FEST]** ist **ein** Wert für die gesamte Ausgabe eines ARCs (früher „Hauptwirkung“ bzw. „Bauform-Faktor“). Kein eigener Heil- oder Buff-Faktor.
+- **Power [FEST]** ist **ein** Wert für die gesamte Ausgabe eines ARCs (je Typ × Battleframe festgelegt, Standard ×1,0) (früher „Hauptwirkung“ bzw. „Bauform-Faktor“). Kein eigener Heil- oder Buff-Faktor.
   - **Skaliert alles, was ein ARC anderen gibt oder antut**, egal ob aus Waffe, Fähigkeit oder Passive: Schaden, Reparatur, Schildgabe, Overshield-Menge, Buffs und Debuffs (auch deren Prozentwerte: +20 % Attackspeed bei Power ×1,25 → +25 %; Warden-Bindung +20 % → +25 %). Die Deckel (Attackspeed 300, Verlangsamung −50 % …) fangen Ausreißer ab.
   - **Skaliert nicht:** Werte, die nur den ARC selbst betreffen (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten, Statusschaden (feste innere Skalierung; Leakage rechnet vom Rohschaden und bekommt Power dadurch indirekt) und Elementarbelastung.
   - Was bei einem ARC groß ist, bestimmen Klasse, Waffe, Fähigkeit und Passive, nicht Power. Ein Medic mit viel Power repariert spürbar mehr und schießt nur ein bisschen stärker; das Balancing läuft über die Waffe.
@@ -302,7 +315,7 @@ Ergänzende Regeln:
 **Schildregeneration [FEST]:**
 - **Recovery** (EN: Shield Recovery) ist **ein** Wert für Wartezeit und Rate: ganze Zahl, höher = besser, Balanced = 100 (Logik wie Attackspeed, 5.7). **Verzögerung = 400 ÷ Recovery (s)**, **Rate = 6 % der max. SP × Recovery ÷ 100 je s**. Doppelte Recovery = halbe Wartezeit, doppelte Rate, halbe Zeit bis zum vollen Schild (≈ 2070 ÷ Recovery s aus leerem Schild). Konstanten 400 und 6 % sind Platzhalter.
   - Anzeige: „Recovery 200“; Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs: `(Grundwert + fest) × (1 + Prozent)`.
-- Recovery kommt **vom Battleframe** (Heavy 65, Balanced 100, Assault 200; siehe 4.1). Overshield regeneriert nicht.
+- Recovery kommt **vom Battleframe** (Richtwerte Heavy 65, Balanced 100, Assault 200; je Typ festgelegt, siehe 4.1). Overshield regeneriert nicht.
 - Jeder Schaden (auch Statusschaden) setzt die Verzögerung zurück.
 - Zweck: Leben (HP) ist Substanz, Schild (SP) ist ein Puffer, der sich erholt. HP und SP sind zwei getrennte Systeme mit eigenen Schutzwerten (Rüstung / Shieldgate), eigener Versorgung (Reparatur / Schildgabe + Regeneration) und eigenen Builds.
 - Belohnt Fokusfeuer und Schutz der Backline; Dauerdruck und Statusschaden kontern Schilde.
@@ -458,11 +471,16 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 | **Frontliner** | vorn stehen, Schaden abfangen, binden, Nahkampfdruck (früher Tank + Brawler) |
 | **DPS** | Schaden austeilen, egal ob kinetisch oder Energie (früher Ranged + Mage); die Schadensart kommt von der Waffe |
 | **Support** | keine Schadensausteiler: halten die Frontliner aufrecht oder verstärken die DPS (früher Sustainer + Amplifier) |
-| **Specialist** | alles, was aus diesem Raster fällt (Kontrolle, Puls-Manipulation …) |
+| **Specialist** | ARCs mit **Sonderregeln**, auf die man besonders achten muss (Definition unten) |
 
 - **Optik und Lesbarkeit hängen am Typ**, nicht an der Klasse (Körperbau, Rolle des Typs). Ein Energie-DPS wie der Conduit bekommt eine passende Optik über seinen Typ.
 - **Klassen-Grundwerte sind eine Vorschlagsschablone** fürs Balancing, keine festen Werte: Wer einem Typ mehr Integrität gibt als die Schablone, gleicht das an anderer Stelle aus (weniger Schaden, Attackspeed oder Tempo).
-- **Jeder Typ hat seine eigenen drei Battleframes** (Heavy / Balanced / Assault) mit eigenen festen Werten. Alle ARCs dieses Typs (jeder Fraktion) haben dieselben Battleframes. Beispiel: Die Battleframes der Artillery dürfen standfester sein als die des Snipers, weil die Artillery kaum mobil ist und weniger Reichweite hat.
+- **Jeder Typ hat seine eigenen drei Battleframes** (Heavy / Balanced / Assault) mit eigenen Werten; der Schwerpunkt der Battleframes hängt von der Klasse ab (siehe 4.1). Gleicher Typ in anderen Fraktionen: nicht zwingend gleiche Werte, aber gleiche Rollen der Battleframes.
+
+**Specialist [FEST]:** ARCs, die nicht in eine klassische Rolle fallen oder eine Sonderregel haben, z. B.:
+- **Battleframes mit Sonderregeln**, bis hin zu drei völlig verschiedenen Rollen (Idee „Wandler“: Heavy mit extrem viel Integrität und Shieldgate aus der eigenen Waffenfähigkeit, Assault mit kaum Integrität, aber viel Beweglichkeit und Schaden).
+- **Mechaniken, die ein bestimmtes Setup brauchen**, auch wenn die Rolle eigentlich klar ist (Idee: ein ARC, der seinen eigenen Schild verbraucht, um seinen Schaden zu verstärken; ohne externen Shielder schadet er sich vor allem selbst).
+- Kontrolle und Puls-Manipulation, die in kein anderes Raster passen.
 
 **[ENTWURF]** Zuordnung der Typen zu den Klassen (siehe Klärungsliste 14.5). Die Abschnitte unten sind danach sortiert.
 
@@ -485,7 +503,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 
 „Nächster ARC“ (Warden) = geringster Abstand bei der Aufstellung; bei Gleichstand der weiter vorne. **[OFFEN]** endgültig mit dem Aufstellungssystem.
 
-*Früher Brawler* (Stalker vorläufig bei DPS, siehe unten):
+*Früher Brawler* (Stalker → DPS):
 
 | Typ | Passive | Verhalten | Stärke | Schwäche |
 |---|---|---|---|---|
