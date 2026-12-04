@@ -518,7 +518,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 | Typ | Passive | Verhalten | Stärke | Schwäche |
 |---|---|---|---|---|
 | **Bastion** | *Schutzwall:* 25 % des Schadens an Verbündeten im Radius gehen auf ihn | stellt sich zwischen Gegner und Backline | schützt Backline gegen Fokusfeuer | Flächenschaden trifft ihn doppelt |
-| **Warden** | *Bindung:* der nächste ARC bei der Aufstellung erhält +20 % Schaden auf Ziele, die den Warden angreifen. (Die Provokation liegt auf der Waffe.) | sucht den gefährlichsten Nahkämpfer | fängt Dives ab, Kombo mit Partner | schwach gegen Fernkampf-Squads |
+| **Warden** | *Bindung:* der nächste ARC bei der Aufstellung erhält +20 % Schaden auf Ziele, die den Warden angreifen. (Die Provokation liegt auf der Waffe.) | sucht bevorzugt den gefährlichsten Nahkämpfer, sonst den gefährlichsten Gegner | fängt Dives ab, Kombo mit Partner | schwach gegen Fernkampf-Squads |
 | **Bulwark** | *Verhärtung:* +3 % Schadensreduktion je Treffer, max. 45 %, zerfällt nach 2 s ohne Treffer | hält Position, weicht nie | gegen viele kleine Treffer | große Einzeltreffer, Ripper |
 
 „Nächster ARC“ (Warden) = geringster Abstand bei der Aufstellung; bei Gleichstand der weiter vorne. **[OFFEN]** endgültig mit dem Aufstellungssystem.
@@ -570,7 +570,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 | Typ | Passive | Schwäche |
 |---|---|---|
 | **Tempo** | Aura: +Angriffstempo (stark mit Hit-/Combatpuls) | Verbündete müssen dicht stehen → Artillery/Conduit |
-| **Pulsar** | lädt regelmäßig den Puls von Verbündeten in seiner Nähe; Gegenstück zum Disruptor | Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen) |
+| **Pulsar** | lädt regelmäßig den Puls von Verbündeten in seiner Nähe (sich selbst eingeschlossen); Gegenstück zum Disruptor | Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen) |
 | **Breaker** | Debuffs: Rüstung runter, Anfälligkeit für Statuseffekte | **[OFFEN]** |
 
 Reparaturverstärker und Debuffs gehören zu den verstärkenden Supports oder kommen über Statuseffekte.

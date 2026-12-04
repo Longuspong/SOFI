@@ -53,7 +53,7 @@
 
 **Typ Warden**
 - Passive *Bindung:* Der nächste ARC bei der Aufstellung erhält +20 % Schaden auf Ziele, die den Warden angreifen. (Die Provokation liegt auf der Waffe.)
-- Verhalten: sucht den gefährlichsten Nahkämpfer.
+- Verhalten: sucht bevorzugt den gefährlichsten Nahkämpfer; gibt es keinen erreichbaren, den gefährlichsten Gegner überhaupt.
 - Körper: schlank und lang, gebogene Haltung. Typ-Aufbau: Rankenbündel am Rücken. Anbaupunkt: **rechter Arm**. Kollisionskreis mittel.
 
 **Battleframes** (Frontliner: beweglicher als Baobab)
@@ -67,10 +67,10 @@
 **Signaturwaffe „Rankenhaken“**
 - kinetisch · Schlag · Reichweite 2 · Attackspeed 50 · 20 Schaden (= 10/s)
 - Puls: **Attackpuls 4**
-- Fähigkeit **Einholen:** zieht den gefährlichsten gegnerischen Nahkämpfer bis zu 3 Felder zu sich heran (Pull) und **provoziert ihn 3 s**. Er greift den Warden an → Bindung greift für den Partner.
+- Fähigkeit **Einholen:** zieht den gefährlichsten gegnerischen Nahkämpfer (sonst den gefährlichsten Gegner, z. B. einen Fernkämpfer aus der Backline) bis zu 3 Felder zu sich heran (Pull) und **provoziert ihn 3 s**. Er greift den Warden an → Bindung greift für den Partner.
 - Modul: lange Ranke mit Hakenspitze am Arm.
 
-**Stärke:** fängt Dives und Berserker ab, Kombo mit dem Partner. **Schwäche:** Fernkampf-Squads; Pull ohne Partner bringt wenig.
+**Stärke:** fängt Dives und Berserker ab, Kombo mit dem Partner; holt gegen Fernkampf-Squads Backliner nach vorn. **Schwäche:** Fernkampf-Squads (Reichweite 2, wenig Wirkung zwischen den Pulls); Pull ohne Partner bringt wenig.
 
 ---
 
@@ -107,14 +107,14 @@
 - Verhalten: Ziel mit den meisten Gegnern in Sprungweite.
 - Körper: humanoid, leicht. Typ-Aufbau: Spulenkranz auf den Schultern. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Battleframes** (DPS)
+**Battleframes** (DPS, eigene Werte: Schaden kommt über die Fähigkeit, darum mehr Power-Spanne, weniger Integrität)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
-| Integrität | 1250 | 1000 | 800 |
-| Power | ×0,85 | ×1,0 | ×1,2 |
+| Integrität | 1150 | 900 | 700 |
+| Power | ×0,9 | ×1,05 | ×1,3 |
 | Tempo | 110 | 120 | 130 |
-| Rüstung | 25 | 10 | 5 |
+| Rüstung | 20 | 10 | 0 |
 
 **Signaturwaffe „Lichtbogenwerfer“**
 - Energie · Bolzen · Reichweite 5 · Attackspeed 60 · 30 Schaden (= 18/s)
@@ -155,7 +155,7 @@
 ## Bloom – Pulsar (Support)
 
 **Typ Pulsar**
-- Passive: lädt regelmäßig den Puls von Verbündeten in der Nähe. Wert: alle **6 s** Puls-Ladung für Verbündete im **Radius 3**: Attackpuls +1, Timepuls −1 s, Combatpuls +10.
+- Passive: lädt regelmäßig den Puls von Verbündeten in der Nähe. Wert: alle **6 s** Puls-Ladung für Verbündete im **Radius 3**, **Bloom selbst eingeschlossen**: Attackpuls +1, Timepuls −1 s, Combatpuls +10.
 - Verhalten: hält sich in der Mitte des eigenen Squads.
 - Körper: rundlich, Blütenform. Typ-Aufbau: Blütenkelch auf dem Rücken (öffnet sich beim Laden). Anbaupunkt: **rechte Hand**.
 
@@ -178,9 +178,11 @@
 
 ---
 
-## Rückfragen [OFFEN]
+## Rückfragen
 
-- **S1** Baobab: Schutzwall 50 % + 25 % Reduktion für 4 s – zu stark zusammen mit Chlora?
-- **S2** Tendril: Battleframes beweglicher als Baobab (Tempo 110 statt 100) – passt das als Frontliner-Spielraum?
-- **S3** Bloom: Waffe kinetisch (Gegengewicht zu 4× Energie) – oder doch Energie?
-- **S4** Pulsar-Passive: Bekommt Bloom selbst auch Puls-Ladung?
+- ☑ **S1** Baobab: Schutzwall 50 % + 25 % Reduktion bleibt; Prüfung im Balancing.
+- ☑ **S2** Tendril bekommt eigene, beweglichere Battleframes.
+- ☑ **S3** Bloom bleibt kinetisch (Gegengewicht zu 4× Energie).
+- ☑ **S4** Bloom lädt auch den eigenen Puls (Supports supporten sich selbst mit).
+- ☑ **S5** Warden: Nahkämpfer werden bevorzugt, nicht ausschließlich gewählt.
+- ☑ **S6** Flare bekommt eigene Battleframes [ENTWURF]; Zielwahl „meiste Gegner in Sprungweite“ bestätigt.
