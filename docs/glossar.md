@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **ARC** | **ARC** (Battle ARC) | Autonomous Robotic Combatant (früher „BACK“). Kampfroboter, der vom Mutterschiff in die Arena gelauncht wird. Ein ARC = Fraktion × Typ. | FEST |
 | **Klasse** | **Class** | Grobe Rolle zur Orientierung des Spielers: **Frontliner, DPS, Support, Specialist**. Liefert eine Vorschlagsschablone für Grundwerte (Vergleichswert fürs Balancing), nicht die festen Werte. Optik hängt am Typ. Typnamen (Bastion, Warden …) sind Arbeitsnamen bis zur Namensrunde. | FEST |
-| **Typ** | Type | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. | FEST |
+| **Typ** | Type | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. Hat eigene feste Battleframe-Werte und bestimmt Körperbau und Optik. | FEST |
 | **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
 | **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines ARCs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
