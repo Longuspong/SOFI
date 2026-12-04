@@ -26,14 +26,14 @@ Status: ☐ offen · ☑ entschieden
 - ☑ (1.3) Statusschaden skaliert **nicht** mit Volltreffern.
 - ☑ (1.4) „Jeder dritte Treffer ist ein Volltreffer“ meint genau diesen einen Treffer. Die Regel sagt also, ob ein Volltreffer für einen Angriff oder einen Treffer gilt. „Nach drei Treffern ist der nächste Angriff ein Volltreffer“ wäre eine andere, ausdrücklich so formulierte Regel.
 - ☑ (1.6) Angriff ausgeführt, trifft aber niemanden → Volltreffer verbraucht. Vor dem Auslösen abgebrochen → bleibt für den wiederholten Angriff.
-- ☑ (1.8) Reihenfolge der Treffer: zuerst der Getroffene, der am nächsten am Ziel bzw. Einschlag ist. Bei Flächentreffern und Gleichstand zuerst der, der am nächsten an einem bereits getroffenen BACK steht.
+- ☑ (1.8) Reihenfolge der Treffer: zuerst der Getroffene, der am nächsten am Ziel bzw. Einschlag ist. Bei Flächentreffern und Gleichstand zuerst der, der am nächsten an einem bereits getroffenen ARC steht.
 - ☑ (1.10) SP-Einsatz für aktive Verstärkung ist kein Schaden, setzt aber die Regenerations-Verzögerung zurück.
 - ☑ (1.12) Sniper: erster Schuss auf ein neues Ziel ist ein Volltreffer (+ durchdringend).
 - ☑ (1.15) Hitpuls heißt jetzt **Attackpuls**.
 - ☑ (1.3a) Nur **Leitungsschaden** skaliert mit dem Treffer: mit dessen Verstärkungen (z. B. +20 % Feuer), aber ohne Volltreffer. Elementare Stati haben feste innere Skalierung.
 - ☑ (1.5) **Die Formulierung entscheidet.** „Nach jedem Kill ist *der nächste Angriff* ein Volltreffer“ stapelt nicht (Bedingung doppelt erfüllt ≠ doppelter Effekt). „Angriffe *erhalten je Kill einen Volltreffer*“ stapelt als Ladungen (3 Kills → die nächsten 3 Angriffe).
 
-- ☑ (1.8a) Reihenfolge bei Gleichstand: Fläche → nächster am Einschlag, dann nächster an einem BACK, der in der Reihenfolge schon vorher steht („der nahe BACK gibt den Treffer an seinen Nachbarn weiter“), dann anvisierter BACK, dann Angreifer. Kette → nächster am zuletzt Getroffenen, dann geringste Richtungsänderung, dann Angreifer. Zuletzt immer der Aufstellungsplatz.
+- ☑ (1.8a) Reihenfolge bei Gleichstand: Fläche → nächster am Einschlag, dann nächster an einem ARC, der in der Reihenfolge schon vorher steht („der nahe ARC gibt den Treffer an seinen Nachbarn weiter“), dann anvisierter ARC, dann Angreifer. Kette → nächster am zuletzt Getroffenen, dann geringste Richtungsänderung, dann Angreifer. Zuletzt immer der Aufstellungsplatz.
 - ☑ (1.7) Geladene Volltreffer/Verstärkungen verfallen nicht, außer die Regel sagt es.
 - ☑ (1.9) Schadens-Verstärkungen wirken nie auf Reparatur oder Schildgabe.
 - ☑ (1.13) Lesbarkeit: Volltreffer = eigener Einschlag-Effekt und große Zahl; Verstärkung = getönte Zahl; geladener Volltreffer am Modell sichtbar.
@@ -74,7 +74,7 @@ Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zwei
 | **Terra** | Element Erde | **offen** (alte Idee verworfen, siehe 6.G) |
 | **Virus** | Element Gift | Schadens-Status: Stapel sammeln sich, ein fester Timer verbraucht sie; mehr Stapel = mehr Schaden |
 | **Flooded** | Element Wasser | bis 5 Stapel, je −x % Waffenschaden; bei 5 Stapeln 5 s lang +20 % Elementarbelastung |
-| **Instabil** | nicht elementar | Jeder Stapel reserviert 1 % der max. HP. Mehr Stapel als Prozent Leben → der BACK zerfällt. |
+| **Instabil** | nicht elementar | Jeder Stapel reserviert 1 % der max. HP. Mehr Stapel als Prozent Leben → der ARC zerfällt. |
 | **Korrosion** | nicht elementar | −x Rüstung je Stapel |
 | **Gebrochen** | nicht elementar | Rüstung weg. Entsteht durch eine Fähigkeit oder wenn die Korrosions-Stapel die Rüstung aufgebraucht haben. |
 | **Verwundbar** | nicht elementar | erleidet mehr Schaden – **jeden** Schaden (auch Status, Fähigkeiten), nicht nur Treffer |
@@ -166,7 +166,7 @@ Alle Empfehlungen bestätigt, mit diesen Anpassungen: 3.6 doppelt = Effekte zwei
 - ☑ Der Blitz legt bei jedem weiteren Ziel **feste 20 Elektro-Belastung** an (unabhängig von der Waffe).
 - ☑ **Kettenreaktionen sind gewollt**: Mit gutem Setup darf es ordentlich „britzeln“, aber **nicht unendlich**.
 
-- ☑ (6.E7) Der Blitz legt **keine** Belastung beim BACK an, von dem er ausgeht. Löst er bei einem anderen BACK einen neuen Blitz aus, darf dieser zum ersten zurückspringen und ihm erneut Schaden machen (und Belastung anlegen). Ein BACK kann mehrfach **Ableiter** sein, aber wegen der Abklingzeit nicht dauerhaft Blitze auslösen.
+- ☑ (6.E7) Der Blitz legt **keine** Belastung beim ARC an, von dem er ausgeht. Löst er bei einem anderen ARC einen neuen Blitz aus, darf dieser zum ersten zurückspringen und ihm erneut Schaden machen (und Belastung anlegen). Ein ARC kann mehrfach **Ableiter** sein, aber wegen der Abklingzeit nicht dauerhaft Blitze auslösen.
 - ☑ (6.E8) Höchstens **5 Stapel** pro Blitz; der Rest wartet.
 
 - ☑ (6.E9) **Kritikalitätsregel [FEST]:** Sprünge × Ketten-Belastung bleibt **immer unter 100**, auch mit Buffs. Dadurch klingen Kettenreaktionen von selbst ab; die Abklingzeit begrenzt nur das Tempo.
@@ -229,9 +229,9 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 > **Abgelöst durch 11.14 (Battleframe).** Variante C ist aufgehoben; Bauform + Material sind zu drei festen Battleframes zusammengelegt, das Chassis ist verworfen. Die Punkte unten sind Archiv; was noch gilt, steht in `game-design.md` 4.1.
 
 **Entschieden:**
-- ☑ Man fängt einen BACK **in einer bestimmten, vorher sichtbaren Bauform**. Derselbe BACK kann in mehreren Bauformen gesammelt werden. Nur das **Chassis** ist frei austauschbar.
+- ☑ Man fängt einen ARC **in einer bestimmten, vorher sichtbaren Bauform**. Derselbe ARC kann in mehreren Bauformen gesammelt werden. Nur das **Chassis** ist frei austauschbar.
 - ☑ Rudel können denselben Typ in verschiedenen Bauformen/Chassis mit verschiedenen Rollen enthalten.
-- ☑ **Jeder BACK nur einmal im Squad** (auch bei verschiedenen Bauformen). Gleicher Typ aus verschiedenen Fraktionen: je Fraktion einer.
+- ☑ **Jeder ARC nur einmal im Squad** (auch bei verschiedenen Bauformen). Gleicher Typ aus verschiedenen Fraktionen: je Fraktion einer.
 - ☑ **Shieldgate kommt nie vom Material**, nur von Passiven und Fähigkeiten (Schild-Builds). Die FEST-Regel bleibt.
 - ☑ Designziele (standfest ↔ Glaskanone, Bauform als Rollen-Indikator, Schild weniger standfest als Leben, aber nicht durch einen Flächentreffer weg): siehe `game-design.md` 4.1.
 - ☑ (9.3) Bei Klassen, die nicht über Schaden wirken, skaliert die Bauform die **Hauptwirkung** der Klasse.
@@ -240,7 +240,7 @@ Rundung: einmal pro Treffer am Ende, abrunden, mindestens 1 · Deckel der Schade
 - ☑ (9.7) **Variante C**: Bauform = wie viel (Umverteilung des Klassenbudgets), Material = welche Art + Gewicht, kein Schadensfaktor. Bewegungstempo relativ zum Klassen-Grundwert (Tank bleibt langsam).
 - ☑ Später möglich: Bauform verteilt weitere Werte um, nur innerhalb von Kategorien und mit Umrechnungskursen statt 1:1.
 
-**Feinschliff (Runde 2):** Rechnung mit 1000 Lebensleisten, ohne Shieldgate. „Haltbarkeit“ = wie viel Rohschaden der BACK schluckt, bis er fällt (ohne Regeneration).
+**Feinschliff (Runde 2):** Rechnung mit 1000 Lebensleisten, ohne Shieldgate. „Haltbarkeit“ = wie viel Rohschaden der ARC schluckt, bis er fällt (ohne Regeneration).
 
 Befund:
 - **Bauform:** Haltbarkeit × Hauptwirkung ist bei Heavy und Assault **1,3 × 0,7 = 0,91**. Beide sind also 9 % schwächer als Standard; Standard dominiert.
@@ -262,12 +262,12 @@ Befund:
 | 9.8 | Kann man die Bauform gegen Ressourcen **ändern**? | Offen halten; mit B.13. |
 | 9.9 | ☑ **Hauptwirkung = Power** (siehe 11.11). | – |
 | 9.11 | **Bauform-Faktoren** | Paare mit Produkt 1: **Heavy ×1,25 / ×0,8**, **Assault ×0,8 / ×1,25**. Grundsatz [vorgeschlagen FEST]: Haltbarkeit × Hauptwirkung ist für alle Bauformen gleich. |
-| 9.12 | **Tempo:** Bauform, Material oder beide? | **Nur Material** (Gewicht). Die Bauform bleibt reine Umverteilung Lebensleisten ↔ Hauptwirkung; eine Achse je Teil. Ein Heavy-BACK wirkt durch Größe schwer, nicht durch Tempo. |
+| 9.12 | **Tempo:** Bauform, Material oder beide? | **Nur Material** (Gewicht). Die Bauform bleibt reine Umverteilung Lebensleisten ↔ Hauptwirkung; eine Achse je Teil. Ein Heavy-ARC wirkt durch Größe schwer, nicht durch Tempo. |
 | 9.10 | **Anteil SP** je Material | Stahl 20 % · Legierung 40 % · Phase 60 % der Lebensleisten. |
 | 9.13 | **Umrechnungskurs HP → SP** als Ausgleich dafür, dass SP der schwächere Puffer ist. | **1 HP = 1,2 SP** für alle Materialien (die Lebensleisten zählen in HP). Ergebnis: gegen Energie fast gleich (1240 / 1230 / 1220), gegen Kinetik Stahl klar vorn (1633 / 1400 / 1344). Das ist genau „gegen Stahl ist Energie stärker“. Phase liegt ohne Regeneration ca. 11 % hinter Stahl; das holt sie über Regeneration und Schild-Support (Overshield +50 % der max. SP wächst mit) wieder herein. |
 | 9.14 | **Regeneration** neu bemessen | Wert erst festlegen, wenn die Grundwerte der Klassen und ein Medic-Wert stehen. Richtlinie: Die Regeneration von Phase liegt **unter** der Reparatur eines Medic auf ein Ziel. Vorläufig: Stahl 3 %/s nach 6 s · Legierung 6 %/s nach 4 s · Phase 10 %/s nach 2 s. |
 | 9.15 | **Was ist ein Chassis außer dem Material?** | Für den Prototyp nur Material. Später: Chassis-**Stufe** (Ascension-artig, gleiches Budget je Stufe) und/oder ein kleiner **Nebeneffekt** aus einer festen Liste (z. B. Resonanzbonus mit einer Fraktion). Mit B.10/B.12 klären. |
-| 9.16 | **Leben-Untergrenze:** Darf Phase mit 40 % HP auf einem Assault-BACK zu zerbrechlich werden (z. B. Assault-Sniper: 0,8 × 400 = 320 HP)? | Ja, das ist die gewollte Glaskanone. Instabil und Kernschmelze im Blick behalten, weil beide am Leben rechnen. |
+| 9.16 | **Leben-Untergrenze:** Darf Phase mit 40 % HP auf einem Assault-ARC zu zerbrechlich werden (z. B. Assault-Sniper: 0,8 × 400 = 320 HP)? | Ja, das ist die gewollte Glaskanone. Instabil und Kernschmelze im Blick behalten, weil beide am Leben rechnen. |
 
 **Varianten zu 9.7:**
 - **A – Wie bisher:** Bauform und Material verschieben beide Zähigkeit gegen Schaden. Problem: zwei Achsen für dasselbe. Heavy + Phase ≈ Standard + Legierung; viele der 9 Kombinationen heben sich auf.
@@ -290,7 +290,7 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
 - ☑ (11.1) **Waffe** bringt mit: Schaden je Treffer, Schadensart, Durchdringung/Schildbrecher, Attackspeed, Angriffsprofil (Zustellart, Vorlauf, Projektiltempo), Reichweite, Treffer je Angriff, Fläche, Element + Elementarwert, Puls-Typ + Parameter, Waffenfähigkeit, Treffereffekte ohne Zahl (z. B. Provokation). Zielwahl kommt von Klasse/Typ. (übernommen in `game-design.md` 5.2)
 - ☑ (11.2) **Kein klassischer Healer:** Jede Waffe ist eine Schadenswaffe, auch bei Sustainern. Reparatur/Schildgabe nur aus Fähigkeiten oder Passiven. Folge: Terra (6.G) verworfen.
 - ☑ (11.4) **Shieldgate ist kein Grundwert**, auch nicht beim Tank. Schadensreduktion ebenso: beides nur aus Passiven/Fähigkeiten/Buffs, nicht Teil der Grundwerte.
-- ☑ (11.6) **Kein Gewicht:** Push und Pull wirken auf alle BACKs gleich (alles schwere Bots).
+- ☑ (11.6) **Kein Gewicht:** Push und Pull wirken auf alle ARCs gleich (alles schwere Bots).
 - ☑ (11.7) **Größe / Kollisionskreis** kommt von der **Klasse**.
 - ☑ (11.8) **Zielwahl und Grundverhalten** kommen von **Klasse und Typ**.
 - ☑ (11.9) Das **Chassis** ist eine **Einstellung**, kein Grundwert: Es verändert Grundwerte, ist aber selbst keiner.
@@ -303,8 +303,8 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
   - Die Konstanten (400 und 6 %) sind Platzhalter; die Sorge aus 9.14 (Phase-Regeneration zu stark) wird über sie gelöst, ohne die Skala zu ändern.
 - ☐ (11.3) Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?
 - ☑ (11.11) **Power** = ein Wert für die gesamte Ausgabe (Umfang siehe 11.13); nicht Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kein eigener Heilfaktor.
-- ☑ (11.12) **Kein BACK ist allein nutzlos.** Sustainer/Amplifier füllen eine etablierte Kampfrolle (Front/Back, Nah/Fern) mit passender Waffe und Verhalten aus, zielen aber mit Fähigkeit/Passive vor allem auf Verbündete; wirken auch auf sich selbst; Amplifier mit etwas mehr Grundschaden als Sustainer.
-- ☑ (11.13) **Power skaliert alles, was ein BACK anderen gibt oder antut** (auch Buffs/Debuffs aus Passiven, z. B. Tempo-Aura, Warden-Bindung). Fest bleiben nur Werte für sich selbst (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten.
+- ☑ (11.12) **Kein ARC ist allein nutzlos.** Sustainer/Amplifier füllen eine etablierte Kampfrolle (Front/Back, Nah/Fern) mit passender Waffe und Verhalten aus, zielen aber mit Fähigkeit/Passive vor allem auf Verbündete; wirken auch auf sich selbst; Amplifier mit etwas mehr Grundschaden als Sustainer.
+- ☑ (11.13) **Power skaliert alles, was ein ARC anderen gibt oder antut** (auch Buffs/Debuffs aus Passiven, z. B. Tempo-Aura, Warden-Bindung). Fest bleiben nur Werte für sich selbst (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten.
 - ☑ (11.14) **Battleframe ersetzt Bauform + Chassis/Material** (hebt Variante C auf). Drei feste Pakete: **Heavy** (= Stahl), **Balanced** (= Legierung, früher „Standard“), **Assault** (= Phase). Je Paket: Integrität ×1,25/×1,0/×0,8 auf den Klassenwert, Power ×0,8/×1,0/×1,25, SP-Anteil 20/40/60 %, Rüstung 40/25/10 (je Klasse anpassbar: Tank-Frames mehr), Recovery 65/100/200, Tempo −10/±0/+10 %. Begründung: funktionierender, gut balancebarer Kern; keine sinnlosen Kombinationen; bessere Lesbarkeit. Der frühere Einwand gegen Variante B (Rollen-Indikator beim Fang fällt weg) greift nicht, weil der Battleframe mitgefangen wird und sichtbar ist.
 - ☑ (11.15) **Chassis verworfen**, als Idee vorgemerkt (Ausrüstungsteil mit Werten/Passive oder Skill-Tree, später). Resonanzboni brauchen eine neue Grundlage.
 - ☑ (11.16) Die **Klasse** liefert Grundwerte (Integrität, Tempo, Größe); Rüstung u. a. werden je **Klasse × Battleframe** im Werteblatt festgelegt.
@@ -330,7 +330,7 @@ Ursache: Leben ist immer geschützt (Rüstung ≥ 10 gegen Kinetik, fester Fakto
 | 12.1 A | **Shieldgate je Battleframe** gespiegelt zur Rüstung (Heavy 10, Balanced 25, Assault 40) | Energie +23 % / ≈ gleich / **Kinetik +20 %** | Matrix bleibt; klassisch „Energie gegen Rüstung, Kinetik gegen Schild“; Schildbrecher wirkt immer | widerspricht 11.4 (Shieldgate kein Grundwert); Shielder verliert seine Nische (Assault ist schnell am Deckel 50); Schild wird so zäh wie Leben |
 | 12.1 C | **Matrix ändern:** Kinetik auf Schild ×1,0 (statt 0,8), Energie auf Leben ×0,7 (statt 0,8) | **Energie +12 %** / Kinetik +5 % / **Kinetik +11 %** | eine einfache Regel: Schild ist neutral, das **Leben entscheidet** (Kipp-Schwelle Rüstung 30); Shieldgate bleibt reines Support-Werkzeug; „Kinetik braucht Durchdringung“ gegen Heavy bleibt (Rüstung 40 − 20 → Kinetik wieder vorn) | ändert eine FEST-Matrix; Energie verliert das Bild „gut gegen Schilde“ und wird zur Anti-Heavy-Art |
 
-- ☑ (12.1) **Entschieden: Matrix und Shieldgate bleiben wie sie sind** (weder A noch C). Ausgleich über die Waffen: Kinetik meist schneller und mit höherem Waffenschaden, Energie vor allem über Fähigkeiten; Schadens-BACKs bekommen ihre Werkzeuge. Nachprüfen in der Simulation mit echten Werten.
+- ☑ (12.1) **Entschieden: Matrix und Shieldgate bleiben wie sie sind** (weder A noch C). Ausgleich über die Waffen: Kinetik meist schneller und mit höherem Waffenschaden, Energie vor allem über Fähigkeiten; Schadens-ARCs bekommen ihre Werkzeuge. Nachprüfen in der Simulation mit echten Werten.
 - Mit Durchdringung 20 (Heute / A / C): Heavy Energie +4 % / Energie +2 % / Kinetik +11 % · Balanced Kinetik +2 % / Kinetik +12 % / Kinetik +18 % · Assault Energie +4 % / Kinetik +23 % / Kinetik +15 %.
 
 ~~Empf.: C.~~ (überholt) Begründung: hält 11.4 und „Schild weniger standfest als Leben“, gibt jeder Schadensart einen klaren Gegner (Energie → Heavy, Kinetik → Assault/Balanced), und Shieldgate/Schildbrecher bleiben ein eigenes Duell zwischen Schild-Support und seinem Konter.
@@ -378,16 +378,18 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 ## Block 14 – Neue Klassenstruktur, Körperform, Name
 
 **Entschieden:**
-- ☑ (14.1) **Fünf Klassen statt sechs:** **Frontliner** (früher Tank + Brawler), **Kinetik-DPS**, **Energie-DPS** (ersetzen Ranged und Mage), **Support** (früher Sustainer + Amplifier), **Specialist** (alles, was aus dem Raster fällt). Grund: ein sauberes System nach Meta-Rolle; die Lesbarkeit regeln die Typen.
+- ☑ (14.1) **Vier Klassen:** **Frontliner** (früher Tank + Brawler), **DPS** (früher Ranged + Mage; Kinetik/Energie kommt von der Waffe, eine Trennung würde Fraktionswaffen wie den Energie-Sniper von Solaris brechen), **Support** (früher Sustainer + Amplifier), **Specialist** (alles, was aus dem Raster fällt). Klassen dienen der Orientierung des Spielers; Optik hängt am Typ. (übernommen in `game-design.md` 6)
 - ☑ (14.2) **Körperform:** immer Roboter, die sichtbar eine Waffe tragen (humanoid, Panzer, Spinne …), keine Tierformen. (übernommen in `game-design.md` 2 und `tech-and-style.md`)
 - ☑ (14.3) **Klassen-Grundwerte sind nur eine Vorschlagsschablone** fürs Balancing; die festen Werte stehen am Typ.
-- ☑ (14.4) Der Name **BACK** wird ersetzt (Missverständnis mit engl. „back“ = zurück). Neuer Name offen.
+- ☑ (14.4) Der Name **ARC** wird ersetzt (Missverständnis mit engl. „back“ = zurück). Neuer Name offen.
 
 **Noch zu klären:**
 
 | # | Frage | Empf. |
 |---|---|---|
-| 14.5 | **Zuordnung der Typen** | Frontliner: Bastion, Warden, Bulwark, Berserker, Ripper · Kinetik-DPS: Sniper, Flankierer, Artillery, Stalker · Energie-DPS: Conduit, Lancer · Support: Medic, Shielder, Tempo, Pulsar, Breaker (Recycler später) · Specialist: Disruptor, Gravitor, Kryostat, Resonator |
-| 14.6 | **DPS-Klasse und Fraktionswaffe:** Fraktionen dürfen den Schadensschwerpunkt brechen (Solaris-Sniper mit Energiewaffe); im MVP hat Solaris dieselben Typen „eher mit Energie“. Ist ein Solaris-Sniper dann Energie-DPS? | Die DPS-Klasse hängt am **BACK** (Fraktion × Typ), also an der Schadensart der Signaturwaffe. Der Typ bleibt über beide DPS-Klassen gleich. Waffenvarianten behalten die Schadensart. |
-| 14.7 | **„Typen haben feste Battleframes“:** (a) jeder Typ hat eigene feste Werte je Battleframe (Schablone nur als Start), oder (b) jeder BACK gibt es nur in **einem** Battleframe (statt Sammeln in mehreren)? | Rückfrage beim Nutzer. |
-| 14.8 | **Neuer Name** | Vorschläge siehe Chat. |
+| 14.5 | **Zuordnung der Typen** | Frontliner: Bastion, Warden, Bulwark, Berserker, Ripper · DPS: Sniper, Flankierer, Artillery, Stalker, Conduit, Lancer · Support: Medic, Shielder, Tempo, Pulsar, Breaker (Recycler später) · Specialist: Disruptor, Gravitor, Kryostat, Resonator. Grenzfall Stalker (DPS oder Specialist). |
+| 14.6 | ☑ erledigt durch 14.1 (eine DPS-Klasse). | – |
+| 14.7 | ☑ **Jeder Typ hat eigene, feste Battleframes** (Werte je Typ × Battleframe, für alle ARCs des Typs gleich, jeder Fraktion). Die Klassen-Schablone ist nur Vergleichswert. | – |
+| 14.8 | ☑ ARC (siehe 14.4). | – |
+| 14.9 | **Kollisionskreis:** 11.7 sagt „von der Klasse“. Da Körperbau und Optik jetzt am Typ hängen (Spinnen-Artillery ≠ kniender Sniper), passt er besser zum **Typ**. | Kollisionskreis vom Typ; die Klassen-Schablone gibt einen Richtwert. |
+| 14.10 | **Klassen-Schablonen** für die 4 Klassen (ersetzt Block 13) | Kommt als nächster Schritt. |

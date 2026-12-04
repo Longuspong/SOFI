@@ -1,4 +1,4 @@
-# Game Design Doc – BACK Autobattler
+# Game Design Doc – ARC Autobattler
 
 > Arbeitstitel offen · Stand: v0.1 · Sprache: Deutsch
 >
@@ -10,7 +10,7 @@
 ## 1. Vision
 
 Ein taktischer 3D-Squad-Autobattler mit Fokus auf **Mobile (Hochformat)** und Web als Hauptplattform.
-Der Spieler steuert ein **Mutterschiff**, erkundet prozedural generierte Areale verschiedener Fraktionen und schickt seine **BACKs** in deterministische Arena-Kämpfe.
+Der Spieler steuert ein **Mutterschiff**, erkundet prozedural generierte Areale verschiedener Fraktionen und schickt seine **ARCs** in deterministische Arena-Kämpfe.
 
 **Kernversprechen:** Nicht die stärksten Einheiten gewinnen, sondern die am besten zusammengestellte Kampfgruppe.
 
@@ -18,16 +18,16 @@ Der Spieler steuert ein **Mutterschiff**, erkundet prozedural generierte Areale 
 1. **Bedienung** – alles funktioniert so, wie man es erwartet. Touch-first.
 2. **Lesbarkeit** – auch bei 10v10 auf dem Handy ist sofort erkennbar, was welche Einheit ist und tut.
 3. **Taktische Tiefe** über Zusammenstellung, nicht über Zahlenwachstum.
-4. **Kein Power-Creep** – neue BACKs sind Seitwärts-, keine Aufwärtsschritte.
+4. **Kein Power-Creep** – neue ARCs sind Seitwärts-, keine Aufwärtsschritte.
 5. Machbarkeit vor Hochglanz.
 
 **Rahmen [FEST]:** keine Online-Pflicht, kein PvP, nicht kommerziell. Später evtl. Skins / Spenden. Lootboxen bzw. Inhalte nur gegen Ingame-Währung.
 
 ---
 
-## 2. Begriff: BACK
+## 2. Begriff: ARC
 
-**BACK** = **B**attle **A**utomated **C**yber **K**iller (ausgesprochen wie engl. „Bug“).
+**ARC** = **A**utonomous **R**obotic **C**ombatant, Langform **Battle ARC** [FEST]. Früher „BACK“ (Battle Automated Cyber Killer); umbenannt, weil engl. „back“ = „zurück“ zu Missverständnissen führt.
 Kampfroboter, die vom Mutterschiff in die Arena gelauncht werden und dort autonom kämpfen. **Körperform [FEST]:** immer eine Roboterform, die **sichtbar eine Waffe trägt** (humanoid, Panzer, Spinne mit Mörser …). Keine Tierformen wie Hund oder Löwe: Sie könnten keine Waffe halten und passen nicht ins Setup.
 
 ---
@@ -53,32 +53,32 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - **Terrains** werden prozedural generiert. Je Areal bestimmte Terrain-Arten, je Terrain andere Gegner. Das Schiff fliegt hier tief über den Boden.
 - **Steuerung im Terrain:** Ziel antippen → Schiff fliegt hin. [FEST]
 - **Wilde Rudel:** kleine Gruppen wilder Roboter. Aufstellung ist **vorher sichtbar**. Quelle für Ressourcen und Loot.
-- **Gegnerische Schiffe / Mutterschiffe:** Man sieht vorher nur, *welche* BACKs der Gegner hat, nicht deren Aufstellung.
+- **Gegnerische Schiffe / Mutterschiffe:** Man sieht vorher nur, *welche* ARCs der Gegner hat, nicht deren Aufstellung.
 - **Stützpunkte:** können eingenommen werden. Kämpfe dort sind **symmetrisch** (gleiche Squad-Größe).
 
 ### 3.2 Meta-Game [FEST]
 
 - Story-Fortschritt
 - Erweiterung der Basis (im MVP nur angedeutet)
-- Sammeln von BACKs (in verschiedenen Battleframes), Waffenvarianten
-- **[OFFEN] Fang-Mechanik:** Wie man BACKs aus Rudeln bekommt. Damit die Suche nach einem bestimmten Battleframe kein endloser Grind wird: ein **Pity-System** (garantiert nach N Versuchen) und/oder eine **Operator-Fähigkeit**, die gegen Rudel die Fangchance erhöht.
+- Sammeln von ARCs (in verschiedenen Battleframes), Waffenvarianten
+- **[OFFEN] Fang-Mechanik:** Wie man ARCs aus Rudeln bekommt. Damit die Suche nach einem bestimmten Battleframe kein endloser Grind wird: ein **Pity-System** (garantiert nach N Versuchen) und/oder eine **Operator-Fähigkeit**, die gegen Rudel die Fangchance erhöht.
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
 - **Waffenvarianten** [FEST]:
   - Die **Signaturwaffe** (Standard) ist der vorgesehene Weg.
   - Die **erste Variante** ist ein **Alternativweg** mit anderer Spielweise. Sie ist **früh und günstig erreichbar** (auch für Anfänger: geringe Kosten, niedrige Hürde).
-  - Das Thema der Alternative hängt vom BACK ab, nicht immer „schnell gegen schwer“. Beispiele:
+  - Das Thema der Alternative hängt vom ARC ab, nicht immer „schnell gegen schwer“. Beispiele:
     - **Sniper:** klassisch langsam und schwer auf große Distanz ↔ blasterartig, viele schnelle Schüsse.
     - **Tank:** verlangsamend ↔ provozierend.
     - **Assassine:** gleicher Attackspeed und Schaden, aber Blutung ↔ Treffereffekte lösen doppelt aus.
   - Varianten sehen der Standardwaffe **optisch ähnlich** (wenig Grafikaufwand).
-- **Ascension** [ENTWURF]: BACKs, die man oft spielt, lassen sich aufwerten („der Grind lohnt sich“). **[OFFEN]** ob darüber weitere Waffenvarianten kommen.
+- **Ascension** [ENTWURF]: ARCs, die man oft spielt, lassen sich aufwerten („der Grind lohnt sich“). **[OFFEN]** ob darüber weitere Waffenvarianten kommen.
 
 ### 3.3 Spielfeld, Arenen und Aufstellung
 
 **Spielfeld [FEST]: Mischform.**
 - **Aufstellung auf einem Hexraster** im eigenen Aufstellungsbereich (unten, Hochformat; Gegner oben).
 - **Im Kampf freie Bewegung** auf einer kontinuierlichen Fläche. Das Raster verschwindet nach der Aufstellung.
-- Jeder BACK hat einen **Kollisionskreis** (Radius abhängig von der Größe). BACKs überlappen nie; ein einfaches, deterministisches Ausweichverhalten hält sie auseinander. Positionen werden intern ganzzahlig gerechnet, ohne Physik-Engine.
+- Jeder ARC hat einen **Kollisionskreis** (Radius abhängig von der Größe). ARCs überlappen nie; ein einfaches, deterministisches Ausweichverhalten hält sie auseinander. Positionen werden intern ganzzahlig gerechnet, ohne Physik-Engine.
 - Grund: Ein reines Hexraster wäre zu starr (Bewegung nur in ganzen Feldern, Positionierung zu grob, Flächenschaden würde feldgenau bestrafen).
 
 **Längeneinheit [FEST]:** **1 Feld** = Breite eines Hexfelds der Aufstellung. Reichweiten, Radien und Bewegungstempo werden in Feldern angegeben und im freien Raum als Abstand gemessen. Es gibt kein unsichtbares Raster im Kampf.
@@ -91,36 +91,36 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - Frei per Ziehen und Ablegen auf Hexfelder.
 - **Formationen je Squad speicherbar.**
 - **„Automatisch aufstellen“** schlägt eine Aufstellung nach **gesundem Menschenverstand** vor (feste Regeln, z. B. Tanks vorn, Backline hinten, Supporter hinter der Front). Es simuliert **nichts** und kennt weder den Seed noch das Kampfergebnis. Kein Taktik-Cheat.
-- Wilde Rudel: gegnerische Aufstellung sichtbar. Mutterschiffe: nur die gegnerischen BACKs sichtbar, Aufstellung blind.
-- „Nächster BACK“ (z. B. Warden) = geringster Abstand bei der Aufstellung; bei Gleichstand der weiter vorne.
+- Wilde Rudel: gegnerische Aufstellung sichtbar. Mutterschiffe: nur die gegnerischen ARCs sichtbar, Aufstellung blind.
+- „Nächster ARC“ (z. B. Warden) = geringster Abstand bei der Aufstellung; bei Gleichstand der weiter vorne.
 
-**Landung [FEST]:** Nach dem Bestätigen der Aufstellung landen die BACKs auf ihren Feldern. Das ist **nur Show** zur Überbrückung (ca. 1–2 s, überspringbar). Die Simulation startet danach.
+**Landung [FEST]:** Nach dem Bestätigen der Aufstellung landen die ARCs auf ihren Feldern. Das ist **nur Show** zur Überbrückung (ca. 1–2 s, überspringbar). Die Simulation startet danach.
 
 ---
 
 ## 4. Das Ebenenmodell
 
-Ein BACK ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener **Signaturwaffe**. Der Spieler passt über Squad, Aufstellung, Waffenvarianten und Mutterschiff an; den Battleframe bringt der einzelne BACK mit.
+Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener **Signaturwaffe**. Der Spieler passt über Squad, Aufstellung, Waffenvarianten und Mutterschiff an; den Battleframe bringt der einzelne ARC mit.
 
 | # | Ebene | Wer bestimmt | Inhalt |
 |---|---|---|---|
 | 1 | **Klasse** | fest | Rolle, Stat-Profil, Grundverhalten |
 | 2 | **Typ** | fest | **eine** passive Identitätsmechanik + Verhaltensmodifikator |
 | 3 | **Fraktion** | fest | Herkunft → Signaturwaffe, Optik, Fraktions-Trait |
-| 4 | **Battleframe** | je BACK (wird mitgefangen) | Heavy / Balanced / Assault: Integrität ↔ Power, Art der Verteidigung, Tempo |
+| 4 | **Battleframe** | je ARC (wird mitgefangen) | Heavy / Balanced / Assault: Integrität ↔ Power, Art der Verteidigung, Tempo |
 | 5 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Squad-Größe) |
 
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
 
 **Designregeln:**
-- Die Identität eines BACKs funktioniert **unabhängig** von seiner Fraktion.
+- Die Identität eines ARCs funktioniert **unabhängig** von seiner Fraktion.
 - Nicht jede Fraktion hat jeden Typ. Fehlende Typen sind Teil der Fraktionsidentität.
-- **Rollen-Synergien sind keine eigene Ebene**, sondern stecken in Typ-Passiven (z. B. „der nächste Ranged-Verbündete erhält …“).
+- **Rollen-Synergien sind keine eigene Ebene**, sondern stecken in Typ-Passiven (z. B. „der nächste DPS-Verbündete erhält …“).
 - Die Fraktionswaffe muss in den Rahmen des Typs passen (Reichweite, Zielwahl, Angriffsmuster).
 
 ### 4.1 Battleframe [FEST: Modell · ENTWURF: Werte]
 
-Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des einzelnen BACKs**: Man fängt einen BACK **in einem bestimmten, vorher sichtbaren Battleframe** und kann ihn gezielt suchen. Derselbe BACK kann in verschiedenen Battleframes gesammelt werden. **[OFFEN]** ob man den Battleframe gegen Ressourcen ändern kann (mit B.13).
+Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des einzelnen ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann ihn gezielt suchen. Derselbe ARC kann in verschiedenen Battleframes gesammelt werden. **[OFFEN]** ob man den Battleframe gegen Ressourcen ändern kann (mit B.13).
 
 Es gibt **drei feste Battleframes**. Jeder ist ein festes, einzeln balancebares Paket aus Menge (Integrität gegen Power) und Art der Verteidigung. Es gibt **kein austauschbares Chassis** und keine freie Material-Wahl.
 
@@ -130,27 +130,27 @@ Es gibt **drei feste Battleframes**. Jeder ist ein festes, einzeln balancebares 
 | **Balanced** | Klasse ×1,0 | ×1,0 | 40 % | mittel (25) | 100 | Klasse ±0 | Legierung, glänzend | ausgewogen |
 | **Assault** | Klasse ×0,8 | ×1,25 | 60 % | niedrig (10) | 200 | Klasse +10 % | Phase, halbtransparent leuchtend, schlank | leichtfüßig, Schild erholt sich schnell; Off-Tank, Glaskanone |
 
-- **Die Klasse liefert die Grundwerte** (Integrität, Tempo, Größe); der Battleframe wendet seine Faktoren darauf an. Ein Heavy-Tank und ein Heavy-Sniper haben also nicht dieselbe Integrität, und ein Assault-Tank bleibt ein langsamer Off-Tank.
-- **Werte je Klasse × Battleframe:** Rüstung (und bei Bedarf andere Werte) können je Klasse abweichen, z. B. haben Tank-Frames mehr Rüstung als Brawler- oder Fernkampf-Frames. Die Zahlen oben sind Ausgangswerte; das Werteblatt legt sie je Klasse fest. Das ist die **Stellschraube fürs Balancing**.
+- **Jeder Typ hat eigene, feste Battleframes [FEST]:** Die Tabelle oben ist die Grundlogik; die tatsächlichen Werte (Integrität, Rüstung, Tempo …) stehen je **Typ × Battleframe** im Werteblatt und gelten für alle ARCs dieses Typs, egal welcher Fraktion. Die Battleframes einer Artillery dürfen also anders aussehen als die eines Snipers.
+- **Die Klassen-Schablone** (Grundwerte je Klasse) ist dafür nur der **Vergleichswert**: Weicht ein Typ nach oben ab (z. B. mehr Integrität), muss er an anderer Stelle abgeben (Schaden, Attackspeed, Tempo). Ein Heavy-Frontliner und ein Heavy-Sniper haben nicht dieselbe Integrität, und ein Assault-Tank bleibt ein langsamer Off-Tank.
 - **Mittelweg ist nicht per se besser:** Jeder Battleframe hat klare Stärken und Schwächen. Die Dominanzprüfung (8) prüft das auch für Battleframes.
 - Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin). Werte sind Platzhalter; die Simulation legt sie fest.
-- In wilden Rudeln können BACKs desselben Typs in verschiedenen Battleframes auftreten und dort verschiedene Rollen übernehmen.
-- **Power [FEST]** ist **ein** Wert für die gesamte Ausgabe eines BACKs (früher „Hauptwirkung“ bzw. „Bauform-Faktor“). Kein eigener Heil- oder Buff-Faktor.
-  - **Skaliert alles, was ein BACK anderen gibt oder antut**, egal ob aus Waffe, Fähigkeit oder Passive: Schaden, Reparatur, Schildgabe, Overshield-Menge, Buffs und Debuffs (auch deren Prozentwerte: +20 % Attackspeed bei Power ×1,25 → +25 %; Warden-Bindung +20 % → +25 %). Die Deckel (Attackspeed 300, Verlangsamung −50 % …) fangen Ausreißer ab.
-  - **Skaliert nicht:** Werte, die nur den BACK selbst betreffen (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten, Statusschaden (feste innere Skalierung; Leakage rechnet vom Rohschaden und bekommt Power dadurch indirekt) und Elementarbelastung.
-  - Was bei einem BACK groß ist, bestimmen Klasse, Waffe, Fähigkeit und Passive, nicht Power. Ein Medic mit viel Power repariert spürbar mehr und schießt nur ein bisschen stärker; das Balancing läuft über die Waffe.
+- In wilden Rudeln können ARCs desselben Typs in verschiedenen Battleframes auftreten und dort verschiedene Rollen übernehmen.
+- **Power [FEST]** ist **ein** Wert für die gesamte Ausgabe eines ARCs (früher „Hauptwirkung“ bzw. „Bauform-Faktor“). Kein eigener Heil- oder Buff-Faktor.
+  - **Skaliert alles, was ein ARC anderen gibt oder antut**, egal ob aus Waffe, Fähigkeit oder Passive: Schaden, Reparatur, Schildgabe, Overshield-Menge, Buffs und Debuffs (auch deren Prozentwerte: +20 % Attackspeed bei Power ×1,25 → +25 %; Warden-Bindung +20 % → +25 %). Die Deckel (Attackspeed 300, Verlangsamung −50 % …) fangen Ausreißer ab.
+  - **Skaliert nicht:** Werte, die nur den ARC selbst betreffen (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten, Statusschaden (feste innere Skalierung; Leakage rechnet vom Rohschaden und bekommt Power dadurch indirekt) und Elementarbelastung.
+  - Was bei einem ARC groß ist, bestimmen Klasse, Waffe, Fähigkeit und Passive, nicht Power. Ein Medic mit viel Power repariert spürbar mehr und schießt nur ein bisschen stärker; das Balancing läuft über die Waffe.
 
 **Designziele [FEST]:**
-- Der Spieler soll wählen können, wie **standfest oder zerbrechlich** und wie **schadensstark** eine Einheit ist: vom standfesten Gunner, der auch nah an der Frontline stehen kann, bis zur zerbrechlichen Glaskanone. Die Wahl geschieht über die **Sammlung** (welchen Battleframe eines BACKs man mitnimmt).
+- Der Spieler soll wählen können, wie **standfest oder zerbrechlich** und wie **schadensstark** eine Einheit ist: vom standfesten Gunner, der auch nah an der Frontline stehen kann, bis zur zerbrechlichen Glaskanone. Die Wahl geschieht über die **Sammlung** (welchen Battleframe eines ARCs man mitnimmt).
 - Der **Battleframe ist ein sichtbarer Indikator der Rolle**: Ein Heavy-Tank wird dich nicht überrollen, aber du wirst ihn nicht los. Ein Assault-Tank ist ein **Off-Tank**: kein Schadensausteiler, aber die Gegner können ihn nicht ignorieren.
 - Squads sollen sich darüber deutlich unterscheiden, z. B. „Heavy-Frontline + Assault-Backline“ gegen ein Brawler-Squad mit eigener Ausrichtung.
 - **Schild ist weniger standfest als Leben** (Leben hat Rüstung). Ein Schild darf aber nicht durch einen einzelnen zufälligen Flächentreffer komplett verschwinden (deshalb viel SP bei Assault).
 - Bewusst **keine** freien Kombinationen (z. B. Heavy mit Phase): Sie wären kaum sinnvoll zu balancen. Die Tiefe entsteht über Waffen, Waffenvarianten, Traits und Squad-Aufbau.
 
-[FEST] **Shieldgate ist kein Grundwert.** Kein BACK und kein Battleframe hat Shieldgate (alle starten bei 0 %); es kommt nur aus Passiven, Fähigkeiten und Buffs, vor allem von Shieldern und Buffern. Shieldgate soll gezielt Schild-Builds tragen, die mit sehr wenig Leben direkt mit dem Schild als Ressource arbeiten.
+[FEST] **Shieldgate ist kein Grundwert.** Kein ARC und kein Battleframe hat Shieldgate (alle starten bei 0 %); es kommt nur aus Passiven, Fähigkeiten und Buffs, vor allem von Shieldern und Buffern. Shieldgate soll gezielt Schild-Builds tragen, die mit sehr wenig Leben direkt mit dem Schild als Ressource arbeiten.
 
 **Matchups der Schadensarten [FEST]:** Die Wirkungsmatrix (5.4) bleibt unverändert, Shieldgate bleibt ohne Grundwert. Rechnerisch ist Energie gegen alle Battleframes etwas stärker (ohne Durchdringung: Heavy +24 %, Balanced +12 %, Assault +8 %; mit Durchdringung 20 fast ausgeglichen). Ausgleich über die Waffen:
-- **Balancing-Richtlinie:** Kinetische Waffen greifen in der Regel **schneller** und mit **höherem Waffenschaden** an; Energiewaffen machen ihren Schaden vor allem über **Fähigkeiten**. Schadens-BACKs bekommen ihre Werkzeuge (Durchdringung, Korrosion, Verwundbar …).
+- **Balancing-Richtlinie:** Kinetische Waffen greifen in der Regel **schneller** und mit **höherem Waffenschaden** an; Energiewaffen machen ihren Schaden vor allem über **Fähigkeiten**. Schadens-ARCs bekommen ihre Werkzeuge (Durchdringung, Korrosion, Verwundbar …).
 - Nachprüfen in der Simulation, sobald Waffen und echte Werte stehen (Rechnung und verworfene Alternativen: Klärungsliste, Block 12).
 
 **Verworfen, als Idee vorgemerkt:** austauschbares **Chassis** bzw. ein Ausrüstungsteil mit eigenen Werten oder einer Passive, oder ein Skill-Tree. Kann später Anpassungstiefe zurückbringen; nicht im Kern.
@@ -170,9 +170,9 @@ Es gibt **drei feste Battleframes**. Jeder ist ein festes, einzeln balancebares 
 ### 5.1 Grundsätze [FEST]
 
 - **Deterministisch:** gleiche Aufstellung + gleiche Version = gleiches Ergebnis.
-- Die BACKs kämpfen autonom. Der Spieler greift nur über die Operator-Fähigkeit ein.
+- Die ARCs kämpfen autonom. Der Spieler greift nur über die Operator-Fähigkeit ein.
 
-### 5.2 Kampfbausteine eines BACKs [FEST]
+### 5.2 Kampfbausteine eines ARCs [FEST]
 
 | Baustein | Herkunft | Funktion |
 |---|---|---|
@@ -193,7 +193,7 @@ Es gibt **drei feste Battleframes**. Jeder ist ein festes, einzeln balancebares 
 | Treffereffekte | Effekte ohne Zahl, z. B. Provokation (Warden) |
 
 - **Nicht** von der Waffe: **Zielwahl** und Grundverhalten kommen von Klasse und Typ. So verhalten sich alle Waffenvarianten eines Typs gleich.
-- **Jede Waffe ist eine Schadenswaffe**, auch bei Sustainern. Es gibt **keinen klassischen Healer**: Reparatur und Schildgabe kommen nur aus **Fähigkeiten** oder **Passiven**.
+- **Jede Waffe ist eine Schadenswaffe**, auch bei Supports. Es gibt **keinen klassischen Healer**: Reparatur und Schildgabe kommen nur aus **Fähigkeiten** oder **Passiven**.
 
 ### 5.3 Puls-System [FEST]
 
@@ -203,19 +203,19 @@ Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer un
 |---|---|---|
 | **Attackpuls** | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Attackpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente** |
 | **Timepuls** | Klassischer Cooldown. Kein Animation-Cancel: Der laufende Angriff wird beendet, dann wird die Fähigkeit sauber ausgeführt. | **Leiste läuft von rechts nach links ab** |
-| **Combatpuls** | Jeder eigene **Treffer** gibt *x*, jeder erlittene **Treffer** gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je BACK einstellbar. | **Leiste füllt sich von links nach rechts** |
+| **Combatpuls** | Jeder eigene **Treffer** gibt *x*, jeder erlittene **Treffer** gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je ARC einstellbar. | **Leiste füllt sich von links nach rechts** |
 
 **Angriff und Treffer [FEST]** – zwei getrennte Begriffe:
 - **Angriff** = eine Angriffsaktion. Eine Salve (z. B. drei Stiche) und ein Flächenschuss sind jeweils **ein** Angriff.
 - **Treffer** = jedes Mal, wenn ein Gegner getroffen wird. Drei Stiche = 3 Treffer; ein Artillerieschuss auf 4 Gegner = 4 Treffer.
 - **Pulse zählen Angriffe.** **Treffereffekte** (On-Hit, z. B. Ripper, Elemente) lösen **je Treffer** aus. Ein mehrfach zustechender Stalker löst also mehrere Treffereffekte aus, lädt den Attackpuls aber nur um eins.
 - Name [FEST]: **Attackpuls** (früher „Hitpuls“), weil er Angriffe zählt.
-- **Attackpuls zählt Angriffe, Combatpuls zählt Treffer** (eigene und erlittene) [FEST]. Flächenwaffen laden ihren Combatpuls dadurch schneller; das wird über x, y, z je BACK oder einen anderen Puls-Typ (z. B. Timepuls als „Nachladen“) ausgeglichen.
+- **Attackpuls zählt Angriffe, Combatpuls zählt Treffer** (eigene und erlittene) [FEST]. Flächenwaffen laden ihren Combatpuls dadurch schneller; das wird über x, y, z je ARC oder einen anderen Puls-Typ (z. B. Timepuls als „Nachladen“) ausgeglichen.
 
 Ergänzende Regeln:
 - Ein Treffer auf einen Schild zählt als Treffer (der Schild ist eine Lebensleiste, siehe 5.4).
 - **Betäubung pausiert alle drei Pulse.**
-- Angriffstempo beschleunigt Hit- und Combatpuls, **nicht** den Timepuls. Timepuls-BACKs brauchen eigene Cooldown-Effekte.
+- Angriffstempo beschleunigt Hit- und Combatpuls, **nicht** den Timepuls. Timepuls-ARCs brauchen eigene Cooldown-Effekte.
 - Timepuls- und Combatpuls-Leiste werden zusätzlich leicht unterschiedlich eingefärbt.
 - Begriff „Puls“ ist bewusst getrennt von „Energieschaden“: Es gibt keine inhaltliche Verbindung.
 
@@ -279,7 +279,7 @@ Ergänzende Regeln:
 - Der **Volltreffer** ist eine Verstärkung um **+100 %**. Die auslösende Regel sagt, ob er für einen **ganzen normalen Angriff** gilt (jeder Treffer dieses Angriffs, z. B. „der nächste Angriff ist ein Volltreffer“) oder für **einen einzelnen Treffer** (z. B. „jeder dritte Treffer ist ein Volltreffer“). Salven, Stichfolgen und Mörser profitieren von Volltreffer-Angriffen stark, bekommen sie aber selten.
 - **Verbrauch:** Wurde der Angriff ausgeführt (Projektil abgefeuert, Schlag ausgeführt), trifft aber niemanden (z. B. Ziel stirbt im Flug), ist der Volltreffer **verbraucht**. Wird der Angriff vor dem Auslösen abgebrochen (nur gezielt, Schlag abgebrochen), bleibt der Volltreffer für den wiederholten Angriff erhalten.
 - **Reihenfolge der Treffer [FEST]** bei mehreren Zielen (wichtig für „jeder dritte Treffer“, „3 Treffer verstärkt“ usw.). Ziel: Die Reihenfolge soll für den Spieler logisch wirken.
-  - **Fläche (z. B. Mörser):** 1. am nächsten am Einschlag · 2. bei Gleichstand: am nächsten an einem BACK, der in der Reihenfolge schon vorher steht (der nahe BACK „gibt den Treffer an seinen Nachbarn weiter“) · 3. am nächsten am anvisierten BACK · 4. am nächsten am Angreifer.
+  - **Fläche (z. B. Mörser):** 1. am nächsten am Einschlag · 2. bei Gleichstand: am nächsten an einem ARC, der in der Reihenfolge schon vorher steht (der nahe ARC „gibt den Treffer an seinen Nachbarn weiter“) · 3. am nächsten am anvisierten ARC · 4. am nächsten am Angreifer.
   - **Springender Schaden (Kette):** 1. am nächsten am zuletzt Getroffenen · 2. geringste Richtungsänderung (springt „weiter“ statt zurück) · 3. am nächsten am Angreifer.
   - **Immer zuletzt:** feste Reihenfolge nach Aufstellungsplatz (nur, damit die Simulation nie unentschieden ist).
 - **Statusschaden skaliert nicht mit Volltreffern.**
@@ -297,7 +297,7 @@ Ergänzende Regeln:
 **Overshield [FEST]:**
 - Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % der maximalen SP**. Keine Kopplung an das Leben.
 - Overshield ist technisch normaler Schild.
-- **Jeder Battleframe bringt SP mit** (mindestens 20 %), damit Schild-Buffer bei jedem BACK etwas bewirken.
+- **Jeder Battleframe bringt SP mit** (mindestens 20 %), damit Schild-Buffer bei jedem ARC etwas bewirken.
 
 **Schildregeneration [FEST]:**
 - **Recovery** (EN: Shield Recovery) ist **ein** Wert für Wartezeit und Rate: ganze Zahl, höher = besser, Balanced = 100 (Logik wie Attackspeed, 5.7). **Verzögerung = 400 ÷ Recovery (s)**, **Rate = 6 % der max. SP × Recovery ÷ 100 je s**. Doppelte Recovery = halbe Wartezeit, doppelte Rate, halbe Zeit bis zum vollen Schild (≈ 2070 ÷ Recovery s aus leerem Schild). Konstanten 400 und 6 % sind Platzhalter.
@@ -323,7 +323,7 @@ Ergänzende Regeln:
   - **Burnout (Kabelbrand, Feuer) [ENTWURF: Werte]:** kleine, kurze, schnelle Ticks Statusschaden. **Zweck ist nicht Schaden, sondern das Verhindern von Regeneration:** jeder Tick setzt die Verzögerung der Schildregeneration zurück. **Stapelt nicht im Schaden**: jede weitere Auslösung **verlängert nur die Dauer**. Tick alle 250 ms, kleiner fester Wert; jede Auslösung +4 s, Restdauer höchstens 8 s. Zusätzlich machen **Feuer-Treffer** auf brennende Ziele **+20 % Schaden** (passive Verstärkung, nur für Treffer mit Element Feuer, nicht für die Ticks). Konter: Burst-Reparatur/-Schildgabe, Cleanse.
   - **Virus (Gift) [ENTWURF]:** der eigentliche Schadens-Status. Virus-Stapel sammeln sich an; ein **fester Timer** lässt sie platzen und **verbraucht** sie. Je mehr Stapel bis dahin, desto mehr Schaden: Wer schneller stapelt, macht mehr Schaden. Timer je Ziel ab dem ersten Stapel, alle 3 s; pro Platzen höchstens **5 Stapel**, der Rest wartet. Schaden je Stapel ist ein fester Wert.
   - **Frost (Kälte) [ENTWURF: Werte]:** Kontrolle, kein Schaden. Jede Auslösung legt einen Stapel an; jeder Stapel verlangsamt **Bewegung und Attackspeed** um 5 % und bremst auch den **Timepuls**. Jeder Stapel hält 4 s; eine neue Auslösung erneuert alle. Mit dem **6. Stapel** ist das Ziel **eingefroren** (1 s, wirkt wie Betäubung: handelt nicht, alle Pulse pausieren). Danach sind alle Stapel weg, und das Ziel ist **5 s immun gegen Einfrieren** (Stapel können sich in der Zeit wieder aufbauen und verlangsamen).
-  - **Overload (Elektro) [ENTWURF: Werte]:** klassischer **Kettenblitz** (Statusschaden). Der Blitz springt auf weitere Gegner (Reihenfolge: Regel für springenden Schaden, 5.4) und macht **x % vom max. Leben** des jeweiligen Ziels (Platzhalter 3 %). Overload-Stapel sammeln sich am Ziel; ein Blitz **verbraucht die vorhandenen Stapel, höchstens 5**, der Schaden ist additiv (3 Stapel = 3 × x %). Je Ziel höchstens ein Blitz pro Sekunde; Stapel aus dieser Zeit gehen in den nächsten Blitz. 3 Sprünge, je 2 Felder, jedes Ziel einmal pro Kette, das Startziel wird mitgetroffen. Der Blitz legt bei jedem getroffenen Ziel **feste 20 Elektro-Belastung** an, **außer beim BACK, von dem er ausgeht** (ausdrückliche Ausnahme zur Regel, dass erzeugter Schaden nichts weiter auslöst). Löst das bei einem anderen BACK einen neuen Blitz aus, kann dieser zum ersten BACK zurückspringen und ihm erneut Schaden machen: Ein BACK kann **mehrfach als Ableiter** dienen, aber dank Abklingzeit nicht dauerhaft Blitze auslösen. Kettenreaktionen sind gewollt, aber begrenzt: **Sprünge × Ketten-Belastung bleibt immer unter 100** (auch mit Buffs), damit Ketten von selbst abklingen.
+  - **Overload (Elektro) [ENTWURF: Werte]:** klassischer **Kettenblitz** (Statusschaden). Der Blitz springt auf weitere Gegner (Reihenfolge: Regel für springenden Schaden, 5.4) und macht **x % vom max. Leben** des jeweiligen Ziels (Platzhalter 3 %). Overload-Stapel sammeln sich am Ziel; ein Blitz **verbraucht die vorhandenen Stapel, höchstens 5**, der Schaden ist additiv (3 Stapel = 3 × x %). Je Ziel höchstens ein Blitz pro Sekunde; Stapel aus dieser Zeit gehen in den nächsten Blitz. 3 Sprünge, je 2 Felder, jedes Ziel einmal pro Kette, das Startziel wird mitgetroffen. Der Blitz legt bei jedem getroffenen Ziel **feste 20 Elektro-Belastung** an, **außer beim ARC, von dem er ausgeht** (ausdrückliche Ausnahme zur Regel, dass erzeugter Schaden nichts weiter auslöst). Löst das bei einem anderen ARC einen neuen Blitz aus, kann dieser zum ersten ARC zurückspringen und ihm erneut Schaden machen: Ein ARC kann **mehrfach als Ableiter** dienen, aber dank Abklingzeit nicht dauerhaft Blitze auslösen. Kettenreaktionen sind gewollt, aber begrenzt: **Sprünge × Ketten-Belastung bleibt immer unter 100** (auch mit Buffs), damit Ketten von selbst abklingen.
   - **Flooded (Wasser) [ENTWURF]:** das **Support-Element gegen Gegner**. Höchstens 5 Stapel (je 4 s); jeder Stapel senkt den **Waffenschaden** des Ziels um 5 % (negativer Eintrag im Topf der Verstärkungen, Summe nie unter −50 %). Bei 5 Stapeln erhält das Ziel 5 s lang **+20 % Elementarbelastung** für alle anderen Elemente.
   - **Terra (Erde) [OFFEN]:** Die bisherige Idee (Element an einer Reparatur-Wirkung, verstärkt erhaltene Reparatur) ist **verworfen**, weil Reparatur nur aus Fähigkeiten und Passiven kommt. Terra braucht eine neue Wirkung; die Anzahl von 6 Elementen bleibt.
   - **[OFFEN]** Ob es **Resonanz** (Wechselwirkungen) zwischen Elementen geben soll, z. B. Flooded + Frost. Wird noch überdacht.
@@ -336,7 +336,7 @@ Ergänzende Regeln:
 | **Gebrochen** (Broken) | Rüstung 0, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht. Entsteht durch eine Fähigkeit oder wenn die Korrosion die Rüstung aufgebraucht hat | Erneuern, **4 s**. Kam es von der Korrosion, **verbraucht es am Ende die Korrosions-Stapel** (Rhythmus: aufbauen → brechen → neu aufbauen). Von einer Fähigkeit: vorhandene Korrosion bleibt |
 | **Verwundbar** (Vulnerable) | **+20 %** erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden (auch Statusschaden und Kernschmelze) | nur der stärkste wirkt + Erneuern, **4 s** |
 | **Leakage** (Leitungsschaden) | entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert: gesamt **50 % des Rohschadens** des auslösenden Treffers (mit Verstärkungen, ohne Volltreffer), Tick alle **500 ms** | **3 s**. Neuer Leakage legt seinen Schaden in einen **gemeinsamen Vorrat** am Ziel und setzt die Dauer auf 3 s zurück; die Ticks zahlen den Vorrat gleichmäßig über die Restdauer aus. Kein Deckel. Kill: Besitzer der letzten Auslösung |
-| **Instabil** (Unstable) | jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen (Gleichstand reicht), zerfällt der BACK sofort, unabhängig vom Schild. Geprüft bei jeder Änderung | Stapeln (Deckel ergibt sich: 100). Stapel bleiben **5 s** nach dem letzten neuen Stapel, danach geht **alle 3 s ein Stapel** weg |
+| **Instabil** (Unstable) | jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen (Gleichstand reicht), zerfällt der ARC sofort, unabhängig vom Schild. Geprüft bei jeder Änderung | Stapeln (Deckel ergibt sich: 100). Stapel bleiben **5 s** nach dem letzten neuen Stapel, danach geht **alle 3 s ein Stapel** weg |
 | **EMP** | schaltet den Schild ab: beim Anlegen sofort Abzug von **50 % der max. SP oder 50 SP, je nachdem, was mehr ist** (Overshield zuerst). Danach **7 s Schild aus**: keine Schildregeneration, keine Schildgabe, keine Omnireparatur auf den Schild. Der Abzug ist **kein Schaden** (kein Verwundbar, kein Überlauf aufs Leben, kein Kill), setzt aber die Regenerations-Verzögerung zurück | Erneuern, **7 s**; erneutes Anlegen zieht erneut ab |
 | **Reparaturblockade** (Repair Lock) | blockiert **Reparatur, Schildgabe und Omnireparatur**, **nicht** die Schildregeneration (EMP und Reparaturblockade bleiben getrennte Werkzeuge) | Erneuern, **4 s** |
 | **Erschütterung** (Stagger) | vorgemerkt: unterbricht das Ausholen; für schwere Waffen | offen |
@@ -381,17 +381,17 @@ Ergänzende Regeln:
 
 **Takt [FEST]:** Die Simulation rechnet in festen Schritten (20 pro Sekunde). Die Grafik zeichnet dazwischen flüssig. Alle Zeiten intern in ganzen Millisekunden.
 
-**Gleichzeitigkeit [FEST]:** Alle BACKs entscheiden im selben Schritt; Schaden wird danach gemeinsam verrechnet. Zwei BACKs können sich gegenseitig ausschalten.
+**Gleichzeitigkeit [FEST]:** Alle ARCs entscheiden im selben Schritt; Schaden wird danach gemeinsam verrechnet. Zwei ARCs können sich gegenseitig ausschalten.
 
 **Phasen eines Schritts [FEST]:** Bewegung → Angriffe auslösen → Einschläge (Schaden aus der Momentaufnahme) → Treffereffekte und Elementarbelastung → Stati (Ticks, Platzen, Kettenblitze) → Reparatur und Schildgabe → Tod prüfen (inkl. Instabil) → Zeiten fortschreiben.
 - **Folge-Blitze** (Overload) starten erst im **nächsten** Schritt: keine Rekursion innerhalb eines Schritts, und die Kette ist sichtbar.
-- Reparatur kommt vor der Todesprüfung: Ein Sustainer kann im letzten Moment retten.
+- Reparatur kommt vor der Todesprüfung: Ein Support kann im letzten Moment retten.
 - **Rundung:** einmal pro Treffer am Ende, abrunden, mindestens 1 Schaden. **Deckel der Schadensreduktion:** 50 % (Platzhalter).
 
 **Zielwahl [FEST]:**
 - Grundregel (wenn der Typ nichts anderes vorgibt): nächster Gegner; bei Gleichstand der mit dem niedrigsten Leben in Prozent; danach feste Reihenfolge.
-- Ein BACK **bleibt an seinem Ziel**, statt ständig zu wechseln.
-- **Neubewertung bei Ereignissen:** Das Ziel wird neu gewählt, wenn das Ziel stirbt oder unerreichbar wird, wenn der BACK selbst verschoben wird (Push, Pull, Sprung, Teleport), wenn eine Provokation endet oder wenn eine Typ- oder Waffenregel es verlangt (z. B. Stalker springt auf ein Ziel, das er erledigen kann, und bleibt dort). Er läuft nicht zu seinem alten Ziel zurück.
+- Ein ARC **bleibt an seinem Ziel**, statt ständig zu wechseln.
+- **Neubewertung bei Ereignissen:** Das Ziel wird neu gewählt, wenn das Ziel stirbt oder unerreichbar wird, wenn der ARC selbst verschoben wird (Push, Pull, Sprung, Teleport), wenn eine Provokation endet oder wenn eine Typ- oder Waffenregel es verlangt (z. B. Stalker springt auf ein Ziel, das er erledigen kann, und bleibt dort). Er läuft nicht zu seinem alten Ziel zurück.
 
 **Angriffsablauf [FEST]:** Schaden entsteht erst **beim Einschlag**, nicht beim Ausholen.
 ```
@@ -419,12 +419,12 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 |---|---|
 | **Stich** | schnell, einzelnes Ziel |
 | **Schlag / Hieb** | wuchtig, einzelnes Ziel |
-| **Drehung** | Fläche um den BACK |
+| **Drehung** | Fläche um den ARC |
 | *weitere Kandidaten* | Stoß/Ramme, Haken/Greifen (Pull) |
 
 **Kampfende [FEST]:**
 - Sieg, wenn eine Seite ausgeschaltet ist.
-- **Ab Zeit X** beginnt die **Kernschmelze** (Meltdown, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste BACK überlebt**.
+- **Ab Zeit X** beginnt die **Kernschmelze** (Meltdown, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste ARC überlebt**.
 - **Kämpfe mit Ziel (Objective):** Nach **5 Minuten** ist das Ziel erreicht oder nicht erreicht.
 - Gleichstand (beide Seiten fallen im selben Schritt): zählt gegen den Spieler; bei Stützpunkten gewinnt der Verteidiger.
 - Die Kernschmelze beginnt nach **90 s** (wird auf 60 s gesenkt, falls Kämpfe zu lang wirken).
@@ -441,7 +441,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 - **Attackspeed = Angriffe pro 100 Sekunden.** **100 = ein Angriff pro Sekunde.** Höher = schneller; der Wert ist linear (200 = doppelt so oft wie 100).
   - Zeit zwischen zwei Angriffen = 100 ÷ Attackspeed (s).
   - Richtwerte (Platzhalter): Sniper 30 · Artillery 35 · Tank 50 · Berserker 80 · Flankierer 120 · Stalker 150. **Obergrenze 300** (Animationen).
-  - **Buffs fest oder prozentual:** feste Buffs („+20 Attackspeed“) wirken stark auf langsame BACKs, Prozent-Buffs („+20 %“) auf alle gleich. Reihenfolge: `(Grundwert + fest) × (1 + Prozent)`.
+  - **Buffs fest oder prozentual:** feste Buffs („+20 Attackspeed“) wirken stark auf langsame ARCs, Prozent-Buffs („+20 %“) auf alle gleich. Reihenfolge: `(Grundwert + fest) × (1 + Prozent)`.
   - Attackspeed beschleunigt über Hit- und Combatpuls auch die Fähigkeiten (Timepuls nicht).
   - Anzeige: „Attackspeed 50“, mit Buff „50 → 70 (+20)“; in der Detailansicht zusätzlich „ein Angriff alle 2,0 s“. Intern exakt, angezeigt als ganze Zahl.
 - Dieselbe Logik (Rate, ganze Zahl, höher = besser, feste und prozentuale Buffs) ist das Vorbild für weitere Tempo-Werte (z. B. Bewegungstempo). **[OFFEN]** im Einzelnen.
@@ -451,48 +451,60 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 
 ## 6. Klassen und Typen
 
-6 Klassen. Die Rolle wird über den Typ geschärft. Namen mit \* sind Platzhalter.
+**4 Klassen [FEST].** Klassen dienen vor allem der **Orientierung des Spielers**: Sie machen die grobe Rolle sofort zuordenbar („ein Frontliner gehört nach vorn, ein DPS macht Schaden, ein Support ist allein nie stark“). Setups dürfen das später aufbrechen (z. B. ein Squad, das um einen schadensstarken Support gebaut ist).
 
-| Klasse | Rolle | Profil |
-|---|---|---|
-| **Tank** | Front halten, binden | viel Leben/Rüstung, wenig Schaden, Nahkampf |
-| **Brawler** | Nahkampfdruck | mittlere Defensive, hoher Schaden |
-| **Ranged**\* | kinetischer Fernkampf | wenig Leben, große Reichweite |
-| **Mage**\* | Fähigkeitenschaden und Kontrolle | wenig Leben, viel Schild |
-| **Sustainer**\* | Reparatur, Schilde | wenig Leben/Schaden, mittlere Reichweite; normale Schadenswaffe, Reparatur/Schildgabe nur über Fähigkeit oder Passive (kein klassischer Healer) |
-| **Amplifier**\* | Buffs, Debuffs | wenig Leben/Schaden, mittlere Reichweite |
+| Klasse (EN) | Rolle |
+|---|---|
+| **Frontliner** | vorn stehen, Schaden abfangen, binden, Nahkampfdruck (früher Tank + Brawler) |
+| **DPS** | Schaden austeilen, egal ob kinetisch oder Energie (früher Ranged + Mage); die Schadensart kommt von der Waffe |
+| **Support** | keine Schadensausteiler: halten die Frontliner aufrecht oder verstärken die DPS (früher Sustainer + Amplifier) |
+| **Specialist** | alles, was aus diesem Raster fällt (Kontrolle, Puls-Manipulation …) |
+
+- **Optik und Lesbarkeit hängen am Typ**, nicht an der Klasse (Körperbau, Rolle des Typs). Ein Energie-DPS wie der Conduit bekommt eine passende Optik über seinen Typ.
+- **Klassen-Grundwerte sind eine Vorschlagsschablone** fürs Balancing, keine festen Werte: Wer einem Typ mehr Integrität gibt als die Schablone, gleicht das an anderer Stelle aus (weniger Schaden, Attackspeed oder Tempo).
+- **Jeder Typ hat seine eigenen drei Battleframes** (Heavy / Balanced / Assault) mit eigenen festen Werten. Alle ARCs dieses Typs (jeder Fraktion) haben dieselben Battleframes. Beispiel: Die Battleframes der Artillery dürfen standfester sein als die des Snipers, weil die Artillery kaum mobil ist und weniger Reichweite hat.
+
+**[ENTWURF]** Zuordnung der Typen zu den Klassen (siehe Klärungsliste 14.5). Die Abschnitte unten sind danach sortiert.
 
 Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke, **Schwäche**, Konter, sichtbares Merkmal.
 
-**Kein BACK ist allein nutzlos [FEST].** Auch als letzter Überlebender muss jeder BACK etwas bewirken.
-- Es gibt **keinen klassischen Healer**. Sustainer und Amplifier füllen eine **etablierte Kampfrolle** aus (Frontline oder Backline, Nah- oder Fernkampf) mit passenden Waffen und passendem Verhalten, nur nicht als reine Schadensausteiler: Ihre Fähigkeit und Passive zielen vor allem darauf, Verbündete zu reparieren, zu schilden oder zu buffen. Ein Fernkampf-Sustainer steht in der Backline wie ein Ranged, ein Frontline-Sustainer kämpft eher im Nahkampf. Ohne sie geht es, mit ihnen entsteht mehr Synergie.
-- Sie wirken **auch auf sich selbst**: Ein Medic repariert sich, wenn er selbst das passende Ziel ist; ein Amplifier bufft sich mit.
-- Grundschaden (Balancing-Richtwert): Amplifier etwas mehr als Sustainer. Passiven und Fähigkeiten von Amplifiern, Medics und Shieldern synergieren unterschiedlich.
+**Kein ARC ist allein nutzlos [FEST].** Auch als letzter Überlebender muss jeder ARC etwas bewirken.
+- Es gibt **keinen klassischen Healer**. Supports füllen eine **etablierte Kampfrolle** aus (Frontline oder Backline, Nah- oder Fernkampf) mit passenden Waffen und passendem Verhalten, nur nicht als reine Schadensausteiler: Ihre Fähigkeit und Passive zielen vor allem darauf, Verbündete zu reparieren, zu schilden oder zu buffen. Ein Fernkampf-Support steht in der Backline wie ein Fernkampf-DPS, ein Frontline-Support kämpft eher im Nahkampf. Ohne sie geht es, mit ihnen entsteht mehr Synergie.
+- Sie wirken **auch auf sich selbst**: Ein Medic repariert sich, wenn er selbst das passende Ziel ist; ein verstärkender Support bufft sich mit.
+- Grundschaden (Balancing-Richtwert): verstärkende Supports (früher Amplifier) etwas mehr als erhaltende (früher Sustainer). Passiven und Fähigkeiten von Verstärkern, Medics und Shieldern synergieren unterschiedlich.
 
-### Tank
+### Frontliner
+
+*Früher Tank:*
+
 | Typ | Passive | Verhalten | Stärke | Schwäche |
 |---|---|---|---|---|
 | **Bastion** | *Schutzwall:* 25 % des Schadens an Verbündeten im Radius gehen auf ihn | stellt sich zwischen Gegner und Backline | schützt Backline gegen Fokusfeuer | Flächenschaden trifft ihn doppelt |
-| **Warden** | *Bindung:* der nächste BACK bei der Aufstellung erhält +20 % Schaden auf Ziele, die den Warden angreifen. (Die Provokation liegt auf der Waffe.) | sucht den gefährlichsten Nahkämpfer | fängt Dives ab, Kombo mit Partner | schwach gegen Fernkampf-Squads |
+| **Warden** | *Bindung:* der nächste ARC bei der Aufstellung erhält +20 % Schaden auf Ziele, die den Warden angreifen. (Die Provokation liegt auf der Waffe.) | sucht den gefährlichsten Nahkämpfer | fängt Dives ab, Kombo mit Partner | schwach gegen Fernkampf-Squads |
 | **Bulwark** | *Verhärtung:* +3 % Schadensreduktion je Treffer, max. 45 %, zerfällt nach 2 s ohne Treffer | hält Position, weicht nie | gegen viele kleine Treffer | große Einzeltreffer, Ripper |
 
-„Nächster BACK“ (Warden) = geringster Abstand bei der Aufstellung; bei Gleichstand der weiter vorne. **[OFFEN]** endgültig mit dem Aufstellungssystem.
+„Nächster ARC“ (Warden) = geringster Abstand bei der Aufstellung; bei Gleichstand der weiter vorne. **[OFFEN]** endgültig mit dem Aufstellungssystem.
 
-### Brawler
+*Früher Brawler* (Stalker vorläufig bei DPS, siehe unten):
+
 | Typ | Passive | Verhalten | Stärke | Schwäche |
 |---|---|---|---|---|
 | **Berserker** | *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben | nächstes Ziel, weicht nie | lange Kämpfe; Synergie mit Sustainern | Burst, Betäubung |
-| **Stalker** | *Sprung:* springt zu Kampfbeginn auf das schwächste Backline-Ziel; der erste Angriff nach dem Sprung ist ein Volltreffer | Ziele mit wenig max. Leben | tötet Backline | danach isoliert; Warden/Bastion |
 | **Ripper** | *Zerfetzen:* jeder Treffer gibt einen Stapel **Korrosion** (−5 Rüstung je Stapel, gilt für alle Angreifer); bei Rüstung 0 ist das Ziel **Gebrochen** | Ziel mit der meisten Rüstung | gegen Tanks/Heavy | gegen Assault |
 
-### Ranged\*
+### DPS
+
+*Früher Ranged (+ Stalker):*
+
 | Typ | Passive | Verhalten | Stärke | Schwäche |
 |---|---|---|---|---|
-| **Sniper** | *Zielerfassung:* erster Schuss auf ein neues Ziel ist ein Volltreffer, durchdringend | Mage > Sustainer/Amplifier > Ranged | schaltet Schlüsseleinheiten aus | langsam; Schilde schlucken den ersten Schuss; Stalker |
-| **Flankierer** | *Flankenfeuer:* +X % Schaden auf Ziele, die gerade einen anderen BACK angreifen | positioniert sich seitlich | bestraft gebundene Gegner | **[OFFEN]** Schwäche schärfen |
+| **Stalker** | *Sprung:* springt zu Kampfbeginn auf das schwächste Backline-Ziel; der erste Angriff nach dem Sprung ist ein Volltreffer | Ziele mit wenig max. Leben | tötet Backline | danach isoliert; Warden/Bastion |
+| **Sniper** | *Zielerfassung:* erster Schuss auf ein neues Ziel ist ein Volltreffer, durchdringend | Support > Specialist > DPS | schaltet Schlüsseleinheiten aus | langsam; Schilde schlucken den ersten Schuss; Stalker |
+| **Flankierer** | *Flankenfeuer:* +X % Schaden auf Ziele, die gerade einen anderen ARC angreifen | positioniert sich seitlich | bestraft gebundene Gegner | **[OFFEN]** Schwäche schärfen |
 | **Artillery** | *Flächenbeschuss:* Flächenschaden; im Nahbereich −40 % Schaden (kann aber **immer** angreifen) | dichteste Gegnergruppe | stark gegen Gruppen, wertvoll bei 10v10 | Brawler im Nahbereich |
 
-### Mage\* (inkl. Kontrolle)
+*Früher Mage* (Conduit, Lancer → DPS; Disruptor, Gravitor, Kryostat, Resonator → Specialist):
+
 | Typ | Passive | Stärke | Schwäche |
 |---|---|---|---|
 | **Conduit** | *Leitung:* Fähigkeit springt über, +1 Sprung je Gegner mit Statuseffekt | gegen viele Einheiten; Synergie mit Elementen | wenige starke Einheiten, Bulwark |
@@ -502,28 +514,32 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 | **Kryostat** | Zonen mit Verlangsamung | Kontrolle von Räumen | **[OFFEN]** |
 | **Resonator** | *Resonanz:* jede verbündete Waffenfähigkeit lädt seinen Puls (Attackpuls +1 Segment / Timepuls −X s / Combatpuls +X) | Fähigkeiten-Squads; funktioniert mit jedem Puls-Typ | Autoangriff-Squads; Disruptor doppelt |
 
-**[OFFEN]** Typen-Auswahl für die Klasse (zu viele Kandidaten; Resonator ist Konzept, nicht MVP).
+**[OFFEN]** Auswahl dieser Typen (zu viele Kandidaten; Resonator ist Konzept, nicht MVP). Die Specialist-Abgrenzung wird dabei geschärft.
 
-### Sustainer\*
+### Support
+
+*Früher Sustainer:*
+
 | Typ | Passive | Schwäche |
 |---|---|---|
 | **Medic** | repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild | Burst, Reparaturblockade |
 | **Shielder** | gibt der Frontlinie periodisch Schilde | Schildbrecher |
-| **Recycler** | *später, nicht MVP:* recycelt gefallene BACKs zu einer Drohne | – |
+| **Recycler** | *später, nicht MVP:* recycelt gefallene ARCs zu einer Drohne | – |
 
-### Amplifier\*
+*Früher Amplifier:*
+
 | Typ | Passive | Schwäche |
 |---|---|---|
 | **Tempo** | Aura: +Angriffstempo (stark mit Hit-/Combatpuls) | Verbündete müssen dicht stehen → Artillery/Conduit |
 | **Pulsar** | beschleunigt den Puls von Verbündeten; Gegenstück zum Disruptor | **[OFFEN]** |
 | **Breaker** | Debuffs: Rüstung runter, Anfälligkeit für Statuseffekte | **[OFFEN]** |
 
-Reparaturverstärker und Debuffs gehören zum Amplifier oder kommen über Statuseffekte.
+Reparaturverstärker und Debuffs gehören zu den verstärkenden Supports oder kommen über Statuseffekte.
 
 ### Konter-Netz [ENTWURF]
 ```
 Stalker ──► Backline            Warden / Bastion ──► Stalker
-Ranged-Squads ──► Warden        Sniper ──► Mage / Sustainer
+Fernkampf-Squads ──► Warden     Sniper ──► Support / Specialist
 Artillery / Conduit ──► dichte Squads (Tempo)
 Ripper ──► Bulwark / Heavy      Bulwark ──► viele kleine Treffer
 Disruptor ──► Fähigkeiten-Squads / Resonator
@@ -541,38 +557,38 @@ Regel: Jeder Typ hat mindestens einen Konter und kontert mindestens einen andere
 
 ### 7.1 Fraktionen [FEST]
 
-Eine Fraktion hat doppelte Tiefe: ihre **Schiffe und Areale** als Gegner und ihre **BACKs** als Gegner und Sammelobjekte. BACKs einer Fraktion bekommt man, indem man in ihren Arealen kämpft.
+Eine Fraktion hat doppelte Tiefe: ihre **Schiffe und Areale** als Gegner und ihre **ARCs** als Gegner und Sammelobjekte. ARCs einer Fraktion bekommt man, indem man in ihren Arealen kämpft.
 
 | Fraktion | Stimmung / Areale | Spielweise | Schaden | Typische Lücke |
 |---|---|---|---|---|
 | **Factory 10** („Ten“) | Fabrik | Startfraktion des Spielers | gemischt | – |
-| **Solaris** | Sonne, Pflanzen, Oase in der Wüste | Teamwork, Schilde | eher Energie | wenige Brawler |
-| **Ferronova** | Vulkan, Schrott | Rüstung, Durchhalten, Druck | eher kinetisch | wenige Sustainer |
-| **Iskaria** | Schnee, Eis | Kontrolle, Statuseffekte | Elemente | wenige Tanks |
+| **Solaris** | Sonne, Pflanzen, Oase in der Wüste | Teamwork, Schilde | eher Energie | wenige Nahkampf-Frontliner |
+| **Ferronova** | Vulkan, Schrott | Rüstung, Durchhalten, Druck | eher kinetisch | wenige Supports |
+| **Iskaria** | Schnee, Eis | Kontrolle, Statuseffekte | Elemente | wenige Tanks (Frontliner) |
 
 Fraktionen dürfen den Schadensschwerpunkt ihrer Klassen brechen (z. B. Solaris-Sniper mit Energiewaffe = Schildbrecher).
-Ziel: ca. 7–8 BACKs je Fraktion. Weniger zu Beginn ist okay, solange das erste Areal spielbar ist. Weitere Fraktionen sind später möglich, ohne das Kampfsystem zu ändern.
+Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste Areal spielbar ist. Weitere Fraktionen sind später möglich, ohne das Kampfsystem zu ändern.
 
 ### 7.2 Traits [FEST]
 
 - Fraktions-Traits **verändern Verhalten**, nicht nur Werte.
 - Sie **skalieren mit der Anzahl** der Fraktionsmitglieder, **mit Obergrenze** (z. B. 5). So funktionieren sie bei 5v5 wie bei 10v10, und gemischte Squads (3-3-4, 5-5) bleiben konkurrenzfähig.
 - Alle Traits im Squad sind gleichzeitig aktiv.
-- Für Traits zählen nur **verschiedene** BACKs (jeder BACK ist ohnehin nur einmal im Squad, siehe 7.3).
+- Für Traits zählen nur **verschiedene** ARCs (jeder ARC ist ohnehin nur einmal im Squad, siehe 7.3).
 
-**Beispiel Solaris – „Solaris Unite“:** Der Solaris-BACK mit dem wenigsten Leben erhält zu Kampfbeginn einen Schild in Höhe von *Anzahl Solaris-BACKs × X*. Bei Gleichstand entscheidet eine feste Regel (deterministisch). **[OFFEN]** Tiebreak-Regel.
+**Beispiel Solaris – „Solaris Unite“:** Der Solaris-ARC mit dem wenigsten Leben erhält zu Kampfbeginn einen Schild in Höhe von *Anzahl Solaris-ARCs × X*. Bei Gleichstand entscheidet eine feste Regel (deterministisch). **[OFFEN]** Tiebreak-Regel.
 
 **Factory 10 – zwei Effekte, immer aktiv:**
-- *Adapter:* Jeder F10-BACK zählt als ½ Mitglied für den stärksten anderen Fraktions-Trait im Squad.
-- *Serienfertigung:* +X % Grundwerte je F10-BACK, max. 5. → Ein reines F10-Squad hat einen einfachen, spürbaren Bonus; in gemischten Squads ist F10 Lückenfüller.
+- *Adapter:* Jeder F10-ARC zählt als ½ Mitglied für den stärksten anderen Fraktions-Trait im Squad.
+- *Serienfertigung:* +X % Grundwerte je F10-ARC, max. 5. → Ein reines F10-Squad hat einen einfachen, spürbaren Bonus; in gemischten Squads ist F10 Lückenfüller.
 
 **[OFFEN]** Traits von Ferronova und Iskaria; Wert für X; Obergrenze.
 
 ### 7.3 Doppelbesetzung [FEST]
 
-- **Jeder BACK darf nur einmal im Squad sein**, auch wenn man ihn in verschiedenen Battleframes besitzt.
+- **Jeder ARC darf nur einmal im Squad sein**, auch wenn man ihn in verschiedenen Battleframes besitzt.
 - Gibt es denselben Typ in verschiedenen Fraktionen, darf man **von jeder Fraktion einen** mitnehmen (z. B. Solaris-Ripper und Ferronova-Ripper).
-- Traits zählen nur verschiedene BACKs.
+- Traits zählen nur verschiedene ARCs.
 - Die Stapelregeln (5.5) verhindern Ausreißer. Wenn die Balancing-Simulation trotzdem dominante Stacks findet, wird nachgeschärft.
 
 ---
@@ -580,14 +596,14 @@ Ziel: ca. 7–8 BACKs je Fraktion. Weniger zu Beginn ist okay, solange das erste
 ## 8. Anti-Power-Creep [FEST]
 
 **Regeln:**
-1. Neue BACKs sind **Seitwärtsschritte**: anders, nie in allem besser.
-2. Jeder BACK hat eine **dokumentierte Schwäche und einen Konter** – ohne beides kein Release.
+1. Neue ARCs sind **Seitwärtsschritte**: anders, nie in allem besser.
+2. Jeder ARC hat eine **dokumentierte Schwäche und einen Konter** – ohne beides kein Release.
 3. **Gleiches Wertebudget** auf gleichem Level / gleicher Ascension-Stufe. Starke Passive kostet Grundwerte.
 
 **Automatisierter Test** (läuft bei jeder Änderung an den Spieldaten):
-- **Dominanzprüfung:** Kein BACK darf einen anderen seiner Klasse in *allen* Testszenarien schlagen oder gleichziehen.
-- **Ausreißerprüfung:** Kein BACK darf mit seiner Siegquote zu weit vom Durchschnitt abweichen.
-- **Statusschaden-Prüfung:** Der Anteil des Statusschadens am Gesamtschaden eines BACKs wird überwacht.
+- **Dominanzprüfung:** Kein ARC darf einen anderen seiner Klasse in *allen* Testszenarien schlagen oder gleichziehen.
+- **Ausreißerprüfung:** Kein ARC darf mit seiner Siegquote zu weit vom Durchschnitt abweichen.
+- **Statusschaden-Prüfung:** Der Anteil des Statusschadens am Gesamtschaden eines ARCs wird überwacht.
 - Grundlage: tausende headless Simulationen (Standard-Squads × Gegner-Squads).
 
 ---
@@ -598,14 +614,14 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 | Eigenschaft | Darstellung |
 |---|---|
-| Masse (Leben + Rüstung) | **Größe** (dicker Bulwark = groß; Mage mit viel Leben = dicke, glockenförmige Drohne) |
+| Masse (Leben + Rüstung) | **Größe** (dicker Bulwark = groß; ein fähigkeitslastiger ARC mit viel Leben = dicke, glockenförmige Schwebeeinheit) |
 | Spielweise | **Formsprache**: kantig/schwer = defensiv, spitz/schlank = offensiv, rund/schwebend = fähigkeitslastig |
 | Typ | **Körperbau** (z. B. Sniper kniend wie ein Heckenschütze, Artillery mit Spinnenbeinen) + Aufbau an Kopf/Schultern |
 | Battleframe | **Größe und Oberfläche**: Heavy groß, kantig, matt (Stahl) · Balanced glänzend (Legierung) · Assault schlank, halbtransparent leuchtend (Phase) |
 | Waffe | sichtbares Modul + Form/Farbe des Projektils |
 | Team | **Farbe des Bodenrings** – hat immer Vorrang |
 | Fraktion | Farbakzent / Muster |
-| Klasse | kleines Icon an der Lebensleiste |
+| Klasse | kleines Icon an der Lebensleiste (grobe Rolle: Frontliner, DPS, Support, Specialist) |
 | Puls | Segmente / Leisten (siehe 5.3) |
 | Zustände | am Modell sichtbar (Bulwark-Platten schließen sich, Berserker-Schlitze glühen, Sniper-Ziellinie zeigt das Ziel) |
 
@@ -642,7 +658,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 **B. Kann nach dem Kampf-Prototyp kommen:**
 8. Restliche Elemente und Statuseffekte
-9. Typen der Klasse Mage\* final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
+9. Specialist-Typen und frühere Mage-Typen final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
 10. Traits von Ferronova und Iskaria; Resonanzboni (neue Grundlage, siehe 4.1)
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
