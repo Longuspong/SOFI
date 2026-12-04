@@ -8,20 +8,21 @@
 
 | Begriff | EN | Definition | Status |
 |---|---|---|---|
-| **BACK** | BACK | Battle Automated Cyber Killer. Kampfroboter, der vom Mutterschiff in die Arena gelauncht wird. Ein BACK = Fraktion × Typ. | FEST |
-| **Klasse** | Class | Grundrolle und Stat-Profil: Tank, Brawler, Ranged\*, Mage\*, Sustainer\*, Amplifier\*. Klassen\* und Typnamen (Bastion, Warden …) sind Arbeitsnamen bis zur Namensrunde. | FEST (Namen\* offen) |
-| **Typ** | Type | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. | FEST |
-| **Fraktion** | Faction | Herkunft eines BACKs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
-| **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines BACKs (abhängig von Fraktion und Typ). | FEST |
+| **ARC** | **ARC** (Battle ARC) | Autonomous Robotic Combatant (früher „BACK“). Kampfroboter, der vom Mutterschiff in die Arena gelauncht wird. Ein ARC = Fraktion × Typ. | FEST |
+| **Klasse** | **Class** | Grobe Rolle zur Orientierung des Spielers: **Frontliner, DPS, Support, Specialist**. Liefert eine Vorschlagsschablone für Grundwerte (Vergleichswert fürs Balancing), nicht die festen Werte. Optik hängt am Typ. Typnamen (Bastion, Warden …) sind Arbeitsnamen bis zur Namensrunde. | FEST |
+| **Typ** | Type | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. Hat eigene feste Battleframe-Werte und bestimmt Körperbau und Optik. | FEST |
+| **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
+| **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines ARCs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
-| **Ascension** | Ascension | Aufwertung eines oft gespielten BACKs. | OFFEN |
+| **Ascension** | Ascension | Aufwertung eines oft gespielten ARCs. | OFFEN |
 | **Chassis** | – | Verworfen (früher austauschbares Teil mit Material). Als Idee für später vorgemerkt (Ausrüstungsteil, Skill-Tree). | VERWORFEN |
-| **Battleframe** | **Battleframe** | **Heavy / Balanced / Assault.** Eigenschaft des einzelnen BACKs; man fängt ihn in einem bestimmten Battleframe. Festes Paket: Integrität ↔ Power (Faktoren auf die Klassen-Grundwerte), Anteil SP, Rüstung, Recovery, Tempo. Früher „Bauform“ + „Material“. | FEST (Werte ENTWURF) |
+| **Battleframe** | **Battleframe** | **Heavy / Balanced / Assault.** Eigenschaft des einzelnen ARCs; man fängt ihn in einem bestimmten Battleframe. Werte je Typ × Battleframe, **keine starren Verhältnisse**; Schwerpunkt je Klasse (Frontliner: Mobilität, HP/SP-Aufteilung, Synergie; DPS: Spielstil standfest ↔ Glaskanone). Grundmuster: Heavy zäh/Rüstung, Assault beweglich/viel SP. Gleicher Typ anderer Fraktion: gleiche Rollen der Battleframes, nicht zwingend gleiche Werte. Früher „Bauform“ + „Material“. | FEST (Werte ENTWURF) |
 | **Material** | – | Nur noch Optik/Lore des Battleframes (Stahl = Heavy, Legierung = Balanced, Phase = Assault); kein eigener Spielwert. | FEST |
 | **Resonanzbonus** | **Resonance Bonus** | Bisher: Bonus, wenn ein Material zur Fraktion passt. Braucht neue Grundlage oder entfällt. | OFFEN |
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
-| **Hangar-Plätze** | **Hangar Slots** | Anzahl BACKs im Squad (5 → 10). | FEST |
-| **Squad** | Squad | Die Gruppe von BACKs, die in einen Kampf geht. | FEST |
+| **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs im Squad (5 → 10). | FEST |
+| **Squad** | Squad | Die Gruppe von ARCs, die in einen Kampf geht. | FEST |
+| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. | FEST |
 
 ## Kampf
 
@@ -40,7 +41,7 @@
 | **Combatpuls** | **Combat Pulse** | Eigener Treffer gibt x, erlittener Treffer gibt y, Auslösen bei z. Anzeige: Leiste füllt sich von links nach rechts. | FEST |
 | **Passive** | **Passive** | Identitätsmechanik des Typs. | FEST |
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
-| **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener BACKs der Fraktion, mit Obergrenze. | FEST |
+| **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener ARCs der Fraktion, mit Obergrenze. | FEST |
 | **Betäubung** | **Stun** | Ziel handelt nicht; alle Pulse pausieren. Danach 5 s Immunität gegen Betäubung. | FEST (Dauer offen) |
 | **Provokation** | **Taunt** | Ziel muss den Provokateur angreifen. | ENTWURF |
 
@@ -52,7 +53,7 @@
 | **Energieschaden** | **Energy Damage** | Waffen-Schadensart. Auf Schild × (1 − Shieldgate), auf Leben ×0,8. | FEST |
 | **Statusschaden** | **Status Damage** | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Elementare Stati: feste innere Skalierung. Einzige Ausnahme Leitungsschaden: skaliert mit dem auslösenden Treffer (mit Verstärkungen, ohne Volltreffer). | FEST |
 | **Schaden** | **Damage** | Alles, was einem Gegner Leben oder Schild abzieht. | FEST |
-| **Power** | **Power** | Ein Wert für die gesamte Ausgabe eines BACKs (Faktor, Standard ×1,0). Skaliert alles, was der BACK anderen gibt oder antut (Schaden, Reparatur, Schildgabe, Buffs, Debuffs inkl. Prozentwerten; aus Waffe, Fähigkeit oder Passive); nicht Werte nur für sich selbst, Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kommt vom Battleframe (Heavy ×0,8, Balanced ×1,0, Assault ×1,25). | FEST (Werte Platzhalter) |
+| **Power** | **Power** | Ein Wert für die gesamte Ausgabe eines ARCs (Faktor, Standard ×1,0, je Typ × Battleframe). Skaliert alles, was der ARC anderen gibt oder antut (Schaden, Reparatur, Schildgabe, Buffs, Debuffs inkl. Prozentwerten; aus Waffe, Fähigkeit oder Passive); nicht Werte nur für sich selbst, Dauern, Reichweiten, Statusschaden, Elementarbelastung.  | FEST (Werte Platzhalter) |
 | **Rohschaden** | **Raw Damage** | Waffenschaden × Power × (1 + Summe der Verstärkungen), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
 | **Schadensreduktion** | **Damage Reduction** | Allgemeine Reduktion auf allen Schaden (z. B. Bulwark), eigene Stufe mit eigenem Deckel. | FEST (Deckel offen) |
 | **Durchdringung** | **Penetration** | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. Nur schwere, langsame Waffen bekommen Durchdringung. | FEST |
@@ -88,8 +89,8 @@
 | Begriff | EN | Definition | Status |
 |---|---|---|---|
 | **Feld** | **Tile** | Längeneinheit: Breite eines Hexfelds der Aufstellung. Reichweite, Radien und Tempo werden in Feldern angegeben. | FEST |
-| **Aufstellung** | **Formation** | Platzierung der BACKs auf dem Hexraster vor dem Kampf. | FEST |
-| **Kollisionskreis** | – (intern) | Platz, den ein BACK im Kampf belegt; BACKs überlappen nie. | FEST |
+| **Aufstellung** | **Formation** | Platzierung der ARCs auf dem Hexraster vor dem Kampf. | FEST |
+| **Kollisionskreis** | – (intern) | Platz, den ein ARC im Kampf belegt; ARCs überlappen nie. Radius kommt vom Typ (Körperbau). | FEST |
 | **Schritt (Tick)** | – (intern) | Ein Rechenschritt der Simulation (20 pro Sekunde). | FEST |
 | **Angriffsprofil** | – (intern) | Vorlauf, Zustellart und Tempo bzw. Aufbauzeit eines Angriffs. | FEST |
 | **Vorlauf** | **Windup** | Zeit des Ausholens vor dem Auslösen. | FEST |
@@ -98,3 +99,4 @@
 | **Salve** | **Volley** | Ein Angriff aus mehreren Treffern. | FEST |
 | **Attackspeed** | **Attack Speed** | Angriffe pro 100 Sekunden (100 = ein Angriff pro Sekunde), ganze Zahl, höher = schneller, Obergrenze 300. Buffs fest oder prozentual: `(Grundwert + fest) × (1 + Prozent)`. | FEST |
 | **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 90 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |
+

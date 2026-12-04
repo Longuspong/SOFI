@@ -1,0 +1,201 @@
+# Werteblätter Factory 10 (MVP)
+
+> **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
+> Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
+
+## Aufbau eines Werteblatts
+
+**Regel [FEST]:** Jede Waffe eines Typs (Signaturwaffe und Varianten) hat eine Fähigkeit, die mit der Typ-Passive zusammenspielt bzw. sie auslösen kann.
+
+
+Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder Teil hat genau seine Aufgabe:
+
+| Teil | Liefert | Quelle |
+|---|---|---|
+| **Typ** | Passive (immer passiv), Verhalten, Zielwahl, **Körper** (Silhouette, Kollisionskreis) | Kap. 6, unverändert übernommen |
+| **Battleframes** | Integrität, Power, Tempo, Rüstung (Schwerpunkt je Klasse, fester Kern HP/Rüstung ↔ SP/Recovery) | 4.1 |
+| **Signaturwaffe** | Schaden, Schadensart, Attackspeed, Reichweite, Durchdringung …, **Puls** und **aktive Fähigkeit**, sichtbares **Waffenmodul** | 5.2 |
+| **Waffenvariante** | andere Spielweise, gleicher Anbaupunkt, erkennbar anderes Waffenmodul | 3.2 (später ausarbeiten) |
+
+## Optik: Körper und Waffenmodul [ENTWURF]
+
+- **Körper = Typ.** Einfache Silhouette aus wenigen Grundkörpern (Low-Poly), damit sie parametrisch erzeugt werden kann. Ein kleiner **Typ-Aufbau** an Kopf, Schulter oder Rücken macht den Typ erkennbar (Kap. 9).
+- **Waffe = eigenes Modul** an einem festen **Anbaupunkt** des Körpers (Hand, Unterarm, Schulter oder beide Hände). Der Körper hält die Waffe sichtbar; die Waffe ist nie in den Körper eingebaut.
+- **Waffenvarianten** nutzen denselben Anbaupunkt und ähneln der Signaturwaffe, unterscheiden sich aber klar an **einem Merkmal**: Kopfteil bzw. Mündung (z. B. Enterhaken statt Klaue), Lauflänge/Form und Projektil bzw. Treffereffekt (Knall + Kugel ↔ Blasterbolzen).
+- **Factory 10:** gebaut, kantig, Werkstatt-Look; Waffen sind erkennbar Werkzeuge. Details (Warnstreifen, Nummern) nur als Farbflächen, nicht als Geometrie.
+
+## Übersicht
+
+| Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
+|---|---|---|---|---|---|---|
+| **Molok** | Bulwark | Frontliner | Stanzhammer | kinetisch | Combatpuls | Stanzschlag (Fläche + Provokation) |
+| **Kingx** | Berserker | Frontliner | Trennschleifer | kinetisch | Attackpuls 5 | Überdrehen (Attackspeed, kostet Leben) |
+| **Kaliber** | Sniper | DPS | Bolzengewehr | kinetisch | Attackpuls 4 | Präzisionsschuss (nächster Angriff = Volltreffer) |
+| **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls 8 s | Dauerschnitt (Strahl in einer Linie) |
+| **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls 10 s | Abdichten (Schild + Shieldgate) |
+| **Rotor** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
+
+---
+
+## Molok – Bulwark (Frontliner)
+
+**Typ Bulwark**
+- Passive *Verhärtung:* +3 % Schadensreduktion je erlittenem Treffer, max. 45 %, zerfällt nach 2 s ohne Treffer.
+- Verhalten: hält Position, weicht nie.
+- Körper: breiter, kastiger Rumpf, kurze stämmige Beine. Typ-Aufbau: großer Schulterpanzer (schließt sich sichtbar mit der Verhärtung). Anbaupunkt: **rechter Arm**. Kollisionskreis groß.
+
+**Battleframes** (Frontliner: Mobilität und HP/SP, Power ×1,0)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 3000 | 2500 | 2100 |
+| Tempo | 85 | 100 | 120 |
+| Rüstung | 45 | 35 | 20 |
+
+**Signaturwaffe „Stanzhammer“**
+- kinetisch · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
+- Puls: **Combatpuls** (eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100)
+- Fähigkeit **Stanzschlag:** Schlag auf den Boden, Fläche Radius 1,5 Felder, 40 Schaden je Gegner, **Provokation 2 s**. Provozierte schlagen auf ihn ein → Verhärtung und Combatpuls füllen sich.
+- Modul: Hammerkopf am Arm.
+
+**Stärke:** viele kleine Treffer. **Schwäche:** große Einzeltreffer, Korrosion, Statusschaden.
+
+---
+
+## Kingx – Berserker (Frontliner)
+
+**Typ Berserker**
+- Passive *Blutrausch:* bis +60 % Schaden/Angriffstempo bei sinkendem Leben (genaue Auslegung beim Balancing).
+- Verhalten: nächstes Ziel, weicht nie.
+- Körper: humanoid, vorgebeugt, lange Arme. Typ-Aufbau: Abluftschlitze im Rumpf, die mit sinkendem Leben glühen. Anbaupunkt: **beide Unterarme** (paariges Modul).
+
+**Battleframes** (Frontliner)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 2400 | 2000 | 1700 |
+| Tempo | 95 | 110 | 130 |
+| Rüstung | 35 | 25 | 10 |
+
+**Signaturwaffe „Trennschleifer“**
+- kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 20 Schaden (= 15/s, mit Blutrausch bis ca. 24/s)
+- Puls: **Attackpuls 5**
+- Fähigkeit **Überdrehen:** 4 s lang +50 % Attackspeed; kostet 8 % des aktuellen Lebens (nie tödlich) und schiebt ihn so tiefer in den Blutrausch.
+- Modul: je eine Trennscheibe an den Unterarmen.
+
+**Stärke:** lange Kämpfe, Synergie mit Schild und Reparatur. **Schwäche:** Burst, Betäubung, Abstand.
+
+---
+
+## Kaliber – Sniper (DPS)
+
+**Typ Sniper**
+- Passive *Zielerfassung:* Der erste Schuss auf ein neues Ziel ist ein **Volltreffer**.
+- Verhalten: Zielwahl Support > Specialist > DPS; bleibt auf maximaler Reichweite.
+- Körper: humanoid, schlank, **kniet** beim Schießen. Typ-Aufbau: Zielsensor am Kopf (zeigt die Ziellinie). Anbaupunkt: **beide Hände** (langes Zweihandmodul).
+
+**Battleframes** (DPS: standfest ↔ Glaskanone)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 1250 | 1000 | 800 |
+| Power | ×0,85 | ×1,0 | ×1,2 |
+| Tempo | 110 | 120 | 130 |
+| Rüstung | 25 | 10 | 5 |
+
+**Signaturwaffe „Bolzengewehr“**
+- kinetisch · Kugel · Reichweite 7 · Attackspeed 30 · 170 Schaden (= 51/s) · **Durchdringung 20**
+- Puls: **Attackpuls 4**
+- Fähigkeit **Präzisionsschuss:** Der nächste normale Angriff ist ein Volltreffer. Zusammen mit der Passive: zweiter Volltreffer auf dasselbe Ziel bzw. doppelter Volltreffer (+200 %) beim ersten Schuss auf ein neues Ziel.
+- Modul: langes Gewehr, ein Schuss, Mündungsfeuer und Knall.
+- Variante (später, als Beispiel für die Optik): **Blaster** (Energie, schnellere Treffer) – gleicher Anbaupunkt, kürzerer Lauf mit leuchtender Mündung, Bolzen statt Kugel.
+
+**Stärke:** schaltet Supports aus. **Schwäche:** langsam; Schilde schlucken den Volltreffer; Dives.
+
+---
+
+## Hysterio – Lancer (DPS, Energie)
+
+**Typ Lancer**
+- Passive *Bündelung:* Trifft ein Angriff mehrere Gegner, ist jeder seiner Treffer um +10 % je weiterem getroffenen Gegner verstärkt (max. +40 %). Greift direkt in Linienangriff und Dauerschnitt.
+- Verhaltensmodifikator: sucht eine Position, aus der möglichst viele Gegner in einer Linie stehen.
+- Körper: humanoid, hoch und schmal. Typ-Aufbau: Kühlrippen am Rücken. Anbaupunkt: **Schulter** (Schultermodul).
+
+**Battleframes** (DPS)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 1250 | 1000 | 800 |
+| Power | ×0,85 | ×1,0 | ×1,2 |
+| Tempo | 110 | 120 | 130 |
+| Rüstung | 25 | 10 | 5 |
+
+**Signaturwaffe „Schneidlaser“**
+- Energie · Laser (Aufbauzeit 0,4 s) · trifft **alle Gegner in einer Linie** bis Reichweite 6 · Attackspeed 50 · 30 Schaden (= 15/s je Ziel) · **Element Feuer, Elementarwert 25** (Burnout = MVP-Element)
+- Puls: **Timepuls 8 s**
+- Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
+- Modul: Laserkopf auf der Schulter; vor dem Schuss glüht die Linie am Boden auf.
+
+**Stärke:** Gruppen und Linien; Burnout blockiert die Schild-Regeneration. **Schwäche:** verteilte Aufstellungen, runde Arenen, Dives.
+
+---
+
+## Trombus – Shielder (Support)
+
+**Typ Shielder**
+- Passive: gibt der Frontlinie periodisch Schilde. Wert: alle **5 s** erhält der Frontliner mit dem geringsten Schild in % **120 Schildgabe** (Power; Überschuss wird Overshield).
+- Verhalten: bleibt hinter der Frontlinie in Reichweite der Frontliner.
+- Körper: humanoid, kompakt. Typ-Aufbau: Schildprojektor als Rückentank. Anbaupunkt: **rechte Hand** (Einhandmodul).
+
+**Battleframes** (Support: Heavy steht vorn, Assault mehr Wirkung)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 2100 | 1750 | 1500 |
+| Power | ×0,9 | ×1,0 | ×1,2 |
+| Tempo | 110 | 120 | 130 |
+| Rüstung | 30 | 20 | 5 |
+
+**Signaturwaffe „Nietpistole“**
+- kinetisch · Bolzen · Reichweite 4 · Attackspeed 100 · 30 Schaden (= 30/s)
+- Puls: **Timepuls 10 s**
+- Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **300 Schildgabe** und **4 s lang +20 Shieldgate**.
+- Modul: kurze, klobige Pistole.
+
+**Stärke:** hält Assault-Frontliner oben, macht Schilde gegen Energie zäh. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben.
+
+---
+
+## Rotor – Tempo (Support)
+
+**Typ Tempo**
+- Passive: Aura **+Angriffstempo**. Wert: Radius 2,5 Felder, **+15 % Attackspeed** für Verbündete und sich selbst (Power).
+- Verhalten: hält sich nah an den meisten Verbündeten.
+- Körper: humanoid, schlank, Läufer. Typ-Aufbau: Schwungrad auf dem Rücken (einfacher Zylinder, dreht sich im Takt). Anbaupunkt: **rechte Hand** (Einhandmodul).
+
+**Battleframes** (Support)
+
+| | Heavy | Balanced | Assault |
+|---|---|---|---|
+| Integrität | 2100 | 1750 | 1500 |
+| Power | ×0,9 | ×1,0 | ×1,2 |
+| Tempo | 110 | 120 | 135 |
+| Rüstung | 30 | 20 | 5 |
+
+**Signaturwaffe „Schnellnagler“**
+- kinetisch · Bolzen · Reichweite 4 · Attackspeed 150 · 20 Schaden (= 30/s)
+- Puls: **Attackpuls 6**
+- Fähigkeit **Turbo:** 4 s lang für Verbündete im Radius 3: **+25 % Attackspeed, +30 % Bewegungstempo**.
+- Modul: kompakter Nagler mit Trommel.
+
+**Stärke:** beschleunigt Pulse und Angriffe des ganzen Squads. **Schwäche:** Verbündete stehen dicht → Flächenschaden; wenig eigener Schaden.
+
+---
+
+## Rückfragen
+
+- ☑ **R1** Lancer-Passive *Bündelung* entschieden.
+- ☑ **R3** Regel bleibt: gleiche Passive je Typ in allen Fraktionen; passt sie nicht, bekommt die Fraktion einen anderen Typ.
+- ☑ **R4** Solaris bekommt eine eigene Auswahl (6 ARCs), siehe Klärungsliste 16.8.
+- ☑ **R5** Namen: Barret → **Kaliber**, Flash → **Rotor** (Namensrisiko).
+- ☑ **R2** Blutrausch bleibt vorerst wie in Kap. 6; Balancing später.
