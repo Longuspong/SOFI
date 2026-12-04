@@ -22,6 +22,7 @@
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
 | **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs im Squad (5 → 10). | FEST |
 | **Squad** | Squad | Die Gruppe von ARCs, die in einen Kampf geht. | FEST |
+| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. | FEST |
 
 ## Kampf
 
@@ -98,3 +99,4 @@
 | **Salve** | **Volley** | Ein Angriff aus mehreren Treffern. | FEST |
 | **Attackspeed** | **Attack Speed** | Angriffe pro 100 Sekunden (100 = ein Angriff pro Sekunde), ganze Zahl, höher = schneller, Obergrenze 300. Buffs fest oder prozentual: `(Grundwert + fest) × (1 + Prozent)`. | FEST |
 | **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 90 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |
+

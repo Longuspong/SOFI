@@ -52,7 +52,10 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - **Areale** sind die Level. Jede Fraktion hat eigene Areale; man kämpft sich von Areal zu Areal und von Fraktion zu Fraktion.
 - **Terrains** werden prozedural generiert. Je Areal bestimmte Terrain-Arten, je Terrain andere Gegner. Das Schiff fliegt hier tief über den Boden.
 - **Steuerung im Terrain:** Ziel antippen → Schiff fliegt hin. [FEST]
-- **Wilde Rudel:** kleine Gruppen wilder Roboter. Aufstellung ist **vorher sichtbar**. Quelle für Ressourcen und Loot.
+- **Wilde Rudel [FEST]:** ARCs, die die Verbindung zu ihrem Mutterschiff verloren haben. Sie leben in Gruppen zusammen, streifen ziellos umher und sammeln oft Ressourcen. Aufstellung ist **vorher sichtbar**. Quelle für Ressourcen, Loot und ARCs (Fang, siehe 3.2).
+  - **Das Terrain bestimmt**, welche Rudel vorkommen.
+  - **Zusammensetzung:** Monotyp-Rudel oder gemischt aus **zwei bis drei Typen**, je nach Gesamtgröße.
+  - **Battleframes:** Innerhalb eines Rudels kann derselbe Typ in **verschiedenen Battleframes** auftreten. So kann man gezielt nach ARCs Ausschau halten, die man noch nicht hat.
 - **Gegnerische Schiffe / Mutterschiffe:** Man sieht vorher nur, *welche* ARCs der Gegner hat, nicht deren Aufstellung.
 - **Stützpunkte:** können eingenommen werden. Kämpfe dort sind **symmetrisch** (gleiche Squad-Größe).
 
@@ -61,6 +64,9 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - Story-Fortschritt
 - Erweiterung der Basis (im MVP nur angedeutet)
 - Sammeln von ARCs (in verschiedenen Battleframes), Waffenvarianten
+- **Fortschritt am ARC [FEST: Ziel]:** ARCs lassen sich über ein **Upgrade-System** verbessern, **Waffenvarianten** freischalten und evtl. **Items** (z. B. die verworfene Chassis-Idee als Artefakt) ausrüsten. Investition in einen ARC darf **nicht verloren gehen**, wenn man später einen anderen Battleframe dieses ARCs bekommt.
+- **Fangen soll nie nur Selbstzweck sein [FEST: Ziel]:** Auch ein ARC, den man schon hat, soll beim Fang etwas bringen.
+- **[OFFEN] Battleframes und Sammeln** (Spannung zwischen Sammel-Effekt und Investition): Optionen in `klaerung-treffer-und-stapel.md` Block 17.
 - **[OFFEN] Fang-Mechanik:** Wie man ARCs aus Rudeln bekommt. Damit die Suche nach einem bestimmten Battleframe kein endloser Grind wird: ein **Pity-System** (garantiert nach N Versuchen) und/oder eine **Operator-Fähigkeit**, die gegen Rudel die Fangchance erhöht.
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
 - **Waffenvarianten** [FEST]:
@@ -120,7 +126,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 
 ### 4.1 Battleframe [FEST: Modell · ENTWURF: Werte]
 
-Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des einzelnen ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann ihn gezielt suchen. Derselbe ARC kann in verschiedenen Battleframes gesammelt werden. **[OFFEN]** ob man den Battleframe gegen Ressourcen ändern kann (mit B.13).
+Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des einzelnen ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann ihn gezielt suchen. Derselbe ARC kann in verschiedenen Battleframes gesammelt werden. **[OFFEN]** wie das mit dem Upgrade-System zusammenpasst (Investition darf beim Wechsel nicht verloren gehen, 3.2); Optionen in Klärungsliste Block 17.
 
 Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austauschbares Chassis** und keine freie Material-Wahl.
 
@@ -677,8 +683,8 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 **Inhalt:**
 - **Factory 10 [FEST], 6 ARCs** (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Kaliber** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Rotor** (Tempo, Support). Namen sind Arbeitsnamen.
 - **Solaris [FEST], 6 ARCs, eigene Auswahl** (Werteblätter: `werteblaetter-solaris.md`): **Baobab** (Bastion, Frontliner), **Tendril** (Warden, Frontliner), **Zenith** (Heliostat, DPS), **Flare** (Conduit, DPS), **Chlora** (Medic, Support), **Bloom** (Pulsar, Support).
-- Wilde Rudel als Gegner im Terrain
-- Ein Beispiel je Battleframe
+- Wilde Rudel als Gegner im Terrain (aus den MVP-ARCs, Monotyp und gemischt, verschiedene Battleframes)
+- Alle drei Battleframes sind über die 12 ARCs abgedeckt (jeder Typ hat Heavy, Balanced, Assault)
 - Eine Operator-Fähigkeit
 
 ---
@@ -691,15 +697,15 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
 4. **Werteblätter** für die MVP-ARCs (Entwürfe: `werteblaetter-factory10.md`, `werteblaetter-solaris.md`), Klassen-Schablonen erledigt (6)
 5. **Eine Operator-Fähigkeit** fürs MVP
-6. **Mindestens ein Element** fürs MVP; Deckel der Schadensreduktion; Rundungsregel
+6. ~~Element, Deckel, Rundung~~ erledigt: MVP-Element **Burnout** (Hysterio, Zenith); Deckel der Schadensreduktion 50 % und Rundung in 5.4
 7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen
 
 **B. Kann nach dem Kampf-Prototyp kommen:**
 8. Restliche Elemente und Statuseffekte
-9. Specialist-Typen und frühere Mage-Typen final auswählen; offene Schwächen schärfen (Flankierer, Lancer, Gravitor, Kryostat, Pulsar, Breaker)
+9. Specialist-Typen und frühere Mage-Typen final auswählen; offene Schwächen schärfen (Flankierer, Gravitor, Kryostat, Breaker)
 10. Traits von Ferronova und Iskaria; Resonanzboni (neue Grundlage, siehe 4.1)
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
-13. Ökonomie: Ressourcen, Ingame-Währung, Loot
+13. Ökonomie: Ressourcen, Ingame-Währung, Loot; Fang-Mechanik; Battleframes und Upgrades (Klärungsliste 17)
 14. Rätsel im Terrain
 15. Finale Namen (Klassen mit \*, Spieltitel)

@@ -423,3 +423,22 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 | 16.7 | ☑ Barret → **Kaliber**, Flash → **Rotor**. | – |
 | 16.8 | ☑ Solaris-MVP: Baobab (Bastion), Tendril (Warden), Zenith (neuer DPS-Typ Heliostat), Flare (Conduit), Chlora (Medic), Bloom (Pulsar). Werteblätter: `werteblaetter-solaris.md`. | – |
 | 16.9 | ☑ Blutrausch bleibt vorerst wie in Kap. 6; Balancing später. | – |
+
+---
+
+## Block 17 – Battleframes, Sammeln und Upgrades [OFFEN]
+
+**Spannung:** Battleframes sollen einen Sammel-Effekt haben (gezielt nach Heavy-Molok suchen). Gleichzeitig investiert man in ARCs (Upgrades, Waffenvarianten, evtl. Items). Bekommt man erst später den passenden Battleframe, wäre die Investition verloren. Und Fangen soll nie nur des Fangens wegen passieren.
+
+| Option | Idee | Sammel-Effekt | Investition sicher | Fang immer sinnvoll |
+|---|---|---|---|---|
+| **A – Battleframe fest am Exemplar** (Stand 4.1) | Jeder gefangene ARC ist ein eigenes Exemplar mit festem Battleframe | hoch | nein (neues Exemplar = neu investieren) | nur bei neuem Battleframe |
+| **B – Battleframe freischalten** | Fortschritt liegt am ARC (Fraktion × Typ). Ein Fang in einem neuen Battleframe **schaltet diesen Battleframe für den ARC frei**; man wechselt ihn danach frei (außerhalb des Kampfes). Doppelte Fänge werden zu **Upgrade-Material** für diesen ARC | hoch (jeder Battleframe muss gefunden werden) | ja | ja (Material) |
+| **C – Battleframe frei wählbar** | Hat man den ARC, sind alle drei Battleframes sofort verfügbar | keiner | ja | nur über Material |
+| **D – Umbau gegen Ressourcen** | Wie A, aber ein Exemplar kann gegen Ressourcen umgebaut werden | mittel | teilweise (kostet) | nur bei neuem Battleframe |
+
+**Empfehlung: B.** Der Sammel-Effekt bleibt (Rudel zeigen, welchen Battleframe man findet), die Investition hängt nicht am Exemplar, und jeder Fang zahlt in den ARC ein. Folge: 4.1 („Eigenschaft des einzelnen ARCs“) würde zu „Eigenschaft, die man je ARC freischaltet“.
+
+- ☐ 17.1 Entscheidung A/B/C/D
+- ☐ 17.2 Was bringt ein doppelter Fang genau (Upgrade-Material, Ressourcen, Pity-Fortschritt)?
+- ☐ 17.3 Upgrade-System, Waffenvarianten und Items (mit Ascension, B.12)
