@@ -1,6 +1,6 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
-import { ARENA_H, ARENA_W, REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent } from '../sim/battle';
+import { ARENA_H, ARENA_W, REBOND_THRESHOLD_PM, TICK_MS, canRebond, hexToPos, type Battle, type BattleEvent } from '../sim/battle';
 import { buildArc, TEAM_COLORS, type ArcModel } from './models';
 
 const S = 1 / 1000; // Milli-Felder → Welt-Einheiten (1 Feld = 1)
@@ -36,6 +36,9 @@ export class ArenaView {
   private eventCursor = 0;
   private battle: Battle | null = null;
   private shotGeo = new THREE.SphereGeometry(0.07, 6, 4);
+  private deployGrid = new THREE.Group();
+  private raycaster = new THREE.Raycaster();
+  private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -46,6 +49,7 @@ export class ArenaView {
     sun.position.set(-4, 10, 3);
     this.scene.add(sun);
     this.buildArena();
+    this.buildDeployGrid();
     this.resize();
     window.addEventListener('resize', () => this.resize());
   }
@@ -71,17 +75,53 @@ export class ArenaView {
     this.scene.add(mid);
   }
 
+  /** Hexfelder des eigenen Aufstellungsbereichs (3 Reihen, unten). */
+  private buildDeployGrid(): void {
+    const geo = new THREE.CircleGeometry(0.47, 6);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x3aa0ff, transparent: true, opacity: 0.18 });
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < (row % 2 ? 6 : 7); col++) {
+        const p = hexToPos(0, col, row);
+        const hex = new THREE.Mesh(geo, mat);
+        hex.rotation.x = -Math.PI / 2;
+        hex.rotation.z = Math.PI / 6; // Spitze seitlich: Reihen mit halbem Versatz
+        hex.position.set(p.x * S, 0.012, -p.y * S);
+        this.deployGrid.add(hex);
+      }
+    }
+    this.deployGrid.visible = false;
+    this.scene.add(this.deployGrid);
+  }
+
+  setDeployGrid(visible: boolean): void {
+    this.deployGrid.visible = visible;
+  }
+
+  /** Bildschirmpunkt → Simulationskoordinaten (Milli-Felder) auf dem Boden. */
+  pickGround(clientX: number, clientY: number): { x: number; y: number } | null {
+    const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const hit = new THREE.Vector3();
+    if (!this.raycaster.ray.intersectPlane(this.ground, hit)) return null;
+    return { x: Math.round(hit.x / S), y: Math.round(-hit.z / S) };
+  }
+
+  /** Nach direktem Verschieben (Aufstellung): keine Interpolation vom alten Ort. */
+  syncPositions(): void {
+    this.beforeStep();
+  }
+
   resize(): void {
     const cw = window.innerWidth;
     const ch = window.innerHeight;
     this.renderer.setSize(cw, ch, false);
     this.camera.aspect = cw / ch;
     // Feste, schräge Ansicht von hinten oben auf die Arena; Abstand passt sich dem Seitenverhältnis an.
-    const fit = Math.max(0.8, 0.5 / this.camera.aspect);
+    const fit = Math.max(0.85, 0.56 / this.camera.aspect);
     const cx = (ARENA_W * S) / 2;
     const cz = -(ARENA_H * S) / 2;
     this.camera.position.set(cx, 16 * fit, cz + 12.5 * fit);
-    this.camera.lookAt(cx, 0, cz - 0.3);
+    this.camera.lookAt(cx, 0, cz + 1.9);
     this.camera.updateProjectionMatrix();
   }
 

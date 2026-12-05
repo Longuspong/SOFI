@@ -114,6 +114,8 @@
 
 Code: `src/sim` (Simulation, headless), `src/data` (Spieldaten), `src/render` (Three.js), `tests` (Vitest). Start: `npm run dev`, headless: `npm run sim`, Tests: `npm test`.
 
+Stand Bedienung im Prototyp: Aufstellung per Ziehen und Ablegen auf dem Hexraster (belegtes Feld → Tausch), „Auto“ (automatisch aufstellen), Start, Rebond-Button (Ring wilder ARCs unter der Schwelle blinkt gelb), Neu, 1×/2×. Es fehlen noch: Formationen speichern, Landung (Show), Antippen für Details.
+
 Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancing prüfen):
 - **Reichweite** wird von Rand zu Rand der Kollisionskreise gemessen.
 - **Aufstellung:** 3 Hexreihen je Seite, vordere Reihe 8 Felder von der gegnerischen entfernt.

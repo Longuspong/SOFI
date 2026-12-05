@@ -9,3 +9,4 @@ button, select { min-height: 44px; min-width: 56px; padding: 0 10px; border-radi
 button:active { background: #2a3544; }
 button:disabled { opacity: 0.4; }
 #rebond:not(:disabled) { border-color: #ffe14a; color: #ffe14a; }
+#start { border-color: #3aa0ff; color: #9fd0ff; font-weight: 600; }
