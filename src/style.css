@@ -7,3 +7,5 @@ html, body { margin: 0; height: 100%; background: #11151c; color: #e8edf3; font:
 #bottom { display: flex; gap: 8px; justify-content: center; pointer-events: auto; }
 button, select { min-height: 44px; min-width: 64px; padding: 0 14px; border-radius: 12px; border: 1px solid #3a4658; background: #1d2530; color: inherit; font: inherit; }
 button:active { background: #2a3544; }
+button:disabled { opacity: 0.4; }
+#rebond:not(:disabled) { border-color: #ffe14a; color: #ffe14a; }

@@ -1,6 +1,6 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
-import { ARENA_H, ARENA_W, TICK_MS, type Battle, type BattleEvent } from '../sim/battle';
+import { ARENA_H, ARENA_W, REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent } from '../sim/battle';
 import { buildArc, TEAM_COLORS, type ArcModel } from './models';
 
 const S = 1 / 1000; // Milli-Felder → Welt-Einheiten (1 Feld = 1)
@@ -173,6 +173,10 @@ export class ArenaView {
         if (t && t.alive) v.facing = Math.atan2(-(t.x - u.x), (t.y - u.y));
         v.model.body.rotation.y = v.facing;
         if (v.model.spinner) v.model.spinner.rotation.y = wallMs / 120;
+        // Rebond-Ziel: wilder ARC unter der Schwelle → Ring blinkt gelb (Lesbarkeit)
+        const low = (u.hp + u.sp) * 1000 <= (u.maxHp + u.maxSp) * 1000 * REBOND_THRESHOLD_PM;
+        const mark = u.side === 1 && canRebond(b) && low && Math.floor(wallMs / 250) % 2 === 0;
+        v.model.ring.material.color.setHex(mark ? 0xffe14a : TEAM_COLORS[u.side]);
         const flash = simMs < v.flashUntil;
         for (const m of v.model.materials) m.emissive.setHex(flash ? 0x777777 : (m.userData.baseEmissive as number));
         // Leisten

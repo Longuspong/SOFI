@@ -1,5 +1,5 @@
 // Kampf-Prototyp: F10-Squad gegen F10-Squad, Simulation im festen Takt, Darstellung interpoliert.
-import { createBattle, step, TICK_MS, type Battle, type Placement } from './sim/battle';
+import { canRebond, createBattle, step, TICK_MS, triggerRebond, type Battle, type Placement } from './sim/battle';
 import type { Battleframe } from './sim/defs';
 import { HYSTERIO, KALIBER, KINGX, MOLOK, ROTOR, TROMBUS } from './data/factory10';
 import { ArenaView } from './render/arena-view';
@@ -25,13 +25,16 @@ let last = performance.now();
 
 function start(): void {
   const [f0, f1] = framesSel.value.split('-') as [Battleframe, Battleframe];
-  battle = createBattle({ seed: Date.now() >>> 0, sides: [squad(f0), squad(f1)] });
+  // Gegner gilt im Prototyp als wildes Rudel, damit der Rebond-Impuls testbar ist
+  battle = createBattle({ seed: Date.now() >>> 0, wild: true, sides: [squad(f0), squad(f1)] });
   view.setBattle(battle);
   acc = 0;
   result.textContent = '';
 }
 
 $('restart').addEventListener('click', start);
+const rebondBtn = $<HTMLButtonElement>('rebond');
+rebondBtn.addEventListener('click', () => triggerRebond(battle));
 framesSel.addEventListener('change', start);
 $('speed').addEventListener('click', (e) => {
   speed = speed === 1 ? 2 : 1;
@@ -48,8 +51,10 @@ function frame(now: number): void {
   }
   if (battle.outcome) {
     acc = TICK_MS;
-    result.textContent = battle.outcome === 'victory' ? 'Sieg' : 'Niederlage';
+    const off = battle.units.filter((u) => u.shutDown).length;
+    result.textContent = (battle.outcome === 'victory' ? 'Sieg' : 'Niederlage') + (off ? ` · ${off} abgeschaltet` : '');
   }
+  rebondBtn.disabled = !canRebond(battle);
   clock.textContent = `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= 90_000 ? ' · Kernschmelze' : ''}`;
   view.render(Math.min(1, acc / TICK_MS), now);
   requestAnimationFrame(frame);

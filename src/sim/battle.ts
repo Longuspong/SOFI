@@ -36,8 +36,17 @@ export interface Placement {
   row: number;
 }
 
+export type OperatorInput = { ms: number; kind: 'rebond' };
+
+/** Rebond-Impuls (3.2): Schwelle der Integrität in Promille (Platzhalter, Doc: 20–30 %). */
+export const REBOND_THRESHOLD_PM = 300;
+
 export interface BattleSetup {
   seed: number;
+  /** Gegner (Seite 1) ist ein wildes Rudel → Rebond-Impuls möglich. */
+  wild?: boolean;
+  /** Operator-Eingaben für Replays (auf den Schritt genau, 5.6). */
+  inputs?: OperatorInput[];
   sides: [Placement[], Placement[]];
 }
 
@@ -67,6 +76,8 @@ export interface Unit {
   hp: number;
   sp: number;
   alive: boolean;
+  /** Vom Rebond-Impuls abgeschaltet (gilt als ausgeschaltet, kann gefangen werden). */
+  shutDown: boolean;
   targetId: number | null;
   attackProgress: number;
   windup: { endMs: number; targetId: number } | null;
@@ -99,7 +110,8 @@ export type BattleEvent =
   | { t: 'hit'; ms: number; attackerId: number; targetId: number; shield: number; hp: number; perfect: boolean }
   | { t: 'status'; ms: number; targetId: number; amount: number; kind: 'burnout' | 'meltdown' }
   | { t: 'ability'; ms: number; unitId: number; kind: string }
-  | { t: 'death'; ms: number; unitId: number };
+  | { t: 'death'; ms: number; unitId: number }
+  | { t: 'rebond'; ms: number; shutDownIds: number[] };
 
 interface Impact {
   atMs: number;
@@ -134,6 +146,9 @@ export interface Battle {
   impacts: Impact[];
   events: BattleEvent[];
   outcome: Outcome | null;
+  wild: boolean;
+  /** Alle Operator-Eingaben (Replay = Seed + Aufstellungen + Eingaben). */
+  inputs: OperatorInput[];
 }
 
 // ---------- Hilfen ----------
@@ -231,6 +246,7 @@ export function createBattle(setup: BattleSetup): Battle {
         hp: maxHp * 1000,
         sp: maxSp * 1000,
         alive: true,
+        shutDown: false,
         targetId: null,
         attackProgress: 0,
         windup: null,
@@ -258,7 +274,47 @@ export function createBattle(setup: BattleSetup): Battle {
       });
     }
   }
-  return { ms: 0, rng: new Rng(setup.seed), units, impacts: [], events: [], outcome: null };
+  return {
+    ms: 0,
+    rng: new Rng(setup.seed),
+    units,
+    impacts: [],
+    events: [],
+    outcome: null,
+    wild: setup.wild ?? false,
+    inputs: [...(setup.inputs ?? [])].sort((p, q) => p.ms - q.ms),
+  };
+}
+
+/** Kann der Rebond-Impuls in diesem Kampf noch ausgelöst werden? */
+export function canRebond(b: Battle): boolean {
+  return b.wild && !b.outcome && !b.inputs.some((i) => i.kind === 'rebond');
+}
+
+/** Operator löst den Rebond-Impuls aus; wirkt zu Beginn des nächsten Schritts. */
+export function triggerRebond(b: Battle): boolean {
+  if (!canRebond(b)) return false;
+  b.inputs.push({ ms: b.ms, kind: 'rebond' });
+  return true;
+}
+
+function applyInputs(b: Battle, now: number): void {
+  for (const inp of b.inputs) {
+    if (inp.ms !== now || inp.kind !== 'rebond' || !b.wild) continue;
+    const ids: number[] = [];
+    for (const u of b.units) {
+      if (!u.alive || u.side !== 1) continue;
+      const integrity = (u.maxHp + u.maxSp) * 1000;
+      if ((u.hp + u.sp) * 1000 <= integrity * REBOND_THRESHOLD_PM) {
+        u.alive = false;
+        u.shutDown = true;
+        u.windup = null;
+        u.channel = null;
+        ids.push(u.id);
+      }
+    }
+    b.events.push({ t: 'rebond', ms: now, shutDownIds: ids });
+  }
 }
 
 function byId(b: Battle, id: number | null): Unit | null {
@@ -313,6 +369,7 @@ export function step(b: Battle): void {
   const now = b.ms;
   const hits: Hit[] = [];
 
+  applyInputs(b, now);
   expireAndAuras(b, now);
   phaseTargetsAndMove(b, now);
   phaseAttacks(b, now, hits);

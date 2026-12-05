@@ -23,6 +23,7 @@ export interface ArcModel {
   body: THREE.Group;
   spinner: THREE.Object3D | null;
   materials: THREE.MeshToonMaterial[];
+  ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
 }
 
 function toon(color: number, frame: Battleframe): THREE.MeshToonMaterial {
@@ -143,5 +144,5 @@ export function buildArc(typeId: string, faction: Faction, frame: Battleframe, s
 
   const scale = frame === 'heavy' ? 1.12 : frame === 'assault' ? 0.92 : 1.0;
   body.scale.setScalar(scale);
-  return { root, body, spinner, materials };
+  return { root, body, spinner, materials, ring };
 }
