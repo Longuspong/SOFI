@@ -1,0 +1,92 @@
+
+// @name Kingx
+// @sub Factory 10 · Berserker · interaktives Referenzmodell
+// @weapons trennschleifer
+/* ARC – Kingx, Stil 2: Gorilla-Bau – kurze Beine, riesige Arme bis zum Boden, doppelt hohe Abluftschlote */
+startArc({
+  name: 'Kingx', code: 'F10-05', faction: 'f10', type: 'Berserker', klass: 'Frontliner', weapon: 'trennschleifer', v2: true, size: [1.16, 1.06, 1.16],
+  abilityName: 'Überdrehen',
+  pulse: { kind: 'attack', max: 5, start: 2 },
+  targets: [{ kind: 'enemy', x: .1, z: 1.25 }],
+  view: { at: [0, .78, .45], span: 3.5 }, ring: 1.05,
+  note: 'Blutrausch: je weniger Leben, desto heller glühen die Abluftschlitze und desto schneller drehen die Scheiben. Überdrehen kostet 8 % Leben.',
+  states: [{ key: 'life', label: 'Leben', min: 10, max: 100, step: 10, value: 100, thumb: 'danger', fmt: v => `${v} % · Blutrausch +${Math.round((100 - v) / 90 * 60)} %` }],
+  build(ctx) {
+    const { seg, anchor, H, FR, RC, A, F } = ctx;
+    const hips = seg('hips', null, [0, 1, 0]);
+    { const s = hips.soup;
+      s.add(block({ w: .46, h: .2, d: .32, tw: 1.06, col: FR, c: .03 }));
+      s.add(block({ w: .28, h: .18, d: .05, tw: 1.3, col: H, c: .015 }), M([0, -.12, .18], [.25, 0, Math.PI]));
+      if (DETAIL) s.add(stripes(.22, .04, .025, A, PAL.ink), M([0, -.18, .2], [.25, 0, 0]));
+      for (const x of [-1, 1]) { s.add(prism({ r: .095, h: .1, n: 10, col: RC, c: .015 }), M([x * .25, -.04, 0], [0, 0, Math.PI / 2])); s.add(block({ w: .05, h: .2, d: .26, col: H, c: .015 }), M([x * .31, -.1, 0], [0, 0, x * .18])); }
+    }
+    for (const sd of [1, -1]) f10Leg(ctx, sd, { x: .27, w: .16, lt: .27, ls: .29, foot: [.24, .34], num: sd > 0 ? '05' : null });
+    const torso = seg('torso', hips, [0, .1, 0], [.42, 0, 0]);
+    { const s = torso.soup;
+      s.add(prism({ r: .16, h: .14, n: 10, col: RC, c: .015 }), M([0, .06, 0]));
+      if (DETAIL) for (let i = 0; i < 3; i++) s.add(prism({ r: .175, h: .02, n: 10, col: FR }), M([0, .02 + i * .045, 0]));
+      s.add(block({ w: .46, h: .26, d: .34, tw: 1.2, col: FR, c: .035 }), M([0, .25, 0]));
+      s.add(block({ w: .66, h: .36, d: .4, tw: 1.1, td: .92, col: H, c: .055 }), M([0, .52, -.02]));
+      // Brust mit Abluftschlitzen (Typ-Aufbau), Emblem
+      s.add(block({ w: .46, h: .2, d: .05, tw: 1.1, col: H, c: .02 }), M([0, .55, .2], [-.1, 0, 0]));
+      for (const x of [-1, 1]) { s.add(block({ w: .05, h: .26, d: .3, col: RC, c: .01 }), M([x * .34, .5, -.02])); }
+      if (DETAIL) { s.add(hexEmblem(.05), M([.15, .58, .228], [-.1, 0, 0])); s.add(sevenSeg('05', .05, PAL.ink), M([-.15, .58, .228], [-.1, 0, 0])); for (const x of [-.2, .2]) bolt(s, [x, .48, .226], [Math.PI / 2 - .1, 0, 0]); }
+      else s.add(hexEmblem(.05), M([.15, .58, .228], [-.1, 0, 0]));
+      // Nackenwulst, Kragen
+      s.add(block({ w: .4, h: .12, d: .3, tw: .8, col: FR, c: .03 }), M([0, .74, -.06]));
+      s.add(block({ w: .2, h: .14, d: .06, col: A, c: .015 }), M([0, .76, -.24], [.3, 0, 0]));
+      // Rücken: Abluftkasten
+      s.add(block({ w: .48, h: .32, d: .16, tw: .9, col: FR, c: .03 }), M([0, .5, -.28]));
+      s.add(block({ w: .38, h: .22, d: .03, col: RC, c: .008 }), M([0, .52, -.37]));
+      for (const x of [-1, 1]) { s.add(prism({ r: .07, h: .44, n: 8, col: FR, c: .01 }), M([x * .15, .8, -.38], [-.4, 0, 0])); s.add(prism({ r: .08, h: .05, n: 8, col: RC, cap: PAL.ink }), M([x * .15, 1.0, -.47], [-.4, 0, 0])); s.add(block({ w: .02, h: .2, d: .08, col: A, c: .004 }), M([x * .225, .82, -.39], [-.4, 0, 0])); anchor(torso, 'stack' + x, [x * .15, 1.03, -.48]); }
+      if (F.fins) for (const x of [-1, 1]) s.add(block({ w: .025, h: .3, d: .18, oz: -.1, col: H, c: .008 }), M([x * .2, .62, -.38], [-.6, 0, x * .2]));
+      if (DETAIL) { cable(s, [[.2, .66, -.3], [.36, .7, -.16], [.42, .62, -.02]], .02, PAL.ink); cable(s, [[-.2, .66, -.3], [-.36, .7, -.16], [-.42, .62, -.02]], .02, PAL.ink); }
+      for (const x of [-1, 1]) s.add(block({ w: .26, h: .1, d: .34, tw: .8, col: x > 0 ? A : H, c: .025 }), M([x * .4, .7, -.02], [0, 0, -x * .3]));
+    }
+    // Abluftschlitze: je Seite 3 Lamellen vorn, 4 hinten (glühen mit dem Blutrausch)
+    for (const x of [-1, 1]) for (let i = 0; i < 3; i++) ctx.glow(torso, 'vent', block({ w: .012, h: .16, d: .035, col: ctx.Wt, c: 0, lines: false }), M([x * .366, .5, -.1 + i * .08]));
+    for (let i = 0; i < 5; i++) ctx.glow(torso, 'vent', block({ w: .04, h: .16, d: .012, col: ctx.Wt, c: 0, lines: false }), M([-.12 + i * .06, .52, -.386]));
+    const head = seg('head', torso, [0, .76, .14], [-.4, 0, 0]);
+    { const s = head.soup;
+      s.add(block({ w: .24, h: .15, d: .24, tw: .8, td: .85, col: H, c: .025 }), M([0, .07, 0]));
+      s.add(block({ w: .2, h: .06, d: .06, tw: 1.1, col: RC, c: .008 }), M([0, .04, .12]));
+      for (const x of [-1, 1]) s.add(glow(block({ w: .05, h: .022, d: .01, col: PAL.light, c: .003, lines: false })), M([x * .05, .06, .153], [0, 0, x * .25]));
+      s.add(block({ w: .26, h: .05, d: .1, tw: .7, col: FR, c: .012 }), M([0, -.01, .1]));
+      if (DETAIL) for (let i = 0; i < 4; i++) s.add(block({ w: .012, h: .035, d: .02, col: PAL.ink, c: 0, lines: false }), M([-.045 + i * .03, -.01, .15]));
+      s.add(block({ w: .05, h: .08, d: .24, td: .5, col: A, c: .012 }), M([0, .16, -.02]));
+    }
+    for (const sd of [1, -1]) {
+      const a = f10Arm(ctx, sd, { pos: [.46, .6, 0], w: .16, la: .46, lf: .5, rx: -.35, rz: .12, fx: -.5, noPlate: true });
+      ctx.mount(a.fa, 'fore' + (sd > 0 ? 'L' : 'R'), [sd * .075, -.2, 0], [0, sd * Math.PI / 2, 0], { size: .08 });
+    }
+  },
+  scene(X) { X.puffT = 0; },
+  onState(X) { },
+  ability(X, t) {
+    if (t < .02 && !X.state.abHit.cost) { X.state.abHit.cost = true; X.state.life = Math.max(10, Math.round(X.state.life * .92)); X.FX.flash(X.world('stack1'), PAL.fire, .12); X.uiSync(); }
+    X.speed = 1.5;
+    return t < 4;
+  },
+  pose(P, X) {
+    const st = X.state, T = X.T;
+    P.hipY -= .06; P.leg.L[0] -= .38; P.leg.R[0] -= .3; P.leg.L[1] += .7; P.leg.R[1] += .6; P.leg.L[2] += .05; P.legZ.L = .05; P.legZ.R = -.05;
+    P.head[1] *= .5;
+    const rage = (100 - st.life) / 90;
+    P.torso[0] += Math.sin(T * (4 + rage * 6)) * .012 * (1 + rage);
+    // Schwung: Arm holt aus und schlägt nach vorn-unten
+    for (const L of ['L', 'R']) { P.arm[L][0] += -.15 + Math.sin(T * 1.7 + (L === 'L' ? 0 : 2)) * .04; P.fore[L] += -.25; }
+    if (st.auto && X.swing && st.module) {
+      const t = st.atk, k = t < .12 ? ease(t / .12) : t < .24 ? 1 - easeIn((t - .12) / .12) * 1.4 : -.4 * (1 - ease(clamp((t - .24) / .35)));
+      P.arm[X.swing][0] += -1.1 * k - .2; P.fore[X.swing] += -.5 * Math.max(0, k);
+      P.torso[1] += (X.swing === 'L' ? -1 : 1) * .2 * Math.max(0, -k + .3);
+      const other = X.swing === 'L' ? 'R' : 'L'; P.arm[other][0] -= .5; P.fore[other] -= .4;
+    }
+  },
+  update(X, dt) {
+    const st = X.state, rage = (100 - st.life) / 90, over = st.ab >= 0;
+    const k = clamp(rage * .85 + (over ? .4 : 0));
+    (X.Z.leds.vent || []).forEach((l, i) => { l.mat.color.copy(LED_OFF).lerp(heatCol(Math.min(1, k * 1.1)), clamp(k * 1.6)).lerp(W, over ? (Math.sin(X.T * 20 + i) * .5 + .5) * .3 : 0); });
+    X.puffT -= dt;
+    if (X.puffT <= 0 && st.explode < .02) { X.puffT = over ? .05 : .45 - rage * .3; const x = Math.random() < .5 ? 1 : -1; X.FX.puff(X.world('stack' + x), V(rnd(-.05, .05), .45, -.15), over ? 1.2 : .8); }
+  },
+});
