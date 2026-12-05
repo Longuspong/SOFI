@@ -118,7 +118,7 @@
 - **Waffenmodul-Regel [ENTWURF]:** Jede Signaturwaffe ist ein eigenes Modul in einer Waffenliste (Name, Anbaupunkt, Zielart, Attackspeed, Bau, Schuss). Der Körper setzt nur den **Anbaupunkt** (F10: viereckige Adapterplatte mit Akzentrand, Solaris: runde Scheibe; an Händen ohne Platte). Puls-Leuchten sitzen am Modul. Eine Waffenvariante ist damit nur ein weiteres Modul für denselben Anbaupunkt; der Körper bleibt unverändert. Im Designsystem lässt sich das Modul abnehmen (Anbaupunkt sichtbar, Angriff und Fähigkeit aus).
 - **Fraktionsembleme und Icon-Sätze:** Klassen (Frontliner, DPS, Support, Specialist), Battleframes, Elemente, nicht elementare Stati und Buff, Puls.
 
-**[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für Kontrolle (Stun, Taunt), Navigation und Typen; Spiellogo (Name steht: **xARC** [FEST]; App-Icon `public/icon.svg` ist ein Platzhalter im Designsystem-Stil).
+**[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für Kontrolle (Stun, Taunt), Navigation und Typen; Spiellogo (Name steht: **xARC** [FEST]; App-Icon und Favicon sind ein Render des Referenzmodells Molok im Stanzschlag als PNG in `public/`: `favicon-16.png`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`).
 
 ## 8. Audio [ENTWURF]
 
