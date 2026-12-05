@@ -1,6 +1,6 @@
 # Hinweise für Claude
 
-- Projekt: taktischer 3D-Squad-Autobattler (BACKs), Web/PWA first, Hochformat, später Android via Capacitor.
+- Projekt: taktischer 3D-Squad-Autobattler (ARCs), Web/PWA first, Hochformat, später Android via Capacitor.
 - Kommunikation und Dokumentation auf **Deutsch**.
 - Verbindliche Grundlage: `docs/game-design.md`, `docs/tech-and-style.md`, `docs/glossar.md`.
   - Nur **[FEST]**-Punkte ohne Rückfrage umsetzen. **[ENTWURF]** und **[OFFEN]** vor der Umsetzung mit dem Nutzer klären.

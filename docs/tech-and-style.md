@@ -41,13 +41,13 @@
              ▲                     │  UI (HTML/CSS)             │
              │                     │  - Menüs, Tabs, Sammlung   │
    Spieldaten (JSON/TS)            └────────────────────────────┘
-   BACKs, Waffen, Chassis,
+   ARCs, Waffen, Battleframes,
    Traits, Fraktionen
 ```
 
 - **Simulation** ist komplett von Darstellung und UI getrennt und läuft auch headless (Tests, Balancing, evtl. Web Worker).
 - **Determinismus:** gleiche Build-Version + gleiche Eingabe = gleiches Ergebnis. Plattformübergreifende Bit-Gleichheit ist ohne PvP nicht nötig. Trotzdem: Seed-RNG, feste Iterationsreihenfolge, feste Tiebreak-Regeln, möglichst Ganzzahl- bzw. Festkomma-Mathematik in der Kampflogik.
-- **Datengetrieben:** BACKs, Waffen, Chassis, Traits und Typ-Passiven sind Daten. Neue Inhalte brauchen keine Änderung am Kampfsystem.
+- **Datengetrieben:** ARCs, Waffen, Battleframes, Traits und Typ-Passiven sind Daten. Neue Inhalte brauchen keine Änderung am Kampfsystem.
 - **Modulare Verhaltensbausteine** statt Sonderfälle:
 
 | Baustein | Funktion |
@@ -88,7 +88,7 @@
 - **Look:** Low-Poly, Flat Shading, „SVG in 3D“-Optik. Toon-Shading mit Umrisslinien, leuchtende Akzente.
 - **Keine Texturen**, sondern eine Farbpalette (Vertex-Farben / Palettentextur).
 - **Kamera:** feste, schräge Iso-Ansicht von oben (spitzer Winkel), nicht drehbar, nur Zoom. Echtes 3D → korrekte Verdeckung ohne Sprite-Reihenfolge.
-- **BACKs:** humanoide und tierartige Roboter aus **starren Segmenten**. Parametrisch aus Daten gebaut (Körperbau, Aufbauten, Waffenmodul, Material, Farben). Varianten kosten dadurch fast nichts.
+- **ARCs:** Roboter aus **starren Segmenten**, die sichtbar eine Waffe tragen (humanoid, Panzer, Spinne …); keine Tierformen. Der **Körper** kommt vom Typ (einfache Silhouette + kleiner Typ-Aufbau), die **Waffe** ist ein eigenes Modul an einem festen Anbaupunkt und nie in den Körper eingebaut, damit Waffenvarianten sichtbar wechseln können. Parametrisch aus Daten gebaut (Körperbau, Aufbauten, Waffenmodul, Material, Farben). Varianten kosten dadurch fast nichts.
 - **Animation:** ohne Skelett-Rigs. Laufen per Code (einfache inverse Kinematik, Schrittzyklen), Schweben, Rückstoß, drehende Türme, Mündungsfeuer. Ergebnis eher funktional als filmreif. Schwebende Typen brauchen keine Laufanimation.
 - **Terrain, Arenen, Effekte:** prozedural (Noise, Shader, Partikel).
 - **2D:** UI, Icons, Embleme als SVG (auch über die Design-Oberfläche).
@@ -96,15 +96,15 @@
 
 **Teamfarben [FEST]:** Spieler **Blau**, Gegner **Orange** (bleibt bei Rot-Grün-Schwäche unterscheidbar). Die Teamfarbe erscheint am Bodenring und an der HP-Füllung der Lebensleiste und hat immer Vorrang.
 
-**Designsystem [ENTWURF]:** [BACK-Designsystem](https://claude.ai/artifact/Tfj493Yi7sRZUWXmNkutrj) – Tokens, Brand Book, Komponenten und Icons. Der Stand dort ist ein Vorschlag, bis er hier übernommen wird:
+**Designsystem [ENTWURF]:** [ARC-Designsystem](https://claude.ai/artifact/Tfj493Yi7sRZUWXmNkutrj) – Tokens, Brand Book, Komponenten und Icons. Der Stand dort ist ein Vorschlag, bis er hier übernommen wird:
 - **Stimmung:** fröhlich, hell und ruhig. Die Lage ist ernst, aber es gibt Raum für Freundschaft und Freude. Ein einziges, helles Theme (Creme-Grund, Marineblau als Tinte), kein Dunkelmodus.
 - **UI im Toon-Stil:** 2px-Umrisse in Tinte und harte Schatten ohne Unschärfe, passend zu den 3D-Umrissen.
 - **Schriften:** Baloo 2 (Titel, Buttons, alle Zahlen), Atkinson Hyperlegible (Text). Beide werden für die PWA lokal mitgeliefert.
 - **Fraktionsfarben (Akzent, nie Teamsignal):** Factory 10 Senf, Solaris Blattgrün, Ferronova Karmin, Iskaria Eis-Lila.
-- **Weitere Farbrollen:** Elemente, Schild, Pulse (Attackpuls Segmente, Timepuls violett, Combatpuls rosa), Verstärkung und Volltreffer, Materialoberflächen.
-- **Fraktionsembleme und Icon-Sätze:** Klassen, Elemente, Bauformen, Material, Puls.
+- **Weitere Farbrollen:** Elemente, Schild, Pulse (Attackpuls Segmente, Timepuls violett, Combatpuls rosa), Verstärkung und Volltreffer, Oberflächen der Battleframes (Heavy matt/Stahl, Balanced glänzend/Legierung, Assault halbtransparent/Phase).
+- **Fraktionsembleme und Icon-Sätze:** Klassen (Frontliner, DPS, Support, Specialist), Battleframes, Elemente, nicht elementare Stati und Buff, Puls.
 
-**[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für nicht elementare Stati, Navigation und Typen; Spiellogo.
+**[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für Kontrolle (Stun, Taunt), Navigation und Typen; Spiellogo.
 
 ## 8. Audio [ENTWURF]
 
