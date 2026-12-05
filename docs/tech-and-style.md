@@ -67,6 +67,7 @@
 - Headless-Simulator für Massensimulationen (Squads × Gegner-Squads).
 - **Power-Creep-Prüfung** (Dominanz- und Ausreißertest, siehe Game Design Doc, Kapitel 8) läuft bei jeder Änderung an den Spieldaten.
 - Replays = Seed + Aufstellung + Operator-Eingaben.
+- **Umsetzung [ENTWURF]:** `npm run balance` (`--quick` für eine kleine Stichprobe, `--strict` beendet mit Fehler bei Befunden). Szenarien: zufällige Gegner-Squads (6 ARCs, zufällige Battleframes, automatisch aufgestellt) × Basis-Squads, in die nacheinander jeder ARC einer Klasse eingesetzt wird; ebenso die drei Battleframes jedes ARCs. Wertung je Szenario: Sieg + verbleibende Integrität bzw. Niederlage − verbleibende gegnerische Integrität. Schwellen (Platzhalter): Ausreißer > 15 Prozentpunkte vom Durchschnitt **der eigenen Klasse** (nur innerhalb der Klasse sind die Szenarien gleich), Statusschaden > 40 % des eigenen Schadens.
 
 ## 5. Backend [FEST]
 
@@ -130,4 +131,4 @@ Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancin
 - **Medic:** Überschuss der Reparatur wird Schildgabe (kann Overshield werden).
 - **Kollisionsradien und Vorläufe** der Solaris-ARCs in `src/data/solaris.ts` (PH).
 
-Erste Beobachtung (6 F10 gegen 6 F10, alle Balanced; F10 gewinnt auch gegen Solaris, ca. 90–100 s): Der Kampf dauert ca. 100 s und läuft in die Kernschmelze, Kaliber macht mit Abstand den meisten Schaden, die Frontliner wenig. Das passt noch nicht zum Maßstab (Kap. 6) und ist der erste Balancing-Punkt.
+Erste Beobachtung (6 F10 gegen 6 F10, alle Balanced; F10 gewinnt auch gegen Solaris, ca. 90–100 s). Erste volle Balancing-Prüfung: keine Dominanz; Ausreißer Kingx (64 % gegen Ø 81 % der Frontliner); Kaliber und Chlora am oberen Rand ihrer Klasse: Der Kampf dauert ca. 100 s und läuft in die Kernschmelze, Kaliber macht mit Abstand den meisten Schaden, die Frontliner wenig. Das passt noch nicht zum Maßstab (Kap. 6) und ist der erste Balancing-Punkt.

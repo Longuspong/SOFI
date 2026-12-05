@@ -97,3 +97,16 @@ describe('Kampfende (5.6)', () => {
     if (alive === 0) expect(b.outcome).toBe('defeat');
   });
 });
+
+import { autoFormation } from '../src/sim/formation';
+
+describe('Automatisch aufstellen (3.3)', () => {
+  it('Frontliner vorn, Supports Mitte, DPS hinten; keine doppelten Felder', () => {
+    const p = autoFormation([KALIBER, TROMBUS, MOLOK, KINGX, ROTOR, HYSTERIO].map((arc) => ({ arc, frame: 'balanced' as const })));
+    const row = (id: string) => p.find((x) => x.arc.id === id)!.row;
+    expect(row('f10-molok')).toBe(0);
+    expect(row('f10-trombus')).toBe(1);
+    expect(row('f10-kaliber')).toBe(2);
+    expect(new Set(p.map((x) => `${x.col},${x.row}`)).size).toBe(6);
+  });
+});
