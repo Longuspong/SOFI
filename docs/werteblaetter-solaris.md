@@ -96,7 +96,7 @@
 - Puls: **Timepuls 10 s**
 - Fähigkeit **Brennpunkt:** sofort voll aufgeheizt (+40 %) und 3 s lang +50 % Attackspeed (≈ 79/s in diesem Fenster).
 - Modul: Linsenkanone mit großer Sammellinse vorn.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Zenith“) – Kollektorscheibe mit 8 Spiegelblättern, je 5 % Aufheizen glüht ein Blatt mehr (hell → Gelb → Feuerrot), Spulen, Linse und Brustkern glühen mit; Timepuls als 10 Bogensegmente auf dem Scheibenrand; Brennpunkt bündelt die Blätter und feuert 3 s einen dicken Strahl. Beide Arme greifen per IK an die Kanone.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Zenith“) – Kollektorscheibe mit 8 Spiegelblättern, je 5 % Aufheizen glüht ein Blatt mehr (hell → Gelb → Feuerrot), Spulen, Linse und Brustkern glühen mit; Timepuls als 10 Bogensegmente auf dem Scheibenrand; Brennpunkt bündelt die Blätter und feuert 3 s einen dicken Strahl. Beide Arme greifen per IK an die Kanone.
 
 **Stärke:** Frontliner und lange Duelle; Feuer liefert Status für Flare. **Schwäche:** erzwungener Zielwechsel (Provokation, Bastion, sterbende Ziele); Rüstung wirkt bei Energie nur über die Matrix.
 
