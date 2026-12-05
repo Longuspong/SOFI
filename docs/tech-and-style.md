@@ -108,3 +108,20 @@
 - Terrain: Ziel antippen → Schiff fliegt hin.
 - Kampf: Antippen einer Einheit zeigt Details; Operator-Fähigkeit per Timing.
 - Audio startet erst nach der ersten Berührung (Browser-Vorgabe).
+
+## 10. Umsetzungsstand und Annahmen des Kampf-Prototyps [ENTWURF]
+
+Code: `src/sim` (Simulation, headless), `src/data` (Spieldaten), `src/render` (Three.js), `tests` (Vitest). Start: `npm run dev`, headless: `npm run sim`, Tests: `npm test`.
+
+Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancing prüfen):
+- **Reichweite** wird von Rand zu Rand der Kollisionskreise gemessen.
+- **Aufstellung:** 3 Hexreihen je Seite, vordere Reihe 8 Felder von der gegnerischen entfernt.
+- **Kernschmelze-Kurve:** ab 90 s 1 % des Maximums je Sekunde, +0,2 Prozentpunkte je weitere Sekunde.
+- **Blutrausch:** je bis +26,5 % Schaden und Attackspeed (zusammen ×1,6), linear mit fehlendem Leben.
+- **Burnout-Tick:** 4 Schaden je 250 ms. Elementarbelastung zerfällt nach 3 s um 10 je Schritt.
+- **Vorlauf und Projektiltempo** je Waffe in `src/data/factory10.ts` (mit „PH“ markiert).
+- **Fähigkeiten** wirken ohne eigenen Vorlauf; Dauerschnitt kanalisiert (keine Angriffe, keine Bewegung).
+- **Shielder-Passive:** ohne lebenden Frontliner geht die Schildgabe an den Verbündeten mit dem geringsten Schild in %.
+- **Lancer** nutzt vorerst das Verhalten „bleibt auf maximaler Reichweite“; die Linien-Positionierung fehlt noch.
+
+Erste Beobachtung (6 F10 gegen 6 F10, alle Balanced): Der Kampf dauert ca. 100 s und läuft in die Kernschmelze, Kaliber macht mit Abstand den meisten Schaden, die Frontliner wenig. Das passt noch nicht zum Maßstab (Kap. 6) und ist der erste Balancing-Punkt.

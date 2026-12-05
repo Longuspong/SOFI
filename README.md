@@ -3,7 +3,14 @@
 Taktischer 3D-Squad-Autobattler für Web/PWA (Hochformat, Touch first), später Android.
 Der Spieler erkundet mit seinem Mutterschiff prozedurale Areale und schickt seine ARCs in deterministische Arena-Kämpfe.
 
-**Status:** Konzeptphase – noch kein Code.
+**Status:** Kampf-Prototyp in Arbeit (MVP-Schritt 1).
+
+```
+npm install
+npm run dev    # Kampf im Browser (Hochformat)
+npm run sim    # Kampf headless auf der Konsole
+npm test       # Tests der Simulation
+```
 
 ## Dokumente
 
