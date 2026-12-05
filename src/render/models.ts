@@ -138,6 +138,61 @@ export function buildArc(typeId: string, faction: Faction, frame: Battleframe, s
       part(body, box(0.1, 0.12, 0.22), weaponMat, 0.22, 0.45, -0.12); // Schnellnagler
       break;
     }
+    // Solaris: runde, gewachsene Formen, Kollektoren, Ranken
+    case 'bastion': {
+      part(body, cyl(0.12, 0.3, 6), bodyMat, -0.2, 0.15, 0); // Wurzelfüße
+      part(body, cyl(0.12, 0.3, 6), bodyMat, 0.2, 0.15, 0);
+      part(body, cyl(0.36, 0.55, 8), bodyMat, 0, 0.55, 0); // Stamm
+      const crown = part(body, new THREE.ConeGeometry(0.5, 0.25, 8), accentMat, 0, 0.95, 0); // Blätterkrone
+      crown.rotation.y = 0.3;
+      part(body, box(0.08, 0.5, 0.42), weaponMat, -0.42, 0.5, -0.05); // Schildplatte am linken Arm
+      break;
+    }
+    case 'warden': {
+      legs(0.1, 0.42);
+      const torso = part(body, cyl(0.16, 0.55, 6), bodyMat, 0, 0.7, 0);
+      torso.rotation.x = -0.2; // gebogene Haltung
+      part(body, cyl(0.06, 0.5, 5), accentMat, -0.08, 0.75, 0.16); // Rankenbündel
+      part(body, cyl(0.06, 0.5, 5), accentMat, 0.08, 0.75, 0.16);
+      const vine = part(body, cyl(0.04, 0.7, 5), weaponMat, 0.26, 0.55, -0.3); // Rankenhaken
+      vine.rotation.x = Math.PI / 2.4;
+      break;
+    }
+    case 'heliostat': {
+      legs(0.1, 0.4);
+      part(body, cyl(0.16, 0.45, 8), bodyMat, 0, 0.65, 0);
+      const disc = part(body, cyl(0.28, 0.04, 12), accentMat, 0, 0.95, 0.12); // Kollektorscheibe
+      disc.rotation.x = Math.PI / 2.3;
+      const lens = part(body, cyl(0.12, 0.3, 8), weaponMat, 0, 0.6, -0.3); // Linsenkanone
+      lens.rotation.x = Math.PI / 2;
+      break;
+    }
+    case 'conduit': {
+      legs(0.09, 0.38);
+      part(body, cyl(0.14, 0.4, 8), bodyMat, 0, 0.6, 0);
+      const coil = part(body, new THREE.TorusGeometry(0.2, 0.04, 4, 10), accentMat, 0, 0.82, 0); // Spulenkranz
+      coil.rotation.x = Math.PI / 2;
+      part(body, cyl(0.05, 0.25, 6), weaponMat, 0.22, 0.5, -0.15); // Emitter
+      break;
+    }
+    case 'medic': {
+      legs(0.11, 0.3);
+      part(body, cyl(0.18, 0.38, 8), bodyMat, 0, 0.5, 0);
+      for (const r of [-0.5, 0, 0.5]) {
+        const leaf = part(body, box(0.18, 0.32, 0.02), accentMat, Math.sin(r) * 0.2, 0.68, 0.2); // Blattfächer
+        leaf.rotation.z = r;
+      }
+      part(body, box(0.08, 0.1, 0.2), weaponMat, 0.24, 0.42, -0.12);
+      break;
+    }
+    case 'pulsar': {
+      part(body, new THREE.SphereGeometry(0.3, 8, 6), bodyMat, 0, 0.42, 0); // rundlicher Körper, schwebend
+      const bloom = part(body, new THREE.ConeGeometry(0.22, 0.25, 6, 1, true), accentMat, 0, 0.8, 0.05); // Blütenkelch
+      bloom.rotation.x = Math.PI;
+      spinner = bloom;
+      part(body, box(0.1, 0.1, 0.24), weaponMat, 0.28, 0.38, -0.14);
+      break;
+    }
     default:
       part(body, box(0.4, 0.6, 0.4), bodyMat, 0, 0.3, 0);
   }

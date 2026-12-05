@@ -9,7 +9,7 @@ export type DamageType = 'kinetic' | 'energy';
 export type Element = 'fire';
 
 /** Zustellart (Angriffsprofil). */
-export type Delivery = 'melee' | 'bolt' | 'bullet' | 'laser' | 'mortar';
+export type Delivery = 'melee' | 'bolt' | 'bullet' | 'laser' | 'beam' | 'mortar';
 
 export type Pulse =
   | { kind: 'attack'; n: number }
@@ -29,7 +29,13 @@ export type AbilityDef =
   | { kind: 'nextAttackPerfect' }
   | { kind: 'beam'; durationMs: number; tickMs: number; damage: number; width: number }
   | { kind: 'sealShield'; amount: number; shieldgate: number; durationMs: number }
-  | { kind: 'turbo'; radius: number; durationMs: number; attackSpeedPm: number; moveSpeedPm: number };
+  | { kind: 'turbo'; radius: number; durationMs: number; attackSpeedPm: number; moveSpeedPm: number }
+  | { kind: 'rootDown'; durationMs: number; sharePm: number; damageReductionPm: number }
+  | { kind: 'reelIn'; pullDistance: number; tauntMs: number }
+  | { kind: 'focalPoint'; durationMs: number; attackSpeedPm: number }
+  | { kind: 'chain'; damage: number; jumps: number; jumpRange: number }
+  | { kind: 'photosynthesis'; multiplierPm: number }
+  | { kind: 'bloom' };
 
 /** Typ-Passiven (immer passiv). */
 export type PassiveDef =
@@ -38,11 +44,20 @@ export type PassiveDef =
   | { kind: 'firstShotPerfect' }
   | { kind: 'focusing'; perExtraPm: number; maxPm: number }
   | { kind: 'periodicShield'; intervalMs: number; amount: number }
-  | { kind: 'attackSpeedAura'; radius: number; valuePm: number };
+  | { kind: 'attackSpeedAura'; radius: number; valuePm: number }
+  | { kind: 'shieldWall'; radius: number; sharePm: number }
+  | { kind: 'binding'; boostPm: number }
+  | { kind: 'heatUp'; perSecondPm: number; maxPm: number }
+  | { kind: 'conduction'; perStatus: number; maxExtra: number }
+  | { kind: 'periodicRepair'; intervalMs: number; amount: number }
+  | { kind: 'pulseCharge'; intervalMs: number; radius: number; attack: number; timeMs: number; combat: number };
 
 export type TargetingDef =
   | { kind: 'nearest' }
-  | { kind: 'classPriority'; order: ArcClass[] };
+  | { kind: 'classPriority'; order: ArcClass[] }
+  | { kind: 'dangerousMelee' } // Warden: gefährlichster Nahkämpfer, sonst gefährlichster Gegner
+  | { kind: 'mostIntegrity' } // Heliostat: meiste max. Integrität
+  | { kind: 'mostClustered'; radius: number }; // Conduit: meiste Gegner in Sprungweite
 
 export type MovementDef =
   | { kind: 'advance' } // auf Reichweite an das Ziel

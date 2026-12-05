@@ -1,27 +1,8 @@
 // Factory-10-ARCs des MVP. Werte aus docs/werteblaetter-factory10.md ([ENTWURF], Platzhalter).
 // Nicht im Werteblatt festgelegte Zahlen (Vorlauf, Projektiltempo, Kollisionsradius) sind
 // Umsetzungs-Platzhalter und mit "PH" markiert.
-import type { ArcDef, Battleframe, FrameStats, TypeDef } from '../sim/defs';
-
-/** Fester Kern der Battleframes (4.1): SP-Anteil und Recovery. */
-const CORE: Record<Battleframe, { spShare: number; recovery: number }> = {
-  heavy: { spShare: 200, recovery: 65 },
-  balanced: { spShare: 400, recovery: 100 },
-  assault: { spShare: 600, recovery: 200 },
-};
-
-type FrameRow = [integrity: number, speed: number, armor: number, power: number];
-
-function frames(h: FrameRow, b: FrameRow, a: FrameRow): Record<Battleframe, FrameStats> {
-  const mk = (f: Battleframe, r: FrameRow): FrameStats => ({
-    integrity: r[0],
-    speed: r[1],
-    armor: r[2],
-    power: r[3],
-    ...CORE[f],
-  });
-  return { heavy: mk('heavy', h), balanced: mk('balanced', b), assault: mk('assault', a) };
-}
+import type { ArcDef, TypeDef } from '../sim/defs';
+import { frames } from './frames';
 
 // ---------- Typen ----------
 

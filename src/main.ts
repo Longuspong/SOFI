@@ -1,23 +1,16 @@
 // Kampf-Prototyp: F10-Squad gegen F10-Squad, Simulation im festen Takt, Darstellung interpoliert.
-import { canRebond, createBattle, step, TICK_MS, triggerRebond, type Battle, type Placement } from './sim/battle';
+import { canRebond, createBattle, step, TICK_MS, triggerRebond, type Battle } from './sim/battle';
 import type { Battleframe } from './sim/defs';
-import { HYSTERIO, KALIBER, KINGX, MOLOK, ROTOR, TROMBUS } from './data/factory10';
+import { squadOf, type SquadName } from './data/squads';
 import { ArenaView } from './render/arena-view';
 
-const squad = (frame: Battleframe): Placement[] => [
-  { arc: MOLOK, frame, col: 2, row: 0 },
-  { arc: KINGX, frame, col: 4, row: 0 },
-  { arc: TROMBUS, frame, col: 2, row: 1 },
-  { arc: ROTOR, frame, col: 3, row: 1 },
-  { arc: KALIBER, frame, col: 2, row: 2 },
-  { arc: HYSTERIO, frame, col: 4, row: 2 },
-];
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const view = new ArenaView($<HTMLCanvasElement>('view'));
 const clock = $('clock');
 const result = $('result');
 const framesSel = $<HTMLSelectElement>('frames');
+const matchSel = $<HTMLSelectElement>('matchup');
 let battle: Battle;
 let speed = 1;
 let acc = 0;
@@ -25,8 +18,9 @@ let last = performance.now();
 
 function start(): void {
   const [f0, f1] = framesSel.value.split('-') as [Battleframe, Battleframe];
+  const [s0, s1] = matchSel.value.split('-') as [SquadName, SquadName];
   // Gegner gilt im Prototyp als wildes Rudel, damit der Rebond-Impuls testbar ist
-  battle = createBattle({ seed: Date.now() >>> 0, wild: true, sides: [squad(f0), squad(f1)] });
+  battle = createBattle({ seed: Date.now() >>> 0, wild: true, sides: [squadOf(s0, f0), squadOf(s1, f1)] });
   view.setBattle(battle);
   acc = 0;
   result.textContent = '';
@@ -36,6 +30,7 @@ $('restart').addEventListener('click', start);
 const rebondBtn = $<HTMLButtonElement>('rebond');
 rebondBtn.addEventListener('click', () => triggerRebond(battle));
 framesSel.addEventListener('change', start);
+matchSel.addEventListener('change', start);
 $('speed').addEventListener('click', (e) => {
   speed = speed === 1 ? 2 : 1;
   (e.currentTarget as HTMLButtonElement).textContent = `${speed}×`;

@@ -123,5 +123,11 @@ Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancin
 - **Fähigkeiten** wirken ohne eigenen Vorlauf; Dauerschnitt kanalisiert (keine Angriffe, keine Bewegung).
 - **Shielder-Passive:** ohne lebenden Frontliner geht die Schildgabe an den Verbündeten mit dem geringsten Schild in %.
 - **Lancer** nutzt vorerst das Verhalten „bleibt auf maximaler Reichweite“; die Linien-Positionierung fehlt noch.
+- **Bastion:** Schutzwall-Radius 2 Felder (Mitte Bastion bis Rand Verbündeter). Umgeleiteter Schaden wird mit Bastions eigener Rüstung/Schild verrechnet. Verhalten „zwischen Gegner und Backline“ fehlt noch (rückt vor wie ein normaler Frontliner). „Wurzeln schlagen“ erst, wenn ein Gegner höchstens 1 Feld über Reichweite steht.
+- **Warden:** „Gefährlichkeit“ = Waffen-Rohschaden pro Zeit (Schaden × Treffer × Attackspeed × Power). Nahkämpfer = Zustellart Nahkampf. Einholen zieht bis zur Berührung, höchstens 3 Felder, aus jeder Entfernung.
+- **Heliostat:** Aufheizen zählt ab dem ersten Schuss auf das Ziel; Strahl trifft ohne Flugzeit.
+- **Conduit:** „Gegner mit Statuseffekt“ = Burnout oder Provokation. Sprung zum nächsten Gegner (Rand zu Rand ≤ 2 Felder), dann nächster am Angreifer.
+- **Medic:** Überschuss der Reparatur wird Schildgabe (kann Overshield werden).
+- **Kollisionsradien und Vorläufe** der Solaris-ARCs in `src/data/solaris.ts` (PH).
 
-Erste Beobachtung (6 F10 gegen 6 F10, alle Balanced): Der Kampf dauert ca. 100 s und läuft in die Kernschmelze, Kaliber macht mit Abstand den meisten Schaden, die Frontliner wenig. Das passt noch nicht zum Maßstab (Kap. 6) und ist der erste Balancing-Punkt.
+Erste Beobachtung (6 F10 gegen 6 F10, alle Balanced; F10 gewinnt auch gegen Solaris, ca. 90–100 s): Der Kampf dauert ca. 100 s und läuft in die Kernschmelze, Kaliber macht mit Abstand den meisten Schaden, die Frontliner wenig. Das passt noch nicht zum Maßstab (Kap. 6) und ist der erste Balancing-Punkt.

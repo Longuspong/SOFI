@@ -1,23 +1,20 @@
-// Headless-Kampf auf der Konsole: npm run sim
-import { createBattle, runToEnd, type Placement } from '../src/sim/battle';
-import { FACTORY10 } from '../src/data/factory10';
+// Headless-Kampf auf der Konsole: npm run sim -- [f10|sol] [f10|sol] [frame0] [frame1] [seed]
+import { createBattle, runToEnd } from '../src/sim/battle';
+import { squadOf, type SquadName } from '../src/data/squads';
+import type { Battleframe } from '../src/sim/defs';
 
-const [molok, kingx, kaliber, hysterio, trombus, rotor] = FACTORY10 as [any, any, any, any, any, any];
-const squad = (frame: 'heavy' | 'balanced' | 'assault'): Placement[] => [
-  { arc: molok, frame, col: 2, row: 0 },
-  { arc: kingx, frame, col: 4, row: 0 },
-  { arc: trombus, frame, col: 2, row: 1 },
-  { arc: rotor, frame, col: 3, row: 1 },
-  { arc: kaliber, frame, col: 2, row: 2 },
-  { arc: hysterio, frame, col: 4, row: 2 },
-];
-const b = createBattle({ seed: 1, sides: [squad('balanced'), squad('balanced')] });
+const [s0 = 'f10', s1 = 'sol', f0 = 'balanced', f1 = 'balanced', seed = '1'] = process.argv.slice(2);
+const b = createBattle({
+  seed: Number(seed),
+  sides: [squadOf(s0 as SquadName, f0 as Battleframe), squadOf(s1 as SquadName, f1 as Battleframe)],
+});
 const outcome = runToEnd(b);
-console.log(`Ergebnis: ${outcome} nach ${(b.ms / 1000).toFixed(1)} s`);
+console.log(`${s0} (${f0}) gegen ${s1} (${f1}): ${outcome === 'victory' ? 'Sieg' : 'Niederlage'} nach ${(b.ms / 1000).toFixed(1)} s`);
 for (const u of b.units) {
   console.log(
     `${u.side === 0 ? 'Spieler' : 'Gegner '} ${u.def.name.padEnd(9)} ${u.frame.padEnd(8)} ` +
-      `${u.alive ? 'lebt' : 'tot '} HP ${Math.trunc(u.hp / 1000)}/${u.maxHp} SP ${Math.trunc(u.sp / 1000)}/${u.maxSp} ` +
-      `Schaden ${u.damageDealt} (Status ${u.statusDamageDealt}) Kills ${u.kills}`,
+      `${u.alive ? 'lebt' : 'tot '} HP ${String(Math.trunc(u.hp / 1000)).padStart(4)}/${u.maxHp} ` +
+      `Schaden ${String(u.damageDealt).padStart(5)} (Status ${u.statusDamageDealt}) ` +
+      `Rep ${u.repairDone} Schild ${u.shieldGiven} Kills ${u.kills}`,
   );
 }

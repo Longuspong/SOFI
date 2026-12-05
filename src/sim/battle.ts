@@ -1,6 +1,6 @@
 // Headless-Kampfsimulation (deterministisch, fester Zeitschritt). Regeln: docs/game-design.md Kap. 5.
 // Keine Grafik, kein DOM. Ganzzahlige Rechnung; Leben/Schild intern in Milli-Punkten.
-import type { ArcClass, ArcDef, Battleframe, DamageType, FrameStats, WeaponDef } from './defs';
+import type { ArcClass, ArcDef, Battleframe, DamageType, FrameStats, PassiveDef, TargetingDef, WeaponDef } from './defs';
 import { Rng } from './rng';
 
 export const TICK_MS = 50; // 20 Schritte pro Sekunde (5.6)
@@ -50,12 +50,12 @@ export interface BattleSetup {
   sides: [Placement[], Placement[]];
 }
 
-type StatKey = 'attackSpeed' | 'moveSpeed' | 'shieldgate';
+type StatKey = 'attackSpeed' | 'moveSpeed' | 'shieldgate' | 'damageReduction' | 'wallShare';
 
 interface Buff {
   key: string;
   stat: StatKey;
-  /** Promille bei attackSpeed/moveSpeed, Prozentpunkte bei shieldgate. */
+  /** Promille (attackSpeed, moveSpeed, damageReduction, wallShare), Prozentpunkte bei shieldgate. */
   value: number;
   untilMs: number;
 }
@@ -99,7 +99,16 @@ export interface Unit {
   fireBuildupLastMs: number;
   burnout: { untilMs: number; nextTickMs: number; ownerId: number } | null;
   periodicTimerMs: number;
+  /** Kann bis dahin nicht verschoben werden (Wurzeln schlagen). */
+  rootedUntilMs: number;
+  /** Heliostat: Ziel und Beginn des Aufheizens. */
+  heatTargetId: number | null;
+  heatStartMs: number;
+  /** Warden: Partner der Bindung (nächster ARC bei der Aufstellung). */
+  bindPartnerId: number | null;
   // Auswertung
+  repairDone: number;
+  shieldGiven: number;
   damageDealt: number;
   statusDamageDealt: number;
   kills: number;
@@ -111,7 +120,11 @@ export type BattleEvent =
   | { t: 'status'; ms: number; targetId: number; amount: number; kind: 'burnout' | 'meltdown' }
   | { t: 'ability'; ms: number; unitId: number; kind: string }
   | { t: 'death'; ms: number; unitId: number }
-  | { t: 'rebond'; ms: number; shutDownIds: number[] };
+  | { t: 'rebond'; ms: number; shutDownIds: number[] }
+  | { t: 'redirect'; ms: number; fromId: number; toId: number; amount: number }
+  | { t: 'chain'; ms: number; attackerId: number; targetIds: number[] }
+  | { t: 'repair'; ms: number; sourceId: number; targetId: number; amount: number }
+  | { t: 'pull'; ms: number; sourceId: number; targetId: number };
 
 interface Impact {
   atMs: number;
@@ -267,12 +280,34 @@ export function createBattle(setup: BattleSetup): Battle {
         fireBuildup: 0,
         fireBuildupLastMs: 0,
         burnout: null,
-        periodicTimerMs: p.arc.type.passive.kind === 'periodicShield' ? p.arc.type.passive.intervalMs : 0,
+        periodicTimerMs: 'intervalMs' in p.arc.type.passive ? p.arc.type.passive.intervalMs : 0,
+        rootedUntilMs: 0,
+        heatTargetId: null,
+        heatStartMs: 0,
+        bindPartnerId: null,
+        repairDone: 0,
+        shieldGiven: 0,
         damageDealt: 0,
         statusDamageDealt: 0,
         kills: 0,
       });
     }
+  }
+  // Warden-Bindung: nächster ARC bei der Aufstellung; bei Gleichstand der weiter vorne (3.3)
+  for (const w of units) {
+    if (w.def.type.passive.kind !== 'binding') continue;
+    let best: Unit | null = null;
+    let bestKey: number[] | null = null;
+    for (const a of units) {
+      if (a.side !== w.side || a.id === w.id) continue;
+      const front = w.side === 0 ? -a.y : a.y;
+      const key = [Math.trunc(dist(a.x, a.y, w.x, w.y)), front, a.id];
+      if (!bestKey || lexLess(key, bestKey)) {
+        best = a;
+        bestKey = key;
+      }
+    }
+    w.bindPartnerId = best ? best.id : null;
   }
   return {
     ms: 0,
@@ -325,22 +360,19 @@ function byId(b: Battle, id: number | null): Unit | null {
 
 // ---------- Zielwahl (5.6) ----------
 
-const CLASS_RANK_DEFAULT: ArcClass[] = ['frontliner', 'dps', 'support', 'specialist'];
-
 function chooseTarget(b: Battle, u: Unit): number | null {
   if (u.taunt) {
     const t = byId(b, u.taunt.byId);
     if (t) return t.id;
   }
   const tg = u.def.type.targeting;
-  const order = tg.kind === 'classPriority' ? tg.order : CLASS_RANK_DEFAULT;
   let best: Unit | null = null;
-  let bestKey: [number, number, number, number] | null = null;
+  let bestKey: number[] | null = null;
   for (const e of b.units) {
     if (!e.alive || e.side === u.side) continue;
-    const classRank = tg.kind === 'classPriority' ? order.indexOf(e.arcClass) : 0;
-    const key: [number, number, number, number] = [
-      classRank,
+    // Typ-Regel zuerst, dann Grundregel: nächster, niedrigstes Leben in %, feste Reihenfolge
+    const key = [
+      ...targetPriority(b, tg, e),
       Math.trunc(edgeDist(u, e)),
       hpPm(e),
       e.id, // feste Reihenfolge nach Aufstellungsplatz
@@ -351,6 +383,30 @@ function chooseTarget(b: Battle, u: Unit): number | null {
     }
   }
   return best ? best.id : null;
+}
+
+/** Gefährlichkeit = Waffen-Rohschaden pro 100 s (Schaden × Treffer × Attackspeed × Power). */
+function danger(u: Unit): number {
+  const w = u.def.weapon;
+  return Math.trunc((w.damage * (w.hitsPerAttack ?? 1) * w.attackSpeed * u.stats.power) / 1000);
+}
+
+function targetPriority(b: Battle, tg: TargetingDef, e: Unit): number[] {
+  switch (tg.kind) {
+    case 'nearest':
+      return [];
+    case 'classPriority':
+      return [tg.order.indexOf(e.arcClass)];
+    case 'dangerousMelee':
+      return [e.def.weapon.delivery === 'melee' ? 0 : 1, -danger(e)];
+    case 'mostIntegrity':
+      return [-(e.maxHp + e.maxSp)];
+    case 'mostClustered': {
+      let n = 0;
+      for (const o of b.units) if (o.alive && o.side === e.side && o.id !== e.id && edgeDist(o, e) <= tg.radius) n++;
+      return [-n];
+    }
+  }
 }
 
 function lexLess(a: number[], b: number[]): boolean {
@@ -430,8 +486,7 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
     u.x += Math.trunc(((goal.x - u.x) * stepLen) / d);
     u.y += Math.trunc(((goal.y - u.y) * stepLen) / d);
   }
-  resolveCollisions(b);
-  void now;
+  resolveCollisions(b, now);
 }
 
 function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number } | null {
@@ -462,7 +517,7 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number } 
   return chase;
 }
 
-function resolveCollisions(b: Battle): void {
+function resolveCollisions(b: Battle, now: number): void {
   const alive = b.units.filter((u) => u.alive);
   for (let iter = 0; iter < 3; iter++) {
     for (let i = 0; i < alive.length; i++) {
@@ -480,8 +535,8 @@ function resolveCollisions(b: Battle): void {
           d = 1;
         }
         const overlap = Math.ceil(min - d);
-        const aFixed = a.def.type.movement.kind === 'holdNoYield';
-        const cFixed = c.def.type.movement.kind === 'holdNoYield';
+        const aFixed = a.def.type.movement.kind === 'holdNoYield' || a.rootedUntilMs > now;
+        const cFixed = c.def.type.movement.kind === 'holdNoYield' || c.rootedUntilMs > now;
         let wa = 500;
         if (aFixed && !cFixed) wa = 0;
         else if (cFixed && !aFixed) wa = 1000;
@@ -566,6 +621,10 @@ function fire(b: Battle, u: Unit, t: Unit, now: number): void {
     u.nextAttackPerfect = false;
   }
   u.lastShotTargetId = t.id;
+  if (u.heatTargetId !== t.id) {
+    u.heatTargetId = t.id; // Aufheizen verfällt bei Zielwechsel
+    u.heatStartMs = now;
+  }
   let travel = 0;
   const d = Math.max(0, edgeDist(u, t));
   if (w.delivery === 'laser') travel = w.buildupMs ?? 0;
@@ -612,6 +671,7 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
       }
       if (!best) return false;
       giveShield(best, scaledByPower(u, a.amount));
+      u.shieldGiven += scaledByPower(u, a.amount);
       addBuff(best, 'seal', 'shieldgate', scaledByPower(u, a.shieldgate), now + a.durationMs);
       return true;
     }
@@ -622,6 +682,138 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
         addBuff(al, 'turbo', 'moveSpeed', scaledByPower(u, a.moveSpeedPm), now + a.durationMs);
       }
       return true;
+    }
+    case 'rootDown': {
+      const t = byId(b, u.targetId);
+      if (!t || edgeDist(u, t) > w.range + 1000) return false; // erst im Kampf
+      u.rootedUntilMs = now + a.durationMs;
+      addBuff(u, 'root', 'wallShare', a.sharePm, now + a.durationMs);
+      addBuff(u, 'root', 'damageReduction', a.damageReductionPm, now + a.durationMs);
+      return true;
+    }
+    case 'reelIn': {
+      let pick: Unit | null = null;
+      let pickKey: number[] | null = null;
+      for (const e of b.units) {
+        if (!e.alive || e.side === u.side) continue;
+        const key = [...targetPriority(b, { kind: 'dangerousMelee' }, e), Math.trunc(edgeDist(u, e)), e.id];
+        if (!pickKey || lexLess(key, pickKey)) {
+          pick = e;
+          pickKey = key;
+        }
+      }
+      if (!pick) return false;
+      const d = dist(u.x, u.y, pick.x, pick.y);
+      const move = Math.min(a.pullDistance, Math.max(0, d - u.radius - pick.radius - 50));
+      if (d > 0) {
+        pick.x -= Math.trunc(((pick.x - u.x) * move) / d);
+        pick.y -= Math.trunc(((pick.y - u.y) * move) / d);
+      }
+      pick.windup = null; // verschoben → Neubewertung (5.6)
+      pick.targetId = null;
+      b.events.push({ t: 'pull', ms: now, sourceId: u.id, targetId: pick.id });
+      applyTaunt(pick, u, a.tauntMs, now);
+      return true;
+    }
+    case 'focalPoint': {
+      const t = byId(b, u.targetId);
+      if (!t || edgeDist(u, t) > w.range) return false;
+      const p = u.def.type.passive;
+      u.heatTargetId = t.id;
+      u.heatStartMs = now - (p.kind === 'heatUp' ? Math.ceil(p.maxPm / p.perSecondPm) * 1000 : 0);
+      addBuff(u, 'focal', 'attackSpeed', a.attackSpeedPm, now + a.durationMs);
+      return true;
+    }
+    case 'chain': {
+      const t = byId(b, u.targetId);
+      if (!t || edgeDist(u, t) > w.range) return false;
+      const p = u.def.type.passive;
+      let jumps = a.jumps;
+      if (p.kind === 'conduction') {
+        const withStatus = b.units.filter((e) => e.alive && e.side !== u.side && (e.burnout || e.taunt)).length;
+        jumps += Math.min(p.maxExtra, withStatus * p.perStatus);
+      }
+      const chain = [t];
+      let last = t;
+      for (let j = 0; j < jumps; j++) {
+        let next: Unit | null = null;
+        let nextKey: number[] | null = null;
+        for (const e of b.units) {
+          if (!e.alive || e.side === u.side || chain.includes(e) || edgeDist(last, e) > a.jumpRange) continue;
+          const key = [Math.trunc(edgeDist(last, e)), Math.trunc(edgeDist(u, e)), e.id];
+          if (!nextKey || lexLess(key, nextKey)) {
+            next = e;
+            nextKey = key;
+          }
+        }
+        if (!next) break;
+        chain.push(next);
+        last = next;
+      }
+      for (const e of chain) hits.push(mkHit(u, e, a.damage, w.damageType, 0, 0, false, false));
+      b.events.push({ t: 'chain', ms: now, attackerId: u.id, targetIds: chain.map((e) => e.id) });
+      return true;
+    }
+    case 'photosynthesis': {
+      const p = u.def.type.passive;
+      if (p.kind !== 'periodicRepair') return false;
+      return periodicRepair(b, u, Math.trunc((p.amount * a.multiplierPm) / 1000), now);
+    }
+    case 'bloom': {
+      const p = u.def.type.passive;
+      if (p.kind !== 'pulseCharge') return false;
+      chargePulses(b, u, p);
+      return true;
+    }
+  }
+}
+
+function applyTaunt(t: Unit, by: Unit, ms: number, now: number): void {
+  if (t.taunt || t.tauntImmuneUntilMs > now) return;
+  t.taunt = { byId: by.id, untilMs: now + ms };
+  t.targetId = by.id;
+  t.windup = null;
+}
+
+/** Medic: repariert den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird Schild. */
+function periodicRepair(b: Battle, u: Unit, amount: number, now: number): boolean {
+  let best: Unit | null = null;
+  for (const al of b.units) {
+    if (!al.alive || al.hp <= 0 || al.side !== u.side) continue;
+    if (!best || hpPm(al) < hpPm(best)) best = al;
+  }
+  if (!best) return false;
+  const total = scaledByPower(u, amount) * 1000;
+  const heal = Math.min(total, best.maxHp * 1000 - best.hp);
+  best.hp += heal;
+  const over = total - heal;
+  if (over > 0) giveShield(best, Math.trunc(over / 1000));
+  u.repairDone += Math.trunc(heal / 1000);
+  u.shieldGiven += Math.trunc(over / 1000);
+  b.events.push({ t: 'repair', ms: now, sourceId: u.id, targetId: best.id, amount: Math.trunc(total / 1000) });
+  return true;
+}
+
+/** Pulsar: lädt die Pulse von Verbündeten im Radius (sich selbst eingeschlossen). */
+function chargePulses(b: Battle, u: Unit, p: Extract<PassiveDef, { kind: 'pulseCharge' }>): void {
+  for (const al of b.units) {
+    if (!al.alive || al.side !== u.side || dist(u.x, u.y, al.x, al.y) > p.radius || al.abilityReady) continue;
+    const pulse = al.def.weapon.pulse;
+    if (pulse.kind === 'attack') {
+      al.pulseCount += p.attack;
+      if (al.pulseCount >= pulse.n) {
+        al.pulseCount = 0;
+        al.abilityReady = true;
+      }
+    } else if (pulse.kind === 'time') {
+      al.pulseTimerMs -= p.timeMs;
+      if (al.pulseTimerMs <= 0) al.abilityReady = true;
+    } else {
+      al.pulseCharge += p.combat;
+      if (al.pulseCharge >= pulse.trigger) {
+        al.pulseCharge = 0;
+        al.abilityReady = true;
+      }
     }
   }
 }
@@ -730,77 +922,117 @@ function phaseImpacts(b: Battle, now: number, hits: Hit[]): void {
 
 // ---------- Schaden (5.4) ----------
 
-function damageBoostPm(h: Hit): number {
+function damageBoostPm(b: Battle, h: Hit, now: number): number {
   let boost = h.boostPm;
-  const p = h.attacker.def.type.passive;
-  if (p.kind === 'bloodrush') boost += Math.trunc((p.maxDamagePm * missingHpPm(h.attacker)) / 1000);
+  const a = h.attacker;
+  const p = a.def.type.passive;
+  if (p.kind === 'bloodrush') boost += Math.trunc((p.maxDamagePm * missingHpPm(a)) / 1000);
+  if (p.kind === 'heatUp' && a.heatTargetId === h.target.id) {
+    boost += Math.min(p.maxPm, p.perSecondPm * Math.trunc((now - a.heatStartMs) / 1000));
+  }
   if (h.fire > 0 && h.target.burnout) boost += BURNOUT_FIRE_BOOST_PM;
-  return boost;
+  // Warden-Bindung: Partner trifft Ziele, die den Warden angreifen (nur der stärkste wirkt)
+  let bind = 0;
+  for (const w of b.units) {
+    const wp = w.def.type.passive;
+    if (!w.alive || w.side !== a.side || wp.kind !== 'binding' || w.bindPartnerId !== a.id) continue;
+    if (h.target.targetId === w.id) bind = Math.max(bind, scaledByPower(w, wp.boostPm));
+  }
+  return boost + bind;
+}
+
+interface Defense {
+  armor: number;
+  shieldgate: number;
+  dr: number;
+}
+
+/**
+ * Zieht Rohschaden (Milli, nach Verstärkungen) von Schild und Leben ab (Schritte 2–4 der Formel 5.4).
+ * Rundung einmal am Ende, abrunden, mindestens 1. Liefert abgezogene ganze Punkte.
+ */
+function dealRaw(t: Unit, raw: number, type: DamageType, pen: number, sb: number, d: Defense): { sd: number; hd: number } {
+  const r = Math.trunc((raw * (1000 - d.dr)) / 1000);
+  const armor = Math.min(CAP_ARMOR, Math.max(0, d.armor - pen));
+  const gate = Math.max(0, d.shieldgate - sb);
+  const fS = type === 'kinetic' ? 800 : 1000 - gate * 10;
+  const fL = type === 'kinetic' ? 1000 - armor * 10 : 800;
+  let hpPart = 0;
+  const shieldWant = Math.trunc((r * fS) / 1000);
+  const breaks = shieldWant > t.sp;
+  if (breaks) {
+    const used = fS > 0 ? Math.trunc((t.sp * 1000) / fS) : r;
+    hpPart = Math.trunc(((r - used) * fL) / 1000);
+  }
+  // Bricht der Schild, nimmt er den Rest ganz; Rohschaden läuft ohne doppelte Reduktion über.
+  let spLoss = breaks ? t.sp : Math.trunc(shieldWant / 1000) * 1000;
+  let hpLoss = Math.trunc(hpPart / 1000) * 1000;
+  if (spLoss + hpLoss < 1000) {
+    if (t.sp >= 1000) spLoss = 1000;
+    else hpLoss = 1000;
+  }
+  t.sp -= spLoss;
+  t.hp -= hpLoss;
+  return { sd: Math.trunc(spLoss / 1000), hd: hpLoss / 1000 };
+}
+
+/** Bastion, die Schaden für t übernimmt (Schutzwall), und ihr Anteil in Promille. */
+function shieldWallFor(b: Battle, t: Unit): { wall: Unit; share: number } | null {
+  let best: { wall: Unit; share: number } | null = null;
+  for (const w of b.units) {
+    const p = w.def.type.passive;
+    if (!w.alive || w.hp <= 0 || w.side !== t.side || w.id === t.id || p.kind !== 'shieldWall') continue;
+    if (dist(w.x, w.y, t.x, t.y) > p.radius + t.radius) continue;
+    const share = Math.max(p.sharePm, maxBuff(w, 'wallShare'));
+    if (!best || share > best.share) best = { wall: w, share };
+  }
+  return best;
+}
+
+function maxBuff(u: Unit, stat: StatKey): number {
+  let m = 0;
+  for (const x of u.buffs) if (x.stat === stat && x.value > m) m = x.value;
+  return m;
 }
 
 /** Wendet alle Treffer an (Momentaufnahme: Werte vom Schrittbeginn). Liefert Treffer je Ziel. */
 function applyHits(b: Battle, now: number, hits: Hit[]): Map<number, number> {
   const taken = new Map<number, number>();
-  // Momentaufnahme der Verteidigungswerte
-  const snap = new Map<number, { armor: number; shieldgate: number; dr: number }>();
+  const snap = new Map<number, Defense>();
   for (const u of b.units) {
     if (!u.alive) continue;
     snap.set(u.id, {
       armor: u.stats.armor,
       shieldgate: Math.min(CAP_SHIELDGATE, buffSum(u, 'shieldgate')),
-      dr: Math.min(CAP_DR_PM, u.hardeningPm),
+      dr: Math.min(CAP_DR_PM, u.hardeningPm + buffSum(u, 'damageReduction')),
     });
   }
-  for (const h of hits) {
+  const boosts = hits.map((h) => damageBoostPm(b, h, now));
+  hits.forEach((h, i) => {
     const t = h.target;
-    const s = snap.get(t.id);
-    if (!s) continue;
-    // 1. Rohschaden in Milli
-    let r = h.damage * h.attacker.stats.power; // = Schaden × Power(‰) → Milli
-    r = Math.trunc((r * (1000 + damageBoostPm(h))) / 1000);
-    // 2. Allgemeine Reduktion
-    r = Math.trunc((r * (1000 - s.dr)) / 1000);
-    // 3. Schild
-    const armor = Math.min(CAP_ARMOR, Math.max(0, s.armor - h.penetration));
-    const gate = Math.max(0, s.shieldgate - h.shieldbreaker);
-    const fS = h.damageType === 'kinetic' ? 800 : 1000 - gate * 10;
-    const fL = h.damageType === 'kinetic' ? 1000 - armor * 10 : 800;
-    let shieldPart = 0;
-    let hpPart = 0;
-    const shieldWant = Math.trunc((r * fS) / 1000);
-    if (shieldWant <= t.sp) {
-      shieldPart = shieldWant;
-    } else {
-      shieldPart = t.sp;
-      const used = fS > 0 ? Math.trunc((t.sp * 1000) / fS) : r;
-      hpPart = Math.trunc(((r - used) * fL) / 1000);
+    const d = snap.get(t.id);
+    if (!d) return;
+    // 1. Rohschaden in Milli: Schaden × Power(‰) × (1 + Verstärkungen)
+    let raw = Math.trunc((h.damage * h.attacker.stats.power * (1000 + boosts[i]!)) / 1000);
+    // Schutzwall: Anteil geht auf die Bastion (umgeleiteter Schaden ist kein Treffer, 5.5)
+    const wall = shieldWallFor(b, t);
+    if (wall) {
+      const wd = snap.get(wall.wall.id);
+      const moved = Math.trunc((raw * wall.share) / 1000);
+      raw -= moved;
+      if (wd && moved > 0) {
+        const r = dealRaw(wall.wall, moved, h.damageType, h.penetration, h.shieldbreaker, wd);
+        wall.wall.lastDamageMs = now;
+        h.attacker.damageDealt += r.sd + r.hd;
+        b.events.push({ t: 'redirect', ms: now, fromId: t.id, toId: wall.wall.id, amount: r.sd + r.hd });
+      }
     }
-    // Rundung einmal pro Treffer, abrunden, mindestens 1. Bricht der Schild, nimmt er den Rest ganz.
-    const breaks = shieldWant > t.sp;
-    let spLoss = breaks ? t.sp : Math.trunc(shieldPart / 1000) * 1000;
-    let hpLoss = Math.trunc(hpPart / 1000) * 1000;
-    if (spLoss + hpLoss < 1000) {
-      if (t.sp >= 1000) spLoss = 1000;
-      else hpLoss = 1000;
-    }
-    t.sp -= spLoss;
-    t.hp -= hpLoss;
-    const sd = Math.trunc(spLoss / 1000);
-    const hd = hpLoss / 1000;
+    const { sd, hd } = dealRaw(t, raw, h.damageType, h.penetration, h.shieldbreaker, d);
     t.lastDamageMs = now;
-    const total = sd + hd;
-    h.attacker.damageDealt += total;
+    h.attacker.damageDealt += sd + hd;
     taken.set(t.id, (taken.get(t.id) ?? 0) + 1);
-    b.events.push({
-      t: 'hit',
-      ms: now,
-      attackerId: h.attacker.id,
-      targetId: t.id,
-      shield: sd,
-      hp: hd,
-      perfect: h.perfect,
-    });
-  }
+    b.events.push({ t: 'hit', ms: now, attackerId: h.attacker.id, targetId: t.id, shield: sd, hp: hd, perfect: h.perfect });
+  });
   return taken;
 }
 
@@ -841,11 +1073,7 @@ function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
         t.burnout = { untilMs: until, nextTickMs: t.burnout?.nextTickMs ?? now + BURNOUT_TICK_MS, ownerId: a.id };
       }
     }
-    if (h.tauntMs > 0 && !t.taunt && t.tauntImmuneUntilMs <= now) {
-      t.taunt = { byId: a.id, untilMs: now + h.tauntMs };
-      t.targetId = a.id;
-      t.windup = null;
-    }
+    if (h.tauntMs > 0) applyTaunt(t, a, h.tauntMs, now);
   }
   void b;
 }
@@ -911,7 +1139,18 @@ function phaseSupport(b: Battle, now: number): void {
           }
           if (best) break;
         }
-        if (best) giveShield(best, scaledByPower(u, p.amount));
+        if (best) {
+          giveShield(best, scaledByPower(u, p.amount));
+          u.shieldGiven += scaledByPower(u, p.amount);
+        }
+      }
+    }
+    if (p.kind === 'periodicRepair' || p.kind === 'pulseCharge') {
+      u.periodicTimerMs -= TICK_MS;
+      if (u.periodicTimerMs <= 0) {
+        u.periodicTimerMs += p.intervalMs;
+        if (p.kind === 'periodicRepair') periodicRepair(b, u, p.amount, now);
+        else chargePulses(b, u, p);
       }
     }
     // Schildregeneration (Overshield regeneriert nicht)
