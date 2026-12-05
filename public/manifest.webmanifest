@@ -1,0 +1,13 @@
+{
+  "name": "xARC",
+  "short_name": "xARC",
+  "description": "Taktischer 3D-Squad-Autobattler",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdf8ef",
+  "theme_color": "#fdf8ef",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

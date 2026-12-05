@@ -1,4 +1,4 @@
-# ARC Autobattler (Arbeitstitel)
+# xARC
 
 Taktischer 3D-Squad-Autobattler für Web/PWA (Hochformat, Touch first), später Android.
 Der Spieler erkundet mit seinem Mutterschiff prozedurale Areale und schickt seine ARCs in deterministische Arena-Kämpfe.
