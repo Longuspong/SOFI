@@ -301,6 +301,7 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
   - Stahl **65** (6,2 s / 3,9 %/s / voll nach ≈ 32 s) · Legierung **100** (4 s / 6 %/s / ≈ 21 s) · Phase **200** (2 s / 12 %/s / ≈ 10 s).
   - Anzeige: „Recovery 200“, Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs wie bei Attackspeed: `(Grundwert + fest) × (1 + Prozent)`.
   - Die Konstanten (400 und 6 %) sind Platzhalter; die Sorge aus 9.14 (Phase-Regeneration zu stark) wird über sie gelöst, ohne die Skala zu ändern.
+  - **5.12.2026:** Sorge in der Simulation bestätigt → Konstanten auf **800 und 3 %** (Assault 4 s Verzögerung, 6 %/s).
 - ☑ (11.3) *Überholt durch 11.14 (Battleframe).* Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?
 - ☑ (11.11) **Power** = ein Wert für die gesamte Ausgabe (Umfang siehe 11.13); nicht Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kein eigener Heilfaktor.
 - ☑ (11.12) **Kein ARC ist allein nutzlos.** Sustainer/Amplifier füllen eine etablierte Kampfrolle (Front/Back, Nah/Fern) mit passender Waffe und Verhalten aus, zielen aber mit Fähigkeit/Passive vor allem auf Verbündete; wirken auch auf sich selbst; Amplifier mit etwas mehr Grundschaden als Sustainer.

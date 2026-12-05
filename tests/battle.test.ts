@@ -39,22 +39,22 @@ describe('Schadensformel (5.4)', () => {
     const b = createBattle({ seed: 1, sides: [[at(KALIBER, 'balanced')], [at(MOLOK, 'balanced')]] });
     runUntil(b, () => hitsBy(b, 0).length >= 2);
     const [first, second] = hitsBy(b, 0);
-    expect(first).toMatchObject({ shield: 272, hp: 0, perfect: true }); // 170 × 2 × 0,8
-    expect(second).toMatchObject({ shield: 136, hp: 0, perfect: false }); // 170 × 0,8
+    expect(first).toMatchObject({ shield: 326, hp: 0, perfect: true }); // 204 × 2 × 0,8 = 326,4
+    expect(second).toMatchObject({ shield: 163, hp: 0, perfect: false }); // 204 × 0,8 = 163,2
   });
 
   it('Schildbruch: Rohschaden läuft ohne doppelte Reduktion aufs Leben über', () => {
     // Heavy-Kaliber: 250 SP, Rüstung 25, Durchdringung 20 → wirksame Rüstung 5
     const b = createBattle({ seed: 1, sides: [[at(KALIBER, 'balanced')], [at(KALIBER, 'heavy')]] });
     runUntil(b, () => hitsBy(b, 0).length >= 1);
-    // 340 Roh; Schild nimmt 250 (= 312,5 Roh); Rest 27,5 × 0,95 = 26,1 → 26
-    expect(hitsBy(b, 0)[0]).toMatchObject({ shield: 250, hp: 26 });
+    // 408 Roh; Schild nimmt 250 (= 312,5 Roh); Rest 95,5 × 0,95 = 90,7 → 90
+    expect(hitsBy(b, 0)[0]).toMatchObject({ shield: 250, hp: 90 });
   });
 
   it('Energie trifft den Schild voll (ohne Shieldgate)', () => {
     const b = createBattle({ seed: 1, sides: [[at(HYSTERIO, 'balanced')], [at(MOLOK, 'balanced')]] });
     runUntil(b, () => hitsBy(b, 0).length >= 1);
-    expect(hitsBy(b, 0)[0]).toMatchObject({ shield: 30, hp: 0 });
+    expect(hitsBy(b, 0)[0]).toMatchObject({ shield: 36, hp: 0 }); // 30 × 1,2
   });
 });
 

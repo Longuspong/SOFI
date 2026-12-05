@@ -77,7 +77,7 @@
 | **Omnireparatur** | **Omnirepair** | Repariert Leben und Schild zugleich, aber nur bereits entstandenen Schaden: füllt keinen Overshield und erzeugt keinen Überschuss. | FEST |
 | **Schildgabe** | **Shield Recharge** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
 | **Overshield** | Overshield | Schild über dem Maximum: bis +50 % der max. SP (keine Kopplung an das Leben). Technisch normaler Schild, regeneriert nicht. | FEST |
-| **Schildregeneration** | **Shield Recovery** | Wert **Recovery** (ganze Zahl, Balanced = 100): Verzögerung = 400 ÷ Recovery s, Rate = 6 % der max. SP × Recovery ÷ 100 je s. Kommt vom Battleframe (Heavy 65, Balanced 100, Assault 200). Jeder Schaden setzt die Verzögerung zurück. | FEST (Konstanten Platzhalter) |
+| **Schildregeneration** | **Shield Recovery** | Wert **Recovery** (ganze Zahl, Balanced = 100): Verzögerung = 800 ÷ Recovery s, Rate = 3 % der max. SP × Recovery ÷ 100 je s. Kommt vom Battleframe (Heavy 65, Balanced 100, Assault 200). Jeder Schaden setzt die Verzögerung zurück. | FEST (Konstanten Platzhalter) |
 | **Element** | **Element** | Zusatz an einer kinetischen oder Energiewaffe, der über die Elementarbelastung einen Statuseffekt auslöst. Keine Schadensart. Feuer (Burnout), Kälte (Frost), Elektro (Overload), Erde (Terra, Wirkung offen), Gift (Virus), Wasser (Flooded). | FEST |
 | **Elementarwert** | **Element Power** | Wie viel Elementarbelastung eine Waffe je Treffer anlegt. | FEST |
 | **Elementarbelastung** | **Buildup** | Verborgenes Konto je Element und Ziel, gemeinsam für alle Angreifer. Bei 100 wird der Status ausgelöst, der Überschuss bleibt. | FEST |

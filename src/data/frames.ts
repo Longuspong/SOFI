@@ -20,3 +20,10 @@ export function frames(h: FrameRow, b: FrameRow, a: FrameRow): Record<Battlefram
   });
   return { heavy: mk('heavy', h), balanced: mk('balanced', b), assault: mk('assault', a) };
 }
+
+/**
+ * Globaler Schadensfaktor auf die Werteblatt-Zahlen (Entscheidung 5.12.2026: Schaden leicht erhöhen, +20 %).
+ * Die Werteblätter bleiben die Quelle; hier wird nur einheitlich skaliert.
+ */
+export const DAMAGE_SCALE_PM = 1200;
+export const dmg = (n: number): number => Math.round((n * DAMAGE_SCALE_PM) / 1000);

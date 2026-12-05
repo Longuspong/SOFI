@@ -1,7 +1,7 @@
 // Solaris-ARCs des MVP. Werte aus docs/werteblaetter-solaris.md ([ENTWURF], Platzhalter).
 // Nicht im Werteblatt festgelegte Zahlen sind Umsetzungs-Platzhalter ("PH").
 import type { ArcDef, TypeDef } from '../sim/defs';
-import { frames } from './frames';
+import { dmg, frames } from './frames';
 
 // ---------- Typen ----------
 
@@ -80,7 +80,7 @@ export const BAOBAB: ArcDef = {
     delivery: 'melee',
     range: 1000,
     attackSpeed: 40,
-    damage: 25,
+    damage: dmg(25),
     windupMs: 300, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'time', ms: 9000 },
@@ -101,7 +101,7 @@ export const TENDRIL: ArcDef = {
     delivery: 'melee',
     range: 2000,
     attackSpeed: 50,
-    damage: 20,
+    damage: dmg(20),
     windupMs: 250, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 4 },
@@ -122,7 +122,7 @@ export const ZENITH: ArcDef = {
     delivery: 'beam',
     range: 5000,
     attackSpeed: 150,
-    damage: 25,
+    damage: dmg(25),
     windupMs: 0,
     shape: { kind: 'single' },
     element: { element: 'fire', power: 15 },
@@ -144,12 +144,12 @@ export const FLARE: ArcDef = {
     delivery: 'bolt',
     range: 5000,
     attackSpeed: 60,
-    damage: 30,
+    damage: dmg(30),
     windupMs: 150, // PH
     projectileSpeed: 14000, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'time', ms: 7000 },
-    ability: { kind: 'chain', damage: 80, jumps: 2, jumpRange: 2000 },
+    ability: { kind: 'chain', damage: dmg(80), jumps: 2, jumpRange: 2000 },
   },
 };
 
@@ -166,7 +166,7 @@ export const CHLORA: ArcDef = {
     delivery: 'bolt',
     range: 4000,
     attackSpeed: 100,
-    damage: 30,
+    damage: dmg(30),
     windupMs: 150, // PH
     projectileSpeed: 14000, // PH
     shape: { kind: 'single' },
@@ -188,7 +188,7 @@ export const BLOOM: ArcDef = {
     delivery: 'bolt',
     range: 4000,
     attackSpeed: 120,
-    damage: 25,
+    damage: dmg(25),
     windupMs: 150, // PH
     projectileSpeed: 12000, // PH
     shape: { kind: 'single' },

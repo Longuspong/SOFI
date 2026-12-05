@@ -24,8 +24,9 @@ const BURNOUT_TICK_DAMAGE = 4; // PH: "kleiner fester Wert"
 const BURNOUT_ADD_MS = 4000;
 const BURNOUT_MAX_MS = 8000;
 const BURNOUT_FIRE_BOOST_PM = 200;
-// Schildregeneration (5.4): Verzögerung = 400 ÷ Recovery s, Rate = 6 % max SP × Recovery ÷ 100 je s
-const REGEN_DELAY_CONST = 400_000;
+// Schildregeneration (5.4): Verzögerung = 800 ÷ Recovery s, Rate = 3 % max SP × Recovery ÷ 100 je s
+const REGEN_DELAY_CONST = 800_000;
+const REGEN_RATE_PM = 30; // 3 % je s
 
 export type Side = 0 | 1;
 
@@ -1161,7 +1162,7 @@ function phaseSupport(b: Battle, now: number): void {
     // Schildregeneration (Overshield regeneriert nicht)
     const rec = u.stats.recovery;
     if (u.sp < u.maxSp * 1000 && now - u.lastDamageMs >= Math.trunc(REGEN_DELAY_CONST / rec)) {
-      const perTick = Math.trunc((u.maxSp * rec * 3) / 100); // 6 % × rec/100 je s → Milli je 50 ms
+      const perTick = Math.trunc((u.maxSp * REGEN_RATE_PM * rec * TICK_MS) / 100_000); // Milli je Schritt
       u.sp = Math.min(u.maxSp * 1000, u.sp + perTick);
     }
   }

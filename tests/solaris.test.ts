@@ -18,8 +18,8 @@ describe('Solaris-Mechaniken', () => {
     runUntil(b, () => evs(b, 'redirect').length > 0);
     const r = evs(b, 'redirect')[0]!;
     expect(b.units[r.toId]!.def.id).toBe('sol-baobab');
-    // 340 Roh (Volltreffer) × 25 % = 85 → auf Baobabs Schild × 0,8 = 68
-    expect(r.amount).toBe(68);
+    // 408 Roh (Volltreffer) × 25 % = 102 → auf Baobabs Schild × 0,8 = 81,6 → 81
+    expect(r.amount).toBe(81);
   });
 
   it('Heliostat heizt auf demselben Ziel auf (+5 %/s, max. +40 %)', () => {
@@ -27,10 +27,10 @@ describe('Solaris-Mechaniken', () => {
     const b = createBattle({ seed: 1, sides: [[at(ZENITH)], [at(KINGX, 'heavy')]] });
     runUntil(b, () => b.ms >= 14_000);
     const hits = evs(b, 'hit').filter((h) => h.attackerId === 0);
-    expect(hits[0]!.shield).toBe(25); // erster Treffer: Schild ×1,0, nicht aufgeheizt
+    expect(hits[0]!.shield).toBe(30); // erster Treffer: Schild ×1,0, nicht aufgeheizt
     const hpOnly = hits.filter((h) => h.shield === 0).map((h) => h.hp);
-    // 25 × 1,4 × 0,8 = 28 (aufgeheizt), mit Feuer-Bonus 25 × 1,6 × 0,8 = 32
-    expect(Math.max(...hpOnly)).toBe(32);
+    // 30 × 1,4 × 0,8 = 33,6 (aufgeheizt), mit Feuer-Bonus 30 × 1,6 × 0,8 = 38,4 → 38
+    expect(Math.max(...hpOnly)).toBe(38);
   });
 
   it('Warden-Einholen zieht den gefährlichsten Nahkämpfer heran und provoziert ihn', () => {

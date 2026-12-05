@@ -2,7 +2,7 @@
 // Nicht im Werteblatt festgelegte Zahlen (Vorlauf, Projektiltempo, Kollisionsradius) sind
 // Umsetzungs-Platzhalter und mit "PH" markiert.
 import type { ArcDef, TypeDef } from '../sim/defs';
-import { frames } from './frames';
+import { dmg, frames } from './frames';
 
 // ---------- Typen ----------
 
@@ -82,11 +82,11 @@ export const MOLOK: ArcDef = {
     delivery: 'melee',
     range: 1000,
     attackSpeed: 40,
-    damage: 25,
+    damage: dmg(25),
     windupMs: 300, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'combat', perHitDealt: 10, perHitTaken: 5, trigger: 100 },
-    ability: { kind: 'slam', radius: 1500, damage: 40, tauntMs: 2000 },
+    ability: { kind: 'slam', radius: 1500, damage: dmg(40), tauntMs: 2000 },
   },
 };
 
@@ -103,7 +103,7 @@ export const KINGX: ArcDef = {
     delivery: 'melee',
     range: 1000,
     attackSpeed: 75,
-    damage: 20,
+    damage: dmg(20),
     windupMs: 200, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 5 },
@@ -124,7 +124,7 @@ export const KALIBER: ArcDef = {
     delivery: 'bullet',
     range: 7000,
     attackSpeed: 30,
-    damage: 170,
+    damage: dmg(170),
     penetration: 20,
     windupMs: 400, // PH
     projectileSpeed: 30000, // PH
@@ -147,13 +147,13 @@ export const HYSTERIO: ArcDef = {
     delivery: 'laser',
     range: 6000,
     attackSpeed: 50,
-    damage: 30,
+    damage: dmg(30),
     windupMs: 0,
     buildupMs: 400,
     shape: { kind: 'line', width: 400 }, // PH: Linienbreite
     element: { element: 'fire', power: 25 },
     pulse: { kind: 'time', ms: 8000 },
-    ability: { kind: 'beam', durationMs: 3000, tickMs: 500, damage: 40, width: 400 },
+    ability: { kind: 'beam', durationMs: 3000, tickMs: 500, damage: dmg(40), width: 400 },
   },
 };
 
@@ -170,7 +170,7 @@ export const TROMBUS: ArcDef = {
     delivery: 'bolt',
     range: 4000,
     attackSpeed: 100,
-    damage: 30,
+    damage: dmg(30),
     windupMs: 150, // PH
     projectileSpeed: 12000, // PH
     shape: { kind: 'single' },
@@ -192,7 +192,7 @@ export const ROTOR: ArcDef = {
     delivery: 'bolt',
     range: 4000,
     attackSpeed: 150,
-    damage: 20,
+    damage: dmg(20),
     windupMs: 100, // PH
     projectileSpeed: 12000, // PH
     shape: { kind: 'single' },
