@@ -14,15 +14,21 @@
 | **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
 | **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines ARCs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
+| **Bauplan** | **Blueprint** | Entsteht, wenn man einen bereits besessenen ARC in einem anderen Battleframe fängt (bzw. kann beim Fang eines ARCs mit Waffenvariante droppen). Wird zusammen mit Ressourcen beim Umbau verbraucht. | FEST |
+| **Umbau** | **Rebuild** | Wechsel des Battleframes oder der Waffe eines ARCs mit Bauplan + Ressourcen. Fortschritt bleibt am ARC. | FEST |
+| **Pity-System** | **Pity** | Garantie: Ein gesuchter Bauplan droppt spätestens nach N Versuchen. | FEST (Werte offen) |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten ARCs. | OFFEN |
 | **Chassis** | – | Verworfen (früher austauschbares Teil mit Material). Als Idee für später vorgemerkt (Ausrüstungsteil, Skill-Tree). | VERWORFEN |
-| **Battleframe** | **Battleframe** | **Heavy / Balanced / Assault.** Eigenschaft des einzelnen ARCs; man fängt ihn in einem bestimmten Battleframe. Werte je Typ × Battleframe, **keine starren Verhältnisse**; Schwerpunkt je Klasse (Frontliner: Mobilität, HP/SP-Aufteilung, Synergie; DPS: Spielstil standfest ↔ Glaskanone). Grundmuster: Heavy zäh/Rüstung, Assault beweglich/viel SP. Gleicher Typ anderer Fraktion: gleiche Rollen der Battleframes, nicht zwingend gleiche Werte. Früher „Bauform“ + „Material“. | FEST (Werte ENTWURF) |
+| **Battleframe** | **Battleframe** | **Heavy / Balanced / Assault.** Eigenschaft des ARCs; man fängt ihn in einem bestimmten Battleframe und wechselt ihn per Umbau. Werte je Typ × Battleframe, **keine starren Verhältnisse**; Schwerpunkt je Klasse (Frontliner: Mobilität, HP/SP-Aufteilung, Synergie; DPS: Spielstil standfest ↔ Glaskanone). Grundmuster: Heavy zäh/Rüstung, Assault beweglich/viel SP. Gleicher Typ anderer Fraktion: gleiche Rollen der Battleframes, nicht zwingend gleiche Werte. Früher „Bauform“ + „Material“. | FEST (Werte ENTWURF) |
 | **Material** | – | Nur noch Optik/Lore des Battleframes (Stahl = Heavy, Legierung = Balanced, Phase = Assault); kein eigener Spielwert. | FEST |
 | **Resonanzbonus** | **Resonance Bonus** | Bisher: Bonus, wenn ein Material zur Fraktion passt. Braucht neue Grundlage oder entfällt. | OFFEN |
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
 | **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs im Squad (5 → 10). | FEST |
 | **Squad** | Squad | Die Gruppe von ARCs, die in einen Kampf geht. | FEST |
-| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. | FEST |
+| **Schrott-Stapel** | **Scrap Pile** | Ressourcenfund in einem Areal, wird aufgesammelt. | FEST |
+| **Erz** | **Ore** | Ressource, die das Mutterschiff in Arealen abbaut. | FEST |
+| **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen (für ARCs und Aufrüstungen). | FEST (Herkunft offen) |
+| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. | FEST |
 
 ## Kampf
 

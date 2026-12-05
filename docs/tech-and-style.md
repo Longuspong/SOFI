@@ -99,7 +99,7 @@
 ## 8. Audio [ENTWURF]
 
 - Soundeffekte prozedural (sfxr-Stil).
-- **Musik ist die Lücke:** CC0-Musik oder einfache generative Musik. **[OFFEN]**
+- **Musik [FEST]:** mit **BeepBox** komponiert (eigene Sitzung). **[OFFEN]** Export-/Abspielweg.
 
 ## 9. Bedienung [FEST]
 

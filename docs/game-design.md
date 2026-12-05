@@ -66,8 +66,19 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - Sammeln von ARCs (in verschiedenen Battleframes), Waffenvarianten
 - **Fortschritt am ARC [FEST: Ziel]:** ARCs lassen sich über ein **Upgrade-System** verbessern, **Waffenvarianten** freischalten und evtl. **Items** (z. B. die verworfene Chassis-Idee als Artefakt) ausrüsten. Investition in einen ARC darf **nicht verloren gehen**, wenn man später einen anderen Battleframe dieses ARCs bekommt.
 - **Fangen soll nie nur Selbstzweck sein [FEST: Ziel]:** Auch ein ARC, den man schon hat, soll beim Fang etwas bringen.
-- **[OFFEN] Battleframes und Sammeln** (Spannung zwischen Sammel-Effekt und Investition): Optionen in `klaerung-treffer-und-stapel.md` Block 17.
-- **[OFFEN] Fang-Mechanik:** Wie man ARCs aus Rudeln bekommt. Damit die Suche nach einem bestimmten Battleframe kein endloser Grind wird: ein **Pity-System** (garantiert nach N Versuchen) und/oder eine **Operator-Fähigkeit**, die gegen Rudel die Fangchance erhöht.
+- **Battleframes, Waffenvarianten und Baupläne [FEST]** (Klärungsliste Block 17, Kombination aus B und D):
+  - Der **erste Fang** eines ARCs bringt den ARC in dem Battleframe (und mit der Waffe), in dem er gefangen wurde.
+  - Fängt man einen ARC, den man schon besitzt, **in einem anderen Battleframe**, erhält man einen **Bauplan** für diesen Battleframe.
+  - Mit **Bauplan + Ressourcen** wird der ARC **umgebaut**. Bauplan und Ressourcen werden dabei **verbraucht**. Fortschritt und Investition hängen am ARC (Fraktion × Typ) und bleiben beim Umbau erhalten.
+  - **Waffenvarianten** funktionieren genauso: Kommt eine neue Variante für ARC X ins Spiel, können Rudel mit dieser Variante auftauchen. Ein Fang eines solchen ARCs **kann** den Bauplan der Variante droppen; Umbau mit Bauplan + Ressourcen.
+  - **Pity-System [FEST: Ziel · ENTWURF: Werte]:** Damit niemand endlos grindet, ist ein gesuchter Bauplan nach N erfolglosen Versuchen garantiert.
+  - **[OFFEN]** Rückbau in einen früheren Battleframe (neuer Bauplan nötig oder gespeichert?); was ein Fang im gleichen Battleframe bringt (17.2); Höhe von N.
+- **[ENTWURF] Fang-Mechanik:** Wie man ARCs aus Rudeln bekommt (Fangchance). Eine **Operator-Fähigkeit** zum Fangen ist gewünscht; drei Vorschläge in der Klärungsliste (17.4).
+- **Ressourcen [FEST]:**
+  - **Rudel-Beute:** Die Ressourcen, die ein wildes Rudel gesammelt hat, droppen nach einem **gewonnenen** Kampf.
+  - **Schrott-Stapel** liegen in den Arealen und können aufgesammelt werden.
+  - **Erze** werden mit dem **Mutterschiff abgebaut**.
+  - **Loot-Caches:** **je Fraktion einer**. Aus ihm droppt alles, was für diese Fraktion an Ressourcen relevant ist, für ARCs wie für Aufrüstungen. **[OFFEN]** wie man an Caches kommt; konkrete Ressourcenarten.
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
 - **Waffenvarianten** [FEST]:
   - Die **Signaturwaffe** (Standard) ist der vorgesehene Weg.
@@ -126,7 +137,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 
 ### 4.1 Battleframe [FEST: Modell · ENTWURF: Werte]
 
-Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des einzelnen ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann ihn gezielt suchen. Derselbe ARC kann in verschiedenen Battleframes gesammelt werden. **[OFFEN]** wie das mit dem Upgrade-System zusammenpasst (Investition darf beim Wechsel nicht verloren gehen, 3.2); Optionen in Klärungsliste Block 17.
+Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann gezielt nach anderen Battleframes suchen. Ein weiterer Fang in einem anderen Battleframe bringt einen **Bauplan**, mit dem man den ARC gegen Ressourcen **umbaut** (3.2). Die Investition bleibt am ARC.
 
 Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austauschbares Chassis** und keine freie Material-Wahl.
 
@@ -631,7 +642,7 @@ Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste 
 
 ### 7.3 Doppelbesetzung [FEST]
 
-- **Jeder ARC darf nur einmal im Squad sein**, auch wenn man ihn in verschiedenen Battleframes besitzt.
+- **Jeder ARC darf nur einmal im Squad sein** (er hat immer genau einen Battleframe, siehe Umbau 3.2).
 - Gibt es denselben Typ in verschiedenen Fraktionen, darf man **von jeder Fraktion einen** mitnehmen (z. B. Solaris-Ripper und Ferronova-Ripper).
 - Traits zählen nur verschiedene ARCs.
 - Die Stapelregeln (5.5) verhindern Ausreißer. Wenn die Balancing-Simulation trotzdem dominante Stacks findet, wird nachgeschärft.
@@ -696,7 +707,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve der Kernschmelze
 3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
 4. **Werteblätter** für die MVP-ARCs (Entwürfe: `werteblaetter-factory10.md`, `werteblaetter-solaris.md`), Klassen-Schablonen erledigt (6)
-5. **Eine Operator-Fähigkeit** fürs MVP
+5. **Eine Operator-Fähigkeit** fürs MVP (Kandidaten für das Fangen: Klärungsliste 17.4)
 6. ~~Element, Deckel, Rundung~~ erledigt: MVP-Element **Burnout** (Hysterio, Zenith); Deckel der Schadensreduktion 50 % und Rundung in 5.4
 7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen
 
@@ -706,6 +717,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 10. Traits von Ferronova und Iskaria; Resonanzboni (neue Grundlage, siehe 4.1)
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
-13. Ökonomie: Ressourcen, Ingame-Währung, Loot; Fang-Mechanik; Battleframes und Upgrades (Klärungsliste 17)
+13. Ökonomie: ~~Ressourcenquellen, Baupläne/Umbau, Pity~~ entschieden (3.2); offen: Ressourcenarten, Ingame-Währung, Kosten, Loot-Caches im Detail, Upgrade-System (17.2/17.3), Fang-Operator-Fähigkeit (17.4)
 14. Rätsel im Terrain
 15. Finale Namen (Klassen mit \*, Spieltitel)
+16. Musik mit BeepBox (eigene Sitzung)
