@@ -39,8 +39,11 @@ function newell(pts) {
   return n.normalize();
 }
 
+/* Werkstoff der Panzerung (Stilfassung 2): Flächen in der Rumpffarbe bekommen einen Werkstoff-Code
+   0 = keiner (Metall), 1 = Stein, 2 = Holz, 3 = Onyx (durchscheinend wie Phase) */
+let MAT_HULL = null, MAT_CODE = 0;
 export class Soup {
-  constructor() { this.P = []; this.N = []; this.O = []; this.C = []; this.E = []; this.L = []; this.tris = 0; this.lk = new Set(); }
+  constructor() { this.P = []; this.N = []; this.O = []; this.C = []; this.E = []; this.Mt = []; this.L = []; this.tris = 0; this.lk = new Set(); }
   add(shape, m = new THREE.Matrix4()) {
     const nm = new THREE.Matrix3().getNormalMatrix(m);
     const polys = shape.polys.map(p => ({ ...p, pts: p.pts.map(v => v.clone().applyMatrix4(m)), dir: p.dir ? p.dir.clone().applyMatrix3(nm).normalize() : null }));
@@ -59,7 +62,7 @@ export class Soup {
       for (let i = 1; i < pts.length - 1; i++) {
         for (const v of [pts[0], pts[i], pts[i + 1]]) {
           this.P.push(v.x, v.y, v.z); this.N.push(n.x, n.y, n.z);
-          this.C.push(p.col.r, p.col.g, p.col.b); this.E.push(p.emit);
+          this.C.push(p.col.r, p.col.g, p.col.b); this.E.push(p.emit); this.Mt.push(p.col === MAT_HULL ? MAT_CODE : 0);
           const o = shape.outline === false ? V(0, 0, 0) : sm.get(key(v)).clone().normalize();
           this.O.push(o.x, o.y, o.z);
         }
@@ -105,6 +108,7 @@ export function bevelSolid(verts, faces, c, colOf, lineFaces = true) {
 
 export let DETAIL = true;
 export const setDetail = (d) => { DETAIL = d; }; // Detailstufe beim Bauen: true = LOD0 (Hangar), false = LOD1 (Kampf)
+let LOD1PLUS = false; // Stilfassung 2: Kampfstufe behält Fasen an großen Platten und rundere Drehkörper
 
 /* Quader / Keilblock: unten w×d, oben (w·tw)×(d·td), Oberseite versetzt um ox/oz */
 const FACE = { bottom: 0, top: 1, back: 2, px: 3, front: 4, nx: 5 };
@@ -114,12 +118,12 @@ export function block(o) {
   const v = [V(-bw, y0, -bd), V(bw, y0, -bd), V(bw, y0, bd), V(-bw, y0, bd), V(-TW + ox, y1, -TD + oz), V(TW + ox, y1, -TD + oz), V(TW + ox, y1, TD + oz), V(-TW + ox, y1, TD + oz)];
   const F = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
   const fc = {}; for (const k in FACE) if (o[k]) fc[FACE[k]] = o[k];
-  const c = DETAIL ? (o.c ?? 0.02) : 0;
+  const c = DETAIL ? (o.c ?? 0.02) : LOD1PLUS && Math.max(w, h, d) > .14 ? (o.c ?? 0.02) * .8 : 0;
   return bevelSolid(v, F, Math.min(c, w * .3, h * .3, d * .3), fi => fc[fi] || o.col, o.lines === false ? () => false : true);
 }
 /* Prisma (Zylinder in Low-Poly) entlang y; r2 = Radius oben */
 export function prism(o) {
-  const n = DETAIL ? (o.n ?? 8) : Math.max(5, Math.min(o.n ?? 8, 6)), r = o.r, r2 = o.r2 ?? r, h = o.h, a0 = o.a0 ?? Math.PI / n;
+  const n = DETAIL ? (o.n ?? 8) : Math.max(5, Math.min(o.n ?? 8, LOD1PLUS && o.r > .05 ? 8 : 6)), r = o.r, r2 = o.r2 ?? r, h = o.h, a0 = o.a0 ?? Math.PI / n;
   const v = [];
   for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2; v.push(V(Math.cos(a) * r, -h / 2, Math.sin(a) * r)); }
   for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2; v.push(V(Math.cos(a) * r2, h / 2, Math.sin(a) * r2)); }
@@ -185,26 +189,32 @@ export function makeToonMaterial(frame) {
   glslVersion: THREE.GLSL3, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, transparent: frame.phase > 0,
   uniforms: { ...U, uPhaseColL: U.uPhaseCol, uGloss: { value: frame.gloss }, uPhase: { value: frame.phase }, uFlash: { value: 0 } },
   vertexShader: `precision highp float;
-in vec3 position; in vec3 normal; in vec3 color; in float emit;
+in vec3 position; in vec3 normal; in vec3 color; in float emit; in float mat;
 uniform mat4 modelMatrix, viewMatrix, projectionMatrix;
-out vec3 vN; out vec3 vC; out float vE; out vec3 vW;
+out vec3 vN; out vec3 vC; out float vE; out vec3 vW; out vec3 vL; out float vM;
 ${SRGB}
-void main(){ vec4 w = modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vC=toS(color); vE=emit; gl_Position=projectionMatrix*viewMatrix*w; }`,
+void main(){ vec4 w = modelMatrix*vec4(position,1.); vW=w.xyz; vL=position; vM=mat; vN=normalize(mat3(modelMatrix)*normal); vC=toS(color); vE=emit; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `precision highp float;
-in vec3 vN; in vec3 vC; in float vE; in vec3 vW;
+in vec3 vN; in vec3 vC; in float vE; in vec3 vW; in vec3 vL; in float vM;
 uniform vec3 uLight, cameraPosition; uniform vec3 uPhaseColL; uniform float uGloss, uPhase, uFlash, uTime;
 out vec4 o;
 ${SRGB}
+float hsh(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }
 void main(){
   vec3 uPhaseCol=toS(uPhaseColL);
   vec3 n=normalize(vN), l=normalize(uLight), v=normalize(cameraPosition-vW);
   float d=dot(n,l);
   vec3 cool=vec3(.80,.85,1.0);
-  vec3 c = d>.42 ? vC : d>-.08 ? vC*mix(cool,vec3(1.),.45)*.86 : vC*cool*.66;
+  vec3 b = vC;
+  // Werkstoffe als flache Farbstufen (keine Texturen)
+  if (vM > .5 && vM < 1.5) { b *= .9 + .18*floor(hsh(floor(vL*9.))*3.)/2.; b *= hsh(floor(vL*40.)) > .88 ? .8 : 1.; }
+  else if (vM > 1.5 && vM < 2.5) { float g = fract(vL.y*15. + sin(vL.x*7.+vL.z*6.)*.45 + hsh(floor(vL.xzz*3.))*.5); b *= g > .74 ? .8 : g < .1 ? .9 : 1.; }
+  else if (vM > 2.5) { float bd = fract(vL.y*6. + vL.x*1.7 + sin(vL.z*8.+vL.x*5.)*.25); b = mix(b, vec3(.96,1.,.97), step(.8,bd)*.65); b = mix(b, b*.72, step(bd,.12)); }
+  vec3 c = d>.42 ? b : d>-.08 ? b*mix(cool,vec3(1.),.45)*.86 : b*cool*.66;
   float sp = pow(max(dot(n,normalize(l+v)),0.),36.);
   c += step(.55,sp)*uGloss*.30;
   float f = pow(1.-max(dot(n,v),0.),2.2);
-  float ph = uPhase*(1.-step(.03, distance(vC, uPhaseCol)));
+  float ph = uPhase*max(step(2.5, vM), 1.-step(.03, distance(vC, uPhaseCol)));
   c = mix(c, c*1.04 + f*vec3(1.)*.55, ph);
   float scan = ph*step(.5,fract(vW.y*28.-uTime*1.5))*.07;
   c += scan;
@@ -281,6 +291,7 @@ export function finalize(soup, obj, opts = {}) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(soup.C, 3));
   g.setAttribute('emit', new THREE.Float32BufferAttribute(soup.E, 1));
   g.setAttribute('onrm', new THREE.Float32BufferAttribute(soup.O, 3));
+  g.setAttribute('mat', new THREE.Float32BufferAttribute(soup.Mt, 1));
   const mat = opts.mat || TOON;
   const mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 2; obj.add(mesh);
   const out = new THREE.Mesh(g, outlineMat); out.renderOrder = 1; obj.add(out);
@@ -294,7 +305,7 @@ export function finalize(soup, obj, opts = {}) {
 /* Drehkörper: Profil [[r, y], …] um die y-Achse. Profil so ordnen, dass das Material links liegt
    (außen von unten nach oben, dann nach innen). Linien nur an Ringen mit Knick oder Farbwechsel. */
 export function lathe(o) {
-  const N0 = o.n ?? 14, n = DETAIL ? N0 : Math.max(5, Math.min(7, Math.round(N0 * .45)));
+  const N0 = o.n ?? 14, n = DETAIL ? N0 : LOD1PLUS ? Math.max(6, Math.min(10, Math.round(N0 * .65))) : Math.max(5, Math.min(7, Math.round(N0 * .45)));
   const prof = o.prof, K = prof.length, sx = o.sx ?? 1, sz = o.sz ?? 1, closed = !!o.closed;
   const open = o.arc != null, span = open ? o.arc : Math.PI * 2, a0 = o.a0 ?? (open ? -o.arc / 2 : Math.PI / n);
   const cnt = open ? n + 1 : n, ang = i => a0 + i / n * span;
@@ -327,7 +338,7 @@ export function lathe(o) {
   }
   return { polys, outline: o.outline };
 }
-export const ball = (r, col, n = 10) => lathe({ prof: DETAIL ? [[0, -r], [r * .7, -r * .72], [r, 0], [r * .7, r * .72], [0, r]] : [[0, -r], [r, 0], [0, r]], n, col });
+export const ball = (r, col, n = 10) => lathe({ prof: DETAIL || (LOD1PLUS && r > .06) ? [[0, -r], [r * .7, -r * .72], [r, 0], [r * .7, r * .72], [0, r]] : [[0, -r], [r, 0], [0, r]], n, col });
 /* ringförmiger Wulst (Querschnitt Rechteck) */
 export const torus = (r1, r2, h, col, o = {}) => lathe({ prof: [[r1, -h / 2], [r2, -h / 2], [r2, h / 2], [r1, h / 2]], closed: true, n: o.n ?? 16, col, cols: o.cols, rings: true });
 /* Platte: konvexes Vieleck in XY, Dicke t entlang z, Kanten gefast */
@@ -390,6 +401,14 @@ export const FRAME_DEF = {
   heavy: { key: 'heavy', hull: PAL.steel, scale: [1.1, 1.1, 1.1], gloss: 0, phase: 0, extra: true },
   balanced: { key: 'balanced', hull: PAL.alloy, scale: [1, 1, 1], gloss: 1, phase: 0 },
   assault: { key: 'assault', hull: PAL.phase, scale: [.88, 1.02, .9], gloss: .6, phase: 1, fins: true },
+};
+/* Stilfassung 2 [FEST]: Grundfarbe je Fraktion (Battleframe bestimmt Größe und Oberfläche),
+   Größe je Klasse über def.size; gilt für alle Modelle mit def.v2 (die zehn ARCs). */
+const col = h => new THREE.Color(h);
+const HULL_V2 = {
+  f10: { heavy: col('#7e8796'), balanced: col('#bcc6d3'), assault: PAL.phase, frame: PAL.frame, recess: PAL.recess },
+  // Solaris: Heavy = Stein, Balanced = Holz (lackiert), Assault = Onyx (durchscheinend, gebändert)
+  sol: { heavy: col('#aaa494'), balanced: col('#d3a56d'), assault: col('#4f6f60'), frame: col('#55463a'), recess: col('#3a2f27'), mat: { heavy: 1, balanced: 2, assault: 3 } },
 };
 export const PULSE = {
   attack: { label: 'Attack Pulse', col: PAL.light, unit: '' },
@@ -543,13 +562,17 @@ export function solArm(ctx, sd, o) {
 
 /* ---------- Bauen ---------- */
 export function buildArcModel(def, frameKey, lod) {
-  DETAIL = lod === 0; STATS = { tris: 0, parts: 0 };
-  const F = FRAME_DEF[frameKey], A = FACTION[def.faction].accent;
+  const V2 = !!def.v2;
+  DETAIL = lod === 0; LOD1PLUS = V2; STATS = { tris: 0, parts: 0 };
+  const F0 = FRAME_DEF[frameKey], A = FACTION[def.faction].accent, HV = HULL_V2[def.faction];
+  const F = V2 ? { ...F0, hull: HV[frameKey], scale: F0.scale.map((v, i) => v * (def.size?.[i] ?? 1)) } : F0;
+  const FRc = V2 ? HV.frame : PAL.frame, RCc = V2 ? HV.recess : PAL.recess;
+  MAT_HULL = V2 && HV.mat ? F.hull : null; MAT_CODE = V2 && HV.mat ? HV.mat[frameKey] : 0;
   const toon = TOON = makeToonMaterial(F);
   const model = new THREE.Group(); model.scale.set(...F.scale);
   const S = {}, anchors = {}, leds = {}, pistons = [], mounts = {};
   const ctx = {
-    def, F, A, AD: A.clone().lerp(PAL.ink, .35), H: F.hull, FR: PAL.frame, RC: PAL.recess, CH: PAL.chrome, Wt: new THREE.Color(1, 1, 1),
+    def, F, A, AD: A.clone().lerp(PAL.ink, .35), H: F.hull, FR: FRc, RC: RCc, CH: PAL.chrome, Wt: new THREE.Color(1, 1, 1),
     model, S, anchors, leds, pistons, mounts, arm: { a: .3, b: .32 },
     seg(name, parent, pos, rot = [0, 0, 0], order) {
       const s = { name, soup: new Soup(), obj: new THREE.Group() };
@@ -572,11 +595,11 @@ export function buildArcModel(def, frameKey, lod) {
       if (o.plate === false) return;
       const m = M(p, r), sz = o.size ?? .09;
       if (def.faction === 'f10') {
-        s.soup.add(block({ w: sz * 1.5, h: sz * 1.5, d: .03, col: PAL.frame, c: .008 }), m.clone().multiply(M([0, 0, -.015])));
+        s.soup.add(block({ w: sz * 1.5, h: sz * 1.5, d: .03, col: FRc, c: .008 }), m.clone().multiply(M([0, 0, -.015])));
         s.soup.add(block({ w: sz, h: sz, d: .02, col: A, c: .006 }), m.clone().multiply(M([0, 0, .005])));
         if (DETAIL) for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) s.soup.add(prism({ r: .012, h: .012, n: 6, col: PAL.recess }), m.clone().multiply(M([x * sz * .58, y * sz * .58, .005], [Math.PI / 2, 0, 0])));
       } else {
-        s.soup.add(lathe({ prof: [[0, -.015], [sz * .85, -.015], [sz * .85, .01], [sz * .55, .02], [0, .02]], n: 10, col: PAL.frame, cols: [PAL.frame, PAL.frame, A, A] }), m.clone().multiply(M([0, 0, 0], XZ)));
+        s.soup.add(lathe({ prof: [[0, -.015], [sz * .85, -.015], [sz * .85, .01], [sz * .55, .02], [0, .02]], n: 10, col: FRc, cols: [FRc, FRc, A, A] }), m.clone().multiply(M([0, 0, 0], XZ)));
       }
     },
   };
@@ -585,11 +608,12 @@ export function buildArcModel(def, frameKey, lod) {
   const Wp = WEAPONS[def.weapon];
   ctx.building = 'weapon'; Wp.build(ctx, mounts); ctx.building = null;
   for (const k in S) finalize(S[k].soup, S[k].obj);
+  MAT_HULL = null; MAT_CODE = 0;
   const pistonGroup = new THREE.Group();
   for (const p of pistons) {
     const g = new THREE.Group(), hs = new Soup(), rs = new Soup();
-    hs.add(prism({ r: p.r, h: p.hl, n: 8, col: PAL.frame, c: .005 }), M([0, p.hl / 2, 0]));
-    hs.add(prism({ r: p.r * 1.28, h: .018, n: 8, col: p.sol ? A : PAL.recess }), M([0, p.hl, 0]));
+    hs.add(prism({ r: p.r, h: p.hl, n: 8, col: FRc, c: .005 }), M([0, p.hl / 2, 0]));
+    hs.add(prism({ r: p.r * 1.28, h: .018, n: 8, col: p.sol ? A : RCc }), M([0, p.hl, 0]));
     rs.add(prism({ r: p.rr, h: 1, n: 6, col: PAL.chrome }), M([0, .5, 0]));
     const ho = new THREE.Group(), ro = new THREE.Group(); g.add(ho, ro);
     finalize(hs, ho); finalize(rs, ro);
@@ -599,6 +623,6 @@ export function buildArcModel(def, frameKey, lod) {
   model.updateMatrixWorld(true);
   const sole = anchors.soleL ? model.worldToLocal(anchors.soleL.getWorldPosition(V(0, 0, 0))) : V(0, 0, 0);
   S.hips.base.p.y -= sole.y; S.hips.obj.position.y = S.hips.base.p.y;
-  TOON = null;
+  TOON = null; LOD1PLUS = false;
   return { model, S, anchors, leds, pistons, pistonGroup, frame: F, ctx, weapon: Wp, toon, stats: { ...STATS } };
 }

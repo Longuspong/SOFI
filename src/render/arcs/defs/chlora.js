@@ -1,4 +1,4 @@
-// Chlora – Referenzmodell aus dem ARC-Designsystem (Seite „Chlora“), Look abgenommen.
+// Chlora – Referenzmodell aus dem ARC-Designsystem (Seite „Chlora“) · Stilfassung 2 (design/arc-modelle/defs/chlora-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -34,7 +34,7 @@ WEAPONS.photonenpistole = {
 /* ARC – Chlora (Solaris · Medic · Support): kompakt, Blattfächer am Rücken */
 export default {
   id: 'sol-chlora',
-  name: 'Chlora', code: 'SOL-05', faction: 'sol', type: 'Medic', klass: 'Support', weapon: 'photonenpistole',
+  name: 'Chlora', code: 'SOL-05', faction: 'sol', type: 'Medic', klass: 'Support', weapon: 'photonenpistole', v2: true, size: [.9, .9, .9],
   abilityName: 'Photosynthese',
   pulse: { kind: 'attack', max: 5, start: 1 },
   targets: [{ kind: 'enemy', x: .5, z: 3.0 }, { kind: 'ally', x: -1.2, z: 1.5 }, { kind: 'ally', x: 1.1, z: 1.0 }],
@@ -50,6 +50,20 @@ export default {
       if (DETAIL) for (let i = 0; i < 5; i++) { const a = (i + .5) / 5 * Math.PI * 2; s.add(leaf(.17, .12, .02, i % 2 ? A : H, { rib: AD }), M([Math.sin(a) * .18, .02, Math.cos(a) * .14], [0, a, Math.PI - .3])); }
     }
     for (const sd of [1, -1]) solLeg(ctx, sd, { x: .16, r: .095, lt: .32, ls: .34, foot: 1.1 });
+    // Hinterleib (Körperbau): liegender Leib nach hinten, zwei starre Hinterbeine bis zum Boden
+    const rear = seg('rear', hips, [0, 0, 0]);
+    { const s = rear.soup, LH = .74;
+      s.add(lathe({ prof: [[0, -.04], [.13, .02], [.18, .2], [.17, .4], [.11, .54], [0, .58]], n: 14, col: H, cols: [FR, H, H, H, FR], sx: 1.05 }), M([0, -.02, 0], [-Math.PI / 2, 0, 0]));
+      if (DETAIL) for (const z of [-.2, -.38]) s.add(torus(.15, .18, .018, AD, { n: 14 }), M([0, -.02, z], XZ));
+      for (const x of [-1, 1]) {
+        s.add(ball(.08, RC, 8), M([x * .14, -.06, -.44]));
+        s.add(lathe({ prof: [[.05, -LH * .5], [.08, -LH * .32], [.085, -LH * .12], [.07, 0]], n: 10, col: H }), M([x * .15, -.06, -.44]));
+        s.add(leaf(LH * .3, .1, .02, A, { rib: AD }), M([x * .15, -.06 - LH * .2, -.37], [.1, 0, 0]));
+        s.add(ball(.05, RC, 8), M([x * .15, -.06 - LH * .5, -.44]));
+        s.add(lathe({ prof: [[.035, -LH * .45], [.055, -LH * .3], [.05, 0]], n: 10, col: H }), M([x * .15, -.06 - LH * .5, -.44]));
+        s.add(lathe({ prof: [[0, -.075], [.1, -.075], [.11, -.04], [.07, 0], [0, .02]], n: 10, col: FR, sz: 1.2 }), M([x * .15, -LH + .005, -.44]));
+      }
+    }
     const torso = seg('torso', hips, [0, .08, 0], [.04, 0, 0]);
     { const s = torso.soup;
       s.add(lathe({ prof: [[.08, 0], [.11, .08], [.11, .14]], n: 10, col: RC }));
@@ -62,14 +76,14 @@ export default {
       s.add(lathe({ prof: [[0, .2], [.1, .22], [.12, .4], [.08, .48], [0, .48]], n: 10, col: FR, sz: .7 }), M([0, 0, -.2]));
     }
     // Blattfächer (Typ-Aufbau): 7 Blätter in einem Halbkreis, öffnen sich bei Photosynthese
-    const fan = seg('fan', torso, [0, .36, -.27], [-.2, 0, 0]);
+    const fan = seg('fan', torso, [0, .4, -.27], [-.35, 0, 0]);
     fan.soup.add(lathe({ prof: [[0, -.03], [.07, -.02], [.08, .02], [0, .03]], n: 10, col: FR, cols: [FR, A, FR] }), M([0, 0, 0], XZ));
     for (let i = 0; i < 7; i++) {
       const a = (i - 3) * .32, b = seg('fan' + i, fan, [0, 0, -.02], [0, 0, a]);
-      b.soup.add(leaf(.42 - Math.abs(i - 3) * .03, .16, .02, i % 2 ? A : H, { rib: AD }), M([0, .04, 0], [0, 0, 0]));
+      b.soup.add(leaf(.78 - Math.abs(i - 3) * .06, .26, .024, i % 2 ? A : H, { rib: AD }), M([0, .04, 0], [0, 0, 0]));
       b.a = a;
     }
-    for (let i = 0; i < 7; i++) { const a = (i - 3) * .32; ctx.glow(fan, 'fan', block({ w: .014, h: .14, d: .01, col: ctx.Wt, c: 0, lines: false }), M([-Math.sin(a) * .2, Math.cos(a) * .2, -.035], [0, 0, a])); }
+    for (let i = 0; i < 7; i++) { const a = (i - 3) * .32; ctx.glow(fan, 'fan', block({ w: .02, h: .26, d: .01, col: ctx.Wt, c: 0, lines: false }), M([-Math.sin(a) * .36, Math.cos(a) * .36, -.035], [0, 0, a])); }
     const head = seg('head', torso, [0, .54, .03]);
     { const s = head.soup;
       s.add(lathe({ prof: [[.07, 0], [.095, .03], [.095, .1], [.07, .14], [0, .15]], n: 12, col: H }));

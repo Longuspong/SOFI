@@ -1,4 +1,4 @@
-// Trombus – Referenzmodell aus dem ARC-Designsystem (Seite „Trombus“), Look abgenommen.
+// Trombus – Referenzmodell aus dem ARC-Designsystem (Seite „Trombus“) · Stilfassung 2 (design/arc-modelle/defs/trombus-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -35,7 +35,7 @@ WEAPONS.nietpistole = {
 /* ARC – Trombus (Factory 10 · Shielder · Support): kompakt, Schildprojektor als Rückentank */
 export default {
   id: 'f10-trombus',
-  name: 'Trombus', code: 'F10-02', faction: 'f10', type: 'Shielder', klass: 'Support', weapon: 'nietpistole',
+  name: 'Trombus', code: 'F10-02', faction: 'f10', type: 'Shielder', klass: 'Support', weapon: 'nietpistole', v2: true, size: [.92, .86, .92],
   abilityName: 'Abdichten',
   pulse: { kind: 'time', max: 10, start: 4 },
   targets: [{ kind: 'enemy', x: .5, z: 3.0 }, { kind: 'ally', x: -1.1, z: 1.7 }],
@@ -45,14 +45,25 @@ export default {
   states: [{ key: 'tank', label: 'Schildgabe in', type: 'info', fmt: (v, X) => `${Math.max(0, 5 - (X.tank ?? 0)).toFixed(1)} s` }],
   build(ctx) {
     const { seg, anchor, H, FR, RC, A, F } = ctx;
-    const hips = seg('hips', null, [0, 1, 0]);
+    const hips = seg('hips', null, [0, .44, 0]);
     { const s = hips.soup;
       s.add(block({ w: .46, h: .2, d: .32, tw: 1.06, col: FR, c: .03 }));
       s.add(block({ w: .3, h: .16, d: .05, tw: 1.3, col: H, c: .015 }), M([0, -.12, .18], [.2, 0, Math.PI]));
       if (DETAIL) s.add(stripes(.24, .04, .025, A, PAL.ink), M([0, -.17, .2], [.2, 0, 0]));
       for (const x of [-1, 1]) { s.add(prism({ r: .095, h: .1, n: 10, col: RC, c: .015 }), M([x * .24, -.04, 0], [0, 0, Math.PI / 2])); s.add(block({ w: .05, h: .2, d: .28, col: H, c: .015 }), M([x * .3, -.1, 0], [0, 0, x * .15])); }
     }
-    for (const sd of [1, -1]) f10Leg(ctx, sd, { x: .24, w: .15, lt: .3, ls: .32, foot: [.23, .34], num: sd > 0 ? '02' : null });
+    // Kettenlaufwerk (Körperbau statt Beine): zwei Kettenblöcke, Laufrollen mit Akzentnaben, Seitenschürzen
+    for (const sd of [1, -1]) {
+      const L = sd > 0 ? 'L' : 'R', tr = seg('track' + L, hips, [sd * .29, -.44 + .14, 0]), s = tr.soup;
+      s.add(block({ w: .18, h: .2, d: .62, col: RC, c: .02 }));
+      for (const z of [-.31, .31]) s.add(prism({ r: .1, h: .18, n: 10, col: RC, c: .01 }), M([0, 0, z], [0, 0, Math.PI / 2]));
+      for (const z of [-.2, 0, .2]) { s.add(prism({ r: .07, h: .2, n: 8, col: FR, c: .008 }), M([0, -.02, z], [0, 0, Math.PI / 2])); s.add(prism({ r: .032, h: .025, n: 6, col: A }), M([sd * .105, -.02, z], [0, 0, Math.PI / 2])); }
+      s.add(prism({ r: .085, h: .21, n: 10, col: FR, c: .008 }), M([0, .02, -.31], [0, 0, Math.PI / 2]));
+      s.add(block({ w: .04, h: .12, d: .54, tw: 1, col: H, c: .012 }), M([sd * .11, .07, 0]));
+      if (DETAIL) { for (let i = 0; i < 9; i++) s.add(block({ w: .19, h: .02, d: .025, col: FR, c: 0 }), M([0, .105, -.24 + i * .06])); s.add(stripes(.4, .03, .02, A, PAL.ink), M([sd * .131, .1, 0], [0, sd * Math.PI / 2, 0])); }
+      if (DETAIL && sd > 0) s.add(sevenSeg('02', .05, PAL.ink), M([sd * .132, .05, .16], [0, Math.PI / 2, 0]));
+      hips.soup.add(block({ w: .12, h: .1, d: .3, col: FR, c: .015 }), M([sd * .2, -.12, 0]));
+    }
     const torso = seg('torso', hips, [0, .1, 0]);
     { const s = torso.soup;
       s.add(prism({ r: .17, h: .12, n: 10, col: RC, c: .015 }), M([0, .05, 0]));
@@ -65,19 +76,19 @@ export default {
       s.add(prism({ r: .07, h: .08, n: 8, col: RC }), M([0, .62, .03]));
       for (const x of [-1, 1]) s.add(block({ w: .2, h: .09, d: .32, tw: .8, col: x > 0 ? A : H, c: .022 }), M([x * .33, .55, 0], [0, 0, -x * .28]));
       // Rückentank: liegender Zylinder mit Kappen, Manometer, Projektorschale oben
-      s.add(block({ w: .36, h: .26, d: .08, col: FR, c: .02 }), M([0, .36, -.24]));
-      s.add(prism({ r: .16, h: .5, n: 12, col: H, c: .02, cap: FR }), M([0, .4, -.38], [0, 0, Math.PI / 2]));
-      for (const x of [-1, 1]) s.add(prism({ r: .17, h: .04, n: 12, col: A, c: .006 }), M([x * .2, .4, -.38], [0, 0, Math.PI / 2]));
-      if (DETAIL) { for (const x of [-.12, 0, .12]) s.add(prism({ r: .165, h: .012, n: 12, col: FR }), M([x, .4, -.38], [0, 0, Math.PI / 2])); s.add(stripes(.2, .04, .024, A, PAL.ink), M([0, .4, -.542], [0, Math.PI, 0])); }
-      s.add(prism({ r: .03, h: .16, n: 8, col: FR }), M([0, .6, -.38]));
-      s.add(prism({ r: .05, r2: .15, h: .06, n: 12, col: FR, c: .006, cap: RC }), M([0, .7, -.38]));
-      anchor(torso, 'emitter', [0, .75, -.38]);
-      if (DETAIL) { cable(s, [[.24, .4, -.38], [.32, .46, -.22], [.3, .52, -.06]], .02, PAL.ink); cable(s, [[-.24, .4, -.38], [-.34, .3, -.24], [-.32, .2, -.08]], .02, PAL.ink); }
-      if (F.fins) for (const x of [-1, 1]) s.add(block({ w: .02, h: .24, d: .16, oz: -.08, col: H, c: .006 }), M([x * .14, .52, -.52], [-.6, 0, x * .3]));
+      s.add(block({ w: .42, h: .34, d: .08, col: FR, c: .02 }), M([0, .4, -.24]));
+      s.add(prism({ r: .26, h: .78, n: 14, col: H, c: .03, cap: FR }), M([0, .46, -.52], [0, 0, Math.PI / 2]));
+      for (const x of [-1, 1]) s.add(prism({ r: .275, h: .06, n: 14, col: A, c: .008 }), M([x * .31, .46, -.52], [0, 0, Math.PI / 2]));
+      if (DETAIL) { for (const x of [-.18, 0, .18]) s.add(prism({ r: .265, h: .014, n: 14, col: FR }), M([x, .46, -.52], [0, 0, Math.PI / 2])); s.add(stripes(.32, .05, .03, A, PAL.ink), M([0, .46, -.785], [0, Math.PI, 0])); }
+      s.add(prism({ r: .045, h: .2, n: 8, col: FR }), M([0, .78, -.52]));
+      s.add(prism({ r: .08, r2: .26, h: .09, n: 14, col: FR, c: .008, cap: RC }), M([0, .9, -.52]));
+      anchor(torso, 'emitter', [0, .96, -.52]);
+      if (DETAIL) { cable(s, [[.34, .46, -.52], [.38, .5, -.26], [.3, .52, -.06]], .022, PAL.ink); cable(s, [[-.34, .46, -.52], [-.38, .32, -.26], [-.32, .2, -.08]], .022, PAL.ink); }
+      if (F.fins) for (const x of [-1, 1]) s.add(block({ w: .02, h: .24, d: .16, oz: -.08, col: H, c: .006 }), M([x * .22, .66, -.7], [-.6, 0, x * .3]));
     }
     // Manometer: 5 Segmente zählen die 5 s bis zur nächsten Schildgabe
     for (let i = 0; i < 5; i++) ctx.led(torso, 'tank', [-.12 + i * .06, .4, -.215 + .0], [.04, .05, .01]);
-    ctx.glow(torso, 'dish', torus(.12, .15, .012, ctx.Wt, { n: 12 }), M([0, .73, -.38]));
+    ctx.glow(torso, 'dish', torus(.2, .25, .016, ctx.Wt, { n: 14 }), M([0, .95, -.52]));
     const head = seg('head', torso, [0, .64, .06]);
     { const s = head.soup;
       s.add(block({ w: .26, h: .15, d: .22, tw: .9, td: .9, col: H, c: .025 }), M([0, .07, 0]));
@@ -109,7 +120,7 @@ export default {
     if (!X.state.abHit.go) { X.state.abHit.go = true; this.give(X, 180, true); X.FX.wave(X.shieldTarget ? X.shieldTarget.g.position : X.self(), PAL.shield, 1, .6); X.flash = .2; }
     return t < 1.2;
   },
-  pose(P, X) { if (P.aimK) { P.torso[1] -= .18; P.leg.R[0] += .1; P.leg.L[0] -= .1; } },
+  pose(P, X) { if (P.aimK) P.torso[1] -= .18; },
   update(X) {
     const n = (X.tank ?? 0) / 5 * 5, Z = X.Z;
     (Z.leds.tank || []).forEach((l, i) => l.mat.color.copy(i < Math.floor(n) ? PAL.shield : i < n ? PAL.shield.clone().lerp(LED_OFF, .6) : LED_OFF));

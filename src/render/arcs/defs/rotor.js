@@ -1,4 +1,4 @@
-// Rotor – Referenzmodell aus dem ARC-Designsystem (Seite „Rotor“), Look abgenommen.
+// Rotor – Referenzmodell aus dem ARC-Designsystem (Seite „Rotor“) · Stilfassung 2 (design/arc-modelle/defs/rotor-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -35,10 +35,42 @@ WEAPONS.schnellnagler = {
   update(X, dt) { const d = X.Z.S.drum; if (!d) return; X.drumKick = Math.max(0, (X.drumKick ?? 0) - dt * 10); d.obj.rotation.x -= dt * 2 + X.drumKick * dt * 18; },
 };
 
+/* Läuferbein: Oberschenkel nach vorn, Schienbein nach hinten, langer Mittelfuß, Zehenkralle */
+function digiLeg(ctx, sd, o) {
+  const { seg, anchor, H, FR, RC, A, F } = ctx, L = sd > 0 ? 'L' : 'R', w = o.w, lt = o.lt, ls = o.ls, lm = o.lm;
+  const th = seg('thigh' + L, ctx.S.hips, [sd * o.x, -.04, 0], [-.6, 0, 0]);
+  { const s = th.soup;
+    s.add(block({ w, h: lt, d: w * 1.1, col: FR, c: .02 }), M([0, -lt * .5, 0]));
+    s.add(block({ w: w * 1.3, h: lt * .8, d: w * .5, tw: .8, col: H, c: .02 }), M([0, -lt * .45, w * .62]));
+    if (F.extra) s.add(block({ w: w * .25, h: lt * .6, d: w, col: A, c: .012 }), M([sd * w * .72, -lt * .45, 0]));
+    s.add(prism({ r: w * .55, h: w * 1.3, n: 10, col: RC, c: .012 }), M([0, -lt, 0], [0, 0, Math.PI / 2]));
+    if (DETAIL) s.add(stripes(w * .9, .035, .022, A, PAL.ink), M([0, -lt * .25, w * .875]));
+  }
+  anchor(th, 'kneeA' + L, [0, -lt * .35, -w * .6]);
+  const sh = seg('shin' + L, th, [0, -lt, 0], [1.35, 0, 0]);
+  { const s = sh.soup;
+    s.add(block({ w: w * .85, h: ls, d: w * .8, tw: .8, col: FR, c: .02 }), M([0, -ls * .5, 0]));
+    s.add(block({ w: w * 1.1, h: ls * .75, d: w * .45, tw: .7, col: H, c: .02 }), M([0, -ls * .42, -w * .5]));
+    s.add(block({ w: w * .9, h: w * .5, d: w * .5, col: A, c: .012 }), M([0, -.02, -w * .55], [-.3, 0, 0]));
+    if (DETAIL && o.num) s.add(sevenSeg(o.num, .05, PAL.ink), M([0, -ls * .42, -w * .73], [0, Math.PI, 0]));
+    s.add(prism({ r: w * .42, h: w * 1.1, n: 8, col: RC, c: .01 }), M([0, -ls, 0], [0, 0, Math.PI / 2]));
+  }
+  anchor(sh, 'kneeB' + L, [0, -ls * .55, w * .45]);
+  ctx.pistons.push({ a: 'kneeA' + L, b: 'kneeB' + L, r: w * .14, rr: w * .08, hl: lt * .3 });
+  const ft = seg('foot' + L, sh, [0, -ls, 0], [-1.05, 0, 0]);
+  { const s = ft.soup;
+    s.add(block({ w: w * .7, h: lm, d: w * .6, col: FR, c: .015 }), M([0, -lm * .5, 0]));
+    s.add(block({ w: w * .9, h: lm * .6, d: w * .3, col: H, c: .012 }), M([0, -lm * .45, w * .38]));
+    // Zehen flach am Boden (Gesamtwinkel der Kette ≈ -0,3)
+    for (const x of [-1, 0, 1]) s.add(block({ w: w * .38, h: .045, d: .17, td: .5, col: x ? FR : H, c: .01 }), M([x * w * .42, -lm - .02, .07], [.3, x * .25, 0]));
+    s.add(block({ w: w * .4, h: .04, d: .09, td: .4, col: RC, c: .008 }), M([0, -lm - .01, -.06], [.3, 0, 0]));
+  }
+  anchor(ft, 'sole' + L, [0, -lm - .05, .02]);
+}
 /* ARC – Rotor (Factory 10 · Tempo · Support): schlanker Läufer, Schwungrad auf dem Rücken dreht im Takt */
 export default {
   id: 'f10-rotor',
-  name: 'Rotor', code: 'F10-06', faction: 'f10', type: 'Tempo', klass: 'Support', weapon: 'schnellnagler',
+  name: 'Rotor', code: 'F10-06', faction: 'f10', type: 'Tempo', klass: 'Support', weapon: 'schnellnagler', v2: true, size: [.9, .92, .9],
   abilityName: 'Turbo',
   pulse: { kind: 'attack', max: 6, start: 2 },
   targets: [{ kind: 'enemy', x: .4, z: 3.0 }, { kind: 'ally', x: -1.4, z: .9 }, { kind: 'ally', x: 1.3, z: 1.2 }],
@@ -53,7 +85,7 @@ export default {
       s.add(block({ w: .18, h: .14, d: .04, tw: 1.3, col: H, c: .012 }), M([0, -.09, .13], [.2, 0, Math.PI]));
       for (const x of [-1, 1]) { s.add(prism({ r: .065, h: .07, n: 10, col: RC, c: .01 }), M([x * .17, -.03, 0], [0, 0, Math.PI / 2])); s.add(block({ w: .03, h: .16, d: .16, col: A, c: .008 }), M([x * .21, -.08, 0], [0, 0, x * .12])); }
     }
-    for (const sd of [1, -1]) f10Leg(ctx, sd, { x: .17, w: .11, lt: .46, ls: .5, foot: [.15, .3], num: sd > 0 ? '06' : null });
+    for (const sd of [1, -1]) digiLeg(ctx, sd, { x: .17, w: .1, lt: .36, ls: .4, lm: .3, num: sd > 0 ? '06' : null });
     const torso = seg('torso', hips, [0, .07, 0], [.1, 0, 0]);
     { const s = torso.soup;
       s.add(prism({ r: .1, h: .14, n: 10, col: RC, c: .012 }), M([0, .06, 0]));
@@ -67,21 +99,21 @@ export default {
       s.add(prism({ r: .045, h: .1, n: 8, col: RC }), M([0, .63, .02]));
       for (const x of [-1, 1]) s.add(block({ w: .13, h: .05, d: .2, tw: .8, col: x > 0 ? A : H, c: .012 }), M([x * .25, .56, 0], [0, 0, -x * .3]));
       // Lager für das Schwungrad
-      s.add(block({ w: .24, h: .26, d: .08, col: FR, c: .018 }), M([0, .42, -.16]));
-      s.add(prism({ r: .05, h: .1, n: 10, col: RC, c: .006 }), M([0, .44, -.22], XZ));
+      s.add(block({ w: .26, h: .3, d: .1, col: FR, c: .018 }), M([0, .46, -.17]));
+      s.add(prism({ r: .06, h: .16, n: 10, col: RC, c: .006 }), M([0, .5, -.26], XZ));
       if (DETAIL) cable(s, [[.1, .52, -.18], [.18, .58, -.08], [.2, .54, .03]], .014, PAL.ink);
       if (F.fins) for (const x of [-1, 1]) s.add(block({ w: .018, h: .22, d: .14, oz: -.08, col: H, c: .006 }), M([x * .14, .3, -.2], [-.6, 0, x * .3]));
     }
     // Schwungrad (Typ-Aufbau): Kranz mit Speichen, Leuchtsegmente am Rand
-    const wheel = seg('wheel', torso, [0, .44, -.29]);
+    const wheel = seg('wheel', torso, [0, .5, -.34]);
     { const s = wheel.soup;
-      s.add(prism({ r: .27, h: .05, n: 20, col: H, c: .006, cap: FR }), M([0, 0, 0], XZ));
-      s.add(prism({ r: .21, h: .056, n: 20, col: RC }), M([0, 0, 0], XZ));
-      s.add(prism({ r: .06, h: .08, n: 10, col: FR, c: .006, cap: A }), M([0, 0, 0], XZ));
-      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; s.add(block({ w: .04, h: .17, d: .03, col: FR, c: .006 }), M([Math.cos(a) * .13, Math.sin(a) * .13, 0], [0, 0, a - Math.PI / 2])); }
-      if (DETAIL) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; s.add(decal([[[[-.02, .225], [.02, .225], [.02, .262], [-.02, .262]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]), i % 2 ? A : PAL.ink]], .0255)); }
+      s.add(prism({ r: .46, h: .06, n: 24, col: H, c: .008, cap: FR }), M([0, 0, 0], XZ));
+      s.add(prism({ r: .37, h: .066, n: 24, col: RC }), M([0, 0, 0], XZ));
+      s.add(prism({ r: .09, h: .1, n: 10, col: FR, c: .008, cap: A }), M([0, 0, 0], XZ));
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; s.add(block({ w: .06, h: .3, d: .04, col: FR, c: .008 }), M([Math.cos(a) * .22, Math.sin(a) * .22, 0], [0, 0, a - Math.PI / 2])); s.add(block({ w: .05, h: .05, d: .07, col: A, c: .008 }), M([Math.cos(a) * .37, Math.sin(a) * .37, 0], [0, 0, a - Math.PI / 2])); }
+      if (DETAIL) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; s.add(decal([[[[-.03, .39], [.03, .39], [.03, .45], [-.03, .45]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]), i % 2 ? A : PAL.ink]], .0305)); }
     }
-    for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * Math.PI * 2; ctx.glow(wheel, 'rim', block({ w: .05, h: .022, d: .01, col: ctx.Wt, c: 0, lines: false }), M([Math.cos(a) * .244, Math.sin(a) * .244, -.03], [0, 0, a - Math.PI / 2])); }
+    for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * Math.PI * 2; ctx.glow(wheel, 'rim', block({ w: .09, h: .03, d: .012, col: ctx.Wt, c: 0, lines: false }), M([Math.cos(a) * .415, Math.sin(a) * .415, -.036], [0, 0, a - Math.PI / 2])); }
     const head = seg('head', torso, [0, .64, .03]);
     { const s = head.soup;
       s.add(block({ w: .17, h: .15, d: .22, tw: .8, td: .75, oz: -.03, col: H, c: .02 }), M([0, .07, 0]));

@@ -1,4 +1,4 @@
-// Hysterio – Referenzmodell aus dem ARC-Designsystem (Seite „Hysterio“), Look abgenommen.
+// Hysterio – Referenzmodell aus dem ARC-Designsystem (Seite „Hysterio“) · Stilfassung 2 (design/arc-modelle/defs/hysterio-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -57,7 +57,7 @@ WEAPONS.schneidlaser = {
 /* ARC – Hysterio (Factory 10 · Lancer · DPS): hoch und schmal, Kühlrippen am Rücken, Laserkopf auf der Schulter */
 export default {
   id: 'f10-hysterio',
-  name: 'Hysterio', code: 'F10-08', faction: 'f10', type: 'Lancer', klass: 'DPS', weapon: 'schneidlaser',
+  name: 'Hysterio', code: 'F10-08', faction: 'f10', type: 'Lancer', klass: 'DPS', weapon: 'schneidlaser', v2: true, size: [1, 1, 1],
   abilityName: 'Dauerschnitt',
   pulse: { kind: 'time', max: 8, start: 3 },
   targets: [{ kind: 'enemy', x: .15, z: 2.0 }, { kind: 'enemy', x: .3, z: 2.9 }, { kind: 'enemy', x: .45, z: 3.8 }, { kind: 'enemy', x: .6, z: 4.7 }],
@@ -66,15 +66,35 @@ export default {
   states: [{ key: 'line', label: 'Gegner in Linie', min: 1, max: 4, step: 1, value: 3, thumb: 'element-fire', fmt: v => `${v} · Bündelung +${Math.min(40, (v - 1) * 10)} %` }],
   build(ctx) {
     const { seg, anchor, H, FR, RC, A, F } = ctx;
-    const hips = seg('hips', null, [0, 1, 0]);
+    const hips = seg('hips', null, [0, .62, 0]);
     { const s = hips.soup;
       s.add(block({ w: .34, h: .15, d: .24, tw: 1.06, col: FR, c: .025 }));
       s.add(block({ w: .2, h: .2, d: .045, tw: 1.4, col: H, c: .014 }), M([0, -.12, .14], [.15, 0, Math.PI]));
       if (DETAIL) s.add(stripes(.16, .035, .022, A, PAL.ink), M([0, -.18, .155], [.15, 0, 0]));
       for (const x of [-1, 1]) { s.add(prism({ r: .07, h: .08, n: 10, col: RC, c: .012 }), M([x * .18, -.03, 0], [0, 0, Math.PI / 2])); s.add(block({ w: .035, h: .22, d: .18, col: H, c: .01 }), M([x * .225, -.1, 0], [0, 0, x * .12])); }
     }
-    for (const sd of [1, -1]) f10Leg(ctx, sd, { x: .18, w: .115, lt: .48, ls: .5, foot: [.17, .28], num: sd > 0 ? '08' : null });
-    const torso = seg('torso', hips, [0, .08, 0]);
+    // Schwebesockel (Körperbau): Sechskantplattform mit vier Hubdüsen, schwebt über dem Boden; Säule trägt den Turm
+    { const s = hips.soup;
+      s.add(prism({ r: .36, h: .12, n: 6, col: FR, c: .02, cap: H }), M([0, -.04, 0]));
+      s.add(prism({ r: .28, h: .1, n: 6, col: RC, c: .01 }), M([0, -.14, 0]));
+      s.add(prism({ r: .14, h: .08, n: 8, col: FR, c: .01, cap: A }), M([0, -.22, 0]));
+      if (DETAIL) { s.add(stripes(.24, .035, .022, A, PAL.ink), M([0, -.04, .313])); s.add(sevenSeg('08', .05, PAL.ink), M([0, -.04, -.313], [0, Math.PI, 0])); }
+      for (const a of [.785, -.785, Math.PI - .785, Math.PI + .785]) {
+        const dx = Math.sin(a), dz = Math.cos(a);
+        s.add(block({ w: .1, h: .06, d: .2, col: FR, c: .01 }), M([dx * .34, -.04, dz * .34], [0, a, 0]));
+        s.add(prism({ r: .1, h: .16, n: 10, col: H, c: .01 }), M([dx * .44, -.1, dz * .44]));
+        s.add(prism({ r: .075, h: .02, n: 10, col: RC }), M([dx * .44, -.19, dz * .44]));
+        s.add(block({ w: .02, h: .12, d: .12, td: .5, col: A, c: .004 }), M([dx * .55, -.06, dz * .55], [0, a, 0]));
+      }
+      // Säule zwischen Sockel und Turm
+      s.add(prism({ r: .12, h: .22, n: 8, col: RC, c: .01 }), M([0, .14, 0]));
+      for (const y of [.08, .16, .24]) s.add(prism({ r: .14, h: .025, n: 8, col: FR }), M([0, y, 0]));
+    }
+    for (const a of [.785, -.785, Math.PI - .785, Math.PI + .785]) { const dx = Math.sin(a), dz = Math.cos(a);
+      ctx.glow(hips, 'jet', prism({ r: .065, h: .012, n: 10, col: ctx.Wt }), M([dx * .44, -.2, dz * .44]));
+      ctx.glow(hips, 'jet', lathe({ prof: [[0, -.2], [.035, -.12], [.06, 0]], n: 8, col: ctx.Wt, lines: false, outline: false }), M([dx * .44, -.2, dz * .44])); }
+    ctx.glow(hips, 'jet', torus(.3, .34, .015, ctx.Wt, { n: 6 }), M([0, -.56, 0]));
+    const torso = seg('torso', hips, [0, .26, 0]);
     { const s = torso.soup;
       s.add(prism({ r: .11, h: .2, n: 10, col: RC, c: .015 }), M([0, .08, 0]));
       if (DETAIL) for (let i = 0; i < 4; i++) s.add(prism({ r: .12, h: .016, n: 10, col: FR }), M([0, .01 + i * .045, 0]));
@@ -89,14 +109,14 @@ export default {
       s.add(block({ w: .3, h: .44, d: .1, tw: .85, col: FR, c: .02 }), M([0, .55, -.19]));
       for (let i = 0; i < 5; i++) {
         const x = -.12 + i * .06;
-        s.add(block({ w: .022, h: .5 - Math.abs(i - 2) * .06, d: .16, td: .7, oz: -.02, col: i === 2 ? A : H, c: .006 }), M([x, .6, -.3]));
+        s.add(block({ w: .026, h: .95 - Math.abs(i - 2) * .16, d: .2, td: .6, oz: -.03, col: i === 2 ? A : H, c: .006 }), M([x, .78 - Math.abs(i - 2) * .05, -.31]));
       }
       if (F.fins) for (const x of [-1, 1]) s.add(block({ w: .02, h: .3, d: .16, oz: -.1, col: H, c: .006 }), M([x * .2, .66, -.26], [-.5, 0, x * .3]));
       if (DETAIL) { cable(s, [[.1, .76, -.2], [.18, .82, -.1], [.2, .78, .02]], .016, PAL.ink); cable(s, [[-.1, .4, -.22], [-.2, .34, -.1], [-.17, .24, .05]], .014, FR); }
       s.add(block({ w: .14, h: .05, d: .2, tw: .8, col: H, c: .012 }), M([.27, .74, 0], [0, 0, -.25]));
       s.add(block({ w: .16, h: .06, d: .22, col: FR, c: .012 }), M([-.26, .76, 0]));
     }
-    for (let i = 0; i < 5; i++) ctx.glow(torso, 'fin', block({ w: .026, h: .3 - Math.abs(i - 2) * .05, d: .012, col: ctx.Wt, c: 0, lines: false }), M([-.12 + i * .06, .6, -.385]));
+    for (let i = 0; i < 5; i++) ctx.glow(torso, 'fin', block({ w: .03, h: .6 - Math.abs(i - 2) * .12, d: .012, col: ctx.Wt, c: 0, lines: false }), M([-.12 + i * .06, .78 - Math.abs(i - 2) * .05, -.415]));
     ctx.mount(torso, 'shoulder', [-.26, .86, 0], [-Math.PI / 2, 0, 0], { size: .1 });
     ctx.mounts.shoulder.r = [0, 0, 0]; ctx.mounts.shoulder.p = [-.26, .87, 0];
     const head = seg('head', torso, [0, .84, .03]);

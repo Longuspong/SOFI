@@ -1,4 +1,4 @@
-// Bloom – Referenzmodell aus dem ARC-Designsystem (Seite „Bloom“), Look abgenommen.
+// Bloom – Referenzmodell aus dem ARC-Designsystem (Seite „Bloom“) · Stilfassung 2 (design/arc-modelle/defs/bloom-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -31,7 +31,7 @@ WEAPONS.pollenwerfer = {
 /* ARC – Bloom (Solaris · Pulsar · Support): rundlich, Blütenkelch auf dem Rücken öffnet sich beim Laden */
 export default {
   id: 'sol-bloom',
-  name: 'Bloom', code: 'SOL-06', faction: 'sol', type: 'Pulsar', klass: 'Support', weapon: 'pollenwerfer',
+  name: 'Bloom', code: 'SOL-06', faction: 'sol', type: 'Pulsar', klass: 'Support', weapon: 'pollenwerfer', v2: true, size: [.86, .84, .86],
   abilityName: 'Erblühen',
   pulse: { kind: 'attack', max: 6, start: 2 },
   targets: [{ kind: 'enemy', x: .4, z: 3.1 }, { kind: 'ally', x: -1.4, z: .8 }, { kind: 'ally', x: 1.5, z: .2 }, { kind: 'ally', x: 2.6, z: -1.8 }],
@@ -46,7 +46,7 @@ export default {
       for (const x of [-1, 1]) s.add(ball(.09, RC, 8), M([x * .18, -.03, 0]));
       for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * Math.PI * 2; s.add(leaf(.19, .15, .02, i % 2 ? A : H, { rib: AD }), M([Math.sin(a) * .21, .02, Math.cos(a) * .17], [0, a, Math.PI - .35])); }
     }
-    for (const sd of [1, -1]) solLeg(ctx, sd, { x: .18, r: .1, lt: .28, ls: .3, foot: 1.15 });
+    for (const sd of [1, -1]) solLeg(ctx, sd, { x: .2, r: .11, lt: .18, ls: .2, foot: 1.3 });
     const torso = seg('torso', hips, [0, .08, 0]);
     { const s = torso.soup;
       // rundlicher Rumpf wie eine Knospe
@@ -56,12 +56,12 @@ export default {
       if (DETAIL) { s.add(sevenSeg('06', .032, PAL.ink), M([0, .19, .28], [-.05, 0, 0])); for (const y of [.12, .42]) s.add(torus(.24, .27, .02, AD, { n: 16 }), M([0, y, 0], [0, 0, 0], [y > .3 ? .85 : 1, 1, .9])); }
     }
     // Blütenkelch (Typ-Aufbau): 6 Blütenblätter um einen Pollenkern, öffnen sich mit der Ladung
-    const cup = seg('cup', torso, [0, .42, -.27], [-.6, 0, 0]);
-    cup.soup.add(lathe({ prof: [[0, -.08], [.1, -.07], [.13, 0], [.09, .04]], n: 12, col: FR, cols: [FR, AD, FR] }));
-    ctx.glow(cup, 'core', ball(.08, ctx.Wt, 8), M([0, .05, 0]));
+    const cup = seg('cup', torso, [0, .5, -.2], [-.3, 0, 0]);
+    cup.soup.add(lathe({ prof: [[0, -.14], [.15, -.12], [.2, 0], [.14, .06]], n: 14, col: FR, cols: [FR, AD, FR] }));
+    ctx.glow(cup, 'core', ball(.13, ctx.Wt, 10), M([0, .08, 0]));
     for (let i = 0; i < 6; i++) {
-      const a = i / 6 * Math.PI * 2, p = seg('pet' + i, cup, [Math.sin(a) * .1, 0, Math.cos(a) * .1], [0, a, 0], 'YXZ');
-      p.soup.add(leaf(.4, .24, .022, i % 2 ? A : PAL.boost.clone().lerp(H, .45), { rib: AD }), M([0, 0, 0], [-.15, 0, 0]));
+      const a = i / 6 * Math.PI * 2, p = seg('pet' + i, cup, [Math.sin(a) * .16, 0, Math.cos(a) * .16], [0, a, 0], 'YXZ');
+      p.soup.add(leaf(.74, .42, .026, i % 2 ? A : PAL.boost.clone().lerp(H, .45), { rib: AD }), M([0, 0, 0], [-.15, 0, 0]));
     }
     const head = seg('head', torso, [0, .53, .06]);
     { const s = head.soup;
@@ -71,7 +71,7 @@ export default {
     head.soup.add(glow(lathe({ prof: [[.102, .05], [.102, .075]], arc: 1.3, a0: Math.PI / 2 - .65, n: 8, col: PAL.light, lines: false, outline: false })));
     for (const sd of [1, -1]) solArm(ctx, sd, { pos: [.32, .36, 0], r: .085, la: .26, lf: .26, rz: .25, noLeaf: sd < 0 });
     ctx.mount(ctx.S.handR, 'handR', [0, -.075, .015], [Math.PI / 2, 0, 0], { plate: false });
-    anchor(cup, 'pollen', [0, .08, 0]);
+    anchor(cup, 'pollen', [0, .14, 0]);
     ctx.idleHandY = .6;
   },
   scene(X) {

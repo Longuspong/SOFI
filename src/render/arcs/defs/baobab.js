@@ -1,4 +1,4 @@
-// Baobab – Referenzmodell aus dem ARC-Designsystem (Seite „Baobab“), Look abgenommen.
+// Baobab – Referenzmodell aus dem ARC-Designsystem (Seite „Baobab“) · Stilfassung 2 (design/arc-modelle/defs/baobab-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -39,7 +39,7 @@ WEAPONS.schildstoss = {
 /* ARC – Baobab (Solaris · Bastion · Frontliner): sehr breit, Stammrumpf, Wurzelfüße, Blätterkrone als Schulterschirm */
 export default {
   id: 'sol-baobab',
-  name: 'Baobab', code: 'SOL-01', faction: 'sol', type: 'Bastion', klass: 'Frontliner', weapon: 'schildstoss',
+  name: 'Baobab', code: 'SOL-01', faction: 'sol', type: 'Bastion', klass: 'Frontliner', weapon: 'schildstoss', v2: true, size: [1.2, 1.14, 1.2],
   abilityName: 'Wurzeln schlagen',
   pulse: { kind: 'time', max: 9, start: 3 },
   targets: [{ kind: 'enemy', x: .2, z: 1.35 }, { kind: 'ally', x: -1.3, z: -.6 }, { kind: 'ally', x: 1.1, z: -1.1 }],
@@ -48,13 +48,22 @@ export default {
   states: [{ key: 'wall', label: 'Schutzwall', type: 'info', fmt: (v, X) => X.state.ab >= 0 ? '50 % · −25 % Schaden' : '25 %' }],
   build(ctx) {
     const { seg, anchor, H, FR, RC, A, AD, F } = ctx;
-    const hips = seg('hips', null, [0, 1, 0]);
+    const hips = seg('hips', null, [0, .52, 0]);
     { const s = hips.soup;
       s.add(lathe({ prof: [[.16, -.14], [.3, -.1], [.34, 0], [.31, .08], [.22, .12]], n: 14, col: FR, sz: .82 }));
       for (const x of [-1, 1]) s.add(ball(.12, RC, 10), M([x * .26, -.04, 0]));
       for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * Math.PI * 2; s.add(leaf(.24, .2, .03, i % 3 === 0 ? A : H, { rib: AD }), M([Math.sin(a) * .3, .04, Math.cos(a) * .25], [0, a, Math.PI - .35])); }
     }
-    for (const sd of [1, -1]) solLeg(ctx, sd, { x: .27, r: .14, lt: .26, ls: .28, foot: 1.6 });
+    // Wurzelsockel (Körperbau statt Beine): Stamm verbreitert sich zum Boden, Wurzeln greifen nach außen
+    { const s = hips.soup, MY = (p, rx, ry) => new THREE.Matrix4().compose(V(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')), V(1, 1, 1));
+      s.add(lathe({ prof: [[.52, -.52], [.5, -.47], [.38, -.36], [.3, -.2], [.27, -.1]], n: 16, col: FR, cols: [RC, FR, FR, H], sz: .9 }));
+      if (DETAIL) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; s.add(slab([[-.03, -.16], [.03, -.16], [.035, .1], [0, .14], [-.035, .1]], .02, { col: i % 2 ? H : FR }), MY([Math.sin(a) * .36, -.33, Math.cos(a) * .33], .5, a)); }
+      for (let i = 0; i < 7; i++) {
+        const a = (i + .3) / 7 * Math.PI * 2, len = .42 + (i % 3) * .07;
+        s.add(lathe({ prof: [[.085, 0], [.075, len * .3], [.05, len * .65], [.018, len * .95], [0, len]], n: 7, col: i % 2 ? FR : RC, cols: [FR, FR, A, A] }), MY([Math.sin(a) * .4, -.47, Math.cos(a) * .36], Math.PI / 2 - .12, a));
+      }
+      s.add(torus(.36, .42, .05, A, { n: 16 }), M([0, -.44, 0], [0, 0, 0], [1, 1, .9]));
+    }
     const torso = seg('torso', hips, [0, .1, 0]);
     { const s = torso.soup;
       s.add(lathe({ prof: [[.22, 0], [.32, .1], [.38, .3], [.38, .5], [.33, .62], [.22, .68], [.12, .7]], n: 18, col: H, cols: [FR, H, H, H, H, FR], sx: 1.12, sz: .92 }));
@@ -69,13 +78,14 @@ export default {
       if (DETAIL) for (const x of [-1, 1]) cable(s, [[x * .1, .55, -.34], [x * .24, .62, -.24], [x * .36, .6, -.06]], .02, AD);
     }
     // Blätterkrone (Typ-Aufbau): Schirm aus 8 Blättern über den Schultern
-    const crown = seg('crown', torso, [0, .72, -.02]);
-    crown.soup.add(lathe({ prof: [[0, -.02], [.14, -.02], [.16, .02], [.1, .06], [0, .07]], n: 12, col: FR, cols: [FR, FR, A, A] }));
+    const crown = seg('crown', torso, [0, .74, -.04]);
+    crown.soup.add(lathe({ prof: [[0, -.03], [.2, -.03], [.23, .03], [.14, .09], [0, .1]], n: 14, col: FR, cols: [FR, FR, A, A] }));
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; crown.soup.add(leaf(.3, .16, .02, i % 2 ? H : A, { rib: false }), new THREE.Matrix4().compose(V(Math.sin(a) * .08, .08, Math.cos(a) * .07), new THREE.Quaternion().setFromEuler(new THREE.Euler(.35, a, 0, 'YXZ')), V(1, 1, 1))); }
     for (let i = 0; i < 8; i++) {
       const a = (i + .5) / 8 * Math.PI * 2;
-      const c = seg('crown' + i, crown, [Math.sin(a) * .12, .02, Math.cos(a) * .1], [0, a, 0], 'YXZ');
-      c.soup.add(leaf(.46, .26, .03, i % 2 ? A : H, { rib: AD }), M([0, 0, 0], [Math.PI / 2 - .25, 0, 0]));
-      if (F.extra) c.soup.add(leaf(.32, .18, .025, H, { rib: false }), M([0, -.03, .04], [Math.PI / 2 - .1, 0, 0]));
+      const c = seg('crown' + i, crown, [Math.sin(a) * .18, .03, Math.cos(a) * .15], [0, a, 0], 'YXZ');
+      c.soup.add(leaf(.64, .34, .032, i % 2 ? A : H, { rib: AD }), M([0, 0, 0], [Math.PI / 2 - .3, 0, 0]));
+      c.soup.add(leaf(.4, .22, .024, i % 2 ? H : PAL.sol.clone().lerp(H, .5), { rib: false }), M([0, -.035, .06], [Math.PI / 2 - .15, 0, 0]));
       c.i = i;
     }
     const head = seg('head', torso, [0, .66, .2]);
@@ -100,8 +110,7 @@ export default {
   ability(X, t) { return t < 4.3; },
   pose(P, X) {
     const st = X.state, rooted = st.ab >= 0 ? clamp(Math.min(st.ab / .4, (4.3 - st.ab) / .3)) : 0;
-    P.hipY -= .05 * rooted; P.leg.L[1] += .2 * rooted; P.leg.R[1] += .2 * rooted; P.leg.L[0] -= .1 * rooted; P.leg.R[0] -= .1 * rooted;
-    P.legZ.L = .1 * rooted; P.legZ.R = -.1 * rooted;
+    P.hipY -= .03 * rooted;
     P.arm.L[0] -= .5; P.fore.L -= .5; P.arm.L[2] += .25;
     if (st.auto && st.module) { const a = st.atk, k = a < .16 ? ease(a / .16) : 1 - ease(clamp((a - .16) / .4)); P.arm.L[0] -= .7 * k; P.fore.L += .35 * k; P.torso[1] -= .2 * k; P.leg.L[0] -= .15 * k; }
     X.rooted = rooted;

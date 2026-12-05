@@ -1,4 +1,4 @@
-// Tendril – Referenzmodell aus dem ARC-Designsystem (Seite „Tendril“), Look abgenommen.
+// Tendril – Referenzmodell aus dem ARC-Designsystem (Seite „Tendril“) · Stilfassung 2 (design/arc-modelle/defs/tendril-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -50,7 +50,7 @@ WEAPONS.rankenhaken = {
 /* ARC – Tendril (Solaris · Warden · Frontliner): schlank und lang, gebogene Haltung, Rankenbündel am Rücken */
 export default {
   id: 'sol-tendril',
-  name: 'Tendril', code: 'SOL-02', faction: 'sol', type: 'Warden', klass: 'Frontliner', weapon: 'rankenhaken',
+  name: 'Tendril', code: 'SOL-02', faction: 'sol', type: 'Warden', klass: 'Frontliner', weapon: 'rankenhaken', v2: true, size: [1.14, 1.1, 1.14],
   abilityName: 'Einholen',
   pulse: { kind: 'attack', max: 4, start: 1 },
   targets: [{ kind: 'enemy', x: -.3, z: 1.5 }, { kind: 'enemy', x: .9, z: 3.6 }, { kind: 'ally', x: -1.2, z: -.2 }],
@@ -59,13 +59,23 @@ export default {
   states: [{ key: 'partner', type: 'toggle', label: 'Partner', value: true, parse: v => v === 'true', opts: [['true', 'Daneben'], ['false', 'Keiner']], fmt: v => v ? 'Bindung +20 %' : 'ohne Bindung' }],
   build(ctx) {
     const { seg, anchor, H, FR, RC, A, AD, F } = ctx;
-    const hips = seg('hips', null, [0, 1, 0]);
+    const hips = seg('hips', null, [0, .64, 0]);
     { const s = hips.soup;
       s.add(lathe({ prof: [[.1, -.1], [.17, -.07], [.19, 0], [.16, .07], [.11, .09]], n: 12, col: FR, sz: .8 }));
       for (const x of [-1, 1]) s.add(ball(.075, RC, 8), M([x * .15, -.03, 0]));
       if (DETAIL) for (let i = 0; i < 4; i++) { const a = (i + .5) / 4 * Math.PI * 2; s.add(leaf(.18, .12, .02, i % 2 ? A : H, { rib: AD }), M([Math.sin(a) * .17, .02, Math.cos(a) * .14], [0, a, Math.PI - .3])); }
     }
-    for (const sd of [1, -1]) solLeg(ctx, sd, { x: .15, r: .085, lt: .44, ls: .48, foot: 1.0 });
+    // Rankenfuß (Körperbau): sich verjüngender Strunk, 7 Ranken kriechen zum Boden und rollen sich ein
+    { const s = hips.soup;
+      s.add(lathe({ prof: [[.05, -.5], [.12, -.36], [.16, -.18], [.17, -.06]], n: 12, col: H, cols: [FR, H, H], sz: .9 }));
+      if (DETAIL) for (const y of [-.32, -.16]) s.add(torus(.13 + y * .1, .16 + y * .1, .02, AD, { n: 12 }), M([0, y, 0]));
+      for (let i = 0; i < 7; i++) {
+        const a = (i + .5) / 7 * Math.PI * 2 + .2, c = Math.cos(a), sn = Math.sin(a), R = i % 2 ? .5 : .42;
+        const p = [[c * .12, -.14, sn * .12], [c * .3, -.4, sn * .3], [c * R * .8, -.57, sn * R * .8], [c * R, -.62, sn * R], [c * (R + .07), -.57, sn * (R + .07)], [c * (R + .05), -.52, sn * (R + .05)]];
+        cable(s, p, i % 2 ? .05 : .062, i % 3 ? H : FR);
+        if (DETAIL || i % 2) s.add(leaf(.14, .08, .015, i % 2 ? A : H, { rib: false }), M(p[2], [0, -a + Math.PI / 2, -1.2]));
+      }
+    }
     const torso = seg('torso', hips, [0, .08, 0], [.32, 0, 0]);
     { const s = torso.soup;
       s.add(lathe({ prof: [[.08, 0], [.11, .1], [.12, .2]], n: 10, col: RC }));
@@ -75,13 +85,13 @@ export default {
       if (DETAIL) s.add(sevenSeg('02', .035, PAL.ink), M([0, .33, .21], [-.12, 0, 0]));
       s.add(torus(.06, .12, .035, FR, { n: 12 }), M([0, .6, 0]));
       // Rankenbündel (Typ-Aufbau): Köcher am Rücken, Ranken quellen oben heraus
-      s.add(lathe({ prof: [[0, .16], [.1, .18], [.12, .4], [.1, .6], [.06, .64]], n: 10, col: FR, sz: .8 }), M([0, 0, -.2]));
+      s.add(lathe({ prof: [[0, .16], [.14, .18], [.17, .44], [.14, .66], [.09, .7]], n: 12, col: FR, sz: .8 }), M([0, 0, -.24]));
       if (DETAIL) for (const y of [.3, .46]) s.add(torus(.11, .13, .02, A, { n: 10 }), M([0, y, -.2], [0, 0, 0], [1, 1, .8]));
       const vines = [[-.05, .4], [.04, .55], [.09, .3], [-.08, .2], [0, .7]];
       vines.forEach(([dx, bend], i) => {
-        const p = [[dx, .6, -.2]]; for (let k = 1; k <= 4; k++) { const u = k / 4; p.push([dx * (1 + u * 2) + Math.sin(k * 1.3 + i) * .03, .6 + Math.sin(u * 2.2) * (.14 + bend * .1), -.2 - u * (.16 + bend * .12)]); }
-        cable(s, p, .018 - i * .001, i % 2 ? AD : PAL.sol);
-        if (DETAIL || i < 2) s.add(leaf(.12, .07, .015, i % 2 ? A : H, { rib: false }), M(p[4], [-2.2, i, 0]));
+        const p = [[dx, .66, -.24]]; for (let k = 1; k <= 4; k++) { const u = k / 4; p.push([dx * (1 + u * 4) + Math.sin(k * 1.3 + i) * .05, .66 + Math.sin(u * 2.2) * (.3 + bend * .22), -.24 - u * (.3 + bend * .26)]); }
+        cable(s, p, .03 - i * .002, i % 2 ? AD : PAL.sol);
+        s.add(leaf(.2, .12, .018, i % 2 ? A : H, { rib: false }), M(p[4], [-2.2, i, 0]));
       });
     }
     const head = seg('head', torso, [0, .62, .06], [-.3, 0, 0]);

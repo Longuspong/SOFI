@@ -1,4 +1,4 @@
-// Kaliber – Referenzmodell aus dem ARC-Designsystem (Seite „Kaliber“), Look abgenommen.
+// Kaliber – Referenzmodell aus dem ARC-Designsystem (Seite „Kaliber“) · Stilfassung 2 (design/arc-modelle/defs/kaliber-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -58,7 +58,7 @@ WEAPONS.bolzengewehr = {
 /* ARC – Kaliber (Factory 10 · Sniper · DPS): schlank, kniet beim Schießen, Zielsensor am Kopf */
 export default {
   id: 'f10-kaliber',
-  name: 'Kaliber', code: 'F10-03', faction: 'f10', type: 'Sniper', klass: 'DPS', weapon: 'bolzengewehr',
+  name: 'Kaliber', code: 'F10-03', faction: 'f10', type: 'Sniper', klass: 'DPS', weapon: 'bolzengewehr', v2: true, size: [.94, .96, .94],
   abilityName: 'Präzisionsschuss',
   pulse: { kind: 'attack', max: 4, start: 1 },
   targets: [{ kind: 'enemy', x: .3, z: 3.1 }],
@@ -74,7 +74,15 @@ export default {
       if (DETAIL) s.add(stripes(.18, .035, .022, A, PAL.ink), M([0, -.15, .17], [.2, 0, 0]));
       for (const x of [-1, 1]) { s.add(prism({ r: .075, h: .08, n: 10, col: RC, c: .012 }), M([x * .2, -.03, 0], [0, 0, Math.PI / 2])); s.add(block({ w: .04, h: .16, d: .2, col: H, c: .012 }), M([x * .25, -.08, 0], [0, 0, x * .15])); }
     }
-    for (const sd of [1, -1]) f10Leg(ctx, sd, { x: .2, w: .13, lt: .4, ls: .4, num: sd > 0 ? '03' : null });
+    for (const sd of [1, -1]) f10Leg(ctx, sd, { x: .24, w: .12, lt: .4, ls: .4, num: sd > 0 ? '03' : null });
+    // Stützbein (Körperbau): starr nach hinten unten, Teleskop mit Bodenteller
+    { const s = hips.soup, a = .62, L1 = .58;
+      s.add(block({ w: .14, h: .16, d: .14, col: FR, c: .02 }), M([0, .02, -.16]));
+      s.add(block({ w: .1, h: L1, d: .1, col: FR, c: .02 }), M([0, -Math.cos(a) * L1 / 2, -.18 - Math.sin(a) * L1 / 2], [a, 0, 0]));
+      s.add(block({ w: .12, h: L1 * .7, d: .05, col: H, c: .012 }), M([0, -Math.cos(a) * L1 * .45, -.18 - Math.sin(a) * L1 * .45 - .05], [a, 0, 0]));
+      s.add(prism({ r: .04, h: .5, n: 8, col: RC, c: .006 }), M([0, -Math.cos(a) * (L1 + .2), -.18 - Math.sin(a) * (L1 + .2)], [a, 0, 0]));
+      s.add(prism({ r: .1, h: .04, n: 10, col: FR, c: .008, cap: A }), M([0, -Math.cos(a) * L1 - .4, -.18 - Math.sin(a) * L1 - .33]));
+    }
     const torso = seg('torso', hips, [0, .08, 0]);
     { const s = torso.soup;
       s.add(prism({ r: .13, h: .12, n: 10, col: RC, c: .015 }), M([0, .05, 0]));
@@ -106,12 +114,12 @@ export default {
       s.add(glow(block({ w: .11, h: .016, d: .012, col: PAL.light, c: .003, lines: false })), M([0, .08, .124]));
       s.add(block({ w: .04, h: .05, d: .2, td: .6, col: A, c: .01 }), M([0, .18, -.01]));
       s.add(block({ w: .08, h: .06, d: .1, col: FR, c: .012 }), M([-.13, .1, .02]));
-      s.add(prism({ r: .032, h: .12, n: 8, col: FR, c: .006 }), M([-.17, .11, .08], XZ));
-      s.add(prism({ r: .038, h: .025, n: 8, col: RC }), M([-.17, .11, .14], XZ));
+      s.add(prism({ r: .06, h: .28, n: 10, col: FR, c: .008 }), M([-.19, .12, .1], XZ)); s.add(block({ w: .1, h: .1, d: .14, col: H, c: .012 }), M([-.19, .12, -.04]));
+      s.add(prism({ r: .07, h: .04, n: 10, col: RC }), M([-.19, .12, .25], XZ)); s.add(prism({ r: .075, h: .02, n: 10, col: A }), M([-.19, .12, .05], XZ));
       if (DETAIL) { s.add(prism({ r: .006, h: .2, n: 5, col: FR }), M([.08, .26, -.06], [0, 0, -.2])); s.add(glow(block({ w: .02, h: .02, d: .02, col: PAL.light, c: .004, lines: false })), M([.1, .36, -.06])); }
     }
-    ctx.glow(head, 'sensor', prism({ r: .03, h: .006, n: 8, col: ctx.Wt }), M([-.17, .11, .155], XZ));
-    anchor(head, 'sensor', [-.17, .11, .16]);
+    ctx.glow(head, 'sensor', prism({ r: .055, h: .006, n: 10, col: ctx.Wt }), M([-.19, .12, .272], XZ));
+    anchor(head, 'sensor', [-.19, .12, .28]);
     for (const sd of [1, -1]) f10Arm(ctx, sd, { pos: [.32, .52, 0], w: .1, la: .3, lf: .3 });
     ctx.arm.b += .02;
   },

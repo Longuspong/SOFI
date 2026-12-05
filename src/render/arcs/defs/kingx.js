@@ -1,4 +1,4 @@
-// Kingx – Referenzmodell aus dem ARC-Designsystem (Seite „Kingx“), Look abgenommen.
+// Kingx – Referenzmodell aus dem ARC-Designsystem (Seite „Kingx“) · Stilfassung 2 (design/arc-modelle/defs/kingx-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -54,7 +54,7 @@ WEAPONS.trennschleifer = {
 /* ARC – Kingx (Factory 10 · Berserker · Frontliner): vorgebeugt, lange Arme, Abluftschlitze glühen mit sinkendem Leben */
 export default {
   id: 'f10-kingx',
-  name: 'Kingx', code: 'F10-05', faction: 'f10', type: 'Berserker', klass: 'Frontliner', weapon: 'trennschleifer',
+  name: 'Kingx', code: 'F10-05', faction: 'f10', type: 'Berserker', klass: 'Frontliner', weapon: 'trennschleifer', v2: true, size: [1.16, 1.06, 1.16],
   abilityName: 'Überdrehen',
   pulse: { kind: 'attack', max: 5, start: 2 },
   targets: [{ kind: 'enemy', x: .1, z: 1.25 }],
@@ -70,7 +70,7 @@ export default {
       if (DETAIL) s.add(stripes(.22, .04, .025, A, PAL.ink), M([0, -.18, .2], [.25, 0, 0]));
       for (const x of [-1, 1]) { s.add(prism({ r: .095, h: .1, n: 10, col: RC, c: .015 }), M([x * .25, -.04, 0], [0, 0, Math.PI / 2])); s.add(block({ w: .05, h: .2, d: .26, col: H, c: .015 }), M([x * .31, -.1, 0], [0, 0, x * .18])); }
     }
-    for (const sd of [1, -1]) f10Leg(ctx, sd, { x: .25, w: .15, lt: .36, ls: .38, foot: [.24, .34], num: sd > 0 ? '05' : null });
+    for (const sd of [1, -1]) f10Leg(ctx, sd, { x: .27, w: .16, lt: .27, ls: .29, foot: [.24, .34], num: sd > 0 ? '05' : null });
     const torso = seg('torso', hips, [0, .1, 0], [.42, 0, 0]);
     { const s = torso.soup;
       s.add(prism({ r: .16, h: .14, n: 10, col: RC, c: .015 }), M([0, .06, 0]));
@@ -88,7 +88,7 @@ export default {
       // Rücken: Abluftkasten
       s.add(block({ w: .48, h: .32, d: .16, tw: .9, col: FR, c: .03 }), M([0, .5, -.28]));
       s.add(block({ w: .38, h: .22, d: .03, col: RC, c: .008 }), M([0, .52, -.37]));
-      for (const x of [-1, 1]) { s.add(prism({ r: .045, h: .2, n: 8, col: FR, c: .008 }), M([x * .14, .72, -.32], [-.4, 0, 0])); s.add(prism({ r: .05, h: .03, n: 8, col: RC, cap: PAL.ink }), M([x * .14, .81, -.36], [-.4, 0, 0])); anchor(torso, 'stack' + x, [x * .14, .84, -.37]); }
+      for (const x of [-1, 1]) { s.add(prism({ r: .07, h: .44, n: 8, col: FR, c: .01 }), M([x * .15, .8, -.38], [-.4, 0, 0])); s.add(prism({ r: .08, h: .05, n: 8, col: RC, cap: PAL.ink }), M([x * .15, 1.0, -.47], [-.4, 0, 0])); s.add(block({ w: .02, h: .2, d: .08, col: A, c: .004 }), M([x * .225, .82, -.39], [-.4, 0, 0])); anchor(torso, 'stack' + x, [x * .15, 1.03, -.48]); }
       if (F.fins) for (const x of [-1, 1]) s.add(block({ w: .025, h: .3, d: .18, oz: -.1, col: H, c: .008 }), M([x * .2, .62, -.38], [-.6, 0, x * .2]));
       if (DETAIL) { cable(s, [[.2, .66, -.3], [.36, .7, -.16], [.42, .62, -.02]], .02, PAL.ink); cable(s, [[-.2, .66, -.3], [-.36, .7, -.16], [-.42, .62, -.02]], .02, PAL.ink); }
       for (const x of [-1, 1]) s.add(block({ w: .26, h: .1, d: .34, tw: .8, col: x > 0 ? A : H, c: .025 }), M([x * .4, .7, -.02], [0, 0, -x * .3]));
@@ -106,7 +106,7 @@ export default {
       s.add(block({ w: .05, h: .08, d: .24, td: .5, col: A, c: .012 }), M([0, .16, -.02]));
     }
     for (const sd of [1, -1]) {
-      const a = f10Arm(ctx, sd, { pos: [.42, .6, 0], w: .12, la: .36, lf: .38, rx: -.35, rz: .12, fx: -.5, noPlate: true });
+      const a = f10Arm(ctx, sd, { pos: [.46, .6, 0], w: .16, la: .46, lf: .5, rx: -.35, rz: .12, fx: -.5, noPlate: true });
       ctx.mount(a.fa, 'fore' + (sd > 0 ? 'L' : 'R'), [sd * .075, -.2, 0], [0, sd * Math.PI / 2, 0], { size: .08 });
     }
   },

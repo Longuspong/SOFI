@@ -1,4 +1,4 @@
-// Flare – Referenzmodell aus dem ARC-Designsystem (Seite „Flare“), Look abgenommen.
+// Flare – Referenzmodell aus dem ARC-Designsystem (Seite „Flare“) · Stilfassung 2 (design/arc-modelle/defs/flare-neu.js), Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
@@ -34,7 +34,7 @@ WEAPONS.lichtbogenwerfer = {
 /* ARC – Flare (Solaris · Conduit · DPS): leicht gebaut, Spulenkranz auf den Schultern */
 export default {
   id: 'sol-flare',
-  name: 'Flare', code: 'SOL-04', faction: 'sol', type: 'Conduit', klass: 'DPS', weapon: 'lichtbogenwerfer',
+  name: 'Flare', code: 'SOL-04', faction: 'sol', type: 'Conduit', klass: 'DPS', weapon: 'lichtbogenwerfer', v2: true, size: [.92, .96, .92],
   abilityName: 'Sonnenkette',
   pulse: { kind: 'time', max: 7, start: 3 },
   targets: [{ kind: 'enemy', x: .2, z: 2.0 }, { kind: 'enemy', x: 1.2, z: 2.5 }, { kind: 'enemy', x: -.8, z: 2.6 }, { kind: 'enemy', x: .4, z: 3.3 }, { kind: 'enemy', x: -1.7, z: 3.2 }, { kind: 'enemy', x: 1.8, z: 3.5 }],
@@ -43,13 +43,19 @@ export default {
   states: [{ key: 'status', label: 'Gegner mit Status', min: 0, max: 3, step: 1, value: 1, thumb: 'element-fire', fmt: v => `${v} · Kette ${2 + v} Sprünge` }],
   build(ctx) {
     const { seg, anchor, H, FR, RC, A, AD, F } = ctx;
-    const hips = seg('hips', null, [0, 1, 0]);
+    const hips = seg('hips', null, [0, .82, 0]);
     { const s = hips.soup;
       s.add(lathe({ prof: [[.09, -.1], [.15, -.07], [.17, 0], [.14, .07], [.1, .09]], n: 12, col: FR, sz: .8 }));
       for (const x of [-1, 1]) s.add(ball(.07, RC, 8), M([x * .14, -.03, 0]));
       if (DETAIL) for (let i = 0; i < 4; i++) { const a = (i + .5) / 4 * Math.PI * 2; s.add(leaf(.16, .11, .02, i % 2 ? A : H, { rib: AD }), M([Math.sin(a) * .15, .02, Math.cos(a) * .12], [0, a, Math.PI - .3])); }
     }
-    for (const sd of [1, -1]) solLeg(ctx, sd, { x: .14, r: .08, lt: .4, ls: .42, foot: .95 });
+    // Schwebekörper (Körperbau): Knospe mit Wurzelspitze, darunter schwebt ein Leuchtring über dem Boden
+    { const s = hips.soup;
+      s.add(lathe({ prof: [[0, -.52], [.05, -.42], [.11, -.26], [.15, -.12], [.16, -.06]], n: 12, col: H, cols: [FR, H, H, H], sz: .9 }));
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; s.add(leaf(.24, .12, .018, i % 2 ? A : H, { rib: AD }), M([Math.sin(a) * .1, -.14, Math.cos(a) * .1], [0, a, Math.PI - .55])); }
+      if (DETAIL) s.add(torus(.1, .13, .018, AD, { n: 12 }), M([0, -.3, 0]));
+    }
+    ctx.glow(hips, 'float', torus(.2, .25, .02, ctx.Wt, { n: 16 }), M([0, -.7, 0]));
     const torso = seg('torso', hips, [0, .08, 0], [.06, 0, 0]);
     { const s = torso.soup;
       s.add(lathe({ prof: [[.07, 0], [.1, .1], [.1, .18]], n: 10, col: RC }));
@@ -63,11 +69,12 @@ export default {
     // Spulenkranz (Typ-Aufbau): Ring über den Schultern mit Spulenwicklungen und Leuchtsegmenten
     const coil = seg('coil', torso, [0, .5, -.02]);
     { const s = coil.soup;
-      s.add(torus(.3, .34, .035, FR, { n: 20 }), M([0, 0, 0], [0, 0, 0], [1, 1, .8]));
-      for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * Math.PI * 2; s.add(lathe({ prof: [[.03, -.035], [.045, -.025], [.045, .025], [.03, .035]], n: 8, col: i % 2 ? A : AD }), M([Math.sin(a) * .32, 0, Math.cos(a) * .32 * .8], [0, a, Math.PI / 2])); }
+      s.add(torus(.54, .6, .05, FR, { n: 24 }), M([0, 0, 0], [0, 0, 0], [1, 1, .8]));
+      for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * Math.PI * 2; s.add(lathe({ prof: [[.05, -.06], [.08, -.045], [.08, .045], [.05, .06]], n: 8, col: i % 2 ? A : AD }), M([Math.sin(a) * .57, 0, Math.cos(a) * .57 * .8], [0, a, Math.PI / 2])); }
+      for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + .4; s.add(block({ w: .03, h: .03, d: .5, col: FR, c: .006 }), M([Math.sin(a) * .3, -.02, Math.cos(a) * .24], [0, a, 0])); }
       for (const x of [-1, 1]) s.add(block({ w: .04, h: .1, d: .04, col: FR, c: .006 }), M([x * .2, -.05, -.05]));
     }
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ctx.glow(coil, 'coil', block({ w: .05, h: .012, d: .012, col: ctx.Wt, c: 0, lines: false }), M([Math.sin(a) * .32, .02, Math.cos(a) * .32 * .8], [0, a + Math.PI / 2, 0])); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ctx.glow(coil, 'coil', block({ w: .09, h: .016, d: .016, col: ctx.Wt, c: 0, lines: false }), M([Math.sin(a) * .57, .05, Math.cos(a) * .57 * .8], [0, a + Math.PI / 2, 0])); }
     const head = seg('head', torso, [0, .56, .04]);
     { const s = head.soup;
       s.add(lathe({ prof: [[.06, 0], [.085, .03], [.085, .1], [.06, .14], [0, .15]], n: 12, col: H }));
