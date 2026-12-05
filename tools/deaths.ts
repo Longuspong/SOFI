@@ -1,4 +1,4 @@
-// Analyse: Wer stirbt wann? Ohne Kernschmelze.  npm run deaths [-- --n=600]
+// Analyse: Wer stirbt wann? Ohne Kernschmelze.  npm run deaths [-- --n=600 --size=6]
 // Zufällige Squads (6 aus den 12 MVP-ARCs, zufällige Battleframes, automatisch aufgestellt) gegeneinander.
 import { createBattle, step } from '../src/sim/battle';
 import { autoFormation } from '../src/sim/formation';
@@ -8,6 +8,7 @@ import type { ArcClass, Battleframe } from '../src/sim/defs';
 
 const N = Number(process.argv.find((a) => a.startsWith('--n='))?.split('=')[1] ?? 600);
 const LIMIT_MS = 600_000;
+const SIZE = Number(process.argv.find((a) => a.startsWith('--size='))?.split('=')[1] ?? 6);
 const FRAMES: Battleframe[] = ['heavy', 'balanced', 'assault'];
 const CLASSES: ArcClass[] = ['frontliner', 'dps', 'support'];
 const rng = new Rng(4242);
@@ -17,7 +18,7 @@ const pick = <T>(xs: T[], n: number): T[] => {
   while (out.length < n) out.push(pool.splice(rng.int(pool.length), 1)[0]!);
   return out;
 };
-const squad = () => autoFormation(pick(ALL_ARCS, 6).map((arc) => ({ arc, frame: FRAMES[rng.int(3)]! })));
+const squad = () => autoFormation(pick(ALL_ARCS, SIZE).map((arc) => ({ arc, frame: FRAMES[rng.int(3)]! })));
 
 const med = (xs: number[]) => {
   if (!xs.length) return NaN;
@@ -113,7 +114,7 @@ for (let i = 0; i < N; i++) {
   }
 }
 
-console.log(`\n${N} Kämpfe ohne Kernschmelze, ${unresolved} nach ${LIMIT_MS / 1000} s ohne Ergebnis`);
+console.log(`\n${N} Kämpfe ${SIZE} gegen ${SIZE} ohne Kernschmelze, ${unresolved} nach ${LIMIT_MS / 1000} s ohne Ergebnis`);
 console.log(`Kampfdauer: Median ${sec(med(ends))} · 10 % ${sec([...ends].sort((a, b) => a - b)[Math.floor(ends.length * 0.1)]!)} · 90 % ${sec([...ends].sort((a, b) => a - b)[Math.floor(ends.length * 0.9)]!)}`);
 console.log(`Erster Tod: Median ${sec(med(firstDeath))}`);
 console.log(`1-gegen-1 am Ende (je Seite höchstens 1 ARC): in ${pct(duelTail.length, ends.length)} der Kämpfe, Dauer Median ${sec(med(duelTail))}, Ø ${(duelTailShare.reduce((a, x) => a + x, 0) / Math.max(1, duelTailShare.length)).toFixed(0)} % der Kampfdauer`);
