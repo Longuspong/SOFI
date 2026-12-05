@@ -176,16 +176,18 @@ export class ArenaView {
     this.selected = null;
     for (const u of b.units) {
       const model = buildArc(u.def.type.id, u.def.faction, u.frame, u.side, u.radius * S);
-      const mk = (color: number) => {
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ color, depthTest: false }));
+      // Feste Zeichenreihenfolge: Hintergrund, dann Leben, dann Schild. Bei gleicher renderOrder sortiert
+      // three.js nach Tiefe, und die etwas tiefer liegende Lebensleiste verschwand hinter dem Hintergrund.
+      const mk = (color: number, order: number) => {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ color, depthTest: false, depthWrite: false }));
         sp.center.set(0, 0.5);
-        sp.renderOrder = 10;
+        sp.renderOrder = order;
         model.root.add(sp);
         return sp;
       };
-      const barBg = mk(0x0b0e13);
-      const hpBar = mk(TEAM_COLORS[u.side]);
-      const spBar = mk(0x9be7ff);
+      const barBg = mk(0x0b0e13, 10);
+      const hpBar = mk(TEAM_COLORS[u.side], 11);
+      const spBar = mk(0x9be7ff, 12);
       this.scene.add(model.root);
       const facing = u.side === 0 ? 0 : Math.PI;
       this.units.set(u.id, { model, hpBar, spBar, barBg, prevX: u.x, prevY: u.y, flashUntil: 0, facing });
