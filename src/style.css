@@ -1,12 +1,83 @@
-html, body { margin: 0; height: 100%; background: #11151c; color: #e8edf3; font: 15px/1.3 system-ui, sans-serif; overflow: hidden; touch-action: none; }
-#view { display: block; width: 100vw; height: 100dvh; }
-#hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between;
-  padding: max(10px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); }
-#top { display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums; }
-#result { font-size: 18px; }
-#bottom { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; pointer-events: auto; }
-button, select { min-height: 44px; min-width: 56px; padding: 0 10px; border-radius: 12px; border: 1px solid #3a4658; background: #1d2530; color: inherit; font: inherit; }
-button:active { background: #2a3544; }
-button:disabled { opacity: 0.4; }
-#rebond:not(:disabled) { border-color: #ffe14a; color: #ffe14a; }
-#start { border-color: #3aa0ff; color: #9fd0ff; font-weight: 600; }
+/* Neutrales Gerüst; Stil kommt separat (Claude Design). Farben als Variablen. */
+:root {
+  --bg: #11151c; --panel: #1a212b; --panel-2: #222b37; --line: #3a4658; --text: #e8edf3; --muted: #93a1b3;
+  --team: #3aa0ff; --enemy: #ff4a4a; --accent: #ffe14a; --ok: #6fd28a;
+  --frontliner: #e0a64a; --dps: #ff6b6b; --support: #6fd2a8; --specialist: #b28cff;
+  --safe-top: max(10px, env(safe-area-inset-top)); --safe-bottom: max(12px, env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.35 system-ui, sans-serif; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; }
+[hidden] { display: none !important; }
+.mode { position: fixed; inset: 0; }
+button, select { min-height: 44px; min-width: 56px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); color: inherit; font: inherit; cursor: pointer; }
+button:active { filter: brightness(1.25); }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { border-color: var(--team); color: #9fd0ff; font-weight: 600; }
+button.small { min-height: 34px; padding: 0 10px; font-size: 13px; border-radius: 10px; }
+.rebond:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.muted { color: var(--muted); }
+.res { font-variant-numeric: tabular-nums; font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* HUD über einer 3D-Ansicht */
+.hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: var(--safe-top) 12px var(--safe-bottom); }
+.hud-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000; }
+.hud-bottom { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; pointer-events: auto; }
+#result { font-size: 18px; text-align: right; }
+.hint { align-self: center; background: #000a; padding: 6px 12px; border-radius: 999px; font-size: 13px; }
+.panel { pointer-events: auto; background: #1a212bee; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+#unit-info { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bottom) + 60px); font-size: 13px; }
+#unit-info h3 { margin: 0 0 4px; font-size: 15px; }
+.bar { height: 6px; background: #0b0e13; border-radius: 3px; overflow: hidden; margin: 2px 0 6px; }
+.bar > i { display: block; height: 100%; }
+
+/* Menü */
+#menu { display: flex; flex-direction: column; }
+#m-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: var(--safe-top) 14px 8px; border-bottom: 1px solid var(--line); }
+#m-title { font-weight: 700; font-size: 18px; }
+#m-body { flex: 1; overflow-y: auto; padding: 12px 14px 24px; }
+#tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 6px var(--safe-bottom); border-top: 1px solid var(--line); background: var(--panel); }
+#tabs button { border: none; background: transparent; font-size: 13px; min-width: 0; padding: 0 2px; }
+#tabs button.active { color: var(--team); font-weight: 700; background: var(--panel-2); }
+h2 { font-size: 16px; margin: 18px 0 8px; }
+h2:first-child { margin-top: 0; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+.card .grow { flex: 1; min-width: 0; }
+.card .title { font-weight: 600; }
+.card .sub { color: var(--muted); font-size: 13px; }
+.card.selected { border-color: var(--team); }
+.card.locked { opacity: 0.5; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+.cls-frontliner { color: var(--frontliner); border-color: var(--frontliner); }
+.cls-dps { color: var(--dps); border-color: var(--dps); }
+.cls-support { color: var(--support); border-color: var(--support); }
+.cls-specialist { color: var(--specialist); border-color: var(--specialist); }
+.seg { display: flex; gap: 6px; }
+.seg button.active { border-color: var(--team); color: #9fd0ff; }
+
+/* Sternkarte */
+#starmap { position: relative; height: 56vh; min-height: 300px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
+  background: radial-gradient(circle at 30% 70%, #1d2a44 0, transparent 40%), radial-gradient(circle at 70% 30%, #3a3320 0, transparent 40%), #0a0d14; }
+#starmap .star { position: absolute; width: 2px; height: 2px; background: #fff8; border-radius: 50%; }
+#starmap .faction { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; min-width: 0; padding: 0; }
+#starmap .planet { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff3; }
+#starmap .ship { position: absolute; width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 22px solid var(--team);
+  transform: translate(-50%, -50%); transition: left 1.2s ease-in-out, top 1.2s ease-in-out; }
+
+/* Aufstellung (Hexraster als SVG) */
+.formation { width: 100%; max-width: 420px; display: block; margin: 0 auto; touch-action: manipulation; }
+.formation .cell { fill: #3aa0ff22; stroke: #3aa0ff55; }
+.formation .cell.enemy { fill: #ff4a4a22; stroke: #ff4a4a55; }
+.formation .cell.pick { fill: #3aa0ff66; }
+.formation text { font-size: 11px; fill: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+
+/* Dialog */
+#modal { position: fixed; inset: 0; background: #000a; display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+#modal .sheet { width: 100%; max-width: 560px; max-height: 88dvh; overflow-y: auto; background: var(--panel); border-radius: 18px 18px 0 0; border: 1px solid var(--line);
+  padding: 16px 16px calc(var(--safe-bottom) + 6px); }
+#modal h3 { margin: 0 0 8px; font-size: 18px; }
+#modal .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+#toast { position: fixed; left: 50%; top: calc(var(--safe-top) + 44px); transform: translateX(-50%); background: #000d; border: 1px solid var(--line);
+  padding: 8px 14px; border-radius: 12px; z-index: 20; font-size: 14px; max-width: 90vw; text-align: center; }

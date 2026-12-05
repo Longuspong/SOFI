@@ -39,6 +39,11 @@ export class ArenaView {
   private deployGrid = new THREE.Group();
   private raycaster = new THREE.Raycaster();
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  /** Landung (3.3): nur Show; Startzeit in Wanduhr-ms, null = keine Landung aktiv. */
+  private landingStart: number | null = null;
+  static readonly LANDING_MS = 1500;
+  private selected: number | null = null;
+  private selRing: THREE.Mesh;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -50,6 +55,10 @@ export class ArenaView {
     this.scene.add(sun);
     this.buildArena();
     this.buildDeployGrid();
+    this.selRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.58, 32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    this.selRing.rotation.x = -Math.PI / 2;
+    this.selRing.visible = false;
+    this.scene.add(this.selRing);
     this.resize();
     window.addEventListener('resize', () => this.resize());
   }
@@ -106,6 +115,37 @@ export class ArenaView {
     return { x: Math.round(hit.x / S), y: Math.round(-hit.z / S) };
   }
 
+  /** Startet die Landungs-Show (eigene ARCs fallen auf ihre Felder). */
+  startLanding(wallMs: number): void {
+    this.landingStart = wallMs;
+  }
+  skipLanding(): void {
+    this.landingStart = null;
+  }
+  landingDone(wallMs: number): boolean {
+    return this.landingStart === null || wallMs - this.landingStart >= ArenaView.LANDING_MS;
+  }
+
+  /** Einheit unter dem Finger (für Details, 9). */
+  pickUnit(clientX: number, clientY: number): number | null {
+    const p = this.pickGround(clientX, clientY);
+    if (!p || !this.battle) return null;
+    let best: number | null = null;
+    let bestD = 900;
+    for (const u of this.battle.units) {
+      if (!u.alive) continue;
+      const d = Math.hypot(u.x - p.x, u.y - p.y);
+      if (d < bestD) {
+        bestD = d;
+        best = u.id;
+      }
+    }
+    return best;
+  }
+  select(id: number | null): void {
+    this.selected = id;
+  }
+
   /** Nach direktem Verschieben (Aufstellung): keine Interpolation vom alten Ort. */
   syncPositions(): void {
     this.beforeStep();
@@ -114,6 +154,7 @@ export class ArenaView {
   resize(): void {
     const cw = window.innerWidth;
     const ch = window.innerHeight;
+    if (cw === 0 || ch === 0) return;
     this.renderer.setSize(cw, ch, false);
     this.camera.aspect = cw / ch;
     // Feste, schräge Ansicht von hinten oben auf die Arena; Abstand passt sich dem Seitenverhältnis an.
@@ -132,6 +173,7 @@ export class ArenaView {
     this.shots = [];
     this.eventCursor = 0;
     this.battle = b;
+    this.selected = null;
     for (const u of b.units) {
       const model = buildArc(u.def.type.id, u.def.faction, u.frame, u.side, u.radius * S);
       const mk = (color: number) => {
@@ -198,6 +240,8 @@ export class ArenaView {
     const b = this.battle;
     if (b) {
       this.consumeEvents();
+      this.selRing.visible = false;
+      if (this.landingStart !== null && wallMs - this.landingStart >= ArenaView.LANDING_MS) this.landingStart = null;
       const simMs = b.ms - TICK_MS + alpha * TICK_MS;
       for (const u of b.units) {
         const v = this.units.get(u.id)!;
@@ -208,7 +252,18 @@ export class ArenaView {
         }
         const x = v.prevX + (u.x - v.prevX) * alpha;
         const y = v.prevY + (u.y - v.prevY) * alpha;
-        root.position.set(x * S, 0, -y * S);
+        let lift = 0;
+        if (this.landingStart !== null && u.side === 0) {
+          const k = (wallMs - this.landingStart - u.id * 90) / (ArenaView.LANDING_MS - 500);
+          lift = k >= 1 ? 0 : 9 * (1 - Math.max(0, k)) ** 2;
+        }
+        root.position.set(x * S, lift, -y * S);
+        if (this.selected === u.id) {
+          this.selRing.visible = true;
+          this.selRing.position.set(x * S, 0.03, -y * S);
+          const r = u.radius * S * 1.25;
+          this.selRing.scale.set(r / 0.55, r / 0.55, 1);
+        }
         const t = b.units[u.targetId ?? -1];
         if (t && t.alive) v.facing = Math.atan2(-(t.x - u.x), (t.y - u.y));
         v.model.body.rotation.y = v.facing;

@@ -123,7 +123,22 @@
 
 Code: `src/sim` (Simulation, headless), `src/data` (Spieldaten), `src/render` (Three.js), `tests` (Vitest). Start: `npm run dev`, headless: `npm run sim`, Tests: `npm test`.
 
-Stand Bedienung im Prototyp: Aufstellung per Ziehen und Ablegen auf dem Hexraster (belegtes Feld → Tausch), „Auto“ (automatisch aufstellen), Start, Rebond-Button (Ring wilder ARCs unter der Schwelle blinkt gelb), Neu, 1×/2×. Es fehlen noch: Formationen speichern, Landung (Show), Antippen für Details.
+Stand Bedienung im Kampf: Aufstellung per Ziehen und Ablegen auf dem Hexraster (belegtes Feld → Tausch), „Auto“, Start, **Landung** (ca. 1,5 s, Antippen überspringt), Rebond-Button (Ring wilder ARCs unter der Schwelle blinkt gelb), 1×/2×, **Antippen einer Einheit zeigt Details** (Typ, Klasse, Battleframe, Leben/Schild, Waffe, Puls).
+
+**MVP Schritt 2 (5.12.2026):** Code in `src/meta` (Spielstand `state.ts`, Ökonomie `economy.ts`, Welt/Terrain-Generierung `world.ts`, headless und getestet), `src/ui` (Screens als HTML/CSS), `src/render/terrain-view.ts`.
+- Ablauf: Hauptmenü mit 5 Tabs → Sternkarte (Schiff fliegt zur Fraktion) → Areal-Menü (3 Solaris-Areale, nacheinander freigeschaltet; befreites Areal „neu erkunden“ = neues Terrain) → Terrain (Ziel antippen, Schiff fliegt hin; Schrott, Erz, Caches werden beim Ankommen eingesammelt; Rudel → Zusammensetzung und Aufstellung → Kampf) → Ergebnis (Beute, Fang, Pity, Rebond-Abklingzeit).
+- Story-Menü auf der Karte: 3 Kapitel mit Platzhaltertext, freigeschaltet mit den Arealen.
+- Squad: 3 Squads mit gespeicherter Formation (Tippen: ARC, dann Feld); jeder ARC höchstens einmal je Squad; Hangar 5. Änderungen in der Kampf-Aufstellung werden in den aktiven Squad übernommen.
+- Sammlung: Wracks reparieren/recyceln (Wahl nach 17.9), ARC-Details, Umbau mit Bauplan. Lager: Ressourcen, Caches öffnen, Baupläne recyceln. Schiff: Rebond-Status, Fangchance, Hangar, Anpassung angedeutet, Simulator (Testkampf), Spielstand zurücksetzen.
+- Spielstand in `localStorage` (Schlüssel `arc-autobattler-save-v1`), Meta-Zufall deterministisch über Spielstand-Seed + Zähler.
+
+Annahmen Schritt 2 (Platzhalter):
+- **Start-Squad:** Molok, Kingx, Kaliber, Hysterio, Trombus (Balanced). Rotor ist im MVP nicht erhältlich (nur Solaris wird gefangen).
+- **Kosten:** Reparatur 30 Schrott + 10 Erz + 10 Fraktionsressource; Umbau 20 Schrott + 20 Erz + 15 Fraktionsressource; Recyceln 16 Schrott + 6 Fraktionsressource (+ Bauplan) bzw. ×1,5 nur Ressourcen; Bauplan recyceln 5 Schrott.
+- **Funde:** Rudel-Beute je ARC 4 Schrott + 2 Fraktionsressource; 15 % Chance auf einen normalen Cache je Sieg; Schrott-Stapel 10–20, Erz 12–20.
+- **Caches:** Normal 3 Gegenstände (60/30/9/1 % gewöhnlich/ungewöhnlich/selten/sehr selten), Groß 6 (55/32/11/2 %), Deluxe 1 sehr selten + 5 (mind. ungewöhnlich). Gewöhnlich = Schrott, ungewöhnlich = Erz, selten = Fraktionsressource, sehr selten = Bauplan der Fraktion.
+- **Areale:** Lichtung (Rudel 2–3 aus Tendril/Chlora/Bloom/Flare, 4 Rudel), Wurzelhain (3–4 aus Baobab/Tendril/Chlora/Zenith, 5 Rudel), Sonnenfeld (4–5 aus allen 6, 5 Rudel). Ein Drittel Monotyp, sonst bis 3 Typen je nach Größe. Start-Squad gewinnt headless 100 % / 100 % / 94 % (eher zu leicht).
+- **Terrain:** 40 × 64 Einheiten, Wertrauschen, Farbe je Dreieck nach Höhe; Rudel-Modelle kreisen nur zur Show.
 
 Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancing prüfen):
 - **Reichweite** wird von Rand zu Rand der Kollisionskreise gemessen.

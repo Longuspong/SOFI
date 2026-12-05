@@ -29,6 +29,8 @@
 | **Squad** | Squad | Die Gruppe von ARCs, die in einen Kampf geht. | FEST |
 | **Schrott-Stapel** | **Scrap Pile** | Ressourcenfund in einem Areal, wird aufgesammelt. | FEST |
 | **Erz** | **Ore** | Ressource, die das Mutterschiff in Arealen abbaut. | FEST |
+| **Schrott** | **Scrap** | Allgemeine Ressource: aus Schrott-Stapeln, Rudel-Beute und Recyceln. MVP-Platzhalter. | FEST |
+| **Fraktionsressource** | **Faction Resource** | Eine Ressource je Fraktion für deren ARCs und Aufrüstungen. MVP: Factory 10 **Bauteile** (EN: Parts), Solaris **Lichtkristalle** (EN: Light Crystals). Namen sind Platzhalter. | FEST |
 | **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen. Stufen Normal, Groß, Deluxe. Fund im Areal, Drop von Rudeln, garantiert nach Sieg gegen ein Schiff. Geöffnet im Lager der Basis. | FEST |
 | **Lager** | **Storage** | Bereich der Basis; hier werden Loot-Caches geöffnet. | FEST |
 | **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. | FEST |

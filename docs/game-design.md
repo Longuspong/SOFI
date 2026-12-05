@@ -711,6 +711,12 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Alle drei Battleframes sind über die 12 ARCs abgedeckt (jeder Typ hat Heavy, Balanced, Assault)
 - Eine Operator-Fähigkeit
 
+**Umsetzung Schritt 2 [FEST, 5.12.2026]:**
+- **Hauptmenü: 5 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Auswahl der ARCs, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, Wracks reparieren/recyceln, Umbau), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet).
+- **Start:** 5 Factory-10-ARCs in Balanced (Hangar 5). Die Sternkarte zeigt Factory 10 und Solaris; spielbar ist im MVP **Solaris** mit **3 Arealen**. Dort leben Rudel aus Solaris-ARCs, die man fangen kann.
+- **Ressourcen (Platzhalter):** **Schrott** (allgemein: Stapel, Rudel-Beute, Recyceln), **Erz** (Abbau mit dem Schiff), je Fraktion eine **Fraktionsressource** (Factory 10: **Bauteile**, Solaris: **Lichtkristalle**). Kosten und Mengen sind Platzhalter (`src/meta/economy.ts`).
+- **Terrain:** prozedural je Areal (Seed), Low-Poly. Ziel antippen → Schiff fliegt hin. Darauf: sichtbare wilde Rudel (Antippen → Zusammensetzung und Aufstellung → Kampf), Schrott-Stapel, Erz-Vorkommen, Loot-Caches. Rätsel kommen später. Fortschritt wird im Browser gespeichert.
+
 ---
 
 ## 11. Offene Punkte (nächste Sitzungen)

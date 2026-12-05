@@ -1,0 +1,193 @@
+// Spielstand (Meta-Game, game-design 3.2 und 10): rein, serialisierbar, ohne DOM.
+// Gespeichert wird im Browser (kein Backend, tech-and-style 5).
+import type { Battleframe, Faction } from '../sim/defs';
+import { Rng } from '../sim/rng';
+import { arcById } from '../data/index';
+import { initialCatchState, type CatchState } from './catch';
+
+export type ResourceKey = 'scrap' | 'ore' | 'parts' | 'crystals';
+export const RESOURCE_KEYS: ResourceKey[] = ['scrap', 'ore', 'parts', 'crystals'];
+export const RESOURCE_NAMES: Record<ResourceKey, string> = {
+  scrap: 'Schrott',
+  ore: 'Erz',
+  parts: 'Bauteile',
+  crystals: 'Lichtkristalle',
+};
+/** Fraktionsressource je Fraktion (Platzhalter, game-design 10). */
+export const FACTION_RESOURCE: Record<Faction, ResourceKey> = { factory10: 'parts', solaris: 'crystals' };
+
+export type Resources = Record<ResourceKey, number>;
+export type CacheTier = 'normal' | 'large' | 'deluxe';
+
+export interface OwnedArc {
+  uid: number;
+  arcId: string;
+  frame: Battleframe;
+}
+export interface Wreck {
+  uid: number;
+  arcId: string;
+  frame: Battleframe;
+}
+export interface LootCache {
+  uid: number;
+  faction: Faction;
+  tier: CacheTier;
+}
+export interface FormationSlot {
+  uid: number;
+  col: number;
+  row: number;
+}
+export interface Squad {
+  name: string;
+  /** Aufstellung der ARCs (uid → Hexfeld). Reihenfolge = Squad. */
+  formation: FormationSlot[];
+}
+export interface ArealProgress {
+  /** Erkundung (neuer Durchgang = neues Terrain). */
+  run: number;
+  cleared: string[];
+  collected: string[];
+}
+
+export interface GameState {
+  version: 1;
+  /** Grund-Seed des Spielstands; jeder Meta-Zufall nutzt seed + nonce. */
+  seed: number;
+  nonce: number;
+  nextUid: number;
+  arcs: OwnedArc[];
+  wrecks: Wreck[];
+  /** Baupläne gestapelt je ARC × Battleframe ("arcId:frame" → Anzahl). */
+  blueprints: Record<string, number>;
+  resources: Resources;
+  caches: LootCache[];
+  squads: Squad[];
+  activeSquad: number;
+  /** Hangar-Plätze = Squad-Größe (4.2). */
+  hangar: number;
+  catch: CatchState;
+  fights: number;
+  /** Freigeschaltete Areale je Fraktion (Anzahl, ab dem ersten). */
+  unlocked: Partial<Record<Faction, number>>;
+  areals: Record<string, ArealProgress>;
+  storyRead: number;
+}
+
+export const START_ARCS: { arcId: string; frame: Battleframe }[] = [
+  { arcId: 'f10-molok', frame: 'balanced' },
+  { arcId: 'f10-kingx', frame: 'balanced' },
+  { arcId: 'f10-kaliber', frame: 'balanced' },
+  { arcId: 'f10-hysterio', frame: 'balanced' },
+  { arcId: 'f10-trombus', frame: 'balanced' },
+];
+export const START_HANGAR = 5;
+export const SQUAD_SLOTS = 3;
+
+export function newGame(seed: number): GameState {
+  const s: GameState = {
+    version: 1,
+    seed: seed >>> 0,
+    nonce: 0,
+    nextUid: 1,
+    arcs: [],
+    wrecks: [],
+    blueprints: {},
+    resources: { scrap: 0, ore: 0, parts: 0, crystals: 0 },
+    caches: [],
+    squads: [],
+    activeSquad: 0,
+    hangar: START_HANGAR,
+    catch: initialCatchState(),
+    fights: 0,
+    unlocked: { solaris: 1 },
+    areals: {},
+    storyRead: 0,
+  };
+  for (const a of START_ARCS) s.arcs.push({ uid: s.nextUid++, ...a });
+  const uids = s.arcs.map((a) => a.uid);
+  for (let i = 0; i < SQUAD_SLOTS; i++) s.squads.push({ name: `Squad ${String.fromCharCode(65 + i)}`, formation: autoSlots(s, uids) });
+  return s;
+}
+
+/** Zufall für Meta-Ereignisse: deterministisch je Spielstand und Ereignis. */
+export function metaRng(s: GameState): Rng {
+  return new Rng((s.seed ^ Math.imul(++s.nonce, 0x9e3779b1)) >>> 0);
+}
+
+export function newUid(s: GameState): number {
+  return s.nextUid++;
+}
+
+export const ownedArc = (s: GameState, uid: number): OwnedArc | undefined => s.arcs.find((a) => a.uid === uid);
+
+export const blueprintKey = (arcId: string, frame: Battleframe): string => `${arcId}:${frame}`;
+
+/** Automatische Aufstellung (3.3) für eine Liste eigener ARCs. */
+export function autoSlots(s: GameState, uids: number[]): FormationSlot[] {
+  const rowOf = { frontliner: 0, support: 1, specialist: 1, dps: 2 } as const;
+  const colsEven = [3, 2, 4, 1, 5, 0, 6];
+  const colsOdd = [2, 3, 1, 4, 0, 5];
+  const used = new Set<string>();
+  const out: FormationSlot[] = [];
+  for (const uid of uids) {
+    const a = ownedArc(s, uid);
+    if (!a) continue;
+    let row: number = rowOf[arcById(a.arcId).type.arcClass];
+    for (let t = 0; t < 3; t++, row = (row + 1) % 3) {
+      const col = (row % 2 === 0 ? colsEven : colsOdd).find((c) => !used.has(`${c},${row}`));
+      if (col !== undefined) {
+        used.add(`${col},${row}`);
+        out.push({ uid, col, row });
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/** Ein freies Hexfeld im eigenen Aufstellungsbereich. */
+export function freeCell(formation: FormationSlot[]): { col: number; row: number } | null {
+  for (const row of [0, 1, 2]) {
+    for (const col of row % 2 === 0 ? [3, 2, 4, 1, 5, 0, 6] : [2, 3, 1, 4, 0, 5]) {
+      if (!formation.some((f) => f.col === col && f.row === row)) return { col, row };
+    }
+  }
+  return null;
+}
+
+/** ARC zum Squad hinzufügen oder entfernen. Jeder ARC (Typ × Fraktion) höchstens einmal im Squad (7.3). */
+export function toggleSquadMember(s: GameState, squad: Squad, uid: number): string | null {
+  const i = squad.formation.findIndex((f) => f.uid === uid);
+  if (i >= 0) {
+    squad.formation.splice(i, 1);
+    return null;
+  }
+  const a = ownedArc(s, uid);
+  if (!a) return 'Unbekannter ARC';
+  if (squad.formation.length >= s.hangar) return `Hangar voll (${s.hangar} Plätze)`;
+  if (squad.formation.some((f) => ownedArc(s, f.uid)?.arcId === a.arcId)) return 'Dieser ARC ist schon im Squad';
+  const cell = freeCell(squad.formation);
+  if (!cell) return 'Kein freies Feld';
+  squad.formation.push({ uid, ...cell });
+  return null;
+}
+
+// ---------- Speichern ----------
+
+export const SAVE_KEY = 'arc-autobattler-save-v1';
+
+export function serialize(s: GameState): string {
+  return JSON.stringify(s);
+}
+
+export function deserialize(json: string): GameState | null {
+  try {
+    const s = JSON.parse(json) as GameState;
+    if (s.version !== 1 || !Array.isArray(s.arcs)) return null;
+    return s;
+  } catch {
+    return null;
+  }
+}
