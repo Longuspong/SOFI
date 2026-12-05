@@ -14,9 +14,11 @@
 | **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
 | **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines ARCs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
-| **Bauplan** | **Blueprint** | Entsteht, wenn man einen bereits besessenen ARC in einem anderen Battleframe fängt (bzw. kann beim Fang eines ARCs mit Waffenvariante droppen). Wird zusammen mit Ressourcen beim Umbau verbraucht. | FEST |
-| **Umbau** | **Rebuild** | Wechsel des Battleframes oder der Waffe eines ARCs mit Bauplan + Ressourcen. Fortschritt bleibt am ARC. | FEST |
-| **Pity-System** | **Pity** | Garantie: Ein gesuchter Bauplan droppt spätestens nach N Versuchen. | FEST (Werte offen) |
+| **Wrack** | **Wreck** | Ergebnis eines Fangs (Item). Reparieren → spielbarer ARC; Recyceln → Ressourcen und Baupläne; später verkaufbar. | FEST |
+| **Fangchance** | **Catch Chance** | Chance je Kampf gegen ein wildes Rudel, ein Wrack zu erhalten: 6 %, +2 Prozentpunkte je Kampf ohne Fang (Pity), ×3 für abgeschaltete ARCs. | FEST |
+| **Bauplan** | **Blueprint** | Kommt aus recycelten Wracks (bzw. vom Fang eines ARCs mit Waffenvariante). Wird zusammen mit Ressourcen beim Umbau verbraucht. | FEST |
+| **Umbau** | **Rebuild** | Wechsel des Battleframes oder der Waffe eines ARCs mit Bauplan + Ressourcen. Fortschritt bleibt am ARC. Rückbau braucht einen neuen Bauplan. | FEST |
+| **Pity-System** | **Pity** | Steigende Fangchance je Kampf ohne Fang (+2 Prozentpunkte), zurück auf den Startwert nach einem Fang. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten ARCs. | OFFEN |
 | **Chassis** | – | Verworfen (früher austauschbares Teil mit Material). Als Idee für später vorgemerkt (Ausrüstungsteil, Skill-Tree). | VERWORFEN |
 | **Battleframe** | **Battleframe** | **Heavy / Balanced / Assault.** Eigenschaft des ARCs; man fängt ihn in einem bestimmten Battleframe und wechselt ihn per Umbau. Werte je Typ × Battleframe, **keine starren Verhältnisse**; Schwerpunkt je Klasse (Frontliner: Mobilität, HP/SP-Aufteilung, Synergie; DPS: Spielstil standfest ↔ Glaskanone). Grundmuster: Heavy zäh/Rüstung, Assault beweglich/viel SP. Gleicher Typ anderer Fraktion: gleiche Rollen der Battleframes, nicht zwingend gleiche Werte. Früher „Bauform“ + „Material“. | FEST (Werte ENTWURF) |
@@ -27,7 +29,8 @@
 | **Squad** | Squad | Die Gruppe von ARCs, die in einen Kampf geht. | FEST |
 | **Schrott-Stapel** | **Scrap Pile** | Ressourcenfund in einem Areal, wird aufgesammelt. | FEST |
 | **Erz** | **Ore** | Ressource, die das Mutterschiff in Arealen abbaut. | FEST |
-| **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen (für ARCs und Aufrüstungen). | FEST (Herkunft offen) |
+| **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen. Stufen Normal, Groß, Deluxe. Fund im Areal, Drop von Rudeln, garantiert nach Sieg gegen ein Schiff. Geöffnet im Lager der Basis. | FEST |
+| **Lager** | **Storage** | Bereich der Basis; hier werden Loot-Caches geöffnet. | FEST |
 | **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. | FEST |
 
 ## Kampf
@@ -47,6 +50,8 @@
 | **Combatpuls** | **Combat Pulse** | Eigener Treffer gibt x, erlittener Treffer gibt y, Auslösen bei z. Anzeige: Leiste füllt sich von links nach rechts. | FEST |
 | **Passive** | **Passive** | Identitätsmechanik des Typs. | FEST |
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
+| **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: schaltet alle wilden ARCs mit höchstens 30 % Integrität ab statt sie zu zerstören (×3 Fangchance). Abklingzeit 10 Kämpfe. | FEST (Werte Platzhalter) |
+| **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs nach dem Rebond-Impuls: gilt im Kampf als ausgeschaltet, kann aber gefangen werden. | FEST |
 | **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener ARCs der Fraktion, mit Obergrenze. | FEST |
 | **Betäubung** | **Stun** | Ziel handelt nicht; alle Pulse pausieren. Danach 5 s Immunität gegen Betäubung. | FEST (Dauer offen) |
 | **Provokation** | **Taunt** | Ziel muss den Provokateur angreifen. | ENTWURF |

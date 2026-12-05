@@ -66,19 +66,30 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - Sammeln von ARCs (in verschiedenen Battleframes), Waffenvarianten
 - **Fortschritt am ARC [FEST: Ziel]:** ARCs lassen sich über ein **Upgrade-System** verbessern, **Waffenvarianten** freischalten und evtl. **Items** (z. B. die verworfene Chassis-Idee als Artefakt) ausrüsten. Investition in einen ARC darf **nicht verloren gehen**, wenn man später einen anderen Battleframe dieses ARCs bekommt.
 - **Fangen soll nie nur Selbstzweck sein [FEST: Ziel]:** Auch ein ARC, den man schon hat, soll beim Fang etwas bringen.
-- **Battleframes, Waffenvarianten und Baupläne [FEST]** (Klärungsliste Block 17, Kombination aus B und D):
-  - Der **erste Fang** eines ARCs bringt den ARC in dem Battleframe (und mit der Waffe), in dem er gefangen wurde.
-  - Fängt man einen ARC, den man schon besitzt, **in einem anderen Battleframe**, erhält man einen **Bauplan** für diesen Battleframe.
-  - Mit **Bauplan + Ressourcen** wird der ARC **umgebaut**. Bauplan und Ressourcen werden dabei **verbraucht**. Fortschritt und Investition hängen am ARC (Fraktion × Typ) und bleiben beim Umbau erhalten.
-  - **Waffenvarianten** funktionieren genauso: Kommt eine neue Variante für ARC X ins Spiel, können Rudel mit dieser Variante auftauchen. Ein Fang eines solchen ARCs **kann** den Bauplan der Variante droppen; Umbau mit Bauplan + Ressourcen.
-  - **Pity-System [FEST: Ziel · ENTWURF: Werte]:** Damit niemand endlos grindet, ist ein gesuchter Bauplan nach N erfolglosen Versuchen garantiert.
-  - **[OFFEN]** Rückbau in einen früheren Battleframe (neuer Bauplan nötig oder gespeichert?); was ein Fang im gleichen Battleframe bringt (17.2); Höhe von N.
-- **[ENTWURF] Fang-Mechanik:** Wie man ARCs aus Rudeln bekommt (Fangchance). Eine **Operator-Fähigkeit** zum Fangen ist gewünscht; drei Vorschläge in der Klärungsliste (17.4).
+- **Fang [FEST]** (Klärungsliste Block 17):
+  - **Rebond-Impuls** (Operator-Fähigkeit): ein Impuls über das ganze Feld. Jeder wilde ARC, der in dem Moment nur noch **20–30 % Integrität** hat (Platzhalter: höchstens 30 %), wird **nicht zerstört, sondern abgeschaltet**. Mehrere ARCs können gleichzeitig erwischt werden. Abgeschaltete ARCs haben die **dreifache Fangchance**. Abklingzeit: **10 Kämpfe**. Wirkt nur gegen wilde Rudel.
+  - **Ohne Rebond** besteht bei jedem Kampf gegen ein wildes Rudel die geringe Chance, einen kaputten ARC zu erhalten.
+  - **Fangchance und Pity:** beginnt bei **6 %**. Jeder Kampf ohne Fang erhöht sie um **2 Prozentpunkte**; nach einem Fang fällt sie auf 6 % zurück. Mit Rebond ×3 (6 % → 18 %, 8 % → 24 %, … 28 % → 84 %).
+  - **Ergebnis eines Fangs ist ein Wrack** (Item). Ein Wrack kann man
+    - **reparieren** (gegen Ressourcen): Man erhält den ARC als spielbare Einheit, im Battleframe des Wracks. Man darf denselben ARC **mehrfach besitzen** (z. B. für verschiedene Builds und Squads); im Squad bleibt jeder ARC einmalig (7.3).
+    - **recyceln:** Man erhält Ressourcen für andere ARCs und **Baupläne für andere Battleframes**.
+    - später im **Shop verkaufen** (Wracks und Baupläne).
+  - So lohnt sich jeder Fang (3.2, Ziel „Fangen nie Selbstzweck“).
+- **Baupläne und Umbau [FEST]:**
+  - Mit **Bauplan + Ressourcen** wird ein ARC **umgebaut** (anderer Battleframe). Bauplan und Ressourcen werden **verbraucht**. Fortschritt und Investition bleiben am ARC.
+  - **Rückbau** in einen früheren Battleframe braucht einen **neuen Bauplan**.
+  - **Waffenvarianten** funktionieren genauso: Kommt eine neue Variante für ARC X ins Spiel, können Rudel mit dieser Variante auftauchen; ein solcher Fang kann den Bauplan der Variante bringen.
+  - **[OFFEN]** Herkunft der Baupläne im Detail (siehe Klärungsliste 17.8).
 - **Ressourcen [FEST]:**
   - **Rudel-Beute:** Die Ressourcen, die ein wildes Rudel gesammelt hat, droppen nach einem **gewonnenen** Kampf.
   - **Schrott-Stapel** liegen in den Arealen und können aufgesammelt werden.
   - **Erze** werden mit dem **Mutterschiff abgebaut**.
-  - **Loot-Caches:** **je Fraktion einer**. Aus ihm droppt alles, was für diese Fraktion an Ressourcen relevant ist, für ARCs wie für Aufrüstungen. **[OFFEN]** wie man an Caches kommt; konkrete Ressourcenarten.
+  - **[OFFEN]** konkrete Ressourcenarten und Kosten.
+- **Loot-Caches [FEST]:** **je Fraktion** eigene Caches; aus ihnen droppt alles, was für diese Fraktion an Ressourcen relevant ist (für ARCs und Aufrüstungen).
+  - **Herkunft:** im Areal mit dem Schiff finden; als Drop von Rudeln; **garantiert einer nach jedem gewonnenen Kampf gegen ein Schiff**, manchmal sogar ein großer.
+  - **Stufen:** **Normal** (relativ leicht zu bekommen) · **Groß** (mehr Inhalt) · **Deluxe** (garantiert ein sehr seltener Gegenstand, wahrscheinlich zwei seltene, der Rest mindestens ungewöhnlich).
+  - **Seltenheiten:** gewöhnlich · ungewöhnlich · selten · sehr selten.
+  - **Öffnen** in der Basis, im **Lager**.
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
 - **Waffenvarianten** [FEST]:
   - Die **Signaturwaffe** (Standard) ist der vorgesehene Weg.
@@ -137,7 +148,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 
 ### 4.1 Battleframe [FEST: Modell · ENTWURF: Werte]
 
-Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann gezielt nach anderen Battleframes suchen. Ein weiterer Fang in einem anderen Battleframe bringt einen **Bauplan**, mit dem man den ARC gegen Ressourcen **umbaut** (3.2). Die Investition bleibt am ARC.
+Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann gezielt nach anderen Battleframes suchen. Recycelte Wracks bringen **Baupläne**, mit denen man einen ARC gegen Ressourcen in einen anderen Battleframe **umbaut** (3.2). Die Investition bleibt am ARC.
 
 Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austauschbares Chassis** und keine freie Material-Wahl.
 
@@ -193,7 +204,8 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 - Das Schiff bleibt dasselbe; es schaltet **Operator-Fähigkeiten** und **Hangar-Plätze** frei.
 - Die Operator-Fähigkeit ist der **einzige mechanische Skill** im Kampf: reines Timing.
 - Squad-Größe wächst über den Hangar: **5 → 6 → … → 10** (Endgame 10v10). Schnelle Progression zu großen Squads.
-- **[OFFEN]** konkrete Operator-Fähigkeiten, wie viele gleichzeitig, wie sie aufladen.
+- **MVP-Fähigkeit [FEST]:** Rebond-Impuls (3.2), Abklingzeit 10 Kämpfe.
+- **[OFFEN]** weitere Operator-Fähigkeiten (auch für Kämpfe gegen Schiffe), wie viele gleichzeitig, wie sie aufladen.
 
 ---
 
@@ -642,7 +654,7 @@ Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste 
 
 ### 7.3 Doppelbesetzung [FEST]
 
-- **Jeder ARC darf nur einmal im Squad sein** (er hat immer genau einen Battleframe, siehe Umbau 3.2).
+- **Jeder ARC darf nur einmal im Squad sein**, auch wenn man ihn mehrfach besitzt (z. B. in verschiedenen Battleframes, siehe 3.2).
 - Gibt es denselben Typ in verschiedenen Fraktionen, darf man **von jeder Fraktion einen** mitnehmen (z. B. Solaris-Ripper und Ferronova-Ripper).
 - Traits zählen nur verschiedene ARCs.
 - Die Stapelregeln (5.5) verhindern Ausreißer. Wenn die Balancing-Simulation trotzdem dominante Stacks findet, wird nachgeschärft.
@@ -707,7 +719,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve der Kernschmelze
 3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
 4. **Werteblätter** für die MVP-ARCs (Entwürfe: `werteblaetter-factory10.md`, `werteblaetter-solaris.md`), Klassen-Schablonen erledigt (6)
-5. **Eine Operator-Fähigkeit** fürs MVP (Kandidaten für das Fangen: Klärungsliste 17.4)
+5. ~~Eine Operator-Fähigkeit fürs MVP~~ entschieden: **Rebond-Impuls** (3.2)
 6. ~~Element, Deckel, Rundung~~ erledigt: MVP-Element **Burnout** (Hysterio, Zenith); Deckel der Schadensreduktion 50 % und Rundung in 5.4
 7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen
 
@@ -717,7 +729,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 10. Traits von Ferronova und Iskaria; Resonanzboni (neue Grundlage, siehe 4.1)
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
-13. Ökonomie: ~~Ressourcenquellen, Baupläne/Umbau, Pity~~ entschieden (3.2); offen: Ressourcenarten, Ingame-Währung, Kosten, Loot-Caches im Detail, Upgrade-System (17.2/17.3), Fang-Operator-Fähigkeit (17.4)
+13. Ökonomie: ~~Ressourcenquellen, Baupläne/Umbau, Pity, Fang, Wracks, Loot-Caches~~ entschieden (3.2); offen: Ressourcenarten, Ingame-Währung, Kosten, Inhalt der Caches, Upgrade-System (17.3), Shop
 14. Rätsel im Terrain
 15. Finale Namen (Klassen mit \*, Spieltitel)
 16. Musik mit BeepBox (eigene Sitzung)
