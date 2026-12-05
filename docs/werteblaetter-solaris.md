@@ -2,6 +2,7 @@
 
 > **[ENTWURF]** Die sechs Solaris-ARCs des MVP (Auswahl [FEST], Kap. 10). Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Aufbau und Regeln wie in `werteblaetter-factory10.md`. Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
+> **Schadensfaktor [FEST, 5.12.2026]:** Alle Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden in der Simulation einheitlich mit **×1,2** gerechnet (`DAMAGE_SCALE_PM` in `src/data/frames.ts`).
 
 ## Optik Solaris [ENTWURF]
 
@@ -18,7 +19,7 @@
 | **Tendril** | Warden | Frontliner | Rankenhaken | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation) |
 | **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt) |
 | **Flare** | Conduit | DPS | Lichtbogenwerfer | Energie | Timepuls 7 s | Sonnenkette (springender Blitz) |
-| **Chlora** | Medic | Support | Photonenpistole | Energie | Attackpuls 5 | Photosynthese (Reparatur doppelt, sofort) |
+| **Chlora** | Medic | Support | Photonenpistole | Energie | Attackpuls 5 | Photosynthese (Reparatur ×1,5, sofort) |
 | **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
 
 **Mischung:** 4 Energie, 2 kinetisch. Solaris spielt damit gegen Rüstung (Heavy) stark, gegen hohe Schilde schwächer (Matrix 4.1). Kinetik bei Tendril und Bloom sorgt dafür, dass Schilde nicht alles abfangen.
@@ -131,7 +132,7 @@
 ## Chlora – Medic (Support)
 
 **Typ Medic**
-- Passive: repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild. Wert: alle **4 s** **100 Reparatur** (Power).
+- Passive: repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild. Wert: alle **4 s** **60 Reparatur** (Power). *(5.12.2026: 100 → 60, Supports übertrafen den Schaden der DPS.)*
 - Verhalten: bleibt hinter der Frontlinie, in Reichweite der meisten Verbündeten.
 - Körper: humanoid, kompakt. Typ-Aufbau: Blattfächer am Rücken. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
@@ -147,7 +148,7 @@
 **Signaturwaffe „Photonenpistole“**
 - Energie · Bolzen · Reichweite 4 · Attackspeed 100 · 30 Schaden (= 30/s)
 - Puls: **Attackpuls 5**
-- Fähigkeit **Photosynthese:** löst die Passive sofort mit **doppelter Menge** aus (200 Reparatur).
+- Fähigkeit **Photosynthese:** löst die Passive sofort mit **1,5-facher Menge** aus (90 Reparatur; 5.12.2026: vorher doppelt).
 - Modul: kleine Pistole mit Lichtkristall.
 
 **Stärke:** lange Kämpfe, verteilter Schaden. **Schwäche:** Burst, Reparaturblockade.

@@ -14,15 +14,26 @@
 | **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
 | **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines ARCs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
+| **Wrack** | **Wreck** | Ergebnis eines Fangs (Item). Reparieren → spielbarer ARC; Recyceln → Ressourcen und Baupläne; später verkaufbar. | FEST |
+| **Fangchance** | **Catch Chance** | Chance je Kampf gegen ein wildes Rudel, ein Wrack zu erhalten: 6 %, +2 Prozentpunkte je Kampf ohne Fang (Pity), ×3 für abgeschaltete ARCs. | FEST |
+| **Bauplan** | **Blueprint** | Kommt aus recycelten Wracks (bzw. vom Fang eines ARCs mit Waffenvariante). Wird zusammen mit Ressourcen beim Umbau verbraucht. | FEST |
+| **Umbau** | **Rebuild** | Wechsel des Battleframes oder der Waffe eines ARCs mit Bauplan + Ressourcen. Fortschritt bleibt am ARC. Rückbau braucht einen neuen Bauplan. | FEST |
+| **Pity-System** | **Pity** | Steigende Fangchance je Kampf ohne Fang (+2 Prozentpunkte), zurück auf den Startwert nach einem Fang. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten ARCs. | OFFEN |
 | **Chassis** | – | Verworfen (früher austauschbares Teil mit Material). Als Idee für später vorgemerkt (Ausrüstungsteil, Skill-Tree). | VERWORFEN |
-| **Battleframe** | **Battleframe** | **Heavy / Balanced / Assault.** Eigenschaft des einzelnen ARCs; man fängt ihn in einem bestimmten Battleframe. Werte je Typ × Battleframe, **keine starren Verhältnisse**; Schwerpunkt je Klasse (Frontliner: Mobilität, HP/SP-Aufteilung, Synergie; DPS: Spielstil standfest ↔ Glaskanone). Grundmuster: Heavy zäh/Rüstung, Assault beweglich/viel SP. Gleicher Typ anderer Fraktion: gleiche Rollen der Battleframes, nicht zwingend gleiche Werte. Früher „Bauform“ + „Material“. | FEST (Werte ENTWURF) |
+| **Battleframe** | **Battleframe** | **Heavy / Balanced / Assault.** Eigenschaft des ARCs; man fängt ihn in einem bestimmten Battleframe und wechselt ihn per Umbau. Werte je Typ × Battleframe, **keine starren Verhältnisse**; Schwerpunkt je Klasse (Frontliner: Mobilität, HP/SP-Aufteilung, Synergie; DPS: Spielstil standfest ↔ Glaskanone). Grundmuster: Heavy zäh/Rüstung, Assault beweglich/viel SP. Gleicher Typ anderer Fraktion: gleiche Rollen der Battleframes, nicht zwingend gleiche Werte. Früher „Bauform“ + „Material“. | FEST (Werte ENTWURF) |
 | **Material** | – | Nur noch Optik/Lore des Battleframes (Stahl = Heavy, Legierung = Balanced, Phase = Assault); kein eigener Spielwert. | FEST |
 | **Resonanzbonus** | **Resonance Bonus** | Bisher: Bonus, wenn ein Material zur Fraktion passt. Braucht neue Grundlage oder entfällt. | OFFEN |
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
 | **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs im Squad (5 → 10). | FEST |
 | **Squad** | Squad | Die Gruppe von ARCs, die in einen Kampf geht. | FEST |
-| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. | FEST |
+| **Schrott-Stapel** | **Scrap Pile** | Ressourcenfund in einem Areal, wird aufgesammelt. | FEST |
+| **Erz** | **Ore** | Ressource, die das Mutterschiff in Arealen abbaut. | FEST |
+| **Schrott** | **Scrap** | Allgemeine Ressource: aus Schrott-Stapeln, Rudel-Beute und Recyceln. MVP-Platzhalter. | FEST |
+| **Fraktionsressource** | **Faction Resource** | Eine Ressource je Fraktion für deren ARCs und Aufrüstungen. MVP: Factory 10 **Bauteile** (EN: Parts), Solaris **Lichtkristalle** (EN: Light Crystals). Namen sind Platzhalter. | FEST |
+| **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen. Stufen Normal, Groß, Deluxe. Fund im Areal, Drop von Rudeln, garantiert nach Sieg gegen ein Schiff. Geöffnet im Lager der Basis. | FEST |
+| **Lager** | **Storage** | Bereich der Basis; hier werden Loot-Caches geöffnet. | FEST |
+| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. | FEST |
 
 ## Kampf
 
@@ -41,6 +52,8 @@
 | **Combatpuls** | **Combat Pulse** | Eigener Treffer gibt x, erlittener Treffer gibt y, Auslösen bei z. Anzeige: Leiste füllt sich von links nach rechts. | FEST |
 | **Passive** | **Passive** | Identitätsmechanik des Typs. | FEST |
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
+| **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: schaltet alle wilden ARCs mit höchstens 30 % Integrität ab statt sie zu zerstören (×3 Fangchance). Abklingzeit 10 Kämpfe. | FEST (Werte Platzhalter) |
+| **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs nach dem Rebond-Impuls: gilt im Kampf als ausgeschaltet, kann aber gefangen werden. | FEST |
 | **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener ARCs der Fraktion, mit Obergrenze. | FEST |
 | **Betäubung** | **Stun** | Ziel handelt nicht; alle Pulse pausieren. Danach 5 s Immunität gegen Betäubung. | FEST (Dauer offen) |
 | **Provokation** | **Taunt** | Ziel muss den Provokateur angreifen. | ENTWURF |
@@ -66,7 +79,7 @@
 | **Omnireparatur** | **Omnirepair** | Repariert Leben und Schild zugleich, aber nur bereits entstandenen Schaden: füllt keinen Overshield und erzeugt keinen Überschuss. | FEST |
 | **Schildgabe** | **Shield Recharge** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
 | **Overshield** | Overshield | Schild über dem Maximum: bis +50 % der max. SP (keine Kopplung an das Leben). Technisch normaler Schild, regeneriert nicht. | FEST |
-| **Schildregeneration** | **Shield Recovery** | Wert **Recovery** (ganze Zahl, Balanced = 100): Verzögerung = 400 ÷ Recovery s, Rate = 6 % der max. SP × Recovery ÷ 100 je s. Kommt vom Battleframe (Heavy 65, Balanced 100, Assault 200). Jeder Schaden setzt die Verzögerung zurück. | FEST (Konstanten Platzhalter) |
+| **Schildregeneration** | **Shield Recovery** | Wert **Recovery** (ganze Zahl, Balanced = 100): Verzögerung = 800 ÷ Recovery s, Rate = 3 % der max. SP × Recovery ÷ 100 je s. Kommt vom Battleframe (Heavy 65, Balanced 100, Assault 200). Jeder Schaden setzt die Verzögerung zurück. | FEST (Konstanten Platzhalter) |
 | **Element** | **Element** | Zusatz an einer kinetischen oder Energiewaffe, der über die Elementarbelastung einen Statuseffekt auslöst. Keine Schadensart. Feuer (Burnout), Kälte (Frost), Elektro (Overload), Erde (Terra, Wirkung offen), Gift (Virus), Wasser (Flooded). | FEST |
 | **Elementarwert** | **Element Power** | Wie viel Elementarbelastung eine Waffe je Treffer anlegt. | FEST |
 | **Elementarbelastung** | **Buildup** | Verborgenes Konto je Element und Ziel, gemeinsam für alle Angreifer. Bei 100 wird der Status ausgelöst, der Überschuss bleibt. | FEST |
@@ -98,5 +111,5 @@
 | **Einschlag** | **Impact** | Moment, in dem der Schaden entsteht. | FEST |
 | **Salve** | **Volley** | Ein Angriff aus mehreren Treffern. | FEST |
 | **Attackspeed** | **Attack Speed** | Angriffe pro 100 Sekunden (100 = ein Angriff pro Sekunde), ganze Zahl, höher = schneller, Obergrenze 300. Buffs fest oder prozentual: `(Grundwert + fest) × (1 + Prozent)`. | FEST |
-| **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 90 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |
+| **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 120 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |
 

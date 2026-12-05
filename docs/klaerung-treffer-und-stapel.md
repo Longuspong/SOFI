@@ -294,14 +294,15 @@ Alle Empfehlungen bestätigt (Platzhalter, Standarddauer 4 s), mit diesen Anpass
 - ☑ (11.7) ~~Größe / Kollisionskreis kommt von der Klasse.~~ Ersetzt durch 14.9: vom **Typ**.
 - ☑ (11.8) **Zielwahl und Grundverhalten** kommen von **Klasse und Typ**.
 - ☑ (11.9) Das **Chassis** ist eine **Einstellung**, kein Grundwert: Es verändert Grundwerte, ist aber selbst keiner.
-- ☐ (11.5) **Verbleibende Grundwerte:** max. HP, max. SP, Rüstung, **Recovery**, Power, Bewegungstempo. Merkmale: Klasse, Typ, Fraktion, Frame, Material.
+- ☑ (11.5) *Überholt durch 11.14/11.16.* **Verbleibende Grundwerte:** max. HP, max. SP, Rüstung, **Recovery**, Power, Bewegungstempo. Merkmale: Klasse, Typ, Fraktion, Frame, Material.
 - ☑ (11.10) **Recovery** (übernommen in `game-design.md` 4.1/5.4): **ein** Wert statt Regen-Verzögerung und Regen-Rate. Ganze Zahl, höher = besser, **Legierung = 100** (wie Attackspeed: Rate, linear, 200 = doppelt so schnell).
   - Verzögerung = 400 ÷ Recovery (s) · Rate = 6 % der max. SP × Recovery ÷ 100 (je s)
   - Folge: **doppelte Recovery = halbe Wartezeit und doppelte Rate**, also auch halbe Zeit bis zum vollen Schild (≈ 2070 ÷ Recovery s, aus leerem Schild).
   - Stahl **65** (6,2 s / 3,9 %/s / voll nach ≈ 32 s) · Legierung **100** (4 s / 6 %/s / ≈ 21 s) · Phase **200** (2 s / 12 %/s / ≈ 10 s).
   - Anzeige: „Recovery 200“, Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs wie bei Attackspeed: `(Grundwert + fest) × (1 + Prozent)`.
   - Die Konstanten (400 und 6 %) sind Platzhalter; die Sorge aus 9.14 (Phase-Regeneration zu stark) wird über sie gelöst, ohne die Skala zu ändern.
-- ☐ (11.3) Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?
+  - **5.12.2026:** Sorge in der Simulation bestätigt → Konstanten auf **800 und 3 %** (Assault 4 s Verzögerung, 6 %/s).
+- ☑ (11.3) *Überholt durch 11.14 (Battleframe).* Frame: Integrität (HP + SP gesamt), Power, Speed. Offen: Speed = Bewegung? Frames je Klasse oder Klasse als Basis? Was bleibt fürs Material?
 - ☑ (11.11) **Power** = ein Wert für die gesamte Ausgabe (Umfang siehe 11.13); nicht Dauern, Reichweiten, Statusschaden, Elementarbelastung. Kein eigener Heilfaktor.
 - ☑ (11.12) **Kein ARC ist allein nutzlos.** Sustainer/Amplifier füllen eine etablierte Kampfrolle (Front/Back, Nah/Fern) mit passender Waffe und Verhalten aus, zielen aber mit Fähigkeit/Passive vor allem auf Verbündete; wirken auch auf sich selbst; Amplifier mit etwas mehr Grundschaden als Sustainer.
 - ☑ (11.13) **Power skaliert alles, was ein ARC anderen gibt oder antut** (auch Buffs/Debuffs aus Passiven, z. B. Tempo-Aura, Warden-Bindung). Fest bleiben nur Werte für sich selbst (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten.
@@ -415,7 +416,7 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 - ☑ (16.2) **Factory 10 im MVP: 6 ARCs** – Molok (Bulwark), Kingx (Berserker), Kaliber (Sniper), Hysterio (Lancer), Trombus (Shielder), Rotor (Tempo). Stil F10: gebaut, Werkzeuge, abstrakt-industriell.
 - ☑ (16.4) **Trennung im Werteblatt:** Typ (Passive, Verhalten, Körper) · Battleframes · Signaturwaffe (Werte, Puls, aktive Fähigkeit, Modul). Typ-Passiven werden aus Kap. 6 übernommen, nicht neu erfunden. Beispiel Sniper: Passive „erster Schuss auf neues Ziel = Volltreffer“, Waffenfähigkeit „Präzisionsschuss“ (Attackpuls 4, nächster Angriff = Volltreffer).
 - ☑ (16.5) **Optik:** einfach genug für parametrische Low-Poly-Modelle; Waffe als sichtbares Modul, Waffenvarianten optisch klar unterscheidbar (z. B. Warden: Enterhaken-Kopf ↔ anderes Kopfteil; Sniper: Gewehr mit Knall ↔ Blaster).
-- ☐ (16.3) Konzepte: `werteblaetter-factory10.md`, Rückfragen R1–R5 dort.
+- ☑ (16.3) Konzepte: `werteblaetter-factory10.md`, Rückfragen R1–R5 dort (alle entschieden).
 - ☑ (16.6) Lancer-Passive **Bündelung**; jede Waffe eines Typs braucht eine Fähigkeit, die zur Typ-Passive passt; Passive je Typ bleibt in allen Fraktionen gleich (sonst anderer Typ).
 
 | # | Frage | Empf. |
@@ -426,7 +427,7 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 
 ---
 
-## Block 17 – Battleframes, Sammeln und Upgrades [OFFEN]
+## Block 17 – Battleframes, Sammeln und Upgrades
 
 **Spannung:** Battleframes sollen einen Sammel-Effekt haben (gezielt nach Heavy-Molok suchen). Gleichzeitig investiert man in ARCs (Upgrades, Waffenvarianten, evtl. Items). Bekommt man erst später den passenden Battleframe, wäre die Investition verloren. Und Fangen soll nie nur des Fangens wegen passieren.
 
@@ -439,6 +440,33 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 
 **Empfehlung: B.** Der Sammel-Effekt bleibt (Rudel zeigen, welchen Battleframe man findet), die Investition hängt nicht am Exemplar, und jeder Fang zahlt in den ARC ein. Folge: 4.1 („Eigenschaft des einzelnen ARCs“) würde zu „Eigenschaft, die man je ARC freischaltet“.
 
-- ☐ 17.1 Entscheidung A/B/C/D
-- ☐ 17.2 Was bringt ein doppelter Fang genau (Upgrade-Material, Ressourcen, Pity-Fortschritt)?
+- ☑ 17.1 **Kombination aus B und D** (übernommen in `game-design.md` 3.2): Fang eines bereits besessenen ARCs in einem anderen Battleframe → **Bauplan**. Bauplan + Ressourcen → **Umbau** des ARCs; beides wird verbraucht. Waffenvarianten genauso (Rudel mit Variante, Fang kann den Bauplan droppen). **Pity-System** gegen endloses Grinden.
+- ☑ 17.5 **Ressourcen:** Rudel-Beute nach gewonnenem Kampf, Schrott-Stapel in Arealen, Erze per Mutterschiff-Abbau, Loot-Cache je Fraktion (droppt alles Fraktionsrelevante).
+- ☑ 17.6 Rückbau braucht einen **neuen Bauplan**.
+- ☑ 17.7 Pity zählt **je Kampf**: Fangchance 6 %, +2 Prozentpunkte je Kampf ohne Fang, nach Fang zurück auf 6 %; Rebond verdreifacht sie; Rebond-Abklingzeit 10 Kämpfe.
+- ☑ 17.8 Umsetzungsannahmen (1–3 bestätigt, 4 siehe 17.9):
+  - Ohne Rebond: **ein** Wurf je gewonnenem Kampf; das Wrack ist ein zufälliger ARC aus dem Rudel.
+  - Mit Rebond: **ein Wurf je abgeschaltetem ARC** (×3-Chance); kein zusätzlicher normaler Wurf.
+  - Nur **gewonnene** Kämpfe gegen wilde Rudel zählen für Fang und Pity; die Rebond-Abklingzeit zählt alle Kämpfe.
+  - Recyceln eines Wracks bringt den **Bauplan seines Battleframes** für diesen ARC (und Ressourcen), wenn man den ARC schon besitzt.
+- ☑ 17.9 Was, wenn man den Battleframe des Wracks schon hat oder den Bauplan nicht will? **Entschieden** (übernommen in `game-design.md` 3.2):
+  - **Wahl beim Recyceln:** „Bauplan + Ressourcen“ oder „nur Ressourcen (+50 %)“. Hat man den ARC in diesem Battleframe schon, gibt es nur die zweite Option.
+  - Ungewollte Baupläne lassen sich zusätzlich später **recyceln** (kleine Menge Ressourcen) oder im **Shop verkaufen**; sie verstopfen das Lager nicht (stapeln je ARC × Battleframe).
+- ☑ 17.2 Jeder Fang bringt ein **Wrack**: reparieren (spielbarer ARC, auch doppelt) oder recyceln (Ressourcen, Baupläne), später verkaufen.
 - ☐ 17.3 Upgrade-System, Waffenvarianten und Items (mit Ascension, B.12)
+
+### 17.4 Operator-Fähigkeit zum Fangen – drei Vorschläge ☑
+
+**Entschieden:** Mischung aus A und C → **Rebond-Impuls** (`game-design.md` 3.2). Vorschläge als Archiv:
+
+Grundlage: Wilde ARCs haben die **Verbindung zu ihrem Mutterschiff verloren**. Fangen heißt also: **neu verbinden**. Operator-Fähigkeiten sind reines Timing (4.2).
+
+| | **A – Uplink-Fenster** | **B – Bergungsstrahl** | **C – Abschaltimpuls** |
+|---|---|---|---|
+| Idee | Bricht der Schild eines wilden ARCs, blinkt er kurz (ca. 1 s) im Verbindungsfenster. Tippt man ihn in dem Moment an, ist er **verbunden**. | Man tippt einen angeschlagenen wilden ARC an (unter 30 % Leben); das Schiff hängt einen Strahl an (3 s). Fällt der ARC in der Zeit, steigt die Fangchance stark. | Ein globaler Impuls (2 s): Jeder wilde ARC, der in dieser Zeit fällt, wird nicht zerstört, sondern **abgeschaltet** (Fangchance hoch). |
+| Wirkung | Verbundene ARCs werden beim Fallen mit stark erhöhter Fangchance geborgen. | Gezielt auf einen ARC, z. B. den gesuchten Battleframe. | Breit, eher für den Ausgang des Kampfes. |
+| Skill | Reaktion auf ein sichtbares Ereignis | den Kill vorhersehen | den Moment mit den meisten Kills treffen |
+| Lesbarkeit | sehr gut (Blinken am Ziel) | gut (Strahl) | mittel (alles gleichzeitig) |
+| Risiko | Bei 10v10 viele Fenster gleichzeitig; braucht klare Hervorhebung | Antippen eines Ziels ist mehr als reines Timing | sehr einfach, wenig Tiefe |
+
+**Empfehlung: A (Uplink-Fenster).** Passt zur Lore (Verbindung wiederherstellen), belohnt Aufmerksamkeit statt Glück und ist am Modell gut lesbar. Ladung: eine Ladung je Kampf, mehr über Mutterschiff-Fortschritt. Gegen Mutterschiffe (nicht wild) wirkt sie nicht.

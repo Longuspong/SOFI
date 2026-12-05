@@ -47,6 +47,7 @@
 
 - **Simulation** ist komplett von Darstellung und UI getrennt und läuft auch headless (Tests, Balancing, evtl. Web Worker).
 - **Determinismus:** gleiche Build-Version + gleiche Eingabe = gleiches Ergebnis. Plattformübergreifende Bit-Gleichheit ist ohne PvP nicht nötig. Trotzdem: Seed-RNG, feste Iterationsreihenfolge, feste Tiebreak-Regeln, möglichst Ganzzahl- bzw. Festkomma-Mathematik in der Kampflogik.
+- **Seitengleichheit (5.12.2026):** Keine Seite darf durch die Verarbeitungsreihenfolge im Vorteil sein. Zielwahl und Bewegung rechnen alle Einheiten aus den Positionen vom Schrittbeginn und bewegen erst danach; Kollisionen werden je Durchlauf gesammelt und gemeinsam aufgelöst; Effekte, die andere Einheiten verschieben (Einholen), wirken erst nach der Angriffsphase; Rundungen relativ zur eigenen Position, damit sie für beide Seiten gleich ausfallen. Ein Test prüft, dass ein Spiegelkampf bis zum Ende exakt symmetrisch bleibt.
 - **Datengetrieben:** ARCs, Waffen, Battleframes, Traits und Typ-Passiven sind Daten. Neue Inhalte brauchen keine Änderung am Kampfsystem.
 - **Modulare Verhaltensbausteine** statt Sonderfälle:
 
@@ -67,6 +68,15 @@
 - Headless-Simulator für Massensimulationen (Squads × Gegner-Squads).
 - **Power-Creep-Prüfung** (Dominanz- und Ausreißertest, siehe Game Design Doc, Kapitel 8) läuft bei jeder Änderung an den Spieldaten.
 - Replays = Seed + Aufstellung + Operator-Eingaben.
+- **Umsetzung [ENTWURF]:** `npm run balance` (`--quick` für eine kleine Stichprobe, `--strict` beendet mit Fehler bei Befunden). Szenarien: zufällige Gegner-Squads (6 ARCs, zufällige Battleframes, automatisch aufgestellt) × Basis-Squads, in die nacheinander jeder ARC einer Klasse eingesetzt wird; ebenso die drei Battleframes jedes ARCs. Wertung je Szenario: Sieg + verbleibende Integrität bzw. Niederlage − verbleibende gegnerische Integrität. Schwellen (Platzhalter): Ausreißer > 15 Prozentpunkte vom Durchschnitt **der eigenen Klasse** (nur innerhalb der Klasse sind die Szenarien gleich), Statusschaden > 40 % des eigenen Schadens, mehr als 10 % der Kämpfe enden erst in der Kernschmelze. `--meltdown=240000` prüft mit späterer Kernschmelze, ob Kämpfe von selbst enden.
+- **Messung (5.12.2026):** Kernschmelze ab 120 s → Median 90 s, 26 % der Kämpfe enden in der Kernschmelze. Ab 240 s → Median 90 s, 90 % der Kämpfe nach 176 s vorbei, nur noch 5 % durch die Kernschmelze. Die Kämpfe enden also von selbst, dauern aber deutlich länger als der Maßstab (Kap. 6: DPS gegen DPS ca. 20 s).
+- **Todes-Analyse (`npm run deaths`, 600 Kämpfe ohne Kernschmelze, 5.12.2026):** Median 74 s, erster Tod nach 28 s. Frontliner sterben zuerst (82 % der ersten Tode, Median 45 s); danach dauert der Kampf noch Ø 34 % der Gesamtdauer. 1-gegen-1-Enden sind selten (4 %, ca. 6 s). **Befund:** Der Schaden ist über den ganzen Kampf zu niedrig. Die Klassen-Schablonen ergeben für 6 gegen 6 rechnerisch ca. 60–80 s (Integrität ≈ 10 500 gegen ≈ 130–180 Schaden/s). Dazu kommen Patt-Kämpfe (11 von 600 ohne Ende nach 600 s, mit 9–12 lebenden ARCs): Chlora (in allen 11), Trombus und Molok halten ein fokussiertes Ziel dauerhaft oben (Verhärtung bis 45 % + Reparatur + Schildgabe). **5 gegen 5** (1000 Kämpfe): Median 75 s, erster Tod 31 s, Frontliner sterben zuerst (79 %, Median 46 s); **31 Patt-Kämpfe (3 %)**, in allen hat jede Seite Chlora oder Trombus, in 29 ist Molok dabei. **Ohne Supports** (1000 Kämpfe, `--no-support`): 5 gegen 5 Median 65 s, 6 gegen 6 Median 68 s; erster Tod nach 19 s (jetzt meist ein DPS, Median 34–38 s), Frontliner Median 45–47 s; nach dem Verlust der Frontlinie nur noch Ø 13–14 % der Dauer. Patt fast weg (1–2 von 1000). Restliche Patts: langsame Waffen (Molok alle 2,5 s, Kaliber alle 3,3 s) gegen Assault-Schilde: Recovery 200 = 2 s Verzögerung, der Schild ist zwischen zwei Treffern wieder voll (Sorge aus 9.14 bestätigt).
+- **Nach Änderung (5.12.2026: Regeneration 800 ÷ Recovery und 3 %/s, Schaden ×1,2):** 5 gegen 5 Median 61 s (vorher 75), erster Tod 25 s, Patt 7 von 1000 (vorher 31). Ohne Supports 56 s, kein Patt. 6 gegen 6 Median 60 s. Balancing: Ausreißer Kaliber (85 % gegen Ø 66 % der DPS) und Kingx (66 % gegen Ø 81 % der Frontliner).
+- **Support-Durchsatz (5.12.2026):** Chlora stellte je Sekunde ~68 Leben/Schild her, Trombus ~57 Schild – mehr als der stärkste DPS-ARC Schaden machte (Kaliber ~74/s). → Chlora Reparatur 100 → 60, Photosynthese ×2 → ×1,5; Trombus Schildgabe 120 → 70, Abdichten 300 → 180. Kingx Schaden 20 → 25 (Integrität unverändert, Wunsch Nutzer).
+- **Danach:** 5 gegen 5 Median 59 s, 1 Patt von 1000; Kernschmelze beendet 3 % der Kämpfe (vorher 10 %). Supports 45–55 % Siegquote. Kingx-Schaden ändert seine Siegquote kaum (66 %): er stirbt früh (Median 35 s), und mehr Schaden macht ihn für Warden-Zielwahl (gefährlichster Nahkämpfer) attraktiver.
+- **Bewusst offen (Nutzer will es im Spiel sehen):** Kaliber 87 % und Flare 41 % (Dominanzbefund Kaliber ≥ Flare in allen Szenarien); Molok 95 % an der Grenze.
+- **Struktureller Befund:** Mit Supports stirbt in 72 % der Kämpfe zuerst ein Frontliner, und der Kampf läuft nach dem letzten Frontliner einer Seite noch Ø 39 % weiter (ohne Supports: 17 % bzw. 13 %). Vermutete Ursache: Aufstellung (Supports vor den DPS) und Zielwahl, nicht die Zahlen.
+- **Seitenvorteil behoben (5.12.2026):** Im Spiegelkampf gewann vorher Seite B 12 von 15 (Seite A bewegte sich zuerst, B reagierte auf die neuen Positionen; Kollisionen und Einholen in fester Reihenfolge). Danach bleiben 300 von 300 zufälligen Spiegelkämpfen exakt symmetrisch; sie enden mit gleichzeitigem Fall beider Seiten (zählt laut game-design.md, Kampfende, gegen den Spieler) oder ohne Ende. Messwerte danach: 5 gegen 5 Median 59 s (1 Patt), ohne Supports 55 s, 6 gegen 6 58 s; Spiegelkämpfe der besten Squads 55–87 s, einer 186 s (Molok, Kaliber, Trombus, Rotor, Chlora, Bloom). Balancing unverändert: Kaliber 87 %, Flare 38 %, Molok 97 %, Kingx 66 %.
 
 ## 5. Backend [FEST]
 
@@ -111,7 +121,7 @@
 ## 8. Audio [ENTWURF]
 
 - Soundeffekte prozedural (sfxr-Stil).
-- **Musik ist die Lücke:** CC0-Musik oder einfache generative Musik. **[OFFEN]**
+- **Musik [FEST]:** mit **BeepBox** komponiert (eigene Sitzung). **[OFFEN]** Export-/Abspielweg.
 
 ## 9. Bedienung [FEST]
 
@@ -120,3 +130,43 @@
 - Terrain: Ziel antippen → Schiff fliegt hin.
 - Kampf: Antippen einer Einheit zeigt Details; Operator-Fähigkeit per Timing.
 - Audio startet erst nach der ersten Berührung (Browser-Vorgabe).
+
+## 10. Umsetzungsstand und Annahmen des Kampf-Prototyps [ENTWURF]
+
+Code: `src/sim` (Simulation, headless), `src/data` (Spieldaten), `src/render` (Three.js), `tests` (Vitest). Start: `npm run dev`, headless: `npm run sim`, Tests: `npm test`.
+
+Stand Bedienung im Kampf: Aufstellung per Ziehen und Ablegen auf dem Hexraster (belegtes Feld → Tausch), „Auto“, Start, **Landung** (ca. 1,5 s, Antippen überspringt), Rebond-Button (Ring wilder ARCs unter der Schwelle blinkt gelb), 1×/2×, **Antippen einer Einheit zeigt Details** (Typ, Klasse, Battleframe, Leben/Schild, Waffe, Puls).
+
+**MVP Schritt 2 (5.12.2026):** Code in `src/meta` (Spielstand `state.ts`, Ökonomie `economy.ts`, Welt/Terrain-Generierung `world.ts`, headless und getestet), `src/ui` (Screens als HTML/CSS), `src/render/terrain-view.ts`.
+- Ablauf: Hauptmenü mit 5 Tabs → Sternkarte (Schiff fliegt zur Fraktion) → Areal-Menü (3 Solaris-Areale, nacheinander freigeschaltet; befreites Areal „neu erkunden“ = neues Terrain) → Terrain (Ziel antippen, Schiff fliegt hin; Schrott, Erz, Caches werden beim Ankommen eingesammelt; Rudel → Zusammensetzung und Aufstellung → Kampf) → Ergebnis (Beute, Fang, Pity, Rebond-Abklingzeit).
+- Story-Menü auf der Karte: 3 Kapitel mit Platzhaltertext, freigeschaltet mit den Arealen.
+- Squad: 3 Squads mit gespeicherter Formation (Tippen: ARC, dann Feld); jeder ARC höchstens einmal je Squad; Hangar 5. Änderungen in der Kampf-Aufstellung werden in den aktiven Squad übernommen.
+- Sammlung: Wracks reparieren/recyceln (Wahl nach 17.9), ARC-Details, Umbau mit Bauplan. Lager: Ressourcen, Caches öffnen, Baupläne recyceln. Schiff: Rebond-Status, Fangchance, Hangar, Anpassung angedeutet, Simulator (Testkampf), Spielstand zurücksetzen.
+- Spielstand in `localStorage` (Schlüssel `arc-autobattler-save-v1`), Meta-Zufall deterministisch über Spielstand-Seed + Zähler.
+
+Annahmen Schritt 2 (Platzhalter):
+- **Start-Squad:** Molok, Kingx, Kaliber, Hysterio, Trombus (Balanced). Rotor ist im MVP nicht erhältlich (nur Solaris wird gefangen).
+- **Kosten:** Reparatur 30 Schrott + 10 Erz + 10 Fraktionsressource; Umbau 20 Schrott + 20 Erz + 15 Fraktionsressource; Recyceln 16 Schrott + 6 Fraktionsressource (+ Bauplan) bzw. ×1,5 nur Ressourcen; Bauplan recyceln 5 Schrott.
+- **Funde:** Rudel-Beute je ARC 4 Schrott + 2 Fraktionsressource; 15 % Chance auf einen normalen Cache je Sieg; Schrott-Stapel 10–20, Erz 12–20.
+- **Caches:** Normal 3 Gegenstände (60/30/9/1 % gewöhnlich/ungewöhnlich/selten/sehr selten), Groß 6 (55/32/11/2 %), Deluxe 1 sehr selten + 5 (mind. ungewöhnlich). Gewöhnlich = Schrott, ungewöhnlich = Erz, selten = Fraktionsressource, sehr selten = Bauplan der Fraktion.
+- **Areale:** Lichtung (Rudel 2–3 aus Tendril/Chlora/Bloom/Flare, 4 Rudel), Wurzelhain (3–4 aus Baobab/Tendril/Chlora/Zenith, 5 Rudel), Sonnenfeld (4–5 aus allen 6, 5 Rudel). Ein Drittel Monotyp, sonst bis 3 Typen je nach Größe. Start-Squad gewinnt headless 100 % / 100 % / 94 % (eher zu leicht).
+- **Terrain:** 40 × 64 Einheiten, Wertrauschen, Farbe je Dreieck nach Höhe; Rudel-Modelle kreisen nur zur Show.
+
+Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancing prüfen):
+- **Reichweite** wird von Rand zu Rand der Kollisionskreise gemessen.
+- **Aufstellung:** 3 Hexreihen je Seite, vordere Reihe 8 Felder von der gegnerischen entfernt.
+- **Kernschmelze-Kurve:** ab Beginn (120 s) 1 % des Maximums je Sekunde, +0,2 Prozentpunkte je weitere Sekunde.
+- **Blutrausch:** je bis +26,5 % Schaden und Attackspeed (zusammen ×1,6), linear mit fehlendem Leben.
+- **Burnout-Tick:** 4 Schaden je 250 ms. Elementarbelastung zerfällt nach 3 s um 10 je Schritt.
+- **Vorlauf und Projektiltempo** je Waffe in `src/data/factory10.ts` (mit „PH“ markiert).
+- **Fähigkeiten** wirken ohne eigenen Vorlauf; Dauerschnitt kanalisiert (keine Angriffe, keine Bewegung).
+- **Shielder-Passive:** ohne lebenden Frontliner geht die Schildgabe an den Verbündeten mit dem geringsten Schild in %.
+- **Lancer** nutzt vorerst das Verhalten „bleibt auf maximaler Reichweite“; die Linien-Positionierung fehlt noch.
+- **Bastion:** Schutzwall-Radius 2 Felder (Mitte Bastion bis Rand Verbündeter). Umgeleiteter Schaden wird mit Bastions eigener Rüstung/Schild verrechnet. Verhalten „zwischen Gegner und Backline“ fehlt noch (rückt vor wie ein normaler Frontliner). „Wurzeln schlagen“ erst, wenn ein Gegner höchstens 1 Feld über Reichweite steht.
+- **Warden:** „Gefährlichkeit“ = Waffen-Rohschaden pro Zeit (Schaden × Treffer × Attackspeed × Power). Nahkämpfer = Zustellart Nahkampf. Einholen zieht bis zur Berührung, höchstens 3 Felder, aus jeder Entfernung.
+- **Heliostat:** Aufheizen zählt ab dem ersten Schuss auf das Ziel; Strahl trifft ohne Flugzeit.
+- **Conduit:** „Gegner mit Statuseffekt“ = Burnout oder Provokation. Sprung zum nächsten Gegner (Rand zu Rand ≤ 2 Felder), dann nächster am Angreifer.
+- **Medic:** Überschuss der Reparatur wird Schildgabe (kann Overshield werden).
+- **Kollisionsradien und Vorläufe** der Solaris-ARCs in `src/data/solaris.ts` (PH).
+
+Erste Beobachtung (6 F10 gegen 6 F10, alle Balanced; F10 gewinnt auch gegen Solaris, ca. 90–100 s). Erste volle Balancing-Prüfung: keine Dominanz; Ausreißer Kingx (64 % gegen Ø 81 % der Frontliner); Kaliber und Chlora am oberen Rand ihrer Klasse: Der Kampf dauert ca. 100 s und läuft in die Kernschmelze, Kaliber macht mit Abstand den meisten Schaden, die Frontliner wenig. Das passt noch nicht zum Maßstab (Kap. 6) und ist der erste Balancing-Punkt.

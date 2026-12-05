@@ -2,6 +2,7 @@
 
 > **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
+> **Schadensfaktor [FEST, 5.12.2026]:** Alle Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden in der Simulation einheitlich mit **×1,2** gerechnet (`DAMAGE_SCALE_PM` in `src/data/frames.ts`).
 
 ## Aufbau eines Werteblatts
 
@@ -79,7 +80,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Rüstung | 35 | 25 | 10 |
 
 **Signaturwaffe „Trennschleifer“**
-- kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 20 Schaden (= 15/s, mit Blutrausch bis ca. 24/s)
+- kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 25 Schaden (= 18,75/s, mit Blutrausch bis ca. 30/s; 5.12.2026: vorher 20)
 - Puls: **Attackpuls 5**
 - Fähigkeit **Überdrehen:** 4 s lang +50 % Attackspeed; kostet 8 % des aktuellen Lebens (nie tödlich) und schiebt ihn so tiefer in den Blutrausch.
 - Modul: je eine Trennscheibe an den Unterarmen.
@@ -144,7 +145,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 ## Trombus – Shielder (Support)
 
 **Typ Shielder**
-- Passive: gibt der Frontlinie periodisch Schilde. Wert: alle **5 s** erhält der Frontliner mit dem geringsten Schild in % **120 Schildgabe** (Power; Überschuss wird Overshield).
+- Passive: gibt der Frontlinie periodisch Schilde. Wert: alle **5 s** erhält der Frontliner mit dem geringsten Schild in % **70 Schildgabe** (Power; Überschuss wird Overshield). *(5.12.2026: 120 → 70, Supports übertrafen den Schaden der DPS.)*
 - Verhalten: bleibt hinter der Frontlinie in Reichweite der Frontliner.
 - Körper: humanoid, kompakt. Typ-Aufbau: Schildprojektor als Rückentank. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
@@ -160,7 +161,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 **Signaturwaffe „Nietpistole“**
 - kinetisch · Bolzen · Reichweite 4 · Attackspeed 100 · 30 Schaden (= 30/s)
 - Puls: **Timepuls 10 s**
-- Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **300 Schildgabe** und **4 s lang +20 Shieldgate**.
+- Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **180 Schildgabe** (5.12.2026: vorher 300) und **4 s lang +20 Shieldgate**.
 - Modul: kurze, klobige Pistole.
 
 **Stärke:** hält Assault-Frontliner oben, macht Schilde gegen Energie zäh. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben.

@@ -66,8 +66,31 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - Sammeln von ARCs (in verschiedenen Battleframes), Waffenvarianten
 - **Fortschritt am ARC [FEST: Ziel]:** ARCs lassen sich über ein **Upgrade-System** verbessern, **Waffenvarianten** freischalten und evtl. **Items** (z. B. die verworfene Chassis-Idee als Artefakt) ausrüsten. Investition in einen ARC darf **nicht verloren gehen**, wenn man später einen anderen Battleframe dieses ARCs bekommt.
 - **Fangen soll nie nur Selbstzweck sein [FEST: Ziel]:** Auch ein ARC, den man schon hat, soll beim Fang etwas bringen.
-- **[OFFEN] Battleframes und Sammeln** (Spannung zwischen Sammel-Effekt und Investition): Optionen in `klaerung-treffer-und-stapel.md` Block 17.
-- **[OFFEN] Fang-Mechanik:** Wie man ARCs aus Rudeln bekommt. Damit die Suche nach einem bestimmten Battleframe kein endloser Grind wird: ein **Pity-System** (garantiert nach N Versuchen) und/oder eine **Operator-Fähigkeit**, die gegen Rudel die Fangchance erhöht.
+- **Fang [FEST]** (Klärungsliste Block 17):
+  - **Rebond-Impuls** (Operator-Fähigkeit): ein Impuls über das ganze Feld. Jeder wilde ARC, der in dem Moment nur noch **20–30 % Integrität** hat (Platzhalter: höchstens 30 %), wird **nicht zerstört, sondern abgeschaltet**. Mehrere ARCs können gleichzeitig erwischt werden. Abgeschaltete ARCs haben die **dreifache Fangchance**. Abklingzeit: **10 Kämpfe**. Wirkt nur gegen wilde Rudel.
+  - **Ohne Rebond** besteht bei jedem Kampf gegen ein wildes Rudel die geringe Chance, einen kaputten ARC zu erhalten.
+  - **Fangchance und Pity:** beginnt bei **6 %**. Jeder Kampf ohne Fang erhöht sie um **2 Prozentpunkte**; nach einem Fang fällt sie auf 6 % zurück. Mit Rebond ×3 (6 % → 18 %, 8 % → 24 %, … 28 % → 84 %).
+  - **Ergebnis eines Fangs ist ein Wrack** (Item). Ein Wrack kann man
+    - **reparieren** (gegen Ressourcen): Man erhält den ARC als spielbare Einheit, im Battleframe des Wracks. Man darf denselben ARC **mehrfach besitzen** (z. B. für verschiedene Builds und Squads); im Squad bleibt jeder ARC einmalig (7.3).
+    - **recyceln:** Man erhält Ressourcen für andere ARCs und **Baupläne für andere Battleframes**.
+      Beim Recyceln wählt man „Bauplan + Ressourcen“ oder „nur Ressourcen (+50 %)“; hat man den ARC in diesem Battleframe schon, gibt es nur „nur Ressourcen“. Ungewollte Baupläne kann man ebenfalls recyceln (wenige Ressourcen) oder verkaufen; im Lager stapeln sie je ARC × Battleframe.
+    - später im **Shop verkaufen** (Wracks und Baupläne).
+  - So lohnt sich jeder Fang (3.2, Ziel „Fangen nie Selbstzweck“).
+- **Baupläne und Umbau [FEST]:**
+  - Mit **Bauplan + Ressourcen** wird ein ARC **umgebaut** (anderer Battleframe). Bauplan und Ressourcen werden **verbraucht**. Fortschritt und Investition bleiben am ARC.
+  - **Rückbau** in einen früheren Battleframe braucht einen **neuen Bauplan**.
+  - **Waffenvarianten** funktionieren genauso: Kommt eine neue Variante für ARC X ins Spiel, können Rudel mit dieser Variante auftauchen; ein solcher Fang kann den Bauplan der Variante bringen.
+  - **[OFFEN]** Herkunft der Baupläne im Detail (siehe Klärungsliste 17.8).
+- **Ressourcen [FEST]:**
+  - **Rudel-Beute:** Die Ressourcen, die ein wildes Rudel gesammelt hat, droppen nach einem **gewonnenen** Kampf.
+  - **Schrott-Stapel** liegen in den Arealen und können aufgesammelt werden.
+  - **Erze** werden mit dem **Mutterschiff abgebaut**.
+  - **[OFFEN]** konkrete Ressourcenarten und Kosten.
+- **Loot-Caches [FEST]:** **je Fraktion** eigene Caches; aus ihnen droppt alles, was für diese Fraktion an Ressourcen relevant ist (für ARCs und Aufrüstungen).
+  - **Herkunft:** im Areal mit dem Schiff finden; als Drop von Rudeln; **garantiert einer nach jedem gewonnenen Kampf gegen ein Schiff**, manchmal sogar ein großer.
+  - **Stufen:** **Normal** (relativ leicht zu bekommen) · **Groß** (mehr Inhalt) · **Deluxe** (garantiert ein sehr seltener Gegenstand, wahrscheinlich zwei seltene, der Rest mindestens ungewöhnlich).
+  - **Seltenheiten:** gewöhnlich · ungewöhnlich · selten · sehr selten.
+  - **Öffnen** in der Basis, im **Lager**.
 - Fortschritt des Mutterschiffs (Operator-Fähigkeiten, Hangar-Plätze)
 - **Waffenvarianten** [FEST]:
   - Die **Signaturwaffe** (Standard) ist der vorgesehene Weg.
@@ -126,7 +149,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 
 ### 4.1 Battleframe [FEST: Modell · ENTWURF: Werte]
 
-Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des einzelnen ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann ihn gezielt suchen. Derselbe ARC kann in verschiedenen Battleframes gesammelt werden. **[OFFEN]** wie das mit dem Upgrade-System zusammenpasst (Investition darf beim Wechsel nicht verloren gehen, 3.2); Optionen in Klärungsliste Block 17.
+Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann gezielt nach anderen Battleframes suchen. Recycelte Wracks bringen **Baupläne**, mit denen man einen ARC gegen Ressourcen in einen anderen Battleframe **umbaut** (3.2). Die Investition bleibt am ARC.
 
 Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austauschbares Chassis** und keine freie Material-Wahl.
 
@@ -182,7 +205,8 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 - Das Schiff bleibt dasselbe; es schaltet **Operator-Fähigkeiten** und **Hangar-Plätze** frei.
 - Die Operator-Fähigkeit ist der **einzige mechanische Skill** im Kampf: reines Timing.
 - Squad-Größe wächst über den Hangar: **5 → 6 → … → 10** (Endgame 10v10). Schnelle Progression zu großen Squads.
-- **[OFFEN]** konkrete Operator-Fähigkeiten, wie viele gleichzeitig, wie sie aufladen.
+- **MVP-Fähigkeit [FEST]:** Rebond-Impuls (3.2), Abklingzeit 10 Kämpfe.
+- **[OFFEN]** weitere Operator-Fähigkeiten (auch für Kämpfe gegen Schiffe), wie viele gleichzeitig, wie sie aufladen.
 
 ---
 
@@ -325,8 +349,8 @@ Ergänzende Regeln:
 - **Jeder Battleframe bringt SP mit** (mindestens 20 %), damit Schild-Buffer bei jedem ARC etwas bewirken.
 
 **Schildregeneration [FEST]:**
-- **Recovery** (EN: Shield Recovery) ist **ein** Wert für Wartezeit und Rate: ganze Zahl, höher = besser, Balanced = 100 (Logik wie Attackspeed, 5.7). **Verzögerung = 400 ÷ Recovery (s)**, **Rate = 6 % der max. SP × Recovery ÷ 100 je s**. Doppelte Recovery = halbe Wartezeit, doppelte Rate, halbe Zeit bis zum vollen Schild (≈ 2070 ÷ Recovery s aus leerem Schild). Konstanten 400 und 6 % sind Platzhalter.
-  - Anzeige: „Recovery 200“; Detailansicht „Schild nach 10 s ohne Schaden wieder voll“. Buffs: `(Grundwert + fest) × (1 + Prozent)`.
+- **Recovery** (EN: Shield Recovery) ist **ein** Wert für Wartezeit und Rate: ganze Zahl, höher = besser, Balanced = 100 (Logik wie Attackspeed, 5.7). **Verzögerung = 800 ÷ Recovery (s)**, **Rate = 3 % der max. SP × Recovery ÷ 100 je s** (5.12.2026 deutlich abgeschwächt, vorher 400 und 6 %: Assault-Schilde waren zwischen zwei Treffern langsamer Waffen wieder voll). Doppelte Recovery = halbe Wartezeit, doppelte Rate, halbe Zeit bis zum vollen Schild (≈ 4130 ÷ Recovery s aus leerem Schild). Konstanten sind Platzhalter.
+  - Anzeige: „Recovery 200“; Detailansicht „Schild nach 21 s ohne Schaden wieder voll“. Buffs: `(Grundwert + fest) × (1 + Prozent)`.
 - Recovery kommt **vom Battleframe** (Richtwerte Heavy 65, Balanced 100, Assault 200; je Typ festgelegt, siehe 4.1). Overshield regeneriert nicht.
 - Jeder Schaden (auch Statusschaden) setzt die Verzögerung zurück.
 - Zweck: Leben (HP) ist Substanz, Schild (SP) ist ein Puffer, der sich erholt. HP und SP sind zwei getrennte Systeme mit eigenen Schutzwerten (Rüstung / Shieldgate), eigener Versorgung (Reparatur / Schildgabe + Regeneration) und eigenen Builds.
@@ -452,7 +476,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 - **Ab Zeit X** beginnt die **Kernschmelze** (Meltdown, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste ARC überlebt**.
 - **Kämpfe mit Ziel (Objective):** Nach **5 Minuten** ist das Ziel erreicht oder nicht erreicht.
 - Gleichstand (beide Seiten fallen im selben Schritt): zählt gegen den Spieler; bei Stützpunkten gewinnt der Verteidiger.
-- Die Kernschmelze beginnt nach **90 s** (wird auf 60 s gesenkt, falls Kämpfe zu lang wirken).
+- Die Kernschmelze beginnt nach **120 s** (vorher 90 s). **Balancing-Regel:** Kämpfe sollen vorher entschieden sein. Enden sie auch bei einem Beginn von 240 s noch oft erst durch die Kernschmelze, stimmt im Balancing etwas nicht (Prüfung im Balancing-Werkzeug, Tech-Doc 4).
 - Er trifft **SP und Leben gleichzeitig** (jeweils in Prozent des eigenen Maximums). Der Schild schützt also nicht davor. Leben auf 0 = ausgeschaltet.
 - **[OFFEN]** Lore; Steigerungskurve; Ziele der Objective-Kämpfe.
 - Optional: doppelte Kampfgeschwindigkeit.
@@ -631,7 +655,7 @@ Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste 
 
 ### 7.3 Doppelbesetzung [FEST]
 
-- **Jeder ARC darf nur einmal im Squad sein**, auch wenn man ihn in verschiedenen Battleframes besitzt.
+- **Jeder ARC darf nur einmal im Squad sein**, auch wenn man ihn mehrfach besitzt (z. B. in verschiedenen Battleframes, siehe 3.2).
 - Gibt es denselben Typ in verschiedenen Fraktionen, darf man **von jeder Fraktion einen** mitnehmen (z. B. Solaris-Ripper und Ferronova-Ripper).
 - Traits zählen nur verschiedene ARCs.
 - Die Stapelregeln (5.5) verhindern Ausreißer. Wenn die Balancing-Simulation trotzdem dominante Stacks findet, wird nachgeschärft.
@@ -687,6 +711,12 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Alle drei Battleframes sind über die 12 ARCs abgedeckt (jeder Typ hat Heavy, Balanced, Assault)
 - Eine Operator-Fähigkeit
 
+**Umsetzung Schritt 2 [FEST, 5.12.2026]:**
+- **Hauptmenü: 5 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Auswahl der ARCs, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, Wracks reparieren/recyceln, Umbau), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet).
+- **Start:** 5 Factory-10-ARCs in Balanced (Hangar 5). Die Sternkarte zeigt Factory 10 und Solaris; spielbar ist im MVP **Solaris** mit **3 Arealen**. Dort leben Rudel aus Solaris-ARCs, die man fangen kann.
+- **Ressourcen (Platzhalter):** **Schrott** (allgemein: Stapel, Rudel-Beute, Recyceln), **Erz** (Abbau mit dem Schiff), je Fraktion eine **Fraktionsressource** (Factory 10: **Bauteile**, Solaris: **Lichtkristalle**). Kosten und Mengen sind Platzhalter (`src/meta/economy.ts`).
+- **Terrain:** prozedural je Areal (Seed), Low-Poly. Ziel antippen → Schiff fliegt hin. Darauf: sichtbare wilde Rudel (Antippen → Zusammensetzung und Aufstellung → Kampf), Schrott-Stapel, Erz-Vorkommen, Loot-Caches. Rätsel kommen später. Fortschritt wird im Browser gespeichert.
+
 ---
 
 ## 11. Offene Punkte (nächste Sitzungen)
@@ -696,7 +726,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve der Kernschmelze
 3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
 4. **Werteblätter** für die MVP-ARCs (Entwürfe: `werteblaetter-factory10.md`, `werteblaetter-solaris.md`), Klassen-Schablonen erledigt (6)
-5. **Eine Operator-Fähigkeit** fürs MVP
+5. ~~Eine Operator-Fähigkeit fürs MVP~~ entschieden: **Rebond-Impuls** (3.2)
 6. ~~Element, Deckel, Rundung~~ erledigt: MVP-Element **Burnout** (Hysterio, Zenith); Deckel der Schadensreduktion 50 % und Rundung in 5.4
 7. **Mini-Style-Guide:** ~~Teamfarben~~ entschieden (Blau/Orange); Fraktionsfarben und Stil als Entwurf im Designsystem (siehe Tech- und Style-Doc, Kap. 7); offen: Proportionen
 
@@ -706,6 +736,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 10. Traits von Ferronova und Iskaria; Resonanzboni (neue Grundlage, siehe 4.1)
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
-13. Ökonomie: Ressourcen, Ingame-Währung, Loot; Fang-Mechanik; Battleframes und Upgrades (Klärungsliste 17)
+13. Ökonomie: ~~Ressourcenquellen, Baupläne/Umbau, Pity, Fang, Wracks, Loot-Caches~~ entschieden (3.2); offen: Ressourcenarten, Ingame-Währung, Kosten, Inhalt der Caches, Upgrade-System (17.3), Shop
 14. Rätsel im Terrain
 15. Finale Namen (Klassen mit \*, Spieltitel)
+16. Musik mit BeepBox (eigene Sitzung)
