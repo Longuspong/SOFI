@@ -97,11 +97,12 @@
 **Teamfarben [FEST]:** Spieler **Blau**, Gegner **Orange** (bleibt bei Rot-Grün-Schwäche unterscheidbar). Die Teamfarbe erscheint am Bodenring und an der HP-Füllung der Lebensleiste und hat immer Vorrang.
 
 **Designsystem [ENTWURF]:** [ARC-Designsystem](https://claude.ai/artifact/Tfj493Yi7sRZUWXmNkutrj) – Tokens, Brand Book, Komponenten und Icons. Der Stand dort ist ein Vorschlag, bis er hier übernommen wird:
-- **Stimmung:** fröhlich, hell und ruhig. Die Lage ist ernst, aber es gibt Raum für Freundschaft und Freude. Ein einziges, helles Theme (Creme-Grund, Marineblau als Tinte), kein Dunkelmodus.
-- **UI im Toon-Stil:** 2px-Umrisse in Tinte und harte Schatten ohne Unschärfe, passend zu den 3D-Umrissen.
-- **Schriften:** Baloo 2 (Titel, Buttons, alle Zahlen), Atkinson Hyperlegible (Text). Beide werden für die PWA lokal mitgeliefert.
+- **Stimmung:** Cyber-Sci-Fi auf hellem Grund – die Oberfläche wirkt wie ein präzises Operator-Terminal. Die Lage ist ernst, aber es gibt Raum für Freundschaft und Freude; die Wärme kommt aus Farbe und Sprache, nicht aus weichen Formen. Ein einziges, helles Theme (Creme-Grund, Marineblau als Tinte), kein Dunkelmodus.
+- **UI-Form:** gefaste Ecken statt Rundungen (6/10/16px), 2px-Umrisse in Tinte, harte Kante unter tippbaren Elementen, keine weichen Schatten. HUD-Details: Eckklammern, LED-Punkte, Rasterkerben, schräge Puls-Segmente; Operator-Button als Achteck.
+- **Schriften:** Chakra Petch (Titel, Buttons, Labels in Versalien, alle Zahlen; Schadenszahlen kursiv), Atkinson Hyperlegible (Text). Beide werden für die PWA lokal mitgeliefert.
 - **Fraktionsfarben (Akzent, nie Teamsignal):** Factory 10 Senf, Solaris Blattgrün, Ferronova Karmin, Iskaria Eis-Lila.
 - **Weitere Farbrollen:** Elemente, Schild, Pulse (Attackpuls Segmente, Timepuls violett, Combatpuls rosa), Verstärkung und Volltreffer, Oberflächen der Battleframes (Heavy matt/Stahl, Balanced glänzend/Legierung, Assault halbtransparent/Phase).
+- **Icon-Stil:** eckige Linienenden, spitze Ecken, gefaste Grundformen, feine Kerben und LED-Punkte.
 - **Fraktionsembleme und Icon-Sätze:** Klassen (Frontliner, DPS, Support, Specialist), Battleframes, Elemente, nicht elementare Stati und Buff, Puls.
 
 **[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für Kontrolle (Stun, Taunt), Navigation und Typen; Spiellogo.
