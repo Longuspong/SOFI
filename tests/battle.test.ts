@@ -110,3 +110,26 @@ describe('Automatisch aufstellen (3.3)', () => {
     expect(new Set(p.map((x) => `${x.col},${x.row}`)).size).toBe(6);
   });
 });
+
+describe('Spiegelkampf', () => {
+  it('bleibt exakt symmetrisch (keine Seite hat einen Reihenfolge-Vorteil)', async () => {
+    const { ALL_ARCS } = await import('../src/data/index');
+    const { autoFormation } = await import('../src/sim/formation');
+    const { ARENA_H } = await import('../src/sim/battle');
+    const frames = ['heavy', 'balanced', 'assault'] as const;
+    for (let k = 0; k < 4; k++) {
+      // je 6 ARCs, alle 12 kommen vor, alle Battleframes
+      const s = autoFormation(ALL_ARCS.slice((k % 2) * 6, (k % 2) * 6 + 6).map((arc, i) => ({ arc, frame: frames[(i + k) % 3]! })));
+      const b = createBattle({ seed: k, sides: [s, s], meltdownStartMs: 1e9 });
+      const n = s.length;
+      while (!b.outcome && b.ms < 300_000) {
+        step(b);
+        for (let i = 0; i < n; i++) {
+          const a = b.units[i]!;
+          const m = b.units[i + n]!;
+          expect([m.x, ARENA_H - m.y, m.hp, m.sp, m.alive]).toEqual([a.x, a.y, a.hp, a.sp, a.alive]);
+        }
+      }
+    }
+  });
+});

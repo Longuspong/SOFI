@@ -40,6 +40,7 @@ const tailShare: number[] = []; // Anteil der Kampfdauer danach
 const endgames = new Map<string, number>(); // Zusammensetzung im Moment "letzter Frontliner einer Seite tot"
 const lastPhase = new Map<string, number>(); // wer lebt in den letzten 30 % des Kampfes
 let unresolved = 0;
+let mutual = 0; // beide Seiten fallen im selben Schritt
 const firstDeath: number[] = [];
 const duelTail: number[] = []; // Dauer der Phase, in der je Seite höchstens 1 ARC lebt
 const duelTailShare: number[] = [];
@@ -75,6 +76,7 @@ for (let i = 0; i < N; i++) {
     continue;
   }
   ends.push(b.ms);
+  if (!b.units.some((u) => u.alive)) mutual++;
   const fd = b.events.find((e) => e.t === 'death');
   if (fd) firstDeath.push(fd.ms);
   if (duelFrom !== null) {
@@ -118,7 +120,7 @@ for (let i = 0; i < N; i++) {
 
 console.log(`\n${N} Kämpfe ${SIZE} gegen ${SIZE} ohne Kernschmelze${NO_SUPPORT ? ', ohne Supports' : ''}, ${unresolved} nach ${LIMIT_MS / 1000} s ohne Ergebnis`);
 console.log(`Kampfdauer: Median ${sec(med(ends))} · 10 % ${sec([...ends].sort((a, b) => a - b)[Math.floor(ends.length * 0.1)]!)} · 90 % ${sec([...ends].sort((a, b) => a - b)[Math.floor(ends.length * 0.9)]!)}`);
-console.log(`Erster Tod: Median ${sec(med(firstDeath))}`);
+console.log(`Erster Tod: Median ${sec(med(firstDeath))} · beide Seiten fallen im selben Schritt: ${mutual}`);
 console.log(`1-gegen-1 am Ende (je Seite höchstens 1 ARC): in ${pct(duelTail.length, ends.length)} der Kämpfe, Dauer Median ${sec(med(duelTail))}, Ø ${(duelTailShare.reduce((a, x) => a + x, 0) / Math.max(1, duelTailShare.length)).toFixed(0)} % der Kampfdauer`);
 console.log(`Kämpfe ohne Ende (wer lebt):`);
 for (const [k, n] of stuck) console.log(`  ${n}× ${k}`);

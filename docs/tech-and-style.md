@@ -47,6 +47,7 @@
 
 - **Simulation** ist komplett von Darstellung und UI getrennt und läuft auch headless (Tests, Balancing, evtl. Web Worker).
 - **Determinismus:** gleiche Build-Version + gleiche Eingabe = gleiches Ergebnis. Plattformübergreifende Bit-Gleichheit ist ohne PvP nicht nötig. Trotzdem: Seed-RNG, feste Iterationsreihenfolge, feste Tiebreak-Regeln, möglichst Ganzzahl- bzw. Festkomma-Mathematik in der Kampflogik.
+- **Seitengleichheit (5.12.2026):** Keine Seite darf durch die Verarbeitungsreihenfolge im Vorteil sein. Zielwahl und Bewegung rechnen alle Einheiten aus den Positionen vom Schrittbeginn und bewegen erst danach; Kollisionen werden je Durchlauf gesammelt und gemeinsam aufgelöst; Effekte, die andere Einheiten verschieben (Einholen), wirken erst nach der Angriffsphase; Rundungen relativ zur eigenen Position, damit sie für beide Seiten gleich ausfallen. Ein Test prüft, dass ein Spiegelkampf bis zum Ende exakt symmetrisch bleibt.
 - **Datengetrieben:** ARCs, Waffen, Battleframes, Traits und Typ-Passiven sind Daten. Neue Inhalte brauchen keine Änderung am Kampfsystem.
 - **Modulare Verhaltensbausteine** statt Sonderfälle:
 
@@ -75,6 +76,7 @@
 - **Danach:** 5 gegen 5 Median 59 s, 1 Patt von 1000; Kernschmelze beendet 3 % der Kämpfe (vorher 10 %). Supports 45–55 % Siegquote. Kingx-Schaden ändert seine Siegquote kaum (66 %): er stirbt früh (Median 35 s), und mehr Schaden macht ihn für Warden-Zielwahl (gefährlichster Nahkämpfer) attraktiver.
 - **Bewusst offen (Nutzer will es im Spiel sehen):** Kaliber 87 % und Flare 41 % (Dominanzbefund Kaliber ≥ Flare in allen Szenarien); Molok 95 % an der Grenze.
 - **Struktureller Befund:** Mit Supports stirbt in 72 % der Kämpfe zuerst ein Frontliner, und der Kampf läuft nach dem letzten Frontliner einer Seite noch Ø 39 % weiter (ohne Supports: 17 % bzw. 13 %). Vermutete Ursache: Aufstellung (Supports vor den DPS) und Zielwahl, nicht die Zahlen.
+- **Seitenvorteil behoben (5.12.2026):** Im Spiegelkampf gewann vorher Seite B 12 von 15 (Seite A bewegte sich zuerst, B reagierte auf die neuen Positionen; Kollisionen und Einholen in fester Reihenfolge). Danach bleiben 300 von 300 zufälligen Spiegelkämpfen exakt symmetrisch; sie enden mit gleichzeitigem Fall beider Seiten (zählt laut 5.x gegen den Spieler) oder ohne Ende. Messwerte danach: 5 gegen 5 Median 59 s (1 Patt), ohne Supports 55 s, 6 gegen 6 58 s; Spiegelkämpfe der besten Squads 55–87 s, einer 186 s (Molok, Kaliber, Trombus, Rotor, Chlora, Bloom). Balancing unverändert: Kaliber 87 %, Flare 38 %, Molok 97 %, Kingx 66 %.
 
 ## 5. Backend [FEST]
 

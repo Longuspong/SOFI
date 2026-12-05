@@ -479,18 +479,25 @@ function expireAndAuras(b: Battle, now: number): void {
 }
 
 function phaseTargetsAndMove(b: Battle, now: number): void {
+  // Momentaufnahme: alle wählen Ziel und Schritt anhand der Positionen vom Schrittbeginn,
+  // erst danach wird bewegt. So hat keine Seite einen Vorteil durch die Reihenfolge.
   for (const u of b.units) {
-    if (!u.alive) continue;
-    if (!byId(b, u.targetId)) u.targetId = chooseTarget(b, u);
-    if (u.windup || u.channel) continue;
+    if (u.alive && !byId(b, u.targetId)) u.targetId = chooseTarget(b, u);
+  }
+  const moves: { u: Unit; dx: number; dy: number }[] = [];
+  for (const u of b.units) {
+    if (!u.alive || u.windup || u.channel) continue;
     const goal = moveGoal(b, u);
     if (!goal) continue;
     const d = dist(u.x, u.y, goal.x, goal.y);
     const want = d - goal.stopAt;
     if (want <= 0) continue;
     const stepLen = Math.min(want, Math.trunc((moveSpeedOf(u) * TICK_MS) / 100));
-    u.x += Math.trunc(((goal.x - u.x) * stepLen) / d);
-    u.y += Math.trunc(((goal.y - u.y) * stepLen) / d);
+    moves.push({ u, dx: Math.trunc(((goal.x - u.x) * stepLen) / d), dy: Math.trunc(((goal.y - u.y) * stepLen) / d) });
+  }
+  for (const m of moves) {
+    m.u.x += m.dx;
+    m.u.y += m.dy;
   }
   resolveCollisions(b, now);
 }
@@ -510,12 +517,12 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number } 
     let sx = 0;
     let sy = 0;
     for (const a of allies) {
-      sx += a.x;
-      sy += a.y;
+      sx += a.x - u.x; // relativ zur eigenen Position: rundet für beide Seiten gleich (Spiegelsymmetrie)
+      sy += a.y - u.y;
     }
     const back = mv.kind === 'behindFront' ? 1500 : 0;
-    const ax = Math.trunc(sx / allies.length);
-    const ay = Math.trunc(sy / allies.length) + (u.side === 0 ? -back : back);
+    const ax = u.x + Math.trunc(sx / allies.length);
+    const ay = u.y + Math.trunc(sy / allies.length) + (u.side === 0 ? -back : back);
     if (dist(u.x, u.y, ax, ay) > 600) return { x: ax, y: ay, stopAt: 300 };
     return chase;
   }
@@ -524,8 +531,18 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number } 
 }
 
 function resolveCollisions(b: Battle, now: number): void {
+  // Je Durchlauf: alle Überlappungen aus denselben Positionen berechnen, dann gemeinsam auflösen
+  // (unabhängig von der Reihenfolge der Paare; symmetrische Rundung).
   const alive = b.units.filter((u) => u.alive);
+  const fixed = (u: Unit) => u.def.type.movement.kind === 'holdNoYield' || u.rootedUntilMs > now;
   for (let iter = 0; iter < 3; iter++) {
+    const push = new Map<Unit, { x: number; y: number }>();
+    const add = (u: Unit, x: number, y: number) => {
+      const p = push.get(u) ?? { x: 0, y: 0 };
+      p.x += x;
+      p.y += y;
+      push.set(u, p);
+    };
     for (let i = 0; i < alive.length; i++) {
       for (let j = i + 1; j < alive.length; j++) {
         const a = alive[i]!;
@@ -536,34 +553,35 @@ function resolveCollisions(b: Battle, now: number): void {
         const min = a.radius + c.radius;
         if (d >= min) continue;
         if (d === 0) {
-          dx = 1;
+          dx = a.side === 0 ? 1 : -1; // deterministisch, nicht von der Paar-Reihenfolge abhängig
           dy = 0;
           d = 1;
         }
         const overlap = Math.ceil(min - d);
-        const aFixed = a.def.type.movement.kind === 'holdNoYield' || a.rootedUntilMs > now;
-        const cFixed = c.def.type.movement.kind === 'holdNoYield' || c.rootedUntilMs > now;
-        let wa = 500;
-        if (aFixed && !cFixed) wa = 0;
-        else if (cFixed && !aFixed) wa = 1000;
-        const pa = Math.trunc((overlap * wa) / 1000);
-        const pc = overlap - pa;
-        a.x -= Math.trunc((dx * pa) / d);
-        a.y -= Math.trunc((dy * pa) / d);
-        c.x += Math.trunc((dx * pc) / d);
-        c.y += Math.trunc((dy * pc) / d);
+        const aFixed = fixed(a);
+        const cFixed = fixed(c);
+        const half = Math.ceil(overlap / 2);
+        const pa = aFixed && !cFixed ? 0 : cFixed && !aFixed ? overlap : half;
+        const pc = cFixed && !aFixed ? 0 : aFixed && !cFixed ? overlap : half;
+        add(a, -Math.trunc((dx * pa) / d), -Math.trunc((dy * pa) / d));
+        add(c, Math.trunc((dx * pc) / d), Math.trunc((dy * pc) / d));
       }
     }
-    for (const u of alive) {
-      u.x = clamp(u.x, u.radius, ARENA_W - u.radius);
-      u.y = clamp(u.y, u.radius, ARENA_H - u.radius);
+    if (push.size === 0) break;
+    for (const [u, p] of push) {
+      u.x = clamp(u.x + p.x, u.radius, ARENA_W - u.radius);
+      u.y = clamp(u.y + p.y, u.radius, ARENA_H - u.radius);
     }
   }
 }
 
 // ---------- Angriffe und Fähigkeiten ----------
 
+/** Effekte, die andere Einheiten verschieben oder umlenken: erst nach der Angriffsphase. */
+const deferred: (() => void)[] = [];
+
 function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
+  deferred.length = 0;
   for (const u of b.units) {
     if (!u.alive) continue;
     const w = u.def.weapon;
@@ -616,6 +634,8 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
       }
     }
   }
+  for (const f of deferred) f();
+  deferred.length = 0;
 }
 
 function fire(b: Battle, u: Unit, t: Unit, now: number): void {
@@ -711,14 +731,20 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
       if (!pick) return false;
       const d = dist(u.x, u.y, pick.x, pick.y);
       const move = Math.min(a.pullDistance, Math.max(0, d - u.radius - pick.radius - 50));
-      if (d > 0) {
-        pick.x -= Math.trunc(((pick.x - u.x) * move) / d);
-        pick.y -= Math.trunc(((pick.y - u.y) * move) / d);
-      }
-      pick.windup = null; // verschoben → Neubewertung (5.6)
-      pick.targetId = null;
+      const dx = d > 0 ? Math.trunc(((pick.x - u.x) * move) / d) : 0;
+      const dy = d > 0 ? Math.trunc(((pick.y - u.y) * move) / d) : 0;
+      const target = pick;
+      // Erst nach der Angriffsphase anwenden: sonst sähen später verarbeitete Einheiten
+      // den Zug schon im selben Schritt (Reihenfolge-Vorteil einer Seite).
+      deferred.push(() => {
+        if (!target.alive) return;
+        target.x -= dx;
+        target.y -= dy;
+        target.windup = null; // verschoben → Neubewertung (5.6)
+        target.targetId = null;
+        applyTaunt(target, u, a.tauntMs, now);
+      });
       b.events.push({ t: 'pull', ms: now, sourceId: u.id, targetId: pick.id });
-      applyTaunt(pick, u, a.tauntMs, now);
       return true;
     }
     case 'focalPoint': {
