@@ -149,7 +149,7 @@ Annahmen Schritt 2 (Platzhalter):
 - **Kosten:** Reparatur 30 Schrott + 10 Erz + 10 Fraktionsressource; Umbau 20 Schrott + 20 Erz + 15 Fraktionsressource; Recyceln 16 Schrott + 6 Fraktionsressource (+ Bauplan) bzw. ×1,5 nur Ressourcen; Bauplan recyceln 5 Schrott.
 - **Funde:** Rudel-Beute je ARC 4 Schrott + 2 Fraktionsressource; 15 % Chance auf einen normalen Cache je Sieg; Schrott-Stapel 10–20, Erz 12–20.
 - **Caches:** Normal 3 Gegenstände (60/30/9/1 % gewöhnlich/ungewöhnlich/selten/sehr selten), Groß 6 (55/32/11/2 %), Deluxe 1 sehr selten + 5 (mind. ungewöhnlich). Gewöhnlich = Schrott, ungewöhnlich = Erz, selten = Fraktionsressource, sehr selten = Bauplan der Fraktion.
-- **Areale:** Lichtung (Rudel 2–3 aus Tendril/Chlora/Bloom/Flare, 4 Rudel), Wurzelhain (3–4 aus Baobab/Tendril/Chlora/Zenith, 5 Rudel), Sonnenfeld (4–5 aus allen 6, 5 Rudel). Ein Drittel Monotyp, sonst bis 3 Typen je nach Größe. Start-Squad gewinnt headless 100 % / 100 % / 94 % (eher zu leicht).
+- **Areale:** Lichtung (Rudel 2–3 aus Tendril/Chlora/Bloom/Flare, 4 Rudel), Wurzelhain (4–5 aus Baobab/Tendril/Chlora/Zenith, 5 Rudel), Sonnenfeld (6–7 aus allen 6, 5 Rudel). Ein Drittel Monotyp, sonst bis 3 Typen je nach Größe. Start-Squad (5 ARCs) gewinnt headless 100 % / 90 % / 69 % (5.12.2026 vergrößert, vorher 3–4 und 4–5 mit 100 % / 94 %).
 - **Terrain:** 40 × 64 Einheiten, Wertrauschen, Farbe je Dreieck nach Höhe; Rudel-Modelle kreisen nur zur Show.
 
 Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancing prüfen):
