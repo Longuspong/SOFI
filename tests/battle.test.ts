@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { createBattle, runToEnd, step, type Battle, type BattleEvent, type Placement } from '../src/sim/battle';
+import { HYSTERIO, KALIBER, KINGX, MOLOK, ROTOR, TROMBUS } from '../src/data/factory10';
+import type { ArcDef, Battleframe } from '../src/sim/defs';
+
+const at = (arc: ArcDef, frame: Battleframe, col = 3, row = 0): Placement => ({ arc, frame, col, row });
+
+const fullSquad = (frame: Battleframe): Placement[] => [
+  at(MOLOK, frame, 2, 0),
+  at(KINGX, frame, 4, 0),
+  at(TROMBUS, frame, 2, 1),
+  at(ROTOR, frame, 3, 1),
+  at(KALIBER, frame, 2, 2),
+  at(HYSTERIO, frame, 4, 2),
+];
+
+function hitsBy(b: Battle, attackerId: number): Extract<BattleEvent, { t: 'hit' }>[] {
+  return b.events.filter((e): e is Extract<BattleEvent, { t: 'hit' }> => e.t === 'hit' && e.attackerId === attackerId);
+}
+
+function runUntil(b: Battle, pred: () => boolean, maxMs = 60_000): void {
+  while (!b.outcome && !pred() && b.ms < maxMs) step(b);
+}
+
+describe('Determinismus', () => {
+  it('gleiche Eingabe ergibt identischen Verlauf', () => {
+    const a = createBattle({ seed: 7, sides: [fullSquad('heavy'), fullSquad('assault')] });
+    const c = createBattle({ seed: 7, sides: [fullSquad('heavy'), fullSquad('assault')] });
+    runToEnd(a);
+    runToEnd(c);
+    expect(a.ms).toBe(c.ms);
+    expect(a.outcome).toBe(c.outcome);
+    expect(JSON.stringify(a.events)).toBe(JSON.stringify(c.events));
+  });
+});
+
+describe('Schadensformel (5.4)', () => {
+  it('Sniper: erster Schuss auf neues Ziel ist Volltreffer, Kinetik auf Schild ×0,8', () => {
+    const b = createBattle({ seed: 1, sides: [[at(KALIBER, 'balanced')], [at(MOLOK, 'balanced')]] });
+    runUntil(b, () => hitsBy(b, 0).length >= 2);
+    const [first, second] = hitsBy(b, 0);
+    expect(first).toMatchObject({ shield: 272, hp: 0, perfect: true }); // 170 × 2 × 0,8
+    expect(second).toMatchObject({ shield: 136, hp: 0, perfect: false }); // 170 × 0,8
+  });
+
+  it('Schildbruch: Rohschaden läuft ohne doppelte Reduktion aufs Leben über', () => {
+    // Heavy-Kaliber: 250 SP, Rüstung 25, Durchdringung 20 → wirksame Rüstung 5
+    const b = createBattle({ seed: 1, sides: [[at(KALIBER, 'balanced')], [at(KALIBER, 'heavy')]] });
+    runUntil(b, () => hitsBy(b, 0).length >= 1);
+    // 340 Roh; Schild nimmt 250 (= 312,5 Roh); Rest 27,5 × 0,95 = 26,1 → 26
+    expect(hitsBy(b, 0)[0]).toMatchObject({ shield: 250, hp: 26 });
+  });
+
+  it('Energie trifft den Schild voll (ohne Shieldgate)', () => {
+    const b = createBattle({ seed: 1, sides: [[at(HYSTERIO, 'balanced')], [at(MOLOK, 'balanced')]] });
+    runUntil(b, () => hitsBy(b, 0).length >= 1);
+    expect(hitsBy(b, 0)[0]).toMatchObject({ shield: 30, hp: 0 });
+  });
+});
+
+describe('Pulse und Fähigkeiten', () => {
+  it('Attackpuls 4: Präzisionsschuss macht den 5. Schuss zum Volltreffer', () => {
+    const b = createBattle({ seed: 1, sides: [[at(KALIBER, 'balanced')], [at(MOLOK, 'heavy')]] });
+    runUntil(b, () => hitsBy(b, 0).length >= 6);
+    const perfects = hitsBy(b, 0).map((h) => h.perfect);
+    expect(perfects).toEqual([true, false, false, false, true, false]);
+  });
+
+  it('Schneidlaser legt Burnout an (Elementarwert 25 → 4. Treffer)', () => {
+    const b = createBattle({ seed: 1, sides: [[at(HYSTERIO, 'balanced')], [at(MOLOK, 'heavy')]] });
+    runUntil(b, () => b.events.some((e) => e.t === 'status' && e.kind === 'burnout'));
+    expect(b.units[1]!.burnout).not.toBeNull();
+    expect(hitsBy(b, 0).length).toBe(4);
+  });
+
+  it('Bulwark-Stanzschlag provoziert Gegner im Umkreis', () => {
+    const b = createBattle({ seed: 1, sides: [[at(MOLOK, 'balanced')], [at(KINGX, 'balanced')]] });
+    runUntil(b, () => b.events.some((e) => e.t === 'ability' && e.unitId === 0));
+    step(b);
+    expect(b.units[1]!.taunt?.byId).toBe(0);
+  });
+});
+
+describe('Kampfende (5.6)', () => {
+  it('Kernschmelze beendet auch Kämpfe ohne Schaden', () => {
+    // Zwei Supports, die sich nicht erreichen, gibt es nicht; daher: Kampf endet immer
+    const b = createBattle({ seed: 3, sides: [[at(MOLOK, 'heavy')], [at(MOLOK, 'heavy')]] });
+    runToEnd(b);
+    expect(b.outcome).not.toBeNull();
+    expect(b.ms).toBeLessThan(300_000);
+  });
+
+  it('Gleichstand zählt gegen den Spieler', () => {
+    const b = createBattle({ seed: 3, sides: [[at(MOLOK, 'heavy')], [at(MOLOK, 'heavy')]] });
+    runToEnd(b);
+    const alive = b.units.filter((u) => u.alive).length;
+    if (alive === 0) expect(b.outcome).toBe('defeat');
+  });
+});
