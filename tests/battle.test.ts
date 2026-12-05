@@ -87,7 +87,7 @@ describe('Kampfende (5.6)', () => {
     const b = createBattle({ seed: 3, sides: [[at(MOLOK, 'heavy')], [at(MOLOK, 'heavy')]] });
     runToEnd(b);
     expect(b.outcome).not.toBeNull();
-    expect(b.ms).toBeLessThan(300_000);
+    expect(b.ms).toBeLessThan(b.meltdownStartMs + 120_000);
   });
 
   it('Gleichstand zählt gegen den Spieler', () => {

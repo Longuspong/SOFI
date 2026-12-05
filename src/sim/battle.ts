@@ -6,8 +6,9 @@ import { Rng } from './rng';
 export const TICK_MS = 50; // 20 Schritte pro Sekunde (5.6)
 export const ARENA_W = 7000; // längliche Arena 7 × 14 Felder (3.3)
 export const ARENA_H = 14000;
-export const MELTDOWN_START_MS = 90_000;
-export const TIME_LIMIT_MS = 300_000;
+export const MELTDOWN_START_MS = 120_000; // 5.6: 120 s (vorher 90 s)
+/** Sicherheitsgrenze nach Beginn der Kernschmelze (die Kurve beendet jeden Kampf deutlich früher). */
+export const TIME_LIMIT_AFTER_MELTDOWN_MS = 180_000;
 
 const CAP_ARMOR = 50;
 const CAP_SHIELDGATE = 50;
@@ -47,6 +48,8 @@ export interface BattleSetup {
   wild?: boolean;
   /** Operator-Eingaben für Replays (auf den Schritt genau, 5.6). */
   inputs?: OperatorInput[];
+  /** Nur für Balancing-Versuche: anderer Beginn der Kernschmelze. */
+  meltdownStartMs?: number;
   sides: [Placement[], Placement[]];
 }
 
@@ -162,6 +165,7 @@ export interface Battle {
   wild: boolean;
   /** Alle Operator-Eingaben (Replay = Seed + Aufstellungen + Eingaben). */
   inputs: OperatorInput[];
+  meltdownStartMs: number;
 }
 
 // ---------- Hilfen ----------
@@ -318,6 +322,7 @@ export function createBattle(setup: BattleSetup): Battle {
     outcome: null,
     wild: setup.wild ?? false,
     inputs: [...(setup.inputs ?? [])].sort((p, q) => p.ms - q.ms),
+    meltdownStartMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
   };
 }
 
@@ -441,7 +446,7 @@ export function step(b: Battle): void {
   const alive1 = b.units.some((u) => u.alive && u.side === 1);
   if (!alive1 && alive0) b.outcome = 'victory';
   else if (!alive0) b.outcome = 'defeat'; // Gleichstand zählt gegen den Spieler
-  else if (b.ms >= TIME_LIMIT_MS) b.outcome = 'defeat';
+  else if (b.ms >= b.meltdownStartMs + TIME_LIMIT_AFTER_MELTDOWN_MS) b.outcome = 'defeat';
 }
 
 export function runToEnd(b: Battle): Outcome {
@@ -1107,9 +1112,9 @@ function phaseStatuses(b: Battle, now: number, _taken: Map<number, number>): voi
       }
       if (u.burnout.untilMs <= now) u.burnout = null;
     }
-    if (now >= MELTDOWN_START_MS) {
-      // PH-Kurve: 1 %/s ab 90 s, +0,2 %-Punkte je Sekunde
-      const ratePm = 10 + 2 * Math.trunc((now - MELTDOWN_START_MS) / 1000);
+    if (now >= b.meltdownStartMs) {
+      // PH-Kurve: 1 %/s ab Beginn, +0,2 %-Punkte je Sekunde
+      const ratePm = 10 + 2 * Math.trunc((now - b.meltdownStartMs) / 1000);
       const hpLoss = Math.trunc((u.maxHp * ratePm * TICK_MS) / 1000);
       const spLoss = Math.trunc((u.maxSp * ratePm * TICK_MS) / 1000);
       u.sp = Math.max(0, u.sp - spLoss);

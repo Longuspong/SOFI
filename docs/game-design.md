@@ -475,7 +475,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 - **Ab Zeit X** beginnt die **Kernschmelze** (Meltdown, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste ARC überlebt**.
 - **Kämpfe mit Ziel (Objective):** Nach **5 Minuten** ist das Ziel erreicht oder nicht erreicht.
 - Gleichstand (beide Seiten fallen im selben Schritt): zählt gegen den Spieler; bei Stützpunkten gewinnt der Verteidiger.
-- Die Kernschmelze beginnt nach **90 s** (wird auf 60 s gesenkt, falls Kämpfe zu lang wirken).
+- Die Kernschmelze beginnt nach **120 s** (vorher 90 s). **Balancing-Regel:** Kämpfe sollen vorher entschieden sein. Enden sie auch bei einem Beginn von 240 s noch oft erst durch die Kernschmelze, stimmt im Balancing etwas nicht (Prüfung im Balancing-Werkzeug, Tech-Doc 4).
 - Er trifft **SP und Leben gleichzeitig** (jeweils in Prozent des eigenen Maximums). Der Schild schützt also nicht davor. Leben auf 0 = ausgeschaltet.
 - **[OFFEN]** Lore; Steigerungskurve; Ziele der Objective-Kämpfe.
 - Optional: doppelte Kampfgeschwindigkeit.

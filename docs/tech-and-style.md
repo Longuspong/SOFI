@@ -67,7 +67,8 @@
 - Headless-Simulator für Massensimulationen (Squads × Gegner-Squads).
 - **Power-Creep-Prüfung** (Dominanz- und Ausreißertest, siehe Game Design Doc, Kapitel 8) läuft bei jeder Änderung an den Spieldaten.
 - Replays = Seed + Aufstellung + Operator-Eingaben.
-- **Umsetzung [ENTWURF]:** `npm run balance` (`--quick` für eine kleine Stichprobe, `--strict` beendet mit Fehler bei Befunden). Szenarien: zufällige Gegner-Squads (6 ARCs, zufällige Battleframes, automatisch aufgestellt) × Basis-Squads, in die nacheinander jeder ARC einer Klasse eingesetzt wird; ebenso die drei Battleframes jedes ARCs. Wertung je Szenario: Sieg + verbleibende Integrität bzw. Niederlage − verbleibende gegnerische Integrität. Schwellen (Platzhalter): Ausreißer > 15 Prozentpunkte vom Durchschnitt **der eigenen Klasse** (nur innerhalb der Klasse sind die Szenarien gleich), Statusschaden > 40 % des eigenen Schadens.
+- **Umsetzung [ENTWURF]:** `npm run balance` (`--quick` für eine kleine Stichprobe, `--strict` beendet mit Fehler bei Befunden). Szenarien: zufällige Gegner-Squads (6 ARCs, zufällige Battleframes, automatisch aufgestellt) × Basis-Squads, in die nacheinander jeder ARC einer Klasse eingesetzt wird; ebenso die drei Battleframes jedes ARCs. Wertung je Szenario: Sieg + verbleibende Integrität bzw. Niederlage − verbleibende gegnerische Integrität. Schwellen (Platzhalter): Ausreißer > 15 Prozentpunkte vom Durchschnitt **der eigenen Klasse** (nur innerhalb der Klasse sind die Szenarien gleich), Statusschaden > 40 % des eigenen Schadens, mehr als 10 % der Kämpfe enden erst in der Kernschmelze. `--meltdown=240000` prüft mit späterer Kernschmelze, ob Kämpfe von selbst enden.
+- **Messung (5.12.2026):** Kernschmelze ab 120 s → Median 90 s, 26 % der Kämpfe enden in der Kernschmelze. Ab 240 s → Median 90 s, 90 % der Kämpfe nach 176 s vorbei, nur noch 5 % durch die Kernschmelze. Die Kämpfe enden also von selbst, dauern aber deutlich länger als der Maßstab (Kap. 6: DPS gegen DPS ca. 20 s).
 
 ## 5. Backend [FEST]
 
@@ -119,7 +120,7 @@ Stand Bedienung im Prototyp: Aufstellung per Ziehen und Ablegen auf dem Hexraste
 Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancing prüfen):
 - **Reichweite** wird von Rand zu Rand der Kollisionskreise gemessen.
 - **Aufstellung:** 3 Hexreihen je Seite, vordere Reihe 8 Felder von der gegnerischen entfernt.
-- **Kernschmelze-Kurve:** ab 90 s 1 % des Maximums je Sekunde, +0,2 Prozentpunkte je weitere Sekunde.
+- **Kernschmelze-Kurve:** ab Beginn (120 s) 1 % des Maximums je Sekunde, +0,2 Prozentpunkte je weitere Sekunde.
 - **Blutrausch:** je bis +26,5 % Schaden und Attackspeed (zusammen ×1,6), linear mit fehlendem Leben.
 - **Burnout-Tick:** 4 Schaden je 250 ms. Elementarbelastung zerfällt nach 3 s um 10 je Schritt.
 - **Vorlauf und Projektiltempo** je Waffe in `src/data/factory10.ts` (mit „PH“ markiert).

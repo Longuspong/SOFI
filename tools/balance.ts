@@ -12,11 +12,15 @@ import type { ArcClass, ArcDef, Battleframe } from '../src/sim/defs';
 const args = new Set(process.argv.slice(2));
 const QUICK = args.has('--quick');
 const STRICT = args.has('--strict');
+const MELT = Number(process.argv.find((a) => a.startsWith('--meltdown='))?.split('=')[1] ?? 0) || undefined;
+const durations: number[] = [];
+let meltdownEnds = 0;
 const SQUAD = 6;
 const N_ENEMY = QUICK ? 6 : 16;
 const N_BASE = QUICK ? 3 : 8;
 const OUTLIER_PP = 15; // Prozentpunkte Abstand zur durchschnittlichen Siegquote
 const STATUS_SHARE_MAX = 40; // % Statusschaden am Gesamtschaden
+const MELTDOWN_SHARE_MAX = 10; // % Kämpfe, die erst die Kernschmelze beendet (PH)
 const FRAMES: Battleframe[] = ['heavy', 'balanced', 'assault'];
 
 const rng = new Rng(20261205);
@@ -40,8 +44,10 @@ interface Result {
 }
 
 function fight(squad: { arc: ArcDef; frame: Battleframe }[], enemy: Placement[], tracked: string): Result {
-  const b = createBattle({ seed: 1, sides: [autoFormation(squad), enemy] });
+  const b = createBattle({ seed: 1, sides: [autoFormation(squad), enemy], meltdownStartMs: MELT });
   runToEnd(b);
+  durations.push(b.ms);
+  if (b.ms > b.meltdownStartMs) meltdownEnds++;
   const left = (side: 0 | 1) => {
     let cur = 0;
     let max = 0;
@@ -143,7 +149,11 @@ const classMean = (c: ArcClass) => {
   const xs = rows.filter((r) => r.cls === c);
   return xs.reduce((a, r) => a + r.rate, 0) / xs.length;
 };
-console.log(`\n${fights} Kämpfe in ${((performance.now() - t0) / 1000).toFixed(1)} s\n`);
+durations.sort((p, q) => p - q);
+const q = (f: number) => (durations[Math.floor(f * (durations.length - 1))]! / 1000).toFixed(0);
+const meltShare = Math.round((meltdownEnds * 100) / durations.length);
+console.log(`\n${fights} Kämpfe in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+console.log(`Kampfdauer: Median ${q(0.5)} s · 10 % ${q(0.1)} s · 90 % ${q(0.9)} s · durch Kernschmelze beendet: ${meltShare} %\n`);
 console.log('ARC        Klasse      Siegquote  Abw. Klasse  Status-Anteil   Battleframes H/B/A (Siegquote %)');
 for (const r of rows.sort((p, q) => p.cls.localeCompare(q.cls) || q.rate - p.rate)) {
   const mean = classMean(r.cls);
@@ -153,5 +163,6 @@ for (const r of rows.sort((p, q) => p.cls.localeCompare(q.cls) || q.rate - p.rat
   if (Math.abs(dev) > OUTLIER_PP) problems.push(`Ausreißer: ${r.name} Siegquote ${r.rate} % (Ø ${r.cls} ${mean.toFixed(0)} %)`);
   if (r.statusShare > STATUS_SHARE_MAX) problems.push(`Statusschaden: ${r.name} ${r.statusShare} % des Schadens`);
 }
+if (meltShare > MELTDOWN_SHARE_MAX) problems.push(`Kampfdauer: ${meltShare} % der Kämpfe enden erst in der Kernschmelze`);
 console.log(problems.length ? `\n${problems.length} Befunde:\n- ${problems.join('\n- ')}` : '\nKeine Befunde.');
 if (STRICT && problems.length) process.exit(1);

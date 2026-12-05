@@ -443,11 +443,14 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
 - ☑ 17.5 **Ressourcen:** Rudel-Beute nach gewonnenem Kampf, Schrott-Stapel in Arealen, Erze per Mutterschiff-Abbau, Loot-Cache je Fraktion (droppt alles Fraktionsrelevante).
 - ☑ 17.6 Rückbau braucht einen **neuen Bauplan**.
 - ☑ 17.7 Pity zählt **je Kampf**: Fangchance 6 %, +2 Prozentpunkte je Kampf ohne Fang, nach Fang zurück auf 6 %; Rebond verdreifacht sie; Rebond-Abklingzeit 10 Kämpfe.
-- ☐ 17.8 Umsetzungsannahmen (bitte bestätigen):
+- ☑ 17.8 Umsetzungsannahmen (1–3 bestätigt, 4 siehe 17.9):
   - Ohne Rebond: **ein** Wurf je gewonnenem Kampf; das Wrack ist ein zufälliger ARC aus dem Rudel.
   - Mit Rebond: **ein Wurf je abgeschaltetem ARC** (×3-Chance); kein zusätzlicher normaler Wurf.
   - Nur **gewonnene** Kämpfe gegen wilde Rudel zählen für Fang und Pity; die Rebond-Abklingzeit zählt alle Kämpfe.
   - Recyceln eines Wracks bringt den **Bauplan seines Battleframes** für diesen ARC (und Ressourcen), wenn man den ARC schon besitzt.
+- ☐ 17.9 Was, wenn man den Battleframe des Wracks schon hat oder den Bauplan nicht will? Vorschlag:
+  - **Wahl beim Recyceln:** „Bauplan + Ressourcen“ oder „nur Ressourcen (+50 %)“. Hat man den ARC in diesem Battleframe schon, gibt es nur die zweite Option.
+  - Ungewollte Baupläne lassen sich zusätzlich später **recyceln** (kleine Menge Ressourcen) oder im **Shop verkaufen**; sie verstopfen das Lager nicht (stapeln je ARC × Battleframe).
 - ☑ 17.2 Jeder Fang bringt ein **Wrack**: reparieren (spielbarer ARC, auch doppelt) oder recyceln (Ressourcen, Baupläne), später verkaufen.
 - ☐ 17.3 Upgrade-System, Waffenvarianten und Items (mit Ascension, B.12)
 

@@ -146,7 +146,7 @@ function frame(now: number): void {
       result.textContent = (battle.outcome === 'victory' ? 'Sieg' : 'Niederlage') + (off ? ` · ${off} abgeschaltet` : '');
     }
   } else acc = TICK_MS;
-  clock.textContent = `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= 90_000 ? ' · Kernschmelze' : ''}`;
+  clock.textContent = `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= battle.meltdownStartMs ? ' · Kernschmelze' : ''}`;
   rebondBtn.disabled = mode !== 'fight' || !canRebond(battle);
   startBtn.style.display = mode === 'deploy' ? '' : 'none';
   autoBtn.style.display = mode === 'deploy' ? '' : 'none';
