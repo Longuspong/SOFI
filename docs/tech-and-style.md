@@ -94,7 +94,19 @@
 - **2D:** UI, Icons, Embleme als SVG (auch über die Design-Oberfläche).
 - **Lesbarkeitsregeln:** siehe Game Design Doc, Kapitel 9.
 
-**[OFFEN]** Farbpaletten je Fraktion, Teamfarben, Proportions- und Größenregeln, Formsprache je Spielweise als Style-Guide mit Beispielen.
+**Teamfarben [FEST]:** Spieler **Blau**, Gegner **Orange** (bleibt bei Rot-Grün-Schwäche unterscheidbar). Die Teamfarbe erscheint am Bodenring und an der HP-Füllung der Lebensleiste und hat immer Vorrang.
+
+**Designsystem [ENTWURF]:** [ARC-Designsystem](https://claude.ai/artifact/Tfj493Yi7sRZUWXmNkutrj) – Tokens, Brand Book, Komponenten und Icons. Der Stand dort ist ein Vorschlag, bis er hier übernommen wird:
+- **Stimmung:** Cyber-Sci-Fi auf hellem Grund – die Oberfläche wirkt wie ein präzises Operator-Terminal. Die Lage ist ernst, aber es gibt Raum für Freundschaft und Freude; die Wärme kommt aus Farbe und Sprache, nicht aus weichen Formen. Ein einziges, helles Theme (Creme-Grund, Marineblau als Tinte), kein Dunkelmodus.
+- **UI-Form:** gefaste Ecken statt Rundungen (6/10/16px), 2px-Umrisse in Tinte, harte Kante unter tippbaren Elementen, keine weichen Schatten. HUD-Details: Eckklammern, LED-Punkte, Rasterkerben, schräge Puls-Segmente; Operator-Button als Achteck.
+- **Schriften:** Chakra Petch (Titel, Buttons, Labels in Versalien, alle Zahlen; Schadenszahlen kursiv), Atkinson Hyperlegible (Text). Beide werden für die PWA lokal mitgeliefert.
+- **Fraktionsfarben (Akzent, nie Teamsignal):** Factory 10 Senf, Solaris Blattgrün, Ferronova Karmin, Iskaria Eis-Lila.
+- **Weitere Farbrollen:** Elemente, Schild, Pulse (Attackpuls Segmente, Timepuls violett, Combatpuls rosa), Verstärkung und Volltreffer, Oberflächen der Battleframes (Heavy matt/Stahl, Balanced glänzend/Legierung, Assault halbtransparent/Phase).
+- **Icon-Stil:** eckige Linienenden, spitze Ecken, gefaste Grundformen, feine Kerben und LED-Punkte.
+- **3D-Detailgrad [FEST]:** so detailliert wie möglich innerhalb von Low-Poly/Flat Shading/Umriss/keine Texturen; Molok ist die abgenommene Referenz für den Look. Zahlen und Technik dazu bleiben Entwurf: Detail entsteht aus vielen gefasten Bauteilen (Panzerplatten, Rahmen, Kolben, Kabel, Nieten, Lamellen, Leuchten; Nummern und Warnstreifen als flache Farbflächen). Zwei Detailstufen: **Hangar (LOD0)** mit allem Detail, ≈ 12 k Dreiecke, und **Kampf (LOD1)** ohne Fasen und Kleinteile, ≈ 2 k Dreiecke (20 ARCs ≈ 40 k). Im Kampf werden die starren Segmente eines ARCs zu einem Mesh zusammengefasst (Segment-Matrizen im Shader, kein Skelett) und je Typ instanziert. Referenzmodell: **Molok** im Designsystem (Seite „Molok“, Regeln im Abschnitt „3D-Modellbau“).
+- **Fraktionsembleme und Icon-Sätze:** Klassen (Frontliner, DPS, Support, Specialist), Battleframes, Elemente, nicht elementare Stati und Buff, Puls.
+
+**[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für Kontrolle (Stun, Taunt), Navigation und Typen; Spiellogo.
 
 ## 8. Audio [ENTWURF]
 

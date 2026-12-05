@@ -43,6 +43,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Passive *Verhärtung:* +3 % Schadensreduktion je erlittenem Treffer, max. 45 %, zerfällt nach 2 s ohne Treffer.
 - Verhalten: hält Position, weicht nie.
 - Körper: breiter, kastiger Rumpf, kurze stämmige Beine. Typ-Aufbau: großer Schulterpanzer (schließt sich sichtbar mit der Verhärtung). Anbaupunkt: **rechter Arm**. Kollisionskreis groß.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Molok“) – Schulterplatten fächern mit der Verhärtung nach vorn, Kinnschild hebt sich, 15 Kragen-LEDs (je 3 %); Combat Pulse als 5 Leuchtsegmente am Stanzhammer.
 
 **Battleframes** (Frontliner: Mobilität und HP/SP, Power ×1,0)
 

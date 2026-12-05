@@ -698,7 +698,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 4. **Werteblätter** für die MVP-ARCs (Entwürfe: `werteblaetter-factory10.md`, `werteblaetter-solaris.md`), Klassen-Schablonen erledigt (6)
 5. **Eine Operator-Fähigkeit** fürs MVP
 6. ~~Element, Deckel, Rundung~~ erledigt: MVP-Element **Burnout** (Hysterio, Zenith); Deckel der Schadensreduktion 50 % und Rundung in 5.4
-7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen
+7. **Mini-Style-Guide:** ~~Teamfarben~~ entschieden (Blau/Orange); Fraktionsfarben und Stil als Entwurf im Designsystem (siehe Tech- und Style-Doc, Kap. 7); offen: Proportionen
 
 **B. Kann nach dem Kampf-Prototyp kommen:**
 8. Restliche Elemente und Statuseffekte
