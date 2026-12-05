@@ -8,7 +8,7 @@
 
 | Plattform | Priorität | Weg |
 |---|---|---|
-| Web / PWA | **Hauptziel** | Vite-Build, Service Worker, installierbar |
+| Web / PWA | **Hauptziel** | Vite-Build, Service Worker, installierbar; Name **xARC** [FEST], Manifest `public/manifest.webmanifest` |
 | Android | später | Capacitor (WebView) |
 | iOS | keine | wird nicht gezielt unterstützt |
 
@@ -116,7 +116,7 @@
 - **3D-Detailgrad [FEST]:** so detailliert wie möglich innerhalb von Low-Poly/Flat Shading/Umriss/keine Texturen; Molok ist die abgenommene Referenz für den Look. Zahlen und Technik dazu bleiben Entwurf: Detail entsteht aus vielen gefasten Bauteilen (Panzerplatten, Rahmen, Kolben, Kabel, Nieten, Lamellen, Leuchten; Nummern und Warnstreifen als flache Farbflächen). Zwei Detailstufen: **Hangar (LOD0)** mit allem Detail, ≈ 12 k Dreiecke, und **Kampf (LOD1)** ohne Fasen und Kleinteile, ≈ 2 k Dreiecke (20 ARCs ≈ 40 k). Im Kampf werden die starren Segmente eines ARCs zu einem Mesh zusammengefasst (Segment-Matrizen im Shader, kein Skelett) und je Typ instanziert. Referenzmodell: **Molok** im Designsystem (Seite „Molok“, Regeln im Abschnitt „3D-Modellbau“). Zweites Referenzmodell **Zenith** **[FEST, Look abgenommen]** (Seite „Zenith“) für die runde Solaris-Bauweise: facettierte Drehkörper und Blattplatten statt gefaster Quader, Zweihandwaffe mit IK-Armen; Kampfstufe ≈ 2,6 k Dreiecke (runde Fraktionen ≈ 2–3 k, 20 ARCs ≈ 40–60 k).
 - **Fraktionsembleme und Icon-Sätze:** Klassen (Frontliner, DPS, Support, Specialist), Battleframes, Elemente, nicht elementare Stati und Buff, Puls.
 
-**[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für Kontrolle (Stun, Taunt), Navigation und Typen; Spiellogo.
+**[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für Kontrolle (Stun, Taunt), Navigation und Typen; Spiellogo (Name steht: **xARC** [FEST]; App-Icon `public/icon.svg` ist ein Platzhalter im Designsystem-Stil).
 
 ## 8. Audio [ENTWURF]
 

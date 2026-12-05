@@ -1,6 +1,6 @@
-# Game Design Doc – ARC Autobattler
+# Game Design Doc – xARC
 
-> Arbeitstitel offen · Stand: v0.1 · Sprache: Deutsch
+> Name der PWA: **xARC** [FEST] · Stand: v0.1 · Sprache: Deutsch
 >
 > Markierungen: **[FEST]** = entschieden · **[ENTWURF]** = Richtung steht, Details offen · **[OFFEN]** = muss noch geklärt werden.
 > Platzhalter-Namen sind mit \* gekennzeichnet.
