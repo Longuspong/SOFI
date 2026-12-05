@@ -119,7 +119,7 @@
 - **Stilfassung 2 [ENTWURF, Richtung entschieden 5.12.2026, Look der drei Testmodelle abgenommen 5.12.2026]:** Die ARCs sollen sich stärker unterscheiden, damit man Fraktion und Rolle auf einen Blick erkennt.
   - **A · Größe je Klasse:** Frontliner größer und breiter (Baobab ×1,2), Supports kleiner und kompakter (Trombus, Rotor ×0,9). Der Battleframe verändert die Größe zusätzlich.
   - **B · Eigene Körperbauten:** nicht jeder ARC auf zwei gleichen Beinen; jeder ARC soll schon an der Silhouette erkennbar sein.
-    - Factory 10: Kingx Gorilla-Bau (kurze Beine, Arme bis zum Boden), Kaliber Dreibein (Stützbein hinten), Hysterio Stelzenläufer, Trombus auf Ketten, Rotor mit Läuferbeinen (Knie nach hinten).
+    - Factory 10: Kingx Gorilla-Bau (kurze Beine, Arme bis zum Boden), Kaliber Dreibein (Stützbein hinten), Hysterio Läufergeschütz (Oberkörper als Turm auf vier Spinnenbeinen mit hohen Knien), Trombus auf Ketten, Rotor mit Läuferbeinen (Knie nach hinten).
     - Solaris: Baobab auf Wurzelsockel, Tendril auf kriechenden Ranken, Flare schwebend über einem Leuchtring, Chlora als Vierbeiner, Bloom als wandelnde Blüte mit Stummelbeinen.
   - **C · Typ-Aufbau als Erkennungsmarke:** etwa doppelt so groß wie bisher (z. B. Abluftschlote, Zielsensor, Kühlrippen, Rückentank, Schwungrad, Blätterkrone, Rankenbündel, Spulenkranz, Blattfächer, Blütenkelch), damit er aus der Iso-Sicht wirkt.
   - **D · Grundfarbe je Fraktion:** ändert die Regel „Fraktion nur als Akzent“. Solaris trägt warme Elfenbein-/Borkentöne mit warmem dunklem Rahmen, Factory 10 kühles Stahlgrau. Der Battleframe bestimmt weiter Größe und Oberfläche (matt, glänzend, Phase). Teamfarben bleiben allein beim Bodenring.
