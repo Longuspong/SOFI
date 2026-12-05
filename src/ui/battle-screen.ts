@@ -195,8 +195,8 @@ function renderInfo(u: Unit | undefined): void {
     h('h3', {}, `${d.name} `, h('span', { class: `chip cls-${d.type.arcClass}` }, CLASS_NAMES[d.type.arcClass]), ' ', h('span', { class: 'chip' }, FRAME_NAMES[u.frame]), u.side === 1 ? ' · Gegner' : ''),
     h('div', { class: 'muted' }, `${d.type.name} · Passive: ${PASSIVE_NAMES[d.type.passive.kind]}`),
     h('div', {}, `Leben ${hp}/${u.maxHp} · Schild ${sp}/${u.maxSp}${u.alive ? '' : u.shutDown ? ' · abgeschaltet' : ' · zerstört'}`),
-    h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.sp / 1000, u.maxSp)}%;background:#9be7ff` })),
-    h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.hp / 1000, u.maxHp)}%;background:${u.side ? '#ff4a4a' : '#3aa0ff'}` })),
+    h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.sp / 1000, u.maxSp)}%;background:var(--shield)` })),
+    h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.hp / 1000, u.maxHp)}%;background:${u.side ? 'var(--team-enemy)' : 'var(--team-player)'}` })),
     h('div', {}, `${w.name} · ${w.damageType === 'kinetic' ? 'kinetisch' : 'Energie'} · Reichweite ${w.range / 1000} · Attackspeed ${w.attackSpeed} · ${w.damage} Schaden`),
     h('div', {}, `Fähigkeit ${ABILITY_NAMES[w.ability.kind]} – ${pulseText}`),
   );

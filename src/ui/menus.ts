@@ -110,7 +110,7 @@ function mapTab(s: GameState): Node[] {
     ship.style.top = `${info.y * 100 - 9}%`;
   };
   for (const f of FACTIONS) {
-    const color = f.id === 'factory10' ? 'radial-gradient(circle at 35% 35%, #f2a33a, #6b4a1a)' : 'radial-gradient(circle at 35% 35%, #f5d94a, #7a6a1a)';
+    const color = f.id === 'factory10' ? 'var(--faction-f10)' : 'var(--faction-solaris)';
     map.append(
       h(
         'button',
