@@ -620,7 +620,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 4. **Werteblätter** für die 5 MVP-Typen und 10 Waffen (Factory 10 und Solaris), Platzhalterwerte für Klassen und Materialien
 5. **Eine Operator-Fähigkeit** fürs MVP
 6. **Mindestens ein Element** fürs MVP; Deckel der Schadensreduktion; Rundungsregel
-7. **Mini-Style-Guide:** Teamfarben, Fraktionsfarben F10/Solaris, Proportionen
+7. **Mini-Style-Guide:** ~~Teamfarben~~ entschieden (Blau/Orange); Fraktionsfarben und Stil als Entwurf im Designsystem (siehe Tech- und Style-Doc, Kap. 7); offen: Proportionen
 
 **B. Kann nach dem Kampf-Prototyp kommen:**
 8. Restliche Elemente und Statuseffekte

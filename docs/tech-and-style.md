@@ -94,7 +94,17 @@
 - **2D:** UI, Icons, Embleme als SVG (auch über die Design-Oberfläche).
 - **Lesbarkeitsregeln:** siehe Game Design Doc, Kapitel 9.
 
-**[OFFEN]** Farbpaletten je Fraktion, Teamfarben, Proportions- und Größenregeln, Formsprache je Spielweise als Style-Guide mit Beispielen.
+**Teamfarben [FEST]:** Spieler **Blau**, Gegner **Orange** (bleibt bei Rot-Grün-Schwäche unterscheidbar). Die Teamfarbe erscheint am Bodenring und an der HP-Füllung der Lebensleiste und hat immer Vorrang.
+
+**Designsystem [ENTWURF]:** [BACK-Designsystem](https://claude.ai/artifact/Tfj493Yi7sRZUWXmNkutrj) – Tokens, Brand Book, Komponenten und Icons. Der Stand dort ist ein Vorschlag, bis er hier übernommen wird:
+- **Stimmung:** fröhlich, hell und ruhig. Die Lage ist ernst, aber es gibt Raum für Freundschaft und Freude. Ein einziges, helles Theme (Creme-Grund, Marineblau als Tinte), kein Dunkelmodus.
+- **UI im Toon-Stil:** 2px-Umrisse in Tinte und harte Schatten ohne Unschärfe, passend zu den 3D-Umrissen.
+- **Schriften:** Baloo 2 (Titel, Buttons, alle Zahlen), Atkinson Hyperlegible (Text). Beide werden für die PWA lokal mitgeliefert.
+- **Fraktionsfarben (Akzent, nie Teamsignal):** Factory 10 Senf, Solaris Blattgrün, Ferronova Karmin, Iskaria Eis-Lila.
+- **Weitere Farbrollen:** Elemente, Schild, Pulse (Attackpuls Segmente, Timepuls violett, Combatpuls rosa), Verstärkung und Volltreffer, Materialoberflächen.
+- **Fraktionsembleme und Icon-Sätze:** Klassen, Elemente, Bauformen, Material, Puls.
+
+**[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für nicht elementare Stati, Navigation und Typen; Spiellogo.
 
 ## 8. Audio [ENTWURF]
 
