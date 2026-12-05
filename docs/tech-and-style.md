@@ -103,6 +103,7 @@
 - **Fraktionsfarben (Akzent, nie Teamsignal):** Factory 10 Senf, Solaris Blattgrün, Ferronova Karmin, Iskaria Eis-Lila.
 - **Weitere Farbrollen:** Elemente, Schild, Pulse (Attackpuls Segmente, Timepuls violett, Combatpuls rosa), Verstärkung und Volltreffer, Oberflächen der Battleframes (Heavy matt/Stahl, Balanced glänzend/Legierung, Assault halbtransparent/Phase).
 - **Icon-Stil:** eckige Linienenden, spitze Ecken, gefaste Grundformen, feine Kerben und LED-Punkte.
+- **3D-Detailgrad:** so detailliert wie möglich innerhalb von Low-Poly/Flat Shading/Umriss/keine Texturen. Detail entsteht aus vielen gefasten Bauteilen (Panzerplatten, Rahmen, Kolben, Kabel, Nieten, Lamellen, Leuchten; Nummern und Warnstreifen als flache Farbflächen). Zwei Detailstufen: **Hangar (LOD0)** mit allem Detail, ≈ 12 k Dreiecke, und **Kampf (LOD1)** ohne Fasen und Kleinteile, ≈ 2 k Dreiecke (20 ARCs ≈ 40 k). Im Kampf werden die starren Segmente eines ARCs zu einem Mesh zusammengefasst (Segment-Matrizen im Shader, kein Skelett) und je Typ instanziert. Referenzmodell: **Molok** im Designsystem (Seite „Molok“, Regeln im Abschnitt „3D-Modellbau“).
 - **Fraktionsembleme und Icon-Sätze:** Klassen (Frontliner, DPS, Support, Specialist), Battleframes, Elemente, nicht elementare Stati und Buff, Puls.
 
 **[OFFEN]** Proportions- und Größenregeln mit Zahlen; Icons für Kontrolle (Stun, Taunt), Navigation und Typen; Spiellogo.
