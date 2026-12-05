@@ -58,6 +58,21 @@ describe('Schadensformel (5.4)', () => {
   });
 });
 
+describe('Einschlag nach dem Tod des Schützen (5.6)', () => {
+  it('Einmal geschossen, trifft der Schuss: Linienschuss schlägt trotz totem Schützen ein', () => {
+    // Hysterio (Laser, Linienform, 400 ms Aufbau) plus ein Verbündeter, damit der Kampf weiterläuft.
+    const b = createBattle({ seed: 1, sides: [[at(HYSTERIO, 'balanced', 3, 2), at(MOLOK, 'heavy', 0, 0)], [at(MOLOK, 'balanced')]] });
+    runUntil(b, () => b.impacts.some((i) => i.attackerId === 0));
+    const shooter = b.units[0]!;
+    shooter.hp = 0;
+    shooter.alive = false;
+    const before = hitsBy(b, 0).length;
+    const due = b.impacts.find((i) => i.attackerId === 0)!.atMs;
+    while (b.ms <= due && !b.outcome) step(b);
+    expect(hitsBy(b, 0).length).toBe(before + 1);
+  });
+});
+
 describe('Pulse und Fähigkeiten', () => {
   it('Attackpuls 4: Präzisionsschuss macht den 5. Schuss zum Volltreffer', () => {
     const b = createBattle({ seed: 1, sides: [[at(KALIBER, 'balanced')], [at(MOLOK, 'heavy')]] });

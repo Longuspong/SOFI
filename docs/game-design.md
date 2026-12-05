@@ -453,6 +453,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
   - **Normaler Angriff:** bricht ab bzw. geht ins Leere; das Intervall läuft normal weiter.
   - **Fähigkeit:** bricht ab und wird **auf ein neues Ziel neu gewirkt**; der Puls bleibt voll.
   - **Bereits fliegende Projektile** fliegen weiter. Auf ein Ziel gerichtete verpuffen; auf eine Position gerichtete (z. B. Mörser) **explodieren trotzdem** am Zielort.
+- **Schütze stirbt nach dem Auslösen [FEST]:** Einmal geschossen, trifft der Schuss. Bereits ausgelöste Angriffe (Projektile, Linienschüsse) schlagen normal ein, auch wenn der Schütze inzwischen zerstört ist.
 
 **Zustellarten [ENTWURF]** – je eine eigene, angedeutete Optik:
 

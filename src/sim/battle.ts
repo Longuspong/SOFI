@@ -930,7 +930,7 @@ function phaseImpacts(b: Battle, now: number, hits: Hit[]): void {
     const pc = imp.perfectCount;
     let n = 0;
     if (w.shape.kind === 'line') {
-      if (!a.alive) continue;
+      // Einmal geschossen, trifft der Schuss – auch wenn der Schütze inzwischen zerstört ist.
       n = lineHits(b, a, imp.dirX, imp.dirY, w.range, w.shape.width, w.damage, w, true, pc > 0, hits, pc);
     } else {
       const t = byId(b, imp.targetId);
