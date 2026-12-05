@@ -73,6 +73,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
   - **Ergebnis eines Fangs ist ein Wrack** (Item). Ein Wrack kann man
     - **reparieren** (gegen Ressourcen): Man erhält den ARC als spielbare Einheit, im Battleframe des Wracks. Man darf denselben ARC **mehrfach besitzen** (z. B. für verschiedene Builds und Squads); im Squad bleibt jeder ARC einmalig (7.3).
     - **recyceln:** Man erhält Ressourcen für andere ARCs und **Baupläne für andere Battleframes**.
+      Beim Recyceln wählt man „Bauplan + Ressourcen“ oder „nur Ressourcen (+50 %)“; hat man den ARC in diesem Battleframe schon, gibt es nur „nur Ressourcen“. Ungewollte Baupläne kann man ebenfalls recyceln (wenige Ressourcen) oder verkaufen; im Lager stapeln sie je ARC × Battleframe.
     - später im **Shop verkaufen** (Wracks und Baupläne).
   - So lohnt sich jeder Fang (3.2, Ziel „Fangen nie Selbstzweck“).
 - **Baupläne und Umbau [FEST]:**

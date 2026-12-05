@@ -448,7 +448,7 @@ Die Klasse liefert **Integrität, Bewegungstempo, Kollisionskreis**; Rüstung wi
   - Mit Rebond: **ein Wurf je abgeschaltetem ARC** (×3-Chance); kein zusätzlicher normaler Wurf.
   - Nur **gewonnene** Kämpfe gegen wilde Rudel zählen für Fang und Pity; die Rebond-Abklingzeit zählt alle Kämpfe.
   - Recyceln eines Wracks bringt den **Bauplan seines Battleframes** für diesen ARC (und Ressourcen), wenn man den ARC schon besitzt.
-- ☐ 17.9 Was, wenn man den Battleframe des Wracks schon hat oder den Bauplan nicht will? Vorschlag:
+- ☑ 17.9 Was, wenn man den Battleframe des Wracks schon hat oder den Bauplan nicht will? **Entschieden** (übernommen in `game-design.md` 3.2):
   - **Wahl beim Recyceln:** „Bauplan + Ressourcen“ oder „nur Ressourcen (+50 %)“. Hat man den ARC in diesem Battleframe schon, gibt es nur die zweite Option.
   - Ungewollte Baupläne lassen sich zusätzlich später **recyceln** (kleine Menge Ressourcen) oder im **Shop verkaufen**; sie verstopfen das Lager nicht (stapeln je ARC × Battleframe).
 - ☑ 17.2 Jeder Fang bringt ein **Wrack**: reparieren (spielbarer ARC, auch doppelt) oder recyceln (Ressourcen, Baupläne), später verkaufen.
