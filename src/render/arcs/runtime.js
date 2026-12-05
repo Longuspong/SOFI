@@ -1,0 +1,258 @@
+/* ============================================================
+   ARC-Rig: ein gebautes Referenzmodell im Spiel.
+   Bewegung, Zielen (IK), Puls-Leuchten, Angriffe und Fähigkeiten wie im ARC-Designsystem
+   (Vorschau „startArc“). Statt der Vorschau-Regler und Übungsziele kommen Zustand und
+   Ereignisse aus dem Kampf (arena-view liest die Simulation und gibt sie hier hinein).
+   Nur Darstellung; Zufall hier betrifft nur Optik (Funken, Rauch).
+   ============================================================ */
+import * as THREE from 'three';
+import {
+  PAL, LED_OFF, V, W, PULSE, WEAPONS, Soup, finalize, setDetail, DETAIL, buildArcModel, clamp, lineGeometry, lineMaterial, shadowMat,
+} from './kit.js';
+
+let NEXT_ID = 1;
+
+/** Ziel- oder Partner-Stellvertreter: Weltposition am Boden, Trefferhöhe, Verweis auf das Rig. */
+export function makeProxy(kind) {
+  const g = new THREE.Object3D();
+  return { kind, g, hy: 0.64, rig: null, flash: 0, flashCol: PAL.light.clone() };
+}
+
+/* Bodenring wie im Designsystem: zwei Bögen mit Lücken, Umrisslinien in ink */
+function makeRing(r0, r1, mat, segs = 2) {
+  const g = new THREE.Group(), gap = .12, step = Math.PI * 2 / segs;
+  for (let k = 0; k < segs; k++) {
+    const a0 = k * step + gap, a1 = (k + 1) * step - gap;
+    const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 40, 1, a0, a1 - a0), mat);
+    m.rotation.x = -Math.PI / 2; m.position.y = .006; m.renderOrder = 1; g.add(m);
+    const L = [];
+    for (const rr of [r0, r1]) for (let i = 0; i < 40; i++) { const a = a0 + (a1 - a0) * i / 40, b = a0 + (a1 - a0) * (i + 1) / 40; L.push(Math.cos(a) * rr, .008, -Math.sin(a) * rr, Math.cos(b) * rr, .008, -Math.sin(b) * rr); }
+    for (const a of [a0, a1]) L.push(Math.cos(a) * r0, .008, -Math.sin(a) * r0, Math.cos(a) * r1, .008, -Math.sin(a) * r1);
+    const l = new THREE.Mesh(lineGeometry(L), RING_LINE); l.frustumCulled = false; l.renderOrder = 2; g.add(l);
+  }
+  return g;
+}
+const RING_LINE = lineMaterial(PAL.ink, 2);
+
+/* Zwei-Glieder-IK: Ellbogen zeigt zur Polrichtung */
+const qa = new THREE.Quaternion(), mB = new THREE.Matrix4();
+function solveArm(up, fore, target, pole, a, b) {
+  up.obj.parent.updateWorldMatrix(true, false);
+  const Sp = up.obj.getWorldPosition(V(0, 0, 0));
+  const d = target.clone().sub(Sp), dist = clamp(d.length(), Math.abs(a - b) + 1e-3, a + b - 1e-3), dh = d.normalize();
+  const cosA = clamp((a * a + dist * dist - b * b) / (2 * a * dist), -1, 1), sinA = Math.sqrt(1 - cosA * cosA);
+  let perp = pole.clone().addScaledVector(dh, -pole.dot(dh)); if (perp.lengthSq() < 1e-6) perp = V(0, -1, 0); perp.normalize();
+  const E = Sp.clone().addScaledVector(dh, a * cosA).addScaledVector(perp, a * sinA);
+  const yAx = Sp.clone().sub(E).normalize();
+  const zAx = perp.clone().negate().addScaledVector(yAx, perp.dot(yAx)).normalize();
+  const xAx = yAx.clone().cross(zAx).normalize();
+  mB.makeBasis(xAx, yAx, zAx); const wq = new THREE.Quaternion().setFromRotationMatrix(mB);
+  up.obj.parent.getWorldQuaternion(qa); up.obj.quaternion.copy(qa.invert().multiply(wq));
+  const toT = target.clone().sub(E).normalize();
+  fore.obj.quaternion.setFromAxisAngle(V(1, 0, 0), -Math.acos(clamp(-yAx.dot(toT), -1, 1)));
+}
+const setRot = (s, x = 0, y = 0, z = 0) => { if (s) s.obj.rotation.set(s.base.r.x + x, s.base.r.y + y, s.base.r.z + z); };
+
+export class ArcRig {
+  /**
+   * @param def Referenzmodell (defs/*.js)
+   * @param frameKey Battleframe
+   * @param o.fx gemeinsamer Effekt-Pool der Szene, o.scene Szene, o.lod 0 = Hangar, 1 = Kampf
+   */
+  constructor(def, frameKey, o) {
+    this.id = NEXT_ID++;
+    this.def = def;
+    this.scene = o.scene;
+    this.root = new THREE.Group(); // Ort der Einheit (dreht nicht)
+    this.world = new THREE.Group(); // Teile in Weltkoordinaten (Kolben, freie Effekte)
+    this.Z = buildArcModel(def, frameKey, o.lod ?? 1);
+    this.root.add(this.Z.model);
+    this.world.add(this.Z.pistonGroup);
+    this.toon = this.Z.toon;
+    this.proxy = makeProxy('unit');
+    this.proxy.rig = this;
+    this.proxy.hy = 0.85 * this.Z.frame.scale[1];
+    this.ringMat = new THREE.MeshBasicMaterial({ color: PAL.player.clone() });
+    this.ring = makeRing(.62, .8, this.ringMat);
+    this.ring.scale.setScalar(this.Z.frame.scale[0] * (def.ring ?? 1));
+    this.root.add(this.ring);
+    this.hitFlash = 0;
+    this.facing = 0;
+    this.aim = V(0, 0, 0);
+    this.aimInit = false;
+    const state = { lod: o.lod ?? 1, module: true, explode: 0, walk: false, auto: false, pulse: def.pulse.start ?? 0, ab: -1, atk: 9, ready: false, abHit: {} };
+    for (const s of def.states || []) state[s.key] = s.value;
+    this.state = state;
+    this.T = 0;
+    const rig = this, fx = o.fx, ns = (k) => `${rig.id}:${k}`;
+    // Effekte: Schlüssel je Rig, damit sich gleiche ARCs nicht ihre Linien und Strahlen teilen
+    const FX = Object.create(fx);
+    FX.line = (pts, col, width, dur, key = null) => fx.line(pts, col, width, dur, key == null ? null : ns(key));
+    FX.beam = (i, ...rest) => fx.beam(ns('beam' + i), ...rest);
+    this.target = null;
+    this.targets = [];
+    const X = this.X = {
+      state, FX, T: 0, dt: 0, flash: 0, speed: 1,
+      get Z() { return rig.Z; },
+      get targets() { return rig.targets; },
+      world(name, out = V(0, 0, 0)) { return rig.Z.anchors[name].getWorldPosition(out); },
+      self() { return rig.root.getWorldPosition(V(0, 0, 0)).setY(0); },
+      hitPoint(t) { return t.g.position.clone().add(V(0, t.hy ?? .64, 0)); },
+      target() { return rig.target; },
+      hit(t, col, k = 1) { if (t && t.rig) t.rig.hitFlash = Math.max(t.rig.hitFlash, .6 * k); },
+      pulseAdd() { /* Puls kommt aus der Simulation */ },
+      shake() { /* keine Kamera-Erschütterung im Kampf */ },
+      uiSync() { },
+      stat() { },
+      // Zusatzobjekt aus dem Baukasten (z. B. Wurzeln, Aura): folgt der Einheit; world: true = Weltkoordinaten
+      make(fn, mo = {}) {
+        const keep = DETAIL; setDetail(mo.detail ?? true);
+        const s = new Soup(); fn(s);
+        const g = new THREE.Group();
+        const mat = mo.glow ? new THREE.MeshBasicMaterial({ color: (mo.col || PAL.light).clone(), transparent: !!mo.alpha, opacity: mo.alpha ?? 1, depthWrite: !mo.alpha }) : rig.toon;
+        finalize(s, g, { mat, shadow: mo.shadow ?? !mo.glow });
+        setDetail(keep);
+        (mo.world ? rig.world : rig.root).add(g);
+        g.userData.mat = mat; return g;
+      },
+    };
+    def.scene?.(X);
+  }
+
+  attach(scene) { scene.add(this.root, this.world); }
+  detach() {
+    this.scene.remove(this.root, this.world);
+    for (const g of [this.root, this.world]) g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    this.toon.dispose();
+  }
+  setVisible(v) { this.root.visible = v; this.world.visible = v; }
+  setTeamColor(c) { this.ringMat.color.copy(c); }
+
+  /** Angriff aus der Simulation (Ereignis „fire“). */
+  fire(target, opts = {}) {
+    if (!target) return;
+    const st = this.state, def = this.def, Wp = this.Z.weapon;
+    this.target = target;
+    st.atk = 0;
+    const base = def.fireOpts?.(this.X) || {};
+    Wp.fire(this.X, target, { ...base, perfect: !!(base.perfect || opts.perfect) });
+    def.onAttack?.(this.X, target);
+  }
+  /** Fähigkeit aus der Simulation (Ereignis „ability“). */
+  ability() {
+    const st = this.state;
+    st.ab = 0; st.abHit = {};
+  }
+
+  /**
+   * Ein Bild weiter.
+   * @param dt Sekunden (Wanduhr, bei Pause 0)
+   * @param input walk, target (Stellvertreter oder null), targets (Liste), pulse (0..def.pulse.max), ready, states
+   */
+  update(dt, input) {
+    const S = this.Z.S, st = this.state, def = this.def, Wp = this.Z.weapon, X = this.X, Z = this.Z;
+    this.T += dt; X.T = this.T; X.dt = dt;
+    const T = this.T;
+    this.target = input.target;
+    this.targets = input.targets;
+    st.walk = input.walk;
+    st.auto = !!input.target && !input.walk;
+    st.ready = input.ready;
+    if (st.ab < 0) st.pulse = input.pulse;
+    Object.assign(st, input.states);
+    Z.model.rotation.y = this.facing;
+    // Fähigkeit läuft als Ablauf, solange def.ability true liefert
+    X.speed = 1;
+    if (st.ab >= 0) { st.ab += dt; X.abT = st.ab; const alive = def.ability(X, st.ab, dt); if (!alive) { st.ab = -1; st.pulse = 0; X.abChain = null; X.abTarget = null; } }
+    const tgt = this.target;
+    st.atk += dt;
+    // Grundpose
+    const br = Math.sin(T * 2.2);
+    const P = { hipY: S.hips.base.p.y + br * .005, hip: [0, 0, 0], torso: [br * .01, 0, 0], head: [Math.sin(T * .6) * .03, Math.sin(T * .4) * .25, 0], leg: { L: [0, 0, 0], R: [0, 0, 0] }, legZ: { L: 0, R: 0 }, arm: { L: [0, 0, 0], R: [0, 0, 0] }, fore: { L: 0, R: 0 }, aimK: (st.auto || st.ab >= 0) && st.module ? 1 : 0 };
+    if (st.walk) {
+      const ph = T * 5.4, k = def.stride ?? 1;
+      P.leg.L[0] = Math.sin(ph) * .4 * k; P.leg.R[0] = -P.leg.L[0];
+      P.leg.L[1] = Math.max(0, -Math.cos(ph)) * .65 * k; P.leg.R[1] = Math.max(0, Math.cos(ph)) * .65 * k;
+      P.hipY += Math.abs(Math.sin(ph)) * .03 - .018; P.torso[0] += .04; P.torso[1] = Math.sin(ph) * .05;
+      P.arm.L[0] = -P.leg.L[0] * .5; P.arm.R[0] = P.leg.L[0] * .5;
+    }
+    def.pose?.(P, X, dt);
+    S.hips.obj.position.y = P.hipY; setRot(S.hips, ...P.hip);
+    setRot(S.torso, ...P.torso); setRot(S.head, ...P.head);
+    for (const L of ['L', 'R']) {
+      const lg = P.leg[L];
+      setRot(S['thigh' + L], lg[0], 0, P.legZ[L]); setRot(S['shin' + L], lg[1]); setRot(S['foot' + L], lg[2] - (lg[0] + lg[1]) * .8);
+      setRot(S['arm' + L], ...P.arm[L]); setRot(S['fore' + L], P.fore[L]);
+    }
+    for (const k in S) { const s = S[k]; if (k === 'hips' || s.fixed) continue; s.obj.position.copy(s.base.p); }
+    // Zielen + IK
+    if (tgt && !this.aimInit) { this.aim.copy(X.hitPoint(tgt)); this.aimInit = true; }
+    const want = tgt && P.aimK ? X.hitPoint(tgt) : Z.model.localToWorld(V(-.15, .3, 1.4));
+    if (!this.aimInit) { this.aim.copy(want); this.aimInit = true; }
+    this.aim.lerp(want, 1 - Math.exp(-dt * 8));
+    X.aim = this.aim;
+    Z.model.updateMatrixWorld(true);
+    const ik = st.module;
+    if (Wp.aim === 'hands2' || Wp.aim === 'shoulder') {
+      const g = S[Wp.root];
+      if (ik) g.obj.lookAt(this.aim); else g.obj.quaternion.copy(g.base.q);
+      if (Wp.recoil) g.obj.position.addScaledVector(V(0, 0, -1).applyQuaternion(g.obj.quaternion), Wp.recoil * Math.max(0, 1 - st.atk / .18));
+    }
+    Z.model.updateMatrixWorld(true);
+    const sc = Z.frame.scale[1];
+    if (ik && Wp.aim === 'hands2') for (const [L, sd] of [['L', 1], ['R', -1]]) {
+      const pole = Z.model.localToWorld(V(sd * .9, -.5, -.6)).sub(Z.model.localToWorld(V(0, 0, 0))).normalize();
+      solveArm(S['arm' + L], S['fore' + L], X.world('grip' + L), pole, Z.ctx.arm.a * sc, Z.ctx.arm.b * sc);
+    }
+    if (ik && Wp.aim === 'armR') {
+      const sh = S.armR.obj.getWorldPosition(V(0, 0, 0)), reach = (Z.ctx.arm.a + Z.ctx.arm.b) * sc;
+      let tp;
+      if (P.aimK) { tp = sh.clone().add(this.aim.clone().sub(sh).normalize().multiplyScalar(reach * 1.2)); tp.addScaledVector(V(0, 0, -1).applyAxisAngle(V(0, 1, 0), this.facing), Math.max(0, .06 - st.atk * .5)); }
+      else tp = Z.model.localToWorld(V(-.18, (Z.ctx.idleHandY ?? .7), .28));
+      const pole = Z.model.localToWorld(V(-.6, -1, -.3)).sub(Z.model.localToWorld(V(0, 0, 0))).normalize();
+      solveArm(S.armR, S.foreR, tp, pole, Z.ctx.arm.a * sc, Z.ctx.arm.b * sc);
+    }
+    Wp.update?.(X, dt);
+    def.update?.(X, dt);
+    // Puls-Leuchten
+    const pv = st.pulse / def.pulse.max, pl = Z.leds.pulse || [], ready = st.ab >= 0 || st.ready, pc = PULSE[def.pulse.kind].col;
+    pl.forEach((l, i) => {
+      if (ready) l.mat.color.copy(pc).lerp(W, (Math.sin(T * 9) * .5 + .5) * .45);
+      else { const n = pv * pl.length; l.mat.color.copy(i < Math.floor(n + 1e-6) ? pc : i < n ? pc.clone().lerp(LED_OFF, .6) : LED_OFF); }
+    });
+    // Kolben
+    Z.model.updateMatrixWorld(true);
+    for (const p of Z.pistons) {
+      const a = Z.anchors[p.a].getWorldPosition(V(0, 0, 0)), b = Z.anchors[p.b].getWorldPosition(V(0, 0, 0));
+      const d = b.clone().sub(a), len = d.length();
+      p.g.position.copy(a); p.g.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+      p.ho.scale.setScalar(Z.frame.scale[0]); p.ro.scale.set(Z.frame.scale[0], len, Z.frame.scale[0]);
+    }
+    // Aufhellen: eigene Fähigkeit (X.flash) oder erhaltener Treffer
+    this.toon.uniforms.uFlash.value = Math.max(0, X.flash, this.hitFlash);
+    X.flash = Math.max(0, X.flash - dt * 3);
+    this.hitFlash = Math.max(0, this.hitFlash - dt * 5);
+  }
+}
+
+
+/**
+ * Unbewegtes Modell (Kampfstufe) für Ansichten ohne Kampf, z. B. Rudel auf der Karte:
+ * Grundhaltung, Kolben einmal ausgerichtet, ohne Bodenschatten (der Planarschatten gilt nur für ebenen Boden).
+ * @param ring Teamfarbe des Bodenrings oder null
+ */
+export function buildStaticArc(def, frameKey, ring = null) {
+  const Z = buildArcModel(def, frameKey, 1);
+  const g = new THREE.Group();
+  g.add(Z.model, Z.pistonGroup);
+  Z.model.updateMatrixWorld(true);
+  for (const p of Z.pistons) {
+    const a = Z.anchors[p.a].getWorldPosition(V(0, 0, 0)), b = Z.anchors[p.b].getWorldPosition(V(0, 0, 0));
+    const d = b.clone().sub(a), len = d.length();
+    p.g.position.copy(a); p.g.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    p.ho.scale.setScalar(Z.frame.scale[0]); p.ro.scale.set(Z.frame.scale[0], len, Z.frame.scale[0]);
+  }
+  g.traverse(o => { if (o.material === shadowMat) o.visible = false; });
+  if (ring) { const r = makeRing(.62, .8, new THREE.MeshBasicMaterial({ color: ring })); r.scale.setScalar(Z.frame.scale[0] * (def.ring ?? 1)); g.add(r); }
+  return g;
+}

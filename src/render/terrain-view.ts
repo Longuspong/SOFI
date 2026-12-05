@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { hex } from '../design/palette';
 import { TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
 import { arcById } from '../data/index';
-import { buildArc } from './models';
+import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
 
 const PALETTE: Record<TerrainKind, [number, number, number]> = {
   meadow: [0x3f6b3a, 0x6f9a4a, 0xb9c27a],
@@ -35,6 +35,7 @@ export class TerrainView {
   private world = new THREE.Group();
   private nodes: NodeView[] = [];
   private ship: THREE.Group;
+  private bufSize = new THREE.Vector2();
   private shipPos = new THREE.Vector2();
   private target: { x: number; z: number } | null = null;
   private targetNode: TerrainNode | null = null;
@@ -162,12 +163,12 @@ export class TerrainView {
     if (n.kind === 'pack') {
       n.members.forEach((m, i) => {
         const def = arcById(m.arcId);
-        const model = buildArc(def.type.id, def.faction, m.frame, 1, (def.type.radius / 1000) * 1.0);
+        const model = buildStaticArc(ARC_MODELS[def.id]!, m.frame, new THREE.Color(hex('team-enemy')));
         const a = (i / n.members.length) * Math.PI * 2;
-        model.root.position.set(Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3);
-        model.root.scale.setScalar(1.7);
-        g.add(model.root);
-        members.push(model.root);
+        model.position.set(Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3);
+        model.scale.setScalar(1.1);
+        g.add(model);
+        members.push(model);
       });
     } else if (n.kind === 'scrap') {
       for (let i = 0; i < 5; i++) {
@@ -277,6 +278,9 @@ export class TerrainView {
     const cx = TERRAIN_W / 2 + (gx - TERRAIN_W / 2) * 0.5;
     this.camera.position.set(cx, 34 * fit, this.camZ + 16 * fit);
     this.camera.lookAt(cx, 0, this.camZ - 6);
+    this.renderer.getDrawingBufferSize(this.bufSize);
+    U.uRes.value.copy(this.bufSize); // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten
+    outlineMat.uniforms.uW.value = 1.3 * this.renderer.getPixelRatio();
     this.renderer.render(this.scene, this.camera);
   }
 }

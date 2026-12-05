@@ -45,6 +45,7 @@ function rebuild(): void {
 export function openBattle(r: BattleRequest): void {
   if (!view) {
     view = new ArenaView(canvas());
+    view.animSpeed = speed;
     setupInput();
   }
   req = r;
@@ -163,6 +164,7 @@ function setupInput(): void {
   });
   $('b-speed').addEventListener('click', (e) => {
     speed = speed === 1 ? 2 : 1;
+    if (view) view.animSpeed = speed;
     (e.currentTarget as HTMLButtonElement).textContent = `${speed}×`;
   });
   $('b-leave').addEventListener('click', () => {

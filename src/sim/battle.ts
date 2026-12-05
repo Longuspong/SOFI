@@ -128,7 +128,8 @@ export type BattleEvent =
   | { t: 'redirect'; ms: number; fromId: number; toId: number; amount: number }
   | { t: 'chain'; ms: number; attackerId: number; targetIds: number[] }
   | { t: 'repair'; ms: number; sourceId: number; targetId: number; amount: number }
-  | { t: 'pull'; ms: number; sourceId: number; targetId: number };
+  | { t: 'pull'; ms: number; sourceId: number; targetId: number }
+  | { t: 'shield'; ms: number; sourceId: number; targetId: number; amount: number };
 
 interface Impact {
   atMs: number;
@@ -698,6 +699,7 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
       if (!best) return false;
       giveShield(best, scaledByPower(u, a.amount));
       u.shieldGiven += scaledByPower(u, a.amount);
+      b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount: scaledByPower(u, a.amount) });
       addBuff(best, 'seal', 'shieldgate', scaledByPower(u, a.shieldgate), now + a.durationMs);
       return true;
     }
@@ -1174,6 +1176,7 @@ function phaseSupport(b: Battle, now: number): void {
         if (best) {
           giveShield(best, scaledByPower(u, p.amount));
           u.shieldGiven += scaledByPower(u, p.amount);
+          b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount: scaledByPower(u, p.amount) });
         }
       }
     }
