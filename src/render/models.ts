@@ -1,11 +1,12 @@
 // Parametrische Low-Poly-Modelle der ARCs (tech-and-style 7): Körper vom Typ, Waffe als eigenes Modul
 // an einem festen Anbaupunkt, Battleframe über Größe und Oberfläche, Team über den Bodenring.
 import * as THREE from 'three';
+import { hex } from '../design/palette';
 import type { Battleframe, Faction } from '../sim/defs';
 
-export const TEAM_COLORS = [0x3aa0ff, 0xff4a4a] as const;
-const FACTION_ACCENT: Record<Faction, number> = { factory10: 0xf2a33a, solaris: 0xf5d94a };
-const BODY_BASE: Record<Battleframe, number> = { heavy: 0x6b7480, balanced: 0x9aa6b4, assault: 0x7fd3ff };
+export const TEAM_COLORS = [hex('team-player'), hex('team-enemy')] as const;
+const FACTION_ACCENT: Record<Faction, number> = { factory10: hex('faction-f10'), solaris: hex('faction-solaris') };
+const BODY_BASE: Record<Battleframe, number> = { heavy: hex('frame-heavy'), balanced: hex('frame-balanced'), assault: hex('frame-assault') };
 
 const gradient = (() => {
   const data = new Uint8Array([90, 170, 255]);
@@ -16,7 +17,7 @@ const gradient = (() => {
   return tex;
 })();
 
-const outlineMat = new THREE.MeshBasicMaterial({ color: 0x0b0e13, side: THREE.BackSide });
+const outlineMat = new THREE.MeshBasicMaterial({ color: hex('ink'), side: THREE.BackSide });
 
 export interface ArcModel {
   root: THREE.Group;
@@ -31,7 +32,7 @@ function toon(color: number, frame: Battleframe): THREE.MeshToonMaterial {
   if (frame === 'assault') {
     m.transparent = true;
     m.opacity = 0.82;
-    m.emissive = new THREE.Color(0x1d6a9a);
+    m.emissive = new THREE.Color(0x1f6b60);
   } else if (frame === 'balanced') {
     m.emissive = new THREE.Color(0x1a1d22);
   }
@@ -66,7 +67,7 @@ export function buildArc(typeId: string, faction: Faction, frame: Battleframe, s
   root.add(body);
   const bodyMat = toon(BODY_BASE[frame], frame);
   const accentMat = toon(FACTION_ACCENT[faction], frame);
-  const weaponMat = toon(0x2d333b, 'heavy');
+  const weaponMat = toon(hex('model-frame'), 'heavy');
   const materials = [bodyMat, accentMat];
   let spinner: THREE.Object3D | null = null;
 

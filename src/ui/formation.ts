@@ -20,7 +20,12 @@ export function cellCenter(col: number, row: number, flip: boolean): { x: number
   return { x, y };
 }
 
-const CLS_COLOR: Record<ArcClass, string> = { frontliner: '#e0a64a', dps: '#ff6b6b', support: '#6fd2a8', specialist: '#b28cff' };
+const CLS_COLOR: Record<ArcClass, string> = {
+  frontliner: 'var(--cls-frontliner)',
+  dps: 'var(--cls-dps)',
+  support: 'var(--cls-support)',
+  specialist: 'var(--cls-specialist)',
+};
 
 export function formationSvg(
   units: CellUnit[],
@@ -53,9 +58,8 @@ export function formationSvg(
         dot.setAttribute('cx', String(c.x));
         dot.setAttribute('cy', String(c.y));
         dot.setAttribute('r', String(R * 0.62));
-        dot.setAttribute('fill', '#11151c');
-        dot.setAttribute('stroke', CLS_COLOR[u.cls]);
-        dot.setAttribute('stroke-width', '2.5');
+        dot.classList.add('unit');
+        dot.style.stroke = CLS_COLOR[u.cls];
         dot.style.pointerEvents = 'none';
         svg.append(dot);
         const t = document.createElementNS(NS, 'text');

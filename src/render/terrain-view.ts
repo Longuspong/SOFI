@@ -1,6 +1,7 @@
 // Terrain eines Areals (game-design 3.1): prozedurales Low-Poly-Gelände, das Schiff fliegt tief darüber.
 // Nur Darstellung; Inhalte kommen aus src/meta/world.ts.
 import * as THREE from 'three';
+import { hex } from '../design/palette';
 import { TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
 import { arcById } from '../data/index';
 import { buildArc } from './models';
@@ -11,7 +12,7 @@ const PALETTE: Record<TerrainKind, [number, number, number]> = {
   dunes: [0x9a7a45, 0xc9a35c, 0xf0d48a],
 };
 
-const outline = new THREE.MeshBasicMaterial({ color: 0x0b0e13, side: THREE.BackSide });
+const outline = new THREE.MeshBasicMaterial({ color: hex('ink'), side: THREE.BackSide });
 const toon = (color: number) => new THREE.MeshToonMaterial({ color });
 function withHull(mesh: THREE.Mesh, k = 1.08): THREE.Mesh {
   const hull = new THREE.Mesh(mesh.geometry, outline);
@@ -65,19 +66,19 @@ export class TerrainView {
 
   private buildShip(): THREE.Group {
     const g = new THREE.Group();
-    const hull = withHull(new THREE.Mesh(new THREE.ConeGeometry(0.7, 2.0, 6), toon(0xc9d3de)));
+    const hull = withHull(new THREE.Mesh(new THREE.ConeGeometry(0.7, 2.0, 6), toon(hex('frame-balanced'))));
     hull.rotation.x = -Math.PI / 2;
     g.add(hull);
     for (const s of [-1, 1]) {
-      const wing = withHull(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.7), toon(0x3aa0ff)));
+      const wing = withHull(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.7), toon(hex('team-player'))));
       wing.position.set(s * 0.85, -0.1, 0.3);
       g.add(wing);
     }
-    const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.2, 8), new THREE.MeshBasicMaterial({ color: 0x9be7ff }));
+    const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.2, 8), new THREE.MeshBasicMaterial({ color: hex('shield') }));
     glow.rotation.x = Math.PI / 2;
     glow.position.z = 1.0;
     g.add(glow);
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25 }));
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 16), new THREE.MeshBasicMaterial({ color: hex('ink'), transparent: true, opacity: 0.22 }));
     shadow.rotation.x = -Math.PI / 2;
     shadow.name = 'shadow';
     this.scene.add(shadow);
@@ -183,10 +184,10 @@ export class TerrainView {
         g.add(c);
       }
     } else {
-      const crate = withHull(new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 0.8), toon(0xf5d94a)));
+      const crate = withHull(new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 0.8), toon(hex('boost'))));
       crate.position.y = 0.4;
       g.add(crate);
-      const band = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.14, 0.84), toon(0x2d333b));
+      const band = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.14, 0.84), toon(hex('model-frame')));
       band.position.y = 0.4;
       g.add(band);
     }

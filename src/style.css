@@ -1,83 +1,131 @@
-/* Neutrales Gerüst; Stil kommt separat (Claude Design). Farben als Variablen. */
+/* Stil nach dem ARC-Designsystem (tech-and-style 7): helles Operator-Terminal, Creme-Grund, Marine-Tinte,
+   Fasen statt Rundungen, 2px-Umrisse, harte Kante unter tippbaren Elementen, keine weichen Schatten.
+   Farben, Abstände und Fasen kommen aus design/tokens.css (erzeugt aus tokens.json). */
+@import '@fontsource/chakra-petch/latin-500.css';
+@import '@fontsource/chakra-petch/latin-600.css';
+@import '@fontsource/chakra-petch/latin-700.css';
+@import '@fontsource/chakra-petch/latin-600-italic.css';
+@import '@fontsource/chakra-petch/latin-700-italic.css';
+@import '@fontsource/atkinson-hyperlegible/latin-400.css';
+@import '@fontsource/atkinson-hyperlegible/latin-700.css';
+@import './design/tokens.css';
+
 :root {
-  --bg: #11151c; --panel: #1a212b; --panel-2: #222b37; --line: #3a4658; --text: #e8edf3; --muted: #93a1b3;
-  --team: #3aa0ff; --enemy: #ff4a4a; --accent: #ffe14a; --ok: #6fd28a;
-  --frontliner: #e0a64a; --dps: #ff6b6b; --support: #6fd2a8; --specialist: #b28cff;
   --safe-top: max(10px, env(safe-area-inset-top)); --safe-bottom: max(12px, env(safe-area-inset-bottom));
+  /* Klassenfarben der Chips: Tinte-taugliche Töne (≥ 4,5:1 auf hellem Grund) */
+  --cls-frontliner: #8a5f00; --cls-dps: #c43d3d; --cls-support: #2f7d4f; --cls-specialist: #6a4fc0;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.35 system-ui, sans-serif; overflow: hidden; }
+html, body { margin: 0; height: 100%; background: var(--ground); color: var(--ink); font: 400 16px/24px var(--font-text); overflow: hidden; }
 canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; }
 [hidden] { display: none !important; }
 .mode { position: fixed; inset: 0; }
-button, select { min-height: 44px; min-width: 56px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); color: inherit; font: inherit; cursor: pointer; }
-button:active { filter: brightness(1.25); }
-button:disabled { opacity: 0.4; cursor: default; }
-button.primary { border-color: var(--team); color: #9fd0ff; font-weight: 600; }
-button.small { min-height: 34px; padding: 0 10px; font-size: 13px; border-radius: 10px; }
-.rebond:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.muted { color: var(--muted); }
-.res { font-variant-numeric: tabular-nums; font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+h2, h3, b, .title, #m-title { font-family: var(--font-display); }
+.muted { color: var(--ink-muted); }
+p { margin: 8px 0; }
 
-/* HUD über einer 3D-Ansicht */
-.hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: var(--safe-top) 12px var(--safe-bottom); }
-.hud-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000; }
+/* ---------- Platte mit Fase ----------
+   Rahmen (::before) und Füllung (::after) als zwei geclippte Ebenen, damit der 2px-Umriss auch an der Schräge sitzt.
+   --cut: Fase oben links und unten rechts · --frame / --fill: Farben · --bw: Rahmenstärke */
+button, select, .card, .chip, .panel, #modal .sheet, #toast, .hint, #starmap {
+  --cut: var(--cut-md); --bw: var(--stroke-ui); --frame: var(--ink); --fill: var(--surface);
+  position: relative; isolation: isolate; border: 0; background: none; }
+:is(button, select, .card, .chip, .panel, #modal .sheet, #toast, .hint, #starmap)::before,
+:is(button, select, .card, .chip, .panel, #modal .sheet, #toast, .hint, #starmap)::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; }
+:is(button, select, .card, .chip, .panel, #modal .sheet, #toast, .hint, #starmap)::before {
+  inset: 0; background: var(--frame);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+:is(button, select, .card, .chip, .panel, #modal .sheet, #toast, .hint, #starmap)::after {
+  --ci: max(0px, calc(var(--cut) - var(--bw) * .42));
+  inset: var(--bw); background: var(--fill);
+  clip-path: polygon(var(--ci) 0, 100% 0, 100% calc(100% - var(--ci)), calc(100% - var(--ci)) 100%, 0 100%, 0 var(--ci)); }
+
+/* ---------- Buttons ---------- */
+button, select { min-height: var(--touch-min); min-width: 56px; padding: 0 18px; color: var(--ink); cursor: pointer;
+  font: 600 16px/20px var(--font-display); letter-spacing: .5px; text-transform: uppercase;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  filter: drop-shadow(0 3px 0 var(--ink)); margin-bottom: 3px; transition: transform .06s, filter .06s; }
+button:active { transform: translateY(3px); filter: none; }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+button.primary { --fill: linear-gradient(135deg, var(--team-player) calc(100% - 14px), var(--team-player-ink) 0); color: var(--on-team-player); }
+button:disabled { --frame: var(--line-strong); --fill: repeating-linear-gradient(135deg, var(--surface-sunk) 0 6px, var(--surface) 6px 12px);
+  color: var(--ink-muted); filter: none; cursor: not-allowed; transform: none; }
+button.small { --cut: var(--cut-sm); min-height: 40px; padding: 0 12px; font-size: 14px; }
+/* Rebond-Impuls: Operator-Fähigkeit bereit = gelber Kern mit Leuchten */
+.rebond:not(:disabled) { --fill: var(--perfect-hit); filter: drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 0 8px var(--perfect-hit)); }
+.res { font: 700 14px/16px var(--font-display); font-variant-numeric: tabular-nums; display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; color: var(--ink-muted); }
+.res span:not(.res)::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--ink); margin: 0 6px 1px 0; }
+
+/* ---------- HUD über einer 3D-Ansicht ---------- */
+.hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: var(--safe-top) var(--space-4) var(--safe-bottom); }
+.hud-top { display: flex; justify-content: space-between; gap: 8px; font: 700 14px/16px var(--font-display); letter-spacing: .5px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.hud-top > span:not(:empty) { background: var(--hud-plate); outline: var(--stroke-ui) solid var(--ink); padding: 6px 10px; }
 .hud-bottom { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; pointer-events: auto; }
-#result { font-size: 18px; text-align: right; }
-.hint { align-self: center; background: #000a; padding: 6px 12px; border-radius: 999px; font-size: 13px; }
-.panel { pointer-events: auto; background: #1a212bee; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
-#unit-info { position: fixed; left: 12px; right: 12px; bottom: calc(var(--safe-bottom) + 60px); font-size: 13px; }
-#unit-info h3 { margin: 0 0 4px; font-size: 15px; }
-.bar { height: 6px; background: #0b0e13; border-radius: 3px; overflow: hidden; margin: 2px 0 6px; }
+#result { font-size: 18px; line-height: 22px; text-align: right; }
+.hint { --cut: var(--cut-sm); --fill: var(--hud-plate); align-self: center; padding: 6px 12px; font-size: 13px; line-height: 18px; }
+.panel { --cut: var(--cut-lg); --fill: var(--hud-plate); pointer-events: auto; padding: 10px 14px; }
+#unit-info { position: fixed; left: var(--space-4); right: var(--space-4); bottom: calc(var(--safe-bottom) + 64px); font-size: 14px; line-height: 20px; }
+#unit-info h3 { margin: 0 0 4px; font-size: 20px; line-height: 26px; }
+.bar { height: 8px; background: var(--surface-sunk); outline: 1px solid var(--line-strong); overflow: hidden; margin: 3px 0 6px; position: relative; }
 .bar > i { display: block; height: 100%; }
+/* Rasterkerben alle 10 % */
+.bar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(31,42,68,.45) calc(10% - 1px) 10%); }
 
-/* Menü */
+/* ---------- Menü ---------- */
 #menu { display: flex; flex-direction: column; }
-#m-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: var(--safe-top) 14px 8px; border-bottom: 1px solid var(--line); }
-#m-title { font-weight: 700; font-size: 18px; }
-#m-body { flex: 1; overflow-y: auto; padding: 12px 14px 24px; }
-#tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 6px var(--safe-bottom); border-top: 1px solid var(--line); background: var(--panel); }
-#tabs button { border: none; background: transparent; font-size: 13px; min-width: 0; padding: 0 2px; }
-#tabs button.active { color: var(--team); font-weight: 700; background: var(--panel-2); }
-h2 { font-size: 16px; margin: 18px 0 8px; }
+#m-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: var(--safe-top) var(--space-4) 10px; border-bottom: var(--stroke-ui) solid var(--ink); background: var(--surface); }
+#m-title { font-weight: 700; font-size: 28px; line-height: 32px; }
+#m-body { flex: 1; overflow-y: auto; padding: var(--space-4) var(--space-4) var(--space-6); }
+#tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 8px var(--safe-bottom); border-top: var(--stroke-ui) solid var(--ink); background: var(--surface); }
+#tabs button { --frame: transparent; --fill: transparent; --cut: var(--cut-sm); filter: none; margin: 0; min-width: 0; min-height: 56px; padding: 0 2px;
+  font-size: 11px; line-height: 14px; letter-spacing: .6px; color: var(--ink-muted); }
+#tabs button.active { --frame: var(--team-player-ink); --fill: var(--team-player-soft); color: var(--ink); }
+h2 { font-size: 20px; line-height: 26px; margin: var(--space-6) 0 var(--space-2); }
 h2:first-child { margin-top: 0; }
-.list { display: flex; flex-direction: column; gap: 8px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+.list { display: flex; flex-direction: column; gap: var(--space-3); }
+.card { --cut: var(--cut-lg); padding: 12px var(--space-4); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  filter: drop-shadow(3px 3px 0 var(--line-strong)); margin-right: 3px; }
 .card .grow { flex: 1; min-width: 0; }
-.card .title { font-weight: 600; }
-.card .sub { color: var(--muted); font-size: 13px; }
-.card.selected { border-color: var(--team); }
-.card.locked { opacity: 0.5; }
+.card .title { font-weight: 700; font-size: 18px; line-height: 24px; letter-spacing: .3px; }
+.card .sub { color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+.card > b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.card.selected { --frame: var(--team-player-ink); --fill: var(--team-player-soft); }
+.card.locked { --frame: var(--line-strong); --fill: repeating-linear-gradient(135deg, var(--surface-sunk) 0 6px, var(--surface) 6px 12px); filter: none; }
+.card.locked .title { color: var(--ink-muted); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
-.cls-frontliner { color: var(--frontliner); border-color: var(--frontliner); }
-.cls-dps { color: var(--dps); border-color: var(--dps); }
-.cls-support { color: var(--support); border-color: var(--support); }
-.cls-specialist { color: var(--specialist); border-color: var(--specialist); }
-.seg { display: flex; gap: 6px; }
-.seg button.active { border-color: var(--team); color: #9fd0ff; }
+.chip { --cut: var(--cut-sm); display: inline-flex; align-items: center; padding: 1px 8px; font: 700 12px/18px var(--font-display); letter-spacing: .8px; text-transform: uppercase; vertical-align: 1px; }
+.cls-frontliner { --frame: var(--cls-frontliner); color: var(--cls-frontliner); }
+.cls-dps { --frame: var(--cls-dps); color: var(--cls-dps); }
+.cls-support { --frame: var(--cls-support); color: var(--cls-support); }
+.cls-specialist { --frame: var(--cls-specialist); color: var(--cls-specialist); }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button.active { --frame: var(--team-player-ink); --fill: var(--team-player-soft); }
 
-/* Sternkarte */
-#starmap { position: relative; height: 56vh; min-height: 300px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
-  background: radial-gradient(circle at 30% 70%, #1d2a44 0, transparent 40%), radial-gradient(circle at 70% 30%, #3a3320 0, transparent 40%), #0a0d14; }
-#starmap .star { position: absolute; width: 2px; height: 2px; background: #fff8; border-radius: 50%; }
-#starmap .faction { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; min-width: 0; padding: 0; }
-#starmap .planet { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff3; }
-#starmap .ship { position: absolute; width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 22px solid var(--team);
-  transform: translate(-50%, -50%); transition: left 1.2s ease-in-out, top 1.2s ease-in-out; }
+/* ---------- Sternkarte ---------- */
+#starmap { --cut: var(--cut-lg); --fill: var(--ink); height: 56vh; min-height: 300px; overflow: hidden; }
+#starmap .star { position: absolute; width: 2px; height: 2px; background: #fff9; }
+#starmap .faction { --frame: transparent; --fill: transparent; position: absolute; transform: translate(-50%, -50%); flex-direction: column; gap: 4px;
+  filter: none; min-width: 0; padding: 0; margin: 0; color: var(--ground); text-transform: none; }
+#starmap .faction .muted { color: var(--line-strong); font-family: var(--font-text); letter-spacing: 0; }
+#starmap .faction:active { transform: translate(-50%, -50%) scale(.96); }
+#starmap .planet { width: 56px; height: 56px; outline: 3px solid var(--ground);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+#starmap .ship { position: absolute; width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 22px solid var(--team-player);
+  transform: translate(-50%, -50%); transition: left 1.2s ease-in-out, top 1.2s ease-in-out; filter: drop-shadow(0 0 0 var(--ground)); }
 
-/* Aufstellung (Hexraster als SVG) */
+/* ---------- Aufstellung (Hexraster als SVG) ---------- */
 .formation { width: 100%; max-width: 420px; display: block; margin: 0 auto; touch-action: manipulation; }
-.formation .cell { fill: #3aa0ff22; stroke: #3aa0ff55; }
-.formation .cell.enemy { fill: #ff4a4a22; stroke: #ff4a4a55; }
-.formation .cell.pick { fill: #3aa0ff66; }
-.formation text { font-size: 11px; fill: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.formation .cell { fill: var(--team-player-soft); stroke: var(--line-strong); stroke-width: 2; stroke-linejoin: miter; }
+.formation .cell.enemy { fill: var(--team-enemy-soft); }
+.formation .cell.pick { fill: var(--team-player-soft); stroke: var(--team-player-ink); stroke-width: 3; }
+.formation .unit { fill: var(--surface); stroke-width: 2.5; }
+.formation text { font: 700 11px var(--font-display); letter-spacing: .4px; text-transform: uppercase; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 
-/* Dialog */
-#modal { position: fixed; inset: 0; background: #000a; display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
-#modal .sheet { width: 100%; max-width: 560px; max-height: 88dvh; overflow-y: auto; background: var(--panel); border-radius: 18px 18px 0 0; border: 1px solid var(--line);
-  padding: 16px 16px calc(var(--safe-bottom) + 6px); }
-#modal h3 { margin: 0 0 8px; font-size: 18px; }
+/* ---------- Dialog (Bottom-Sheet) und Toast ---------- */
+#modal { position: fixed; inset: 0; background: rgba(31, 42, 68, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+#modal .sheet { --cut: var(--cut-lg); width: 100%; max-width: 560px; max-height: 88dvh; overflow-y: auto; padding: var(--space-4) var(--space-4) calc(var(--safe-bottom) + 6px); }
+#modal h3 { margin: 0 0 8px; font-size: 20px; line-height: 26px; }
 #modal .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
-#toast { position: fixed; left: 50%; top: calc(var(--safe-top) + 44px); transform: translateX(-50%); background: #000d; border: 1px solid var(--line);
-  padding: 8px 14px; border-radius: 12px; z-index: 20; font-size: 14px; max-width: 90vw; text-align: center; }
+#toast { --cut: var(--cut-sm); --fill: var(--ink); position: fixed; left: 50%; top: calc(var(--safe-top) + 48px); transform: translateX(-50%); color: var(--ground);
+  padding: 8px 14px; z-index: 20; font-size: 14px; line-height: 20px; max-width: 90vw; text-align: center; }

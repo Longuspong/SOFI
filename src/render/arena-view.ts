@@ -1,5 +1,6 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
+import { hex } from '../design/palette';
 import { ARENA_H, ARENA_W, REBOND_THRESHOLD_PM, TICK_MS, canRebond, hexToPos, type Battle, type BattleEvent } from '../sim/battle';
 import { buildArc, TEAM_COLORS, type ArcModel } from './models';
 
@@ -48,14 +49,14 @@ export class ArenaView {
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-    this.scene.background = new THREE.Color(0x11151c);
-    this.scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x30343c, 1.4));
+    this.scene.background = new THREE.Color(hex('ground'));
+    this.scene.add(new THREE.HemisphereLight(0xffffff, hex('model-shadow'), 1.5));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(-4, 10, 3);
     this.scene.add(sun);
     this.buildArena();
     this.buildDeployGrid();
-    this.selRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.58, 32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    this.selRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.58, 32), new THREE.MeshBasicMaterial({ color: hex('ink') }));
     this.selRing.rotation.x = -Math.PI / 2;
     this.selRing.visible = false;
     this.scene.add(this.selRing);
@@ -68,17 +69,17 @@ export class ArenaView {
     const h = ARENA_H * S;
     const floor = new THREE.Mesh(
       new THREE.BoxGeometry(w, 0.2, h),
-      new THREE.MeshToonMaterial({ color: 0x2a313b }),
+      new THREE.MeshToonMaterial({ color: hex('arena-floor') }),
     );
     floor.position.set(w / 2, -0.1, -h / 2);
     this.scene.add(floor);
     const edge = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.01, h)),
-      new THREE.LineBasicMaterial({ color: 0x4c5868 }),
+      new THREE.LineBasicMaterial({ color: hex('line-strong') }),
     );
     edge.position.set(w / 2, 0.01, -h / 2);
     this.scene.add(edge);
-    const mid = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.04), new THREE.MeshBasicMaterial({ color: 0x3a4452 }));
+    const mid = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.04), new THREE.MeshBasicMaterial({ color: hex('arena-floor-line') }));
     mid.rotation.x = -Math.PI / 2;
     mid.position.set(w / 2, 0.011, -h / 2);
     this.scene.add(mid);
@@ -87,7 +88,7 @@ export class ArenaView {
   /** Hexfelder des eigenen Aufstellungsbereichs (3 Reihen, unten). */
   private buildDeployGrid(): void {
     const geo = new THREE.CircleGeometry(0.47, 6);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x3aa0ff, transparent: true, opacity: 0.18 });
+    const mat = new THREE.MeshBasicMaterial({ color: hex('team-player'), transparent: true, opacity: 0.18 });
     for (let row = 0; row < 3; row++) {
       for (let col = 0; col < (row % 2 ? 6 : 7); col++) {
         const p = hexToPos(0, col, row);
@@ -185,9 +186,9 @@ export class ArenaView {
         model.root.add(sp);
         return sp;
       };
-      const barBg = mk(0x0b0e13, 10);
+      const barBg = mk(hex('ink'), 10);
       const hpBar = mk(TEAM_COLORS[u.side], 11);
-      const spBar = mk(0x9be7ff, 12);
+      const spBar = mk(hex('shield'), 12);
       this.scene.add(model.root);
       const facing = u.side === 0 ? 0 : Math.PI;
       this.units.set(u.id, { model, hpBar, spBar, barBg, prevX: u.x, prevY: u.y, flashUntil: 0, facing });
@@ -216,9 +217,9 @@ export class ArenaView {
         const mesh = laser
           ? new THREE.Mesh(
               new THREE.BoxGeometry(0.05, 0.05, 1),
-              new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: 0.8 }),
+              new THREE.MeshBasicMaterial({ color: hex('element-fire'), transparent: true, opacity: 0.8 }),
             )
-          : new THREE.Mesh(this.shotGeo, new THREE.MeshBasicMaterial({ color: e.perfect ? 0xffffff : 0xffd36a }));
+          : new THREE.Mesh(this.shotGeo, new THREE.MeshBasicMaterial({ color: e.perfect ? hex('perfect-hit') : hex('ink') }));
         this.scene.add(mesh);
         this.shots.push({
           mesh,
@@ -273,7 +274,7 @@ export class ArenaView {
         // Rebond-Ziel: wilder ARC unter der Schwelle → Ring blinkt gelb (Lesbarkeit)
         const low = (u.hp + u.sp) * 1000 <= (u.maxHp + u.maxSp) * 1000 * REBOND_THRESHOLD_PM;
         const mark = u.side === 1 && canRebond(b) && low && Math.floor(wallMs / 250) % 2 === 0;
-        v.model.ring.material.color.setHex(mark ? 0xffe14a : TEAM_COLORS[u.side]);
+        v.model.ring.material.color.setHex(mark ? hex('boost') : TEAM_COLORS[u.side]);
         const flash = simMs < v.flashUntil;
         for (const m of v.model.materials) m.emissive.setHex(flash ? 0x777777 : (m.userData.baseEmissive as number));
         // Leisten
