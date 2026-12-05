@@ -52,12 +52,12 @@ describe('Solaris-Mechaniken', () => {
     expect(evs(b, 'chain')[0]!.targetIds.length).toBe(3); // Startziel + 2 Sprünge
   });
 
-  it('Medic repariert periodisch; Photosynthese repariert doppelt', () => {
+  it('Medic repariert periodisch; Photosynthese repariert ×1,5', () => {
     const b = createBattle({ seed: 1, sides: [[at(CHLORA, 'balanced', 3, 1), at(BAOBAB)], [at(KINGX), at(HYSTERIO, 'balanced', 3, 2)]] });
-    runUntil(b, () => evs(b, 'repair').some((r) => r.amount === 200));
+    runUntil(b, () => evs(b, 'repair').some((r) => r.amount === 90));
     const amounts = new Set(evs(b, 'repair').map((r) => r.amount));
-    expect(amounts.has(100)).toBe(true);
-    expect(amounts.has(200)).toBe(true);
+    expect(amounts.has(60)).toBe(true);
+    expect(amounts.has(90)).toBe(true);
   });
 
   it('Pulsar lädt Pulse von Verbündeten im Radius', () => {

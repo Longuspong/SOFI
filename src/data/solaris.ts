@@ -50,7 +50,7 @@ export const MEDIC: TypeDef = {
   name: 'Medic',
   arcClass: 'support',
   radius: 340,
-  passive: { kind: 'periodicRepair', intervalMs: 4000, amount: 100 },
+  passive: { kind: 'periodicRepair', intervalMs: 4000, amount: 60 },
   targeting: { kind: 'nearest' },
   movement: { kind: 'behindFront' },
 };
@@ -171,7 +171,7 @@ export const CHLORA: ArcDef = {
     projectileSpeed: 14000, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 5 },
-    ability: { kind: 'photosynthesis', multiplierPm: 2000 },
+    ability: { kind: 'photosynthesis', multiplierPm: 1500 },
   },
 };
 

@@ -52,7 +52,7 @@ export const SHIELDER: TypeDef = {
   name: 'Shielder',
   arcClass: 'support',
   radius: 350,
-  passive: { kind: 'periodicShield', intervalMs: 5000, amount: 120 },
+  passive: { kind: 'periodicShield', intervalMs: 5000, amount: 70 },
   targeting: { kind: 'nearest' },
   movement: { kind: 'behindFront' },
 };
@@ -103,7 +103,7 @@ export const KINGX: ArcDef = {
     delivery: 'melee',
     range: 1000,
     attackSpeed: 75,
-    damage: dmg(20),
+    damage: dmg(25),
     windupMs: 200, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 5 },
@@ -175,7 +175,7 @@ export const TROMBUS: ArcDef = {
     projectileSpeed: 12000, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'time', ms: 10000 },
-    ability: { kind: 'sealShield', amount: 300, shieldgate: 20, durationMs: 4000 },
+    ability: { kind: 'sealShield', amount: 180, shieldgate: 20, durationMs: 4000 },
   },
 };
 
