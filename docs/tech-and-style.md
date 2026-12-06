@@ -8,7 +8,7 @@
 
 | Plattform | Priorität | Weg |
 |---|---|---|
-| Web / PWA | **Hauptziel** | Vite-Build, Service Worker, installierbar; Name **xARC** [FEST], Manifest `public/manifest.webmanifest` |
+| Web / PWA | **Hauptziel** | Vite-Build, Service Worker (noch nicht umgesetzt, Review A5), installierbar; Name **xARC** [FEST], Manifest `public/manifest.webmanifest` |
 | Android | später | Capacitor (WebView) |
 | iOS | keine | wird nicht gezielt unterstützt |
 
@@ -21,10 +21,10 @@
 - **Sprache:** TypeScript
 - **Build:** Vite
 - **3D:** Three.js (WebGL2)
-- **Menüs/UI:** HTML/CSS über dem 3D-Canvas, mit leichtem Framework (Vorschlag: Preact) **[ENTWURF]**
-- **Speichern:** IndexedDB, versionierter Spielstand mit Migrationen, **Export/Import als Datei** (Backup)
+- **Menüs/UI:** HTML/CSS über dem 3D-Canvas mit eigenen kleinen DOM-Helfern (`src/ui/dom.ts`), ohne Framework [FEST, 6.12.2026: Preact gestrichen, wird nicht gebraucht]
+- **Speichern [FEST, 6.12.2026]:** **localStorage** reicht vorerst (der Spielstand ist wenige KB groß); IndexedDB erst, wenn er über ~1 MB wächst. Versionierter Spielstand mit **Migrationskette** (`SAVE_VERSION`, `MIGRATIONS` in `src/meta/state.ts`); ein unlesbarer oder neuerer Stand wird nie überschrieben, sondern unter `…-backup-<Zeit>` gesichert. Gespeichert wird bei jeder Änderung und beim Verstecken der Seite. **Export/Import als Datei** (Backup) folgt (Review A3).
 - **Android:** Capacitor
-- **Tests:** Unit-Tests für die Simulation, Playwright für UI und Screenshots im Handy-Format
+- **Tests:** Unit-Tests mit Vitest (`npm test`); Playwright-Screenshots im Handyformat folgen (Review C6)
 
 **Warum nicht Godot:** Der Web-Export ist auf den Compatibility-Renderer beschränkt, lädt länger und ist im mobilen Browser schwerer. Godots Stärken (Editor, Animationswerkzeuge) nutzt ein Mensch im Editor; hier schreibt Claude allen Code und alle Assets als Text. Mit TypeScript kann Claude das Spiel im Container starten, Screenshots machen und die Bedienung selbst prüfen. Neu bewerten, falls die native Android-App zum Hauptziel wird.
 
