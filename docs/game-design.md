@@ -707,6 +707,9 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Arena: Form und Funktion.
 - Die Kämpfe selbst (Ablauf, Gefühl).
 - Optische Hürden: Wann ein ARC eine **Fähigkeit** einsetzt, ist schwer zu erkennen; ebenso **Reparatur** und andere Fähigkeitswirkungen. (Erledigt 6.12.2026: Trombus' **Schildgabe** umhüllt den ganzen ARC und wandert mit ihm.)
+- **Dauer der Fähigkeits-Animationen bestätigen** (siehe 5.3): Molok 1,5 s · Tendril 1,3 s · Trombus 1,2 s · Flare, Chlora 1,0 s · Kaliber 0,9 s · Bloom 0,8 s · Zenith 0,55 s · Kingx, Rotor, Baobab 0,4 s · Hysterio = Strahldauer. Folge prüfen: Molok und Hysterio verlieren dadurch am meisten Angriffszeit.
+- **Leisten über dem ARC** (Abschnitt oben, noch [ENTWURF]): bestätigen oder anpassen.
+- **Technik, offen:** Draw-Calls für Handys zusammenfassen; manche Modelle sind größer als ihr Kollisionsradius; automatische Balance-Prüfung (Dominanz/Ausreißer) fehlt noch.
 
 ---
 
