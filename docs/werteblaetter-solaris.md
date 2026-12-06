@@ -149,7 +149,7 @@
 | Rüstung | 30 | 20 | 5 |
 
 **Signaturwaffe „Photonenpistole“**
-- Energie · Bolzen · Reichweite 4 · Attackspeed 100 · 30 Schaden (= 30/s)
+- Energie · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
 - Puls: **Attackpuls 5**
 - Fähigkeit **Photosynthese:** löst die Passive sofort mit **1,5-facher Menge** aus (90 Reparatur; 5.12.2026: vorher doppelt).
 - Modul: kleine Pistole mit Lichtkristall.
@@ -176,7 +176,7 @@
 | Rüstung | 30 | 20 | 5 |
 
 **Signaturwaffe „Pollenwerfer“**
-- kinetisch · Bolzen · Reichweite 4 · Attackspeed 120 · 25 Schaden (= 30/s)
+- kinetisch · Bolzen · Reichweite 3 · Attackspeed 120 · 25 Schaden (= 30/s)
 - Puls: **Attackpuls 6**
 - Fähigkeit **Erblühen:** löst die Passive sofort aus (Timer der Passive läuft weiter).
 - Modul: kurzer Werfer mit Kapselmagazin.

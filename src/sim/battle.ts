@@ -506,8 +506,22 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
   resolveCollisions(b, now);
 }
 
-/** maxRange-ARCs weichen zurück, wenn das Ziel näher als Reichweite − 1 Feld steht (PH). */
-const KEEP_RANGE_SLACK = 1000;
+/** Gefahr: ein Gegner, der diesen ARC als Ziel hat, steht näher als 2 Felder (Kante zu Kante, PH). */
+const DANGER_DIST = 2000;
+
+function nearestThreat(b: Battle, u: Unit): Unit | null {
+  let best: Unit | null = null;
+  let bestD = DANGER_DIST + 1;
+  for (const e of b.units) {
+    if (!e.alive || e.side === u.side || e.targetId !== u.id) continue;
+    const d = edgeDist(u, e);
+    if (d < bestD || (d === bestD && best !== null && e.id < best.id)) {
+      best = e;
+      bestD = d;
+    }
+  }
+  return best;
+}
 /** Rückwärtsgehen mit halbem Tempo (PH). */
 const RETREAT_SPEED_PM = 500;
 
@@ -536,16 +550,14 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
     return chase;
   }
   if (mv.kind === 'maxRange' && t !== null) {
-    // Bleibt auf maximaler Reichweite: kommt das Ziel deutlich näher, weicht der ARC rückwärts aus
-    // (halbes Tempo, nur bis zum Arenarand). Ziel ist wieder ein Abstand knapp unter der Reichweite.
-    const d = edgeDist(u, t);
-    if (d < range - KEEP_RANGE_SLACK) {
-      const cd = Math.max(1, dist(u.x, u.y, t.x, t.y));
-      const back = range - 300 - d;
-      const gx = clamp(u.x + Math.trunc(((u.x - t.x) * back) / cd), u.radius, ARENA_W - u.radius);
-      const gy = clamp(u.y + Math.trunc(((u.y - t.y) * back) / cd), u.radius, ARENA_H - u.radius);
+    // Weicht nur bei Gefahr zurück: ein Gegner, der diesen ARC angreift, ist auf Nahkampfnähe heran.
+    // Nicht weiter, als das eigene Ziel in Reichweite bleibt (lässt sich nicht beliebig zurückdrängen).
+    const threat = nearestThreat(b, u);
+    if (threat && edgeDist(u, t) < range - 300) {
+      const cd = Math.max(1, dist(u.x, u.y, threat.x, threat.y));
+      const gx = clamp(u.x + Math.trunc(((u.x - threat.x) * 1000) / cd), u.radius, ARENA_W - u.radius);
+      const gy = clamp(u.y + Math.trunc(((u.y - threat.y) * 1000) / cd), u.radius, ARENA_H - u.radius);
       if (dist(u.x, u.y, gx, gy) > 50) return { x: gx, y: gy, stopAt: 0, speedPm: RETREAT_SPEED_PM };
-      return null;
     }
   }
   if (inRange) return null;
