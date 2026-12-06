@@ -46,7 +46,7 @@
 - Puls: **Timepuls 9 s** (kein Combatpuls: umgeleiteter Schaden ist kein Treffer, er würde den Puls nicht füllen)
 - Fähigkeit **Wurzeln schlagen:** 4 s lang steht er fest (kann nicht verschoben werden), der Schutzwall steigt auf **50 %** und er erhält **25 % Schadensreduktion**.
 - Modul: Schildplatte mit Emitter am Arm; beim Stoß blitzt die Platte auf.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Baobab“, Gruppe ARC-Modelle) – sehr breit, Stammrumpf mit Rindenplatten, Wurzelfüße, Blätterkrone als Schulterschirm; Schildstoß als Blattschild am linken Arm (Timepuls als 9 Randsegmente); Schutzwall als Linien zu den Verbündeten; Wurzeln schlagen mit Wurzeln, gesenkter Krone und Schildhülle.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Baobab“, Gruppe ARC-Modelle) – sehr breit, Stammrumpf mit Rindenplatten, Wurzelfüße, Blätterkrone als Schulterschirm; Schildstoß als Blattschild am linken Arm (Timepuls als 9 Randsegmente); Schutzwall als Linien zu den Verbündeten; Wurzeln schlagen mit Wurzeln, gesenkter Krone und Schildhülle.
 
 **Stärke:** schützt die Backline gegen Fokusfeuer und Burst. **Schwäche:** Flächenschaden trifft ihn doppelt; Status und Leakage laufen weiter.
 
@@ -72,7 +72,7 @@
 - Puls: **Attackpuls 4**
 - Fähigkeit **Einholen:** zieht den gefährlichsten gegnerischen Nahkämpfer (sonst den gefährlichsten Gegner, z. B. einen Fernkämpfer aus der Backline) bis zu 3 Felder zu sich heran (Pull) und **provoziert ihn 3 s**. Er greift den Warden an → Bindung greift für den Partner.
 - Modul: lange Ranke mit Hakenspitze am Arm.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Tendril“) – schlank, lang, gebogene Haltung, Rankenbündel im Köcher am Rücken; Rankenhaken am rechten Arm fliegt an der Ranke zum Ziel; Einholen zieht den hinteren Gegner heran und zeigt die Provokation als Marke; Bindung als Linie zum Partner.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Tendril“) – schlank, lang, gebogene Haltung, Rankenbündel im Köcher am Rücken; Rankenhaken am rechten Arm fliegt an der Ranke zum Ziel; Einholen zieht den hinteren Gegner heran und zeigt die Provokation als Marke; Bindung als Linie zum Partner.
 
 **Stärke:** fängt Dives und Berserker ab, Kombo mit dem Partner; holt gegen Fernkampf-Squads Backliner nach vorn. **Schwäche:** Fernkampf-Squads (Reichweite 2, wenig Wirkung zwischen den Pulls); Pull ohne Partner bringt wenig.
 
@@ -126,7 +126,7 @@
 - Puls: **Timepuls 7 s**
 - Fähigkeit **Sonnenkette:** Blitz mit 80 Schaden, springt 2-mal (+1 je Gegner mit Statuseffekt, max. +3), Sprungweite 2 Felder, jedes Ziel nur einmal.
 - Modul: Emitter mit Spule; Blitze sichtbar als Linie zwischen den Zielen.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Flare“) – leicht, Spulenkranz auf den Schultern lädt sichtbar mit dem Timepuls; Lichtbogenwerfer als Einhandmodul (7 Spulen-Segmente); Sonnenkette springt als Blitzlinie, Regler „Gegner mit Status“ verlängert die Kette.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Flare“) – leicht, Spulenkranz auf den Schultern lädt sichtbar mit dem Timepuls; Lichtbogenwerfer als Einhandmodul (7 Spulen-Segmente); Sonnenkette springt als Blitzlinie, Regler „Gegner mit Status“ verlängert die Kette.
 
 **Stärke:** viele Gegner, mit Zeniths Feuer zusammen. **Schwäche:** wenige starke Einheiten, Bulwark; ohne Status nur kurze Ketten.
 
@@ -153,7 +153,7 @@
 - Puls: **Attackpuls 5**
 - Fähigkeit **Photosynthese:** löst die Passive sofort mit **1,5-facher Menge** aus (90 Reparatur; 5.12.2026: vorher doppelt).
 - Modul: kleine Pistole mit Lichtkristall.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken (Leuchtstreifen zählen die 4 s herunter), Photonenpistole mit Lichtkristall; Reparatur als Bogenstrahl mit kleinem Schild, Photosynthese öffnet den Fächer.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken (Leuchtstreifen zählen die 4 s herunter), Photonenpistole mit Lichtkristall; Reparatur als Bogenstrahl mit kleinem Schild, Photosynthese öffnet den Fächer.
 
 **Stärke:** lange Kämpfe, verteilter Schaden. **Schwäche:** Burst, Reparaturblockade.
 
@@ -180,7 +180,7 @@
 - Puls: **Attackpuls 6**
 - Fähigkeit **Erblühen:** löst die Passive sofort aus (Timer der Passive läuft weiter).
 - Modul: kurzer Werfer mit Kapselmagazin.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Bloom“) – rundlich, Blütenkelch auf dem Rücken öffnet sich über die 6 s; Pollenwerfer mit Kapselmagazin (6 Kapseln = Attackpuls) schießt im Bogen; Puls-Ladung als Welle im Radius 3 (Bodenring).
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Bloom“) – rundlich, Blütenkelch auf dem Rücken öffnet sich über die 6 s; Pollenwerfer mit Kapselmagazin (6 Kapseln = Attackpuls) schießt im Bogen; Puls-Ladung als Welle im Radius 3 (Bodenring).
 
 **Stärke:** Squads mit starken Fähigkeiten (Flare, Zenith, Baobab). **Schwäche:** Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen).
 

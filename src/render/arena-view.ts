@@ -1,42 +1,43 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
 import { hex } from '../design/palette';
-import { ARENA_H, ARENA_W, REBOND_THRESHOLD_PM, TICK_MS, canRebond, hexToPos, type Battle, type BattleEvent } from '../sim/battle';
-import { buildArc, TEAM_COLORS, type ArcModel } from './models';
+import { ARENA_H, ARENA_W, REBOND_THRESHOLD_PM, TICK_MS, canRebond, hexToPos, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
 
 const S = 1 / 1000; // Milli-Felder → Welt-Einheiten (1 Feld = 1)
+const TEAM_COLORS = [new THREE.Color(hex('team-player')), new THREE.Color(hex('team-enemy'))] as const;
+const MARK_COLOR = new THREE.Color(hex('boost'));
+/** Verbündete in diesem Umkreis (Felder) sehen die Modelle für Auren, Schutzwall und Puls-Ladung. */
+const ALLY_RADIUS = 3;
 
 interface UnitView {
-  model: ArcModel;
+  rig: ArcRig;
+  /** Stellvertreter dieser Einheit, aus Sicht eines Gegners bzw. eines Verbündeten. */
+  asEnemy: ArcProxy;
+  asAlly: ArcProxy;
   hpBar: THREE.Sprite;
   spBar: THREE.Sprite;
   barBg: THREE.Sprite;
   prevX: number;
   prevY: number;
-  flashUntil: number;
-  facing: number;
-}
-
-interface Shot {
-  mesh: THREE.Object3D;
-  attackerId: number;
-  targetId: number;
-  fromX: number;
-  fromY: number;
-  startMs: number;
-  endMs: number;
-  laser: boolean;
+  /** Letzter Stand des periodischen Zeitgebers (Schildgabe, Reparatur, Puls-Ladung). */
+  prevPeriodic: number;
+  /** Fähigkeit im laufenden Bild ausgelöst (Ereignisse derselben Fähigkeit nicht doppelt zeigen). */
+  abilityMs: number;
 }
 
 export class ArenaView {
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  readonly camera = new THREE.PerspectiveCamera(32, 1, 4, 80); // Nahebene weit vorn: genaue Tiefe für Umriss- und Plattenlinien der Modelle
   private renderer: THREE.WebGLRenderer;
   private units = new Map<number, UnitView>();
-  private shots: Shot[] = [];
+  private fx: ArcFX;
   private eventCursor = 0;
   private battle: Battle | null = null;
-  private shotGeo = new THREE.SphereGeometry(0.07, 6, 4);
+  private lastWallMs: number | null = null;
+  /** Tempo der Animationen (Kampftempo 1× / 2×). */
+  animSpeed = 1;
+  private bufSize = new THREE.Vector2();
   private deployGrid = new THREE.Group();
   private raycaster = new THREE.Raycaster();
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -56,7 +57,8 @@ export class ArenaView {
     this.scene.add(sun);
     this.buildArena();
     this.buildDeployGrid();
-    this.selRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.58, 32), new THREE.MeshBasicMaterial({ color: hex('ink') }));
+    this.fx = createFX(this.scene);
+    this.selRing = new THREE.Mesh(new THREE.RingGeometry(0.86, 0.94, 40), new THREE.MeshBasicMaterial({ color: hex('ink') }));
     this.selRing.rotation.x = -Math.PI / 2;
     this.selRing.visible = false;
     this.scene.add(this.selRing);
@@ -168,30 +170,33 @@ export class ArenaView {
   }
 
   setBattle(b: Battle): void {
-    for (const v of this.units.values()) this.scene.remove(v.model.root);
-    for (const s of this.shots) this.scene.remove(s.mesh);
+    for (const v of this.units.values()) v.rig.detach();
     this.units.clear();
-    this.shots = [];
     this.eventCursor = 0;
     this.battle = b;
     this.selected = null;
     for (const u of b.units) {
-      const model = buildArc(u.def.type.id, u.def.faction, u.frame, u.side, u.radius * S);
+      const def = ARC_MODELS[u.def.id];
+      if (!def) throw new Error(`Kein Modell für ${u.def.id}`);
+      const rig = new ArcRig(def, u.frame, { fx: this.fx, scene: this.scene, lod: 1 });
+      rig.setTeamColor(TEAM_COLORS[u.side]);
+      rig.facing = u.side === 0 ? Math.PI : 0; // Modelle schauen entlang +z; eigene Seite blickt nach −z (zum Gegner)
       // Feste Zeichenreihenfolge: Hintergrund, dann Leben, dann Schild. Bei gleicher renderOrder sortiert
       // three.js nach Tiefe, und die etwas tiefer liegende Lebensleiste verschwand hinter dem Hintergrund.
-      const mk = (color: number, order: number) => {
+      const mk = (color: number | THREE.Color, order: number) => {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ color, depthTest: false, depthWrite: false }));
         sp.center.set(0, 0.5);
         sp.renderOrder = order;
-        model.root.add(sp);
+        rig.root.add(sp);
         return sp;
       };
-      const barBg = mk(hex('ink'), 10);
-      const hpBar = mk(TEAM_COLORS[u.side], 11);
-      const spBar = mk(hex('shield'), 12);
-      this.scene.add(model.root);
-      const facing = u.side === 0 ? 0 : Math.PI;
-      this.units.set(u.id, { model, hpBar, spBar, barBg, prevX: u.x, prevY: u.y, flashUntil: 0, facing });
+      const barBg = mk(hex('ink'), 20);
+      const hpBar = mk(TEAM_COLORS[u.side], 21);
+      const spBar = mk(hex('shield'), 22);
+      rig.attach(this.scene);
+      const asEnemy: ArcProxy = { ...rig.proxy, kind: 'enemy' };
+      const asAlly: ArcProxy = { ...rig.proxy, kind: 'ally' };
+      this.units.set(u.id, { rig, asEnemy, asAlly, hpBar, spBar, barBg, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1 });
     }
   }
 
@@ -207,52 +212,119 @@ export class ArenaView {
 
   private consumeEvents(): void {
     const b = this.battle!;
-    for (; this.eventCursor < b.events.length; this.eventCursor++) {
-      const e: BattleEvent = b.events[this.eventCursor]!;
+    const ev = b.events;
+    // Gehört ein Ereignis zu einer Fähigkeit derselben Einheit im selben Schritt? (Die Fähigkeit zeigt es selbst.)
+    const byAbility = (i: number, unitId: number, ms: number): boolean => {
+      for (let j = i + 1; j < ev.length && ev[j]!.ms === ms; j++) {
+        const f = ev[j]!;
+        if (f.t === 'ability' && f.unitId === unitId) return true;
+      }
+      return false;
+    };
+    for (; this.eventCursor < ev.length; this.eventCursor++) {
+      const e: BattleEvent = ev[this.eventCursor]!;
+      const i = this.eventCursor;
       if (e.t === 'fire') {
-        const a = b.units[e.attackerId]!;
-        const delivery = a.def.weapon.delivery;
-        if (delivery === 'melee') continue;
-        const laser = delivery === 'laser';
-        const mesh = laser
-          ? new THREE.Mesh(
-              new THREE.BoxGeometry(0.05, 0.05, 1),
-              new THREE.MeshBasicMaterial({ color: hex('element-fire'), transparent: true, opacity: 0.8 }),
-            )
-          : new THREE.Mesh(this.shotGeo, new THREE.MeshBasicMaterial({ color: e.perfect ? hex('perfect-hit') : hex('ink') }));
-        this.scene.add(mesh);
-        this.shots.push({
-          mesh,
-          attackerId: e.attackerId,
-          targetId: e.targetId,
-          fromX: a.x,
-          fromY: a.y,
-          startMs: e.ms,
-          endMs: Math.max(e.impactMs, e.ms + TICK_MS),
-          laser,
-        });
+        const a = this.units.get(e.attackerId);
+        const t = this.units.get(e.targetId);
+        if (a && t) a.rig.fire(t.asEnemy, { perfect: e.perfect });
       } else if (e.t === 'hit') {
         const v = this.units.get(e.targetId);
-        if (v) v.flashUntil = e.ms + 120;
+        if (v) v.rig.hitFlash = Math.max(v.rig.hitFlash, 0.5);
+      } else if (e.t === 'ability') {
+        const v = this.units.get(e.unitId);
+        if (v) {
+          v.rig.ability();
+          v.abilityMs = e.ms;
+        }
+      } else if (e.t === 'chain') {
+        const v = this.units.get(e.attackerId);
+        if (v) v.rig.X.abChain = e.targetIds.map((id) => this.units.get(id)?.asEnemy).filter(Boolean);
+      } else if (e.t === 'pull') {
+        const v = this.units.get(e.sourceId);
+        if (v) v.rig.X.abTarget = this.units.get(e.targetId)?.asEnemy ?? null;
+      } else if (e.t === 'repair') {
+        const v = this.units.get(e.sourceId);
+        const t = this.units.get(e.targetId);
+        if (v && t) {
+          v.rig.X.repTarget = t.asAlly;
+          if (!byAbility(i, e.sourceId, e.ms)) v.rig.def.repair?.(v.rig.X, 1);
+        }
+      } else if (e.t === 'shield') {
+        const v = this.units.get(e.sourceId);
+        const t = this.units.get(e.targetId);
+        if (v && t) {
+          v.rig.X.shieldTarget = t.asAlly;
+          if (!byAbility(i, e.sourceId, e.ms)) v.rig.def.give?.(v.rig.X, e.amount);
+        }
       }
     }
+  }
+
+  /** Zustand eines ARCs aus der Simulation für sein Modell (Puls, Zustände am Modell). */
+  private rigInput(b: Battle, u: Unit, v: UnitView, walk: boolean): ArcRigInput {
+    const w = u.def.weapon;
+    const max = v.rig.def.pulse.max;
+    const p = w.pulse;
+    const pulse =
+      p.kind === 'attack' ? (u.pulseCount / p.n) * max : p.kind === 'time' ? ((p.ms - Math.max(0, u.pulseTimerMs)) / p.ms) * max : (u.pulseCharge / p.trigger) * max;
+    const t = u.targetId === null ? null : b.units[u.targetId];
+    const target = t && t.alive ? this.units.get(t.id)!.asEnemy : null;
+    const targets: ArcProxy[] = target ? [target] : [];
+    const near: { d: number; p: ArcProxy }[] = [];
+    for (const o of b.units) {
+      if (!o.alive || o.side !== u.side || o.id === u.id) continue;
+      const d = Math.hypot(o.x - u.x, o.y - u.y) * S;
+      if (d <= ALLY_RADIUS) near.push({ d, p: this.units.get(o.id)!.asAlly });
+    }
+    near.sort((a, c) => a.d - c.d);
+    for (const n of near.slice(0, 4)) targets.push(n.p);
+    const states: ArcRigInput['states'] = {};
+    const pas = u.def.type.passive;
+    if (pas.kind === 'hardening') states.hard = u.hardeningPm / 10;
+    if (pas.kind === 'bloodrush') states.life = Math.max(10, Math.round((u.hp / 1000 / u.maxHp) * 100));
+    if (pas.kind === 'firstShotPerfect') states.lock = u.targetId !== null && u.lastShotTargetId !== u.targetId;
+    if (pas.kind === 'attackSpeedAura') states.aura = true;
+    if (pas.kind === 'heatUp')
+      states.heat = u.heatTargetId !== null && u.heatTargetId === u.targetId ? Math.min(pas.maxPm, pas.perSecondPm * Math.trunc((b.ms - u.heatStartMs) / 1000)) / 10 : 0;
+    if (pas.kind === 'binding') {
+      const pt = u.bindPartnerId === null ? null : b.units[u.bindPartnerId];
+      states.partner = !!pt && pt.alive;
+      v.rig.X.partner = pt && pt.alive ? this.units.get(pt.id)!.asAlly : null;
+    }
+    // Periodische Passiven: Fortschritt bis zur nächsten Gabe am Modell (Tank, Fächer, Kelch)
+    if ('intervalMs' in pas) {
+      const k = (pas.intervalMs - u.periodicTimerMs) / pas.intervalMs;
+      if (pas.kind === 'periodicShield') v.rig.X.tank = k * 5;
+      if (pas.kind === 'periodicRepair') v.rig.X.rep = k * 4;
+      if (pas.kind === 'pulseCharge') {
+        v.rig.X.chg = k * 6;
+        if (u.periodicTimerMs > v.prevPeriodic + TICK_MS && v.abilityMs !== b.ms) v.rig.def.bloom?.(v.rig.X);
+      }
+      v.prevPeriodic = u.periodicTimerMs;
+    }
+    return { walk, target, targets, pulse: Math.max(0, Math.min(max, pulse)), ready: u.abilityReady, states };
   }
 
   /** alpha: Anteil (0..1) des laufenden Schritts für die Interpolation. */
   render(alpha: number, wallMs: number): void {
     const b = this.battle;
+    const dt = this.lastWallMs === null ? 0 : (Math.min(100, Math.max(0, wallMs - this.lastWallMs)) / 1000) * this.animSpeed;
+    this.lastWallMs = wallMs;
+    U.uTime.value += dt;
     if (b) {
       this.consumeEvents();
+      this.fx.begin();
       this.selRing.visible = false;
       if (this.landingStart !== null && wallMs - this.landingStart >= ArenaView.LANDING_MS) this.landingStart = null;
-      const simMs = b.ms - TICK_MS + alpha * TICK_MS;
       for (const u of b.units) {
         const v = this.units.get(u.id)!;
-        const root = v.model.root;
+        const rig = v.rig;
         if (!u.alive) {
-          root.visible = false;
+          rig.setVisible(false);
           continue;
         }
+        rig.setVisible(true);
         const x = v.prevX + (u.x - v.prevX) * alpha;
         const y = v.prevY + (u.y - v.prevY) * alpha;
         let lift = 0;
@@ -260,28 +332,31 @@ export class ArenaView {
           const k = (wallMs - this.landingStart - u.id * 90) / (ArenaView.LANDING_MS - 500);
           lift = k >= 1 ? 0 : 9 * (1 - Math.max(0, k)) ** 2;
         }
-        root.position.set(x * S, lift, -y * S);
+        rig.root.position.set(x * S, lift, -y * S);
+        rig.proxy.g.position.set(x * S, 0, -y * S);
         if (this.selected === u.id) {
           this.selRing.visible = true;
           this.selRing.position.set(x * S, 0.03, -y * S);
-          const r = u.radius * S * 1.25;
-          this.selRing.scale.set(r / 0.55, r / 0.55, 1);
         }
+        // Blickrichtung: zum Ziel, sonst in Laufrichtung; sanft drehen
         const t = b.units[u.targetId ?? -1];
-        if (t && t.alive) v.facing = Math.atan2(-(t.x - u.x), (t.y - u.y));
-        v.model.body.rotation.y = v.facing;
-        if (v.model.spinner) v.model.spinner.rotation.y = wallMs / 120;
+        const moving = Math.hypot(u.x - v.prevX, u.y - v.prevY) > 1;
+        let want = rig.facing;
+        if (t && t.alive) want = Math.atan2(t.x - u.x, -(t.y - u.y));
+        else if (moving) want = Math.atan2(u.x - v.prevX, -(u.y - v.prevY));
+        let d = want - rig.facing;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        rig.facing += d * (1 - Math.exp(-dt * 10));
         // Rebond-Ziel: wilder ARC unter der Schwelle → Ring blinkt gelb (Lesbarkeit)
         const low = (u.hp + u.sp) * 1000 <= (u.maxHp + u.maxSp) * 1000 * REBOND_THRESHOLD_PM;
         const mark = u.side === 1 && canRebond(b) && low && Math.floor(wallMs / 250) % 2 === 0;
-        v.model.ring.material.color.setHex(mark ? hex('boost') : TEAM_COLORS[u.side]);
-        const flash = simMs < v.flashUntil;
-        for (const m of v.model.materials) m.emissive.setHex(flash ? 0x777777 : (m.userData.baseEmissive as number));
+        rig.setTeamColor(mark ? MARK_COLOR : TEAM_COLORS[u.side]);
+        rig.update(dt, this.rigInput(b, u, v, moving && lift === 0));
         // Leisten
         const width = 0.8;
         const hpF = Math.max(0, u.hp / 1000 / u.maxHp);
         const spF = Math.min(1.5, u.maxSp ? u.sp / 1000 / u.maxSp : 0);
-        const by = 1.35;
+        const by = 2.3;
         v.barBg.position.set(-width / 2 - 0.02, by, 0);
         v.barBg.scale.set(width + 0.04, 0.16, 1);
         v.hpBar.position.set(-width / 2, by - 0.03, 0);
@@ -289,31 +364,12 @@ export class ArenaView {
         v.spBar.position.set(-width / 2, by + 0.04, 0);
         v.spBar.scale.set(Math.max(0.001, width * Math.min(1, spF)), 0.05, 1);
       }
-      this.shots = this.shots.filter((s) => {
-        const tgt = b.units[s.targetId]!;
-        const src = b.units[s.attackerId]!;
-        if (simMs >= s.endMs || !tgt.alive) {
-          this.scene.remove(s.mesh);
-          return false;
-        }
-        const k = Math.min(1, Math.max(0, (simMs - s.startMs) / (s.endMs - s.startMs)));
-        if (s.laser) {
-          const ax = src.x * S;
-          const az = -src.y * S;
-          const tx = tgt.x * S;
-          const tz = -tgt.y * S;
-          const len = Math.hypot(tx - ax, tz - az);
-          s.mesh.position.set((ax + tx) / 2, 0.9, (az + tz) / 2);
-          s.mesh.scale.set(1 + k * 2, 1 + k * 2, len);
-          s.mesh.lookAt(tx, 0.9, tz);
-        } else {
-          const x = s.fromX + (tgt.x - s.fromX) * k;
-          const y = s.fromY + (tgt.y - s.fromY) * k;
-          s.mesh.position.set(x * S, 0.6 + Math.sin(k * Math.PI) * 0.2, -y * S);
-        }
-        return true;
-      });
+      this.fx.end(dt);
     }
+    // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten (Kampfstufe)
+    this.renderer.getDrawingBufferSize(this.bufSize);
+    U.uRes.value.copy(this.bufSize);
+    outlineMat.uniforms.uW.value = 1.3 * this.renderer.getPixelRatio();
     this.renderer.render(this.scene, this.camera);
   }
 }

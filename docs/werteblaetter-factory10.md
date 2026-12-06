@@ -84,7 +84,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Puls: **Attackpuls 5**
 - Fähigkeit **Überdrehen:** 4 s lang +50 % Attackspeed; kostet 8 % des aktuellen Lebens (nie tödlich) und schiebt ihn so tiefer in den Blutrausch.
 - Modul: je eine Trennscheibe an den Unterarmen.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Kingx“, Gruppe ARC-Modelle) – vorgebeugt, Kühlschlitze glühen mit dem Blutrausch (Regler Leben), Trennschleifer als Modul an beiden Unterarmen; Attackpuls als 5 Segmente am rechten Schleifer; Überdrehen mit Dampfstößen.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kingx“, Gruppe ARC-Modelle) – vorgebeugt, Kühlschlitze glühen mit dem Blutrausch (Regler Leben), Trennschleifer als Modul an beiden Unterarmen; Attackpuls als 5 Segmente am rechten Schleifer; Überdrehen mit Dampfstößen.
 
 **Stärke:** lange Kämpfe, Synergie mit Schild und Reparatur. **Schwäche:** Burst, Betäubung, Abstand.
 
@@ -112,7 +112,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Fähigkeit **Präzisionsschuss:** Der nächste normale Angriff ist ein Volltreffer. Zusammen mit der Passive: zweiter Volltreffer auf dasselbe Ziel bzw. doppelter Volltreffer (+200 %) beim ersten Schuss auf ein neues Ziel.
 - Modul: langes Gewehr, ein Schuss, Mündungsfeuer und Knall.
 - Variante (später, als Beispiel für die Optik): **Blaster** (Energie, schnellere Treffer) – gleicher Anbaupunkt, kürzerer Lauf mit leuchtender Mündung, Bolzen statt Kugel.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen, Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Blaster kommt später als eigenes Modul an denselben Anbaupunkt.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen, Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Blaster kommt später als eigenes Modul an denselben Anbaupunkt.
 
 **Stärke:** schaltet Supports aus. **Schwäche:** langsam; Schilde schlucken den Volltreffer; Dives.
 
@@ -139,7 +139,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Puls: **Timepuls 8 s**
 - Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
 - Modul: Laserkopf auf der Schulter; vor dem Schuss glüht die Linie am Boden auf.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Hysterio“) – hoch und schmal, Kühlrippen am Rücken, Schneidlaser als Schultermodul; Aufbau 0,4 s mit glühender Bodenlinie, Strahl durch alle Gegner in der Linie (Regler); Dauerschnitt als Dauerstrahl.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Hysterio“) – hoch und schmal, Kühlrippen am Rücken, Schneidlaser als Schultermodul; Aufbau 0,4 s mit glühender Bodenlinie, Strahl durch alle Gegner in der Linie (Regler); Dauerschnitt als Dauerstrahl.
 
 **Stärke:** Gruppen und Linien; Burnout blockiert die Schild-Regeneration. **Schwäche:** verteilte Aufstellungen, runde Arenen, Dives.
 
@@ -166,7 +166,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Puls: **Timepuls 10 s**
 - Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **180 Schildgabe** (5.12.2026: vorher 300) und **4 s lang +20 Shieldgate**.
 - Modul: kurze, klobige Pistole.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Trombus“) – kompakt, Schildprojektor als Rückentank (5-s-Takt als Leuchten), Nietpistole als Einhandmodul; Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Trombus“) – kompakt, Schildprojektor als Rückentank (5-s-Takt als Leuchten), Nietpistole als Einhandmodul; Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle.
 
 **Stärke:** hält Assault-Frontliner oben, macht Schilde gegen Energie zäh. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben.
 
@@ -193,7 +193,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Puls: **Attackpuls 6**
 - Fähigkeit **Turbo:** 4 s lang für Verbündete im Radius 3: **+25 % Attackspeed, +30 % Bewegungstempo**.
 - Modul: kompakter Nagler mit Trommel.
-- Referenzmodell **[ENTWURF]:** im Designsystem (Seite „Rotor“) – schlanker Läufer, Schwungrad dreht im Takt der Angriffe, Schnellnagler mit drehender Trommel (6 Puls-Segmente); Aura als Bodenring 2,5 Felder, Turbo beschleunigt Rad und Aura.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Rotor“) – schlanker Läufer, Schwungrad dreht im Takt der Angriffe, Schnellnagler mit drehender Trommel (6 Puls-Segmente); Aura als Bodenring 2,5 Felder, Turbo beschleunigt Rad und Aura.
 
 **Stärke:** beschleunigt Pulse und Angriffe des ganzen Squads. **Schwäche:** Verbündete stehen dicht → Flächenschaden; wenig eigener Schaden.
 
