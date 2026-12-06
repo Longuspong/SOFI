@@ -77,7 +77,7 @@ button.small { --cut: var(--cut-sm); min-height: 40px; padding: 0 12px; font-siz
 #m-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: var(--safe-top) var(--space-4) 10px; border-bottom: var(--stroke-ui) solid var(--ink); background: var(--surface); }
 #m-title { font-weight: 700; font-size: 28px; line-height: 32px; }
 #m-body { flex: 1; overflow-y: auto; padding: var(--space-4) var(--space-4) var(--space-6); }
-#tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 8px var(--safe-bottom); border-top: var(--stroke-ui) solid var(--ink); background: var(--surface); }
+#tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 6px 8px var(--safe-bottom); border-top: var(--stroke-ui) solid var(--ink); background: var(--surface); }
 #tabs button { --frame: transparent; --fill: transparent; --cut: var(--cut-sm); filter: none; margin: 0; min-width: 0; min-height: 56px; padding: 0 2px;
   font-size: 11px; line-height: 14px; letter-spacing: .6px; color: var(--ink-muted); }
 #tabs button.active { --frame: var(--team-player-ink); --fill: var(--team-player-soft); color: var(--ink); }
@@ -129,3 +129,24 @@ h2:first-child { margin-top: 0; }
 #modal .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
 #toast { --cut: var(--cut-sm); --fill: var(--ink); position: fixed; left: 50%; top: calc(var(--safe-top) + 48px); transform: translateX(-50%); color: var(--ground);
   padding: 8px 14px; z-index: 20; font-size: 14px; line-height: 20px; max-width: 90vw; text-align: center; }
+
+/* Kampfsimulator (Einstellungen) */
+.sim-row { margin: 8px 0; }
+.sim-label { font: 700 12px/16px var(--font-display); letter-spacing: .5px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 4px; }
+.seg.wrap { flex-wrap: wrap; }
+.sim-team select { width: 100%; margin: 6px 0; filter: none; background: var(--surface); box-shadow: inset 0 0 0 var(--stroke-ui) var(--ink); text-transform: none; justify-content: flex-start; }
+.sim-team .sub { margin-top: 4px; }
+
+/* Einsatz-Leiste im Terrain: Leben je ARC */
+.squad-strip { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; pointer-events: none; }
+.strip-arc { display: flex; flex-direction: column; gap: 2px; min-width: 52px; padding: 3px 5px; background: var(--hud-plate); border: 1px solid var(--line-strong); font: 700 11px/12px var(--font-display); }
+.strip-arc.down { opacity: .45; text-decoration: line-through; }
+.hpbar { display: block; height: 5px; background: var(--ink); }
+.hpbar > i { display: block; height: 100%; background: var(--team-player); }
+.hpbar.wide { margin-top: 4px; height: 6px; }
+/* Verschleiß eines Rudels (Lesbarkeit: wie viel Leben das Rudel mitbringt) */
+.wear { position: relative; height: 22px; margin: 6px 0 10px; background: var(--ink); overflow: hidden; }
+.wear > i { position: absolute; inset: 0 auto 0 0; background: var(--team-enemy); }
+.wear > span { position: relative; display: block; padding: 0 8px; font: 700 12px/22px var(--font-display); color: var(--surface); text-shadow: 0 1px 0 var(--ink); }
+.wear-high > i { background: #9a6a3a; }
+.wear-mid > i { background: #c98a3a; }

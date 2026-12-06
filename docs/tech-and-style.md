@@ -153,10 +153,16 @@ Code: `src/sim` (Simulation, headless), `src/data` (Spieldaten), `src/render` (T
 Stand Bedienung im Kampf: Aufstellung per Ziehen und Ablegen auf dem Hexraster (belegtes Feld → Tausch), „Auto“, Start, **Landung** (ca. 1,5 s, Antippen überspringt), Rebond-Button (Ring wilder ARCs unter der Schwelle blinkt gelb), 1×/2×, **Antippen einer Einheit zeigt Details** (Typ, Klasse, Battleframe, Leben/Schild, Waffe, Puls).
 
 **MVP Schritt 2 (5.12.2026):** Code in `src/meta` (Spielstand `state.ts`, Ökonomie `economy.ts`, Welt/Terrain-Generierung `world.ts`, headless und getestet), `src/ui` (Screens als HTML/CSS), `src/render/terrain-view.ts`.
-- Ablauf: Hauptmenü mit 5 Tabs → Sternkarte (Schiff fliegt zur Fraktion) → Areal-Menü (3 Solaris-Areale, nacheinander freigeschaltet; befreites Areal „neu erkunden“ = neues Terrain) → Terrain (Ziel antippen, Schiff fliegt hin; Schrott, Erz, Caches werden beim Ankommen eingesammelt; Rudel → Zusammensetzung und Aufstellung → Kampf) → Ergebnis (Beute, Fang, Pity, Rebond-Abklingzeit).
+- Ablauf: Hauptmenü mit 6 Tabs → Sternkarte (Schiff fliegt zur Fraktion) → Areal-Menü (3 Solaris-Areale, nacheinander freigeschaltet; befreites Areal „neu erkunden“ = neues Terrain) → Terrain (Ziel antippen, Schiff fliegt hin; Schrott, Erz, Caches werden beim Ankommen eingesammelt; Rudel → Zusammensetzung und Aufstellung → Kampf) → Ergebnis (Beute, Fang, Pity, Rebond-Abklingzeit).
 - Story-Menü auf der Karte: 3 Kapitel mit Platzhaltertext, freigeschaltet mit den Arealen.
 - Squad: 3 Squads mit gespeicherter Formation (Tippen: ARC, dann Feld); jeder ARC höchstens einmal je Squad; Hangar 5. Änderungen in der Kampf-Aufstellung werden in den aktiven Squad übernommen.
-- Sammlung: Wracks reparieren/recyceln (Wahl nach 17.9), ARC-Details, Umbau mit Bauplan. Lager: Ressourcen, Caches öffnen, Baupläne recyceln. Schiff: Rebond-Status, Fangchance, Hangar, Anpassung angedeutet, Simulator (Testkampf), Spielstand zurücksetzen.
+- Sammlung: Wracks reparieren/recyceln (Wahl nach 17.9), ARC-Details, Umbau mit Bauplan. Lager: Ressourcen, Caches öffnen, Baupläne recyceln. Schiff: Rebond-Status, Fangchance, Hangar, Anpassung angedeutet. Optionen: Kampfsimulator, Spielstand zurücksetzen.
+
+**Umbau Kampfformen und Einsatz (6.12.2026):**
+- `src/sim/arena.ts`: Arena als Daten (`ArenaDef`: Form Rechteck/Kreis/Sechseck, Größe, Hindernisse, Zaun, Begegnungsart). `slotPos` bildet die Hexfelder der Formation je Begegnungsart auf die Arena ab, `contain` hält ARCs im Rand, `losBlocked` prüft die Sichtlinie. Standard bleibt die Arena 7 × 14 frontal ohne Hindernisse: Ergebnisse dort sind unverändert (Balancing-Ausgabe identisch).
+- Simulation: `Placement.hpPm` (Leben zu Kampfbeginn: Verschleiß bzw. Abnutzung), `BattleSetup.arena`, `BattleSetup.flee`; Ausweichen um Felsen entlang der Tangente; Zaunschaden als Statusschaden `fence`.
+- `src/meta/mission.ts`: Einsatz (Leben je ARC, Ausgefallene, Standort), rein und getestet. `world.ts`: Areal als Wegpunkt-Netz mit Zonen, Riegeln und Kern, `findRoute` (Rudel versperren).
+- Darstellung: ARCs im Kampf kleiner (Faktor 0,6 statt 0,72); Kamera passt den Abstand so an, dass jede Arena zwischen die HUD-Leisten passt. Simulator-Einstellungen in `localStorage` (`arc-sim-config-v1`).
 - Spielstand in `localStorage` (Schlüssel `arc-autobattler-save-v1`), Meta-Zufall deterministisch über Spielstand-Seed + Zähler.
 
 Annahmen Schritt 2 (Platzhalter):

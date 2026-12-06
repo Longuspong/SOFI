@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { deserialize, newGame, serialize, toggleSquadMember, START_ARCS, blueprintKey } from '../src/meta/state';
 import { addCache, applyFight, canRecycleWithBlueprint, openCache, rebuild, recycleWreck, repairWreck, gain } from '../src/meta/economy';
-import { AREALS, generateAreal, arealSeed } from '../src/meta/world';
+import { AREALS, generateAreal, arealSeed, findRoute, coreId, FIGHT_MAX } from '../src/meta/world';
+import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../src/meta/mission';
 import { arcById } from '../src/data/index';
 
 describe('Spielstand', () => {
@@ -96,14 +97,73 @@ describe('Welt', () => {
       const b = generateAreal(def, arealSeed(s, def));
       expect(a).toEqual(b);
       const packs = a.nodes.filter((n) => n.kind === 'pack');
-      expect(packs.length).toBe(def.packs);
+      expect(packs.length).toBeGreaterThanOrEqual(7); // drei Riegel à 2 + Kern
       for (const p of packs) {
         if (p.kind !== 'pack') continue;
-        expect(p.members.length).toBeGreaterThanOrEqual(def.packSize[0]);
-        expect(p.members.length).toBeLessThanOrEqual(def.packSize[1]);
+        const [lo, hi] = def.packSize[p.zone]!;
+        expect(p.members.length).toBeGreaterThanOrEqual(lo);
+        expect(p.members.length).toBeLessThanOrEqual(Math.min(hi, FIGHT_MAX));
         expect(p.members.every((m) => def.pool.includes(m.arcId))).toBe(true);
         expect(new Set(p.members.map((m) => m.arcId)).size).toBeLessThanOrEqual(3);
+        expect(p.wear).toBe(p.zone === 3 ? 0 : def.wear[p.zone]);
       }
+      // Tiefer = frischer: Verschleiß sinkt von Zone zu Zone
+      expect(def.wear[0]).toBeGreaterThan(def.wear[1]);
+      expect(def.wear[1]).toBeGreaterThan(def.wear[2]);
     }
+  });
+
+  it('Pfade: alles ist vom Landeplatz erreichbar, aber Rudel versperren den Weg zum Kern', () => {
+    const s = newGame(9);
+    for (const def of AREALS) {
+      const m = generateAreal(def, arealSeed(s, def));
+      const all = new Set(m.nodes.filter((n) => n.kind === 'pack').map((n) => n.id));
+      // Mit allen Rudeln besiegt: jeder Wegpunkt erreichbar
+      for (const n of m.nodes) expect(findRoute(m, 'start', n.id, all)).not.toBeNull();
+      // Ohne Siege: der Kern ist nicht erreichbar
+      expect(findRoute(m, 'start', coreId(m), new Set())).toBeNull();
+      // Die erste Schicht ist immer erreichbar
+      for (const n of m.nodes.filter((x) => x.id.startsWith('n0-'))) expect(findRoute(m, 'start', n.id, new Set())).not.toBeNull();
+    }
+  });
+});
+
+describe('Einsatz', () => {
+  it('Leben bleibt zwischen Kämpfen beschädigt, Ausgefallene fehlen, Rückkehr repariert alles', () => {
+    const s = newGame(2);
+    startMission(s, 'sol-1');
+    const [a, b, c] = roster(s);
+    recordFight(s, [
+      { uid: a!, alive: true, hpPm: 400 },
+      { uid: b!, alive: false, hpPm: 0 },
+      { uid: c!, alive: true, hpPm: 1000 },
+    ]);
+    expect(hpPmOf(s, a!)).toBe(400);
+    expect(isDown(s, b!)).toBe(true);
+    expect(hpPmOf(s, c!)).toBe(1000);
+    expect(ready(s)).not.toContain(b);
+    // Vorschlag: gesündeste zuerst, Ausgefallene nie
+    const pick = suggestFighters(s, 3);
+    expect(pick).not.toContain(b);
+    expect(pick).toContain(c); // volles Leben vor angeschlagenen
+    expect(pick).not.toContain(a); // 40 % Leben: als Letzter gewählt (4 bereit, 3 Plätze)
+    endMission(s);
+    expect(s.mission).toBeNull();
+    expect(hpPmOf(s, a!)).toBe(1000);
+    expect(isDown(s, b!)).toBe(false);
+  });
+
+  it('Beute skaliert mit der Zone, Kern-Rudel gibt einen großen Cache', () => {
+    const s = newGame(4);
+    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack: [{ arcId: 'sol-flare', frame: 'balanced' }], shutDown: [], lootPm: 3000, bonusCache: 'large' });
+    expect(r.loot).toEqual({ scrap: 12, crystals: 6 });
+    expect(r.cache).toBe('large');
+    expect(s.caches.some((c) => c.tier === 'large')).toBe(true);
+  });
+
+  it('Alter Spielstand ohne Einsatz lädt', () => {
+    const s = newGame(1) as unknown as Record<string, unknown>;
+    delete s.mission;
+    expect(deserialize(JSON.stringify(s))!.mission).toBeNull();
   });
 });

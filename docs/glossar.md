@@ -25,15 +25,23 @@
 | **Material** | – | Nur noch Optik/Lore des Battleframes (Stahl = Heavy, Legierung = Balanced, Phase = Assault); kein eigener Spielwert. | FEST |
 | **Resonanzbonus** | **Resonance Bonus** | Bisher: Bonus, wenn ein Material zur Fraktion passt. Braucht neue Grundlage oder entfällt. | OFFEN |
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
-| **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs im Squad (5 → 10). | FEST |
-| **Squad** | Squad | Die Gruppe von ARCs, die in einen Kampf geht. | FEST |
+| **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs, die in einen Einsatz mitfliegen (Einsatz-Aufgebot, 5 → 10). Nicht die Kampfgröße. | FEST |
+| **Einsatz-Aufgebot** | **Deployment Roster** | Die ARCs des aktiven Squads, die in einen Einsatz mitfliegen (höchstens Hangar-Plätze). Aus ihnen wählt man vor jedem Kampf die Kämpfer. | FEST |
+| **Kampfgröße** | **Fight Size** | ARCs je Seite in einem Kampf: höchstens 5. Gegen Rudel so viele wie das Rudel groß ist (ENTWURF). | FEST (Regel ENTWURF) |
+| **Squad** | Squad | Gespeicherte Gruppe von ARCs mit Formation; der aktive Squad ist das Einsatz-Aufgebot. | FEST |
 | **Schrott-Stapel** | **Scrap Pile** | Ressourcenfund in einem Areal, wird aufgesammelt. | FEST |
 | **Erz** | **Ore** | Ressource, die das Mutterschiff in Arealen abbaut. | FEST |
 | **Schrott** | **Scrap** | Allgemeine Ressource: aus Schrott-Stapeln, Rudel-Beute und Recyceln. MVP-Platzhalter. | FEST |
 | **Fraktionsressource** | **Faction Resource** | Eine Ressource je Fraktion für deren ARCs und Aufrüstungen. MVP: Factory 10 **Bauteile** (EN: Parts), Solaris **Lichtkristalle** (EN: Light Crystals). Namen sind Platzhalter. | FEST |
 | **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen. Stufen Normal, Groß, Deluxe. Fund im Areal, Drop von Rudeln, garantiert nach Sieg gegen ein Schiff. Geöffnet im Lager der Basis. | FEST |
 | **Lager** | **Storage** | Bereich der Basis; hier werden Loot-Caches geöffnet. | FEST |
-| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. | FEST |
+| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Versperrt seinen Wegpunkt, bis es besiegt ist. | FEST |
+| **Verschleiß** | **Wear** | Wilde ARCs starten mit weniger Leben (in %, Schild voll). Am Rand eines Areals hoch, im Kern 0. Wird vor dem Kampf angezeigt. | FEST (Werte PH) |
+| **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
+| **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |
+| **Zone** | **Zone** | Tiefe im Areal: Rand, Mitte, Tiefe, Kern. Tiefer = frischere, größere Rudel, mehr Beute. | FEST (Werte PH) |
+| **Wegpunkt / Pfad** | **Waypoint / Path** | Netz im Areal, entlang dessen das Schiff fliegt. | FEST |
+| **Riegel** | **Gate** | Schicht eines Areals nur aus Rudeln; man muss hindurch, um tiefer zu kommen. | ENTWURF |
 
 ## Kampf
 
@@ -112,5 +120,9 @@
 | **Einschlag** | **Impact** | Moment, in dem der Schaden entsteht. | FEST |
 | **Salve** | **Volley** | Ein Angriff aus mehreren Treffern. | FEST |
 | **Attackspeed** | **Attack Speed** | Angriffe pro 100 Sekunden (100 = ein Angriff pro Sekunde), ganze Zahl, höher = schneller, Obergrenze 300. Buffs fest oder prozentual: `(Grundwert + fest) × (1 + Prozent)`. | FEST |
+| **Elektrozaun** | **Fence** | Grenze der Arena gegen wilde Rudel (Sechseck oder Kreis), vom Mutterschiff abgesteckt; schadet wilden ARCs bei Berührung. | FEST (Schaden PH) |
+| **Begegnungsart** | **Encounter** | Bestimmt die Aufstellungszonen: Frontal, Überfall, Zange, Hinterhalt, Gemenge. | ENTWURF |
+| **Hindernis** | **Obstacle** | Felsen in der Arena; blockiert Bewegung und die Sichtlinie von Fernkampf. | ENTWURF |
+| **Kampfsimulator** | **Battle Simulator** | Testkämpfe im Tab Optionen mit frei wählbaren Teams, Arenen und Begegnungsarten; ohne Belohnung. | FEST |
 | **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 120 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |
 

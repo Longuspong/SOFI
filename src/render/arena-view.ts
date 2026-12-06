@@ -1,7 +1,8 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
 import { hex } from '../design/palette';
-import { ARENA_H, ARENA_W, REBOND_THRESHOLD_PM, TICK_MS, canRebond, hexToPos, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
 import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
 
@@ -11,7 +12,7 @@ const MARK_COLOR = new THREE.Color(hex('boost'));
 /** Verbündete in diesem Umkreis (Felder) sehen die Modelle für Auren, Schutzwall und Puls-Ladung. */
 const ALLY_RADIUS = 3;
 /** Darstellungsgröße der ARCs im Kampf (1 = Referenzgröße aus der ARC-Galerie). */
-const UNIT_SCALE = 0.72;
+const UNIT_SCALE = 0.6;
 /** Kamera leicht schräg: Drehung um die Hochachse (Grad), damit die eigenen ARCs nicht nur von hinten zu sehen sind. */
 const CAM_YAW_DEG = 14;
 
@@ -44,6 +45,12 @@ export class ArenaView {
   animSpeed = 1;
   private bufSize = new THREE.Vector2();
   private deployGrid = new THREE.Group();
+  private arenaGroup = new THREE.Group();
+  private arena: ArenaDef = RECT_ARENA;
+  private arenaKey = '';
+  private fenceMat = new THREE.MeshBasicMaterial({ color: hex('element-electro'), transparent: true, opacity: 0.85 });
+  /** Gegner während der Aufstellung verbergen (Mutterschiff: Aufstellung blind, 3.3). */
+  hideEnemy = false;
   private raycaster = new THREE.Raycaster();
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   /** Landung (3.3): nur Show; Startzeit in Wanduhr-ms, null = keine Landung aktiv. */
@@ -60,8 +67,10 @@ export class ArenaView {
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(-4, 10, 3);
     this.scene.add(sun);
-    this.buildArena();
-    this.buildDeployGrid();
+    this.scene.add(this.arenaGroup);
+    this.deployGrid.visible = false;
+    this.scene.add(this.deployGrid);
+    this.buildArena(RECT_ARENA);
     this.fx = createFX(this.scene);
     this.selRing = new THREE.Mesh(new THREE.RingGeometry(0.86, 0.94, 40), new THREE.MeshBasicMaterial({ color: hex('ink') }));
     this.selRing.rotation.x = -Math.PI / 2;
@@ -71,43 +80,96 @@ export class ArenaView {
     window.addEventListener('resize', () => this.resize());
   }
 
-  private buildArena(): void {
-    const w = ARENA_W * S;
-    const h = ARENA_H * S;
-    const floor = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 0.2, h),
-      new THREE.MeshToonMaterial({ color: hex('arena-floor') }),
-    );
-    floor.position.set(w / 2, -0.1, -h / 2);
-    this.scene.add(floor);
-    const edge = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.01, h)),
-      new THREE.LineBasicMaterial({ color: hex('line-strong') }),
-    );
-    edge.position.set(w / 2, 0.01, -h / 2);
-    this.scene.add(edge);
-    const mid = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.04), new THREE.MeshBasicMaterial({ color: hex('arena-floor-line') }));
-    mid.rotation.x = -Math.PI / 2;
-    mid.position.set(w / 2, 0.011, -h / 2);
-    this.scene.add(mid);
+  /** Umriss der Arena als Punkte (Welt-Einheiten, x/z), für Boden, Kante und Zaun. */
+  private outline(a: ArenaDef): THREE.Vector2[] {
+    const cx = (a.w * S) / 2;
+    const cz = -(a.h * S) / 2;
+    if (a.shape === 'rect') {
+      const w = a.w * S;
+      const h = a.h * S;
+      return [new THREE.Vector2(0, 0), new THREE.Vector2(w, 0), new THREE.Vector2(w, -h), new THREE.Vector2(0, -h)];
+    }
+    const n = a.shape === 'hex' ? 6 : 48;
+    const r = a.shape === 'hex' ? (a.w * S) / 2 : (a.h * S) / 2;
+    return Array.from({ length: n }, (_, i) => {
+      const ang = (i / n) * Math.PI * 2;
+      return new THREE.Vector2(cx + Math.cos(ang) * r, cz + Math.sin(ang) * r);
+    });
   }
 
-  /** Hexfelder des eigenen Aufstellungsbereichs (3 Reihen, unten). */
-  private buildDeployGrid(): void {
+  private buildArena(a: ArenaDef): void {
+    const key = JSON.stringify(a);
+    if (key === this.arenaKey) return;
+    this.arenaKey = key;
+    this.arena = a;
+    this.arenaGroup.clear();
+    const pts = this.outline(a);
+    // Boden: Platte in Arenaform
+    const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p.x, -p.y)));
+    const floorGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: false });
+    floorGeo.rotateX(-Math.PI / 2); // Form liegt in x/−z, Dicke nach unten
+    floorGeo.translate(0, -0.2, 0);
+    const floor = new THREE.Mesh(floorGeo, new THREE.MeshToonMaterial({ color: hex('arena-floor') }));
+    this.arenaGroup.add(floor);
+    const edgePts = [...pts, pts[0]!].map((p) => new THREE.Vector3(p.x, 0.01, p.y));
+    this.arenaGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(edgePts), new THREE.LineBasicMaterial({ color: hex('line-strong') })));
+    if (a.encounter === 'frontal' || a.encounter === 'ueberfall') {
+      const mid = new THREE.Mesh(new THREE.PlaneGeometry(a.w * S * (a.shape === 'rect' ? 1 : 0.9), 0.04), new THREE.MeshBasicMaterial({ color: hex('arena-floor-line') }));
+      mid.rotation.x = -Math.PI / 2;
+      mid.position.set((a.w * S) / 2, 0.011, -(a.h * S) / 2);
+      this.arenaGroup.add(mid);
+    }
+    // Elektrozaun des Mutterschiffs: Pfosten an den Ecken bzw. regelmäßig, dazwischen leuchtende Drähte
+    if (a.fence) {
+      const postGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.7, 6);
+      const postMat = new THREE.MeshToonMaterial({ color: hex('model-frame') });
+      const step = a.shape === 'circle' ? 4 : 1;
+      const posts = pts.filter((_, i) => i % step === 0);
+      for (const p of posts) {
+        const post = new THREE.Mesh(postGeo, postMat);
+        post.position.set(p.x, 0.35, p.y);
+        this.arenaGroup.add(post);
+      }
+      for (const hgt of [0.25, 0.55]) {
+        const wire = [...pts, pts[0]!].map((p) => new THREE.Vector3(p.x, hgt, p.y));
+        const curve = new THREE.CatmullRomCurve3(wire, false, 'catmullrom', 0);
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, pts.length * 8, 0.018, 4, false), this.fenceMat);
+        this.arenaGroup.add(tube);
+      }
+    }
+    // Hindernisse: Felsen (Low-Poly, Flat Shading, Umriss)
+    const rockMat = new THREE.MeshToonMaterial({ color: hex('line-strong') });
+    const hullMat = new THREE.MeshBasicMaterial({ color: hex('ink'), side: THREE.BackSide });
+    a.obstacles.forEach((o, i) => {
+      const geo = new THREE.DodecahedronGeometry(o.r * S, 0);
+      const rock = new THREE.Mesh(geo, rockMat);
+      rock.scale.set(1, 0.75 + (i % 3) * 0.12, 1);
+      rock.rotation.y = i * 1.3;
+      rock.position.set(o.x * S, o.r * S * 0.45, -o.y * S);
+      const hull = new THREE.Mesh(geo, hullMat);
+      hull.scale.setScalar(1.06);
+      rock.add(hull);
+      this.arenaGroup.add(rock);
+    });
+    this.buildDeployGrid(a);
+    this.resize();
+  }
+
+  /** Hexfelder des eigenen Aufstellungsbereichs (3 Reihen, je nach Begegnungsart verteilt). */
+  private buildDeployGrid(a: ArenaDef): void {
+    this.deployGrid.clear();
     const geo = new THREE.CircleGeometry(0.47, 6);
     const mat = new THREE.MeshBasicMaterial({ color: hex('team-player'), transparent: true, opacity: 0.18 });
     for (let row = 0; row < 3; row++) {
       for (let col = 0; col < (row % 2 ? 6 : 7); col++) {
-        const p = hexToPos(0, col, row);
-        const hex = new THREE.Mesh(geo, mat);
-        hex.rotation.x = -Math.PI / 2;
-        hex.rotation.z = Math.PI / 6; // Spitze seitlich: Reihen mit halbem Versatz
-        hex.position.set(p.x * S, 0.012, -p.y * S);
-        this.deployGrid.add(hex);
+        const p = slotPos(a, 0, col, row);
+        const hx = new THREE.Mesh(geo, mat);
+        hx.rotation.x = -Math.PI / 2;
+        hx.rotation.z = Math.PI / 6; // Spitze seitlich: Reihen mit halbem Versatz
+        hx.position.set(p.x * S, 0.012, -p.y * S);
+        this.deployGrid.add(hx);
       }
     }
-    this.deployGrid.visible = false;
-    this.scene.add(this.deployGrid);
   }
 
   setDeployGrid(visible: boolean): void {
@@ -166,16 +228,55 @@ export class ArenaView {
     this.renderer.setSize(cw, ch, false);
     this.camera.aspect = cw / ch;
     // Feste, schräge Ansicht von hinten oben auf die Arena; Abstand passt sich dem Seitenverhältnis an.
-    const fit = Math.max(0.85, 0.56 / this.camera.aspect);
-    const cx = (ARENA_W * S) / 2;
-    const cz = -(ARENA_H * S) / 2;
-    // Leicht schräg: Kamera um die Arena-Mitte gedreht, etwas weiter weg, damit die Ecken im Bild bleiben
+    // Feste Blickrichtung (leicht schräg von hinten oben); Abstand so gewählt, dass die ganze Arena
+    // zwischen oberer und unterer HUD-Leiste ins Bild passt.
+    const a = this.arena;
+    this.camera.clearViewOffset();
+    const cx = (a.w * S) / 2;
+    const cz = -(a.h * S) / 2;
     const yaw = (CAM_YAW_DEG * Math.PI) / 180;
-    const tz = cz + 1.9;
-    const back = 12.5 * fit - 1.9;
-    const zoom = 1.06;
-    this.camera.position.set(cx + Math.sin(yaw) * back * zoom, 16 * fit * zoom, tz + Math.cos(yaw) * back * zoom);
-    this.camera.lookAt(cx, 0, tz);
+    const el = (56 * Math.PI) / 180;
+    const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(el), Math.sin(el), Math.cos(yaw) * Math.cos(el));
+    const corners: THREE.Vector3[] = [];
+    for (const x of [0, a.w * S]) for (const z of [0, -a.h * S]) for (const y of [0, 0.9]) corners.push(new THREE.Vector3(x, y, z));
+    const target = new THREE.Vector3(cx, 0, cz);
+    const top = 1 - (2 * 96) / ch; // Platz für die obere HUD-Leiste
+    const bottom = -1 + (2 * 104) / ch; // und die Knöpfe unten
+    const fits = (d: number) => {
+      this.camera.position.copy(target).addScaledVector(dir, d);
+      this.camera.lookAt(target);
+      this.camera.updateMatrixWorld(true);
+      this.camera.updateProjectionMatrix();
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const c of corners) {
+        const p = c.clone().project(this.camera);
+        if (Math.abs(p.x) > 0.96) return false;
+        lo = Math.min(lo, p.y);
+        hi = Math.max(hi, p.y);
+      }
+      return hi - lo <= top - bottom;
+    };
+    let lo = 4;
+    let hi = 160;
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) hi = mid;
+      else lo = mid;
+    }
+    // Bild vertikal zwischen die HUD-Leisten schieben
+    this.camera.position.copy(target).addScaledVector(dir, hi);
+    this.camera.lookAt(target);
+    this.camera.updateMatrixWorld(true);
+    let ylo = Infinity;
+    let yhi = -Infinity;
+    for (const c of corners) {
+      const p = c.clone().project(this.camera);
+      ylo = Math.min(ylo, p.y);
+      yhi = Math.max(yhi, p.y);
+    }
+    const shift = (top + bottom) / 2 - (ylo + yhi) / 2;
+    this.camera.setViewOffset(cw, ch, 0, (-shift * ch) / 2, cw, ch);
     this.camera.updateProjectionMatrix();
   }
 
@@ -185,6 +286,7 @@ export class ArenaView {
     this.eventCursor = 0;
     this.battle = b;
     this.selected = null;
+    this.buildArena(b.arena);
     for (const u of b.units) {
       const def = ARC_MODELS[u.def.id];
       if (!def) throw new Error(`Kein Modell für ${u.def.id}`);
@@ -322,7 +424,7 @@ export class ArenaView {
       for (const u of b.units) {
         const v = this.units.get(u.id)!;
         const rig = v.rig;
-        if (!u.alive) {
+        if (!u.alive || (this.hideEnemy && u.side === 1 && this.deployGrid.visible)) {
           rig.setVisible(false);
           continue;
         }

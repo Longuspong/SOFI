@@ -2,7 +2,7 @@
 // Nur Darstellung; Inhalte kommen aus src/meta/world.ts.
 import * as THREE from 'three';
 import { hex } from '../design/palette';
-import { TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
+import { nodePos, TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
 import { arcById } from '../data/index';
 import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
 
@@ -38,12 +38,16 @@ export class TerrainView {
   private bufSize = new THREE.Vector2();
   private shipPos = new THREE.Vector2();
   private target: { x: number; z: number } | null = null;
+  /** Restliche Wegpunkte der Route (nach target). */
+  private route: { x: number; z: number }[] = [];
   private targetNode: TerrainNode | null = null;
+  private targetId: string | null = null;
+  private waypoints = new Map<string, THREE.Mesh>();
   private map: ArealMap | null = null;
   private raycaster = new THREE.Raycaster();
   private marker: THREE.Mesh;
   private camZ = 0;
-  onArrive: ((n: TerrainNode) => void) | null = null;
+  onArrive: ((id: string, n: TerrainNode | null) => void) | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -105,6 +109,7 @@ export class TerrainView {
     this.nodes = [];
     this.map = map;
     this.buildGround(map);
+    this.buildPaths(map);
     for (const n of map.nodes) {
       if (hidden.has(n.id)) continue;
       this.nodes.push(this.buildNode(n));
@@ -112,8 +117,45 @@ export class TerrainView {
     this.shipPos.set(ship.x, ship.z);
     this.camZ = ship.z;
     this.target = null;
+    this.route = [];
     this.targetNode = null;
+    this.targetId = null;
     this.marker.visible = false;
+  }
+
+  /** Pfade zwischen den Wegpunkten und Wegpunkt-Scheiben (Farbe: erreichbar / versperrt / Zone). */
+  private buildPaths(map: ArealMap): void {
+    this.waypoints.clear();
+    const pathMat = new THREE.MeshToonMaterial({ color: 0xf3e6c4 });
+    for (const [a, b] of map.edges) {
+      const pa = nodePos(map, a);
+      const pb = nodePos(map, b);
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20;
+        const x = pa.x + (pb.x - pa.x) * t;
+        const z = pa.z + (pb.z - pa.z) * t;
+        pts.push(new THREE.Vector3(x, this.height(x, z) + 0.12, z));
+      }
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.16, 4, false), pathMat);
+      this.world.add(tube);
+    }
+    const disc = new THREE.CylinderGeometry(1.1, 1.1, 0.12, 6);
+    for (const id of ['start', ...map.nodes.map((n) => n.id)]) {
+      const p = nodePos(map, id);
+      const m = new THREE.Mesh(disc, new THREE.MeshToonMaterial({ color: 0xf3e6c4 }));
+      m.position.set(p.x, this.height(p.x, p.z) + 0.1, p.z);
+      withHull(m, 1.06);
+      this.world.add(m);
+      this.waypoints.set(id, m);
+    }
+  }
+
+  /** Wegpunkte einfärben: erreichbar hell, versperrt dunkel. */
+  setReachable(reachable: Set<string>): void {
+    for (const [id, m] of this.waypoints) {
+      (m.material as THREE.MeshToonMaterial).color.setHex(reachable.has(id) ? 0xf3e6c4 : 0x6b6455);
+    }
   }
 
   removeNode(id: string): void {
@@ -166,10 +208,15 @@ export class TerrainView {
         const model = buildStaticArc(ARC_MODELS[def.id]!, m.frame, new THREE.Color(hex('team-enemy')));
         const a = (i / n.members.length) * Math.PI * 2;
         model.position.set(Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3);
-        model.scale.setScalar(1.1);
+        model.scale.setScalar(n.alpha ? 1.35 : 1.1);
         g.add(model);
         members.push(model);
       });
+      if (n.alpha) {
+        const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 6, 6), new THREE.MeshBasicMaterial({ color: hex('team-enemy'), transparent: true, opacity: 0.6 }));
+        beacon.position.y = 3;
+        g.add(beacon);
+      }
     } else if (n.kind === 'scrap') {
       for (let i = 0; i < 5; i++) {
         const b = withHull(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.5), toon(i % 2 ? 0x7a6a58 : 0x5c6670)));
@@ -196,45 +243,54 @@ export class TerrainView {
     return { node: n, obj: g, members, phase: n.x * 0.37 + n.z * 0.11 };
   }
 
-  /** Für Tests und Entwicklung: Knoten anfliegen. */
-  flyToNodeId(id: string): boolean {
-    const v = this.nodes.find((n) => n.node.id === id);
-    if (!v) return false;
-    this.flyTo(v.obj.position.x, v.obj.position.z, v.node);
-    return true;
-  }
   get nodeIds(): string[] {
     return this.nodes.map((n) => n.node.id);
   }
 
-  /** Antippen: Ziel im Terrain (Knoten bevorzugt). */
-  pick(clientX: number, clientY: number): { x: number; z: number; node: TerrainNode | null } | null {
+  /** Antippen: nächster Wegpunkt (ID) unter dem Finger, sonst null. */
+  pick(clientX: number, clientY: number): string | null {
     const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);
     const ground = this.world.getObjectByName('ground');
     if (!ground) return null;
     const hit = this.raycaster.intersectObject(ground, false)[0];
     if (!hit) return null;
-    let node: TerrainNode | null = null;
-    let best = 2.6;
-    for (const v of this.nodes) {
-      const d = Math.hypot(v.obj.position.x - hit.point.x, v.obj.position.z - hit.point.z);
-      if (d < best) {
-        best = d;
-        node = v.node;
+    let best: string | null = null;
+    let bestD = 3;
+    for (const [id, m] of this.waypoints) {
+      const d = Math.hypot(m.position.x - hit.point.x, m.position.z - hit.point.z);
+      if (d < bestD) {
+        bestD = d;
+        best = id;
       }
     }
-    const x = Math.min(TERRAIN_W - 2, Math.max(2, hit.point.x));
-    const z = Math.min(TERRAIN_H - 2, Math.max(2, hit.point.z));
-    return { x, z, node };
+    return best;
   }
 
-  flyTo(x: number, z: number, node: TerrainNode | null): void {
-    const v = node ? this.nodes.find((n) => n.node.id === node.id) : null;
-    this.target = v ? { x: v.obj.position.x, z: v.obj.position.z + 2.2 } : { x, z };
+  /** Entlang einer Route (Wegpunkt-IDs, erster = aktueller Standort) fliegen; am Ziel onArrive. */
+  flyRoute(ids: string[]): void {
+    if (!this.map) return;
+    const map = this.map;
+    const last = ids[ids.length - 1]!;
+    const node = this.nodes.find((v) => v.node.id === last)?.node ?? null;
+    const pts = ids.slice(1).map((id) => nodePos(map, id));
+    if (!pts.length) {
+      this.onArrive?.(last, node);
+      return;
+    }
+    // Vor Rudeln und Objekten kurz davor anhalten (nicht mitten hinein)
+    if (node) pts[pts.length - 1] = { x: pts[pts.length - 1]!.x, z: pts[pts.length - 1]!.z + 2.2 };
+    this.target = pts.shift()!;
+    this.route = pts;
     this.targetNode = node;
+    this.targetId = last;
+    const end = pts.length ? pts[pts.length - 1]! : this.target;
     this.marker.visible = true;
-    this.marker.position.set(this.target.x, this.height(this.target.x, this.target.z) + 0.05, this.target.z);
+    this.marker.position.set(end.x, this.height(end.x, end.z) + 0.25, end.z);
+  }
+
+  get flying(): boolean {
+    return this.target !== null;
   }
 
   render(dtMs: number, wallMs: number): void {
@@ -251,11 +307,16 @@ export class TerrainView {
         this.ship.rotation.y = Math.atan2(-dx, -dz);
       }
       if (d - stepLen < 0.05) {
-        const n = this.targetNode;
-        this.target = null;
-        this.targetNode = null;
-        this.marker.visible = false;
-        if (n && this.onArrive) this.onArrive(n);
+        if (this.route.length) this.target = this.route.shift()!;
+        else {
+          const n = this.targetNode;
+          const id = this.targetId;
+          this.target = null;
+          this.targetNode = null;
+          this.targetId = null;
+          this.marker.visible = false;
+          if (id && this.onArrive) this.onArrive(id, n);
+        }
       }
     }
     const gx = this.shipPos.x;

@@ -1,10 +1,27 @@
-// Terrain-Screen: Areal erkunden, Ressourcen sammeln, Rudel ansehen und bekämpfen.
+// Terrain-Screen: Einsatz in einem Areal. Entlang der Pfade fliegen, Ressourcen sammeln, Rudel bekämpfen.
+// Abnutzung (ENTWURF): Leben bleibt zwischen den Kämpfen beschädigt, ausgefallene ARCs fehlen bis zum Hangar.
 import type { Placement } from '../sim/battle';
 import { autoFormation } from '../sim/formation';
+import { roundArena, withObstacles, type ArenaDef } from '../sim/arena';
 import { arcById } from '../data/index';
 import { addCache, applyFight, gain, type FightRewards } from '../meta/economy';
-import { ownedArc, type GameState } from '../meta/state';
-import { AREALS, arealSeed, arealsOf, generateAreal, type ArealDef, type ArealMap, type TerrainNode } from '../meta/world';
+import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../meta/mission';
+import { MAX_HANGAR, ownedArc, type GameState } from '../meta/state';
+import {
+  AREALS,
+  arealSeed,
+  arealsOf,
+  coreId,
+  findRoute,
+  FIGHT_MAX,
+  generateAreal,
+  packCount,
+  ZONE_LOOT_PM,
+  ZONE_NAMES,
+  type ArealDef,
+  type ArealMap,
+  type TerrainNode,
+} from '../meta/world';
 import { TerrainView } from '../render/terrain-view';
 import { openBattle } from './battle-screen';
 import { $, closeModal, h, openModal, toast } from './dom';
@@ -13,38 +30,48 @@ import { CLASS_NAMES, costText, FRAME_NAMES } from './labels';
 import { resourceBar } from './menus';
 import { game, save } from './store';
 
+type PackNode = Extract<TerrainNode, { kind: 'pack' }>;
+
 let view: TerrainView | null = null;
 let map: ArealMap | null = null;
 let active = false;
 let onLeave: () => void = () => {};
+/** Wegpunkt vor dem aktuellen Ziel (bei Rudeln bleibt das Schiff davor stehen). */
+let beforeTarget = 'start';
 
 export function initTerrain(leave: () => void): void {
   onLeave = leave;
-  $('t-back').addEventListener('click', () => leaveTerrain());
+  $('t-back').addEventListener('click', () => returnToHangar());
   const canvas = $<HTMLCanvasElement>('terrain-view');
   canvas.addEventListener('pointerup', (e) => {
-    if (!active || !view || !$('modal').hidden) return;
-    const p = view.pick(e.clientX, e.clientY);
-    if (!p) return;
-    view.flyTo(p.x, p.z, p.node);
-    $('t-hint').hidden = true;
+    if (!active || !view || !$('modal').hidden || view.flying) return;
+    const id = view.pick(e.clientX, e.clientY);
+    if (id) goTo(id);
   });
-  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = () => view;
+  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view };
 }
 
 function progress(s: GameState, def: ArealDef) {
   return (s.areals[def.id] ??= { run: 0, cleared: [], collected: [] });
+}
+function done(s: GameState): Set<string> {
+  const p = progress(s, map!.def);
+  return new Set([...p.cleared, ...p.collected]);
 }
 
 export function enterAreal(def: ArealDef): void {
   const s = game();
   if (!view) {
     view = new TerrainView($<HTMLCanvasElement>('terrain-view'));
-    view.onArrive = (n) => arrive(n);
+    view.onArrive = (id, n) => arrive(id, n);
   }
-  const p = progress(s, def);
+  if (!s.mission || s.mission.arealId !== def.id) startMission(s, def.id);
+  progress(s, def);
   map = generateAreal(def, arealSeed(s, def));
-  view.setMap(map, new Set([...p.cleared, ...p.collected]), map.start);
+  const at = s.mission!.at;
+  const pos = at === 'start' ? map.start : map.nodes.find((n) => n.id === at) ?? map.start;
+  view.setMap(map, done(s), { x: pos.x, z: pos.z + (at === 'start' ? 0 : 2.2) });
+  save();
   showTerrain();
 }
 
@@ -61,18 +88,73 @@ function leaveTerrain(): void {
   onLeave();
 }
 
+function returnToHangar(): void {
+  const s = game();
+  const hurt = roster(s).some((uid) => isDown(s, uid) || hpPmOf(s, uid) < 1000);
+  endMission(s);
+  save();
+  leaveTerrain();
+  toast(hurt ? 'Zurück im Hangar – alle ARCs repariert' : 'Zurück im Hangar');
+}
+
+function reachable(s: GameState): Set<string> {
+  const out = new Set<string>();
+  const d = done(s);
+  const at = s.mission!.at;
+  for (const id of ['start', ...map!.nodes.map((n) => n.id)]) if (findRoute(map!, at, id, d)) out.add(id);
+  return out;
+}
+
 function refreshHud(): void {
   const s = game();
   const def = map!.def;
   const p = progress(s, def);
-  $('t-title').textContent = `${def.name} · Rudel ${Math.min(p.cleared.length, def.packs)}/${def.packs}`;
+  const packs = map!.nodes.filter((n) => n.kind === 'pack');
+  const beaten = packs.filter((n) => p.cleared.includes(n.id)).length;
+  $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${p.cleared.includes(coreId(map!)) ? ' · befreit' : ''}`;
   $('t-res').replaceChildren(resourceBar(s));
+  view!.setReachable(reachable(s));
+  // Einsatz-Leiste: Leben je ARC
+  $('t-squad').replaceChildren(
+    ...roster(s).map((uid) => {
+      const a = ownedArc(s, uid);
+      if (!a) return h('span', {});
+      const down = isDown(s, uid);
+      const pm = down ? 0 : hpPmOf(s, uid);
+      return h(
+        'span',
+        { class: `strip-arc${down ? ' down' : ''}`, title: arcById(a.arcId).name },
+        h('b', {}, arcById(a.arcId).name.slice(0, 5)),
+        h('i', { class: 'hpbar' }, h('i', { style: `width:${pm / 10}%` })),
+      );
+    }),
+  );
 }
 
-function arrive(n: TerrainNode): void {
+function goTo(id: string): void {
+  const s = game();
+  const at = s.mission!.at;
+  const route = findRoute(map!, at, id, done(s));
+  if (!route) {
+    toast('Versperrt – erst das Rudel auf dem Weg besiegen');
+    return;
+  }
+  beforeTarget = route.length >= 2 ? route[route.length - 2]! : at;
+  $('t-hint').hidden = true;
+  view!.flyRoute(route);
+}
+
+function arrive(id: string, n: TerrainNode | null): void {
   const s = game();
   const def = map!.def;
   const p = progress(s, def);
+  const m = s.mission!;
+  if (!n || n.kind !== 'pack') m.at = id;
+  if (!n) {
+    save();
+    refreshHud();
+    return;
+  }
   if (n.kind === 'scrap') {
     gain(s, { scrap: n.amount });
     p.collected.push(n.id);
@@ -84,11 +166,13 @@ function arrive(n: TerrainNode): void {
     view!.removeNode(n.id);
     toast(`Das Schiff baut Erz ab: +${n.amount} Erz`);
   } else if (n.kind === 'cache') {
-    addCache(s, def.faction, 'normal');
+    addCache(s, def.faction, n.tier);
     p.collected.push(n.id);
     view!.removeNode(n.id);
-    toast('Loot-Cache gefunden – öffnen im Lager');
+    toast(`${n.tier === 'large' ? 'Großer ' : ''}Loot-Cache gefunden – öffnen im Lager`);
   } else {
+    m.at = beforeTarget;
+    save();
     showPack(n);
     return;
   }
@@ -96,49 +180,107 @@ function arrive(n: TerrainNode): void {
   refreshHud();
 }
 
-function packPlacements(n: Extract<TerrainNode, { kind: 'pack' }>): Placement[] {
-  return autoFormation(n.members.map((m) => ({ arc: arcById(m.arcId), frame: m.frame })));
+function packPlacements(n: PackNode): Placement[] {
+  const hpPm = 1000 - n.wear * 10;
+  return autoFormation(n.members.map((mb) => ({ arc: arcById(mb.arcId), frame: mb.frame }))).map((p) => ({ ...p, hpPm }));
 }
 
-function showPack(n: Extract<TerrainNode, { kind: 'pack' }>): void {
+function wearText(n: PackNode): string {
+  if (n.wear === 0) return 'intakt – volle Stärke';
+  return `Verschleiß ${n.wear} % – das Rudel startet mit ${100 - n.wear} % Leben`;
+}
+
+function showPack(n: PackNode): void {
   const enemy = packPlacements(n);
   const types = new Set(n.members.map((m) => m.arcId)).size;
+  const size = Math.min(FIGHT_MAX, n.members.length);
   openModal(
-    h('h3', {}, `Wildes Rudel · ${n.members.length} ARCs`),
-    h('p', { class: 'muted' }, types === 1 ? 'Monotyp-Rudel' : `Gemischt aus ${types} Typen`),
+    h('h3', {}, `${n.alpha ? 'Kern-Rudel' : 'Wildes Rudel'} · ${n.members.length} ARCs`),
+    h('p', { class: 'muted' }, `${ZONE_NAMES[n.zone]} · ${types === 1 ? 'Monotyp-Rudel' : `gemischt aus ${types} Typen`} · Beute ×${ZONE_LOOT_PM[n.zone] / 1000}`),
+    h('div', { class: `wear wear-${n.wear >= 40 ? 'high' : n.wear >= 15 ? 'mid' : n.wear > 0 ? 'low' : 'none'}` }, h('i', { style: `width:${100 - n.wear}%` }), h('span', {}, wearText(n))),
     h('div', { class: 'list' }, ...enemy.map((e) => h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `${e.arc.name} · ${FRAME_NAMES[e.frame]}`), h('div', { class: 'sub' }, h('span', { class: `chip cls-${e.arc.type.arcClass}` }, CLASS_NAMES[e.arc.type.arcClass]), ` ${e.arc.type.name}`))))),
     h('p', { class: 'muted' }, 'Aufstellung des Rudels (unten = vorn):'),
     formationSvg(enemy.map((e, i) => ({ key: i, col: e.col, row: e.row, label: e.arc.name.slice(0, 5), cls: e.arc.type.arcClass })), { enemy: true }),
-    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), fight(n, enemy)) }, 'Kampf')),
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => pickFighters(n, enemy, size) }, `Kampf (${size} gegen ${n.members.length})`)),
   );
 }
 
-function squadPlacements(s: GameState): Placement[] {
-  const sq = s.squads[s.activeSquad]!;
-  return sq.formation.map((f) => {
-    const a = ownedArc(s, f.uid)!;
-    return { arc: arcById(a.arcId), frame: a.frame, col: f.col, row: f.row };
-  });
-}
-
-function fight(n: Extract<TerrainNode, { kind: 'pack' }>, enemy: Placement[]): void {
+/** Kämpfer wählen: so viele wie das Rudel groß ist (höchstens 5), aus den einsatzbereiten ARCs. */
+function pickFighters(n: PackNode, enemy: Placement[], size: number): void {
   const s = game();
-  const sq = s.squads[s.activeSquad]!;
-  if (sq.formation.length === 0) {
-    toast('Dein aktiver Squad ist leer (Tab Squad)');
+  if (ready(s).length === 0) {
+    toast('Keine einsatzbereiten ARCs – zurück zum Hangar');
     return;
   }
+  const picked = new Set(suggestFighters(s, size));
+  const draw = () => {
+    const rows = roster(s).map((uid) => {
+      const a = ownedArc(s, uid)!;
+      const def = arcById(a.arcId);
+      const down = isDown(s, uid);
+      const pm = hpPmOf(s, uid);
+      const on = picked.has(uid);
+      const el = h(
+        'div',
+        { class: `card${on ? ' selected' : ''}${down ? ' locked' : ''}` },
+        h(
+          'div',
+          { class: 'grow' },
+          h('div', { class: 'title' }, `${def.name} · ${FRAME_NAMES[a.frame]}`),
+          h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), down ? ' ausgefallen' : ` Leben ${Math.round(pm / 10)} %`),
+          down ? null : h('i', { class: 'hpbar wide' }, h('i', { style: `width:${pm / 10}%` })),
+        ),
+        h('button', {
+          class: on ? 'small' : 'small primary',
+          disabled: down || (!on && picked.size >= size),
+          onclick: () => {
+            if (on) picked.delete(uid);
+            else picked.add(uid);
+            draw();
+          },
+        }, on ? 'Raus' : 'Rein'),
+      );
+      return el;
+    });
+    openModal(
+      h('h3', {}, `Kämpfer wählen (${picked.size}/${size})`),
+      h('p', { class: 'muted' }, 'Leben bleibt im Einsatz beschädigt, der Schild lädt sich voll auf. Repariert wird erst im Hangar.'),
+      h('div', { class: 'list' }, ...rows),
+      h('div', { class: 'actions' }, h('button', { onclick: () => showPack(n) }, 'Zurück'), h('button', { class: 'primary', disabled: picked.size === 0, onclick: () => (closeModal(), fight(n, enemy, [...picked])) }, 'Aufstellen')),
+    );
+  };
+  draw();
+}
+
+/** Arena gegen wilde Rudel: Kreis oder Sechseck mit Elektrozaun des Mutterschiffs (3.3, ENTWURF). */
+function packArena(n: PackNode): ArenaDef {
+  const def = map!.def;
+  const base = roundArena(def.terrain === 'meadow' ? 'circle' : 'hex', 12_000, 'frontal', true);
+  let h2 = map!.seed;
+  for (const ch of n.id) h2 = Math.imul(h2 ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  return withObstacles(base, h2, def.terrain === 'grove' ? 3 : def.terrain === 'dunes' ? 2 : 0);
+}
+
+function fight(n: PackNode, enemy: Placement[], uids: number[]): void {
+  const s = game();
+  const sq = s.squads[s.activeSquad]!;
+  const fielded = uids.map((uid) => sq.formation.find((f) => f.uid === uid)!).filter(Boolean);
+  const mine: Placement[] = fielded.map((f) => {
+    const a = ownedArc(s, f.uid)!;
+    return { arc: arcById(a.arcId), frame: a.frame, col: f.col, row: f.row, hpPm: hpPmOf(s, f.uid) };
+  });
   active = false;
   $('terrain').hidden = true;
   openBattle({
-    mine: squadPlacements(s),
+    mine,
     enemy,
     wild: true,
+    arena: packArena(n),
     rebondReady: s.catch.rebondCooldown === 0,
-    title: `${map!.def.name} · Rudel`,
-    onFormation: (mine) => {
-      mine.forEach((m, i) => {
-        const slot = sq.formation[i];
+    title: `${map!.def.name} · ${n.alpha ? 'Kern-Rudel' : 'Rudel'}`,
+    onFormation: (placed) => {
+      placed.forEach((m, i) => {
+        const slot = fielded[i];
         if (slot) {
           slot.col = m.col;
           slot.row = m.row;
@@ -152,16 +294,39 @@ function fight(n: Extract<TerrainNode, { kind: 'pack' }>, enemy: Placement[]): v
         return;
       }
       const won = battle.outcome === 'victory';
+      // Abnutzung übernehmen (Seite 0 in Reihenfolge der Kämpfer)
+      const mineUnits = battle.units.filter((u) => u.side === 0);
+      recordFight(
+        s,
+        mineUnits.map((u, i) => ({ uid: fielded[i]!.uid, alive: u.alive, hpPm: Math.trunc((Math.max(0, u.hp) * 1000) / (u.maxHp * 1000)) })),
+      );
       const packRefs = n.members.map((m) => ({ ...m }));
       const shutDown = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id, frame: u.frame }));
-      const rewards = applyFight(s, { won, usedRebond, faction: map!.def.faction, pack: packRefs, shutDown });
+      const rewards = applyFight(s, {
+        won,
+        usedRebond,
+        faction: map!.def.faction,
+        pack: packRefs,
+        shutDown,
+        lootPm: ZONE_LOOT_PM[n.zone],
+        bonusCache: n.alpha ? 'large' : undefined,
+      });
       const def = map!.def;
       const p = progress(s, def);
       let unlockedNow: ArealDef | null = null;
+      let freedNow = false;
+      let hangarUp = false;
       if (won) {
         p.cleared.push(n.id);
         view!.removeNode(n.id);
-        if (p.cleared.length >= def.packs) {
+        s.mission!.at = n.id;
+        if (n.alpha && !p.freed) {
+          p.freed = true;
+          freedNow = true;
+          if (s.hangar < MAX_HANGAR) {
+            s.hangar++;
+            hangarUp = true;
+          }
           const list = arealsOf(def.faction);
           const idx = list.indexOf(def);
           const cur = s.unlocked[def.faction] ?? 1;
@@ -171,26 +336,41 @@ function fight(n: Extract<TerrainNode, { kind: 'pack' }>, enemy: Placement[]): v
           }
         }
       }
+      const wiped = ready(s).length === 0;
       save();
+      if (wiped) {
+        endMission(s);
+        save();
+        leaveTerrain();
+        showResult(won, battle.ms, rewards, shutDown.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: true });
+        return;
+      }
       showTerrain();
-      showResult(won, battle.ms, rewards, shutDown.length, unlockedNow, p.cleared.length >= def.packs && won);
+      showResult(won, battle.ms, rewards, shutDown.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: false });
     },
   });
 }
 
-function showResult(won: boolean, ms: number, r: FightRewards, shut: number, unlocked: ArealDef | null, arealDone: boolean): void {
+function showResult(
+  won: boolean,
+  ms: number,
+  r: FightRewards,
+  shut: number,
+  o: { unlocked: ArealDef | null; freed: boolean; hangarUp: boolean; wiped: boolean },
+): void {
   const s = game();
   const lines: Node[] = [h('h3', {}, won ? 'Sieg' : 'Niederlage'), h('p', { class: 'muted' }, `Kampfdauer ${(ms / 1000).toFixed(0)} s${shut ? ` · ${shut} ARCs abgeschaltet` : ''}`)];
   if (won) {
     lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Rudel-Beute'), h('div', { class: 'sub' }, costText(r.loot)))));
-    if (r.cache) lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Loot-Cache (Normal)'), h('div', { class: 'sub' }, 'Öffnen im Lager'))));
+    if (r.cache) lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `Loot-Cache (${r.cache === 'large' ? 'Groß' : 'Normal'})`), h('div', { class: 'sub' }, 'Öffnen im Lager'))));
     for (const w of r.wrecks)
       lines.push(h('div', { class: 'card selected' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `Wrack gefangen: ${arcById(w.arcId).name} · ${FRAME_NAMES[w.frame]}`), h('div', { class: 'sub' }, 'In der Sammlung reparieren oder recyceln'))));
     if (!r.wrecks.length) lines.push(h('p', { class: 'muted' }, `Kein Fang (Chance war ${(r.chanceBeforePm / 10).toFixed(0)} %${shut ? ' ×3 je abgeschaltetem ARC' : ''}). Nächste Chance: ${(s.catch.chancePm / 10).toFixed(0)} %.`));
-  } else lines.push(h('p', {}, 'Das Rudel bleibt im Terrain. Passe Squad oder Aufstellung an und versuche es erneut.'));
+  } else lines.push(h('p', {}, 'Das Rudel bleibt und versperrt den Weg. Kehre zum Hangar zurück und komm mit reparierten ARCs oder Verstärkung wieder.'));
   if (s.catch.rebondCooldown > 0) lines.push(h('p', { class: 'muted' }, `Rebond-Impuls lädt: noch ${s.catch.rebondCooldown} Kämpfe.`));
-  if (arealDone) lines.push(h('p', {}, `Areal befreit!${unlocked ? ` Neues Areal: ${unlocked.name}.` : ''}`));
-  lines.push(h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), refreshHud()) }, 'Weiter')));
+  if (o.freed) lines.push(h('p', {}, `Kern befreit – das Areal gehört dir!${o.unlocked ? ` Neues Areal: ${o.unlocked.name}.` : ''}${o.hangarUp ? ` Hangar +1 (jetzt ${s.hangar} Plätze).` : ''}`));
+  if (o.wiped) lines.push(h('p', {}, 'Alle ARCs ausgefallen – das Schiff kehrt zum Hangar zurück. Dort wird alles repariert.'));
+  lines.push(h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), active && refreshHud()) }, 'Weiter')));
   openModal(...lines);
 }
 
@@ -199,3 +379,4 @@ export function terrainTick(now: number, dt: number): void {
 }
 
 export const ALL_AREALS = AREALS;
+export { packCount };
