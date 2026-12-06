@@ -711,7 +711,12 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Optische Hürden: Wann ein ARC eine **Fähigkeit** einsetzt, ist schwer zu erkennen; ebenso **Reparatur** und andere Fähigkeitswirkungen. (Erledigt 6.12.2026: Trombus' **Schildgabe** umhüllt den ganzen ARC und wandert mit ihm.)
 - **Dauer der Fähigkeits-Animationen bestätigen** (siehe 5.3): Molok 1,5 s · Tendril 1,3 s · Trombus 1,2 s · Flare, Chlora 1,0 s · Kaliber 0,9 s · Bloom 0,8 s · Zenith 0,55 s · Kingx, Rotor, Baobab 0,4 s · Hysterio = Strahldauer. Folge prüfen: Molok und Hysterio verlieren dadurch am meisten Angriffszeit.
 - **Leisten über dem ARC** (Abschnitt oben, noch [ENTWURF]): bestätigen oder anpassen.
-- **Technik, offen:** Draw-Calls für Handys zusammenfassen; manche Modelle sind größer als ihr Kollisionsradius; automatische Balance-Prüfung (Dominanz/Ausreißer) fehlt noch.
+- **Technik, offen:** Draw-Calls für Handys zusammenfassen; manche Modelle sind größer als ihr Kollisionsradius. (Die Balance-Prüfung gibt es inzwischen: `npm run balance`.)
+- **Balance über die Waffen** (Stand 6.12.2026, nach den neuen Reichweiten): Ausreißer **Kaliber 84 %** Siegquote (Ø DPS 56 %) und **Flare 32 %**. Kingx liegt in allen Battleframes bei ca. 30 %, Molok bei 95 %. Reichweiten bleiben bei den Richtwerten (5.x Klassen-Schablonen), angepasst wird an den Waffen.
+- **Ausweichen bei Gefahr** im Spiel ansehen: Platzhalter 2 Felder Gefahrenabstand und halbes Tempo bestätigen oder anpassen.
+- **Supports:** später ggf. Nahkampfwaffen statt Reichweite 3.
+- **Lancer:** Linien-Positionierung (möglichst viele Gegner in einer Linie) fehlt noch; Hysterio nutzt vorerst „bleibt auf maximaler Reichweite“.
+- **Optik im Spiel prüfen:** Hysterio mit Energiekugel und dickem orangem Dauerschnitt, Kaliber ohne Stützbein. Die Referenzmodelle im Designsystem zeigen noch den alten Stand und müssten nachgezogen werden.
 
 ---
 
