@@ -66,16 +66,19 @@ export class ArcRig {
     this.root = new THREE.Group(); // Ort der Einheit (dreht nicht)
     this.world = new THREE.Group(); // Teile in Weltkoordinaten (Kolben, freie Effekte)
     this.Z = buildArcModel(def, frameKey, o.lod ?? 1);
-    this.root.add(this.Z.model);
+    // Spiel: Darstellungsgröße im Kampf (o.scale). Modell, Bodenring und Zusatzobjekte hängen an body.
+    this.k = o.scale ?? 1;
+    this.body = new THREE.Group(); this.body.scale.setScalar(this.k); this.root.add(this.body);
+    this.body.add(this.Z.model);
     this.world.add(this.Z.pistonGroup);
     this.toon = this.Z.toon;
     this.proxy = makeProxy('unit');
     this.proxy.rig = this;
-    this.proxy.hy = 0.85 * this.Z.frame.scale[1];
+    this.proxy.hy = 0.85 * this.Z.frame.scale[1] * this.k;
     this.ringMat = new THREE.MeshBasicMaterial({ color: PAL.player.clone() });
     this.ring = makeRing(.62, .8, this.ringMat);
     this.ring.scale.setScalar(this.Z.frame.scale[0] * (def.ring ?? 1));
-    this.root.add(this.ring);
+    this.body.add(this.ring);
     this.hitFlash = 0;
     this.facing = 0;
     this.aim = V(0, 0, 0);
@@ -87,7 +90,7 @@ export class ArcRig {
     const rig = this, fx = o.fx, ns = (k) => `${rig.id}:${k}`;
     // Effekte: Schlüssel je Rig, damit sich gleiche ARCs nicht ihre Linien und Strahlen teilen
     const FX = Object.create(fx);
-    FX.line = (pts, col, width, dur, key = null) => fx.line(pts, col, width, dur, key == null ? null : ns(key));
+    FX.line = (pts, col, width, dur, key = null, alpha) => fx.line(pts, col, width, dur, key == null ? null : ns(key), alpha);
     FX.beam = (i, ...rest) => fx.beam(ns('beam' + i), ...rest);
     this.target = null;
     this.targets = [];
@@ -112,7 +115,7 @@ export class ArcRig {
         const mat = mo.glow ? new THREE.MeshBasicMaterial({ color: (mo.col || PAL.light).clone(), transparent: !!mo.alpha, opacity: mo.alpha ?? 1, depthWrite: !mo.alpha }) : rig.toon;
         finalize(s, g, { mat, shadow: mo.shadow ?? !mo.glow });
         setDetail(keep);
-        (mo.world ? rig.world : rig.root).add(g);
+        (mo.world ? rig.world : mo.range ? rig.root : rig.body).add(g);
         g.userData.mat = mat; return g;
       },
     };
@@ -226,7 +229,7 @@ export class ArcRig {
       const a = Z.anchors[p.a].getWorldPosition(V(0, 0, 0)), b = Z.anchors[p.b].getWorldPosition(V(0, 0, 0));
       const d = b.clone().sub(a), len = d.length();
       p.g.position.copy(a); p.g.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
-      p.ho.scale.setScalar(Z.frame.scale[0]); p.ro.scale.set(Z.frame.scale[0], len, Z.frame.scale[0]);
+      const ps = Z.frame.scale[0] * this.k; p.ho.scale.setScalar(ps); p.ro.scale.set(ps, len, ps);
     }
     // Aufhellen: eigene Fähigkeit (X.flash) oder erhaltener Treffer
     this.toon.uniforms.uFlash.value = Math.max(0, X.flash, this.hitFlash);

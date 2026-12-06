@@ -143,9 +143,11 @@ export default {
   update(X) {
     const st = X.state, Z = X.Z, t = X.target(), ch = st.ab >= 0 ? clamp(X.abT / .9) : 0;
     (Z.leds.sensor || []).forEach(l => l.mat.color.copy(st.lock || st.prec ? PAL.ready : PAL.light).lerp(W, ch * (Math.sin(X.T * 30) * .5 + .5) * .5));
-    if (t && st.module && X.state.explode < .02 && (st.lock || st.prec || st.auto)) {
+    // Spiel: Ziellinie nur, solange Kaliber kniet und anlegt (nicht beim Laufen); normal haarfein, bei Zielerfassung kräftiger
+    if (t && st.module && X.state.explode < .02 && (st.lock || st.prec || st.auto) && (X.kneel ?? 0) > .6) {
       const a = X.world('sensor'), b = X.hitPoint(t);
-      X.FX.line([a, b], st.lock || st.prec ? PAL.ready : PAL.danger, st.prec ? 2 + ch * 2 : 1.5, 1, 'aimline');
+      X.FX.line([a, b], st.lock || st.prec ? PAL.ready : PAL.danger, st.prec ? 1.5 + ch * 1.5 : .75, 1, 'aimline', st.prec ? .9 : .55);
+      X.FX.flash(b, st.lock || st.prec ? PAL.ready : PAL.danger, .05, .05); // Zielpunkt auf dem Gegner
     }
   },
 };

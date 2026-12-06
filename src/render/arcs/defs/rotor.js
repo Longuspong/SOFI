@@ -126,7 +126,7 @@ export default {
     ctx.idleHandY = .7;
   },
   scene(X) {
-    X.aura = X.make(s => { for (let i = 0; i < 24; i++) { const a0 = i / 24 * Math.PI * 2, a1 = a0 + Math.PI / 24; s.add(decal([[[[Math.cos(a0) * 2.42, Math.sin(a0) * 2.42], [Math.cos(a1) * 2.42, Math.sin(a1) * 2.42], [Math.cos(a1) * 2.5, Math.sin(a1) * 2.5], [Math.cos(a0) * 2.5, Math.sin(a0) * 2.5]], W]], 0), M([0, .01, 0], [-Math.PI / 2, 0, 0])); } }, { glow: true, col: PAL.boost });
+    X.aura = X.make(s => { for (let i = 0; i < 24; i++) { const a0 = i / 24 * Math.PI * 2, a1 = a0 + Math.PI / 24; s.add(decal([[[[Math.cos(a0) * 2.42, Math.sin(a0) * 2.42], [Math.cos(a1) * 2.42, Math.sin(a1) * 2.42], [Math.cos(a1) * 2.5, Math.sin(a1) * 2.5], [Math.cos(a0) * 2.5, Math.sin(a0) * 2.5]], W]], 0), M([0, .01, 0], [-Math.PI / 2, 0, 0])); } }, { glow: true, col: PAL.boost, range: true }); // Spiel: Reichweite in Feldern, skaliert nicht mit
   },
   ability(X, t) {
     X.speed = 1.25;

@@ -75,7 +75,7 @@ export default {
     ctx.idleHandY = .6;
   },
   scene(X) {
-    X.range = X.make(s => { for (let i = 0; i < 32; i++) { const a0 = i / 32 * Math.PI * 2, a1 = a0 + Math.PI / 40; s.add(decal([[[[Math.cos(a0) * 2.94, Math.sin(a0) * 2.94], [Math.cos(a1) * 2.94, Math.sin(a1) * 2.94], [Math.cos(a1) * 3, Math.sin(a1) * 3], [Math.cos(a0) * 3, Math.sin(a0) * 3]], W]], 0), M([0, .01, 0], [-Math.PI / 2, 0, 0])); } }, { glow: true, col: PAL.time });
+    X.range = X.make(s => { for (let i = 0; i < 32; i++) { const a0 = i / 32 * Math.PI * 2, a1 = a0 + Math.PI / 40; s.add(decal([[[[Math.cos(a0) * 2.94, Math.sin(a0) * 2.94], [Math.cos(a1) * 2.94, Math.sin(a1) * 2.94], [Math.cos(a1) * 3, Math.sin(a1) * 3], [Math.cos(a0) * 3, Math.sin(a0) * 3]], W]], 0), M([0, .01, 0], [-Math.PI / 2, 0, 0])); } }, { glow: true, col: PAL.time, range: true }); // Spiel: Reichweite in Feldern, skaliert nicht mit
   },
   // Passive: alle 6 s Puls-Ladung im Radius 3 (ohne Ziele außerhalb), Kelch öffnet sich bis dahin
   tick(X, dt) {

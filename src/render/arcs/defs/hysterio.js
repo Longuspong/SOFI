@@ -38,11 +38,14 @@ WEAPONS.schneidlaser = {
     L.t += dt;
     const mz = X.world('muzzle'), t0 = X.target(); if (!t0) { X.laser = null; return; }
     const far = t0; // Spiel: Linie zum Ziel; wer getroffen wird, entscheidet die Simulation
-    const dir = X.hitPoint(far).sub(mz).normalize(), end = mz.clone().addScaledVector(dir, 6.5);
+    // Spiel: Strahl endet am Ziel; die Bodenlinie zeigt nur das Aufladen und verschwindet, sobald der Strahl steht
+    // (sonst sieht man aus der schrägen Kamera zwei parallele Linien).
+    const end = X.hitPoint(far);
     const g0 = V(mz.x, .02, mz.z), g1 = V(end.x, .02, end.z);
-    if (L.t < .4 || L.sustain) X.FX.line([g0, g0.clone().lerp(g1, L.sustain ? 1 : easeOut(L.t / .4))], PAL.fire, 3 + (L.sustain ? 3 : 0), 1, 'groundline');
+    if (L.t < .4) X.FX.line([g0, g0.clone().lerp(g1, easeOut(L.t / .4))], PAL.fire, 2, 1, 'groundline');
     if (L.t >= .4) {
-      X.FX.beam(0, mz, end, L.w * (1 + .2 * Math.sin(X.T * 50)), PAL.fire, PAL.light);
+      X.FX.beam(0, mz, end, Math.max(.04, L.w) * (1 + .2 * Math.sin(X.T * 50)), PAL.fire, PAL.light, { outline: false });
+      X.FX.flash(end, PAL.light, L.sustain ? .16 : .12, .06);
       const every = L.sustain ? .5 : 99;
       if (!L.fired || (L.t - L.fired) >= every) {
         L.fired = L.t;

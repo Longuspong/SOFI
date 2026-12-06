@@ -1,0 +1,132 @@
+// Leisten über einem ARC im Kampf: oben Leben + Schild in einem Balken, darunter der Puls.
+// Nur Darstellung; die Werte kommen aus der Simulation. Die Gruppe dreht sich immer zur Kamera.
+import * as THREE from 'three';
+import { hex } from '../design/palette';
+import type { Unit } from '../sim/battle';
+
+const W = 0.8; // Breite der Leisten (Felder)
+const B = 0.022; // Rahmen
+const H_LIFE = 0.1;
+const H_PULSE = 0.055;
+const GAP = 0.018;
+const SEG_GAP = 0.018;
+
+const PLANE = new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0); // Ursprung am linken Rand
+const COL = {
+  ink: hex('ink'),
+  ground: hex('ground'),
+  shield: hex('shield'),
+  time: hex('pulse-time'),
+  combat: hex('pulse-combat'),
+  attack: hex('pulse-attack'),
+  ready: hex('perfect-hit'),
+};
+
+function bar(color: number, order: number): THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> {
+  const m = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ color, depthTest: false, depthWrite: false }));
+  m.renderOrder = order;
+  m.frustumCulled = false;
+  return m;
+}
+
+export class UnitBars {
+  readonly group = new THREE.Group();
+  private readonly life: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private readonly shield: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private readonly pulse: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private readonly segs: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
+  private readonly readyCol = new THREE.Color(COL.ready);
+  private readonly kindCol: THREE.Color;
+  /** Fähigkeit ausgelöst: volle Leiste leuchtet noch kurz nach (Wandzeit in ms). */
+  private wasReady = false;
+  private glowUntil = 0;
+
+  constructor(
+    private readonly u: Unit,
+    teamColor: THREE.Color,
+  ) {
+    const g = this.group;
+    const p = u.def.weapon.pulse;
+    const hTot = H_LIFE + GAP + H_PULSE + 2 * B;
+    const yLife = hTot / 2 - B - H_LIFE / 2;
+    const yPulse = -hTot / 2 + B + H_PULSE / 2;
+    const frame = bar(COL.ink, 20);
+    frame.position.set(-W / 2 - B, 0, 0);
+    frame.scale.set(W + 2 * B, hTot, 1);
+    const pulseBg = bar(COL.ground, 21);
+    pulseBg.position.set(-W / 2, yPulse, 0);
+    pulseBg.scale.set(W, H_PULSE, 1);
+    this.life = bar(0, 22);
+    this.life.material.color.copy(teamColor);
+    this.life.position.set(-W / 2, yLife, 0);
+    this.shield = bar(COL.shield, 22);
+    this.shield.position.set(-W / 2, yLife, 0);
+    this.kindCol = new THREE.Color(p.kind === 'time' ? COL.time : p.kind === 'combat' ? COL.combat : COL.attack);
+    this.pulse = bar(0, 22);
+    this.pulse.position.set(-W / 2, yPulse, 0);
+    g.add(frame, pulseBg, this.life, this.shield, this.pulse);
+    // Attackpuls: ein Segment je Angriff, durch Rahmenfarbe getrennt
+    if (p.kind === 'attack') {
+      const n = p.n;
+      const sw = (W - SEG_GAP * (n - 1)) / n;
+      for (let i = 0; i < n; i++) {
+        const s = bar(COL.attack, 23);
+        s.position.set(-W / 2 + i * (sw + SEG_GAP), yPulse, 0);
+        s.scale.set(sw, H_PULSE, 1);
+        g.add(s);
+        this.segs.push(s);
+      }
+      for (let i = 1; i < n; i++) {
+        const d = bar(COL.ink, 22);
+        d.position.set(-W / 2 + i * (sw + SEG_GAP) - SEG_GAP, yPulse, 0);
+        d.scale.set(SEG_GAP, H_PULSE, 1);
+        g.add(d);
+      }
+    }
+  }
+
+  setTeamColor(c: THREE.Color): void {
+    this.life.material.color.copy(c);
+  }
+
+  update(camera: THREE.Camera, wallMs: number): void {
+    const u = this.u;
+    this.group.quaternion.copy(camera.quaternion);
+    // Leben + Schild: ein Balken; voll = volles Leben + voller Schild
+    const hp = Math.max(0, u.hp / 1000);
+    const sp = Math.max(0, u.sp / 1000);
+    const total = Math.max(u.maxHp + u.maxSp, hp + sp);
+    const wl = (W * hp) / total;
+    const ws = (W * sp) / total;
+    this.life.scale.set(Math.max(0.0001, wl), H_LIFE, 1);
+    this.shield.position.x = -W / 2 + wl;
+    this.shield.scale.set(Math.max(0.0001, ws), H_LIFE, 1);
+    this.shield.visible = ws > 0.001;
+    // Puls
+    const p = u.def.weapon.pulse;
+    // Voll = bereit: die ganze Leiste leuchtet gelb, bis die Fähigkeit auslöst, und noch kurz danach
+    if (this.wasReady && !u.abilityReady) this.glowUntil = wallMs + 450;
+    this.wasReady = u.abilityReady;
+    const ready = u.abilityReady || wallMs < this.glowUntil;
+    const blink = 0.75 + 0.25 * Math.sin(wallMs / 90);
+    if (p.kind === 'attack') {
+      this.pulse.visible = false;
+      this.segs.forEach((s, i) => {
+        s.visible = ready || i < u.pulseCount;
+        if (ready) s.material.color.copy(this.readyCol).multiplyScalar(blink);
+        else s.material.color.setHex(COL.attack);
+      });
+      return;
+    }
+    let f: number;
+    if (ready) f = 1;
+    else if (p.kind === 'time') f = Math.max(0, Math.min(1, 1 - u.pulseTimerMs / p.ms)); // füllt sich von rechts nach links
+    else f = Math.max(0, Math.min(1, u.pulseCharge / p.trigger)); // füllt sich von links nach rechts
+    this.pulse.visible = f > 0.001;
+    this.pulse.scale.set(Math.max(0.0001, W * f), H_PULSE, 1);
+    // Timepuls wächst vom rechten Rand nach links, die anderen vom linken Rand nach rechts
+    this.pulse.position.x = p.kind === 'time' ? W / 2 - W * f : -W / 2;
+    if (ready) this.pulse.material.color.copy(this.readyCol).multiplyScalar(blink);
+    else this.pulse.material.color.copy(this.kindCol);
+  }
+}
