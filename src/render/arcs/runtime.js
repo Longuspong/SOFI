@@ -90,7 +90,7 @@ export class ArcRig {
     const rig = this, fx = o.fx, ns = (k) => `${rig.id}:${k}`;
     // Effekte: Schlüssel je Rig, damit sich gleiche ARCs nicht ihre Linien und Strahlen teilen
     const FX = Object.create(fx);
-    FX.line = (pts, col, width, dur, key = null) => fx.line(pts, col, width, dur, key == null ? null : ns(key));
+    FX.line = (pts, col, width, dur, key = null, alpha) => fx.line(pts, col, width, dur, key == null ? null : ns(key), alpha);
     FX.beam = (i, ...rest) => fx.beam(ns('beam' + i), ...rest);
     this.target = null;
     this.targets = [];

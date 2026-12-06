@@ -20,12 +20,18 @@ export function createFX(scene) {
     scene.add(g); return { g, oa, ob, om, cm, used: false };
   }
   const beamByKey = new Map();
-  function beam(key, from, to, r, col, core = PAL.light) {
+  function beam(key, from, to, r, col, core = PAL.light, o = {}) {
     let b = beamByKey.get(key);
     if (!b) { b = beams.find(x => !x.key) || (beams.push(beamObj()), beams[beams.length - 1]); b.key = key; beamByKey.set(key, b); }
     const d = to.clone().sub(from), len = d.length();
     b.used = true; b.g.visible = true; b.g.position.copy(from); b.g.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
     b.oa.scale.set(r, len, r); b.ob.scale.set(r, len, r); b.om.color.copy(col); b.cm.color.copy(core);
+    // Spiel: o.outline = false blendet den Tuschumriss aus (dünne Strahlen wirken sonst wie Stäbe)
+    // und lässt den hellen Kern durch einen halbdurchsichtigen Mantel leuchten
+    const thin = o.outline === false;
+    b.oa.children.forEach(c => { if (c.material === outlineMat) c.visible = !thin; });
+    b.om.transparent = thin; b.om.opacity = thin ? .85 : 1; b.om.depthWrite = !thin;
+    b.cm.transparent = thin; // Kern danach zeichnen (durchsichtige Objekte kommen nach den deckenden)
   }
   // Leuchtteilchen (Projektile, Funken, Blitze): kleine Körper mit Umriss
   function glowObj(shape, n) {
@@ -82,12 +88,13 @@ export function createFX(scene) {
     puff(pos, v, size = 1) { const p = puffs.find(x => x.t >= 1); if (!p) return; p.o.position.copy(pos); p.v.copy(v); p.t = 0; p.size = size; p.o.rotation.set(rnd(0, 3), rnd(0, 3), 0); },
     wave(pos, col, r = 1.5, dur = .7) { const w = waves.find(x => x.t >= 1) || waves[0]; w.m.position.set(pos.x, .012 + waves.indexOf(w) * .002, pos.z); w.mat.color.copy(col); w.t = 0; w.r = r; w.dur = dur; },
     // pts: Weltpunkte; key: dauerhafte Linie (jedes Bild neu setzen) oder null (verblasst in dur)
-    line(pts, col, width = 3, dur = .25, key = null) {
+    line(pts, col, width = 3, dur = .25, key = null, alpha = .999) {
       let l = key ? lines.find(x => x.key === key) : null;
       if (!l) l = lines.find(x => x.t >= 1 && !x.key) || lines[0];
       const L = []; for (let i = 0; i < pts.length - 1; i++) L.push(pts[i].x, pts[i].y, pts[i].z, pts[i + 1].x, pts[i + 1].y, pts[i + 1].z);
       l.m.geometry.dispose(); l.m.geometry = lineGeometry(L); l.mat.uniforms.uCol.value.copy(col); l.mat.uniforms.uW.value = width * (window.devicePixelRatio > 1 ? 2 : 1);
-      l.t = 0; l.dur = dur; l.key = key; l.used = true; l.m.visible = true; l.mat.uniforms.uA.value = .999;
+      l.t = 0; l.dur = dur; l.key = key; l.used = true; l.m.visible = true; l.mat.uniforms.uA.value = alpha; l.a0 = alpha;
+      l.mat.transparent = alpha < .999; l.mat.depthWrite = alpha >= .999;
     },
     zap(a, b, col, width = 3, dur = .2, jag = .12, n = 7) {
       const pts = [a.clone()]; for (let i = 1; i < n; i++) { const k = i / n; pts.push(a.clone().lerp(b, k).add(V(rnd(-jag, jag), rnd(-jag, jag), rnd(-jag, jag)))); } pts.push(b.clone());
@@ -127,7 +134,7 @@ export function createFX(scene) {
       for (const l of lines) {
         if (l.key) { if (!l.used) { l.m.visible = false; l.key = null; l.t = 1; } continue; }
         if (l.t >= 1) { l.m.visible = false; continue; }
-        l.t += dt / l.dur; l.mat.uniforms.uA.value = .999 * (1 - easeIn(clamp(l.t)));
+        l.t += dt / l.dur; l.mat.uniforms.uA.value = (l.a0 ?? .999) * (1 - easeIn(clamp(l.t)));
       }
       for (const s of shells) {
         if (s.t >= 1) { s.o.visible = false; continue; }

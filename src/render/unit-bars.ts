@@ -37,6 +37,9 @@ export class UnitBars {
   private readonly segs: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
   private readonly readyCol = new THREE.Color(COL.ready);
   private readonly kindCol: THREE.Color;
+  /** Fähigkeit ausgelöst: volle Leiste leuchtet noch kurz nach (Wandzeit in ms). */
+  private wasReady = false;
+  private glowUntil = 0;
 
   constructor(
     private readonly u: Unit,
@@ -101,7 +104,10 @@ export class UnitBars {
     this.shield.visible = ws > 0.001;
     // Puls
     const p = u.def.weapon.pulse;
-    const ready = u.abilityReady;
+    // Voll = bereit: die ganze Leiste leuchtet gelb, bis die Fähigkeit auslöst, und noch kurz danach
+    if (this.wasReady && !u.abilityReady) this.glowUntil = wallMs + 450;
+    this.wasReady = u.abilityReady;
+    const ready = u.abilityReady || wallMs < this.glowUntil;
     const blink = 0.75 + 0.25 * Math.sin(wallMs / 90);
     if (p.kind === 'attack') {
       this.pulse.visible = false;
@@ -114,10 +120,12 @@ export class UnitBars {
     }
     let f: number;
     if (ready) f = 1;
-    else if (p.kind === 'time') f = Math.max(0, Math.min(1, u.pulseTimerMs / p.ms)); // läuft von rechts nach links ab
+    else if (p.kind === 'time') f = Math.max(0, Math.min(1, 1 - u.pulseTimerMs / p.ms)); // füllt sich von rechts nach links
     else f = Math.max(0, Math.min(1, u.pulseCharge / p.trigger)); // füllt sich von links nach rechts
     this.pulse.visible = f > 0.001;
     this.pulse.scale.set(Math.max(0.0001, W * f), H_PULSE, 1);
+    // Timepuls wächst vom rechten Rand nach links, die anderen vom linken Rand nach rechts
+    this.pulse.position.x = p.kind === 'time' ? W / 2 - W * f : -W / 2;
     if (ready) this.pulse.material.color.copy(this.readyCol).multiplyScalar(blink);
     else this.pulse.material.color.copy(this.kindCol);
   }

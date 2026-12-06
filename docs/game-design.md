@@ -250,8 +250,8 @@ Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer un
 
 | Puls | Regel | Anzeige |
 |---|---|---|
-| **Attackpuls** | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Attackpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente** |
-| **Timepuls** | Klassischer Cooldown. Kein Animation-Cancel: Der laufende Angriff wird beendet, dann wird die Fähigkeit sauber ausgeführt. | **Leiste läuft von rechts nach links ab** |
+| **Attackpuls** | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Attackpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente, füllen sich von links nach rechts** |
+| **Timepuls** | Klassischer Cooldown. Kein Animation-Cancel: Der laufende Angriff wird beendet, dann wird die Fähigkeit sauber ausgeführt. | **Leiste füllt sich von rechts nach links** |
 | **Combatpuls** | Jeder eigene **Treffer** gibt *x*, jeder erlittene **Treffer** gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je ARC einstellbar. | **Leiste füllt sich von links nach rechts** |
 
 **Angriff und Treffer [FEST]** – zwei getrennte Begriffe:
@@ -267,6 +267,7 @@ Ergänzende Regeln:
 - Angriffstempo beschleunigt Hit- und Combatpuls, **nicht** den Timepuls. Timepuls-ARCs brauchen eigene Cooldown-Effekte.
 - Timepuls- und Combatpuls-Leiste werden zusätzlich leicht unterschiedlich eingefärbt.
 - Begriff „Puls“ ist bewusst getrennt von „Energieschaden“: Es gibt keine inhaltliche Verbindung.
+- **Volle Leiste [FEST, 6.12.2026]:** Ist die Leiste voll, sieht man das deutlich (die ganze Pulsleiste leuchtet gelb, `perfect-hit`), dann löst die Fähigkeit der Waffe aus; die volle Leiste leuchtet nach dem Auslösen noch kurz nach.
 
 ### 5.4 Schaden und Verteidigung
 
@@ -697,7 +698,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 **Leisten über dem ARC im Kampf [ENTWURF, 6.12.2026, zur Ansicht umgesetzt]:**
 - **Oben: Leben und Schild in einem Balken.** Leben in Teamfarbe von links, der Schild (`shield`) schließt direkt rechts an. Voller Balken = volles Leben + voller Schild; fehlender Anteil bleibt dunkel (`ink`).
-- **Darunter: der Puls** in der Anzeige aus 5.3: Attackpuls als Segmente (`pulse-attack`), Timepuls als Leiste, die von rechts nach links abläuft (`pulse-time`), Combatpuls als Leiste, die sich von links nach rechts füllt (`pulse-combat`). **Fähigkeit bereit:** die ganze Pulsleiste blinkt gelb (`perfect-hit`).
+- **Darunter: der Puls** in der Anzeige aus 5.3: Attackpuls als Segmente (`pulse-attack`), Timepuls als Leiste, die sich von rechts nach links füllt (`pulse-time`), Combatpuls als Leiste, die sich von links nach rechts füllt (`pulse-combat`). **Fähigkeit bereit:** die ganze Pulsleiste blinkt gelb (`perfect-hit`).
 - Die Leisten drehen sich immer zur Kamera und stehen knapp über dem Modell.
 
 **Offen für ein eigenes Gespräch [OFFEN, 6.12.2026]:**
