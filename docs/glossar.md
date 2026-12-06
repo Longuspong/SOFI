@@ -47,9 +47,10 @@
 | **Volltreffer** | **Perfect Hit** | Verstärkung um +100 % – je nach auslösender Regel für einen ganzen normalen Angriff (alle seine Treffer) oder für einen einzelnen Treffer. Skaliert keinen Statusschaden. Immer durch eine feste Regel ausgelöst, nie durch Zufall; es gibt keine Krit-Chance. Zwei Volltreffer auf einem Angriff = +200 %. | FEST |
 | **Waffenfähigkeit** | **Weapon Ability** | Fähigkeit der Waffe, ausgelöst durch den Puls. | FEST |
 | **Puls** | **Pulse** | Auslösemechanik der Waffenfähigkeit. Hat nichts mit Energieschaden zu tun. | FEST |
-| **Attackpuls** | **Attack Pulse** | Auslösen nach N Angriffen, die mindestens ein Ziel treffen. Anzeige: weiße Segmente, füllen sich von links nach rechts. (Früher „Hitpuls“.) | FEST |
+| **Attackpuls** | **Attack Pulse** | Auslösen nach N Angriffen, die mindestens ein Ziel treffen. Anzeige: weiße Segmente, füllen sich von links nach rechts. Während der Fähigkeits-Animation zählt nichts. (Früher „Hitpuls“.) | FEST |
+| **Fähigkeits-Animation** | **Ability Animation** | Zeit, in der ein ARC seine Fähigkeit ausführt (`animMs`, je Fähigkeit verschieden). Währenddessen kein Angriff, keine Bewegung, kein Attack- oder Combatpuls; ein verstärkter Angriff folgt erst danach. | FEST |
 | **Timepuls** | **Time Pulse** | Cooldown; laufender Angriff wird beendet, dann folgt die Fähigkeit. Anzeige: Leiste füllt sich von rechts nach links. | FEST |
-| **Combatpuls** | **Combat Pulse** | Eigener Treffer gibt x, erlittener Treffer gibt y, Auslösen bei z. Anzeige: Leiste füllt sich weiß von links nach rechts; während der Fähigkeits-Animation wird nichts gesammelt. | FEST |
+| **Combatpuls** | **Combat Pulse** | Eigener Treffer gibt x, erlittener Treffer gibt y, Auslösen bei z. Anzeige: Leiste füllt sich weiß von links nach rechts; während der Fähigkeits-Animation wird nichts gesammelt (siehe Fähigkeits-Animation). | FEST |
 | **Passive** | **Passive** | Identitätsmechanik des Typs. | FEST |
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
 | **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: schaltet alle wilden ARCs mit höchstens 30 % Integrität ab statt sie zu zerstören (×3 Fangchance). Abklingzeit 10 Kämpfe. | FEST (Werte Platzhalter) |

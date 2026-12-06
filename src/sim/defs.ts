@@ -23,7 +23,7 @@ export type AttackShape =
   | { kind: 'circle'; radius: number };
 
 /** Waffenfähigkeiten (einzige aktive Fähigkeit, 5.2). */
-/** Fähigkeit; animMs = Dauer der Fähigkeits-Animation (ms): so lange sammelt der Combatpuls nichts (5.3). */
+/** Fähigkeit; animMs = Dauer der Fähigkeits-Animation (ms): so lange greift der ARC nicht an, bewegt sich nicht und sammelt keinen Attack- oder Combatpuls (5.3). */
 export type AbilityDef = ({ animMs?: number }) & (
   | { kind: 'slam'; radius: number; damage: number; tauntMs: number }
   | { kind: 'overdrive'; durationMs: number; attackSpeedPm: number; hpCostPm: number }
