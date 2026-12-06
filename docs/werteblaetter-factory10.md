@@ -94,7 +94,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 **Typ Sniper**
 - Passive *Zielerfassung:* Der erste Schuss auf ein neues Ziel ist ein **Volltreffer**.
-- Verhalten: Zielwahl Support > Specialist > DPS; bleibt auf maximaler Reichweite (weicht zurück, wenn das Ziel näher als Reichweite − 1 kommt). *(6.12.2026: Reichweite 7 → 9, damit Sniper, Lancer und Supports deutlich verschieden weit stehen.)*
+- Verhalten: Zielwahl Support > Specialist > DPS; bleibt auf maximaler Reichweite; weicht nur bei Gefahr zurück (Game-Design, Klassen-Schablonen: „Ausweichen bei Gefahr“).
 - Körper: humanoid, schlank, **kniet** beim Schießen (kein Stützbein; 6.12.2026 entfernt, das Knien reicht). Typ-Aufbau: Zielsensor am Kopf (zeigt die Ziellinie). Anbaupunkt: **beide Hände** (langes Zweihandmodul).
 
 **Battleframes** (DPS: standfest ↔ Glaskanone)
@@ -107,7 +107,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Rüstung | 25 | 10 | 5 |
 
 **Signaturwaffe „Bolzengewehr“**
-- kinetisch · Kugel · Reichweite 9 · Attackspeed 30 · 170 Schaden (= 51/s) · **Durchdringung 20**
+- kinetisch · Kugel · Reichweite 7 · Attackspeed 30 · 170 Schaden (= 51/s) · **Durchdringung 20**
 - Puls: **Attackpuls 4**
 - Fähigkeit **Präzisionsschuss:** Der nächste normale Angriff ist ein Volltreffer. Zusammen mit der Passive: zweiter Volltreffer auf dasselbe Ziel bzw. doppelter Volltreffer (+200 %) beim ersten Schuss auf ein neues Ziel.
 - Modul: langes Gewehr, ein Schuss, Mündungsfeuer und Knall.
@@ -135,7 +135,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Rüstung | 25 | 10 | 5 |
 
 **Signaturwaffe „Schneidlaser“**
-- Energie · Laser (Aufbauzeit 0,4 s) · trifft **alle Gegner in einer Linie** bis Reichweite 6 · Attackspeed 50 · 30 Schaden (= 15/s je Ziel) · **Element Feuer, Elementarwert 25** (Burnout = MVP-Element)
+- Energie · Laser (Aufbauzeit 0,4 s) · trifft **alle Gegner in einer Linie** bis Reichweite 5 · Attackspeed 50 · 30 Schaden (= 15/s je Ziel) · **Element Feuer, Elementarwert 25** (Burnout = MVP-Element)
 - Puls: **Timepuls 8 s**
 - Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
 - Modul: Laserkopf auf der Schulter. Optik **[FEST, 6.12.2026]:** Normalangriff als **Energiekugel** (lädt 0,4 s an der Linse, fliegt dann schnell zum Ziel; keine Bodenlinie mehr). Dauerschnitt als **dicker Dauerstrahl in Orange** statt Rot.
@@ -162,7 +162,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Rüstung | 30 | 20 | 5 |
 
 **Signaturwaffe „Nietpistole“**
-- kinetisch · Bolzen · Reichweite 4 · Attackspeed 100 · 30 Schaden (= 30/s)
+- kinetisch · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
 - Puls: **Timepuls 10 s**
 - Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **180 Schildgabe** (5.12.2026: vorher 300) und **4 s lang +20 Shieldgate**.
 - Modul: kurze, klobige Pistole.
@@ -189,7 +189,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Rüstung | 30 | 20 | 5 |
 
 **Signaturwaffe „Schnellnagler“**
-- kinetisch · Bolzen · Reichweite 4 · Attackspeed 150 · 20 Schaden (= 30/s)
+- kinetisch · Bolzen · Reichweite 3 · Attackspeed 150 · 20 Schaden (= 30/s)
 - Puls: **Attackpuls 6**
 - Fähigkeit **Turbo:** 4 s lang für Verbündete im Radius 3: **+25 % Attackspeed, +30 % Bewegungstempo**.
 - Modul: kompakter Nagler mit Trommel.

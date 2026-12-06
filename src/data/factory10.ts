@@ -122,7 +122,7 @@ export const KALIBER: ArcDef = {
     name: 'Bolzengewehr',
     damageType: 'kinetic',
     delivery: 'bullet',
-    range: 9000, // 6.12.2026: 7 → 9, deutlicher Abstand zu Lancer (6) und Supports (4)
+    range: 7000, // Richtwert Sniper 7 (6.12.2026)
     attackSpeed: 30,
     damage: dmg(170),
     penetration: 20,
@@ -145,7 +145,7 @@ export const HYSTERIO: ArcDef = {
     name: 'Schneidlaser',
     damageType: 'energy',
     delivery: 'laser',
-    range: 6000,
+    range: 5000, // Richtwert Energie-DPS 5 (6.12.2026)
     attackSpeed: 50,
     damage: dmg(30),
     windupMs: 0,
@@ -168,7 +168,7 @@ export const TROMBUS: ArcDef = {
     name: 'Nietpistole',
     damageType: 'kinetic',
     delivery: 'bolt',
-    range: 4000,
+    range: 3000, // Richtwert Support 3 (6.12.2026)
     attackSpeed: 100,
     damage: dmg(30),
     windupMs: 150, // PH
@@ -190,7 +190,7 @@ export const ROTOR: ArcDef = {
     name: 'Schnellnagler',
     damageType: 'kinetic',
     delivery: 'bolt',
-    range: 4000,
+    range: 3000, // Richtwert Support 3 (6.12.2026)
     attackSpeed: 150,
     damage: dmg(20),
     windupMs: 100, // PH

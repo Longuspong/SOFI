@@ -164,7 +164,7 @@ export const CHLORA: ArcDef = {
     name: 'Photonenpistole',
     damageType: 'energy',
     delivery: 'bolt',
-    range: 4000,
+    range: 3000, // Richtwert Support 3 (6.12.2026)
     attackSpeed: 100,
     damage: dmg(30),
     windupMs: 150, // PH
@@ -186,7 +186,7 @@ export const BLOOM: ArcDef = {
     name: 'Pollenwerfer',
     damageType: 'kinetic',
     delivery: 'bolt',
-    range: 4000,
+    range: 3000, // Richtwert Support 3 (6.12.2026)
     attackSpeed: 120,
     damage: dmg(25),
     windupMs: 150, // PH

@@ -525,6 +525,8 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 | **Support** | 1750 | 30 (+ Wirkung aus Fähigkeit/Passive) | 120 | 20 |
 | **Specialist** | keine Schablone; Vergleich mit der nächstliegenden Klasse | | | |
 
+- **Reichweiten-Richtwerte [FEST, 6.12.2026]:** Fernkampf-Supports ca. **3** Felder (später ggf. Nahkampfwaffen), Energie-DPS/„Mages“ ca. **5**, Sniper-artige Langstrecke ca. **7**. Gleiche Abstände sind nicht verboten; der Rest wird über die Waffen gebalanct.
+- **Ausweichen bei Gefahr [FEST, 6.12.2026; Werte PH]:** Fernkämpfer mit „bleibt auf maximaler Reichweite“ laufen **nicht** ständig zurück. Sie weichen nur aus, wenn ein Gegner, der sie als Ziel hat, auf **2 Felder** heran ist, mit **halbem Tempo** und nur so weit, wie ihr eigenes Ziel in Reichweite bleibt (sie lassen sich nicht beliebig zurückdrängen).
 - **Maßstab [FEST]:** Die ARCs sollen Zeit haben, sich zu prügeln und ihre Fähigkeiten mehrmals zu zünden. Richtwert: Ein DPS hält gegen einen gleichwertigen DPS ca. **20 s**, ein Frontliner gegen einen DPS deutlich länger.
 - **Treffergröße:** Ein einzelner Treffer soll nicht unter ca. **20 Schaden** liegen, damit Prozent-Effekte (−5 %, +20 %) trotz Rundung pro Treffer genau bleiben. Schnelle Waffen bekommen deshalb eher mehr Treffer pro Angriff als winzige Einzeltreffer.
 

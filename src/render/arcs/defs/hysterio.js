@@ -77,7 +77,7 @@ export default {
   pulse: { kind: 'time', max: 8, start: 3 },
   targets: [{ kind: 'enemy', x: .15, z: 2.0 }, { kind: 'enemy', x: .3, z: 2.9 }, { kind: 'enemy', x: .45, z: 3.8 }, { kind: 'enemy', x: .6, z: 4.7 }],
   view: { at: [0, .9, 1.4], span: 4.6 },
-  note: 'Bündelung: jeder weitere Gegner in der Linie verstärkt jeden Treffer um 10 % (höchstens +40 %). Der Normalangriff ist eine Energiekugel, der Dauerschnitt ein dicker Strahl. Abstände verkürzt (Reichweite 6).',
+  note: 'Bündelung: jeder weitere Gegner in der Linie verstärkt jeden Treffer um 10 % (höchstens +40 %). Der Normalangriff ist eine Energiekugel, der Dauerschnitt ein dicker Strahl. Abstände verkürzt (Reichweite 5).',
   states: [{ key: 'line', label: 'Gegner in Linie', min: 1, max: 4, step: 1, value: 3, thumb: 'element-fire', fmt: v => `${v} · Bündelung +${Math.min(40, (v - 1) * 10)} %` }],
   build(ctx) {
     const { seg, anchor, H, FR, RC, A, F } = ctx;
