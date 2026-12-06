@@ -86,7 +86,7 @@ export const MOLOK: ArcDef = {
     windupMs: 300, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'combat', perHitDealt: 10, perHitTaken: 5, trigger: 100 },
-    ability: { kind: 'slam', radius: 1500, damage: dmg(40), tauntMs: 2000 },
+    ability: { kind: 'slam', radius: 1500, damage: dmg(40), tauntMs: 2000, animMs: 1500 }, // Stanzschlag-Animation 1,5 s
   },
 };
 
@@ -107,7 +107,7 @@ export const KINGX: ArcDef = {
     windupMs: 200, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 5 },
-    ability: { kind: 'overdrive', durationMs: 4000, attackSpeedPm: 500, hpCostPm: 80 },
+    ability: { kind: 'overdrive', durationMs: 4000, attackSpeedPm: 500, hpCostPm: 80, animMs: 400 },
   },
 };
 
@@ -130,7 +130,7 @@ export const KALIBER: ArcDef = {
     projectileSpeed: 30000, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 4 },
-    ability: { kind: 'nextAttackPerfect' },
+    ability: { kind: 'nextAttackPerfect', animMs: 900 },
   },
 };
 
@@ -175,7 +175,7 @@ export const TROMBUS: ArcDef = {
     projectileSpeed: 12000, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'time', ms: 10000 },
-    ability: { kind: 'sealShield', amount: 180, shieldgate: 20, durationMs: 4000 },
+    ability: { kind: 'sealShield', amount: 180, shieldgate: 20, durationMs: 4000, animMs: 1200 },
   },
 };
 
@@ -197,7 +197,7 @@ export const ROTOR: ArcDef = {
     projectileSpeed: 12000, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 6 },
-    ability: { kind: 'turbo', radius: 3000, durationMs: 4000, attackSpeedPm: 250, moveSpeedPm: 300 },
+    ability: { kind: 'turbo', radius: 3000, durationMs: 4000, attackSpeedPm: 250, moveSpeedPm: 300, animMs: 400 },
   },
 };
 

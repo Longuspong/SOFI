@@ -84,7 +84,7 @@ export const BAOBAB: ArcDef = {
     windupMs: 300, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'time', ms: 9000 },
-    ability: { kind: 'rootDown', durationMs: 4000, sharePm: 500, damageReductionPm: 250 },
+    ability: { kind: 'rootDown', durationMs: 4000, sharePm: 500, damageReductionPm: 250, animMs: 400 },
   },
 };
 
@@ -105,7 +105,7 @@ export const TENDRIL: ArcDef = {
     windupMs: 250, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 4 },
-    ability: { kind: 'reelIn', pullDistance: 3000, tauntMs: 3000 },
+    ability: { kind: 'reelIn', pullDistance: 3000, tauntMs: 3000, animMs: 1300 },
   },
 };
 
@@ -127,7 +127,7 @@ export const ZENITH: ArcDef = {
     shape: { kind: 'single' },
     element: { element: 'fire', power: 15 },
     pulse: { kind: 'time', ms: 10000 },
-    ability: { kind: 'focalPoint', durationMs: 3000, attackSpeedPm: 500 },
+    ability: { kind: 'focalPoint', durationMs: 3000, attackSpeedPm: 500, animMs: 550 },
   },
 };
 
@@ -149,7 +149,7 @@ export const FLARE: ArcDef = {
     projectileSpeed: 14000, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'time', ms: 7000 },
-    ability: { kind: 'chain', damage: dmg(80), jumps: 2, jumpRange: 2000 },
+    ability: { kind: 'chain', damage: dmg(80), jumps: 2, jumpRange: 2000, animMs: 1000 },
   },
 };
 
@@ -171,7 +171,7 @@ export const CHLORA: ArcDef = {
     projectileSpeed: 14000, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 5 },
-    ability: { kind: 'photosynthesis', multiplierPm: 1500 },
+    ability: { kind: 'photosynthesis', multiplierPm: 1500, animMs: 1000 },
   },
 };
 
@@ -193,7 +193,7 @@ export const BLOOM: ArcDef = {
     projectileSpeed: 12000, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 6 },
-    ability: { kind: 'bloom' },
+    ability: { kind: 'bloom', animMs: 800 },
   },
 };
 

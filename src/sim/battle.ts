@@ -89,6 +89,8 @@ export interface Unit {
   pulseCount: number;
   pulseTimerMs: number;
   pulseCharge: number;
+  /** Bis hierhin (ms) läuft die Fähigkeits-Animation: kein Angriff, keine Bewegung, kein Attack- oder Combatpuls (5.3). */
+  abilityAnimUntilMs: number;
   abilityReady: boolean;
   nextAttackPerfect: boolean;
   lastShotTargetId: number | null;
@@ -273,6 +275,7 @@ export function createBattle(setup: BattleSetup): Battle {
         pulseCount: 0,
         pulseTimerMs: w.pulse.kind === 'time' ? w.pulse.ms : 0,
         pulseCharge: 0,
+        abilityAnimUntilMs: 0,
         abilityReady: false,
         nextAttackPerfect: false,
         lastShotTargetId: null,
@@ -487,7 +490,7 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
   }
   const moves: { u: Unit; dx: number; dy: number }[] = [];
   for (const u of b.units) {
-    if (!u.alive || u.windup || u.channel) continue;
+    if (!u.alive || u.windup || u.channel || now < u.abilityAnimUntilMs) continue;
     const goal = moveGoal(b, u);
     if (!goal) continue;
     const d = dist(u.x, u.y, goal.x, goal.y);
@@ -610,9 +613,14 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
     if (u.abilityReady && !u.windup && tryCastAbility(b, u, now, hits)) {
       u.abilityReady = false;
       if (w.pulse.kind === 'time') u.pulseTimerMs = w.pulse.ms;
+      const ch = u.channel as Unit['channel']; // von tryCastAbility gesetzt (Strahl)
+      u.abilityAnimUntilMs = now + (w.ability.animMs ?? (ch ? ch.endMs - now : 0));
       b.events.push({ t: 'ability', ms: now, unitId: u.id, kind: w.ability.kind });
       if (u.channel) continue;
     }
+
+    // Während der Fähigkeits-Animation wird nicht angegriffen; ein verstärkter Angriff (Kaliber) folgt erst danach (5.3)
+    if (now < u.abilityAnimUntilMs) continue;
 
     // Normaler Angriff
     if (u.windup) {
@@ -834,6 +842,7 @@ function chargePulses(b: Battle, u: Unit, p: Extract<PassiveDef, { kind: 'pulseC
     if (!al.alive || al.side !== u.side || dist(u.x, u.y, al.x, al.y) > p.radius || al.abilityReady) continue;
     const pulse = al.def.weapon.pulse;
     if (pulse.kind === 'attack') {
+      if (b.ms < al.abilityAnimUntilMs) continue;
       al.pulseCount += p.attack;
       if (al.pulseCount >= pulse.n) {
         al.pulseCount = 0;
@@ -842,7 +851,7 @@ function chargePulses(b: Battle, u: Unit, p: Extract<PassiveDef, { kind: 'pulseC
     } else if (pulse.kind === 'time') {
       al.pulseTimerMs -= p.timeMs;
       if (al.pulseTimerMs <= 0) al.abilityReady = true;
-    } else {
+    } else if (b.ms >= al.abilityAnimUntilMs) {
       al.pulseCharge += p.combat;
       if (al.pulseCharge >= pulse.trigger) {
         al.pulseCharge = 0;
@@ -944,7 +953,7 @@ function phaseImpacts(b: Battle, now: number, hits: Hit[]): void {
       n = 1;
     }
     // Attackpuls zählt Angriffe, die mindestens ein Ziel treffen
-    if (n > 0 && w.pulse.kind === 'attack' && a.alive && !a.abilityReady) {
+    if (n > 0 && w.pulse.kind === 'attack' && a.alive && !a.abilityReady && now >= a.abilityAnimUntilMs) {
       a.pulseCount++;
       if (a.pulseCount >= w.pulse.n) {
         a.pulseCount = 0;
@@ -1076,7 +1085,7 @@ function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
     const t = h.target;
     // Combatpuls: eigener Treffer +x, erlittener Treffer +y
     const pa = a.def.weapon.pulse;
-    if (pa.kind === 'combat' && a.alive && !a.abilityReady) {
+    if (pa.kind === 'combat' && a.alive && !a.abilityReady && now >= a.abilityAnimUntilMs) {
       a.pulseCharge += pa.perHitDealt;
       if (a.pulseCharge >= pa.trigger) {
         a.pulseCharge = 0;
@@ -1085,7 +1094,7 @@ function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
     }
     if (t.hp <= 0) continue; // Effekte auf das tote Ziel lösen nicht aus
     const pt = t.def.weapon.pulse;
-    if (pt.kind === 'combat' && !t.abilityReady) {
+    if (pt.kind === 'combat' && !t.abilityReady && now >= t.abilityAnimUntilMs) {
       t.pulseCharge += pt.perHitTaken;
       if (t.pulseCharge >= pt.trigger) {
         t.pulseCharge = 0;

@@ -94,6 +94,45 @@ describe('Pulse und Fähigkeiten', () => {
     step(b);
     expect(b.units[1]!.taunt?.byId).toBe(0);
   });
+
+  it('Combatpuls sammelt nichts, solange die Fähigkeits-Animation läuft (5.3)', () => {
+    const b = createBattle({ seed: 1, sides: [[at(MOLOK, 'balanced')], [at(KINGX, 'balanced')]] });
+    runUntil(b, () => b.events.some((e) => e.t === 'ability' && e.unitId === 0));
+    const molok = b.units[0]!;
+    const castMs = b.events.find((e) => e.t === 'ability' && e.unitId === 0)!.ms;
+    expect(molok.abilityAnimUntilMs).toBe(castMs + MOLOK.weapon.ability.animMs!);
+    const seen = b.events.length;
+    while (b.ms < molok.abilityAnimUntilMs && !b.outcome) {
+      step(b);
+      expect(molok.pulseCharge).toBe(0);
+    }
+    const hitsDuringLock = b.events.slice(seen).filter((e) => e.t === 'hit' && (e.attackerId === 0 || e.targetId === 0)).length;
+    expect(hitsDuringLock).toBeGreaterThan(0); // es gab Treffer, sie zählten nur nicht
+  });
+
+  it('Während der Fähigkeits-Animation wird nicht angegriffen und nicht bewegt (5.3)', () => {
+    const b = createBattle({ seed: 1, sides: [[at(MOLOK, 'balanced')], [at(KINGX, 'balanced')]] });
+    runUntil(b, () => b.events.some((e) => e.t === 'ability' && e.unitId === 0));
+    const molok = b.units[0]!;
+    const seen = b.events.length;
+    const x = molok.x, y = molok.y;
+    while (b.ms < molok.abilityAnimUntilMs && !b.outcome) {
+      step(b);
+      expect(molok.windup).toBeNull();
+      expect([molok.x, molok.y]).toEqual([x, y]);
+    }
+    expect(b.events.slice(seen).some((e) => e.t === 'fire' && e.attackerId === 0)).toBe(false);
+  });
+
+  it('Kalibers verstärkter Schuss folgt erst nach der Animation (5.3)', () => {
+    const b = createBattle({ seed: 1, sides: [[at(KALIBER, 'balanced')], [at(MOLOK, 'heavy')]] });
+    runUntil(b, () => b.events.some((e) => e.t === 'ability' && e.unitId === 0));
+    const castMs = b.events.find((e) => e.t === 'ability' && e.unitId === 0)!.ms;
+    runUntil(b, () => b.events.some((e) => e.t === 'fire' && e.attackerId === 0 && e.ms > castMs));
+    const shot = b.events.find((e) => e.t === 'fire' && e.attackerId === 0 && e.ms > castMs)!;
+    expect(shot.ms).toBeGreaterThanOrEqual(castMs + KALIBER.weapon.ability.animMs!);
+    expect(shot.t === 'fire' && shot.perfect).toBe(true);
+  });
 });
 
 describe('Kampfende (5.6)', () => {

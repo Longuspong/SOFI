@@ -250,9 +250,9 @@ Jede Waffe hat **genau einen** Puls-Typ. Damit lassen sich schnelle Angreifer un
 
 | Puls | Regel | Anzeige |
 |---|---|---|
-| **Attackpuls** | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Attackpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente, füllen sich von links nach rechts** |
+| **Attackpuls** | Fähigkeit löst nach **N Angriffen** aus, die mindestens ein Ziel treffen (Attackpuls 4 = nach 4 solchen Angriffen). Gezählt werden **Angriffe, nicht Treffer** (siehe unten). | **Segmente, füllen sich weiß von links nach rechts** |
 | **Timepuls** | Klassischer Cooldown. Kein Animation-Cancel: Der laufende Angriff wird beendet, dann wird die Fähigkeit sauber ausgeführt. | **Leiste füllt sich von rechts nach links** |
-| **Combatpuls** | Jeder eigene **Treffer** gibt *x*, jeder erlittene **Treffer** gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je ARC einstellbar. | **Leiste füllt sich von links nach rechts** |
+| **Combatpuls** | Jeder eigene **Treffer** gibt *x*, jeder erlittene **Treffer** gibt *y*. Bei *z* löst die Fähigkeit aus. *x, y, z* sind je ARC einstellbar. | **Leiste füllt sich weiß von links nach rechts** |
 
 **Angriff und Treffer [FEST]** – zwei getrennte Begriffe:
 - **Angriff** = eine Angriffsaktion. Eine Salve (z. B. drei Stiche) und ein Flächenschuss sind jeweils **ein** Angriff.
@@ -267,7 +267,9 @@ Ergänzende Regeln:
 - Angriffstempo beschleunigt Hit- und Combatpuls, **nicht** den Timepuls. Timepuls-ARCs brauchen eigene Cooldown-Effekte.
 - Timepuls- und Combatpuls-Leiste werden zusätzlich leicht unterschiedlich eingefärbt.
 - Begriff „Puls“ ist bewusst getrennt von „Energieschaden“: Es gibt keine inhaltliche Verbindung.
-- **Volle Leiste [FEST, 6.12.2026]:** Ist die Leiste voll, sieht man das deutlich (die ganze Pulsleiste leuchtet gelb, `perfect-hit`), dann löst die Fähigkeit der Waffe aus; die volle Leiste leuchtet nach dem Auslösen noch kurz nach.
+- **Volle Leiste [FEST, 6.12.2026]:** Ist die Leiste voll, sieht man das deutlich, dann löst die Fähigkeit der Waffe aus. Timepuls: die Leiste blinkt gelb (`perfect-hit`). Attack- und Combatpuls (weiß): die Leiste leuchtet kurz auf (gelber Lichtschein). Nach dem Auslösen klingt das Leuchten kurz nach.
+- **Fähigkeits-Animation [FEST, 6.12.2026]:** Solange die Animation einer Fähigkeit läuft, greift der ARC **nicht an** (kein neuer Angriff, kein Ausholen), bewegt sich nicht und sammelt **weder Attack- noch Combatpuls** (auch nicht über den Pulsar). Ist die Fähigkeit ein verstärkter Angriff (Kaliber: nächster Schuss Volltreffer), folgt dieser Angriff erst **nach** der Animation. Der Timepuls läuft während der Animation normal weiter. Die Dauer hängt von der Fähigkeit ab und steht als `animMs` in den Spieldaten; Strahl-Fähigkeiten (Hysterio) sperren für die Dauer des Strahls.
+  - Dauern: Molok 1,5 s · Tendril 1,3 s · Trombus 1,2 s · Flare 1,0 s · Chlora 1,0 s · Kaliber 0,9 s · Bloom 0,8 s · Zenith 0,55 s · Kingx, Rotor, Baobab 0,4 s (Verstärkungen: nur das kurze Aktivieren sperrt, die Wirkung läuft danach weiter).
 
 ### 5.4 Schaden und Verteidigung
 
@@ -698,13 +700,13 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 **Leisten über dem ARC im Kampf [ENTWURF, 6.12.2026, zur Ansicht umgesetzt]:**
 - **Oben: Leben und Schild in einem Balken.** Leben in Teamfarbe von links, der Schild (`shield`) schließt direkt rechts an. Voller Balken = volles Leben + voller Schild; fehlender Anteil bleibt dunkel (`ink`).
-- **Darunter: der Puls** in der Anzeige aus 5.3: Attackpuls als Segmente (`pulse-attack`), Timepuls als Leiste, die sich von rechts nach links füllt (`pulse-time`), Combatpuls als Leiste, die sich von links nach rechts füllt (`pulse-combat`). **Fähigkeit bereit:** die ganze Pulsleiste blinkt gelb (`perfect-hit`).
+- **Darunter: der Puls** in der Anzeige aus 5.3: Attackpuls als weiße Segmente, Combatpuls als weiße Leiste (beide von links nach rechts, auf dunklem Grund), Timepuls als lila Leiste, die sich von rechts nach links füllt (`pulse-time`). **Volle Leiste:** siehe 5.3.
 - Die Leisten drehen sich immer zur Kamera und stehen knapp über dem Modell.
 
 **Offen für ein eigenes Gespräch [OFFEN, 6.12.2026]:**
 - Arena: Form und Funktion.
 - Die Kämpfe selbst (Ablauf, Gefühl).
-- Optische Hürden: Wann ein ARC eine **Fähigkeit** einsetzt, ist schwer zu erkennen; ebenso **Reparatur** und andere Fähigkeitswirkungen. Trombus' **Schildgabe** soll den ganzen ARC umhüllen, nicht nur den Bauch.
+- Optische Hürden: Wann ein ARC eine **Fähigkeit** einsetzt, ist schwer zu erkennen; ebenso **Reparatur** und andere Fähigkeitswirkungen. (Erledigt 6.12.2026: Trombus' **Schildgabe** umhüllt den ganzen ARC und wandert mit ihm.)
 
 ---
 
