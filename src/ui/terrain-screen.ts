@@ -1,4 +1,4 @@
-// Terrain-Screen: Einsatz in einem Areal. Entlang der Pfade fliegen, Ressourcen sammeln, Rudel bekämpfen.
+// Terrain-Screen: Einsatz in einem Areal. Frei fliegen, Ressourcen sammeln; Rudel, die das Schiff sehen, kommen näher → Kampf.
 // Abnutzung (ENTWURF): Leben bleibt zwischen den Kämpfen beschädigt, ausgefallene ARCs fehlen bis zum Hangar.
 import type { Placement } from '../sim/battle';
 import { autoFormation } from '../sim/formation';
@@ -19,6 +19,7 @@ import {
   generateAreal,
   packCount,
   REVIER,
+  SIGHT,
   ZONE_LOOT_PM,
   ZONE_NAMES,
   type ArealDef,
@@ -71,6 +72,7 @@ export function enterAreal(def: ArealDef): void {
     view = new TerrainView($<HTMLCanvasElement>('terrain-view'));
     view.onArrive = (n) => arrive(n);
     view.onCollect = (n) => collect(n);
+    view.onContact = (n) => contact(n);
   }
   if (!s.mission || s.mission.arealId !== def.id) startMission(s, def.id);
   progress(s, def);
@@ -190,7 +192,42 @@ function arrive(n: TerrainNode | null): void {
   const s = game();
   s.mission!.ship = view!.shipXZ;
   save();
-  if (n && n.kind === 'pack') showPack(n);
+  // Bei einem Rudel: stehen bleiben – es hat das Schiff gesehen und kommt heran (Sichtweite)
+}
+
+/** Ein Rudel hat das Schiff erreicht: kämpfen oder abdrehen. */
+function contact(n: TerrainNode): void {
+  if (n.kind !== 'pack') return;
+  const s = game();
+  s.mission!.ship = view!.shipXZ;
+  save();
+  showPack(n, true);
+}
+
+/** Abdrehen: aus der Sichtweite des Rudels fliegen; es lässt das Schiff dabei kurz in Ruhe. */
+function retreat(n: PackNode): void {
+  const from = view!.shipXZ;
+  let dx = from.x - n.x;
+  let dz = from.z - n.z;
+  const d = Math.hypot(dx, dz) || 1;
+  dx /= d;
+  dz /= d;
+  const d2 = done(game());
+  view!.ignore(n.id, 6);
+  for (const turn of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, Math.PI]) {
+    const c = Math.cos(turn);
+    const sn = Math.sin(turn);
+    const rx = dx * c - dz * sn;
+    const rz = dx * sn + dz * c;
+    const tx = n.x + rx * (SIGHT + 2.5);
+    const tz = n.z + rz * (SIGHT + 2.5);
+    if (blockedAt(map!, tx, tz)) continue;
+    const path = findPath(map!, nav!, from, { x: tx, z: tz }, d2);
+    if (path) {
+      view!.flyRoute(path, null);
+      return;
+    }
+  }
 }
 
 /** Traktorstrahl bzw. Bergbaulaser hat eine Ressource eingesammelt. */
@@ -224,7 +261,7 @@ function wearText(n: PackNode): string {
   return `Verschleiß ${n.wear} % – das Rudel startet mit ${100 - n.wear} % Leben`;
 }
 
-function showPack(n: PackNode): void {
+function showPack(n: PackNode, met = false): void {
   const enemy = packPlacements(n);
   const types = new Set(n.members.map((m) => m.arcId)).size;
   const size = Math.min(FIGHT_MAX, n.members.length);
@@ -235,12 +272,18 @@ function showPack(n: PackNode): void {
     h('div', { class: 'list' }, ...enemy.map((e) => h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `${e.arc.name} · ${FRAME_NAMES[e.frame]}`), h('div', { class: 'sub' }, h('span', { class: `chip cls-${e.arc.type.arcClass}` }, CLASS_NAMES[e.arc.type.arcClass]), ` ${e.arc.type.name}`))))),
     h('p', { class: 'muted' }, 'Aufstellung des Rudels (unten = vorn):'),
     formationSvg(enemy.map((e, i) => ({ key: i, col: e.col, row: e.row, label: e.arc.name.slice(0, 5), cls: e.arc.type.arcClass })), { enemy: true }),
-    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => pickFighters(n, enemy, size) }, `Kampf (${size} gegen ${n.members.length})`)),
+    h('p', { class: 'muted' }, met ? 'Das Rudel hat dich gestellt. Kämpfen oder abdrehen?' : 'Kommst du in Sichtweite, bemerkt dich das Rudel und kommt heran.'),
+    h(
+      'div',
+      { class: 'actions' },
+      met ? h('button', { onclick: () => (closeModal(), retreat(n)) }, 'Abdrehen') : h('button', { onclick: closeModal }, 'Weiterfliegen'),
+      h('button', { class: 'primary', onclick: () => pickFighters(n, enemy, size, met) }, `Kampf (${size} gegen ${n.members.length})`),
+    ),
   );
 }
 
 /** Kämpfer wählen: so viele wie das Rudel groß ist (höchstens 5), aus den einsatzbereiten ARCs. */
-function pickFighters(n: PackNode, enemy: Placement[], size: number): void {
+function pickFighters(n: PackNode, enemy: Placement[], size: number, met = false): void {
   const s = game();
   if (ready(s).length === 0) {
     toast('Keine einsatzbereiten ARCs – zurück zum Hangar');
@@ -280,7 +323,7 @@ function pickFighters(n: PackNode, enemy: Placement[], size: number): void {
       h('h3', {}, `Kämpfer wählen (${picked.size}/${size})`),
       h('p', { class: 'muted' }, 'Leben bleibt im Einsatz beschädigt, der Schild lädt sich voll auf. Repariert wird erst im Hangar.'),
       h('div', { class: 'list' }, ...rows),
-      h('div', { class: 'actions' }, h('button', { onclick: () => showPack(n) }, 'Zurück'), h('button', { class: 'primary', disabled: picked.size === 0, onclick: () => (closeModal(), fight(n, enemy, [...picked])) }, 'Aufstellen')),
+      h('div', { class: 'actions' }, h('button', { onclick: () => showPack(n, met) }, 'Zurück'), h('button', { class: 'primary', disabled: picked.size === 0, onclick: () => (closeModal(), fight(n, enemy, [...picked])) }, 'Aufstellen')),
     );
   };
   draw();
@@ -328,6 +371,7 @@ function fight(n: PackNode, enemy: Placement[], uids: number[]): void {
     onEnd: ({ battle, usedRebond, retreated }) => {
       if (retreated) {
         showTerrain();
+        retreat(n);
         return;
       }
       const won = battle.outcome === 'victory';
@@ -383,6 +427,7 @@ function fight(n: PackNode, enemy: Placement[], uids: number[]): void {
         return;
       }
       showTerrain();
+      if (!won) retreat(n); // verloren: das Schiff zieht sich aus der Sichtweite zurück
       showResult(won, battle.ms, rewards, shutDown.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: false });
     },
   });
@@ -412,7 +457,10 @@ function showResult(
 }
 
 export function terrainTick(now: number, dt: number): void {
-  if (active && view) view.render(dt, now);
+  if (active && view) {
+    view.paused = !$('modal').hidden; // Menü offen: Rudel warten
+    view.render(dt, now);
+  }
 }
 
 export const ALL_AREALS = AREALS;

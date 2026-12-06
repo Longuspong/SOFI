@@ -97,12 +97,13 @@ describe('Welt', () => {
       const b = generateAreal(def, arealSeed(s, def));
       expect(a).toEqual(b);
       const packs = a.nodes.filter((n) => n.kind === 'pack');
-      expect(packs.length).toBeGreaterThanOrEqual(7); // drei Riegel à 2 + Kern
+      expect(packs.length).toBeGreaterThanOrEqual(12); // Pässe 2+3+1, Engstelle, Seitental, streifende, Kern
       for (const p of packs) {
         if (p.kind !== 'pack') continue;
-        const [lo, hi] = def.packSize[p.zone]!;
-        expect(p.members.length).toBeGreaterThanOrEqual(lo);
-        expect(p.members.length).toBeLessThanOrEqual(Math.min(hi, FIGHT_MAX));
+        // Größe aus dem Profil des Areals (Gewicht > 0) bzw. Kern-Größe
+        if (p.zone === 3) expect(p.members.length).toBe(def.coreSize);
+        else expect(def.sizeWeights[p.members.length - 1]).toBeGreaterThan(0);
+        expect(p.members.length).toBeLessThanOrEqual(FIGHT_MAX);
         expect(p.members.every((m) => def.pool.includes(m.arcId))).toBe(true);
         expect(new Set(p.members.map((m) => m.arcId)).size).toBeLessThanOrEqual(3);
         expect(p.wear).toBe(p.zone === 3 ? 0 : def.wear[p.zone]);
@@ -134,7 +135,7 @@ describe('Welt', () => {
         }
         // Jeder Wächter steht frei (nicht im Fels) und ist ohne andere Siege erreichbar oder liegt hinter einem anderen Rudel
         const guards = m.nodes.filter((n) => n.kind === 'pack' && n.role === 'guard');
-        expect(guards.length).toBe(7); // 2 + 2 + 1 Pässe, Engstelle am Fluss, Seitental
+        expect(guards.length).toBe(8); // 2 + 3 + 1 Pässe, Engstelle am Fluss, Seitental
         // Erste Zone: mindestens ein Rudel direkt erreichbar
         expect(m.nodes.some((n) => n.kind === 'pack' && n.zone === 0 && findPath(m, nav, m.start, n, new Set(), { reach: REVIER + 1.3 }))).toBe(true);
       }

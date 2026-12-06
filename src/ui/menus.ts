@@ -27,7 +27,13 @@ import {
   repairWreck,
   BLUEPRINT_RECYCLE,
 } from '../meta/economy';
-import { arealSeed, arealsOf, coreId, FACTIONS, FIGHT_MAX, generateAreal, type ArealDef } from '../meta/world';
+import { arealSeed, arealsOf, coreId, FACTIONS, FIGHT_MAX, generateAreal, packSizeInfo, type ArealDef } from '../meta/world';
+
+/** Rudelgrößen eines Areals, damit man das Einsatz-Aufgebot darauf abstimmen kann. */
+function sizeText(a: ArealDef): string {
+  const i = packSizeInfo(a);
+  return `Rudel ${i.min}–${i.max} ARCs, meist ${i.typical}`;
+}
 import { endMission } from '../meta/mission';
 import { $, closeModal, h, openModal, toast } from './dom';
 import { formationSvg, type CellUnit } from './formation';
@@ -196,7 +202,7 @@ function arealMenu(s: GameState): Node[] {
     const el = card(
       `${i + 1}. ${a.name}`,
       open
-        ? `Rudel besiegt ${cleared}/${packIds.length} · Rudel ${a.packSize[0]![0]}–${a.packSize[3]![1]} ARCs${done ? ' · Kern befreit' : ''}${inMission ? ' · Einsatz läuft' : ''}`
+        ? `Rudel besiegt ${cleared}/${packIds.length} · ${sizeText(a)}${done ? ' · Kern befreit' : ''}${inMission ? ' · Einsatz läuft' : ''}`
         : 'gesperrt – Kern des vorherigen Areals befreien',
       ...right,
     );

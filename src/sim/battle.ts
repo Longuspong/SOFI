@@ -124,6 +124,8 @@ export interface Unit {
   heatStartMs: number;
   /** Warden: Partner der Bindung (nächster ARC bei der Aufstellung). */
   bindPartnerId: number | null;
+  /** Waffenmerkmal pounce: Sprung auf einen verschobenen Gegner (Ziel und Ende). */
+  pounce: { targetId: number; untilMs: number } | null;
   // Auswertung
   repairDone: number;
   shieldGiven: number;
@@ -143,6 +145,7 @@ export type BattleEvent =
   | { t: 'chain'; ms: number; attackerId: number; targetIds: number[] }
   | { t: 'repair'; ms: number; sourceId: number; targetId: number; amount: number }
   | { t: 'pull'; ms: number; sourceId: number; targetId: number }
+  | { t: 'pounce'; ms: number; sourceId: number; targetId: number }
   | { t: 'shield'; ms: number; sourceId: number; targetId: number; amount: number };
 
 interface Impact {
@@ -282,6 +285,24 @@ function spPm(u: Unit): number {
   return u.maxSp === 0 ? 1000 : Math.trunc(u.sp / u.maxSp);
 }
 
+/** Bedarf für Schildgaben (Waffenmerkmal shieldByNeed): das Schwächere aus Leben und Schild in Promille. */
+function needPm(u: Unit): number {
+  return Math.min(hpPm(u), Math.min(1000, spPm(u)));
+}
+
+/** Ziel einer Schildgabe: ohne Merkmal das mit dem geringsten Schild in %, mit shieldByNeed das mit dem geringsten Bedarf-Wert. */
+function shieldKey(giver: Unit, al: Unit): number {
+  return giver.def.weapon.trait?.kind === 'shieldByNeed' ? needPm(al) : spPm(al);
+}
+
+/** Menge einer Schildgabe: Power, bei shieldByNeed zusätzlich bis +maxBonusPm je nach Bedarf des Ziels. */
+function shieldAmount(giver: Unit, target: Unit, base: number): number {
+  const v = scaledByPower(giver, base);
+  const tr = giver.def.weapon.trait;
+  if (tr?.kind !== 'shieldByNeed') return v;
+  return Math.trunc((v * (1000 + Math.trunc((tr.maxBonusPm * (1000 - needPm(target))) / 1000))) / 1000);
+}
+
 // ---------- Aufbau ----------
 
 export function createBattle(setup: BattleSetup): Battle {
@@ -339,6 +360,7 @@ export function createBattle(setup: BattleSetup): Battle {
         heatTargetId: null,
         heatStartMs: 0,
         bindPartnerId: null,
+        pounce: null,
         repairDone: 0,
         shieldGiven: 0,
         damageDealt: 0,
@@ -611,6 +633,22 @@ function nearestThreat(b: Battle, u: Unit): Unit | null {
 /** Rückwärtsgehen mit halbem Tempo (PH). */
 const RETREAT_SPEED_PM = 500;
 
+/**
+ * Ein Gegner wurde verschoben (gezogen oder gestoßen): ARCs der anderen Seite mit Waffenmerkmal pounce
+ * in Reichweite springen sofort auf ihn (Kingx). Provozierte ARCs bleiben bei ihrem Provokateur.
+ */
+function onDisplaced(b: Battle, moved: Unit, now: number): void {
+  for (const k of b.units) {
+    const tr = k.def.weapon.trait;
+    if (!k.alive || k.side === moved.side || tr?.kind !== 'pounce' || k.taunt || k.channel) continue;
+    if (edgeDist(k, moved) > tr.range) continue;
+    k.targetId = moved.id;
+    k.windup = null;
+    k.pounce = { targetId: moved.id, untilMs: now + tr.durationMs };
+    b.events.push({ t: 'pounce', ms: now, sourceId: k.id, targetId: moved.id });
+  }
+}
+
 function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; speedPm?: number } | null {
   if (isFleeing(b, u)) {
     // Flucht: weg vom nächsten Gegner (der Zaun hält das Rudel in der Arena)
@@ -632,6 +670,12 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
     const side = { x: u.x + Math.trunc(((u.y - near.y) * 1500) / cd), y: u.y - Math.trunc(((u.x - near.x) * 1500) / cd) };
     const s2 = contain(b.arena, side.x, side.y, u.radius);
     return { x: s2.x, y: s2.y, stopAt: 0 };
+  }
+  if (u.pounce) {
+    const pt = byId(b, u.pounce.targetId);
+    const tr = u.def.weapon.trait;
+    if (!pt || b.ms >= u.pounce.untilMs || u.taunt || tr?.kind !== 'pounce' || edgeDist(u, pt) <= 100) u.pounce = null;
+    else return { x: pt.x, y: pt.y, stopAt: u.radius + pt.radius + 50, speedPm: tr.speedPm };
   }
   const t = byId(b, u.targetId);
   const range = u.def.weapon.range;
@@ -847,12 +891,13 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
       let best: Unit | null = null;
       for (const al of b.units) {
         if (!al.alive || al.side !== u.side) continue;
-        if (!best || spPm(al) < spPm(best)) best = al;
+        if (!best || shieldKey(u, al) < shieldKey(u, best)) best = al;
       }
       if (!best) return false;
-      giveShield(best, scaledByPower(u, a.amount));
-      u.shieldGiven += scaledByPower(u, a.amount);
-      b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount: scaledByPower(u, a.amount) });
+      const amount = shieldAmount(u, best, a.amount);
+      giveShield(best, amount);
+      u.shieldGiven += amount;
+      b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount });
       addBuff(best, 'seal', 'shieldgate', scaledByPower(u, a.shieldgate), now + a.durationMs);
       return true;
     }
@@ -898,6 +943,7 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
         target.windup = null; // verschoben → Neubewertung (5.6)
         target.targetId = null;
         applyTaunt(target, u, a.tauntMs, now);
+        onDisplaced(b, target, now);
       });
       b.events.push({ t: 'pull', ms: now, sourceId: u.id, targetId: pick.id });
       return true;
@@ -1327,14 +1373,15 @@ function phaseSupport(b: Battle, now: number): void {
           for (const al of b.units) {
             if (!al.alive || al.hp <= 0 || al.side !== u.side) continue;
             if (prefFront && al.arcClass !== 'frontliner') continue;
-            if (!best || spPm(al) < spPm(best)) best = al;
+            if (!best || shieldKey(u, al) < shieldKey(u, best)) best = al;
           }
           if (best) break;
         }
         if (best) {
-          giveShield(best, scaledByPower(u, p.amount));
-          u.shieldGiven += scaledByPower(u, p.amount);
-          b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount: scaledByPower(u, p.amount) });
+          const amount = shieldAmount(u, best, p.amount);
+          giveShield(best, amount);
+          u.shieldGiven += amount;
+          b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount });
         }
       }
     }

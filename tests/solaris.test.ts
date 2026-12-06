@@ -78,3 +78,52 @@ describe('Solaris-Mechaniken', () => {
     expect(JSON.stringify(a.events)).toBe(JSON.stringify(c.events));
   });
 });
+
+describe('Waffenmerkmale (ENTWURF)', () => {
+  it('Kingx springt auf einen von Tendril herangezogenen Gegner', () => {
+    // Tendril zieht den gefährlichsten Nahkämpfer der Gegenseite (Molok), Kingx steht weiter hinten
+    const b = createBattle({ seed: 1, sides: [[at(TENDRIL, 'balanced', 3, 0), at(KINGX, 'balanced', 1, 2)], [at(MOLOK, 'heavy', 3, 0)]] });
+    runUntil(b, () => evs(b, 'pull').length > 0);
+    const pull = evs(b, 'pull')[0]!;
+    // Kingx steht 3,5 Felder vom gezogenen Gegner entfernt (in Sprungweite 5)
+    const k0 = b.units[1]!;
+    const t0 = b.units[pull.targetId]!;
+    k0.x = t0.x - 3500;
+    k0.y = t0.y - 2000;
+    step(b); // Zug wird nach der Angriffsphase angewendet
+    const pounce = evs(b, 'pounce')[0];
+    expect(pounce).toBeDefined();
+    expect(pounce!.sourceId).toBe(1);
+    expect(pounce!.targetId).toBe(pull.targetId);
+    const k = b.units[1]!;
+    expect(k.targetId).toBe(pull.targetId);
+    // Sprung: deutlich schneller als normales Laufen (Tempo 110 = 1,1 Felder/s)
+    const t = b.units[pull.targetId]!;
+    const d0 = Math.hypot(k.x - t.x, k.y - t.y);
+    for (let i = 0; i < 4; i++) step(b);
+    const d1 = Math.hypot(k.x - t.x, k.y - t.y);
+    expect(d0 - d1).toBeGreaterThan(600);
+  });
+
+  it('Kingx springt nicht ohne Verschieben', () => {
+    const b = createBattle({ seed: 1, sides: [[at(KINGX)], [at(MOLOK, 'heavy')]] });
+    runToEnd(b);
+    expect(evs(b, 'pounce').length).toBe(0);
+  });
+
+  it('Trombus: Schild an das Ziel mit der geringsten Integrität (Leben oder Schild), mehr bei mehr Bedarf', () => {
+    const b = createBattle({ seed: 1, sides: [[at(TROMBUS, 'balanced', 3, 2), at(MOLOK, 'balanced', 2, 0), at(KALIBER, 'balanced', 4, 2)], [at(MOLOK, 'heavy')]] });
+    // Molok mit vollem Schild, aber nur 20 % Leben: hat den größten Bedarf
+    const molok = b.units[1]!;
+    molok.hp = Math.trunc(molok.maxHp * 1000 * 0.2);
+    runUntil(b, () => evs(b, 'shield').length > 0);
+    const sh = evs(b, 'shield')[0]!;
+    expect(sh.sourceId).toBe(0);
+    expect(sh.targetId).toBe(1);
+    // Grundmenge 180 (Power 1,0) bzw. periodische Gabe: Bonus bis +50 % bei 0 % Integrität → hier > Grundmenge
+    const t = TROMBUS.type.passive;
+    const base = sh.amount;
+    const plain = t.kind === 'periodicShield' ? t.amount : 180;
+    expect(base).toBeGreaterThan(plain);
+  });
+});

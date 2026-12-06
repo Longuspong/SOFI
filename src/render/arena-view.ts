@@ -42,6 +42,8 @@ interface UnitView {
   prevPeriodic: number;
   /** Fähigkeit im laufenden Bild ausgelöst (Ereignisse derselben Fähigkeit nicht doppelt zeigen). */
   abilityMs: number;
+  /** Kingx-Sprung (Waffenmerkmal pounce): Beginn in Wandzeit, für den Sprungbogen. */
+  pounceWall: number;
 }
 
 export class ArenaView {
@@ -393,7 +395,7 @@ export class ArenaView {
       rig.attach(this.scene);
       const asEnemy: ArcProxy = { ...rig.proxy, kind: 'enemy' };
       const asAlly: ArcProxy = { ...rig.proxy, kind: 'ally' };
-      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1 });
+      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1, pounceWall: -1 });
     }
   }
 
@@ -437,6 +439,9 @@ export class ArenaView {
       } else if (e.t === 'chain') {
         const v = this.units.get(e.attackerId);
         if (v) v.rig.X.abChain = e.targetIds.map((id) => this.units.get(id)?.asEnemy).filter(Boolean);
+      } else if (e.t === 'pounce') {
+        const v = this.units.get(e.sourceId);
+        if (v) v.pounceWall = this.lastWallMs ?? 0;
       } else if (e.t === 'pull') {
         const v = this.units.get(e.sourceId);
         if (v) v.rig.X.abTarget = this.units.get(e.targetId)?.asEnemy ?? null;
@@ -530,6 +535,12 @@ export class ArenaView {
         if (this.landingStart !== null && u.side === 0) {
           const k = (wallMs - this.landingStart - u.id * 90) / (ArenaView.LANDING_MS - 500);
           lift = k >= 1 ? 0 : 9 * (1 - Math.max(0, k)) ** 2;
+        }
+        if (v.pounceWall >= 0) {
+          // Sprungbogen 0,6 s, 0,9 Felder hoch
+          const k = (wallMs - v.pounceWall) / (600 / this.animSpeed);
+          if (k >= 1) v.pounceWall = -1;
+          else lift = Math.max(lift, 0.9 * Math.sin(Math.PI * Math.max(0, k)));
         }
         rig.root.position.set(x * S, lift, -y * S);
         rig.proxy.g.position.set(x * S, 0, -y * S);

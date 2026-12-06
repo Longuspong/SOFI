@@ -53,6 +53,17 @@ export type PassiveDef =
   | { kind: 'periodicRepair'; intervalMs: number; amount: number }
   | { kind: 'pulseCharge'; intervalMs: number; radius: number; attack: number; timeMs: number; combat: number };
 
+/**
+ * Waffenmerkmal [ENTWURF, 6.12.2026]: zweite, an die Waffe gebundene Identitätsmechanik zusätzlich zur
+ * Typ-Passive. Knüpft an Waffe oder Fähigkeit an und erlaubt Synergien.
+ * - pounce (Kingx): wird ein Gegner in Reichweite verschoben (gezogen oder gestoßen), springt der ARC sofort auf ihn.
+ * - shieldByNeed (Trombus): Schildgaben gehen an das Ziel mit der geringsten Integrität (Leben ODER Schild in %)
+ *   und werden umso größer, je weniger es hat (bis +maxBonusPm).
+ */
+export type WeaponTrait =
+  | { kind: 'pounce'; range: number; speedPm: number; durationMs: number }
+  | { kind: 'shieldByNeed'; maxBonusPm: number };
+
 export type TargetingDef =
   | { kind: 'nearest' }
   | { kind: 'classPriority'; order: ArcClass[] }
@@ -90,6 +101,7 @@ export interface WeaponDef {
   element?: { element: Element; power: number };
   pulse: Pulse;
   ability: AbilityDef;
+  trait?: WeaponTrait;
 }
 
 export interface TypeDef {

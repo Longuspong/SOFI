@@ -45,6 +45,10 @@
 | **Pass** | **Pass** | Lücke in einem Bergkamm; einziger Weg in die nächste Zone, oft von einem Rudel bewacht. | ENTWURF |
 | **Engstelle** | **Choke Point** | Schmaler Durchgang (z. B. zwischen Fluss und Bergwand), den ein Rudel Rücken an Rücken versperrt: kämpfen oder woanders hin. | ENTWURF |
 | **Revier** | **Territory** | Bereich um ein unbesiegtes Rudel (≈ 3 Felder), durch den das Schiff nicht fliegt. | ENTWURF |
+| **Sichtweite** | **Sight Range** | Abstand (≈ 7,5 Felder), ab dem ein Rudel das Schiff bemerkt („!“ und Sichtkreis) und an der Leine heranrückt. Erreicht es das Schiff: kämpfen oder abdrehen. | ENTWURF |
+| **Abdrehen** | **Break Off** | Aus der Sichtweite eines Rudels fliegen, das das Schiff gestellt hat; kein Kampf. | ENTWURF |
+| **Anführer** | **Pack Leader** | Ein ARC je Rudel, auf der Areal-Karte größer dargestellt (Lesbarkeit). | ENTWURF |
+| **Größenprofil** | **Size Profile** | Vorkommen der Rudelgrößen 1–5 in einem Areal; steht im Areal-Menü. | ENTWURF |
 | **Nebenweg** | **Side Path** | Optionaler Teil eines Areals abseits des Hauptwegs mit Belohnung (Flusstasche, Seitental, später Rätsel). | ENTWURF |
 | **Traktorstrahl** | **Tractor Beam** | Holt Schrott und Caches an Bord, sobald das Schiff nah genug ist. | ENTWURF |
 | **Bergbaulaser** | **Mining Laser** | Baut Erz ab, sobald das Schiff nah genug ist. | ENTWURF |
@@ -68,6 +72,9 @@
 | **Timepuls** | **Time Pulse** | Cooldown; laufender Angriff wird beendet, dann folgt die Fähigkeit. Anzeige: Leiste füllt sich von rechts nach links. | FEST |
 | **Combatpuls** | **Combat Pulse** | Eigener Treffer gibt x, erlittener Treffer gibt y, Auslösen bei z. Anzeige: Leiste füllt sich weiß von links nach rechts; während der Fähigkeits-Animation wird nichts gesammelt (siehe Fähigkeits-Animation). | FEST |
 | **Passive** | **Passive** | Identitätsmechanik des Typs. | FEST |
+| **Waffenmerkmal** | **Weapon Trait** | Zweite, passive Identitätsmechanik, an die Waffe bzw. ihre Fähigkeit gebunden; zusätzlich zur Typ-Passive, erlaubt Synergien (z. B. Kingx: Anspringen, Trombus: Schild nach Bedarf). | ENTWURF |
+| **Anspringen** | **Pounce** | Waffenmerkmal von Kingx: springt auf einen Gegner in der Nähe, der gezogen oder gestoßen wurde. | ENTWURF |
+| **Schild nach Bedarf** | **Shield by Need** | Waffenmerkmal von Trombus: Schildgabe an das Ziel mit der geringsten Integrität (Leben oder Schild), größer je weniger es hat. | ENTWURF |
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
 | **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: schaltet alle wilden ARCs mit höchstens 30 % Integrität ab statt sie zu zerstören (×3 Fangchance). Abklingzeit 10 Kämpfe. | FEST (Werte Platzhalter) |
 | **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs nach dem Rebond-Impuls: gilt im Kampf als ausgeschaltet, kann aber gefangen werden. | FEST |
