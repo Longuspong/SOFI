@@ -100,7 +100,8 @@ export function createFX(scene) {
       const pts = [a.clone()]; for (let i = 1; i < n; i++) { const k = i / n; pts.push(a.clone().lerp(b, k).add(V(rnd(-jag, jag), rnd(-jag, jag), rnd(-jag, jag)))); } pts.push(b.clone());
       api.line(pts, col, width, dur);
     },
-    shell(pos, r, col, dur = 1, follow = null) { const s = shells.find(x => x.t >= 1) || shells[0]; s.t = 0; s.dur = dur; s.r = r; s.pos = pos.clone(); s.follow = follow; s.mat.color.copy(col); s.lm.uniforms.uCol.value.copy(col).lerp(PAL.ink, .35); s.o.visible = true; },
+    // Spiel: o.ry = Halbhöhe (sonst 0,9·r), o.y = Höhe der Mitte über dem verfolgten Objekt
+    shell(pos, r, col, dur = 1, follow = null, o = {}) { const s = shells.find(x => x.t >= 1) || shells[0]; s.t = 0; s.dur = dur; s.r = r; s.ry = o.ry ?? r * .9; s.y = o.y ?? pos.y; s.pos = pos.clone(); s.follow = follow; s.mat.color.copy(col); s.lm.uniforms.uCol.value.copy(col).lerp(PAL.ink, .35); s.o.visible = true; },
     begin() { beams.forEach(b => b.used = false); lines.forEach(l => { if (l.key) l.used = false; }); },
     end(dt) {
       beams.forEach(b => { if (!b.used) { b.g.visible = false; if (b.key) { beamByKey.delete(b.key); b.key = null; } } });
@@ -139,8 +140,8 @@ export function createFX(scene) {
       for (const s of shells) {
         if (s.t >= 1) { s.o.visible = false; continue; }
         s.t += dt / s.dur; const k = clamp(s.t), pop = Math.min(1, k * 8), fade = 1 - clamp((k - .8) / .2);
-        if (s.follow) s.follow.getWorldPosition(s.o.position); else s.o.position.copy(s.pos);
-        s.o.scale.set(s.r * pop, s.r * .9 * pop, s.r * pop); s.mat.opacity = .22 * fade; s.lm.uniforms.uA.value = .85 * fade;
+        if (s.follow) { s.follow.getWorldPosition(s.o.position); s.o.position.y += s.y; } else s.o.position.copy(s.pos);
+        s.o.scale.set(s.r * pop, s.ry * pop, s.r * pop); s.mat.opacity = .22 * fade; s.lm.uniforms.uA.value = .85 * fade;
       }
     },
   };

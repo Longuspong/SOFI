@@ -94,6 +94,21 @@ describe('Pulse und Fähigkeiten', () => {
     step(b);
     expect(b.units[1]!.taunt?.byId).toBe(0);
   });
+
+  it('Combatpuls sammelt nichts, solange die Fähigkeits-Animation läuft (5.3)', () => {
+    const b = createBattle({ seed: 1, sides: [[at(MOLOK, 'balanced')], [at(KINGX, 'balanced')]] });
+    runUntil(b, () => b.events.some((e) => e.t === 'ability' && e.unitId === 0));
+    const molok = b.units[0]!;
+    const castMs = b.events.find((e) => e.t === 'ability' && e.unitId === 0)!.ms;
+    expect(molok.pulseLockUntilMs).toBe(castMs + MOLOK.weapon.ability.animMs!);
+    const seen = b.events.length;
+    while (b.ms < molok.pulseLockUntilMs && !b.outcome) {
+      step(b);
+      expect(molok.pulseCharge).toBe(0);
+    }
+    const hitsDuringLock = b.events.slice(seen).filter((e) => e.t === 'hit' && (e.attackerId === 0 || e.targetId === 0)).length;
+    expect(hitsDuringLock).toBeGreaterThan(0); // es gab Treffer, sie zählten nur nicht
+  });
 });
 
 describe('Kampfende (5.6)', () => {

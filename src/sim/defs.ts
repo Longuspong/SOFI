@@ -23,7 +23,8 @@ export type AttackShape =
   | { kind: 'circle'; radius: number };
 
 /** Waffenfähigkeiten (einzige aktive Fähigkeit, 5.2). */
-export type AbilityDef =
+/** Fähigkeit; animMs = Dauer der Fähigkeits-Animation (ms): so lange sammelt der Combatpuls nichts (5.3). */
+export type AbilityDef = ({ animMs?: number }) & (
   | { kind: 'slam'; radius: number; damage: number; tauntMs: number }
   | { kind: 'overdrive'; durationMs: number; attackSpeedPm: number; hpCostPm: number }
   | { kind: 'nextAttackPerfect' }
@@ -35,7 +36,7 @@ export type AbilityDef =
   | { kind: 'focalPoint'; durationMs: number; attackSpeedPm: number }
   | { kind: 'chain'; damage: number; jumps: number; jumpRange: number }
   | { kind: 'photosynthesis'; multiplierPm: number }
-  | { kind: 'bloom' };
+  | { kind: 'bloom' });
 
 /** Typ-Passiven (immer passiv). */
 export type PassiveDef =

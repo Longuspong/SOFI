@@ -19,6 +19,9 @@ export interface ArcProxy {
   kind: 'enemy' | 'ally' | 'unit';
   g: THREE.Object3D;
   hy: number;
+  /** Höhe und halbe Breite des Modells in Grundhaltung (Welt-Einheiten). */
+  h?: number;
+  w?: number;
   rig: ArcRig | null;
 }
 

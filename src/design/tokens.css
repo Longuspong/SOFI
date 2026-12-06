@@ -29,9 +29,9 @@
   --shield: #29b6d8;
   --overshield: #8fe3f5;
   --repair: #2f8f5b;
-  --pulse-attack: var(--ink);
+  --pulse-attack: #ffffff;
   --pulse-time: #7b61d1;
-  --pulse-combat: #d9487a;
+  --pulse-combat: #ffffff;
   --boost: #e0a100;
   --boost-ink: #8a5f00;
   --perfect-hit: #ffc21a;

@@ -89,6 +89,8 @@ export interface Unit {
   pulseCount: number;
   pulseTimerMs: number;
   pulseCharge: number;
+  /** Bis hierhin (ms) sammelt der Combatpuls nichts: die Fähigkeits-Animation läuft noch (5.3). */
+  pulseLockUntilMs: number;
   abilityReady: boolean;
   nextAttackPerfect: boolean;
   lastShotTargetId: number | null;
@@ -273,6 +275,7 @@ export function createBattle(setup: BattleSetup): Battle {
         pulseCount: 0,
         pulseTimerMs: w.pulse.kind === 'time' ? w.pulse.ms : 0,
         pulseCharge: 0,
+        pulseLockUntilMs: 0,
         abilityReady: false,
         nextAttackPerfect: false,
         lastShotTargetId: null,
@@ -610,6 +613,8 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
     if (u.abilityReady && !u.windup && tryCastAbility(b, u, now, hits)) {
       u.abilityReady = false;
       if (w.pulse.kind === 'time') u.pulseTimerMs = w.pulse.ms;
+      const ch = u.channel as Unit['channel']; // von tryCastAbility gesetzt (Strahl)
+      u.pulseLockUntilMs = now + (w.ability.animMs ?? (ch ? ch.endMs - now : 0));
       b.events.push({ t: 'ability', ms: now, unitId: u.id, kind: w.ability.kind });
       if (u.channel) continue;
     }
@@ -842,7 +847,7 @@ function chargePulses(b: Battle, u: Unit, p: Extract<PassiveDef, { kind: 'pulseC
     } else if (pulse.kind === 'time') {
       al.pulseTimerMs -= p.timeMs;
       if (al.pulseTimerMs <= 0) al.abilityReady = true;
-    } else {
+    } else if (b.ms >= al.pulseLockUntilMs) {
       al.pulseCharge += p.combat;
       if (al.pulseCharge >= pulse.trigger) {
         al.pulseCharge = 0;
@@ -1076,7 +1081,7 @@ function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
     const t = h.target;
     // Combatpuls: eigener Treffer +x, erlittener Treffer +y
     const pa = a.def.weapon.pulse;
-    if (pa.kind === 'combat' && a.alive && !a.abilityReady) {
+    if (pa.kind === 'combat' && a.alive && !a.abilityReady && now >= a.pulseLockUntilMs) {
       a.pulseCharge += pa.perHitDealt;
       if (a.pulseCharge >= pa.trigger) {
         a.pulseCharge = 0;
@@ -1085,7 +1090,7 @@ function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
     }
     if (t.hp <= 0) continue; // Effekte auf das tote Ziel lösen nicht aus
     const pt = t.def.weapon.pulse;
-    if (pt.kind === 'combat' && !t.abilityReady) {
+    if (pt.kind === 'combat' && !t.abilityReady && now >= t.pulseLockUntilMs) {
       t.pulseCharge += pt.perHitTaken;
       if (t.pulseCharge >= pt.trigger) {
         t.pulseCharge = 0;

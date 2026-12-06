@@ -113,7 +113,9 @@ export default {
     const mid = a.clone().lerp(b, .5).add(V(0, .5, 0)), pts = [];
     for (let i = 0; i <= 12; i++) { const k = i / 12; pts.push(a.clone().lerp(mid, k).lerp(mid.clone().lerp(b, k), k)); }
     X.FX.line(pts, PAL.shield, big ? 6 : 3.5, .5);
-    X.FX.shell(b.clone().add(V(0, -.24, 0)), big ? .62 : .5, big ? PAL.shield : PAL.overshield, big ? 4 : 1.1);
+    // Spiel: Hülle umschließt den ganzen ARC (Höhe und Breite aus dem Modell) und wandert mit ihm
+    const h = ally.h ?? 1.3, r = Math.max(.42, (ally.w ?? .45) * 1.15) * (big ? 1.12 : 1), ry = h * .56 * (big ? 1.08 : 1);
+    X.FX.shell(ally.g.position.clone().setY(h / 2), r, big ? PAL.shield : PAL.overshield, big ? 4 : 1.1, ally.g, { ry, y: h / 2 });
     X.hit(ally, PAL.shield, 1); X.FX.flash(a, PAL.shield, .1, .2);
   },
   ability(X, t) {

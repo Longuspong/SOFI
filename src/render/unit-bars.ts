@@ -15,15 +15,16 @@ const PLANE = new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0); // Ursprung am
 const COL = {
   ink: hex('ink'),
   ground: hex('ground'),
+  empty: hex('ink-muted'),
+  white: hex('pulse-attack'), // Attack- und Combatpuls: weiß
   shield: hex('shield'),
   time: hex('pulse-time'),
-  combat: hex('pulse-combat'),
-  attack: hex('pulse-attack'),
   ready: hex('perfect-hit'),
 };
 
 function bar(color: number, order: number): THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> {
-  const m = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ color, depthTest: false, depthWrite: false }));
+  // alle Teile „durchsichtig“ (Deckkraft 1), damit three.js sie streng nach renderOrder zeichnet (Lichtschein hinter dem Rahmen)
+  const m = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ color, depthTest: false, depthWrite: false, transparent: true }));
   m.renderOrder = order;
   m.frustumCulled = false;
   return m;
@@ -37,6 +38,8 @@ export class UnitBars {
   private readonly segs: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
   private readonly readyCol = new THREE.Color(COL.ready);
   private readonly kindCol: THREE.Color;
+  /** Leuchten um die Pulsleiste, wenn sie voll ist (Attack- und Combatpuls). */
+  private readonly halo: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   /** Fähigkeit ausgelöst: volle Leiste leuchtet noch kurz nach (Wandzeit in ms). */
   private wasReady = false;
   private glowUntil = 0;
@@ -53,7 +56,9 @@ export class UnitBars {
     const frame = bar(COL.ink, 20);
     frame.position.set(-W / 2 - B, 0, 0);
     frame.scale.set(W + 2 * B, hTot, 1);
-    const pulseBg = bar(COL.ground, 21);
+    // Attack- und Combatpuls füllen sich weiß auf dunklem Grund; der Timepuls lila auf hellem Grund
+    const white = p.kind !== 'time';
+    const pulseBg = bar(white ? COL.empty : COL.ground, 21);
     pulseBg.position.set(-W / 2, yPulse, 0);
     pulseBg.scale.set(W, H_PULSE, 1);
     this.life = bar(0, 22);
@@ -61,7 +66,12 @@ export class UnitBars {
     this.life.position.set(-W / 2, yLife, 0);
     this.shield = bar(COL.shield, 22);
     this.shield.position.set(-W / 2, yLife, 0);
-    this.kindCol = new THREE.Color(p.kind === 'time' ? COL.time : p.kind === 'combat' ? COL.combat : COL.attack);
+    this.kindCol = new THREE.Color(white ? COL.white : COL.time);
+    this.halo = bar(COL.ready, 19);
+    this.halo.position.set(-W / 2 - B - 0.08, yPulse, 0);
+    this.halo.scale.set(W + 2 * B + 0.16, H_PULSE + 2 * B + 0.12, 1);
+    this.halo.visible = false;
+    g.add(this.halo);
     this.pulse = bar(0, 22);
     this.pulse.position.set(-W / 2, yPulse, 0);
     g.add(frame, pulseBg, this.life, this.shield, this.pulse);
@@ -70,7 +80,7 @@ export class UnitBars {
       const n = p.n;
       const sw = (W - SEG_GAP * (n - 1)) / n;
       for (let i = 0; i < n; i++) {
-        const s = bar(COL.attack, 23);
+        const s = bar(COL.white, 23);
         s.position.set(-W / 2 + i * (sw + SEG_GAP), yPulse, 0);
         s.scale.set(sw, H_PULSE, 1);
         g.add(s);
@@ -104,18 +114,20 @@ export class UnitBars {
     this.shield.visible = ws > 0.001;
     // Puls
     const p = u.def.weapon.pulse;
-    // Voll = bereit: die ganze Leiste leuchtet gelb, bis die Fähigkeit auslöst, und noch kurz danach
+    // Voll = bereit: die Leiste leuchtet auf, bis die Fähigkeit auslöst, und klingt danach kurz aus
     if (this.wasReady && !u.abilityReady) this.glowUntil = wallMs + 450;
     this.wasReady = u.abilityReady;
     const ready = u.abilityReady || wallMs < this.glowUntil;
     const blink = 0.75 + 0.25 * Math.sin(wallMs / 90);
+    if (p.kind !== 'time') {
+      // Attack- und Combatpuls: weiße Füllung, bei voller Leiste ein gelber Lichtschein um die Leiste
+      const glow = u.abilityReady ? 0.55 + 0.45 * Math.sin(wallMs / 70) ** 2 : ready ? (this.glowUntil - wallMs) / 450 : 0;
+      this.halo.visible = glow > 0.01;
+      this.halo.material.opacity = glow;
+    }
     if (p.kind === 'attack') {
       this.pulse.visible = false;
-      this.segs.forEach((s, i) => {
-        s.visible = ready || i < u.pulseCount;
-        if (ready) s.material.color.copy(this.readyCol).multiplyScalar(blink);
-        else s.material.color.setHex(COL.attack);
-      });
+      this.segs.forEach((s, i) => (s.visible = ready || i < u.pulseCount));
       return;
     }
     let f: number;
@@ -126,7 +138,7 @@ export class UnitBars {
     this.pulse.scale.set(Math.max(0.0001, W * f), H_PULSE, 1);
     // Timepuls wächst vom rechten Rand nach links, die anderen vom linken Rand nach rechts
     this.pulse.position.x = p.kind === 'time' ? W / 2 - W * f : -W / 2;
-    if (ready) this.pulse.material.color.copy(this.readyCol).multiplyScalar(blink);
+    if (ready && p.kind === 'time') this.pulse.material.color.copy(this.readyCol).multiplyScalar(blink);
     else this.pulse.material.color.copy(this.kindCol);
   }
 }

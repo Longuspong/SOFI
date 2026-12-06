@@ -75,6 +75,9 @@ export class ArcRig {
     this.proxy = makeProxy('unit');
     this.proxy.rig = this;
     this.proxy.hy = 0.85 * this.Z.frame.scale[1] * this.k;
+    // Spiel: Umriss in Grundhaltung (Höhe, halbe Breite), z. B. damit Schildhüllen den ganzen ARC umschließen
+    { this.body.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(this.Z.model);
+      this.proxy.h = bb.max.y; this.proxy.w = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2; }
     this.ringMat = new THREE.MeshBasicMaterial({ color: PAL.player.clone() });
     this.ring = makeRing(.62, .8, this.ringMat);
     this.ring.scale.setScalar(this.Z.frame.scale[0] * (def.ring ?? 1));

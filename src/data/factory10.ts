@@ -86,7 +86,7 @@ export const MOLOK: ArcDef = {
     windupMs: 300, // PH
     shape: { kind: 'single' },
     pulse: { kind: 'combat', perHitDealt: 10, perHitTaken: 5, trigger: 100 },
-    ability: { kind: 'slam', radius: 1500, damage: dmg(40), tauntMs: 2000 },
+    ability: { kind: 'slam', radius: 1500, damage: dmg(40), tauntMs: 2000, animMs: 1500 }, // Stanzschlag-Animation 1,5 s
   },
 };
 
