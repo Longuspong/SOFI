@@ -90,6 +90,9 @@
 - 10v10 + Projektile + Effekte: Instancing, wenige Draw Calls (Richtwert < 100), Dreiecke im Kampf grob < 200k.
 - Erster Download klein halten (Richtwert < 10 MB), Weiteres nachladen.
 - **[OFFEN]** Budgets nach dem Kampf-Prototyp mit Messwerten festlegen.
+- **Testgeräte [FEST, 6.12.2026]:** Nothing Phone 2a (Referenz „günstiges Handy“, muss stabil ≥ 30 fps schaffen, Ziel 60) und Nothing Phone 2.
+- **Schatten [FEST, 6.12.2026]:** Der Silhouetten-Schatten je Segment bleibt (Look); ein einfacher Fleck nur als Notlösung.
+- **Auflösung [ENTWURF]:** nach der Messung Option „Grafik: Hoch / Ausgewogen / Akku“.
 
 ## 7. Grafikstil [FEST]
 

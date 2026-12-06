@@ -18,5 +18,7 @@ npm test       # Tests der Simulation
 - [Tech- und Style-Doc](docs/tech-and-style.md) – Stack, Architektur, Grafikstil, Bedienung
 - [Glossar](docs/glossar.md) – verbindliche Begriffe
 - [Story und Progression](docs/story.md) – Akte, Fraktionen, Twist, offene Konflikte
+- [Entscheidungen](docs/entscheidungen.md) – datiertes Log
+- [Ideen-Parkplatz](docs/ideen.md) – Ideen bis zum Vertical Slice
 - [Werteblätter Factory 10](docs/werteblaetter-factory10.md) – MVP-ARCs (Entwurf)
 - [Werteblätter Solaris](docs/werteblaetter-solaris.md) – MVP-ARCs (Entwurf)

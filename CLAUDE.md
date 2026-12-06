@@ -12,3 +12,4 @@
 - Bestehende Spiele nicht nachbauen (Namen, Figuren, Grafik, Welt sind eigen).
 - Story und Progression: `docs/story.md` (jeder Akt schaltet genau eine Mechanik frei).
 - **Konzeptionsphase:** Nur dann produktiv umsetzen oder einen Prototyp bauen, wenn der Nutzer es ausdrücklich ansagt. Sonst Konzepte in die Docs übernehmen, Konflikte benennen und Rückfragen stellen. Immer nur an einem Modul (z. B. Kampf oder Areal) gleichzeitig arbeiten, um Scope Creep zu vermeiden.
+- **Feature-Freeze [FEST, 6.12.2026]:** Bis zum **Vertical Slice** (Tutorial bis Ende Akt 1 Solaria, Nothing Phone 2a mit ≥ 30 fps) keine neuen Systeme außer denen, die Akt 1 braucht. Neue Ideen in `docs/ideen.md`. Entscheidungen mit Begründung in `docs/entscheidungen.md`.

@@ -42,6 +42,30 @@ Jede Fraktion hat ein Stück recht, aber keine sieht das Ganze.
 | **Syndikat** | – | Elite aus verschiedenen Fraktionen, nutzt die wilden ARCs für sich aus. Wirkt wie der Urheber, ist es aber nicht. | – |
 | **Allianz** | – | Bildet sich gegen das Syndikat, angeführt von Terra Nova. | – |
 
+### 5.1 Wer spricht: die Völker der Fraktionen [ENTWURF, 6.12.2026]
+
+In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder die Fraktion ist selbst zu Robotern geworden.
+
+| Fraktion | Volk |
+|---|---|
+| **Solaris** | Bio-Exo-Menschen, die mit der Natur eins werden wollen. Anführer: **Rahrion** (Vorsteher), Hauptstadt **Hegrakolios**. |
+| **Factory 10** | Die Fraktion ist selbst zu Robotern geworden. |
+| **Ferronova** *(Name: siehe K3)* | Zwerge, die mit Maschinen vor allem Wirtschaft und Macht erzeugen. |
+| **Iskaria** | Elfenartige Menschen, die sich hinter kaltem Metall verstecken und sich eigentlich aus allem heraushalten wollten. |
+
+### 5.2 Der Monarc (Spielfigur) [ENTWURF, 6.12.2026]
+
+- **Monarcs** sind aufgestiegene, aufgerüstete Super-ARCs, die selbst Schiffe steuern und Einheiten delegieren können. Sie sollten der nächste Meilenstein sein.
+- Ein Update hat eine **Lücke im Startprotokoll**. Ein Monarc bekommt dadurch einen Kurzschluss und bricht aus: Das ist die Spielfigur. Der Spieler gibt ihm einen **eigenen Namen** (Nickname).
+- Andere halten den Monarc wegen seines fortschrittlichen Aussehens und seines eigenen Willens für einen **Cyborg**.
+
+### 5.3 Clean-Code-Rebound [ENTWURF, 6.12.2026]
+
+- Eine **Neuverbindung** eines ARCs mit einem neuen Mainframe. Sie spielt ein Update auf, das den ARC wieder befehlsfähig macht.
+- Ursprünglich ein **Exploit zum Abschalten** von ARCs. Manche ARCs lassen sich danach aber normal steuern. Auf eigene ARCs wirkt er nicht, bei wilden selten.
+- Setzt der **Monarc** ihn ein, klappt es auffällig oft, fast als kämen die ARCs nach dem Reset freiwillig zu ihm (Foreshadowing).
+- Spielerisch ist das der **Rebond-Impuls** (erste Operator-Fähigkeit, game-design 3.2). Die Lore erklärt die abgeschalteten ARCs und den Fang.
+
 ## 6. Die Wahrheit (Twist) [ENTWURF]
 
 - Die drei cleanen Start-ARCs entsprechen dem **Urbauplan** der ARCs: keine Bio-Anpassungen (Solaris), keine Elemente, keine Ascension. So sahen ARCs aus, bevor sie je nach Umgebung angepasst wurden.
@@ -63,14 +87,22 @@ Jede Fraktion hat ein Stück recht, aber keine sieht das Ganze.
 
 ## 7. Akt-Struktur [ENTWURF]
 
-### Akt 1 – Solaria (Solaris) · schaltet frei: **Fangen**
+### Akt 1 – Solaria (Solaris) · schaltet frei: **Fangen** [ENTWURF, Skizze des Nutzers 6.12.2026; das Skript folgt]
 
-1. **Tutorial:** Start mit drei cleanen ARCs (Urbauplan), einer pro Rolle. Ein, zwei einfache Kämpfe für die Grundlagen.
-2. **Ankunft auf Solaria:** erste Begegnung mit einem wilden ARC – verwirrt, aggressiv, ohne Verbindung.
-3. **Solaris nimmt den Spieler auf:** erklärt die Theorie der natürlichen Selektion und bringt das **Fangen** bei. Der erste gefangene ARC ist ein Aha-Moment.
-4. **Missionen:** Team mit gefangenen ARCs erweitern.
-5. **Boss:** ein auffällig starker Wildling, der fast gezielt handelt und die Selektionstheorie ins Wanken bringt.
-6. **Abschluss:** Mit diesem Zweifel verlässt der Spieler Solaria Richtung Factory 10.
+**Umfang [FEST, 6.12.2026]:** Akt 1 vom Tutorial bis zum Ende von Solaria ist der **Vertical Slice** (siehe game-design 10).
+
+1. **Origin-ARC-Vorfall (Tutorial, an Bord eines Frachtschiffs auf dem Flug von Factory 10 nach Solaria):** Ein Monarc bekommt durch die Lücke im Startprotokoll einen Kurzschluss. „Ich geb mir jetzt selbst einen Namen“ → der Spieler wählt einen Nickname. „Bin ich eingesperrt? Dann kämpf ich mich frei“ → der Monarc übernimmt einen **DPS**, danach drei Factory-10-ARCs: **Tank, DPS, Support**.
+2. **Das Missverständnis:** Das Schiffssystem schlägt Alarm: „Eindringling, Feinde haben ARCs übernommen.“ Der Monarc glaubt, er helfe dem System, und kämpft mit seinen ARCs. Tatsächlich meint das System **ihn** und versucht die ganze Zeit, ihn zu beseitigen. Am Ende wird es durch den eigenen, vom Monarc missverstandenen Befehl besiegt. Das Frachtschiff macht eine **Bruchlandung** auf dem Planeten der Solaris.
+3. **Funkkontakt:** Der Monarc funkt eine Basis an. Sie will helfen, kann aber niemanden schicken, weil wilde ARCs den Weg versperren. Der Monarc kämpft sich durch.
+4. **Außenposten der Solaris:** Hier ist Solaris-Gebiet, und seit Kurzem drehen die ARCs durch. Die Solaris haben es geahnt: Die natürliche Selektion macht auch vor dem Menschen nicht halt; alles kehrt zum Kern der Natur zurück, wenn es sich nicht zum Besseren entwickelt. Die Solaris fangen wilde ARCs mit dem **Clean-Code-Rebound** → **Fangen wird freigeschaltet** (Rebond-Impuls). Die Fangrate des Monarc ist erstaunlich hoch, die gefangenen ARCs kommen auffällig gern zu ihm. Die Solaris wundert das: Sie hatten erwartet, dass sich ARCs lieber selbst zerstören, als in die Hände eines Menschen zu fallen. Sie halten den Monarc für einen Cyborg.
+5. **Angriff auf den Außenposten:** Eine Armee wilder ARCs marschiert auf den Stützpunkt zu. Alle Solaris-Einheiten werden mobil gemacht, der Monarc hilft und geht zum **Gegenangriff** über. Es sieht aus, als hätte ein **Pirat oder Söldner** die wilden ARCs aufgehetzt, aber etwas stimmt nicht.
+6. **Weg nach Hegrakolios:** Der Außenposten schickt den Monarc in die Hauptstadt. Unterwegs: wilde ARCs, hier und da eine **Ruine** oder ein **Schiffskampf**.
+7. **Hegrakolios:** **Rahrion**, der Vorsteher der Solaris, ist misstrauisch, aber dankbar und will wissen, warum der Monarc kam. Der Monarc antwortet korrekt, aber unvollständig: Eine Frachtschiff-Lieferung neuer ARCs für die Forschung der Solaris war geplant, ein Angriff ließ das Schiff abstürzen. Die Lieferung war tatsächlich angekündigt und kam nie an: Rahrion vertraut ihm.
+8. **Aufträge für Rahrion:** **Proben von Laborgeräten** einsammeln, **Radar- und Überwachungsdaten** einholen (seine Truppen sind den wilden ARCs noch nicht gewachsen).
+9. **Rahrions Schluss:** Dies ist der historische Moment, in dem die natürliche Selektion beginnt. ARCs, die sich etabliert haben und angepasst bleiben, bleiben normal. Die wilden verlieren durch den Versuch der Autonomie ihre Aufgaben und damit ihre Identität; sie werden nicht ermächtigt, sondern zersetzt.
+10. **Zweifel:** Wie passt der Angriff auf den Außenposten dazu? Ein Verzweiflungsschlag? Ist vor Rahrion jemand an den Clean Code gekommen, und der Angriff war nur ein Test?
+11. **Alpha-Rudel (erste Begegnung mit Alpha-ARCs):** Das Rudel wirkt geordnet und klar. Es hat eine Taktik, aber kein richtiges Ziel. Der Monarc verfolgt den Alpha bis in eine **Höhle** und stellt ihn dort. In einer Ecke stehen nur **Kisten von Factory 10**.
+12. **Ende Akt 1:** Der Monarc verabschiedet sich von Rahrion und macht sich auf den Weg zu Factory 10.
 
 ### Akt 2 – Factory 10 · schaltet frei: **Bauen**
 
@@ -113,6 +145,11 @@ Der Spieler hilft der **Allianz** oder dem **Syndikat**. Beide Wege verzweigen n
 
 ---
 
+## 7a. Erzählform [FEST, 6.12.2026]
+
+- Story als **Funk-Dialoge in Textboxen mit Porträt** (kein Video, keine großen Zwischensequenzen).
+- Texte in **Ink** (`inkjs`), Porträts aus einem **Büsten-Generator** im Stil der ARC-Modelle, mit Varianten je Gefühl und ggf. offenem Mund/Visier zum Sprechen (Look wird vorher abgenommen).
+
 ## 8. Kampf und Begegnungen aus Story-Sicht [ENTWURF]
 
 Ergänzt game-design.md 3.1 (Areale, Einsatz mit Abnutzung) und 4.2 (Mutterschiff). Bei Widerspruch: Abschnitt 10.
@@ -147,7 +184,7 @@ Ergänzt game-design.md 3.1 (Areale, Einsatz mit Abnutzung) und 4.2 (Mutterschif
 - Akt 2 (Factory 10) im Detail, analog zu Akt 1.
 - Syndikat genauer: Wer gehört dazu, wie nutzen sie die wilden ARCs?
 - Wann und wie trifft der Spieler in Akt 3 auf Allianz und Syndikat?
-- Tutorial konkret.
+- Tutorial konkret (Skizze steht in Akt 1, das Skript folgt).
 - Endgame: Wie offen bleibt das Ende, gibt es mehrere Abschlüsse?
 
 ---
@@ -174,3 +211,19 @@ Widersprüche und Lücken zwischen Story und game-design.md / Glossar / MVP. Bis
 | **K14** | **Story-Kapitel im Spiel** | Akt 1 mit Tutorial, Ankunft, Missionen, Boss | Story-Menü mit 3 Platzhalter-Kapiteln (Funkstille, Wurzelwerk, Sonnenfeld) je Areal; 3 Areale | Wie verteilen sich die sechs Schritte von Akt 1 auf die drei Areale? Ist der Boss das Kern-Rudel des letzten Areals? |
 
 **Ohne Widerspruch:** Wilde Rudel ohne Verbindung (Lore), Verschleiß und Tiefe, sichtbare Rudel-Aufstellung, blinde Schiff-Aufstellung, 5v5 gegen Schiffe, Iskaria (Name), Fangen über das Mutterschiff (Rebond-Impuls passt als „von Solaris gelernt“), Werkzeug-Waffen passen zur Sammler-Herkunft.
+
+### Stand nach der Akt-1-Skizze (6.12.2026)
+
+- **K1 teilweise geklärt:** Start mit drei **Factory-10-ARCs: Tank, DPS, Support**. Offen: welche drei (z. B. Molok, Kaliber, Trombus)? Sind sie „Urbauplan“-ARCs ohne Element (Hysterio mit Burnout dann nicht dabei)?
+- **K4 geklärt:** Der Spieler gehört zu keiner Fraktion; die Reise beginnt auf einem Frachtschiff von Factory 10.
+- **K6 teilweise geklärt:** Solaris ist in Akt 1 Verbündeter. Schiffskämpfe gibt es gegen Piraten bzw. Söldner (Schritt 5/6).
+
+| # | Thema | Frage |
+|---|---|---|
+| **K15** | **Twist** | Bisher: Der Spieler ist ein **Original-ARC aus der Zeit vor allen Anpassungen** (Urbauplan, nirgends registriert). Jetzt: Er ist ein **Monarc**, also der **nächste** Meilenstein. Ersetzt der Monarc den alten Twist, oder ist der Monarc auf dem Urbauplan aufgebaut (dann passen beide)? |
+| **K16** | **Schiff nach der Bruchlandung** | Das Frachtschiff stürzt ab. Womit fliegt der Monarc danach über die Areale (freier Flug, Traktorstrahl, Elektrozaun)? Wird es repariert, bekommt er eins von den Solaris? |
+| **K17** | **Neue Begegnungsarten im Slice** | Der Akt braucht: Kampf an Bord (Tutorial), **Verteidigung eines Stützpunkts** gegen eine Armee, **Gegenangriff**, **Schiffskämpfe** (Mutterschiff, bisher nur im Simulator), **Ruinen**, **Sammelaufträge** (Laborproben, Radardaten), **Verfolgung** des Alphas bis zur Höhle. Was davon ist ein eigener Spielmodus, was nur Text und eine normale Rudel-Begegnung? |
+| **K18** | **Umfang des Slice** | Bisher waren für den Slice 20–30 Minuten Spielzeit angesetzt. Die Skizze hat 12 Schritte mit mehreren neuen Begegnungsarten, das wird deutlich länger. Kürzen wir auf eine Grundfassung (z. B. alles als Rudelkämpfe plus Dialoge), oder ist der Slice größer als gedacht? |
+| **K19** | **Areale** | Wie verteilen sich die 12 Schritte auf die drei Solaris-Areale (Lichtung, Wurzelhain, Sonnenfeld)? Braucht es eigene Orte (Absturzstelle, Außenposten, Hegrakolios, Höhle)? (ersetzt K14) |
+| **K20** | **Armee** | „Eine Armee wilder ARCs“: mehrere Kämpfe nacheinander (Wellen) oder ein großer Kampf (bricht die Grenze von 5 je Seite, siehe K8)? |
+| **K3** | **Name** | In der Skizze heißt die Vulkan-Fraktion wieder **Ferronova**. Bleibt es bei Ferronova (dann streiche ich „Terra Nova“)? |

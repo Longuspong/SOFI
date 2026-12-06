@@ -759,6 +759,10 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 ## 10. MVP
 
+**Vertical Slice [FEST, 6.12.2026]:** nächstes Ziel ist Akt 1 komplett spielbar, vom Tutorial bis zum Ende von Solaria (story.md 7), auf dem Nothing Phone 2a mit ≥ 30 fps. Bis dahin keine neuen Systeme außer denen, die Akt 1 braucht (Ideen: `ideen.md`, Entscheidungen: `entscheidungen.md`).
+- **Kampfformen im Spiel [FEST, 6.12.2026]:** Hindernisse und Flucht wilder ARCs kommen ins Spiel; Begegnungsarten und Kreisarena bleiben „Experimentell“ im Simulator.
+- **Kampftempo [FEST, 6.12.2026]:** gewähltes Tempo (1×/2×) wird gemerkt; gegen klar unterlegene Rudel gibt es „Ergebnis sofort“. Kürzere Kämpfe werden gemessen, dann entschieden.
+
 **Prinzip [FEST]:** strukturell vollständig, inhaltlich minimal. Jede Kategorie mit einem funktionierenden Beispiel, damit das Zusammenspiel testbar ist.
 
 **Reihenfolge [FEST]:**
