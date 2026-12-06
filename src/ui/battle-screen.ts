@@ -189,13 +189,26 @@ function pct(a: number, b: number): number {
   return b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0;
 }
 
+// Das HUD wird nur angefasst, wenn sich ein angezeigter Wert ändert (vorher 60× pro Sekunde neu gebaut).
+let infoKey = '';
+const shown = new Map<string, string>();
+function setText(id: string, text: string): void {
+  if (shown.get(id) === text) return;
+  shown.set(id, text);
+  $(id).textContent = text;
+}
+function setFlag(el: HTMLElement & { disabled?: boolean }, prop: 'hidden' | 'disabled', v: boolean): void {
+  if (el[prop] !== v) el[prop] = v;
+}
+
 function renderInfo(u: Unit | undefined): void {
   const box = $('unit-info');
   if (!u) {
-    box.hidden = true;
+    setFlag(box, 'hidden', true);
+    infoKey = '';
     return;
   }
-  box.hidden = false;
+  setFlag(box, 'hidden', false);
   const d = u.def;
   const w = d.weapon;
   const hp = Math.max(0, Math.ceil(u.hp / 1000));
@@ -203,10 +216,14 @@ function renderInfo(u: Unit | undefined): void {
   const pulse = w.pulse;
   const pulseText =
     u.abilityReady ? 'bereit' : pulse.kind === 'attack' ? `Attackpuls ${pulse.n}` : pulse.kind === 'time' ? `Timepuls ${pulse.ms / 1000} s` : `Combatpuls ${u.pulseCharge}/${pulse.trigger}`;
+  const state = u.alive ? '' : u.shutDown ? ' · abgeschaltet' : ' · zerstört';
+  const key = `${u.id}|${hp}|${sp}|${u.maxHp}|${u.maxSp}|${pulseText}|${state}|${u.frame}`;
+  if (key === infoKey) return;
+  infoKey = key;
   box.replaceChildren(
     h('h3', {}, `${d.name} `, h('span', { class: `chip cls-${d.type.arcClass}` }, CLASS_NAMES[d.type.arcClass]), ' ', h('span', { class: 'chip' }, FRAME_NAMES[u.frame]), u.side === 1 ? ' · Gegner' : ''),
     h('div', { class: 'muted' }, `${d.type.name} · Passive: ${PASSIVE_NAMES[d.type.passive.kind]}`),
-    h('div', {}, `Leben ${hp}/${u.maxHp} · Schild ${sp}/${u.maxSp}${u.alive ? '' : u.shutDown ? ' · abgeschaltet' : ' · zerstört'}`),
+    h('div', {}, `Leben ${hp}/${u.maxHp} · Schild ${sp}/${u.maxSp}${state}`),
     h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.sp / 1000, u.maxSp)}%;background:var(--shield)` })),
     h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.hp / 1000, u.maxHp)}%;background:${u.side ? 'var(--team-enemy)' : 'var(--team-player)'}` })),
     h('div', {}, `${w.name} · ${w.damageType === 'kinetic' ? 'kinetisch' : 'Energie'} · Reichweite ${w.range / 1000} · Attackspeed ${w.attackSpeed} · ${w.damage} Schaden`),
@@ -240,15 +257,15 @@ export function battleTick(now: number, dt: number): void {
     finish(false);
     return;
   }
-  $('clock').textContent = `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= battle.meltdownStartMs ? ' · Kernschmelze' : ''}`;
+  setText('clock', `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= battle.meltdownStartMs ? ' · Kernschmelze' : ''}`);
   const rb = $<HTMLButtonElement>('b-rebond');
-  rb.hidden = !req.wild || (mode !== 'fight' && mode !== 'landing');
-  rb.disabled = mode !== 'fight' || !req.rebondReady || !canRebond(battle);
-  rb.textContent = req.rebondReady ? 'Rebond' : 'Rebond (lädt)';
-  $('b-start').hidden = mode !== 'deploy';
-  $('b-auto').hidden = mode !== 'deploy';
-  $('b-leave').hidden = mode !== 'deploy';
-  $('b-leave').textContent = 'Zurück';
+  setFlag(rb, 'hidden', !req.wild || (mode !== 'fight' && mode !== 'landing'));
+  setFlag(rb, 'disabled', mode !== 'fight' || !req.rebondReady || !canRebond(battle));
+  setText('b-rebond', req.rebondReady ? 'Rebond' : 'Rebond (lädt)');
+  setFlag($('b-start'), 'hidden', mode !== 'deploy');
+  setFlag($('b-auto'), 'hidden', mode !== 'deploy');
+  setFlag($('b-leave'), 'hidden', mode !== 'deploy');
+  setText('b-leave', 'Zurück');
   renderInfo(selected === null ? undefined : battle.units[selected]);
   view.render(Math.min(1, acc / TICK_MS), now);
 }
