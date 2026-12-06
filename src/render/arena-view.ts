@@ -4,6 +4,7 @@ import { hex } from '../design/palette';
 import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
+import { OUTLINE_REF_PX } from './terrain-view';
 import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
 
 const S = 1 / 1000; // Milli-Felder → Welt-Einheiten (1 Feld = 1)
@@ -44,6 +45,7 @@ export class ArenaView {
   /** Tempo der Animationen (Kampftempo 1× / 2×). */
   animSpeed = 1;
   private bufSize = new THREE.Vector2();
+  private outlineK = 1;
   private deployGrid = new THREE.Group();
   private arenaGroup = new THREE.Group();
   private arena: ArenaDef = RECT_ARENA;
@@ -276,6 +278,9 @@ export class ArenaView {
       yhi = Math.max(yhi, p.y);
     }
     const shift = (top + bottom) / 2 - (ylo + yhi) / 2;
+    // Umrissbreite mit der Bildgröße der Modelle skalieren (kleine Modelle laufen sonst schwarz zu)
+    const pxPerUnit = ch / (2 * hi * Math.tan((this.camera.fov * Math.PI) / 360));
+    this.outlineK = Math.min(1, Math.max(0.35, (pxPerUnit * UNIT_SCALE) / OUTLINE_REF_PX));
     this.camera.setViewOffset(cw, ch, 0, (-shift * ch) / 2, cw, ch);
     this.camera.updateProjectionMatrix();
   }
@@ -465,7 +470,7 @@ export class ArenaView {
     // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten (Kampfstufe)
     this.renderer.getDrawingBufferSize(this.bufSize);
     U.uRes.value.copy(this.bufSize);
-    outlineMat.uniforms.uW.value = 1.3 * this.renderer.getPixelRatio();
+    outlineMat.uniforms.uW.value = 1.3 * this.outlineK * this.renderer.getPixelRatio();
     this.renderer.render(this.scene, this.camera);
   }
 }

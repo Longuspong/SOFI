@@ -64,12 +64,16 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - **Mutterschiffe und Stützpunkte** sind die echten, **symmetrischen Herausforderungen**: volle Stärke, Traits, eigene Operator-Fähigkeit, Aufstellung blind. **[OFFEN]** Umsetzung im Areal (noch nicht im Spiel, nur im Simulator).
 - Ein **Upgrade-System** bleibt Ziel (3.2), vor allem als Seitwärtsschritte (z. B. mit den Elementen). **[OFFEN]** Form.
 
-**Areale mit Pfaden und Zonen [FEST: Prinzip, 6.12.2026 · Zahlen PH]:**
-- Ein Areal ist ein **Netz aus Wegpunkten und Pfaden**. Das Schiff fliegt nur entlang der Pfade (Wegpunkt antippen → Route).
-- **Zonen** von unten nach oben: **Rand → Mitte → Tiefe → Kern.** Je tiefer, desto **frischer** die Rudel (weniger Verschleiß), desto **größer** und desto **mehr Beute** (Faktor ×1 / ×1,5 / ×2 / ×3; tiefere Caches sind groß).
-- **Unbesiegte Rudel versperren ihren Wegpunkt:** Man kann hinfliegen, aber nicht hindurch. Zwischen den Zonen liegen **Riegel** (Schichten nur aus Rudeln).
+**Areale im freien Flug [FEST: Prinzip, 6.12.2026 · Zahlen PH]:**
+- Das Schiff fliegt **frei**: Ziel antippen, das Schiff sucht selbst den Weg. Es gibt kein Wegpunkt-Netz.
+- **Natürliche Barrieren** lenken den Weg: **Bergkämme** quer durchs Areal mit wenigen **Pässen**, **Flüsse** (für das Schiff nicht passierbar **[ENTWURF]**), Felswände. Wer tiefer will, muss durch einen Pass.
+- **Rudel haben ein Revier** (Radius ≈ 3 Felder): Unbesiegte Rudel lassen das Schiff nicht hindurch. Steht ein Rudel **Rücken an Rücken in einer Engstelle** (z. B. zwischen Fluss und Bergwand oder in einem Pass), heißt das: **woanders hinfliegen oder kämpfen**. Andere Rudel **streifen** als lockere Gruppe umher.
+- **Hauptweg und Nebenwege [ENTWURF]:** Ins Innere führt nur ein Weg durch die Pässe. Daneben gibt es Nebenwege mit Belohnung: derzeit eine **Flusstasche** (Engstelle zwischen Fluss und Bergwand, Wächter, großer Cache) und ein **Seitental** in der Tiefe (bewachter Eingang, großer Cache). **[OFFEN]** Ein **Rätsel** als dritter Nebenweg (siehe 11.14).
+- **Ressourcen einsammeln:** Fliegt das Schiff nah genug heran (≈ 4,5 Felder), holt ein **Traktorstrahl** Schrott und Caches an Bord, ein **Bergbaulaser** baut Erz ab. Kein eigener Halt nötig.
+- **Zonen** von unten nach oben: **Rand → Mitte → Tiefe → Kern**, getrennt durch die Bergkämme. Je tiefer, desto **frischer** die Rudel (weniger Verschleiß), desto **größer** und desto **mehr Beute** (Faktor ×1 / ×1,5 / ×2 / ×3; tiefere Caches sind groß).
 - Im **Kern** steht das **Kern-Rudel** (volle Stärke, Leuchtsäule auf der Karte). Sieg = **Areal befreit**: nächstes Areal frei, garantiert ein großer Loot-Cache, beim ersten Mal **+1 Hangar-Platz** **[ENTWURF]**.
-- **[ENTWURF]** Reviere (Rudel kommen auf das Schiff zu, wenn es nah vorbeifliegt) und Barrieren als eigene Objekte; derzeit versperren nur die Rudel selbst.
+- Die Liste der ARCs mit ihrem Leben steht im **Schiff-Menü** (Knopf unten im Areal), nicht dauerhaft im Bild. Dort auch „Zum Hangar“.
+- **[OFFEN]** Rudel, die auf das Schiff zukommen, wenn es nah am Revier vorbeifliegt.
 
 **Einsatz mit Abnutzung [FEST: Prinzip, 6.12.2026]:**
 - Ein **Einsatz** ist ein Flug in ein Areal. Mit fliegt das **Einsatz-Aufgebot** (aktiver Squad, so viele ARCs wie Hangar-Plätze).
@@ -785,9 +789,9 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
 13. Ökonomie: ~~Ressourcenquellen, Baupläne/Umbau, Pity, Fang, Wracks, Loot-Caches~~ entschieden (3.2); offen: Ressourcenarten, Ingame-Währung, Kosten, Inhalt der Caches, Upgrade-System (17.3), Shop
-14. Rätsel im Terrain
+14. Rätsel im Terrain (als Nebenweg im Areal, 3.1)
 15. Finale Namen (Klassen mit \*, Spieltitel)
 16. Musik mit BeepBox (eigene Sitzung)
 17. **Kampfformen (6.12.2026):** im Simulator ausprobieren und dann entscheiden: Begegnungsarten (welche ins Spiel, wann welche), Hindernisse und Sichtlinie, Flucht wilder ARCs, Arenagröße (10/12/14), Kampfgröße = Rudelgröße oder fest 5.
-18. **Progression:** Upgrade-System (Form, z. B. mit Elementen), Mutterschiff-Kämpfe im Areal, Reviere/Barrieren, Kosten der Reparatur im Hangar (derzeit kostenlos), Gefahrstufe der Rudel aus der Simulation (Bedrohungsbudget).
+18. **Progression:** Upgrade-System (Form, z. B. mit Elementen), Mutterschiff-Kämpfe im Areal, Rudel, die aus dem Revier auf das Schiff zukommen, Fluss als Hindernis oder überfliegbar, Kosten der Reparatur im Hangar (derzeit kostenlos), Gefahrstufe der Rudel aus der Simulation (Bedrohungsbudget).
 

@@ -11,15 +11,19 @@ import {
   AREALS,
   arealSeed,
   arealsOf,
+  blockedAt,
+  buildNav,
   coreId,
-  findRoute,
   FIGHT_MAX,
+  findPath,
   generateAreal,
   packCount,
+  REVIER,
   ZONE_LOOT_PM,
   ZONE_NAMES,
   type ArealDef,
   type ArealMap,
+  type Nav,
   type TerrainNode,
 } from '../meta/world';
 import { TerrainView } from '../render/terrain-view';
@@ -35,18 +39,20 @@ type PackNode = Extract<TerrainNode, { kind: 'pack' }>;
 let view: TerrainView | null = null;
 let map: ArealMap | null = null;
 let active = false;
+let nav: Nav | null = null;
 let onLeave: () => void = () => {};
-/** Wegpunkt vor dem aktuellen Ziel (bei Rudeln bleibt das Schiff davor stehen). */
-let beforeTarget = 'start';
 
 export function initTerrain(leave: () => void): void {
   onLeave = leave;
-  $('t-back').addEventListener('click', () => returnToHangar());
+  $('t-back').addEventListener('click', () => shipMenu());
   const canvas = $<HTMLCanvasElement>('terrain-view');
+  let down: { x: number; y: number } | null = null;
+  canvas.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
   canvas.addEventListener('pointerup', (e) => {
-    if (!active || !view || !$('modal').hidden || view.flying) return;
-    const id = view.pick(e.clientX, e.clientY);
-    if (id) goTo(id);
+    if (!active || !view || !$('modal').hidden) return;
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return;
+    const p = view.pick(e.clientX, e.clientY);
+    if (p) goTo(p.x, p.z, p.node);
   });
   if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view };
 }
@@ -63,14 +69,14 @@ export function enterAreal(def: ArealDef): void {
   const s = game();
   if (!view) {
     view = new TerrainView($<HTMLCanvasElement>('terrain-view'));
-    view.onArrive = (id, n) => arrive(id, n);
+    view.onArrive = (n) => arrive(n);
+    view.onCollect = (n) => collect(n);
   }
   if (!s.mission || s.mission.arealId !== def.id) startMission(s, def.id);
   progress(s, def);
   map = generateAreal(def, arealSeed(s, def));
-  const at = s.mission!.at;
-  const pos = at === 'start' ? map.start : map.nodes.find((n) => n.id === at) ?? map.start;
-  view.setMap(map, done(s), { x: pos.x, z: pos.z + (at === 'start' ? 0 : 2.2) });
+  nav = buildNav(map);
+  view.setMap(map, done(s), s.mission!.ship ?? map.start);
   save();
   showTerrain();
 }
@@ -97,14 +103,6 @@ function returnToHangar(): void {
   toast(hurt ? 'Zurück im Hangar – alle ARCs repariert' : 'Zurück im Hangar');
 }
 
-function reachable(s: GameState): Set<string> {
-  const out = new Set<string>();
-  const d = done(s);
-  const at = s.mission!.at;
-  for (const id of ['start', ...map!.nodes.map((n) => n.id)]) if (findRoute(map!, at, id, d)) out.add(id);
-  return out;
-}
-
 function refreshHud(): void {
   const s = game();
   const def = map!.def;
@@ -113,69 +111,105 @@ function refreshHud(): void {
   const beaten = packs.filter((n) => p.cleared.includes(n.id)).length;
   $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${p.cleared.includes(coreId(map!)) ? ' · befreit' : ''}`;
   $('t-res').replaceChildren(resourceBar(s));
-  view!.setReachable(reachable(s));
-  // Einsatz-Leiste: Leben je ARC
-  $('t-squad').replaceChildren(
-    ...roster(s).map((uid) => {
-      const a = ownedArc(s, uid);
-      if (!a) return h('span', {});
-      const down = isDown(s, uid);
-      const pm = down ? 0 : hpPmOf(s, uid);
-      return h(
-        'span',
-        { class: `strip-arc${down ? ' down' : ''}`, title: arcById(a.arcId).name },
-        h('b', {}, arcById(a.arcId).name.slice(0, 5)),
-        h('i', { class: 'hpbar' }, h('i', { style: `width:${pm / 10}%` })),
-      );
-    }),
+  const r = roster(s);
+  $('t-back').textContent = `Schiff · ${ready(s).length}/${r.length} bereit`;
+}
+
+/** Schiff-Menü im Areal: Zustand der ARCs im Einsatz, Rückkehr zum Hangar. */
+function shipMenu(): void {
+  const s = game();
+  const rows = roster(s).map((uid) => {
+    const a = ownedArc(s, uid);
+    if (!a) return h('span', {});
+    const def = arcById(a.arcId);
+    const down = isDown(s, uid);
+    const pm = down ? 0 : hpPmOf(s, uid);
+    const el = h(
+      'div',
+      { class: `card${down ? ' locked' : ''}` },
+      h(
+        'div',
+        { class: 'grow' },
+        h('div', { class: 'title' }, `${def.name} · ${FRAME_NAMES[a.frame]}`),
+        h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), down ? ' ausgefallen' : ` Leben ${Math.round(pm / 10)} %`),
+        down ? null : h('i', { class: 'hpbar wide' }, h('i', { style: `width:${pm / 10}%` })),
+      ),
+    );
+    return el;
+  });
+  openModal(
+    h('h3', {}, 'Schiff · Einsatz'),
+    h('p', { class: 'muted' }, 'Leben bleibt im Einsatz beschädigt, der Schild lädt sich voll auf. Repariert wird erst im Hangar – der Fortschritt im Areal bleibt.'),
+    h('div', { class: 'list' }, ...rows),
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), returnToHangar()) }, 'Zum Hangar')),
   );
 }
 
-function goTo(id: string): void {
+/** Freier Flug: Ziel antippen. Bergkämme, Flüsse und Reviere unbesiegter Rudel werden umflogen. */
+function goTo(x: number, z: number, node: TerrainNode | null): void {
   const s = game();
-  const at = s.mission!.at;
-  const route = findRoute(map!, at, id, done(s));
-  if (!route) {
-    toast('Versperrt – erst das Rudel auf dem Weg besiegen');
+  const from = view!.shipXZ;
+  const d = done(s);
+  if (node && node.kind === 'pack') {
+    // Bis an den Rand des Reviers, dann Rudel ansehen
+    const path = findPath(map!, nav!, from, node, d, { reach: REVIER + 1.3 });
+    if (!path) {
+      toast('Kein Weg dorthin – ein anderes Rudel versperrt den Pass');
+      return;
+    }
+    $('t-hint').hidden = true;
+    view!.flyRoute(path, node);
     return;
   }
-  beforeTarget = route.length >= 2 ? route[route.length - 2]! : at;
+  // Ziel in einem Hindernis: auf den nächsten freien Punkt ausweichen
+  let tx = x;
+  let tz = z;
+  if (blockedAt(map!, tx, tz)) {
+    let best: { x: number; z: number } | null = null;
+    for (let r = 0.5; r <= 4 && !best; r += 0.5)
+      for (let a = 0; a < 16 && !best; a++) {
+        const px = x + Math.cos((a / 16) * Math.PI * 2) * r;
+        const pz = z + Math.sin((a / 16) * Math.PI * 2) * r;
+        if (!blockedAt(map!, px, pz)) best = { x: px, z: pz };
+      }
+    if (!best) return;
+    tx = best.x;
+    tz = best.z;
+  }
+  const path = findPath(map!, nav!, from, { x: tx, z: tz }, d);
+  if (!path) {
+    const around = findPath(map!, nav!, from, { x: tx, z: tz }, d, { ignorePacks: true });
+    toast(around ? 'Ein Rudel versperrt den Weg – stell dich dem Kampf oder flieg woanders hin' : 'Da kommt das Schiff nicht hin');
+    return;
+  }
   $('t-hint').hidden = true;
-  view!.flyRoute(route);
+  view!.flyRoute(path, null);
 }
 
-function arrive(id: string, n: TerrainNode | null): void {
+function arrive(n: TerrainNode | null): void {
+  const s = game();
+  s.mission!.ship = view!.shipXZ;
+  save();
+  if (n && n.kind === 'pack') showPack(n);
+}
+
+/** Traktorstrahl bzw. Bergbaulaser hat eine Ressource eingesammelt. */
+function collect(n: TerrainNode): void {
   const s = game();
   const def = map!.def;
   const p = progress(s, def);
-  const m = s.mission!;
-  if (!n || n.kind !== 'pack') m.at = id;
-  if (!n) {
-    save();
-    refreshHud();
-    return;
-  }
   if (n.kind === 'scrap') {
     gain(s, { scrap: n.amount });
-    p.collected.push(n.id);
-    view!.removeNode(n.id);
-    toast(`Schrott-Stapel aufgesammelt: +${n.amount} Schrott`);
+    toast(`Traktorstrahl: +${n.amount} Schrott`);
   } else if (n.kind === 'ore') {
     gain(s, { ore: n.amount });
-    p.collected.push(n.id);
-    view!.removeNode(n.id);
-    toast(`Das Schiff baut Erz ab: +${n.amount} Erz`);
+    toast(`Bergbaulaser: +${n.amount} Erz`);
   } else if (n.kind === 'cache') {
     addCache(s, def.faction, n.tier);
-    p.collected.push(n.id);
-    view!.removeNode(n.id);
-    toast(`${n.tier === 'large' ? 'Großer ' : ''}Loot-Cache gefunden – öffnen im Lager`);
-  } else {
-    m.at = beforeTarget;
-    save();
-    showPack(n);
-    return;
-  }
+    toast(`${n.tier === 'large' ? 'Großer ' : ''}Loot-Cache an Bord – öffnen im Lager`);
+  } else return;
+  p.collected.push(n.id);
+  s.mission!.ship = view!.shipXZ;
   save();
   refreshHud();
 }
@@ -319,7 +353,7 @@ function fight(n: PackNode, enemy: Placement[], uids: number[]): void {
       if (won) {
         p.cleared.push(n.id);
         view!.removeNode(n.id);
-        s.mission!.at = n.id;
+        s.mission!.ship = view!.shipXZ;
         if (n.alpha && !p.freed) {
           p.freed = true;
           freedNow = true;

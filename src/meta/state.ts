@@ -63,8 +63,8 @@ export interface Mission {
   hp: Record<number, number>;
   /** Ausgefallene ARCs (uid). */
   down: number[];
-  /** Wegpunkt, an dem das Schiff steht. */
-  at: string;
+  /** Position des Schiffs im Terrain (Welt-Einheiten). */
+  ship: { x: number; z: number } | null;
 }
 
 export interface GameState {
@@ -207,6 +207,7 @@ export function deserialize(json: string): GameState | null {
     const s = JSON.parse(json) as GameState;
     if (s.version !== 1 || !Array.isArray(s.arcs)) return null;
     s.mission ??= null; // ältere Spielstände
+    if (s.mission && !('ship' in s.mission)) s.mission = null;
     return s;
   } catch {
     return null;

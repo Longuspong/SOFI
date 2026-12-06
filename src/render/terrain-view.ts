@@ -1,8 +1,9 @@
-// Terrain eines Areals (game-design 3.1): prozedurales Low-Poly-Gelände, das Schiff fliegt tief darüber.
-// Nur Darstellung; Inhalte kommen aus src/meta/world.ts.
+// Terrain eines Areals (game-design 3.1): prozedurales Low-Poly-Gelände, das Schiff fliegt frei und tief darüber.
+// Bergkämme und Flüsse versperren den Weg; Ressourcen in der Nähe holt der Traktorstrahl bzw. der Bergbaulaser.
+// Nur Darstellung; Inhalte und Wegsuche kommen aus src/meta/world.ts.
 import * as THREE from 'three';
 import { hex } from '../design/palette';
-import { nodePos, TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
+import { COLLECT_RANGE, TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
 import { arcById } from '../data/index';
 import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
 
@@ -11,6 +12,8 @@ const PALETTE: Record<TerrainKind, [number, number, number]> = {
   grove: [0x2c4a33, 0x4f6e3c, 0x8a8f55],
   dunes: [0x9a7a45, 0xc9a35c, 0xf0d48a],
 };
+const ROCK: Record<TerrainKind, number> = { meadow: 0x8a8576, grove: 0x6f6a5c, dunes: 0xb08a5a };
+const WATER = 0x3f8fc4;
 
 const outline = new THREE.MeshBasicMaterial({ color: hex('ink'), side: THREE.BackSide });
 const toon = (color: number) => new THREE.MeshToonMaterial({ color });
@@ -21,11 +24,24 @@ function withHull(mesh: THREE.Mesh, k = 1.08): THREE.Mesh {
   return mesh;
 }
 
+/** Bezugsgröße für Umrisslinien: Bildpunkte je Modelleinheit, bei der die Linien abgestimmt sind. */
+export const OUTLINE_REF_PX = 42;
+
+interface Member {
+  obj: THREE.Object3D;
+  /** feste Lage in der Gruppe */
+  ox: number;
+  oz: number;
+  yaw: number;
+  phase: number;
+}
 interface NodeView {
   node: TerrainNode;
   obj: THREE.Object3D;
-  members: THREE.Object3D[];
+  members: Member[];
   phase: number;
+  /** Einsammeln läuft (Startzeit in s), sonst null. */
+  collecting: number | null;
 }
 
 export class TerrainView {
@@ -37,17 +53,19 @@ export class TerrainView {
   private ship: THREE.Group;
   private bufSize = new THREE.Vector2();
   private shipPos = new THREE.Vector2();
-  private target: { x: number; z: number } | null = null;
-  /** Restliche Wegpunkte der Route (nach target). */
   private route: { x: number; z: number }[] = [];
-  private targetNode: TerrainNode | null = null;
-  private targetId: string | null = null;
-  private waypoints = new Map<string, THREE.Mesh>();
+  private arriveAt: TerrainNode | null = null;
   private map: ArealMap | null = null;
   private raycaster = new THREE.Raycaster();
   private marker: THREE.Mesh;
+  private beam: THREE.Mesh;
+  private laser: THREE.Mesh;
   private camZ = 0;
-  onArrive: ((id: string, n: TerrainNode | null) => void) | null = null;
+  private time = 0;
+  /** Am Ende einer Route (Knoten = Rudel, vor dem das Schiff stehen bleibt). */
+  onArrive: ((n: TerrainNode | null) => void) | null = null;
+  /** Ressource wurde eingesammelt (Traktorstrahl / Bergbaulaser). */
+  onCollect: ((n: TerrainNode) => void) | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -65,6 +83,17 @@ export class TerrainView {
     this.marker.rotation.x = -Math.PI / 2;
     this.marker.visible = false;
     this.scene.add(this.marker);
+    // Traktorstrahl (Kegel, hell) und Bergbaulaser (dünn, warm)
+    const beamGeo = new THREE.CylinderGeometry(0.15, 0.7, 1, 10, 1, true);
+    beamGeo.translate(0, -0.5, 0);
+    this.beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: hex('shield'), transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
+    this.beam.visible = false;
+    this.scene.add(this.beam);
+    const laserGeo = new THREE.CylinderGeometry(0.05, 0.05, 1, 6);
+    laserGeo.translate(0, -0.5, 0);
+    this.laser = new THREE.Mesh(laserGeo, new THREE.MeshBasicMaterial({ color: hex('element-fire') }));
+    this.laser.visible = false;
+    this.scene.add(this.laser);
     window.addEventListener('resize', () => this.resize());
     this.resize();
   }
@@ -109,53 +138,16 @@ export class TerrainView {
     this.nodes = [];
     this.map = map;
     this.buildGround(map);
-    this.buildPaths(map);
+    this.buildBarriers(map);
     for (const n of map.nodes) {
       if (hidden.has(n.id)) continue;
       this.nodes.push(this.buildNode(n));
     }
     this.shipPos.set(ship.x, ship.z);
     this.camZ = ship.z;
-    this.target = null;
     this.route = [];
-    this.targetNode = null;
-    this.targetId = null;
+    this.arriveAt = null;
     this.marker.visible = false;
-  }
-
-  /** Pfade zwischen den Wegpunkten und Wegpunkt-Scheiben (Farbe: erreichbar / versperrt / Zone). */
-  private buildPaths(map: ArealMap): void {
-    this.waypoints.clear();
-    const pathMat = new THREE.MeshToonMaterial({ color: 0xf3e6c4 });
-    for (const [a, b] of map.edges) {
-      const pa = nodePos(map, a);
-      const pb = nodePos(map, b);
-      const pts: THREE.Vector3[] = [];
-      for (let i = 0; i <= 20; i++) {
-        const t = i / 20;
-        const x = pa.x + (pb.x - pa.x) * t;
-        const z = pa.z + (pb.z - pa.z) * t;
-        pts.push(new THREE.Vector3(x, this.height(x, z) + 0.12, z));
-      }
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.16, 4, false), pathMat);
-      this.world.add(tube);
-    }
-    const disc = new THREE.CylinderGeometry(1.1, 1.1, 0.12, 6);
-    for (const id of ['start', ...map.nodes.map((n) => n.id)]) {
-      const p = nodePos(map, id);
-      const m = new THREE.Mesh(disc, new THREE.MeshToonMaterial({ color: 0xf3e6c4 }));
-      m.position.set(p.x, this.height(p.x, p.z) + 0.1, p.z);
-      withHull(m, 1.06);
-      this.world.add(m);
-      this.waypoints.set(id, m);
-    }
-  }
-
-  /** Wegpunkte einfärben: erreichbar hell, versperrt dunkel. */
-  setReachable(reachable: Set<string>): void {
-    for (const [id, m] of this.waypoints) {
-      (m.material as THREE.MeshToonMaterial).color.setHex(reachable.has(id) ? 0xf3e6c4 : 0x6b6455);
-    }
   }
 
   removeNode(id: string): void {
@@ -167,6 +159,10 @@ export class TerrainView {
 
   get shipXZ(): { x: number; z: number } {
     return { x: this.shipPos.x, z: this.shipPos.y };
+  }
+
+  get flying(): boolean {
+    return this.route.length > 0;
   }
 
   private buildGround(map: ArealMap): void {
@@ -198,19 +194,110 @@ export class TerrainView {
     this.world.add(mesh);
   }
 
+  /** Bergkämme als Felsreihen (instanziert, mit Umriss), Flüsse als Wasserband. */
+  private buildBarriers(map: ArealMap): void {
+    const rocks: { x: number; z: number; r: number; h: number; yaw: number }[] = [];
+    let k = 0;
+    const jitter = () => {
+      k = (k * 1103515245 + 12345 + map.seed) >>> 0;
+      return (k % 1000) / 1000;
+    };
+    for (const b of map.barriers) {
+      if (b.kind === 'ridge') {
+        for (let i = 0; i + 1 < b.pts.length; i++) {
+          const p = b.pts[i]!;
+          const q = b.pts[i + 1]!;
+          const len = Math.hypot(q.x - p.x, q.z - p.z);
+          const n = Math.max(1, Math.round(len / 0.9));
+          for (let j = 0; j < n; j++) {
+            const t = j / n;
+            rocks.push({ x: p.x + (q.x - p.x) * t + (jitter() - 0.5) * 0.6, z: p.z + (q.z - p.z) * t + (jitter() - 0.5) * 0.6, r: b.w * (0.5 + jitter() * 0.25), h: 2.5 + jitter() * 3, yaw: jitter() * 6 });
+          }
+        }
+      } else {
+        // Wasserband entlang des Linienzugs
+        const verts: number[] = [];
+        for (let i = 0; i + 1 < b.pts.length; i++) {
+          const p = b.pts[i]!;
+          const q = b.pts[i + 1]!;
+          const dx = q.x - p.x;
+          const dz = q.z - p.z;
+          const l = Math.hypot(dx, dz) || 1;
+          const nx = (-dz / l) * (b.w / 2);
+          const nz = (dx / l) * (b.w / 2);
+          const yp = this.height(p.x, p.z) + 0.08;
+          const yq = this.height(q.x, q.z) + 0.08;
+          verts.push(p.x + nx, yp, p.z + nz, p.x - nx, yp, p.z - nz, q.x + nx, yq, q.z + nz);
+          verts.push(p.x - nx, yp, p.z - nz, q.x - nx, yq, q.z - nz, q.x + nx, yq, q.z + nz);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        geo.computeVertexNormals();
+        this.world.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: WATER, side: THREE.DoubleSide })));
+        // Uferkanten
+        for (const side of [-1, 1]) {
+          const pts = b.pts.map((p, i) => {
+            const q = b.pts[Math.min(i + 1, b.pts.length - 1)]!;
+            const o = b.pts[Math.max(i - 1, 0)]!;
+            const dx = q.x - o.x;
+            const dz = q.z - o.z;
+            const l = Math.hypot(dx, dz) || 1;
+            const x = p.x + (-dz / l) * (b.w / 2) * side;
+            const z = p.z + (dx / l) * (b.w / 2) * side;
+            return new THREE.Vector3(x, this.height(x, z) + 0.12, z);
+          });
+          this.world.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 3, 0.09, 4, false), new THREE.MeshToonMaterial({ color: 0xd9cfa8 })));
+        }
+      }
+    }
+    if (!rocks.length) return;
+    const geo = new THREE.DodecahedronGeometry(1, 0);
+    geo.translate(0, 0.35, 0);
+    const body = new THREE.InstancedMesh(geo, new THREE.MeshToonMaterial({ color: ROCK[map.def.terrain] }), rocks.length);
+    const hull = new THREE.InstancedMesh(geo, outline, rocks.length);
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    rocks.forEach((r, i) => {
+      const y = this.height(r.x, r.z) - 0.4;
+      q.setFromEuler(e.set(0, r.yaw, 0));
+      m.compose(new THREE.Vector3(r.x, y, r.z), q, new THREE.Vector3(r.r, r.h, r.r));
+      body.setMatrixAt(i, m);
+      m.compose(new THREE.Vector3(r.x, y, r.z), q, new THREE.Vector3(r.r * 1.06, r.h * 1.03, r.r * 1.06));
+      hull.setMatrixAt(i, m);
+    });
+    this.world.add(body, hull);
+  }
+
   private buildNode(n: TerrainNode): NodeView {
     const g = new THREE.Group();
     g.position.set(n.x, this.height(n.x, n.z), n.z);
-    const members: THREE.Object3D[] = [];
+    const members: Member[] = [];
     if (n.kind === 'pack') {
+      // Natürliche Gruppe: Wächter stehen Schulter an Schulter quer zum Weg, umherstreifende Rudel lose verteilt
+      const cnt = n.members.length;
       n.members.forEach((m, i) => {
         const def = arcById(m.arcId);
         const model = buildStaticArc(ARC_MODELS[def.id]!, m.frame, new THREE.Color(hex('team-enemy')));
-        const a = (i / n.members.length) * Math.PI * 2;
-        model.position.set(Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3);
+        let ox: number;
+        let oz: number;
+        if (n.role === 'roam') {
+          const a = i * 2.39996; // goldener Winkel: lose, aber ohne Muster
+          const r = 0.6 + Math.sqrt(i) * 0.75;
+          ox = Math.cos(a) * r;
+          oz = Math.sin(a) * r;
+        } else {
+          const lateral = (i - (cnt - 1) / 2) * 1.25;
+          const depth = (i % 2) * 0.7;
+          ox = Math.cos(n.heading) * lateral + Math.sin(n.heading) * -depth;
+          oz = -Math.sin(n.heading) * lateral + Math.cos(n.heading) * -depth;
+        }
+        const yaw = n.role === 'roam' ? ((i * 1.7 + n.x) % (Math.PI * 2)) : n.heading + ((i * 0.37) % 0.5) - 0.25;
         model.scale.setScalar(n.alpha ? 1.35 : 1.1);
+        model.position.set(ox, 0, oz);
+        model.rotation.y = yaw;
         g.add(model);
-        members.push(model);
+        members.push({ obj: model, ox, oz, yaw, phase: i * 1.3 + n.z });
       });
       if (n.alpha) {
         const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 6, 6), new THREE.MeshBasicMaterial({ color: hex('team-enemy'), transparent: true, opacity: 0.6 }));
@@ -232,73 +319,62 @@ export class TerrainView {
         g.add(c);
       }
     } else {
-      const crate = withHull(new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 0.8), toon(hex('boost'))));
-      crate.position.y = 0.4;
+      const big = n.tier === 'large';
+      const crate = withHull(new THREE.Mesh(new THREE.BoxGeometry(big ? 1.4 : 1, big ? 1 : 0.8, big ? 1.1 : 0.8), toon(hex('boost'))));
+      crate.position.y = big ? 0.5 : 0.4;
       g.add(crate);
-      const band = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.14, 0.84), toon(hex('model-frame')));
-      band.position.y = 0.4;
+      const band = new THREE.Mesh(new THREE.BoxGeometry(big ? 1.44 : 1.04, 0.14, big ? 1.14 : 0.84), toon(hex('model-frame')));
+      band.position.y = big ? 0.5 : 0.4;
       g.add(band);
     }
     this.world.add(g);
-    return { node: n, obj: g, members, phase: n.x * 0.37 + n.z * 0.11 };
+    return { node: n, obj: g, members, phase: n.x * 0.37 + n.z * 0.11, collecting: null };
   }
 
-  get nodeIds(): string[] {
-    return this.nodes.map((n) => n.node.id);
-  }
-
-  /** Antippen: nächster Wegpunkt (ID) unter dem Finger, sonst null. */
-  pick(clientX: number, clientY: number): string | null {
+  /** Antippen: Bodenpunkt unter dem Finger, dazu ein Knoten in der Nähe (Rudel bevorzugt). */
+  pick(clientX: number, clientY: number): { x: number; z: number; node: TerrainNode | null } | null {
     const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);
     const ground = this.world.getObjectByName('ground');
     if (!ground) return null;
     const hit = this.raycaster.intersectObject(ground, false)[0];
     if (!hit) return null;
-    let best: string | null = null;
-    let bestD = 3;
-    for (const [id, m] of this.waypoints) {
-      const d = Math.hypot(m.position.x - hit.point.x, m.position.z - hit.point.z);
-      if (d < bestD) {
-        bestD = d;
-        best = id;
+    let node: TerrainNode | null = null;
+    let best = Infinity;
+    for (const v of this.nodes) {
+      const d = Math.hypot(v.node.x - hit.point.x, v.node.z - hit.point.z);
+      const r = v.node.kind === 'pack' ? 3 : 2;
+      if (d < r && d < best) {
+        best = d;
+        node = v.node;
       }
     }
-    return best;
+    return { x: hit.point.x, z: hit.point.z, node };
   }
 
-  /** Entlang einer Route (Wegpunkt-IDs, erster = aktueller Standort) fliegen; am Ziel onArrive. */
-  flyRoute(ids: string[]): void {
-    if (!this.map) return;
-    const map = this.map;
-    const last = ids[ids.length - 1]!;
-    const node = this.nodes.find((v) => v.node.id === last)?.node ?? null;
-    const pts = ids.slice(1).map((id) => nodePos(map, id));
-    if (!pts.length) {
-      this.onArrive?.(last, node);
-      return;
-    }
-    // Vor Rudeln und Objekten kurz davor anhalten (nicht mitten hinein)
-    if (node) pts[pts.length - 1] = { x: pts[pts.length - 1]!.x, z: pts[pts.length - 1]!.z + 2.2 };
-    this.target = pts.shift()!;
-    this.route = pts;
-    this.targetNode = node;
-    this.targetId = last;
-    const end = pts.length ? pts[pts.length - 1]! : this.target;
-    this.marker.visible = true;
+  /** Route abfliegen (erster Punkt = aktuelle Position). Am Ende onArrive(arriveAt). */
+  flyRoute(pts: { x: number; z: number }[], arriveAt: TerrainNode | null): void {
+    this.route = pts.slice(1);
+    this.arriveAt = arriveAt;
+    const end = pts[pts.length - 1]!;
+    this.marker.visible = this.route.length > 0;
     this.marker.position.set(end.x, this.height(end.x, end.z) + 0.25, end.z);
+    if (!this.route.length) this.onArrive?.(arriveAt);
   }
 
-  get flying(): boolean {
-    return this.target !== null;
+  stop(): void {
+    this.route = [];
+    this.marker.visible = false;
   }
 
   render(dtMs: number, wallMs: number): void {
     const dt = dtMs / 1000;
-    // Schiff fliegt zum Ziel
-    if (this.target) {
-      const dx = this.target.x - this.shipPos.x;
-      const dz = this.target.z - this.shipPos.y;
+    this.time += dt;
+    // Schiff fliegt die Route ab
+    if (this.route.length) {
+      const t = this.route[0]!;
+      const dx = t.x - this.shipPos.x;
+      const dz = t.z - this.shipPos.y;
       const d = Math.hypot(dx, dz);
       const stepLen = Math.min(d, 9 * dt);
       if (d > 0.01) {
@@ -307,31 +383,69 @@ export class TerrainView {
         this.ship.rotation.y = Math.atan2(-dx, -dz);
       }
       if (d - stepLen < 0.05) {
-        if (this.route.length) this.target = this.route.shift()!;
-        else {
-          const n = this.targetNode;
-          const id = this.targetId;
-          this.target = null;
-          this.targetNode = null;
-          this.targetId = null;
+        this.route.shift();
+        if (!this.route.length) {
           this.marker.visible = false;
-          if (id && this.onArrive) this.onArrive(id, n);
+          const n = this.arriveAt;
+          this.arriveAt = null;
+          this.onArrive?.(n);
         }
       }
     }
     const gx = this.shipPos.x;
     const gz = this.shipPos.y;
     const gy = this.height(gx, gz);
-    this.ship.position.set(gx, gy + 3 + Math.sin(wallMs / 500) * 0.15, gz);
+    const shipY = gy + 3 + Math.sin(wallMs / 500) * 0.15;
+    this.ship.position.set(gx, shipY, gz);
     const shadow = this.ship.userData.shadow as THREE.Mesh;
     shadow.position.set(gx, gy + 0.05, gz);
-    // Rudel streifen umher (nur Show)
+    // Traktorstrahl / Bergbaulaser: Ressourcen in Reichweite einsammeln
+    this.beam.visible = false;
+    this.laser.visible = false;
+    for (const v of [...this.nodes]) {
+      const n = v.node;
+      if (n.kind === 'pack') continue;
+      const d = Math.hypot(n.x - gx, n.z - gz);
+      if (v.collecting === null && d <= COLLECT_RANGE) v.collecting = this.time;
+      if (v.collecting === null) continue;
+      const k = Math.min(1, (this.time - v.collecting) / 0.9);
+      const top = new THREE.Vector3(gx, shipY - 0.3, gz);
+      if (n.kind === 'ore') {
+        // Bergbaulaser: Erz schrumpft an Ort und Stelle
+        v.obj.scale.setScalar(Math.max(0.05, 1 - k));
+        this.aim(this.laser, top, v.obj.position.clone().setY(v.obj.position.y + 0.5));
+      } else {
+        // Traktorstrahl: Fund schwebt zum Schiff
+        const base = new THREE.Vector3(n.x, this.height(n.x, n.z), n.z);
+        v.obj.position.lerpVectors(base, top, k * k);
+        v.obj.scale.setScalar(Math.max(0.1, 1 - k * 0.8));
+        this.aim(this.beam, top, base);
+      }
+      if (k >= 1) {
+        this.removeNode(n.id);
+        this.onCollect?.(n);
+      }
+    }
+    // Rudel: stehen und schauen sich um; umherstreifende Rudel ziehen langsam ein Stück hin und her
     for (const v of this.nodes) {
-      v.members.forEach((m, i) => {
-        const a = wallMs / 2600 + v.phase + (i / v.members.length) * Math.PI * 2;
-        m.position.set(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4);
-        m.rotation.y = -a;
-      });
+      const n = v.node;
+      if (n.kind !== 'pack') continue;
+      if (n.role === 'roam') {
+        const t = this.time * 0.18 + v.phase;
+        const wx = Math.sin(t) * 1.2;
+        const wz = Math.sin(t * 0.7 + 1) * 0.8;
+        const vx = Math.cos(t) * 1.2 * 0.18;
+        const vz = Math.cos(t * 0.7 + 1) * 0.8 * 0.7 * 0.18;
+        v.obj.position.set(n.x + wx, this.height(n.x + wx, n.z + wz), n.z + wz);
+        const walkYaw = Math.atan2(vx, vz);
+        for (const m of v.members) {
+          const look = Math.sin(this.time * 0.6 + m.phase) * 0.35;
+          m.obj.rotation.y = walkYaw + look;
+          m.obj.position.set(m.ox, Math.abs(Math.sin(this.time * 3 + m.phase)) * 0.05, m.oz);
+        }
+      } else {
+        for (const m of v.members) m.obj.rotation.y = m.yaw + Math.sin(this.time * 0.4 + m.phase) * 0.3;
+      }
     }
     // Kamera folgt dem Schiff (Hochformat, schräg von hinten oben)
     this.camZ += (gz - this.camZ) * Math.min(1, dt * 3);
@@ -341,7 +455,20 @@ export class TerrainView {
     this.camera.lookAt(cx, 0, this.camZ - 6);
     this.renderer.getDrawingBufferSize(this.bufSize);
     U.uRes.value.copy(this.bufSize); // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten
-    outlineMat.uniforms.uW.value = 1.3 * this.renderer.getPixelRatio();
+    // Umriss mit der Bildgröße der Modelle skalieren (sonst laufen kleine Modelle schwarz zu)
+    const distCam = Math.hypot(34 * fit, 22 * fit);
+    const pxPerUnit = window.innerHeight / (2 * distCam * Math.tan((this.camera.fov * Math.PI) / 360));
+    const k = Math.min(1, Math.max(0.3, (pxPerUnit * 1.1) / OUTLINE_REF_PX));
+    outlineMat.uniforms.uW.value = 1.3 * k * this.renderer.getPixelRatio();
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Strahl (Zylinder mit Ursprung oben) von a nach b ausrichten. */
+  private aim(mesh: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3): void {
+    const d = b.clone().sub(a);
+    mesh.visible = true;
+    mesh.position.copy(a);
+    mesh.scale.set(1, d.length(), 1);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize());
   }
 }

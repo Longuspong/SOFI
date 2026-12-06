@@ -35,13 +35,21 @@
 | **Fraktionsressource** | **Faction Resource** | Eine Ressource je Fraktion für deren ARCs und Aufrüstungen. MVP: Factory 10 **Bauteile** (EN: Parts), Solaris **Lichtkristalle** (EN: Light Crystals). Namen sind Platzhalter. | FEST |
 | **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen. Stufen Normal, Groß, Deluxe. Fund im Areal, Drop von Rudeln, garantiert nach Sieg gegen ein Schiff. Geöffnet im Lager der Basis. | FEST |
 | **Lager** | **Storage** | Bereich der Basis; hier werden Loot-Caches geöffnet. | FEST |
-| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Versperrt seinen Wegpunkt, bis es besiegt ist. | FEST |
+| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Sein Revier lässt das Schiff nicht hindurch, bis es besiegt ist. | FEST |
 | **Verschleiß** | **Wear** | Wilde ARCs starten mit weniger Leben (in %, Schild voll). Am Rand eines Areals hoch, im Kern 0. Wird vor dem Kampf angezeigt. | FEST (Werte PH) |
 | **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
 | **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |
 | **Zone** | **Zone** | Tiefe im Areal: Rand, Mitte, Tiefe, Kern. Tiefer = frischere, größere Rudel, mehr Beute. | FEST (Werte PH) |
-| **Wegpunkt / Pfad** | **Waypoint / Path** | Netz im Areal, entlang dessen das Schiff fliegt. | FEST |
-| **Riegel** | **Gate** | Schicht eines Areals nur aus Rudeln; man muss hindurch, um tiefer zu kommen. | ENTWURF |
+| **Freier Flug** | **Free Flight** | Bewegung im Areal: Ziel antippen, das Schiff sucht den Weg um Barrieren und Reviere herum. Ersetzt das frühere Wegpunkt-Netz. | FEST |
+| **Barriere** | **Barrier** | Natürliches Hindernis im Areal: Bergkamm, Felswand, Fluss. Lenkt den Weg, kann nicht durchflogen werden. | ENTWURF |
+| **Pass** | **Pass** | Lücke in einem Bergkamm; einziger Weg in die nächste Zone, oft von einem Rudel bewacht. | ENTWURF |
+| **Engstelle** | **Choke Point** | Schmaler Durchgang (z. B. zwischen Fluss und Bergwand), den ein Rudel Rücken an Rücken versperrt: kämpfen oder woanders hin. | ENTWURF |
+| **Revier** | **Territory** | Bereich um ein unbesiegtes Rudel (≈ 3 Felder), durch den das Schiff nicht fliegt. | ENTWURF |
+| **Nebenweg** | **Side Path** | Optionaler Teil eines Areals abseits des Hauptwegs mit Belohnung (Flusstasche, Seitental, später Rätsel). | ENTWURF |
+| **Traktorstrahl** | **Tractor Beam** | Holt Schrott und Caches an Bord, sobald das Schiff nah genug ist. | ENTWURF |
+| **Bergbaulaser** | **Mining Laser** | Baut Erz ab, sobald das Schiff nah genug ist. | ENTWURF |
+| **Schiff-Menü** | **Ship Menu** | Menü im Areal: ARCs des Einsatzes mit Leben, Weiterfliegen oder zum Hangar. | ENTWURF |
+| **Riegel** | **Gate** | Veraltet (Wegpunkt-Netz). Heute: Pass oder Engstelle mit Wächter-Rudel. | – |
 
 ## Kampf
 

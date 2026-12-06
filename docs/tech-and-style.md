@@ -161,7 +161,8 @@ Stand Bedienung im Kampf: Aufstellung per Ziehen und Ablegen auf dem Hexraster (
 **Umbau Kampfformen und Einsatz (6.12.2026):**
 - `src/sim/arena.ts`: Arena als Daten (`ArenaDef`: Form Rechteck/Kreis/Sechseck, Größe, Hindernisse, Zaun, Begegnungsart). `slotPos` bildet die Hexfelder der Formation je Begegnungsart auf die Arena ab, `contain` hält ARCs im Rand, `losBlocked` prüft die Sichtlinie. Standard bleibt die Arena 7 × 14 frontal ohne Hindernisse: Ergebnisse dort sind unverändert (Balancing-Ausgabe identisch).
 - Simulation: `Placement.hpPm` (Leben zu Kampfbeginn: Verschleiß bzw. Abnutzung), `BattleSetup.arena`, `BattleSetup.flee`; Ausweichen um Felsen entlang der Tangente; Zaunschaden als Statusschaden `fence`.
-- `src/meta/mission.ts`: Einsatz (Leben je ARC, Ausgefallene, Standort), rein und getestet. `world.ts`: Areal als Wegpunkt-Netz mit Zonen, Riegeln und Kern, `findRoute` (Rudel versperren).
+- `src/meta/mission.ts`: Einsatz (Leben je ARC, Ausgefallene, Standort), rein und getestet. `world.ts`: Areal im freien Flug: Barrieren als Linienzüge mit Breite (Bergkamm, Fluss), Rudel mit Rolle (Wächter, streifend, Kern) und Blickrichtung. Wegsuche `findPath`: Dijkstra auf einem 40 × 64-Raster (8 Nachbarn, keine Ecken schneiden), Reviere unbesiegter Rudel gesperrt, danach Sichtlinien-Glättung. Tests prüfen: Kern ohne Siege unerreichbar, nach allen Siegen jede Ressource erreichbar.
+- **Umrisse:** Die Umrissbreite ist in Pixeln. Bei kleinen ARCs auf dem Bildschirm wurde sie dicker als die Modelle selbst und ließ sie schwarz wirken. Jetzt wird sie mit der Bildschirmgröße eines Feldes skaliert (Bezug 42 px je Feld, Faktor 0,3–1), in Kampf und Areal.
 - Darstellung: ARCs im Kampf kleiner (Faktor 0,6 statt 0,72); Kamera passt den Abstand so an, dass jede Arena zwischen die HUD-Leisten passt. Simulator-Einstellungen in `localStorage` (`arc-sim-config-v1`).
 - Spielstand in `localStorage` (Schlüssel `arc-autobattler-save-v1`), Meta-Zufall deterministisch über Spielstand-Seed + Zähler.
 
@@ -171,7 +172,7 @@ Annahmen Schritt 2 (Platzhalter):
 - **Funde:** Rudel-Beute je ARC 4 Schrott + 2 Fraktionsressource; 15 % Chance auf einen normalen Cache je Sieg; Schrott-Stapel 10–20, Erz 12–20.
 - **Caches:** Normal 3 Gegenstände (60/30/9/1 % gewöhnlich/ungewöhnlich/selten/sehr selten), Groß 6 (55/32/11/2 %), Deluxe 1 sehr selten + 5 (mind. ungewöhnlich). Gewöhnlich = Schrott, ungewöhnlich = Erz, selten = Fraktionsressource, sehr selten = Bauplan der Fraktion.
 - **Areale:** Lichtung (Rudel 2–3 aus Tendril/Chlora/Bloom/Flare, 4 Rudel), Wurzelhain (4–5 aus Baobab/Tendril/Chlora/Zenith, 5 Rudel), Sonnenfeld (6–7 aus allen 6, 5 Rudel). Ein Drittel Monotyp, sonst bis 3 Typen je nach Größe. Start-Squad (5 ARCs) gewinnt headless 100 % / 90 % / 69 % (5.12.2026 vergrößert, vorher 3–4 und 4–5 mit 100 % / 94 %).
-- **Terrain:** 40 × 64 Einheiten, Wertrauschen, Farbe je Dreieck nach Höhe; Rudel-Modelle kreisen nur zur Show.
+- **Terrain:** 40 × 64 Einheiten, Wertrauschen, Farbe je Dreieck nach Höhe; Wächter-Rudel stehen Rücken an Rücken quer zum Weg, streifende Rudel als lockere Gruppe mit langsamer Drift und Umschauen.
 
 Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancing prüfen):
 - **Reichweite** wird von Rand zu Rand der Kollisionskreise gemessen.

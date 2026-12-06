@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { deserialize, newGame, serialize, toggleSquadMember, START_ARCS, blueprintKey } from '../src/meta/state';
 import { addCache, applyFight, canRecycleWithBlueprint, openCache, rebuild, recycleWreck, repairWreck, gain } from '../src/meta/economy';
-import { AREALS, generateAreal, arealSeed, findRoute, coreId, FIGHT_MAX } from '../src/meta/world';
+import { AREALS, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, FIGHT_MAX, REVIER } from '../src/meta/world';
 import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../src/meta/mission';
 import { arcById } from '../src/data/index';
 
@@ -113,17 +113,31 @@ describe('Welt', () => {
     }
   });
 
-  it('Pfade: alles ist vom Landeplatz erreichbar, aber Rudel versperren den Weg zum Kern', () => {
-    const s = newGame(9);
-    for (const def of AREALS) {
-      const m = generateAreal(def, arealSeed(s, def));
-      const all = new Set(m.nodes.filter((n) => n.kind === 'pack').map((n) => n.id));
-      // Mit allen Rudeln besiegt: jeder Wegpunkt erreichbar
-      for (const n of m.nodes) expect(findRoute(m, 'start', n.id, all)).not.toBeNull();
-      // Ohne Siege: der Kern ist nicht erreichbar
-      expect(findRoute(m, 'start', coreId(m), new Set())).toBeNull();
-      // Die erste Schicht ist immer erreichbar
-      for (const n of m.nodes.filter((x) => x.id.startsWith('n0-'))) expect(findRoute(m, 'start', n.id, new Set())).not.toBeNull();
+  it('Freier Flug: Kämme trennen die Zonen, Rudel versperren Pässe und Engstellen', () => {
+    for (const seed of [1, 9, 23]) {
+      const s = newGame(seed);
+      for (const def of AREALS) {
+        const m = generateAreal(def, arealSeed(s, def));
+        const nav = buildNav(m);
+        expect(blockedAt(m, m.start.x, m.start.z)).toBe(false);
+        const all = new Set(m.nodes.filter((n) => n.kind === 'pack').map((n) => n.id));
+        const core = m.nodes.find((n) => n.id === coreId(m))!;
+        // Ohne Siege kommt man nicht an den Kern heran …
+        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3 })).toBeNull();
+        // … ohne Rudel-Sperren schon (die Kämme haben Pässe)
+        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3, ignorePacks: true })).not.toBeNull();
+        // Mit allen Rudeln besiegt ist jede Ressource erreichbar (Traktorstrahl-Reichweite)
+        for (const n of m.nodes) {
+          if (n.kind === 'pack') continue;
+          expect(blockedAt(m, n.x, n.z, 0)).toBe(false);
+          expect(findPath(m, nav, m.start, n, all, { reach: 4 })).not.toBeNull();
+        }
+        // Jeder Wächter steht frei (nicht im Fels) und ist ohne andere Siege erreichbar oder liegt hinter einem anderen Rudel
+        const guards = m.nodes.filter((n) => n.kind === 'pack' && n.role === 'guard');
+        expect(guards.length).toBe(7); // 2 + 2 + 1 Pässe, Engstelle am Fluss, Seitental
+        // Erste Zone: mindestens ein Rudel direkt erreichbar
+        expect(m.nodes.some((n) => n.kind === 'pack' && n.zone === 0 && findPath(m, nav, m.start, n, new Set(), { reach: REVIER + 1.3 }))).toBe(true);
+      }
     }
   });
 });

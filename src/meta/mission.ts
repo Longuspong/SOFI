@@ -3,7 +3,7 @@
 import type { GameState, Mission } from './state';
 
 export function startMission(s: GameState, arealId: string): Mission {
-  s.mission = { arealId, hp: {}, down: [], at: 'start' };
+  s.mission = { arealId, hp: {}, down: [], ship: null };
   return s.mission;
 }
 

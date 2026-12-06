@@ -137,10 +137,7 @@ h2:first-child { margin-top: 0; }
 .sim-team select { width: 100%; margin: 6px 0; filter: none; background: var(--surface); box-shadow: inset 0 0 0 var(--stroke-ui) var(--ink); text-transform: none; justify-content: flex-start; }
 .sim-team .sub { margin-top: 4px; }
 
-/* Einsatz-Leiste im Terrain: Leben je ARC */
-.squad-strip { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; pointer-events: none; }
-.strip-arc { display: flex; flex-direction: column; gap: 2px; min-width: 52px; padding: 3px 5px; background: var(--hud-plate); border: 1px solid var(--line-strong); font: 700 11px/12px var(--font-display); }
-.strip-arc.down { opacity: .45; text-decoration: line-through; }
+/* Leben je ARC (Schiff-Menü, Kämpferwahl) */
 .hpbar { display: block; height: 5px; background: var(--ink); }
 .hpbar > i { display: block; height: 100%; background: var(--team-player); }
 .hpbar.wide { margin-top: 4px; height: 6px; }
