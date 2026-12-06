@@ -75,14 +75,6 @@ export default {
       for (const x of [-1, 1]) { s.add(prism({ r: .075, h: .08, n: 10, col: RC, c: .012 }), M([x * .2, -.03, 0], [0, 0, Math.PI / 2])); s.add(block({ w: .04, h: .16, d: .2, col: H, c: .012 }), M([x * .25, -.08, 0], [0, 0, x * .15])); }
     }
     for (const sd of [1, -1]) f10Leg(ctx, sd, { x: .24, w: .12, lt: .4, ls: .4, num: sd > 0 ? '03' : null });
-    // Stützbein (Körperbau): starr nach hinten unten, Teleskop mit Bodenteller
-    { const s = hips.soup, a = .62, L1 = .58;
-      s.add(block({ w: .14, h: .16, d: .14, col: FR, c: .02 }), M([0, .02, -.16]));
-      s.add(block({ w: .1, h: L1, d: .1, col: FR, c: .02 }), M([0, -Math.cos(a) * L1 / 2, -.18 - Math.sin(a) * L1 / 2], [a, 0, 0]));
-      s.add(block({ w: .12, h: L1 * .7, d: .05, col: H, c: .012 }), M([0, -Math.cos(a) * L1 * .45, -.18 - Math.sin(a) * L1 * .45 - .05], [a, 0, 0]));
-      s.add(prism({ r: .04, h: .5, n: 8, col: RC, c: .006 }), M([0, -Math.cos(a) * (L1 + .2), -.18 - Math.sin(a) * (L1 + .2)], [a, 0, 0]));
-      s.add(prism({ r: .1, h: .04, n: 10, col: FR, c: .008, cap: A }), M([0, -Math.cos(a) * L1 - .4, -.18 - Math.sin(a) * L1 - .33]));
-    }
     const torso = seg('torso', hips, [0, .08, 0]);
     { const s = torso.soup;
       s.add(prism({ r: .13, h: .12, n: 10, col: RC, c: .015 }), M([0, .05, 0]));

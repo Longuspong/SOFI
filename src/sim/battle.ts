@@ -496,7 +496,7 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
     const d = dist(u.x, u.y, goal.x, goal.y);
     const want = d - goal.stopAt;
     if (want <= 0) continue;
-    const stepLen = Math.min(want, Math.trunc((moveSpeedOf(u) * TICK_MS) / 100));
+    const stepLen = Math.min(want, Math.trunc((moveSpeedOf(u) * TICK_MS * (goal.speedPm ?? 1000)) / 100_000));
     moves.push({ u, dx: Math.trunc(((goal.x - u.x) * stepLen) / d), dy: Math.trunc(((goal.y - u.y) * stepLen) / d) });
   }
   for (const m of moves) {
@@ -506,7 +506,12 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
   resolveCollisions(b, now);
 }
 
-function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number } | null {
+/** maxRange-ARCs weichen zurück, wenn das Ziel näher als Reichweite − 1 Feld steht (PH). */
+const KEEP_RANGE_SLACK = 1000;
+/** Rückwärtsgehen mit halbem Tempo (PH). */
+const RETREAT_SPEED_PM = 500;
+
+function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; speedPm?: number } | null {
   const t = byId(b, u.targetId);
   const range = u.def.weapon.range;
   const inRange = t !== null && edgeDist(u, t) <= range;
@@ -529,6 +534,19 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number } 
     const ay = u.y + Math.trunc(sy / allies.length) + (u.side === 0 ? -back : back);
     if (dist(u.x, u.y, ax, ay) > 600) return { x: ax, y: ay, stopAt: 300 };
     return chase;
+  }
+  if (mv.kind === 'maxRange' && t !== null) {
+    // Bleibt auf maximaler Reichweite: kommt das Ziel deutlich näher, weicht der ARC rückwärts aus
+    // (halbes Tempo, nur bis zum Arenarand). Ziel ist wieder ein Abstand knapp unter der Reichweite.
+    const d = edgeDist(u, t);
+    if (d < range - KEEP_RANGE_SLACK) {
+      const cd = Math.max(1, dist(u.x, u.y, t.x, t.y));
+      const back = range - 300 - d;
+      const gx = clamp(u.x + Math.trunc(((u.x - t.x) * back) / cd), u.radius, ARENA_W - u.radius);
+      const gy = clamp(u.y + Math.trunc(((u.y - t.y) * back) / cd), u.radius, ARENA_H - u.radius);
+      if (dist(u.x, u.y, gx, gy) > 50) return { x: gx, y: gy, stopAt: 0, speedPm: RETREAT_SPEED_PM };
+      return null;
+    }
   }
   if (inRange) return null;
   return chase;
