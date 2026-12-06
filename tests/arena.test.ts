@@ -31,9 +31,9 @@ describe('Arena-Formen (3.3)', () => {
   });
 
   it('Alle Begegnungsarten: Aufstellungsfelder liegen in der Arena und überlappen nicht', () => {
-    for (const shape of ['circle', 'hex'] as const) {
+    for (const [shape, size] of [['circle', 12_000], ['hex', 12_000], ['hex', 9_000]] as const) {
       for (const enc of ENCOUNTERS) {
-        const a = roundArena(shape, 12_000, enc);
+        const a = roundArena(shape, size, enc);
         const pts: { x: number; y: number }[] = [];
         for (const side of [0, 1] as const)
           for (let row = 0; row < 3; row++) for (let col = 0; col < (row % 2 ? 6 : 7); col++) pts.push(slotPos(a, side, col, row));
@@ -45,9 +45,9 @@ describe('Arena-Formen (3.3)', () => {
   });
 
   it('Kämpfe in allen Formen und Begegnungsarten enden deterministisch, niemand verlässt die Arena', () => {
-    for (const shape of ['circle', 'hex', 'rect'] as const) {
+    for (const [shape, size] of [['circle', 12_000], ['hex', 12_000], ['hex', 9_000], ['rect', 0]] as const) {
       for (const enc of ENCOUNTERS) {
-        const base = shape === 'rect' ? { ...RECT_ARENA, encounter: enc } : roundArena(shape, 12_000, enc);
+        const base = shape === 'rect' ? { ...RECT_ARENA, encounter: enc } : roundArena(shape, size, enc);
         const arena = withObstacles(base, 42, 4);
         const setup = { seed: 3, wild: true, arena, sides: [team(FACTORY10.slice(0, 5)), team(SOLARIS.slice(0, 5), 700)] as [Placement[], Placement[]] };
         const b = createBattle(setup);

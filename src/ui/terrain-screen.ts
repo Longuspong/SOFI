@@ -287,9 +287,12 @@ function pickFighters(n: PackNode, enemy: Placement[], size: number): void {
 }
 
 /** Arena gegen wilde Rudel: Kreis oder Sechseck mit Elektrozaun des Mutterschiffs (3.3, ENTWURF). */
+/** Rudelkämpfe: Sechseck, 9 Felder lang (ENTWURF, 6.12.2026). */
+const PACK_ARENA_SIZE = 9_000;
+
 function packArena(n: PackNode): ArenaDef {
   const def = map!.def;
-  const base = roundArena(def.terrain === 'meadow' ? 'circle' : 'hex', 12_000, 'frontal', true);
+  const base = roundArena('hex', PACK_ARENA_SIZE, 'frontal', true);
   let h2 = map!.seed;
   for (const ch of n.id) h2 = Math.imul(h2 ^ ch.charCodeAt(0), 0x01000193) >>> 0;
   return withObstacles(base, h2, def.terrain === 'grove' ? 3 : def.terrain === 'dunes' ? 2 : 0);

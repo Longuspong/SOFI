@@ -13,7 +13,18 @@ const MARK_COLOR = new THREE.Color(hex('boost'));
 /** Verbündete in diesem Umkreis (Felder) sehen die Modelle für Auren, Schutzwall und Puls-Ladung. */
 const ALLY_RADIUS = 3;
 /** Darstellungsgröße der ARCs im Kampf (1 = Referenzgröße aus der ARC-Galerie). */
-const UNIT_SCALE = 0.6;
+const UNIT_SCALE = 0.72;
+/** Kamera im Kampf: Rand um die ARCs (Felder), kleinster Ausschnitt, Nachführtempo. */
+const CAM_MARGIN = 1.3;
+const CAM_MIN_SPAN = 5;
+const CAM_FOLLOW = 2.2;
+interface Cam {
+  /** Blickpunkt am Boden, Abstand, vertikale Bildverschiebung (NDC). */
+  x: number;
+  z: number;
+  d: number;
+  shift: number;
+}
 /** Kamera leicht schräg: Drehung um die Hochachse (Grad), damit die eigenen ARCs nicht nur von hinten zu sehen sind. */
 const CAM_YAW_DEG = 14;
 
@@ -49,6 +60,8 @@ export class ArenaView {
   private deployGrid = new THREE.Group();
   private arenaGroup = new THREE.Group();
   private arena: ArenaDef = RECT_ARENA;
+  /** Aktuelle (geglättete) Kameraeinstellung. */
+  private cam: Cam | null = null;
   private arenaKey = '';
   private fenceMat = new THREE.MeshBasicMaterial({ color: hex('element-electro'), transparent: true, opacity: 0.85 });
   /** Gegner während der Aufstellung verbergen (Mutterschiff: Aufstellung blind, 3.3). */
@@ -229,60 +242,135 @@ export class ArenaView {
     if (cw === 0 || ch === 0) return;
     this.renderer.setSize(cw, ch, false);
     this.camera.aspect = cw / ch;
-    // Feste, schräge Ansicht von hinten oben auf die Arena; Abstand passt sich dem Seitenverhältnis an.
-    // Feste Blickrichtung (leicht schräg von hinten oben); Abstand so gewählt, dass die ganze Arena
-    // zwischen oberer und unterer HUD-Leiste ins Bild passt.
-    const a = this.arena;
+    this.cam = this.fit(this.arenaPts());
+    this.applyCam(this.cam);
+  }
+
+  /** Umriss der Arena (Aufstellung: ganze Arena im Bild). */
+  private arenaPts(): THREE.Vector2[] {
+    return this.outline(this.arena);
+  }
+
+  /** Lebende ARCs plus Rand; mindestens CAM_MIN_SPAN breit und tief. */
+  private unitPts(b: Battle): THREE.Vector2[] {
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let z0 = Infinity;
+    let z1 = -Infinity;
+    for (const u of b.units) {
+      if (!u.alive) continue;
+      x0 = Math.min(x0, u.x * S);
+      x1 = Math.max(x1, u.x * S);
+      z0 = Math.min(z0, -u.y * S);
+      z1 = Math.max(z1, -u.y * S);
+    }
+    if (x0 === Infinity) return this.arenaPts();
+    const grow = (lo: number, hi: number): [number, number] => {
+      const c = (lo + hi) / 2;
+      const half = Math.max(CAM_MIN_SPAN / 2, (hi - lo) / 2 + CAM_MARGIN);
+      return [c - half, c + half];
+    };
+    const [gx0, gx1] = grow(x0, x1);
+    const [gz0, gz1] = grow(z0, z1);
+    return [new THREE.Vector2(gx0, gz0), new THREE.Vector2(gx1, gz0), new THREE.Vector2(gx1, gz1), new THREE.Vector2(gx0, gz1)];
+  }
+
+  /**
+   * Feste, schräge Blickrichtung (von hinten oben). Sucht Blickpunkt, Abstand und vertikale
+   * Verschiebung, so dass alle Punkte (x/z am Boden, bis 1,2 hoch) zwischen die HUD-Leisten passen.
+   */
+  private fit(ground: THREE.Vector2[]): Cam {
+    const ch = window.innerHeight;
     this.camera.clearViewOffset();
-    const cx = (a.w * S) / 2;
-    const cz = -(a.h * S) / 2;
-    const yaw = (CAM_YAW_DEG * Math.PI) / 180;
-    const el = (56 * Math.PI) / 180;
-    const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(el), Math.sin(el), Math.cos(yaw) * Math.cos(el));
-    const corners: THREE.Vector3[] = [];
-    for (const x of [0, a.w * S]) for (const z of [0, -a.h * S]) for (const y of [0, 0.9]) corners.push(new THREE.Vector3(x, y, z));
-    const target = new THREE.Vector3(cx, 0, cz);
+    const pts: THREE.Vector3[] = [];
+    let cx = 0;
+    let cz = 0;
+    for (const g of ground) {
+      pts.push(new THREE.Vector3(g.x, 0, g.y), new THREE.Vector3(g.x, 1.2, g.y));
+      cx += g.x / ground.length;
+      cz += g.y / ground.length;
+    }
     const top = 1 - (2 * 96) / ch; // Platz für die obere HUD-Leiste
     const bottom = -1 + (2 * 104) / ch; // und die Knöpfe unten
-    const fits = (d: number) => {
-      this.camera.position.copy(target).addScaledVector(dir, d);
-      this.camera.lookAt(target);
-      this.camera.updateMatrixWorld(true);
-      this.camera.updateProjectionMatrix();
-      let lo = Infinity;
-      let hi = -Infinity;
-      for (const c of corners) {
-        const p = c.clone().project(this.camera);
-        if (Math.abs(p.x) > 0.96) return false;
-        lo = Math.min(lo, p.y);
-        hi = Math.max(hi, p.y);
+    const proj = (c: Cam) => {
+      this.place(c, false);
+      let xlo = Infinity;
+      let xhi = -Infinity;
+      let ylo = Infinity;
+      let yhi = -Infinity;
+      for (const p of pts) {
+        const q = p.clone().project(this.camera);
+        xlo = Math.min(xlo, q.x);
+        xhi = Math.max(xhi, q.x);
+        ylo = Math.min(ylo, q.y);
+        yhi = Math.max(yhi, q.y);
       }
-      return hi - lo <= top - bottom;
+      return { xlo, xhi, ylo, yhi };
     };
-    let lo = 4;
-    let hi = 160;
-    for (let i = 0; i < 30; i++) {
-      const mid = (lo + hi) / 2;
-      if (fits(mid)) hi = mid;
-      else lo = mid;
+    // Blickpunkt waagerecht nachziehen, damit die Punkte mittig stehen (zweimal reicht)
+    const c: Cam = { x: cx, z: cz, d: 30, shift: 0 };
+    for (let iter = 0; iter < 2; iter++) {
+      let lo = 2;
+      let hi = 160;
+      for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        c.d = mid;
+        const r = proj(c);
+        if (r.xhi - r.xlo <= 1.9 && r.yhi - r.ylo <= top - bottom) hi = mid;
+        else lo = mid;
+      }
+      c.d = hi;
+      const r = proj(c);
+      // seitlich mittig: Blickpunkt entlang der Bildschirm-x-Achse verschieben
+      const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+      right.y = 0;
+      right.normalize();
+      const off = ((r.xlo + r.xhi) / 2) * c.d * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect;
+      c.x += right.x * off;
+      c.z += right.z * off;
     }
-    // Bild vertikal zwischen die HUD-Leisten schieben
-    this.camera.position.copy(target).addScaledVector(dir, hi);
+    const r = proj(c);
+    c.shift = (top + bottom) / 2 - (r.ylo + r.yhi) / 2;
+    return c;
+  }
+
+  /** Kamera setzen; mit Verschiebung (setViewOffset) und Umrissbreite, wenn final. */
+  private place(c: Cam, final = true): void {
+    const yaw = (CAM_YAW_DEG * Math.PI) / 180;
+    const el = (56 * Math.PI) / 180;
+    const target = new THREE.Vector3(c.x, 0, c.z);
+    this.camera.position.set(c.x + Math.sin(yaw) * Math.cos(el) * c.d, Math.sin(el) * c.d, c.z + Math.cos(yaw) * Math.cos(el) * c.d);
     this.camera.lookAt(target);
     this.camera.updateMatrixWorld(true);
-    let ylo = Infinity;
-    let yhi = -Infinity;
-    for (const c of corners) {
-      const p = c.clone().project(this.camera);
-      ylo = Math.min(ylo, p.y);
-      yhi = Math.max(yhi, p.y);
+    if (!final) {
+      this.camera.updateProjectionMatrix();
+      return;
     }
-    const shift = (top + bottom) / 2 - (ylo + yhi) / 2;
+    const cw = window.innerWidth;
+    const ch = window.innerHeight;
     // Umrissbreite mit der Bildgröße der Modelle skalieren (kleine Modelle laufen sonst schwarz zu)
-    const pxPerUnit = ch / (2 * hi * Math.tan((this.camera.fov * Math.PI) / 360));
+    const pxPerUnit = ch / (2 * c.d * Math.tan((this.camera.fov * Math.PI) / 360));
     this.outlineK = Math.min(1, Math.max(0.35, (pxPerUnit * UNIT_SCALE) / OUTLINE_REF_PX));
-    this.camera.setViewOffset(cw, ch, 0, (-shift * ch) / 2, cw, ch);
+    this.camera.setViewOffset(cw, ch, 0, (-c.shift * ch) / 2, cw, ch);
     this.camera.updateProjectionMatrix();
+  }
+
+  private applyCam(c: Cam): void {
+    this.place(c, true);
+  }
+
+  /** Kamera weich nachführen: Aufstellung = ganze Arena, Kampf = Bereich der lebenden ARCs. */
+  private follow(b: Battle, realDt: number): void {
+    const goal = this.fit(this.deployGrid.visible || this.landingStart !== null ? this.arenaPts() : this.unitPts(b));
+    const cur = this.cam ?? goal;
+    const k = 1 - Math.exp(-realDt * CAM_FOLLOW);
+    this.cam = {
+      x: cur.x + (goal.x - cur.x) * k,
+      z: cur.z + (goal.z - cur.z) * k,
+      d: cur.d + (goal.d - cur.d) * k,
+      shift: cur.shift + (goal.shift - cur.shift) * k,
+    };
+    this.applyCam(this.cam);
   }
 
   setBattle(b: Battle): void {
@@ -418,10 +506,12 @@ export class ArenaView {
   /** alpha: Anteil (0..1) des laufenden Schritts für die Interpolation. */
   render(alpha: number, wallMs: number): void {
     const b = this.battle;
-    const dt = this.lastWallMs === null ? 0 : (Math.min(100, Math.max(0, wallMs - this.lastWallMs)) / 1000) * this.animSpeed;
+    const realDt = this.lastWallMs === null ? 0 : Math.min(100, Math.max(0, wallMs - this.lastWallMs)) / 1000;
+    const dt = realDt * this.animSpeed;
     this.lastWallMs = wallMs;
     U.uTime.value += dt;
     if (b) {
+      this.follow(b, realDt);
       this.consumeEvents();
       this.fx.begin();
       this.selRing.visible = false;

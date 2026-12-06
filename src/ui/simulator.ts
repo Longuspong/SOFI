@@ -27,7 +27,7 @@ export interface SimConfig {
   encounter: Encounter;
 }
 
-const KEY = 'arc-sim-config-v1';
+const KEY = 'arc-sim-config-v2';
 const DEFAULTS: SimConfig = {
   mine: 'f10',
   mineCount: 5,
@@ -39,7 +39,7 @@ const DEFAULTS: SimConfig = {
   wearPct: 30,
   flee: false,
   shape: 'hex',
-  size: 12,
+  size: 9,
   obstacles: 0,
   encounter: 'frontal',
 };
@@ -170,7 +170,7 @@ export function simulatorView(start: (f: SimFight) => void, rerender: () => void
   out.push(
     seg('Arena', (['hex', 'circle', 'rect'] as ArenaShape[]).map((s) => [s, SHAPE_NAMES[s]] as [ArenaShape, string]), c.shape, (v) => set({ shape: v }), rerender),
   );
-  if (c.shape !== 'rect') out.push(seg('Größe (Felder)', [10, 12, 14].map((n) => [n, String(n)] as [number, string]), c.size, (v) => set({ size: v }), rerender));
+  if (c.shape !== 'rect') out.push(seg('Größe (Felder)', [9, 10, 12, 14].map((n) => [n, String(n)] as [number, string]), c.size, (v) => set({ size: v }), rerender));
   out.push(seg('Hindernisse', [[0, 'Keine'], [3, 'Wenige'], [6, 'Viele']], c.obstacles, (v) => set({ obstacles: v }), rerender));
   out.push(
     seg('Begegnung', (Object.keys(ENCOUNTER_NAMES) as Encounter[]).map((e) => [e, ENCOUNTER_NAMES[e]] as [Encounter, string]), c.encounter, (v) => set({ encounter: v }), rerender),

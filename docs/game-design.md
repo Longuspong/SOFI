@@ -138,7 +138,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 **Arenen [ENTWURF]:**
 - Feste Arenen, Form abhängig vom Terrain: **länglich** (Fernkampf, Richtwert 7 × 14 Felder), **rund** (Skirmish, Richtwert 11 Felder Durchmesser). Später auch mit Hindernissen.
 - Hochformat: lange Achse vertikal.
-- **Kampf gegen wilde Rudel [FEST, 6.12.2026]:** Das Mutterschiff steckt einen **Elektrozaun** ab, damit das Rudel nicht wegrennen kann: **Sechseck oder Kreis** (im Spiel 12 Felder; Lichtung = Kreis, sonst Sechseck). Wilde ARCs, die den Zaun berühren, bekommen Schaden (PH 4 % der Integrität je Sekunde). Richtige Arenen kommen später.
+- **Kampf gegen wilde Rudel [FEST, 6.12.2026]:** Das Mutterschiff steckt einen **Elektrozaun** ab, damit das Rudel nicht wegrennen kann: **Sechseck**, 9 Felder lang (von flacher Kante zu flacher Kante) **[ENTWURF, 6.12.2026: Sechseck gefällt am besten; Kreis nur noch im Simulator]**. **Kamera:** Bei der Aufstellung ist die ganze Arena im Bild, im Kampf folgt die Kamera weich dem Bereich der lebenden ARCs. ARCs im Kampf wieder größer (Faktor 0,72), damit sie lesbar bleiben. Wilde ARCs, die den Zaun berühren, bekommen Schaden (PH 4 % der Integrität je Sekunde). Richtige Arenen kommen später.
 - **Hindernisse [ENTWURF]:** Felsen blockieren Bewegung und die **Sichtlinie** von Fernkampf (Nahkampf nicht). ARCs weichen entlang des Felsens aus. Im Spiel: Wurzelhain 3, Sonnenfeld 2, Lichtung keine.
 - **Begegnungsarten [ENTWURF, im Simulator zum Ausprobieren]:** bestimmen die Aufstellungszonen. **Frontal** (wie bisher), **Überfall** (Rudel ahnungslos: seine Aufstellung zeigt weg, Backline vorn), **Zange** (eigener Squad geteilt, kommt von links und rechts), **Hinterhalt** (du in der Mitte, der Gegner rundherum), **Gemenge** (beide Seiten abwechselnd in Tortenstücken). Die gespeicherte Formation behält ihren Sinn: Reihe 0 steht immer dem Gegner zugewandt. Im Spiel derzeit nur Frontal.
 - **Wildes Verhalten: Flucht [ENTWURF, im Simulator]:** wilde ARCs unter 30 % Integrität greifen nicht mehr an und laufen weg (der Zaun hält sie). Passt zum Rebond-Impuls. Im Spiel derzeit aus.
@@ -792,6 +792,6 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 14. Rätsel im Terrain (als Nebenweg im Areal, 3.1)
 15. Finale Namen (Klassen mit \*, Spieltitel)
 16. Musik mit BeepBox (eigene Sitzung)
-17. **Kampfformen (6.12.2026):** im Simulator ausprobieren und dann entscheiden: Begegnungsarten (welche ins Spiel, wann welche), Hindernisse und Sichtlinie, Flucht wilder ARCs, Arenagröße (10/12/14), Kampfgröße = Rudelgröße oder fest 5.
+17. **Kampfformen (6.12.2026):** im Simulator ausprobieren und dann entscheiden: Begegnungsarten (welche ins Spiel, wann welche), Hindernisse und Sichtlinie, Flucht wilder ARCs, Arenagröße (Sechseck 9 im Spiel; im Simulator 9/10/12/14), Kampfgröße = Rudelgröße oder fest 5.
 18. **Progression:** Upgrade-System (Form, z. B. mit Elementen), Mutterschiff-Kämpfe im Areal, Rudel, die aus dem Revier auf das Schiff zukommen, Fluss als Hindernis oder überfliegbar, Kosten der Reparatur im Hangar (derzeit kostenlos), Gefahrstufe der Rudel aus der Simulation (Bedrohungsbudget).
 
