@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { hex } from '../design/palette';
 import { ARENA_H, ARENA_W, REBOND_THRESHOLD_PM, TICK_MS, canRebond, hexToPos, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { UnitBars } from './unit-bars';
 import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
 
 const S = 1 / 1000; // Milli-Felder → Welt-Einheiten (1 Feld = 1)
@@ -9,15 +10,19 @@ const TEAM_COLORS = [new THREE.Color(hex('team-player')), new THREE.Color(hex('t
 const MARK_COLOR = new THREE.Color(hex('boost'));
 /** Verbündete in diesem Umkreis (Felder) sehen die Modelle für Auren, Schutzwall und Puls-Ladung. */
 const ALLY_RADIUS = 3;
+/** Darstellungsgröße der ARCs im Kampf (1 = Referenzgröße aus der ARC-Galerie). */
+const UNIT_SCALE = 0.72;
+/** Kamera leicht schräg: Drehung um die Hochachse (Grad), damit die eigenen ARCs nicht nur von hinten zu sehen sind. */
+const CAM_YAW_DEG = 14;
 
 interface UnitView {
   rig: ArcRig;
   /** Stellvertreter dieser Einheit, aus Sicht eines Gegners bzw. eines Verbündeten. */
   asEnemy: ArcProxy;
   asAlly: ArcProxy;
-  hpBar: THREE.Sprite;
-  spBar: THREE.Sprite;
-  barBg: THREE.Sprite;
+  bars: UnitBars;
+  /** Höhe der Leisten über dem Boden (aus der Modellhöhe). */
+  barY: number;
   prevX: number;
   prevY: number;
   /** Letzter Stand des periodischen Zeitgebers (Schildgabe, Reparatur, Puls-Ladung). */
@@ -164,8 +169,13 @@ export class ArenaView {
     const fit = Math.max(0.85, 0.56 / this.camera.aspect);
     const cx = (ARENA_W * S) / 2;
     const cz = -(ARENA_H * S) / 2;
-    this.camera.position.set(cx, 16 * fit, cz + 12.5 * fit);
-    this.camera.lookAt(cx, 0, cz + 1.9);
+    // Leicht schräg: Kamera um die Arena-Mitte gedreht, etwas weiter weg, damit die Ecken im Bild bleiben
+    const yaw = (CAM_YAW_DEG * Math.PI) / 180;
+    const tz = cz + 1.9;
+    const back = 12.5 * fit - 1.9;
+    const zoom = 1.06;
+    this.camera.position.set(cx + Math.sin(yaw) * back * zoom, 16 * fit * zoom, tz + Math.cos(yaw) * back * zoom);
+    this.camera.lookAt(cx, 0, tz);
     this.camera.updateProjectionMatrix();
   }
 
@@ -178,25 +188,17 @@ export class ArenaView {
     for (const u of b.units) {
       const def = ARC_MODELS[u.def.id];
       if (!def) throw new Error(`Kein Modell für ${u.def.id}`);
-      const rig = new ArcRig(def, u.frame, { fx: this.fx, scene: this.scene, lod: 1 });
+      const rig = new ArcRig(def, u.frame, { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE });
       rig.setTeamColor(TEAM_COLORS[u.side]);
       rig.facing = u.side === 0 ? Math.PI : 0; // Modelle schauen entlang +z; eigene Seite blickt nach −z (zum Gegner)
-      // Feste Zeichenreihenfolge: Hintergrund, dann Leben, dann Schild. Bei gleicher renderOrder sortiert
-      // three.js nach Tiefe, und die etwas tiefer liegende Lebensleiste verschwand hinter dem Hintergrund.
-      const mk = (color: number | THREE.Color, order: number) => {
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ color, depthTest: false, depthWrite: false }));
-        sp.center.set(0, 0.5);
-        sp.renderOrder = order;
-        rig.root.add(sp);
-        return sp;
-      };
-      const barBg = mk(hex('ink'), 20);
-      const hpBar = mk(TEAM_COLORS[u.side], 21);
-      const spBar = mk(hex('shield'), 22);
+      const bars = new UnitBars(u, TEAM_COLORS[u.side]);
+      rig.root.add(bars.group);
+      rig.body.updateMatrixWorld(true);
+      const barY = new THREE.Box3().setFromObject(rig.body).max.y + 0.22;
       rig.attach(this.scene);
       const asEnemy: ArcProxy = { ...rig.proxy, kind: 'enemy' };
       const asAlly: ArcProxy = { ...rig.proxy, kind: 'ally' };
-      this.units.set(u.id, { rig, asEnemy, asAlly, hpBar, spBar, barBg, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1 });
+      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1 });
     }
   }
 
@@ -352,17 +354,9 @@ export class ArenaView {
         const mark = u.side === 1 && canRebond(b) && low && Math.floor(wallMs / 250) % 2 === 0;
         rig.setTeamColor(mark ? MARK_COLOR : TEAM_COLORS[u.side]);
         rig.update(dt, this.rigInput(b, u, v, moving && lift === 0));
-        // Leisten
-        const width = 0.8;
-        const hpF = Math.max(0, u.hp / 1000 / u.maxHp);
-        const spF = Math.min(1.5, u.maxSp ? u.sp / 1000 / u.maxSp : 0);
-        const by = 2.3;
-        v.barBg.position.set(-width / 2 - 0.02, by, 0);
-        v.barBg.scale.set(width + 0.04, 0.16, 1);
-        v.hpBar.position.set(-width / 2, by - 0.03, 0);
-        v.hpBar.scale.set(Math.max(0.001, width * hpF), 0.07, 1);
-        v.spBar.position.set(-width / 2, by + 0.04, 0);
-        v.spBar.scale.set(Math.max(0.001, width * Math.min(1, spF)), 0.05, 1);
+        // Leisten: Leben + Schild, darunter Puls
+        v.bars.group.position.set(0, v.barY, 0);
+        v.bars.update(this.camera, wallMs);
       }
       this.fx.end(dt);
     }

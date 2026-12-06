@@ -44,9 +44,12 @@ export interface ArcFX {
 }
 
 export class ArcRig {
-  constructor(def: ArcModelDef, frame: Battleframe, o: { fx: ArcFX; scene: THREE.Scene; lod?: 0 | 1 });
+  /** o.scale: Darstellungsgröße (1 = Referenzgröße). */
+  constructor(def: ArcModelDef, frame: Battleframe, o: { fx: ArcFX; scene: THREE.Scene; lod?: 0 | 1; scale?: number });
   readonly def: ArcModelDef;
   readonly root: THREE.Group;
+  /** Modell, Bodenring und Zusatzobjekte, skaliert mit o.scale. */
+  readonly body: THREE.Group;
   readonly proxy: ArcProxy;
   readonly X: ArcRigContext;
   facing: number;

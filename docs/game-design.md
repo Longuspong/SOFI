@@ -695,6 +695,16 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 | Puls | Segmente / Leisten (siehe 5.3) |
 | Zustände | am Modell sichtbar (Bulwark-Platten schließen sich, Berserker-Schlitze glühen, Sniper-Ziellinie zeigt das Ziel) |
 
+**Leisten über dem ARC im Kampf [ENTWURF, 6.12.2026, zur Ansicht umgesetzt]:**
+- **Oben: Leben und Schild in einem Balken.** Leben in Teamfarbe von links, der Schild (`shield`) schließt direkt rechts an. Voller Balken = volles Leben + voller Schild; fehlender Anteil bleibt dunkel (`ink`).
+- **Darunter: der Puls** in der Anzeige aus 5.3: Attackpuls als Segmente (`pulse-attack`), Timepuls als Leiste, die von rechts nach links abläuft (`pulse-time`), Combatpuls als Leiste, die sich von links nach rechts füllt (`pulse-combat`). **Fähigkeit bereit:** die ganze Pulsleiste blinkt gelb (`perfect-hit`).
+- Die Leisten drehen sich immer zur Kamera und stehen knapp über dem Modell.
+
+**Offen für ein eigenes Gespräch [OFFEN, 6.12.2026]:**
+- Arena: Form und Funktion.
+- Die Kämpfe selbst (Ablauf, Gefühl).
+- Optische Hürden: Wann ein ARC eine **Fähigkeit** einsetzt, ist schwer zu erkennen; ebenso **Reparatur** und andere Fähigkeitswirkungen. Trombus' **Schildgabe** soll den ganzen ARC umhüllen, nicht nur den Bauch.
+
 ---
 
 ## 10. MVP
