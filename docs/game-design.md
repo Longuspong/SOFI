@@ -34,6 +34,8 @@ Kampfroboter, die vom Mutterschiff in die Arena gelauncht werden und dort autono
 
 ## 3. Spielablauf
 
+> **Story und Progression:** siehe `story.md`. Grundprinzip [FEST, 6.12.2026]: Jeder Akt schaltet genau eine neue Mechanik frei (Fangen → Bauen → Elemente / Ascension → Entscheidung → Autonomie). Widersprüche zu diesem Doc sind dort in Abschnitt 10 (K1–K14) gesammelt und bis zur Klärung **[OFFEN]**.
+
 ### 3.1 Core Loop [FEST]
 
 ```
@@ -673,7 +675,7 @@ Eine Fraktion hat doppelte Tiefe: ihre **Schiffe und Areale** als Gegner und ihr
 |---|---|---|---|---|
 | **Factory 10** („Ten“) | Fabrik | Startfraktion des Spielers | gemischt | – |
 | **Solaris** | Sonne, Pflanzen, Oase in der Wüste | Teamwork, Schilde | eher Energie | wenige Nahkampf-Frontliner |
-| **Ferronova** | Vulkan, Schrott | Rüstung, Durchhalten, Druck | eher kinetisch | wenige Supports |
+| **Ferronova** (Story: Terra Nova, [OFFEN] story.md K3) | Vulkan, Schrott | Rüstung, Durchhalten, Druck | eher kinetisch | wenige Supports |
 | **Iskaria** | Schnee, Eis | Kontrolle, Statuseffekte | Elemente | wenige Tanks (Frontliner) |
 
 Fraktionen dürfen den Schadensschwerpunkt ihrer Klassen brechen (z. B. Solaris-Sniper mit Energiewaffe = Schildbrecher).
@@ -763,7 +765,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 1. **Kampf-Prototyp:** headless Simulation + eine Arena, Lesbarkeit und Performance auf einem günstigen Android-Handy prüfen (ursprünglich 10v10; jetzt höchstens 5v5, siehe 4.2).
 2. **Skelett aller Screens:** Hauptmenü mit allen Tabs (Anpassung angedeutet), Sternkarte, eine Fraktion, Story-Menü, Areal-Menü, ein prozedurales Terrain, eine Arena, Basis angedeutet.
 
-**Inhalt:**
+**Inhalt:** (Startaufgebot und Burnout widersprechen der Story, siehe story.md K1, K2, K4)
 - **Factory 10 [FEST], 6 ARCs** (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Kaliber** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Rotor** (Tempo, Support). Namen sind Arbeitsnamen.
 - **Solaris [FEST], 6 ARCs, eigene Auswahl** (Werteblätter: `werteblaetter-solaris.md`): **Baobab** (Bastion, Frontliner), **Tendril** (Warden, Frontliner), **Zenith** (Heliostat, DPS), **Flare** (Conduit, DPS), **Chlora** (Medic, Support), **Bloom** (Pulsar, Support).
 - Wilde Rudel als Gegner im Terrain (aus den MVP-ARCs, Monotyp und gemischt, verschiedene Battleframes)
