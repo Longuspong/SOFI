@@ -153,10 +153,19 @@ Code: `src/sim` (Simulation, headless), `src/data` (Spieldaten), `src/render` (T
 Stand Bedienung im Kampf: Aufstellung per Ziehen und Ablegen auf dem Hexraster (belegtes Feld → Tausch), „Auto“, Start, **Landung** (ca. 1,5 s, Antippen überspringt), Rebond-Button (Ring wilder ARCs unter der Schwelle blinkt gelb), 1×/2×, **Antippen einer Einheit zeigt Details** (Typ, Klasse, Battleframe, Leben/Schild, Waffe, Puls).
 
 **MVP Schritt 2 (5.12.2026):** Code in `src/meta` (Spielstand `state.ts`, Ökonomie `economy.ts`, Welt/Terrain-Generierung `world.ts`, headless und getestet), `src/ui` (Screens als HTML/CSS), `src/render/terrain-view.ts`.
-- Ablauf: Hauptmenü mit 5 Tabs → Sternkarte (Schiff fliegt zur Fraktion) → Areal-Menü (3 Solaris-Areale, nacheinander freigeschaltet; befreites Areal „neu erkunden“ = neues Terrain) → Terrain (Ziel antippen, Schiff fliegt hin; Schrott, Erz, Caches werden beim Ankommen eingesammelt; Rudel → Zusammensetzung und Aufstellung → Kampf) → Ergebnis (Beute, Fang, Pity, Rebond-Abklingzeit).
+- Ablauf: Hauptmenü mit 6 Tabs → Sternkarte (Schiff fliegt zur Fraktion) → Areal-Menü (3 Solaris-Areale, nacheinander freigeschaltet; befreites Areal „neu erkunden“ = neues Terrain) → Terrain (Ziel antippen, Schiff fliegt hin; Schrott, Erz, Caches werden beim Ankommen eingesammelt; Rudel → Zusammensetzung und Aufstellung → Kampf) → Ergebnis (Beute, Fang, Pity, Rebond-Abklingzeit).
 - Story-Menü auf der Karte: 3 Kapitel mit Platzhaltertext, freigeschaltet mit den Arealen.
 - Squad: 3 Squads mit gespeicherter Formation (Tippen: ARC, dann Feld); jeder ARC höchstens einmal je Squad; Hangar 5. Änderungen in der Kampf-Aufstellung werden in den aktiven Squad übernommen.
-- Sammlung: Wracks reparieren/recyceln (Wahl nach 17.9), ARC-Details, Umbau mit Bauplan. Lager: Ressourcen, Caches öffnen, Baupläne recyceln. Schiff: Rebond-Status, Fangchance, Hangar, Anpassung angedeutet, Simulator (Testkampf), Spielstand zurücksetzen.
+- Sammlung: Wracks reparieren/recyceln (Wahl nach 17.9), ARC-Details, Umbau mit Bauplan. Lager: Ressourcen, Caches öffnen, Baupläne recyceln. Schiff: Rebond-Status, Fangchance, Hangar, Anpassung angedeutet. Optionen: Kampfsimulator, Spielstand zurücksetzen.
+
+**Umbau Kampfformen und Einsatz (6.12.2026):**
+- `src/sim/arena.ts`: Arena als Daten (`ArenaDef`: Form Rechteck/Kreis/Sechseck, Größe, Hindernisse, Zaun, Begegnungsart). `slotPos` bildet die Hexfelder der Formation je Begegnungsart auf die Arena ab, `contain` hält ARCs im Rand, `losBlocked` prüft die Sichtlinie. Standard bleibt die Arena 7 × 14 frontal ohne Hindernisse: Ergebnisse dort sind unverändert (Balancing-Ausgabe identisch).
+- Simulation: `Placement.hpPm` (Leben zu Kampfbeginn: Verschleiß bzw. Abnutzung), `BattleSetup.arena`, `BattleSetup.flee`; Ausweichen um Felsen entlang der Tangente; Zaunschaden als Statusschaden `fence`.
+- `src/meta/mission.ts`: Einsatz (Leben je ARC, Ausgefallene, Standort), rein und getestet. `world.ts`: Areal im freien Flug: Barrieren als Linienzüge mit Breite (Bergkamm, Fluss), Rudel mit Rolle (Wächter, streifend, Kern) und Blickrichtung. Wegsuche `findPath`: Dijkstra mit Binärheap auf einem 56 × 112-Raster (8 Nachbarn, keine Ecken schneiden), Reviere unbesiegter Rudel gesperrt, danach Sichtlinien-Glättung. Tests prüfen: Kern ohne Siege unerreichbar, nach allen Siegen jede Ressource erreichbar.
+- **Sichtweite im Areal:** reine Darstellungslogik in `terrain-view.ts` (kein Kampf-Zustand): Versatz des Rudels vom Revier-Mittelpunkt Richtung Schiff (höchstens `LEASH`), Kontakt bei `CONTACT` → `onContact`. Während ein Menü offen ist, ruhen die Rudel. Konstanten in `world.ts`.
+- **Waffenmerkmale:** `WeaponDef.trait` (`pounce`, `shieldByNeed`); Ereignis `pounce` für den Sprungbogen in der Darstellung. Neue Verschiebungen (Stoßen) rufen `onDisplaced` auf.
+- **Umrisse:** Die Umrissbreite ist in Pixeln. Bei kleinen ARCs auf dem Bildschirm wurde sie dicker als die Modelle selbst und ließ sie schwarz wirken. Jetzt wird sie mit der Bildschirmgröße eines Feldes skaliert (Bezug 42 px je Feld, Faktor 0,3–1), in Kampf und Areal.
+- Darstellung: ARCs im Kampf mit Faktor 0,72. Kamera mit fester Blickrichtung; sie passt Blickpunkt, Abstand und Bildverschiebung so an, dass ein Ausschnitt zwischen die HUD-Leisten passt: bei der Aufstellung der Arena-Umriss, im Kampf die lebenden ARCs plus 1,3 Felder Rand (mindestens 5 × 5), weich nachgeführt. Simulator-Einstellungen in `localStorage` (`arc-sim-config-v1`).
 - Spielstand in `localStorage` (Schlüssel `arc-autobattler-save-v1`), Meta-Zufall deterministisch über Spielstand-Seed + Zähler.
 
 Annahmen Schritt 2 (Platzhalter):
@@ -165,7 +174,7 @@ Annahmen Schritt 2 (Platzhalter):
 - **Funde:** Rudel-Beute je ARC 4 Schrott + 2 Fraktionsressource; 15 % Chance auf einen normalen Cache je Sieg; Schrott-Stapel 10–20, Erz 12–20.
 - **Caches:** Normal 3 Gegenstände (60/30/9/1 % gewöhnlich/ungewöhnlich/selten/sehr selten), Groß 6 (55/32/11/2 %), Deluxe 1 sehr selten + 5 (mind. ungewöhnlich). Gewöhnlich = Schrott, ungewöhnlich = Erz, selten = Fraktionsressource, sehr selten = Bauplan der Fraktion.
 - **Areale:** Lichtung (Rudel 2–3 aus Tendril/Chlora/Bloom/Flare, 4 Rudel), Wurzelhain (4–5 aus Baobab/Tendril/Chlora/Zenith, 5 Rudel), Sonnenfeld (6–7 aus allen 6, 5 Rudel). Ein Drittel Monotyp, sonst bis 3 Typen je nach Größe. Start-Squad (5 ARCs) gewinnt headless 100 % / 90 % / 69 % (5.12.2026 vergrößert, vorher 3–4 und 4–5 mit 100 % / 94 %).
-- **Terrain:** 40 × 64 Einheiten, Wertrauschen, Farbe je Dreieck nach Höhe; Rudel-Modelle kreisen nur zur Show.
+- **Terrain:** 40 × 64 Einheiten, Wertrauschen, Farbe je Dreieck nach Höhe; Wächter-Rudel stehen Rücken an Rücken quer zum Weg, streifende Rudel als lockere Gruppe mit langsamer Drift und Umschauen.
 
 Annahmen, die in den Docs noch nicht festgelegt sind (Platzhalter, beim Balancing prüfen):
 - **Reichweite** wird von Rand zu Rand der Kollisionskreise gemessen.

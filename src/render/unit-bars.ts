@@ -1,4 +1,4 @@
-// Leisten über einem ARC im Kampf: oben Leben + Schild in einem Balken, darunter der Puls.
+// Leisten über einem ARC im Kampf: oben der Schild, darunter das Leben (zwei getrennte Balken), unten der Puls.
 // Nur Darstellung; die Werte kommen aus der Simulation. Die Gruppe dreht sich immer zur Kamera.
 import * as THREE from 'three';
 import { hex } from '../design/palette';
@@ -6,11 +6,13 @@ import type { Unit } from '../sim/battle';
 
 const W = 0.8; // Breite der Leisten (Felder)
 const B = 0.022; // Rahmen
-const H_LIFE = 0.1;
+const H_LIFE = 0.085;
+const H_SHIELD = 0.055;
 const H_PULSE = 0.055;
 const GAP = 0.018;
 const SEG_GAP = 0.018;
 
+const WHITE = new THREE.Color(0xffffff);
 const PLANE = new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0); // Ursprung am linken Rand
 const COL = {
   ink: hex('ink'),
@@ -50,8 +52,9 @@ export class UnitBars {
   ) {
     const g = this.group;
     const p = u.def.weapon.pulse;
-    const hTot = H_LIFE + GAP + H_PULSE + 2 * B;
-    const yLife = hTot / 2 - B - H_LIFE / 2;
+    const hTot = H_SHIELD + GAP + H_LIFE + GAP + H_PULSE + 2 * B;
+    const yShield = hTot / 2 - B - H_SHIELD / 2;
+    const yLife = yShield - H_SHIELD / 2 - GAP - H_LIFE / 2;
     const yPulse = -hTot / 2 + B + H_PULSE / 2;
     const frame = bar(COL.ink, 20);
     frame.position.set(-W / 2 - B, 0, 0);
@@ -61,11 +64,19 @@ export class UnitBars {
     const pulseBg = bar(white ? COL.empty : COL.ground, 21);
     pulseBg.position.set(-W / 2, yPulse, 0);
     pulseBg.scale.set(W, H_PULSE, 1);
+    // leere Hintergründe für Schild und Leben (fehlender Anteil sichtbar)
+    const shieldBg = bar(COL.empty, 21);
+    shieldBg.position.set(-W / 2, yShield, 0);
+    shieldBg.scale.set(W, H_SHIELD, 1);
+    const lifeBg = bar(COL.empty, 21);
+    lifeBg.position.set(-W / 2, yLife, 0);
+    lifeBg.scale.set(W, H_LIFE, 1);
+    g.add(shieldBg, lifeBg);
     this.life = bar(0, 22);
     this.life.material.color.copy(teamColor);
     this.life.position.set(-W / 2, yLife, 0);
     this.shield = bar(COL.shield, 22);
-    this.shield.position.set(-W / 2, yLife, 0);
+    this.shield.position.set(-W / 2, yShield, 0);
     this.kindCol = new THREE.Color(white ? COL.white : COL.time);
     this.halo = bar(COL.ready, 19);
     this.halo.position.set(-W / 2 - B - 0.08, yPulse, 0);
@@ -102,16 +113,16 @@ export class UnitBars {
   update(camera: THREE.Camera, wallMs: number): void {
     const u = this.u;
     this.group.quaternion.copy(camera.quaternion);
-    // Leben + Schild: ein Balken; voll = volles Leben + voller Schild
-    const hp = Math.max(0, u.hp / 1000);
-    const sp = Math.max(0, u.sp / 1000);
-    const total = Math.max(u.maxHp + u.maxSp, hp + sp);
-    const wl = (W * hp) / total;
-    const ws = (W * sp) / total;
-    this.life.scale.set(Math.max(0.0001, wl), H_LIFE, 1);
-    this.shield.position.x = -W / 2 + wl;
-    this.shield.scale.set(Math.max(0.0001, ws), H_LIFE, 1);
-    this.shield.visible = ws > 0.001;
+    // Zwei getrennte Balken: Leben in Prozent der max. HP, Schild in Prozent der max. SP.
+    // Overshield (bis +50 %) wird auf die volle Breite gedeckelt und leicht heller gezeigt.
+    const hpF = Math.max(0, Math.min(1, u.hp / 1000 / Math.max(1, u.maxHp)));
+    const spRaw = u.maxSp > 0 ? Math.max(0, u.sp / 1000 / u.maxSp) : 0;
+    const spF = Math.min(1, spRaw);
+    this.life.scale.set(Math.max(0.0001, W * hpF), H_LIFE, 1);
+    this.shield.scale.set(Math.max(0.0001, W * spF), H_SHIELD, 1);
+    this.shield.visible = spF > 0.001;
+    this.shield.material.color.setHex(COL.shield);
+    if (spRaw > 1.001) this.shield.material.color.lerp(WHITE, 0.55);
     // Puls
     const p = u.def.weapon.pulse;
     // Voll = bereit: die Leiste leuchtet auf, bis die Fähigkeit auslöst, und klingt danach kurz aus

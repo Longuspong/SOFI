@@ -27,23 +27,32 @@ import {
   repairWreck,
   BLUEPRINT_RECYCLE,
 } from '../meta/economy';
-import { arealsOf, FACTIONS, type ArealDef } from '../meta/world';
+import { arealSeed, arealsOf, coreId, FACTIONS, FIGHT_MAX, generateAreal, packSizeInfo, type ArealDef } from '../meta/world';
+
+/** Rudelgrößen eines Areals, damit man das Einsatz-Aufgebot darauf abstimmen kann. */
+function sizeText(a: ArealDef): string {
+  const i = packSizeInfo(a);
+  return `Rudel ${i.min}–${i.max} ARCs, meist ${i.typical}`;
+}
+import { endMission } from '../meta/mission';
 import { $, closeModal, h, openModal, toast } from './dom';
 import { formationSvg, type CellUnit } from './formation';
 import { ABILITY_NAMES, CLASS_NAMES, costText, FRAME_NAMES, PASSIVE_NAMES } from './labels';
+import { simulatorView, type SimFight } from './simulator';
 import { game, resetGame, save } from './store';
 
-export type Tab = 'map' | 'squad' | 'collection' | 'storage' | 'ship';
+export type Tab = 'map' | 'squad' | 'collection' | 'storage' | 'ship' | 'settings';
 let tab: Tab = 'map';
 let mapView: 'stars' | 'faction' | 'story' = 'stars';
 let faction: Faction = 'solaris';
 let shipAt: Faction = 'factory10';
 let pickedUid: number | null = null;
+let lastTab: Tab | null = null;
 
 /** Wird von main.ts gesetzt: Areal betreten, Testkampf starten. */
 export const hooks = {
   enterAreal: (_def: ArealDef) => {},
-  testFight: (_a: 'f10' | 'sol', _b: 'f10' | 'sol') => {},
+  simFight: (_f: SimFight) => {},
 };
 
 const FRAMES: Battleframe[] = ['heavy', 'balanced', 'assault'];
@@ -66,10 +75,24 @@ export function render(): void {
   document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   $('m-res').replaceChildren(resourceBar(s));
   const body = $('m-body');
-  const titles: Record<Tab, string> = { map: 'Sternkarte', squad: 'Squad', collection: 'Sammlung', storage: 'Lager', ship: 'Schiff' };
+  const titles: Record<Tab, string> = { map: 'Sternkarte', squad: 'Squad', collection: 'Sammlung', storage: 'Lager', ship: 'Schiff', settings: 'Einstellungen' };
   $('m-title').textContent = titles[tab];
-  body.replaceChildren(...(tab === 'map' ? mapTab(s) : tab === 'squad' ? squadTab(s) : tab === 'collection' ? collectionTab(s) : tab === 'storage' ? storageTab(s) : shipTab(s)));
-  body.scrollTop = 0;
+  const keep = tab === lastTab ? body.scrollTop : 0;
+  lastTab = tab;
+  body.replaceChildren(
+    ...(tab === 'map'
+      ? mapTab(s)
+      : tab === 'squad'
+        ? squadTab(s)
+        : tab === 'collection'
+          ? collectionTab(s)
+          : tab === 'storage'
+            ? storageTab(s)
+            : tab === 'ship'
+              ? shipTab(s)
+              : settingsTab(s)),
+  );
+  body.scrollTop = keep;
 }
 
 export function initTabs(): void {
@@ -155,17 +178,21 @@ function arealMenu(s: GameState): Node[] {
   const unlocked = s.unlocked[faction] ?? 0;
   const list = arealsOf(faction).map((a, i) => {
     const p = s.areals[a.id];
-    const cleared = p?.cleared.length ?? 0;
     const open = i < unlocked;
-    const done = cleared >= a.packs;
+    const m = generateAreal(a, arealSeed(s, a));
+    const packIds = m.nodes.filter((n) => n.kind === 'pack').map((n) => n.id);
+    const cleared = packIds.filter((id) => p?.cleared.includes(id)).length;
+    const done = !!p?.cleared.includes(coreId(m));
+    const inMission = s.mission?.arealId === a.id;
     const right: Node[] = [];
-    if (open) right.push(h('button', { class: 'primary', onclick: () => hooks.enterAreal(a) }, 'Betreten'));
+    if (open) right.push(h('button', { class: 'primary', onclick: () => hooks.enterAreal(a) }, inMission ? 'Fortsetzen' : 'Einsatz'));
     if (open && done)
       right.push(
         h('button', {
           class: 'small',
           onclick: () => {
-            s.areals[a.id] = { run: (p?.run ?? 0) + 1, cleared: [], collected: [] };
+            s.areals[a.id] = { run: (p?.run ?? 0) + 1, cleared: [], collected: [], freed: p?.freed };
+            if (s.mission?.arealId === a.id) endMission(s);
             save();
             toast(`${a.name}: neues Terrain erkundet`);
             render();
@@ -174,7 +201,9 @@ function arealMenu(s: GameState): Node[] {
       );
     const el = card(
       `${i + 1}. ${a.name}`,
-      open ? `Rudel befreit ${Math.min(cleared, a.packs)}/${a.packs} · Rudelgröße ${a.packSize[0]}–${a.packSize[1]}${done ? ' · befreit' : ''}` : 'gesperrt – vorheriges Areal befreien',
+      open
+        ? `Rudel besiegt ${cleared}/${packIds.length} · ${sizeText(a)}${done ? ' · Kern befreit' : ''}${inMission ? ' · Einsatz läuft' : ''}`
+        : 'gesperrt – Kern des vorherigen Areals befreien',
       ...right,
     );
     if (!open) el.classList.add('locked');
@@ -258,7 +287,7 @@ function squadTab(s: GameState): Node[] {
   const owned = [...s.arcs].sort((a, b) => a.arcId.localeCompare(b.arcId) || a.frame.localeCompare(b.frame));
   return [
     seg,
-    h('p', { class: 'muted' }, `Aktiver Squad für Kämpfe · ${sq.formation.length}/${s.hangar} Hangar-Plätze. Formation wird je Squad gespeichert.`),
+    h('p', { class: 'muted' }, `Einsatz-Aufgebot: ${sq.formation.length}/${s.hangar} Hangar-Plätze fliegen mit. Im Kampf stehen höchstens ${FIGHT_MAX} – so viele, wie das Rudel groß ist. Formation wird je Squad gespeichert.`),
     h('h2', {}, 'Aufstellung'),
     h('p', { class: 'muted' }, 'Oben = vorn (Richtung Gegner). ARC antippen, dann Zielfeld antippen.'),
     svg,
@@ -454,17 +483,19 @@ function shipTab(s: GameState): Node[] {
     card('Rebond-Impuls', cd === 0 ? 'Bereit. Wilde ARCs unter 30 % Integrität werden abgeschaltet statt zerstört (Fangchance ×3).' : `Lädt: noch ${cd} von ${REBOND_COOLDOWN_FIGHTS} Kämpfen`),
     card('Fangchance', `${(s.catch.chancePm / 10).toFixed(0)} % je gewonnenem Kampf gegen ein Rudel (+2 Prozentpunkte je Kampf ohne Fang)`),
     h('h2', {}, 'Hangar'),
-    card('Hangar-Plätze', `${s.hangar} von 10 – Squad-Größe. Weitere Plätze folgen mit dem Schiffsfortschritt.`),
+    card('Hangar-Plätze', `${s.hangar} von 10 – so viele ARCs nimmst du in einen Einsatz mit. +1 für jeden befreiten Areal-Kern.`),
     h('h2', {}, 'Anpassung'),
     card('Lackierung', 'kommt später', h('button', { class: 'small', disabled: true }, 'Ändern')),
     card('Emblem', 'kommt später', h('button', { class: 'small', disabled: true }, 'Ändern')),
-    h('h2', {}, 'Simulator'),
-    h('p', { class: 'muted' }, 'Testkampf ohne Belohnung, alle 12 ARCs in Balanced.'),
-    h('div', { class: 'row' },
-      h('button', { onclick: () => hooks.testFight('f10', 'sol') }, 'F10 gegen Solaris'),
-      h('button', { onclick: () => hooks.testFight('sol', 'f10') }, 'Solaris gegen F10'),
-      h('button', { onclick: () => hooks.testFight('f10', 'f10') }, 'F10 gegen F10'),
-    ),
+  ];
+}
+
+// ---------- Einstellungen ----------
+
+function settingsTab(s: GameState): Node[] {
+  return [
+    h('h2', {}, 'Kampfsimulator'),
+    ...simulatorView((f) => hooks.simFight(f), render),
     h('h2', {}, 'Spielstand'),
     h('p', { class: 'muted' }, `Kämpfe: ${s.fights} · gespeichert im Browser`),
     h('button', {

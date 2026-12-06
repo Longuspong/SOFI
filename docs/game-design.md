@@ -16,7 +16,7 @@ Der Spieler steuert ein **Mutterschiff**, erkundet prozedural generierte Areale 
 
 **Leitwerte (in dieser Priorität):**
 1. **Bedienung** – alles funktioniert so, wie man es erwartet. Touch-first.
-2. **Lesbarkeit** – auch bei 10v10 auf dem Handy ist sofort erkennbar, was welche Einheit ist und tut.
+2. **Lesbarkeit** – auch bei 5v5 auf dem Handy ist sofort erkennbar, was welche Einheit ist und tut (10v10 vorerst verworfen, siehe 4.2).
 3. **Taktische Tiefe** über Zusammenstellung, nicht über Zahlenwachstum.
 4. **Kein Power-Creep** – neue ARCs sind Seitwärts-, keine Aufwärtsschritte.
 5. Machbarkeit vor Hochglanz.
@@ -58,6 +58,32 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
   - **Battleframes:** Innerhalb eines Rudels kann derselbe Typ in **verschiedenen Battleframes** auftreten. So kann man gezielt nach ARCs Ausschau halten, die man noch nicht hat.
 - **Gegnerische Schiffe / Mutterschiffe:** Man sieht vorher nur, *welche* ARCs der Gegner hat, nicht deren Aufstellung.
 - **Stützpunkte:** können eingenommen werden. Kämpfe dort sind **symmetrisch** (gleiche Squad-Größe).
+
+**Asymmetrie statt Level [FEST, 6.12.2026]:** ARCs haben (vorerst) kein Zahlenwachstum. Damit Kämpfe gegen wilde Rudel keine Spiegelmatches sind, ist die Asymmetrie in der Lore begründet:
+- **Wilde Rudel** haben **keine Verbindung zu einem Mutterschiff**: **keine Operator-Fähigkeit**, **keine Fraktions-Traits** und **Verschleiß** (sie starten mit weniger Leben; der Schild ist voll). Der Verschleiß wird vor dem Kampf **lesbar** angezeigt (Balken und Prozent auf der Rudel-Karte).
+- **Mutterschiffe und Stützpunkte** sind die echten, **symmetrischen Herausforderungen**: volle Stärke, Traits, eigene Operator-Fähigkeit, Aufstellung blind. **[OFFEN]** Umsetzung im Areal (noch nicht im Spiel, nur im Simulator).
+- Ein **Upgrade-System** bleibt Ziel (3.2), vor allem als Seitwärtsschritte (z. B. mit den Elementen). **[OFFEN]** Form.
+
+**Areale im freien Flug [FEST: Prinzip, 6.12.2026 · Zahlen PH]:**
+- Das Schiff fliegt **frei**: Ziel antippen, das Schiff sucht selbst den Weg. Es gibt kein Wegpunkt-Netz.
+- **Größe [ENTWURF, 6.12.2026]:** 56 × 112 Felder (vorher 40 × 64), damit es echte Wegentscheidungen gibt. Pässe: 2 / 3 / 1 (zum Kern nur einer), dazu zwei Felsgruppen je Zone, die Umwege erzwingen, und je Zone zwei streifende Rudel und vier Funde.
+- **Natürliche Barrieren** lenken den Weg: **Bergkämme** quer durchs Areal mit wenigen **Pässen**, **Flüsse** (für das Schiff nicht passierbar **[ENTWURF]**), Felswände. Wer tiefer will, muss durch einen Pass.
+- **Rudel haben ein Revier** (Radius ≈ 3 Felder): Unbesiegte Rudel lassen das Schiff nicht hindurch. Steht ein Rudel **Rücken an Rücken in einer Engstelle** (z. B. zwischen Fluss und Bergwand oder in einem Pass), heißt das: **woanders hinfliegen oder kämpfen**. Andere Rudel **streifen** als lockere Gruppe umher.
+- **Hauptweg und Nebenwege [ENTWURF]:** Ins Innere führt nur ein Weg durch die Pässe. Daneben gibt es Nebenwege mit Belohnung: derzeit eine **Flusstasche** (Engstelle zwischen Fluss und Bergwand, Wächter, großer Cache) und ein **Seitental** in der Tiefe (bewachter Eingang, großer Cache). **[OFFEN]** Ein **Rätsel** als dritter Nebenweg (siehe 11.14).
+- **Ressourcen einsammeln:** Fliegt das Schiff nah genug heran (≈ 4,5 Felder), holt ein **Traktorstrahl** Schrott und Caches an Bord, ein **Bergbaulaser** baut Erz ab. Kein eigener Halt nötig.
+- **Zonen** von unten nach oben: **Rand → Mitte → Tiefe → Kern**, getrennt durch die Bergkämme. Je tiefer, desto **frischer** die Rudel (weniger Verschleiß), desto **größer** und desto **mehr Beute** (Faktor ×1 / ×1,5 / ×2 / ×3; tiefere Caches sind groß).
+- Im **Kern** steht das **Kern-Rudel** (volle Stärke, Leuchtsäule auf der Karte). Sieg = **Areal befreit**: nächstes Areal frei, garantiert ein großer Loot-Cache, beim ersten Mal **+1 Hangar-Platz** **[ENTWURF]**.
+- Die Liste der ARCs mit ihrem Leben steht im **Schiff-Menü** (Knopf unten im Areal), nicht dauerhaft im Bild. Dort auch „Zum Hangar“.
+- **Sichtweite [ENTWURF, 6.12.2026]:** Kommt das Schiff einem Rudel nah (≈ 7,5 Felder um sein Revier), erscheint ein **Warnzeichen „!“** über dem Anführer und ein **Sichtkreis** am Boden. Bleibt man in Sichtweite, kommt das Rudel **sichtbar heran** (höchstens 5 Felder aus seinem Revier, langsamer als das Schiff). Fliegt man weg, kehrt es zurück. Erreicht es das Schiff, heißt es **kämpfen oder abdrehen** (Abdrehen: das Schiff fliegt aus der Sichtweite, das Rudel lässt es dabei kurz in Ruhe). Nach einer Niederlage oder einem Rückzug aus dem Kampf dreht das Schiff automatisch ab.
+- **Anführer-ARC [ENTWURF]:** Jedes Rudel hat auf der Karte einen **Anführer** (das erste Mitglied), der deutlich größer dargestellt wird; die übrigen etwas kleiner. Nur auf der Areal-Karte, im Kampf sind alle gleich groß. Zweck: Lesbarkeit, weil kleine ARCs auf der Karte schwer zu erkennen sind.
+- **Rudelgrößen je Areal [ENTWURF, 6.12.2026]:** Jedes Areal hat ein eigenes **Größenprofil** (Gewichte für 1–5 ARCs) und eine feste Größe des Kern-Rudels. Am Rand eher die kleineren, in der Tiefe eher die größeren Rudel des Profils. Das Profil steht im Areal-Menü („Rudel 1–3 ARCs, meist 2“), damit man das Einsatz-Aufgebot darauf abstimmen kann (z. B. Duellanten für ein Areal mit vielen Einzelgängern). Derzeit: Lichtung 1–3 (Kern 3), Wurzelhain 2–4 (Kern 4), Sonnenfeld 3–5 (Kern 5). **[OFFEN]** Ob Areale bewusst gemischt sein sollen („für jeden Fall etwas dabeihaben“) – nach dem Playtesting.
+
+**Einsatz mit Abnutzung [FEST: Prinzip, 6.12.2026]:**
+- Ein **Einsatz** ist ein Flug in ein Areal. Mit fliegt das **Einsatz-Aufgebot** (aktiver Squad, so viele ARCs wie Hangar-Plätze).
+- **Leben bleibt zwischen den Kämpfen beschädigt, der Schild lädt voll.** Ausgefallene ARCs fehlen bis zum Ende des Einsatzes.
+- **Repariert wird erst im Hangar** („Zum Hangar“ beendet den Einsatz; kostenlos, PH). Fallen alle aus, kehrt das Schiff automatisch zurück. Beute bleibt immer erhalten.
+- Der Reiz: „Ein Rudel schaffe ich noch – oder zurück?“ Später kommt man mit reparierten ARCs oder Verstärkung (neue ARCs, mehr Hangar-Plätze) wieder und dringt tiefer vor. Fortschritt im Areal (besiegte Rudel) bleibt bestehen.
+- **Kampfgröße [ENTWURF]:** so viele ARCs wie das Rudel groß ist (1 gegen 1, 2 gegen 2 …), höchstens **5**. Vor dem Kampf wählt man die Kämpfer aus dem Aufgebot (Vorschlag: gesündeste zuerst).
 
 ### 3.2 Meta-Game [FEST]
 
@@ -115,6 +141,10 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 **Arenen [ENTWURF]:**
 - Feste Arenen, Form abhängig vom Terrain: **länglich** (Fernkampf, Richtwert 7 × 14 Felder), **rund** (Skirmish, Richtwert 11 Felder Durchmesser). Später auch mit Hindernissen.
 - Hochformat: lange Achse vertikal.
+- **Kampf gegen wilde Rudel [FEST, 6.12.2026]:** Das Mutterschiff steckt einen **Elektrozaun** ab, damit das Rudel nicht wegrennen kann: **Sechseck**, 9 Felder lang (von flacher Kante zu flacher Kante) **[ENTWURF, 6.12.2026: Sechseck gefällt am besten; Kreis nur noch im Simulator]**. **Kamera:** Bei der Aufstellung ist die ganze Arena im Bild, im Kampf folgt die Kamera weich dem Bereich der lebenden ARCs. ARCs im Kampf wieder größer (Faktor 0,72), damit sie lesbar bleiben. Wilde ARCs, die den Zaun berühren, bekommen Schaden (PH 4 % der Integrität je Sekunde). Richtige Arenen kommen später.
+- **Hindernisse [ENTWURF]:** Felsen blockieren Bewegung und die **Sichtlinie** von Fernkampf (Nahkampf nicht). ARCs weichen entlang des Felsens aus. Im Spiel: Wurzelhain 3, Sonnenfeld 2, Lichtung keine.
+- **Begegnungsarten [ENTWURF, im Simulator zum Ausprobieren]:** bestimmen die Aufstellungszonen. **Frontal** (wie bisher), **Überfall** (Rudel ahnungslos: seine Aufstellung zeigt weg, Backline vorn), **Zange** (eigener Squad geteilt, kommt von links und rechts), **Hinterhalt** (du in der Mitte, der Gegner rundherum), **Gemenge** (beide Seiten abwechselnd in Tortenstücken). Die gespeicherte Formation behält ihren Sinn: Reihe 0 steht immer dem Gegner zugewandt. Im Spiel derzeit nur Frontal.
+- **Wildes Verhalten: Flucht [ENTWURF, im Simulator]:** wilde ARCs unter 30 % Integrität greifen nicht mehr an und laufen weg (der Zaun hält sie). Passt zum Rebond-Impuls. Im Spiel derzeit aus.
 
 **Aufstellung [FEST]:**
 - Frei per Ziehen und Ablegen auf Hexfelder.
@@ -137,7 +167,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 | 2 | **Typ** | fest | **eine** passive Identitätsmechanik + Verhaltensmodifikator |
 | 3 | **Fraktion** | fest | Herkunft → Signaturwaffe, Optik, Fraktions-Trait |
 | 4 | **Battleframe** | je ARC (wird mitgefangen) | Heavy / Balanced / Assault: Werte je Typ, Schwerpunkt je Klasse |
-| 5 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Squad-Größe) |
+| 5 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Einsatz-Aufgebot) |
 
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
 
@@ -204,7 +234,7 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 
 - Das Schiff bleibt dasselbe; es schaltet **Operator-Fähigkeiten** und **Hangar-Plätze** frei.
 - Die Operator-Fähigkeit ist der **einzige mechanische Skill** im Kampf: reines Timing.
-- Squad-Größe wächst über den Hangar: **5 → 6 → … → 10** (Endgame 10v10). Schnelle Progression zu großen Squads.
+- **Hangar-Plätze = Einsatz-Aufgebot [FEST, 6.12.2026]:** wächst **5 → 6 → … → 10** und bestimmt, wie viele ARCs man in einen Einsatz mitnimmt (Ausdauer), **nicht** die Kampfgröße. **Im Kampf höchstens 5 je Seite**; 10v10 ist vorerst verworfen (zu viel auf dem Handy). Zuwachs: +1 je erstmals befreitem Areal-Kern **[ENTWURF]**.
 - **MVP-Fähigkeit [FEST]:** Rebond-Impuls (3.2), Abklingzeit 10 Kämpfe.
 - **[OFFEN]** weitere Operator-Fähigkeiten (auch für Kämpfe gegen Schiffe), wie viele gleichzeitig, wie sie aufladen.
 
@@ -224,6 +254,11 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 | Angriff | Waffe | Schadensart, Element, Angriffsmuster |
 | Waffenfähigkeit | Waffe | wird über den **Puls** ausgelöst; **einzige aktive Fähigkeit** eines ARCs |
 | Passive | Typ | Identität: Verhalten + Sonderregel; **immer passiv** |
+
+**Waffenmerkmal [ENTWURF, 6.12.2026]:** Zusätzlich zur Typ-Passive kann eine Waffe ein **Waffenmerkmal** haben: eine zweite, passive Identitätsmechanik, die an die Waffe bzw. ihre Fähigkeit gebunden ist. Es setzt einen klaren Identitätsmarker an der Waffe und erlaubt **Synergien** zwischen ARCs. Erste Merkmale (Werte PH):
+- **Kingx – Anspringen:** Wird ein Gegner im Umkreis von 5 Feldern **verschoben** (gezogen oder gestoßen, z. B. von Tendrils Einholen), springt Kingx sofort auf ihn (Zielwechsel, vierfaches Tempo bis zur Berührung, höchstens 1,2 s; nicht, solange er provoziert ist). Zusätzlich zum Blutrausch.
+- **Trombus – Schild nach Bedarf:** Schildgaben (Passive und Abdichten) gehen an den Verbündeten mit der **geringsten Integrität**, egal ob wenig Leben oder wenig Schild (das Schwächere von beidem in %), und sind umso größer, je weniger er hat: bis **+50 %** bei 0 %. Der Schild kommt oben aufs Leben; das Leben muss nicht voll sein.
+- Balancing-Prüfung 6.12.2026: keine neuen Ausreißer (Trombus 56 → 60 %, Kingx unverändert 70 %).
 
 **Aktiv und passiv [FEST]:** Aktive Fähigkeiten liegen **immer an der Waffe** (Waffenfähigkeit). Typ-Passiven sind passiv (Bedingungen, Auren, periodische Effekte, Verhalten).
 - **Passive und Waffenfähigkeit greifen ineinander** (z. B. Sniper: Passive „erster Schuss auf ein neues Ziel = Volltreffer“, Waffenfähigkeit „Präzisionsschuss“). Deshalb muss **jede Waffe eines Typs** (Signaturwaffe und alle Varianten) eine Fähigkeit haben, die mit der Typ-Passive zusammenspielt bzw. sie auslösen kann.
@@ -701,7 +736,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 | Zustände | am Modell sichtbar (Bulwark-Platten schließen sich, Berserker-Schlitze glühen, Sniper-Ziellinie zeigt das Ziel) |
 
 **Leisten über dem ARC im Kampf [ENTWURF, 6.12.2026, zur Ansicht umgesetzt]:**
-- **Oben: Leben und Schild in einem Balken.** Leben in Teamfarbe von links, der Schild (`shield`) schließt direkt rechts an. Voller Balken = volles Leben + voller Schild; fehlender Anteil bleibt dunkel (`ink`).
+- **Oben: Schild und Leben als zwei getrennte Balken [ENTWURF, 6.12.2026].** Oben ein schmaler Schildbalken (`shield`, in % der max. SP), darunter der Lebensbalken in Teamfarbe (in % der max. HP). Fehlender Anteil bleibt dunkel. Overshield füllt den Schildbalken ganz und wird heller. Grund: Leben und Schild sind zwei völlig getrennte Integritätsbalken; Schild liegt „oben auf dem Leben“ und kann auch bei beschädigtem Leben gegeben werden (vorher sah ein Schild auf beschädigtem Leben wie Reparatur aus). Das ist auch die Grundlage für spätere Builds, die den Schild umgehen und direkt aufs Leben gehen (z. B. Gift/Virus).
 - **Darunter: der Puls** in der Anzeige aus 5.3: Attackpuls als weiße Segmente, Combatpuls als weiße Leiste (beide von links nach rechts, auf dunklem Grund), Timepuls als lila Leiste, die sich von rechts nach links füllt (`pulse-time`). **Volle Leiste:** siehe 5.3.
 - Die Leisten drehen sich immer zur Kamera und stehen knapp über dem Modell.
 
@@ -725,7 +760,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 **Prinzip [FEST]:** strukturell vollständig, inhaltlich minimal. Jede Kategorie mit einem funktionierenden Beispiel, damit das Zusammenspiel testbar ist.
 
 **Reihenfolge [FEST]:**
-1. **Kampf-Prototyp:** headless Simulation + eine Arena, Lesbarkeit und Performance bei 10v10 auf einem günstigen Android-Handy prüfen.
+1. **Kampf-Prototyp:** headless Simulation + eine Arena, Lesbarkeit und Performance auf einem günstigen Android-Handy prüfen (ursprünglich 10v10; jetzt höchstens 5v5, siehe 4.2).
 2. **Skelett aller Screens:** Hauptmenü mit allen Tabs (Anpassung angedeutet), Sternkarte, eine Fraktion, Story-Menü, Areal-Menü, ein prozedurales Terrain, eine Arena, Basis angedeutet.
 
 **Inhalt:**
@@ -736,7 +771,8 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Eine Operator-Fähigkeit
 
 **Umsetzung Schritt 2 [FEST, 5.12.2026]:**
-- **Hauptmenü: 5 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Auswahl der ARCs, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, Wracks reparieren/recyceln, Umbau), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet).
+- **Hauptmenü: 6 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Einsatz-Aufgebot, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, Wracks reparieren/recyceln, Umbau), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet), **Optionen** (Einstellungen: **Kampfsimulator**, Spielstand) [FEST, 6.12.2026].
+- **Kampfsimulator [FEST, 6.12.2026]:** vorgefertigte Teams (1–5 ARCs, Battleframe wählbar), Gegnerart **wildes Rudel** (Verschleiß 0–60 %, Flucht an/aus, Zaun, Rebond) oder **Mutterschiff** (volle Stärke, Aufstellung blind), Arena (Sechseck, Kreis, Rechteck; 10/12/14 Felder), Hindernisse (keine/wenige/viele) und Begegnungsart. Ohne Belohnung, ändert den Spielstand nicht.
 - **Start:** 5 Factory-10-ARCs in Balanced (Hangar 5). Die Sternkarte zeigt Factory 10 und Solaris; spielbar ist im MVP **Solaris** mit **3 Arealen**. Dort leben Rudel aus Solaris-ARCs, die man fangen kann.
 - **Ressourcen (Platzhalter):** **Schrott** (allgemein: Stapel, Rudel-Beute, Recyceln), **Erz** (Abbau mit dem Schiff), je Fraktion eine **Fraktionsressource** (Factory 10: **Bauteile**, Solaris: **Lichtkristalle**). Kosten und Mengen sind Platzhalter (`src/meta/economy.ts`).
 - **Terrain:** prozedural je Areal (Seed), Low-Poly. Ziel antippen → Schiff fliegt hin. Darauf: sichtbare wilde Rudel (Antippen → Zusammensetzung und Aufstellung → Kampf), Schrott-Stapel, Erz-Vorkommen, Loot-Caches. Rätsel kommen später. Fortschritt wird im Browser gespeichert.
@@ -761,6 +797,10 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
 13. Ökonomie: ~~Ressourcenquellen, Baupläne/Umbau, Pity, Fang, Wracks, Loot-Caches~~ entschieden (3.2); offen: Ressourcenarten, Ingame-Währung, Kosten, Inhalt der Caches, Upgrade-System (17.3), Shop
-14. Rätsel im Terrain
+14. Rätsel im Terrain (als Nebenweg im Areal, 3.1)
 15. Finale Namen (Klassen mit \*, Spieltitel)
 16. Musik mit BeepBox (eigene Sitzung)
+17. **Aufstellung relevant machen (6.12.2026, Plan des Nutzers):** über Mobilitätsfähigkeiten und Passiven, nicht über die Arena: klassische Sniper, die wenig laufen wollen, und mobile, dafür weniger gefährliche Einheiten, die den Squad zusammenhalten (anfällig für Flächenschaden). Weitere Waffenmerkmale mit Synergien. Rest über Playtesting.
+17a. **Kampfformen (6.12.2026):** im Simulator ausprobieren und dann entscheiden: Begegnungsarten (welche ins Spiel, wann welche), Hindernisse und Sichtlinie, Flucht wilder ARCs, Arenagröße (Sechseck 9 im Spiel; im Simulator 9/10/12/14), Kampfgröße = Rudelgröße oder fest 5.
+18. **Progression:** Upgrade-System (Form, z. B. mit Elementen), Mutterschiff-Kämpfe im Areal, Fluss als Hindernis oder überfliegbar, Größenprofile der Areale (einheitlich oder gemischt), Kosten der Reparatur im Hangar (derzeit kostenlos), Gefahrstufe der Rudel aus der Simulation (Bedrohungsbudget).
+

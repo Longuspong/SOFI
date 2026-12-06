@@ -1,8 +1,10 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
 import { hex } from '../design/palette';
-import { ARENA_H, ARENA_W, REBOND_THRESHOLD_PM, TICK_MS, canRebond, hexToPos, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
+import { OUTLINE_REF_PX } from './terrain-view';
 import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
 
 const S = 1 / 1000; // Milli-Felder → Welt-Einheiten (1 Feld = 1)
@@ -12,6 +14,17 @@ const MARK_COLOR = new THREE.Color(hex('boost'));
 const ALLY_RADIUS = 3;
 /** Darstellungsgröße der ARCs im Kampf (1 = Referenzgröße aus der ARC-Galerie). */
 const UNIT_SCALE = 0.72;
+/** Kamera im Kampf: Rand um die ARCs (Felder), kleinster Ausschnitt, Nachführtempo. */
+const CAM_MARGIN = 1.3;
+const CAM_MIN_SPAN = 5;
+const CAM_FOLLOW = 2.2;
+interface Cam {
+  /** Blickpunkt am Boden, Abstand, vertikale Bildverschiebung (NDC). */
+  x: number;
+  z: number;
+  d: number;
+  shift: number;
+}
 /** Kamera leicht schräg: Drehung um die Hochachse (Grad), damit die eigenen ARCs nicht nur von hinten zu sehen sind. */
 const CAM_YAW_DEG = 14;
 
@@ -29,6 +42,8 @@ interface UnitView {
   prevPeriodic: number;
   /** Fähigkeit im laufenden Bild ausgelöst (Ereignisse derselben Fähigkeit nicht doppelt zeigen). */
   abilityMs: number;
+  /** Kingx-Sprung (Waffenmerkmal pounce): Beginn in Wandzeit, für den Sprungbogen. */
+  pounceWall: number;
 }
 
 export class ArenaView {
@@ -43,7 +58,16 @@ export class ArenaView {
   /** Tempo der Animationen (Kampftempo 1× / 2×). */
   animSpeed = 1;
   private bufSize = new THREE.Vector2();
+  private outlineK = 1;
   private deployGrid = new THREE.Group();
+  private arenaGroup = new THREE.Group();
+  private arena: ArenaDef = RECT_ARENA;
+  /** Aktuelle (geglättete) Kameraeinstellung. */
+  private cam: Cam | null = null;
+  private arenaKey = '';
+  private fenceMat = new THREE.MeshBasicMaterial({ color: hex('element-electro'), transparent: true, opacity: 0.85 });
+  /** Gegner während der Aufstellung verbergen (Mutterschiff: Aufstellung blind, 3.3). */
+  hideEnemy = false;
   private raycaster = new THREE.Raycaster();
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   /** Landung (3.3): nur Show; Startzeit in Wanduhr-ms, null = keine Landung aktiv. */
@@ -60,8 +84,10 @@ export class ArenaView {
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(-4, 10, 3);
     this.scene.add(sun);
-    this.buildArena();
-    this.buildDeployGrid();
+    this.scene.add(this.arenaGroup);
+    this.deployGrid.visible = false;
+    this.scene.add(this.deployGrid);
+    this.buildArena(RECT_ARENA);
     this.fx = createFX(this.scene);
     this.selRing = new THREE.Mesh(new THREE.RingGeometry(0.86, 0.94, 40), new THREE.MeshBasicMaterial({ color: hex('ink') }));
     this.selRing.rotation.x = -Math.PI / 2;
@@ -71,43 +97,96 @@ export class ArenaView {
     window.addEventListener('resize', () => this.resize());
   }
 
-  private buildArena(): void {
-    const w = ARENA_W * S;
-    const h = ARENA_H * S;
-    const floor = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 0.2, h),
-      new THREE.MeshToonMaterial({ color: hex('arena-floor') }),
-    );
-    floor.position.set(w / 2, -0.1, -h / 2);
-    this.scene.add(floor);
-    const edge = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.01, h)),
-      new THREE.LineBasicMaterial({ color: hex('line-strong') }),
-    );
-    edge.position.set(w / 2, 0.01, -h / 2);
-    this.scene.add(edge);
-    const mid = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.04), new THREE.MeshBasicMaterial({ color: hex('arena-floor-line') }));
-    mid.rotation.x = -Math.PI / 2;
-    mid.position.set(w / 2, 0.011, -h / 2);
-    this.scene.add(mid);
+  /** Umriss der Arena als Punkte (Welt-Einheiten, x/z), für Boden, Kante und Zaun. */
+  private outline(a: ArenaDef): THREE.Vector2[] {
+    const cx = (a.w * S) / 2;
+    const cz = -(a.h * S) / 2;
+    if (a.shape === 'rect') {
+      const w = a.w * S;
+      const h = a.h * S;
+      return [new THREE.Vector2(0, 0), new THREE.Vector2(w, 0), new THREE.Vector2(w, -h), new THREE.Vector2(0, -h)];
+    }
+    const n = a.shape === 'hex' ? 6 : 48;
+    const r = a.shape === 'hex' ? (a.w * S) / 2 : (a.h * S) / 2;
+    return Array.from({ length: n }, (_, i) => {
+      const ang = (i / n) * Math.PI * 2;
+      return new THREE.Vector2(cx + Math.cos(ang) * r, cz + Math.sin(ang) * r);
+    });
   }
 
-  /** Hexfelder des eigenen Aufstellungsbereichs (3 Reihen, unten). */
-  private buildDeployGrid(): void {
+  private buildArena(a: ArenaDef): void {
+    const key = JSON.stringify(a);
+    if (key === this.arenaKey) return;
+    this.arenaKey = key;
+    this.arena = a;
+    this.arenaGroup.clear();
+    const pts = this.outline(a);
+    // Boden: Platte in Arenaform
+    const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p.x, -p.y)));
+    const floorGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: false });
+    floorGeo.rotateX(-Math.PI / 2); // Form liegt in x/−z, Dicke nach unten
+    floorGeo.translate(0, -0.2, 0);
+    const floor = new THREE.Mesh(floorGeo, new THREE.MeshToonMaterial({ color: hex('arena-floor') }));
+    this.arenaGroup.add(floor);
+    const edgePts = [...pts, pts[0]!].map((p) => new THREE.Vector3(p.x, 0.01, p.y));
+    this.arenaGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(edgePts), new THREE.LineBasicMaterial({ color: hex('line-strong') })));
+    if (a.encounter === 'frontal' || a.encounter === 'ueberfall') {
+      const mid = new THREE.Mesh(new THREE.PlaneGeometry(a.w * S * (a.shape === 'rect' ? 1 : 0.9), 0.04), new THREE.MeshBasicMaterial({ color: hex('arena-floor-line') }));
+      mid.rotation.x = -Math.PI / 2;
+      mid.position.set((a.w * S) / 2, 0.011, -(a.h * S) / 2);
+      this.arenaGroup.add(mid);
+    }
+    // Elektrozaun des Mutterschiffs: Pfosten an den Ecken bzw. regelmäßig, dazwischen leuchtende Drähte
+    if (a.fence) {
+      const postGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.7, 6);
+      const postMat = new THREE.MeshToonMaterial({ color: hex('model-frame') });
+      const step = a.shape === 'circle' ? 4 : 1;
+      const posts = pts.filter((_, i) => i % step === 0);
+      for (const p of posts) {
+        const post = new THREE.Mesh(postGeo, postMat);
+        post.position.set(p.x, 0.35, p.y);
+        this.arenaGroup.add(post);
+      }
+      for (const hgt of [0.25, 0.55]) {
+        const wire = [...pts, pts[0]!].map((p) => new THREE.Vector3(p.x, hgt, p.y));
+        const curve = new THREE.CatmullRomCurve3(wire, false, 'catmullrom', 0);
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, pts.length * 8, 0.018, 4, false), this.fenceMat);
+        this.arenaGroup.add(tube);
+      }
+    }
+    // Hindernisse: Felsen (Low-Poly, Flat Shading, Umriss)
+    const rockMat = new THREE.MeshToonMaterial({ color: hex('line-strong') });
+    const hullMat = new THREE.MeshBasicMaterial({ color: hex('ink'), side: THREE.BackSide });
+    a.obstacles.forEach((o, i) => {
+      const geo = new THREE.DodecahedronGeometry(o.r * S, 0);
+      const rock = new THREE.Mesh(geo, rockMat);
+      rock.scale.set(1, 0.75 + (i % 3) * 0.12, 1);
+      rock.rotation.y = i * 1.3;
+      rock.position.set(o.x * S, o.r * S * 0.45, -o.y * S);
+      const hull = new THREE.Mesh(geo, hullMat);
+      hull.scale.setScalar(1.06);
+      rock.add(hull);
+      this.arenaGroup.add(rock);
+    });
+    this.buildDeployGrid(a);
+    this.resize();
+  }
+
+  /** Hexfelder des eigenen Aufstellungsbereichs (3 Reihen, je nach Begegnungsart verteilt). */
+  private buildDeployGrid(a: ArenaDef): void {
+    this.deployGrid.clear();
     const geo = new THREE.CircleGeometry(0.47, 6);
     const mat = new THREE.MeshBasicMaterial({ color: hex('team-player'), transparent: true, opacity: 0.18 });
     for (let row = 0; row < 3; row++) {
       for (let col = 0; col < (row % 2 ? 6 : 7); col++) {
-        const p = hexToPos(0, col, row);
-        const hex = new THREE.Mesh(geo, mat);
-        hex.rotation.x = -Math.PI / 2;
-        hex.rotation.z = Math.PI / 6; // Spitze seitlich: Reihen mit halbem Versatz
-        hex.position.set(p.x * S, 0.012, -p.y * S);
-        this.deployGrid.add(hex);
+        const p = slotPos(a, 0, col, row);
+        const hx = new THREE.Mesh(geo, mat);
+        hx.rotation.x = -Math.PI / 2;
+        hx.rotation.z = Math.PI / 6; // Spitze seitlich: Reihen mit halbem Versatz
+        hx.position.set(p.x * S, 0.012, -p.y * S);
+        this.deployGrid.add(hx);
       }
     }
-    this.deployGrid.visible = false;
-    this.scene.add(this.deployGrid);
   }
 
   setDeployGrid(visible: boolean): void {
@@ -165,18 +244,135 @@ export class ArenaView {
     if (cw === 0 || ch === 0) return;
     this.renderer.setSize(cw, ch, false);
     this.camera.aspect = cw / ch;
-    // Feste, schräge Ansicht von hinten oben auf die Arena; Abstand passt sich dem Seitenverhältnis an.
-    const fit = Math.max(0.85, 0.56 / this.camera.aspect);
-    const cx = (ARENA_W * S) / 2;
-    const cz = -(ARENA_H * S) / 2;
-    // Leicht schräg: Kamera um die Arena-Mitte gedreht, etwas weiter weg, damit die Ecken im Bild bleiben
+    this.cam = this.fit(this.arenaPts());
+    this.applyCam(this.cam);
+  }
+
+  /** Umriss der Arena (Aufstellung: ganze Arena im Bild). */
+  private arenaPts(): THREE.Vector2[] {
+    return this.outline(this.arena);
+  }
+
+  /** Lebende ARCs plus Rand; mindestens CAM_MIN_SPAN breit und tief. */
+  private unitPts(b: Battle): THREE.Vector2[] {
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let z0 = Infinity;
+    let z1 = -Infinity;
+    for (const u of b.units) {
+      if (!u.alive) continue;
+      x0 = Math.min(x0, u.x * S);
+      x1 = Math.max(x1, u.x * S);
+      z0 = Math.min(z0, -u.y * S);
+      z1 = Math.max(z1, -u.y * S);
+    }
+    if (x0 === Infinity) return this.arenaPts();
+    const grow = (lo: number, hi: number): [number, number] => {
+      const c = (lo + hi) / 2;
+      const half = Math.max(CAM_MIN_SPAN / 2, (hi - lo) / 2 + CAM_MARGIN);
+      return [c - half, c + half];
+    };
+    const [gx0, gx1] = grow(x0, x1);
+    const [gz0, gz1] = grow(z0, z1);
+    return [new THREE.Vector2(gx0, gz0), new THREE.Vector2(gx1, gz0), new THREE.Vector2(gx1, gz1), new THREE.Vector2(gx0, gz1)];
+  }
+
+  /**
+   * Feste, schräge Blickrichtung (von hinten oben). Sucht Blickpunkt, Abstand und vertikale
+   * Verschiebung, so dass alle Punkte (x/z am Boden, bis 1,2 hoch) zwischen die HUD-Leisten passen.
+   */
+  private fit(ground: THREE.Vector2[]): Cam {
+    const ch = window.innerHeight;
+    this.camera.clearViewOffset();
+    const pts: THREE.Vector3[] = [];
+    let cx = 0;
+    let cz = 0;
+    for (const g of ground) {
+      pts.push(new THREE.Vector3(g.x, 0, g.y), new THREE.Vector3(g.x, 1.2, g.y));
+      cx += g.x / ground.length;
+      cz += g.y / ground.length;
+    }
+    const top = 1 - (2 * 96) / ch; // Platz für die obere HUD-Leiste
+    const bottom = -1 + (2 * 104) / ch; // und die Knöpfe unten
+    const proj = (c: Cam) => {
+      this.place(c, false);
+      let xlo = Infinity;
+      let xhi = -Infinity;
+      let ylo = Infinity;
+      let yhi = -Infinity;
+      for (const p of pts) {
+        const q = p.clone().project(this.camera);
+        xlo = Math.min(xlo, q.x);
+        xhi = Math.max(xhi, q.x);
+        ylo = Math.min(ylo, q.y);
+        yhi = Math.max(yhi, q.y);
+      }
+      return { xlo, xhi, ylo, yhi };
+    };
+    // Blickpunkt waagerecht nachziehen, damit die Punkte mittig stehen (zweimal reicht)
+    const c: Cam = { x: cx, z: cz, d: 30, shift: 0 };
+    for (let iter = 0; iter < 2; iter++) {
+      let lo = 2;
+      let hi = 160;
+      for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        c.d = mid;
+        const r = proj(c);
+        if (r.xhi - r.xlo <= 1.9 && r.yhi - r.ylo <= top - bottom) hi = mid;
+        else lo = mid;
+      }
+      c.d = hi;
+      const r = proj(c);
+      // seitlich mittig: Blickpunkt entlang der Bildschirm-x-Achse verschieben
+      const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+      right.y = 0;
+      right.normalize();
+      const off = ((r.xlo + r.xhi) / 2) * c.d * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect;
+      c.x += right.x * off;
+      c.z += right.z * off;
+    }
+    const r = proj(c);
+    c.shift = (top + bottom) / 2 - (r.ylo + r.yhi) / 2;
+    return c;
+  }
+
+  /** Kamera setzen; mit Verschiebung (setViewOffset) und Umrissbreite, wenn final. */
+  private place(c: Cam, final = true): void {
     const yaw = (CAM_YAW_DEG * Math.PI) / 180;
-    const tz = cz + 1.9;
-    const back = 12.5 * fit - 1.9;
-    const zoom = 1.06;
-    this.camera.position.set(cx + Math.sin(yaw) * back * zoom, 16 * fit * zoom, tz + Math.cos(yaw) * back * zoom);
-    this.camera.lookAt(cx, 0, tz);
+    const el = (56 * Math.PI) / 180;
+    const target = new THREE.Vector3(c.x, 0, c.z);
+    this.camera.position.set(c.x + Math.sin(yaw) * Math.cos(el) * c.d, Math.sin(el) * c.d, c.z + Math.cos(yaw) * Math.cos(el) * c.d);
+    this.camera.lookAt(target);
+    this.camera.updateMatrixWorld(true);
+    if (!final) {
+      this.camera.updateProjectionMatrix();
+      return;
+    }
+    const cw = window.innerWidth;
+    const ch = window.innerHeight;
+    // Umrissbreite mit der Bildgröße der Modelle skalieren (kleine Modelle laufen sonst schwarz zu)
+    const pxPerUnit = ch / (2 * c.d * Math.tan((this.camera.fov * Math.PI) / 360));
+    this.outlineK = Math.min(1, Math.max(0.35, (pxPerUnit * UNIT_SCALE) / OUTLINE_REF_PX));
+    this.camera.setViewOffset(cw, ch, 0, (-c.shift * ch) / 2, cw, ch);
     this.camera.updateProjectionMatrix();
+  }
+
+  private applyCam(c: Cam): void {
+    this.place(c, true);
+  }
+
+  /** Kamera weich nachführen: Aufstellung = ganze Arena, Kampf = Bereich der lebenden ARCs. */
+  private follow(b: Battle, realDt: number): void {
+    const goal = this.fit(this.deployGrid.visible || this.landingStart !== null ? this.arenaPts() : this.unitPts(b));
+    const cur = this.cam ?? goal;
+    const k = 1 - Math.exp(-realDt * CAM_FOLLOW);
+    this.cam = {
+      x: cur.x + (goal.x - cur.x) * k,
+      z: cur.z + (goal.z - cur.z) * k,
+      d: cur.d + (goal.d - cur.d) * k,
+      shift: cur.shift + (goal.shift - cur.shift) * k,
+    };
+    this.applyCam(this.cam);
   }
 
   setBattle(b: Battle): void {
@@ -185,6 +381,7 @@ export class ArenaView {
     this.eventCursor = 0;
     this.battle = b;
     this.selected = null;
+    this.buildArena(b.arena);
     for (const u of b.units) {
       const def = ARC_MODELS[u.def.id];
       if (!def) throw new Error(`Kein Modell für ${u.def.id}`);
@@ -198,7 +395,7 @@ export class ArenaView {
       rig.attach(this.scene);
       const asEnemy: ArcProxy = { ...rig.proxy, kind: 'enemy' };
       const asAlly: ArcProxy = { ...rig.proxy, kind: 'ally' };
-      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1 });
+      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1, pounceWall: -1 });
     }
   }
 
@@ -242,6 +439,9 @@ export class ArenaView {
       } else if (e.t === 'chain') {
         const v = this.units.get(e.attackerId);
         if (v) v.rig.X.abChain = e.targetIds.map((id) => this.units.get(id)?.asEnemy).filter(Boolean);
+      } else if (e.t === 'pounce') {
+        const v = this.units.get(e.sourceId);
+        if (v) v.pounceWall = this.lastWallMs ?? 0;
       } else if (e.t === 'pull') {
         const v = this.units.get(e.sourceId);
         if (v) v.rig.X.abTarget = this.units.get(e.targetId)?.asEnemy ?? null;
@@ -311,10 +511,12 @@ export class ArenaView {
   /** alpha: Anteil (0..1) des laufenden Schritts für die Interpolation. */
   render(alpha: number, wallMs: number): void {
     const b = this.battle;
-    const dt = this.lastWallMs === null ? 0 : (Math.min(100, Math.max(0, wallMs - this.lastWallMs)) / 1000) * this.animSpeed;
+    const realDt = this.lastWallMs === null ? 0 : Math.min(100, Math.max(0, wallMs - this.lastWallMs)) / 1000;
+    const dt = realDt * this.animSpeed;
     this.lastWallMs = wallMs;
     U.uTime.value += dt;
     if (b) {
+      this.follow(b, realDt);
       this.consumeEvents();
       this.fx.begin();
       this.selRing.visible = false;
@@ -322,7 +524,7 @@ export class ArenaView {
       for (const u of b.units) {
         const v = this.units.get(u.id)!;
         const rig = v.rig;
-        if (!u.alive) {
+        if (!u.alive || (this.hideEnemy && u.side === 1 && this.deployGrid.visible)) {
           rig.setVisible(false);
           continue;
         }
@@ -333,6 +535,12 @@ export class ArenaView {
         if (this.landingStart !== null && u.side === 0) {
           const k = (wallMs - this.landingStart - u.id * 90) / (ArenaView.LANDING_MS - 500);
           lift = k >= 1 ? 0 : 9 * (1 - Math.max(0, k)) ** 2;
+        }
+        if (v.pounceWall >= 0) {
+          // Sprungbogen 0,6 s, 0,9 Felder hoch
+          const k = (wallMs - v.pounceWall) / (600 / this.animSpeed);
+          if (k >= 1) v.pounceWall = -1;
+          else lift = Math.max(lift, 0.9 * Math.sin(Math.PI * Math.max(0, k)));
         }
         rig.root.position.set(x * S, lift, -y * S);
         rig.proxy.g.position.set(x * S, 0, -y * S);
@@ -363,7 +571,7 @@ export class ArenaView {
     // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten (Kampfstufe)
     this.renderer.getDrawingBufferSize(this.bufSize);
     U.uRes.value.copy(this.bufSize);
-    outlineMat.uniforms.uW.value = 1.3 * this.renderer.getPixelRatio();
+    outlineMat.uniforms.uW.value = 1.3 * this.outlineK * this.renderer.getPixelRatio();
     this.renderer.render(this.scene, this.camera);
   }
 }

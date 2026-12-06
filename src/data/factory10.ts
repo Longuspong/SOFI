@@ -108,6 +108,7 @@ export const KINGX: ArcDef = {
     shape: { kind: 'single' },
     pulse: { kind: 'attack', n: 5 },
     ability: { kind: 'overdrive', durationMs: 4000, attackSpeedPm: 500, hpCostPm: 80, animMs: 400 },
+    trait: { kind: 'pounce', range: 5000, speedPm: 4000, durationMs: 1200 }, // PH
   },
 };
 
@@ -176,6 +177,7 @@ export const TROMBUS: ArcDef = {
     shape: { kind: 'single' },
     pulse: { kind: 'time', ms: 10000 },
     ability: { kind: 'sealShield', amount: 180, shieldgate: 20, durationMs: 4000, animMs: 1200 },
+    trait: { kind: 'shieldByNeed', maxBonusPm: 500 }, // PH
   },
 };
 

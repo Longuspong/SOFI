@@ -49,6 +49,22 @@ export interface ArealProgress {
   run: number;
   cleared: string[];
   collected: string[];
+  /** Kern-Rudel einmal besiegt (Areal befreit; Belohnungen nur beim ersten Mal). */
+  freed?: boolean;
+}
+
+/**
+ * Einsatz [ENTWURF]: ein Flug in ein Areal. Das Leben der ARCs bleibt zwischen den Kämpfen beschädigt
+ * (der Schild lädt sich voll auf); ausgefallene ARCs fehlen bis zur Rückkehr. Repariert wird erst im Hangar.
+ */
+export interface Mission {
+  arealId: string;
+  /** Leben je ARC (uid) in Promille; fehlt = voll. */
+  hp: Record<number, number>;
+  /** Ausgefallene ARCs (uid). */
+  down: number[];
+  /** Position des Schiffs im Terrain (Welt-Einheiten). */
+  ship: { x: number; z: number } | null;
 }
 
 export interface GameState {
@@ -65,8 +81,10 @@ export interface GameState {
   caches: LootCache[];
   squads: Squad[];
   activeSquad: number;
-  /** Hangar-Plätze = Squad-Größe (4.2). */
+  /** Hangar-Plätze = Einsatz-Aufgebot (so viele ARCs fliegen mit, 4.2); im Kampf höchstens 5. */
   hangar: number;
+  /** Laufender Einsatz oder null (im Hangar). */
+  mission: Mission | null;
   catch: CatchState;
   fights: number;
   /** Freigeschaltete Areale je Fraktion (Anzahl, ab dem ersten). */
@@ -83,6 +101,7 @@ export const START_ARCS: { arcId: string; frame: Battleframe }[] = [
   { arcId: 'f10-trombus', frame: 'balanced' },
 ];
 export const START_HANGAR = 5;
+export const MAX_HANGAR = 10;
 export const SQUAD_SLOTS = 3;
 
 export function newGame(seed: number): GameState {
@@ -99,6 +118,7 @@ export function newGame(seed: number): GameState {
     squads: [],
     activeSquad: 0,
     hangar: START_HANGAR,
+    mission: null,
     catch: initialCatchState(),
     fights: 0,
     unlocked: { solaris: 1 },
@@ -186,6 +206,8 @@ export function deserialize(json: string): GameState | null {
   try {
     const s = JSON.parse(json) as GameState;
     if (s.version !== 1 || !Array.isArray(s.arcs)) return null;
+    s.mission ??= null; // ältere Spielstände
+    if (s.mission && !('ship' in s.mission)) s.mission = null;
     return s;
   } catch {
     return null;

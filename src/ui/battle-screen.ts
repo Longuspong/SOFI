@@ -1,5 +1,6 @@
 // Kampf-Screen: Aufstellung (Ziehen und Ablegen, Antippen = Details), Landung (Show), Kampf im festen Takt.
-import { canRebond, createBattle, hexToPos, step, TICK_MS, triggerRebond, type Battle, type Placement, type Unit } from '../sim/battle';
+import { canRebond, createBattle, step, TICK_MS, triggerRebond, type Battle, type Placement, type Unit } from '../sim/battle';
+import { contain, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { autoFormation } from '../sim/formation';
 import { ArenaView } from '../render/arena-view';
 import { $, h } from './dom';
@@ -17,6 +18,12 @@ export interface BattleRequest {
   /** Operator-Fähigkeit verfügbar (Abklingzeit 0). */
   rebondReady: boolean;
   title: string;
+  /** Arena (Standard: längliche Arena 7 × 14, frontal). */
+  arena?: ArenaDef;
+  /** Wildes Verhalten: Flucht unter 30 % (Simulator-Versuch). */
+  flee?: boolean;
+  /** Gegnerische Aufstellung verborgen (Mutterschiff, 3.3). */
+  blind?: boolean;
   onFormation?: (mine: Placement[]) => void;
   onEnd: (r: BattleEnd) => void;
 }
@@ -37,7 +44,7 @@ let endShownAt = 0;
 const canvas = () => $<HTMLCanvasElement>('view');
 
 function rebuild(): void {
-  battle = createBattle({ seed: 1, wild: req!.wild, sides: [mine, req!.enemy] });
+  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, flee: req!.flee, sides: [mine, req!.enemy] });
   view!.setBattle(battle);
   view!.select(selected);
 }
@@ -54,6 +61,7 @@ export function openBattle(r: BattleRequest): void {
   selected = null;
   acc = 0;
   $('battle').hidden = false;
+  view.hideEnemy = !!r.blind;
   view.resize();
   view.setDeployGrid(true);
   rebuild();
@@ -113,8 +121,9 @@ function setupInput(): void {
     const p = view!.pickGround(e.clientX, e.clientY);
     if (!p) return;
     const u = battle.units[dragIdx]!;
-    u.x = p.x;
-    u.y = Math.min(p.y, 3600);
+    const c = contain(battle.arena, p.x, p.y, u.radius);
+    u.x = c.x;
+    u.y = c.y;
     view!.syncPositions();
   });
   c.addEventListener('pointerup', (e) => {
@@ -124,6 +133,7 @@ function setupInput(): void {
       dragIdx = -1;
       if (mode !== 'landing') {
         selected = view!.pickUnit(e.clientX, e.clientY);
+        if (mode === 'deploy' && req?.blind && selected !== null && battle.units[selected]?.side === 1) selected = null;
         view!.select(selected);
       }
       if (mode === 'deploy') rebuild();
@@ -134,7 +144,7 @@ function setupInput(): void {
     let cell = CELLS[0]!;
     let bestD = Infinity;
     for (const cc of CELLS) {
-      const pos = hexToPos(0, cc.col, cc.row);
+      const pos = slotPos(battle.arena, 0, cc.col, cc.row);
       const d = Math.hypot(pos.x - u.x, pos.y - u.y);
       if (d < bestD) {
         bestD = d;

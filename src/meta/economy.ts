@@ -190,6 +190,10 @@ export interface FightOutcome {
   faction: Faction;
   pack: WreckRef[];
   shutDown: WreckRef[];
+  /** Beute-Faktor der Zone (Promille, Standard 1000). */
+  lootPm?: number;
+  /** Garantierter Cache bei Sieg (Kern-Rudel). */
+  bonusCache?: CacheTier;
 }
 export interface FightRewards {
   loot: Cost;
@@ -209,8 +213,13 @@ export function applyFight(s: GameState, f: FightOutcome): FightRewards {
   let cache: CacheTier | null = null;
   if (f.won) {
     for (let i = 0; i < f.pack.length; i++) loot = addCost(loot, PACK_LOOT_PER_ARC(f.faction));
+    const mul = f.lootPm ?? 1000;
+    for (const k of RESOURCE_KEYS) if (loot[k]) loot[k] = Math.round((loot[k]! * mul) / 1000);
     gain(s, loot);
-    if (rng.int(1000) < PACK_CACHE_CHANCE_PM) {
+    if (f.bonusCache) {
+      cache = f.bonusCache;
+      addCache(s, f.faction, cache);
+    } else if (rng.int(1000) < PACK_CACHE_CHANCE_PM) {
       cache = 'normal';
       addCache(s, f.faction, cache);
     }

@@ -83,6 +83,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 25 Schaden (= 18,75/s, mit Blutrausch bis ca. 30/s; 5.12.2026: vorher 20)
 - Puls: **Attackpuls 5**
 - Fähigkeit **Überdrehen:** 4 s lang +50 % Attackspeed; kostet 8 % des aktuellen Lebens (nie tödlich) und schiebt ihn so tiefer in den Blutrausch.
+- **Waffenmerkmal Anspringen [ENTWURF, 6.12.2026]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
 - Modul: je eine Trennscheibe an den Unterarmen.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kingx“, Gruppe ARC-Modelle) – vorgebeugt, Kühlschlitze glühen mit dem Blutrausch (Regler Leben), Trennschleifer als Modul an beiden Unterarmen; Attackpuls als 5 Segmente am rechten Schleifer; Überdrehen mit Dampfstößen.
 
@@ -165,6 +166,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - kinetisch · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
 - Puls: **Timepuls 10 s**
 - Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **180 Schildgabe** (5.12.2026: vorher 300) und **4 s lang +20 Shieldgate**.
+- **Waffenmerkmal Schild nach Bedarf [ENTWURF, 6.12.2026]:** Passive und Abdichten wählen den Verbündeten mit der geringsten Integrität (das Schwächere aus Leben und Schild in %; die Passive bevorzugt weiter Frontliner). Menge × (1 + 0,5 × fehlender Anteil), also bis +50 % bei 0 %.
 - Modul: kurze, klobige Pistole.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Trombus“) – kompakt, Schildprojektor als Rückentank (5-s-Takt als Leuchten), Nietpistole als Einhandmodul; Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle.
 

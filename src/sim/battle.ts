@@ -2,6 +2,7 @@
 // Keine Grafik, kein DOM. Ganzzahlige Rechnung; Leben/Schild intern in Milli-Punkten.
 import type { ArcClass, ArcDef, Battleframe, DamageType, FrameStats, PassiveDef, TargetingDef, WeaponDef } from './defs';
 import { Rng } from './rng';
+import { contain, edgeClearance, losBlocked, RECT_ARENA, slotPos, type ArenaDef } from './arena';
 
 export const TICK_MS = 50; // 20 Schritte pro Sekunde (5.6)
 export const ARENA_W = 7000; // längliche Arena 7 × 14 Felder (3.3)
@@ -36,6 +37,8 @@ export interface Placement {
   /** Hexfeld der Aufstellung: Spalte 0..6 (ungerade Reihen 0..5), Reihe 0 = vorn. */
   col: number;
   row: number;
+  /** Leben zu Kampfbeginn in Promille des Maximums (Verschleiß, Abnutzung im Einsatz). Standard 1000. */
+  hpPm?: number;
 }
 
 export type OperatorInput = { ms: number; kind: 'rebond' };
@@ -51,8 +54,17 @@ export interface BattleSetup {
   inputs?: OperatorInput[];
   /** Nur für Balancing-Versuche: anderer Beginn der Kernschmelze. */
   meltdownStartMs?: number;
+  /** Arena (Form, Hindernisse, Zaun, Begegnungsart). Standard: längliche Arena 7 × 14, frontal. */
+  arena?: ArenaDef;
+  /** Wildes Verhalten [ENTWURF]: wilde ARCs fliehen unter 30 % Integrität (Versuch im Simulator). */
+  flee?: boolean;
   sides: [Placement[], Placement[]];
 }
+
+/** Flucht-Schwelle wilder ARCs (Promille der Integrität, PH). */
+export const FLEE_THRESHOLD_PM = 300;
+/** Elektrozaun: Schaden an wilden ARCs bei Berührung, Promille der Integrität je Sekunde (PH). */
+export const FENCE_DAMAGE_PM_PER_S = 40;
 
 type StatKey = 'attackSpeed' | 'moveSpeed' | 'shieldgate' | 'damageReduction' | 'wallShare';
 
@@ -112,6 +124,8 @@ export interface Unit {
   heatStartMs: number;
   /** Warden: Partner der Bindung (nächster ARC bei der Aufstellung). */
   bindPartnerId: number | null;
+  /** Waffenmerkmal pounce: Sprung auf einen verschobenen Gegner (Ziel und Ende). */
+  pounce: { targetId: number; untilMs: number } | null;
   // Auswertung
   repairDone: number;
   shieldGiven: number;
@@ -123,7 +137,7 @@ export interface Unit {
 export type BattleEvent =
   | { t: 'fire'; ms: number; attackerId: number; targetId: number; impactMs: number; perfect: boolean }
   | { t: 'hit'; ms: number; attackerId: number; targetId: number; shield: number; hp: number; perfect: boolean }
-  | { t: 'status'; ms: number; targetId: number; amount: number; kind: 'burnout' | 'meltdown' }
+  | { t: 'status'; ms: number; targetId: number; amount: number; kind: 'burnout' | 'meltdown' | 'fence' }
   | { t: 'ability'; ms: number; unitId: number; kind: string }
   | { t: 'death'; ms: number; unitId: number }
   | { t: 'rebond'; ms: number; shutDownIds: number[] }
@@ -131,6 +145,7 @@ export type BattleEvent =
   | { t: 'chain'; ms: number; attackerId: number; targetIds: number[] }
   | { t: 'repair'; ms: number; sourceId: number; targetId: number; amount: number }
   | { t: 'pull'; ms: number; sourceId: number; targetId: number }
+  | { t: 'pounce'; ms: number; sourceId: number; targetId: number }
   | { t: 'shield'; ms: number; sourceId: number; targetId: number; amount: number };
 
 interface Impact {
@@ -170,6 +185,8 @@ export interface Battle {
   /** Alle Operator-Eingaben (Replay = Seed + Aufstellungen + Eingaben). */
   inputs: OperatorInput[];
   meltdownStartMs: number;
+  arena: ArenaDef;
+  flee: boolean;
 }
 
 // ---------- Hilfen ----------
@@ -182,14 +199,42 @@ function edgeDist(a: Unit, b: Unit): number {
   return dist(a.x, a.y, b.x, b.y) - a.radius - b.radius;
 }
 
-function clamp(v: number, lo: number, hi: number): number {
-  return v < lo ? lo : v > hi ? hi : v;
+
+/** Hexfeld → Position in der Standard-Arena (7 × 14, frontal). */
+export function hexToPos(side: Side, col: number, row: number): { x: number; y: number } {
+  return slotPos(RECT_ARENA, side, col, row);
 }
 
-export function hexToPos(side: Side, col: number, row: number): { x: number; y: number } {
-  const x = 500 + col * 1000 + (row % 2 === 1 ? 500 : 0);
-  const yFront = 3000 - row * 866;
-  return { x, y: side === 0 ? yFront : ARENA_H - yFront };
+/** Kann u sein Ziel jetzt angreifen? Reichweite und – für Fernkampf – freie Sichtlinie (Hindernisse). */
+function inReach(b: Battle, u: Unit, t: Unit): boolean {
+  if (edgeDist(u, t) > u.def.weapon.range) return false;
+  if (u.def.weapon.delivery === 'melee' || b.arena.obstacles.length === 0) return true;
+  return !losBlocked(b.arena, u.x, u.y, t.x, t.y);
+}
+
+/** Wilder ARC auf der Flucht (nur mit Flucht-Option). */
+function isFleeing(b: Battle, u: Unit): boolean {
+  return b.flee && b.wild && u.side === 1 && u.hp + u.sp <= (u.maxHp + u.maxSp) * FLEE_THRESHOLD_PM;
+}
+
+/** Hindernisse und Arena-Rand: Einheit hinausschieben bzw. zurückhalten. */
+function confine(b: Battle, u: Unit): void {
+  for (const o of b.arena.obstacles) {
+    const need = o.r + u.radius;
+    const dx = u.x - o.x;
+    const dy = u.y - o.y;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    if (d >= need) continue;
+    if (d === 0) {
+      u.x = o.x + need;
+      continue;
+    }
+    u.x = o.x + Math.ceil((dx * need) / d);
+    u.y = o.y + Math.ceil((dy * need) / d);
+  }
+  const p = contain(b.arena, u.x, u.y, u.radius);
+  u.x = p.x;
+  u.y = p.y;
 }
 
 function buffSum(u: Unit, stat: StatKey): number {
@@ -240,17 +285,38 @@ function spPm(u: Unit): number {
   return u.maxSp === 0 ? 1000 : Math.trunc(u.sp / u.maxSp);
 }
 
+/** Bedarf für Schildgaben (Waffenmerkmal shieldByNeed): das Schwächere aus Leben und Schild in Promille. */
+function needPm(u: Unit): number {
+  return Math.min(hpPm(u), Math.min(1000, spPm(u)));
+}
+
+/** Ziel einer Schildgabe: ohne Merkmal das mit dem geringsten Schild in %, mit shieldByNeed das mit dem geringsten Bedarf-Wert. */
+function shieldKey(giver: Unit, al: Unit): number {
+  return giver.def.weapon.trait?.kind === 'shieldByNeed' ? needPm(al) : spPm(al);
+}
+
+/** Menge einer Schildgabe: Power, bei shieldByNeed zusätzlich bis +maxBonusPm je nach Bedarf des Ziels. */
+function shieldAmount(giver: Unit, target: Unit, base: number): number {
+  const v = scaledByPower(giver, base);
+  const tr = giver.def.weapon.trait;
+  if (tr?.kind !== 'shieldByNeed') return v;
+  return Math.trunc((v * (1000 + Math.trunc((tr.maxBonusPm * (1000 - needPm(target))) / 1000))) / 1000);
+}
+
 // ---------- Aufbau ----------
 
 export function createBattle(setup: BattleSetup): Battle {
+  const arena = setup.arena ?? RECT_ARENA;
   const units: Unit[] = [];
   let id = 0;
   for (const side of [0, 1] as const) {
-    for (const p of setup.sides[side]) {
+    const n = setup.sides[side].length;
+    for (const [i, p] of setup.sides[side].entries()) {
       const stats = p.arc.frames[p.frame];
       const maxSp = Math.trunc((stats.integrity * stats.spShare) / 1000);
       const maxHp = stats.integrity - maxSp;
-      const pos = hexToPos(side, p.col, p.row);
+      const raw = slotPos(arena, side, p.col, p.row, { i, n });
+      const pos = contain(arena, raw.x, raw.y, p.arc.type.radius);
       const w = p.arc.weapon;
       units.push({
         id: id++,
@@ -264,7 +330,7 @@ export function createBattle(setup: BattleSetup): Battle {
         y: pos.y,
         maxHp,
         maxSp,
-        hp: maxHp * 1000,
+        hp: Math.max(1000, Math.trunc((maxHp * 1000 * Math.min(1000, p.hpPm ?? 1000)) / 1000)),
         sp: maxSp * 1000,
         alive: true,
         shutDown: false,
@@ -294,6 +360,7 @@ export function createBattle(setup: BattleSetup): Battle {
         heatTargetId: null,
         heatStartMs: 0,
         bindPartnerId: null,
+        pounce: null,
         repairDone: 0,
         shieldGiven: 0,
         damageDealt: 0,
@@ -328,6 +395,8 @@ export function createBattle(setup: BattleSetup): Battle {
     wild: setup.wild ?? false,
     inputs: [...(setup.inputs ?? [])].sort((p, q) => p.ms - q.ms),
     meltdownStartMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
+    arena,
+    flee: setup.flee ?? false,
   };
 }
 
@@ -497,13 +566,52 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
     const want = d - goal.stopAt;
     if (want <= 0) continue;
     const stepLen = Math.min(want, Math.trunc((moveSpeedOf(u) * TICK_MS * (goal.speedPm ?? 1000)) / 100_000));
-    moves.push({ u, dx: Math.trunc(((goal.x - u.x) * stepLen) / d), dy: Math.trunc(((goal.y - u.y) * stepLen) / d) });
+    const dir = steer(b, u, goal.x, goal.y, d);
+    moves.push({ u, dx: Math.trunc(dir.x * stepLen), dy: Math.trunc(dir.y * stepLen) });
   }
   for (const m of moves) {
     m.u.x += m.dx;
     m.u.y += m.dy;
   }
   resolveCollisions(b, now);
+}
+
+/**
+ * Richtung (Einheitsvektor) zum Ziel; liegt ein Hindernis im Weg, entlang seiner Tangente ausweichen
+ * (zur Seite, auf der das Ziel liegt; bei Gleichstand links). Ohne Hindernisse: gerade Linie.
+ */
+function steer(b: Battle, u: Unit, gx: number, gy: number, d: number): { x: number; y: number } {
+  const dx = (gx - u.x) / d;
+  const dy = (gy - u.y) / d;
+  let block: { x: number; y: number; r: number } | null = null;
+  let bestT = Infinity;
+  for (const o of b.arena.obstacles) {
+    const need = o.r + u.radius + 60;
+    const t = (o.x - u.x) * dx + (o.y - u.y) * dy; // Abstand entlang des Wegs
+    if (t <= 0 || t > d + o.r) continue;
+    const perp = Math.abs((o.x - u.x) * dy - (o.y - u.y) * dx);
+    if (perp >= need) continue;
+    if (t < bestT) {
+      bestT = t;
+      block = o;
+    }
+  }
+  if (!block) return { x: dx, y: dy };
+  const vx = u.x - block.x;
+  const vy = u.y - block.y;
+  const vl = Math.sqrt(vx * vx + vy * vy) || 1;
+  // Tangenten: (−vy, vx) und (vy, −vx); die zum Ziel zeigende wählen
+  let tx = -vy / vl;
+  let ty = vx / vl;
+  if (tx * dx + ty * dy < 0) {
+    tx = -tx;
+    ty = -ty;
+  }
+  // leicht nach außen, damit der ARC nicht am Felsen klebt
+  const ox = tx + (vx / vl) * 0.25;
+  const oy = ty + (vy / vl) * 0.25;
+  const ol = Math.sqrt(ox * ox + oy * oy);
+  return { x: ox / ol, y: oy / ol };
 }
 
 /** Gefahr: ein Gegner, der diesen ARC als Ziel hat, steht näher als 2 Felder (Kante zu Kante, PH). */
@@ -525,10 +633,53 @@ function nearestThreat(b: Battle, u: Unit): Unit | null {
 /** Rückwärtsgehen mit halbem Tempo (PH). */
 const RETREAT_SPEED_PM = 500;
 
+/**
+ * Ein Gegner wurde verschoben (gezogen oder gestoßen): ARCs der anderen Seite mit Waffenmerkmal pounce
+ * in Reichweite springen sofort auf ihn (Kingx). Provozierte ARCs bleiben bei ihrem Provokateur.
+ */
+function onDisplaced(b: Battle, moved: Unit, now: number): void {
+  for (const k of b.units) {
+    const tr = k.def.weapon.trait;
+    if (!k.alive || k.side === moved.side || tr?.kind !== 'pounce' || k.taunt || k.channel) continue;
+    if (edgeDist(k, moved) > tr.range) continue;
+    k.targetId = moved.id;
+    k.windup = null;
+    k.pounce = { targetId: moved.id, untilMs: now + tr.durationMs };
+    b.events.push({ t: 'pounce', ms: now, sourceId: k.id, targetId: moved.id });
+  }
+}
+
 function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; speedPm?: number } | null {
+  if (isFleeing(b, u)) {
+    // Flucht: weg vom nächsten Gegner (der Zaun hält das Rudel in der Arena)
+    let near: Unit | null = null;
+    let nd = Infinity;
+    for (const e of b.units) {
+      if (!e.alive || e.side === u.side) continue;
+      const d = edgeDist(u, e);
+      if (d < nd) {
+        nd = d;
+        near = e;
+      }
+    }
+    if (!near) return null;
+    const cd = Math.max(1, dist(u.x, u.y, near.x, near.y));
+    const g = contain(b.arena, u.x + Math.trunc(((u.x - near.x) * 2000) / cd), u.y + Math.trunc(((u.y - near.y) * 2000) / cd), u.radius);
+    if (dist(u.x, u.y, g.x, g.y) > 100) return { x: g.x, y: g.y, stopAt: 0 };
+    // am Rand: entlang des Zauns ausweichen
+    const side = { x: u.x + Math.trunc(((u.y - near.y) * 1500) / cd), y: u.y - Math.trunc(((u.x - near.x) * 1500) / cd) };
+    const s2 = contain(b.arena, side.x, side.y, u.radius);
+    return { x: s2.x, y: s2.y, stopAt: 0 };
+  }
+  if (u.pounce) {
+    const pt = byId(b, u.pounce.targetId);
+    const tr = u.def.weapon.trait;
+    if (!pt || b.ms >= u.pounce.untilMs || u.taunt || tr?.kind !== 'pounce' || edgeDist(u, pt) <= 100) u.pounce = null;
+    else return { x: pt.x, y: pt.y, stopAt: u.radius + pt.radius + 50, speedPm: tr.speedPm };
+  }
   const t = byId(b, u.targetId);
   const range = u.def.weapon.range;
-  const inRange = t !== null && edgeDist(u, t) <= range;
+  const inRange = t !== null && inReach(b, u, t);
   const chase = t ? { x: t.x, y: t.y, stopAt: range - 100 + u.radius + t.radius } : null;
   const mv = u.def.type.movement;
   if (mv.kind === 'behindFront' || mv.kind === 'nearAllies') {
@@ -555,8 +706,9 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
     const threat = nearestThreat(b, u);
     if (threat && edgeDist(u, t) < range - 300) {
       const cd = Math.max(1, dist(u.x, u.y, threat.x, threat.y));
-      const gx = clamp(u.x + Math.trunc(((u.x - threat.x) * 1000) / cd), u.radius, ARENA_W - u.radius);
-      const gy = clamp(u.y + Math.trunc(((u.y - threat.y) * 1000) / cd), u.radius, ARENA_H - u.radius);
+      const g = contain(b.arena, u.x + Math.trunc(((u.x - threat.x) * 1000) / cd), u.y + Math.trunc(((u.y - threat.y) * 1000) / cd), u.radius);
+      const gx = g.x;
+      const gy = g.y;
       if (dist(u.x, u.y, gx, gy) > 50) return { x: gx, y: gy, stopAt: 0, speedPm: RETREAT_SPEED_PM };
     }
   }
@@ -603,10 +755,12 @@ function resolveCollisions(b: Battle, now: number): void {
     }
     if (push.size === 0) break;
     for (const [u, p] of push) {
-      u.x = clamp(u.x + p.x, u.radius, ARENA_W - u.radius);
-      u.y = clamp(u.y + p.y, u.radius, ARENA_H - u.radius);
+      u.x += p.x;
+      u.y += p.y;
+      confine(b, u);
     }
   }
+  if (b.arena.obstacles.length || b.arena.shape !== 'rect') for (const u of alive) confine(b, u);
 }
 
 // ---------- Angriffe und Fähigkeiten ----------
@@ -639,8 +793,8 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
       continue;
     }
 
-    // Fähigkeit auslösen, sobald kein Angriff läuft (kein Animation-Cancel, 5.3)
-    if (u.abilityReady && !u.windup && tryCastAbility(b, u, now, hits)) {
+    // Fähigkeit auslösen, sobald kein Angriff läuft (kein Animation-Cancel, 5.3); nicht auf der Flucht
+    if (u.abilityReady && !u.windup && !isFleeing(b, u) && tryCastAbility(b, u, now, hits)) {
       u.abilityReady = false;
       if (w.pulse.kind === 'time') u.pulseTimerMs = w.pulse.ms;
       const ch = u.channel as Unit['channel']; // von tryCastAbility gesetzt (Strahl)
@@ -651,6 +805,11 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
 
     // Während der Fähigkeits-Animation wird nicht angegriffen; ein verstärkter Angriff (Kaliber) folgt erst danach (5.3)
     if (now < u.abilityAnimUntilMs) continue;
+    // Fliehende wilde ARCs greifen nicht an
+    if (isFleeing(b, u)) {
+      u.windup = null;
+      continue;
+    }
 
     // Normaler Angriff
     if (u.windup) {
@@ -664,7 +823,7 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
     }
     u.attackProgress = Math.min(100_000, u.attackProgress + TICK_MS * attackSpeedOf(u));
     const t = byId(b, u.targetId);
-    if (t && u.attackProgress >= 100_000 && edgeDist(u, t) <= w.range) {
+    if (t && u.attackProgress >= 100_000 && inReach(b, u, t)) {
       u.attackProgress -= 100_000;
       u.windup = { endMs: now + w.windupMs, targetId: t.id };
       if (w.windupMs === 0) {
@@ -732,12 +891,13 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
       let best: Unit | null = null;
       for (const al of b.units) {
         if (!al.alive || al.side !== u.side) continue;
-        if (!best || spPm(al) < spPm(best)) best = al;
+        if (!best || shieldKey(u, al) < shieldKey(u, best)) best = al;
       }
       if (!best) return false;
-      giveShield(best, scaledByPower(u, a.amount));
-      u.shieldGiven += scaledByPower(u, a.amount);
-      b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount: scaledByPower(u, a.amount) });
+      const amount = shieldAmount(u, best, a.amount);
+      giveShield(best, amount);
+      u.shieldGiven += amount;
+      b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount });
       addBuff(best, 'seal', 'shieldgate', scaledByPower(u, a.shieldgate), now + a.durationMs);
       return true;
     }
@@ -783,6 +943,7 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
         target.windup = null; // verschoben → Neubewertung (5.6)
         target.targetId = null;
         applyTaunt(target, u, a.tauntMs, now);
+        onDisplaced(b, target, now);
       });
       b.events.push({ t: 'pull', ms: now, sourceId: u.id, targetId: pick.id });
       return true;
@@ -1153,7 +1314,7 @@ function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
 
 // ---------- Stati, Kernschmelze ----------
 
-function statusDamage(b: Battle, now: number, t: Unit, amountMilli: number, src: Unit | null, kind: 'burnout' | 'meltdown'): void {
+function statusDamage(b: Battle, now: number, t: Unit, amountMilli: number, src: Unit | null, kind: 'burnout' | 'meltdown' | 'fence'): void {
   let rest = amountMilli;
   const s = Math.min(t.sp, rest);
   t.sp -= s;
@@ -1179,6 +1340,10 @@ function phaseStatuses(b: Battle, now: number, _taken: Map<number, number>): voi
         u.burnout.nextTickMs += BURNOUT_TICK_MS;
       }
       if (u.burnout.untilMs <= now) u.burnout = null;
+    }
+    // Elektrozaun des Mutterschiffs: wilde ARCs, die ihn berühren, bekommen Schaden (PH)
+    if (b.arena.fence && b.wild && u.side === 1 && edgeClearance(b.arena, u.x, u.y) <= u.radius + 150) {
+      statusDamage(b, now, u, Math.trunc(((u.maxHp + u.maxSp) * FENCE_DAMAGE_PM_PER_S * TICK_MS) / 1000), null, 'fence');
     }
     if (now >= b.meltdownStartMs) {
       // PH-Kurve: 1 %/s ab Beginn, +0,2 %-Punkte je Sekunde
@@ -1208,14 +1373,15 @@ function phaseSupport(b: Battle, now: number): void {
           for (const al of b.units) {
             if (!al.alive || al.hp <= 0 || al.side !== u.side) continue;
             if (prefFront && al.arcClass !== 'frontliner') continue;
-            if (!best || spPm(al) < spPm(best)) best = al;
+            if (!best || shieldKey(u, al) < shieldKey(u, best)) best = al;
           }
           if (best) break;
         }
         if (best) {
-          giveShield(best, scaledByPower(u, p.amount));
-          u.shieldGiven += scaledByPower(u, p.amount);
-          b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount: scaledByPower(u, p.amount) });
+          const amount = shieldAmount(u, best, p.amount);
+          giveShield(best, amount);
+          u.shieldGiven += amount;
+          b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount });
         }
       }
     }
