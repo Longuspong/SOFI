@@ -10,3 +10,5 @@
 - Alle 3D-Assets werden parametrisch im Code erzeugt (Low-Poly, Flat Shading, Toon + Umrisse, keine Texturen).
 - Kein Power-Creep: Änderungen an Spieldaten müssen die automatische Dominanz-/Ausreißerprüfung bestehen (sobald vorhanden).
 - Bestehende Spiele nicht nachbauen (Namen, Figuren, Grafik, Welt sind eigen).
+- Story und Progression: `docs/story.md` (jeder Akt schaltet genau eine Mechanik frei).
+- **Konzeptionsphase:** Nur dann produktiv umsetzen oder einen Prototyp bauen, wenn der Nutzer es ausdrücklich ansagt. Sonst Konzepte in die Docs übernehmen, Konflikte benennen und Rückfragen stellen. Immer nur an einem Modul (z. B. Kampf oder Areal) gleichzeitig arbeiten, um Scope Creep zu vermeiden.

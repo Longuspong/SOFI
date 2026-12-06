@@ -17,5 +17,6 @@ npm test       # Tests der Simulation
 - [Game Design Doc](docs/game-design.md) – Spielablauf, Ebenenmodell, Kampfsystem, Klassen, Fraktionen, MVP
 - [Tech- und Style-Doc](docs/tech-and-style.md) – Stack, Architektur, Grafikstil, Bedienung
 - [Glossar](docs/glossar.md) – verbindliche Begriffe
+- [Story und Progression](docs/story.md) – Akte, Fraktionen, Twist, offene Konflikte
 - [Werteblätter Factory 10](docs/werteblaetter-factory10.md) – MVP-ARCs (Entwurf)
 - [Werteblätter Solaris](docs/werteblaetter-solaris.md) – MVP-ARCs (Entwurf)

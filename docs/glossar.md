@@ -141,3 +141,15 @@
 | **Kampfsimulator** | **Battle Simulator** | Testkämpfe im Tab Optionen mit frei wählbaren Teams, Arenen und Begegnungsarten; ohne Belohnung. | FEST |
 | **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 120 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |
 
+## Story
+
+| Begriff | EN | Definition | Status |
+|---|---|---|---|
+| **Akt** | **Act** | Story-Kapitel; jeder Akt schaltet genau eine neue Mechanik frei (story.md 1). | FEST |
+| **Solaria** | Solaria | Gebiet der Fraktion Solaris, Schauplatz von Akt 1. | ENTWURF |
+| **Urbauplan** | **Original Blueprint** | Ursprüngliche Form der ARCs ohne Anpassungen (keine Bio-Anpassung, kein Element, keine Ascension). Die Start-ARCs und der Spieler selbst entsprechen ihm. Nicht verwechseln mit **Bauplan**. | ENTWURF |
+| **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Einsatzweise offen (story.md K7). | ENTWURF |
+| **Alpha-ARC** | **Alpha** | ARC in einem wilden Rudel mit voller Integrität, ggf. angepasst oder aufgestiegen; das Rudel agiert um ihn herum. Verhältnis zum **Anführer** offen (story.md K9). | ENTWURF |
+| **Syndikat** | **Syndicate** | Elite aus verschiedenen Fraktionen, die wilde ARCs für sich nutzt; nicht der Urheber der Verwilderung. | ENTWURF |
+| **Allianz** | **Alliance** | Bündnis gegen das Syndikat, angeführt von Terra Nova (bisher Ferronova). | ENTWURF |
+| **Autonomiesystem** | **Autonomy** | Endgame-Mechanik (Akt 5): mehr Autonomie macht ARCs stärker, aber unberechenbarer. | OFFEN |
