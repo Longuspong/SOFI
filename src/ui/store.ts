@@ -1,17 +1,37 @@
 // Spielstand im Browser (localStorage). Kein Backend.
-import { deserialize, newGame, SAVE_KEY, serialize, type GameState } from '../meta/state';
+// Ein Stand, der nicht gelesen werden kann, wird nie überschrieben, sondern vorher unter eigenem Schlüssel gesichert.
+import { loadSave, newGame, SAVE_KEY, serialize, type GameState } from '../meta/state';
+
+/** Hinweis für den Spieler nach dem Laden (z. B. gesicherter alter Stand), sonst null. */
+export let loadNotice: string | null = null;
 
 let state: GameState = load();
 
+function freshSeed(): number {
+  return (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+}
+
 function load(): GameState {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    const s = raw ? deserialize(raw) : null;
-    if (s) return s;
+    raw = localStorage.getItem(SAVE_KEY);
   } catch {
-    /* privater Modus o. Ä. */
+    return newGame(freshSeed()); // privater Modus o. Ä.
   }
-  return newGame((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
+  if (!raw) return newGame(freshSeed());
+  const r = loadSave(raw);
+  if (r.ok) return r.state;
+  const key = `${SAVE_KEY}-backup-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+  try {
+    localStorage.setItem(key, raw);
+    loadNotice =
+      r.reason === 'newer'
+        ? 'Der Spielstand stammt aus einer neueren Version. Er wurde gesichert, hier startet ein neues Spiel.'
+        : 'Der Spielstand konnte nicht gelesen werden. Er wurde gesichert, hier startet ein neues Spiel.';
+  } catch {
+    loadNotice = 'Der Spielstand konnte nicht gelesen und nicht gesichert werden.';
+  }
+  return newGame(freshSeed());
 }
 
 export const game = (): GameState => state;
@@ -25,6 +45,6 @@ export function save(): void {
 }
 
 export function resetGame(): void {
-  state = newGame((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
+  state = newGame(freshSeed());
   save();
 }

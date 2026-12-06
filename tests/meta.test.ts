@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deserialize, newGame, serialize, toggleSquadMember, START_ARCS, blueprintKey } from '../src/meta/state';
+import { deserialize, loadSave, newGame, serialize, toggleSquadMember, START_ARCS, blueprintKey } from '../src/meta/state';
 import { addCache, applyFight, canRecycleWithBlueprint, openCache, rebuild, recycleWreck, repairWreck, gain } from '../src/meta/economy';
 import { AREALS, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, FIGHT_MAX, REVIER } from '../src/meta/world';
 import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../src/meta/mission';
@@ -180,5 +180,27 @@ describe('Einsatz', () => {
     const s = newGame(1) as unknown as Record<string, unknown>;
     delete s.mission;
     expect(deserialize(JSON.stringify(s))!.mission).toBeNull();
+  });
+});
+
+describe('Spielstand: Versionen und Migration (A1)', () => {
+  it('migriert einen alten Stand Schritt für Schritt', () => {
+    const s = newGame(7);
+    const old = JSON.stringify({ ...s, version: 1 });
+    const migrations = { 1: (x: any) => ({ ...x, version: 2, neu: 'a' }), 2: (x: any) => ({ ...x, version: 3 }) };
+    const r = loadSave(old, migrations, 3);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.migratedFrom).toBe(1);
+      expect((r.state as any).neu).toBe('a');
+      expect(r.state.version).toBe(3);
+    }
+  });
+  it('lehnt neuere, kaputte und lückenhafte Stände ab, statt sie umzudeuten', () => {
+    const s = newGame(7);
+    expect(loadSave(JSON.stringify({ ...s, version: 9 }))).toEqual({ ok: false, reason: 'newer' });
+    expect(loadSave('kaputt')).toEqual({ ok: false, reason: 'unreadable' });
+    expect(loadSave(JSON.stringify({ version: 1 }))).toEqual({ ok: false, reason: 'unreadable' });
+    expect(loadSave(JSON.stringify({ ...s, version: 1 }), {}, 2)).toEqual({ ok: false, reason: 'unreadable' });
   });
 });

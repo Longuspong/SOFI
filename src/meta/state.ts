@@ -202,14 +202,46 @@ export function serialize(s: GameState): string {
   return JSON.stringify(s);
 }
 
-export function deserialize(json: string): GameState | null {
+/** Aktuelle Version des Spielstand-Formats. Bei jeder Änderung am Format: erhöhen und eine Migration ergänzen. */
+export const SAVE_VERSION = 1;
+
+/**
+ * Migrationen: MIGRATIONS[v] macht aus einem Stand der Version v einen der Version v + 1.
+ * Beispiel für später: `1: (s) => ({ ...s, version: 2, storySeen: [] })`.
+ */
+export const MIGRATIONS: Record<number, (s: any) => any> = {};
+
+export type LoadResult =
+  | { ok: true; state: GameState; migratedFrom: number | null }
+  | { ok: false; reason: 'unreadable' | 'newer' };
+
+/** Liest einen Spielstand und bringt ihn auf die aktuelle Version. Überschreibt nie etwas. */
+export function loadSave(json: string, migrations = MIGRATIONS, target = SAVE_VERSION): LoadResult {
+  let s: any;
   try {
-    const s = JSON.parse(json) as GameState;
-    if (s.version !== 1 || !Array.isArray(s.arcs)) return null;
-    s.mission ??= null; // ältere Spielstände
-    if (s.mission && !('ship' in s.mission)) s.mission = null;
-    return s;
+    s = JSON.parse(json);
   } catch {
-    return null;
+    return { ok: false, reason: 'unreadable' };
   }
+  if (!s || typeof s !== 'object' || !Number.isInteger(s.version) || s.version < 1) return { ok: false, reason: 'unreadable' };
+  if (s.version > target) return { ok: false, reason: 'newer' };
+  const from = s.version as number;
+  try {
+    while (s.version < target) {
+      const m = migrations[s.version];
+      if (!m) return { ok: false, reason: 'unreadable' };
+      s = m(s);
+    }
+  } catch {
+    return { ok: false, reason: 'unreadable' };
+  }
+  if (!Array.isArray(s.arcs)) return { ok: false, reason: 'unreadable' };
+  s.mission ??= null; // ältere Stände der Version 1
+  if (s.mission && !('ship' in s.mission)) s.mission = null;
+  return { ok: true, state: s as GameState, migratedFrom: from === target ? null : from };
+}
+
+export function deserialize(json: string): GameState | null {
+  const r = loadSave(json);
+  return r.ok ? r.state : null;
 }
