@@ -7,6 +7,9 @@ import {
   f10Leg, f10Arm, solLeg, solArm,
 } from '../kit.js';
 
+// Spiel: Laserfarbe Orange (Feuer → Electro), damit sich der Strahl vom Rot der Gegner abhebt
+const ORANGE = PAL.fire.clone().lerp(PAL.electro, .45);
+
 /* Waffenmodul „Schneidlaser“ (Hysterio · Lancer) – Anbaupunkt: Schulter (Schultermodul) */
 WEAPONS.schneidlaser = {
   name: 'Schneidlaser', mountLabel: 'rechte Schulter', aim: 'shoulder', root: 'laserYoke', speed: 50, recoil: .02,
@@ -28,29 +31,38 @@ WEAPONS.schneidlaser = {
     for (let i = 0; i < ctx.def.pulse.max; i++) ctx.led(y, 'pulse', [-.0655, .1, -.08 + i * .025], [.006, .018, .018]);
     ctx.anchor(y, 'muzzle', [0, .06, .36]);
   },
-  // Normaler Schuss: Aufbau 0,4 s (Linie am Boden glüht), dann Strahl durch alle Gegner in der Linie
-  fire(X) { X.laser = { t: 0, dur: .55, tick: 0, w: .022 }; },
+  // Normaler Schuss (Spiel): Energiekugel. Die Linse lädt während der Aufbauzeit (0,4 s) eine Kugel an der Mündung,
+  // die dann schnell zum Ziel fliegt; wer in der Linie getroffen wird, entscheidet die Simulation.
+  // Dauerschnitt: dicker Dauerstrahl in Orange (statt Rot), ohne Bodenlinie.
+  fire(X) { X.laser = { t: 0, dur: .45, tick: 0, w: .022 }; },
   update(X, dt) {
     const L = X.laser, lens = X.Z.leds.lens || [];
-    const lit = L ? clamp(L.t / .4) : 0;
-    lens.forEach(l => l.mat.color.copy(PAL.chrome).lerp(PAL.fire, lit).lerp(W, lit * (Math.sin(X.T * 40) * .5 + .5) * .3));
+    const lit = L ? clamp(L.t / .3) : 0;
+    lens.forEach(l => l.mat.color.copy(PAL.chrome).lerp(ORANGE, lit).lerp(W, lit * (Math.sin(X.T * 40) * .5 + .5) * .3));
     if (!L) return;
     L.t += dt;
     const mz = X.world('muzzle'), t0 = X.target(); if (!t0) { X.laser = null; return; }
-    const far = t0; // Spiel: Linie zum Ziel; wer getroffen wird, entscheidet die Simulation
-    // Spiel: Strahl endet am Ziel; die Bodenlinie zeigt nur das Aufladen und verschwindet, sobald der Strahl steht
-    // (sonst sieht man aus der schrägen Kamera zwei parallele Linien).
-    const end = X.hitPoint(far);
-    const g0 = V(mz.x, .02, mz.z), g1 = V(end.x, .02, end.z);
-    if (L.t < .4) X.FX.line([g0, g0.clone().lerp(g1, easeOut(L.t / .4))], PAL.fire, 2, 1, 'groundline');
-    if (L.t >= .4) {
-      X.FX.beam(0, mz, end, Math.max(.04, L.w) * (1 + .2 * Math.sin(X.T * 50)), PAL.fire, PAL.light, { outline: false });
-      X.FX.flash(end, PAL.light, L.sustain ? .16 : .12, .06);
-      const every = L.sustain ? .5 : 99;
-      if (!L.fired || (L.t - L.fired) >= every) {
+    const end = X.hitPoint(t0);
+    if (!L.sustain) {
+      // Aufladen: Kugel wächst an der Mündung
+      if (L.t < .3) X.FX.flash(mz, L.t < .15 ? ORANGE : PAL.light, .03 + .07 * (L.t / .3), .05);
+      else if (!L.fired) {
         L.fired = L.t;
-        [t0].forEach((t, i) => { X.hit(t, PAL.fire, 1); X.FX.sparks(X.hitPoint(t), [PAL.fire, PAL.electro, PAL.light], L.sustain ? 7 : 10, 1.2); });
-        X.flash = L.sustain ? .15 : .25; X.shake(.2);
+        X.FX.flash(mz, PAL.light, .1, .08);
+        const sp = Math.max(8, mz.distanceTo(end) / .1);
+        X.FX.bolt(mz, end, { col: ORANGE, speed: sp, size: .09, len: 1.3, hit: p => {
+          X.hit(t0, ORANGE, 1); X.FX.flash(p, PAL.light, .14, .1); X.FX.sparks(p, [ORANGE, PAL.electro, PAL.light], 9, 1.2);
+        } });
+        X.FX.bolt(mz, end, { col: PAL.light, speed: sp, size: .05, len: 1.2 });
+        X.shake(.15);
+      }
+    } else if (L.t >= .4) {
+      X.FX.beam(0, mz, end, L.w * (1 + .15 * Math.sin(X.T * 50)), ORANGE, PAL.light, { outline: false });
+      X.FX.flash(end, PAL.light, .2, .06);
+      if (!L.fired || (L.t - L.fired) >= .5) {
+        L.fired = L.t;
+        X.hit(t0, ORANGE, 1); X.FX.sparks(end, [ORANGE, PAL.electro, PAL.light], 8, 1.2);
+        X.flash = .15; X.shake(.2);
       }
     }
     if (L.t > L.dur) X.laser = null;
@@ -65,7 +77,7 @@ export default {
   pulse: { kind: 'time', max: 8, start: 3 },
   targets: [{ kind: 'enemy', x: .15, z: 2.0 }, { kind: 'enemy', x: .3, z: 2.9 }, { kind: 'enemy', x: .45, z: 3.8 }, { kind: 'enemy', x: .6, z: 4.7 }],
   view: { at: [0, .9, 1.4], span: 4.6 },
-  note: 'Bündelung: jeder weitere Gegner in der Linie verstärkt jeden Treffer um 10 % (höchstens +40 %). Vor dem Schuss glüht die Linie am Boden auf. Abstände verkürzt (Reichweite 6).',
+  note: 'Bündelung: jeder weitere Gegner in der Linie verstärkt jeden Treffer um 10 % (höchstens +40 %). Der Normalangriff ist eine Energiekugel, der Dauerschnitt ein dicker Strahl. Abstände verkürzt (Reichweite 6).',
   states: [{ key: 'line', label: 'Gegner in Linie', min: 1, max: 4, step: 1, value: 3, thumb: 'element-fire', fmt: v => `${v} · Bündelung +${Math.min(40, (v - 1) * 10)} %` }],
   build(ctx) {
     const { seg, anchor, H, FR, RC, A, F } = ctx;
@@ -133,7 +145,7 @@ export default {
   },
   onState(X) { let n = 0; X.targets.forEach(t => { if (t.kind === 'enemy') t.g.visible = n++ < X.state.line; }); },
   ability(X, t) {
-    if (!X.laser || !X.laser.sustain) X.laser = { t: .0, dur: 3.4, sustain: true, w: .045 };
+    if (!X.laser || !X.laser.sustain) X.laser = { t: .0, dur: 3.4, sustain: true, w: .08 };
     return t < 3.45;
   },
   pose(P, X) {

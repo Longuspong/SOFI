@@ -94,8 +94,8 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 **Typ Sniper**
 - Passive *Zielerfassung:* Der erste Schuss auf ein neues Ziel ist ein **Volltreffer**.
-- Verhalten: Zielwahl Support > Specialist > DPS; bleibt auf maximaler Reichweite.
-- Körper: humanoid, schlank, **kniet** beim Schießen. Typ-Aufbau: Zielsensor am Kopf (zeigt die Ziellinie). Anbaupunkt: **beide Hände** (langes Zweihandmodul).
+- Verhalten: Zielwahl Support > Specialist > DPS; bleibt auf maximaler Reichweite (weicht zurück, wenn das Ziel näher als Reichweite − 1 kommt). *(6.12.2026: Reichweite 7 → 9, damit Sniper, Lancer und Supports deutlich verschieden weit stehen.)*
+- Körper: humanoid, schlank, **kniet** beim Schießen (kein Stützbein; 6.12.2026 entfernt, das Knien reicht). Typ-Aufbau: Zielsensor am Kopf (zeigt die Ziellinie). Anbaupunkt: **beide Hände** (langes Zweihandmodul).
 
 **Battleframes** (DPS: standfest ↔ Glaskanone)
 
@@ -107,12 +107,12 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Rüstung | 25 | 10 | 5 |
 
 **Signaturwaffe „Bolzengewehr“**
-- kinetisch · Kugel · Reichweite 7 · Attackspeed 30 · 170 Schaden (= 51/s) · **Durchdringung 20**
+- kinetisch · Kugel · Reichweite 9 · Attackspeed 30 · 170 Schaden (= 51/s) · **Durchdringung 20**
 - Puls: **Attackpuls 4**
 - Fähigkeit **Präzisionsschuss:** Der nächste normale Angriff ist ein Volltreffer. Zusammen mit der Passive: zweiter Volltreffer auf dasselbe Ziel bzw. doppelter Volltreffer (+200 %) beim ersten Schuss auf ein neues Ziel.
 - Modul: langes Gewehr, ein Schuss, Mündungsfeuer und Knall.
 - Variante (später, als Beispiel für die Optik): **Blaster** (Energie, schnellere Treffer) – gleicher Anbaupunkt, kürzerer Lauf mit leuchtender Mündung, Bolzen statt Kugel.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen, Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Blaster kommt später als eigenes Modul an denselben Anbaupunkt.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen (ohne Stützbein, 6.12.2026), Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Blaster kommt später als eigenes Modul an denselben Anbaupunkt.
 
 **Stärke:** schaltet Supports aus. **Schwäche:** langsam; Schilde schlucken den Volltreffer; Dives.
 
@@ -138,8 +138,8 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Energie · Laser (Aufbauzeit 0,4 s) · trifft **alle Gegner in einer Linie** bis Reichweite 6 · Attackspeed 50 · 30 Schaden (= 15/s je Ziel) · **Element Feuer, Elementarwert 25** (Burnout = MVP-Element)
 - Puls: **Timepuls 8 s**
 - Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
-- Modul: Laserkopf auf der Schulter; vor dem Schuss glüht die Linie am Boden auf.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Hysterio“) – hoch und schmal, Kühlrippen am Rücken, Schneidlaser als Schultermodul; Aufbau 0,4 s mit glühender Bodenlinie, Strahl durch alle Gegner in der Linie (Regler); Dauerschnitt als Dauerstrahl.
+- Modul: Laserkopf auf der Schulter. Optik **[FEST, 6.12.2026]:** Normalangriff als **Energiekugel** (lädt 0,4 s an der Linse, fliegt dann schnell zum Ziel; keine Bodenlinie mehr). Dauerschnitt als **dicker Dauerstrahl in Orange** statt Rot.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Hysterio“) – hoch und schmal, Kühlrippen am Rücken, Schneidlaser als Schultermodul; Dauerschnitt als Dauerstrahl. *(6.12.2026: Bodenlinie und dünner Normalstrahl ersetzt durch Energiekugel, siehe Modul.)*
 
 **Stärke:** Gruppen und Linien; Burnout blockiert die Schild-Regeneration. **Schwäche:** verteilte Aufstellungen, runde Arenen, Dives.
 

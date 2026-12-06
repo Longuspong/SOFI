@@ -122,7 +122,7 @@ export const KALIBER: ArcDef = {
     name: 'Bolzengewehr',
     damageType: 'kinetic',
     delivery: 'bullet',
-    range: 7000,
+    range: 9000, // 6.12.2026: 7 → 9, deutlicher Abstand zu Lancer (6) und Supports (4)
     attackSpeed: 30,
     damage: dmg(170),
     penetration: 20,
