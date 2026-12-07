@@ -187,3 +187,50 @@ describe('Spiegelkampf', () => {
     }
   });
 });
+
+describe('Terra (5.4, ENTWURF 7.12.2026)', () => {
+  // Testwaffe: Rotor mit Terra 100 (jeder Treffer = ein Stapel); kein ARC trägt Terra bisher
+  const TERRA_ROTOR: ArcDef = { ...ROTOR, weapon: { ...ROTOR.weapon, element: { element: 'terra', power: 100 } } };
+
+  it('3 Stapel lösen das Beben aus: 8 % max. Leben direkt aufs Leben, Erschütterung, Stapel verbraucht', () => {
+    const b = createBattle({ seed: 1, sides: [[at(TERRA_ROTOR, 'balanced')], [at(MOLOK, 'heavy')]] });
+    const t = b.units[1]!;
+    let hpBefore = t.hp;
+    while (!b.events.some((e) => e.t === 'stagger') && b.ms < 30_000) {
+      hpBefore = t.hp;
+      step(b);
+    }
+    const q = b.events.find((e): e is Extract<BattleEvent, { t: 'status' }> => e.t === 'status' && e.kind === 'quake')!;
+    expect(q.amount).toBe(Math.trunc(t.maxHp * 0.08));
+    expect(t.sp).toBeGreaterThan(0); // Schild noch da – trotzdem ging das Beben aufs Leben
+    expect(hpBefore - t.hp).toBe(Math.trunc(t.maxHp * 1000 * 0.08));
+    expect(t.terraStacks).toBe(0);
+    expect(t.windup).toBeNull();
+    expect(t.channel).toBeNull();
+    expect(t.quakeImmuneUntilMs).toBe(q.ms + 5000);
+  });
+
+  it('5 s immun: keine Stapel, kein Beben; danach baut sich Terra wieder auf', () => {
+    const b = createBattle({ seed: 1, sides: [[at(TERRA_ROTOR, 'balanced')], [at(MOLOK, 'heavy')]] });
+    const t = b.units[1]!;
+    runUntil(b, () => b.events.some((e) => e.t === 'stagger'));
+    const first = b.ms;
+    while (b.ms < first + 4900) {
+      step(b);
+      expect(t.terraStacks).toBe(0);
+    }
+    runUntil(b, () => t.terraStacks > 0, first + 15_000);
+    expect(t.terraStacks).toBeGreaterThan(0);
+    expect(b.events.filter((e) => e.t === 'stagger')).toHaveLength(1);
+  });
+
+  it('Kombo: eine Fähigkeit mit Terra 300 löst das Beben sofort aus', () => {
+    const molok: ArcDef = { ...MOLOK, weapon: { ...MOLOK.weapon, ability: { ...MOLOK.weapon.ability, element: { element: 'terra', power: 300 } } } };
+    const b = createBattle({ seed: 1, sides: [[at(molok, 'balanced')], [at(KINGX, 'balanced')]] });
+    runUntil(b, () => b.events.some((e) => e.t === 'ability' && e.unitId === 0));
+    const cast = b.events.find((e) => e.t === 'ability' && e.unitId === 0)!.ms;
+    runUntil(b, () => b.events.some((e) => e.t === 'stagger'), cast + 200);
+    const st = b.events.find((e) => e.t === 'stagger')!;
+    expect(st.ms - cast).toBeLessThanOrEqual(100);
+  });
+});

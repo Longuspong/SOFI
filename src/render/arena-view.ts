@@ -459,6 +459,10 @@ export class ArenaView {
       } else if (e.t === 'pounce') {
         const v = this.units.get(e.sourceId);
         if (v) v.pounceWall = this.lastWallMs ?? 0;
+      } else if (e.t === 'stagger') {
+        this.units.get(e.targetId)?.bars.control(this.lastWallMs ?? 0, 900);
+        const v = this.units.get(e.targetId);
+        if (v) v.rig.hitFlash = 1;
       } else if (e.t === 'pull') {
         const v = this.units.get(e.sourceId);
         if (v) v.rig.X.abTarget = this.units.get(e.targetId)?.asEnemy ?? null;

@@ -39,6 +39,7 @@ const COL = {
   player: hex('team-player'),
   enemy: hex('danger'), // Wunsch des Nutzers: Gegner-HP rot (der Bodenring bleibt in Teamfarbe)
   fire: hex('element-fire'),
+  terra: hex('element-terra'),
 };
 
 type Mat = THREE.MeshBasicMaterial;
@@ -113,7 +114,7 @@ function hpMaterial(col: number, maxHp: number): THREE.ShaderMaterial {
 
 // ---------- Zustands-Symbole (Canvas-Texturen, einmal je Art und Zahl) ----------
 const iconCache = new Map<string, THREE.Texture>();
-function iconTexture(kind: 'fire' | 'cc', n = 0): THREE.Texture {
+function iconTexture(kind: 'fire' | 'terra' | 'cc', n = 0): THREE.Texture {
   const key = `${kind}${n}`;
   let t = iconCache.get(key);
   if (t) return t;
@@ -142,7 +143,7 @@ function iconTexture(kind: 'fire' | 'cc', n = 0): THREE.Texture {
   } else {
     g.beginPath();
     g.arc(S / 2, S / 2, S / 2 - 4, 0, Math.PI * 2);
-    g.fillStyle = '#' + COL.fire.toString(16).padStart(6, '0');
+    g.fillStyle = '#' + COL[kind].toString(16).padStart(6, '0');
     g.fill();
     g.lineWidth = 5;
     g.strokeStyle = ink;
@@ -318,6 +319,7 @@ export class UnitBars {
     // Zustände
     const st: THREE.Texture[] = [];
     if (u.burnout && u.burnout.untilMs > simMs) st.push(iconTexture('fire', 1));
+    if (u.terraStacks > 0) st.push(iconTexture('terra', u.terraStacks));
     if ((u.taunt && u.taunt.untilMs > simMs) || wallMs < this.ccUntil) st.push(iconTexture('cc'));
     this.icons.forEach((m, i) => {
       const t = st[i];

@@ -6,7 +6,12 @@ export type ArcClass = 'frontliner' | 'dps' | 'support' | 'specialist';
 export type Battleframe = 'heavy' | 'balanced' | 'assault';
 export type Faction = 'factory10' | 'solaris';
 export type DamageType = 'kinetic' | 'energy';
-export type Element = 'fire';
+export type Element = 'fire' | 'terra';
+export interface ElementDef {
+  element: Element;
+  /** Elementarwert je Treffer (100 = eine Auslösung). */
+  power: number;
+}
 
 /** Zustellart (Angriffsprofil). */
 export type Delivery = 'melee' | 'bolt' | 'bullet' | 'laser' | 'beam' | 'mortar';
@@ -24,7 +29,7 @@ export type AttackShape =
 
 /** Waffenfähigkeiten (einzige aktive Fähigkeit, 5.2). */
 /** Fähigkeit; animMs = Dauer der Fähigkeits-Animation (ms): so lange greift der ARC nicht an, bewegt sich nicht und sammelt keinen Attack- oder Combatpuls (5.3). */
-export type AbilityDef = ({ animMs?: number }) & (
+export type AbilityDef = ({ animMs?: number; /** Eigenes Element der Fähigkeit (Kombo, z. B. Terra 300 = Beben sofort). */ element?: ElementDef }) & (
   | { kind: 'slam'; radius: number; damage: number; tauntMs: number }
   | { kind: 'overdrive'; durationMs: number; attackSpeedPm: number; hpCostPm: number }
   | { kind: 'nextAttackPerfect' }
@@ -98,7 +103,7 @@ export interface WeaponDef {
   /** Aufbauzeit (Laser) in ms. */
   buildupMs?: number;
   shape: AttackShape;
-  element?: { element: Element; power: number };
+  element?: ElementDef;
   pulse: Pulse;
   ability: AbilityDef;
   trait?: WeaponTrait;

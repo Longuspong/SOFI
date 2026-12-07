@@ -1,6 +1,6 @@
 // Headless-Kampfsimulation (deterministisch, fester Zeitschritt). Regeln: docs/game-design.md Kap. 5.
 // Keine Grafik, kein DOM. Ganzzahlige Rechnung; Leben/Schild intern in Milli-Punkten.
-import type { ArcClass, ArcDef, Battleframe, DamageType, FrameStats, PassiveDef, TargetingDef, WeaponDef } from './defs';
+import type { ArcClass, ArcDef, Battleframe, DamageType, ElementDef, FrameStats, PassiveDef, TargetingDef, WeaponDef } from './defs';
 import { Rng } from './rng';
 import { contain, edgeClearance, losBlocked, RECT_ARENA, slotPos, type ArenaDef } from './arena';
 
@@ -25,11 +25,17 @@ const BURNOUT_TICK_DAMAGE = 4; // PH: "kleiner fester Wert"
 const BURNOUT_ADD_MS = 4000;
 const BURNOUT_MAX_MS = 8000;
 const BURNOUT_FIRE_BOOST_PM = 200;
+// Terra (5.4, ENTWURF 7.12.2026): Stapel, bei 3 Stapeln Beben = 8 % max. Leben direkt aufs Leben + Erschütterung
+const TERRA_STACKS_FOR_QUAKE = 3;
+const TERRA_STACK_MS = 4000; // PH: Standarddauer, jeder neue Stapel erneuert
+const TERRA_QUAKE_PM = 80; // 8 % des max. Lebens
+const TERRA_IMMUNE_MS = 5000;
 // Schildregeneration (5.4): Verzögerung = 800 ÷ Recovery s, Rate = 3 % max SP × Recovery ÷ 100 je s
 const REGEN_DELAY_CONST = 800_000;
 const REGEN_RATE_PM = 30; // 3 % je s
 
 export type Side = 0 | 1;
+export type StatusDamageKind = 'burnout' | 'meltdown' | 'fence' | 'quake';
 
 export interface Placement {
   arc: ArcDef;
@@ -112,6 +118,13 @@ export interface Unit {
   fireBuildup: number;
   fireBuildupLastMs: number;
   burnout: { untilMs: number; nextTickMs: number; ownerId: number } | null;
+  terraBuildup: number;
+  terraBuildupLastMs: number;
+  /** Terra-Stapel (bis 3) und bis wann sie halten. */
+  terraStacks: number;
+  terraStacksUntilMs: number;
+  /** Nach einem Beben: bis dahin keine Terra-Belastung und kein neues Beben. */
+  quakeImmuneUntilMs: number;
   periodicTimerMs: number;
   /** Kann bis dahin nicht verschoben werden (Wurzeln schlagen). */
   rootedUntilMs: number;
@@ -133,7 +146,8 @@ export interface Unit {
 export type BattleEvent =
   | { t: 'fire'; ms: number; attackerId: number; targetId: number; impactMs: number; perfect: boolean }
   | { t: 'hit'; ms: number; attackerId: number; targetId: number; shield: number; hp: number; perfect: boolean }
-  | { t: 'status'; ms: number; targetId: number; amount: number; kind: 'burnout' | 'meltdown' | 'fence' }
+  | { t: 'status'; ms: number; targetId: number; amount: number; kind: StatusDamageKind }
+  | { t: 'stagger'; ms: number; targetId: number }
   | { t: 'ability'; ms: number; unitId: number; kind: string }
   | { t: 'death'; ms: number; unitId: number }
   | { t: 'rebond'; ms: number; shutDownIds: number[] }
@@ -163,6 +177,7 @@ interface Hit {
   penetration: number;
   shieldbreaker: number;
   fire: number;
+  terra: number;
   perfect: boolean;
   isBasic: boolean;
   tauntMs: number;
@@ -345,6 +360,11 @@ export function createBattle(setup: BattleSetup): Battle {
         fireBuildup: 0,
         fireBuildupLastMs: 0,
         burnout: null,
+        terraBuildup: 0,
+        terraBuildupLastMs: 0,
+        terraStacks: 0,
+        terraStacksUntilMs: 0,
+        quakeImmuneUntilMs: 0,
         periodicTimerMs: 'intervalMs' in p.arc.type.passive ? p.arc.type.passive.intervalMs : 0,
         rootedUntilMs: 0,
         heatTargetId: null,
@@ -829,7 +849,7 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
         (e) => e.alive && e.side !== u.side && dist(u.x, u.y, e.x, e.y) <= a.radius + u.radius + e.radius,
       );
       if (targets.length === 0) return false;
-      for (const e of targets) hits.push(mkHit(u, e, a.damage, w.damageType, 0, 0, false, false, a.tauntMs));
+      for (const e of targets) hits.push(mkHit(u, e, a.damage, w.damageType, 0, a.element, false, false, a.tauntMs));
       return true;
     }
     case 'overdrive': {
@@ -925,7 +945,7 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
       const p = u.def.type.passive;
       let jumps = a.jumps;
       if (p.kind === 'conduction') {
-        const withStatus = b.units.filter((e) => e.alive && e.side !== u.side && (e.burnout || e.taunt)).length;
+        const withStatus = b.units.filter((e) => e.alive && e.side !== u.side && (e.burnout || e.taunt || e.terraStacks > 0)).length;
         jumps += Math.min(p.maxExtra, withStatus * p.perStatus);
       }
       const chain = [t];
@@ -945,7 +965,7 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
         chain.push(next);
         last = next;
       }
-      for (const e of chain) hits.push(mkHit(u, e, a.damage, w.damageType, 0, 0, false, false));
+      for (const e of chain) hits.push(mkHit(u, e, a.damage, w.damageType, 0, a.element, false, false));
       b.events.push({ t: 'chain', ms: now, attackerId: u.id, targetIds: chain.map((e) => e.id) });
       return true;
     }
@@ -1025,7 +1045,7 @@ function mkHit(
   damage: number,
   damageType: DamageType,
   boostPm: number,
-  fire: number,
+  elem: ElementDef | undefined,
   perfect: boolean,
   isBasic: boolean,
   tauntMs = 0,
@@ -1039,7 +1059,8 @@ function mkHit(
     boostPm,
     penetration: isBasic ? (w.penetration ?? 0) : 0,
     shieldbreaker: isBasic ? (w.shieldbreaker ?? 0) : 0,
-    fire,
+    fire: elem?.element === 'fire' ? elem.power : 0,
+    terra: elem?.element === 'terra' ? elem.power : 0,
     perfect,
     isBasic,
     tauntMs,
@@ -1078,7 +1099,7 @@ function lineHits(
   const focus = p.kind === 'focusing' ? Math.min(p.maxPm, p.perExtraPm * Math.max(0, victims.length - 1)) : 0;
   for (const { e } of victims) {
     hits.push(
-      mkHit(u, e, damage, w.damageType, focus + perfectCount * 1000, w.element?.power ?? 0, perfect, isBasic),
+      mkHit(u, e, damage, w.damageType, focus + perfectCount * 1000, w.element, perfect, isBasic),
     );
   }
   return victims.length;
@@ -1101,7 +1122,7 @@ function phaseImpacts(b: Battle, now: number, hits: Hit[]): void {
       if (!t) continue; // Ziel tot → verpufft
       const k = w.hitsPerAttack ?? 1;
       for (let i = 0; i < k; i++) {
-        hits.push(mkHit(a, t, w.damage, w.damageType, pc * 1000, w.element?.power ?? 0, pc > 0, true));
+        hits.push(mkHit(a, t, w.damage, w.damageType, pc * 1000, w.element, pc > 0, true));
       }
       n = 1;
     }
@@ -1269,16 +1290,47 @@ function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
         t.burnout = { untilMs: until, nextTickMs: t.burnout?.nextTickMs ?? now + BURNOUT_TICK_MS, ownerId: a.id };
       }
     }
+    if (h.terra > 0 && now >= t.quakeImmuneUntilMs) {
+      t.terraBuildup += h.terra;
+      t.terraBuildupLastMs = now;
+      while (t.terraBuildup >= 100 && now >= t.quakeImmuneUntilMs) {
+        t.terraBuildup -= 100;
+        t.terraStacks++;
+        t.terraStacksUntilMs = now + TERRA_STACK_MS;
+        if (t.terraStacks >= TERRA_STACKS_FOR_QUAKE) quake(b, now, t, a);
+      }
+    }
     if (h.tauntMs > 0) applyTaunt(t, a, h.tauntMs, now);
   }
-  void b;
+}
+
+/**
+ * Terra-Beben: 8 % des max. Lebens als Statusschaden direkt aufs Leben (am Schild vorbei), dazu
+ * Erschütterung; verbraucht Stapel und Belastung, danach 5 s immun.
+ */
+function quake(b: Battle, now: number, t: Unit, src: Unit): void {
+  t.terraStacks = 0;
+  t.terraBuildup = 0;
+  t.quakeImmuneUntilMs = now + TERRA_IMMUNE_MS;
+  statusDamage(b, now, t, Math.trunc((t.maxHp * 1000 * TERRA_QUAKE_PM) / 1000), src, 'quake', true);
+  stagger(b, now, t);
+}
+
+/** Erschütterung: bricht alles ab, was gerade läuft – Ausholen, Strahl, Fähigkeits-Animation, Sprung. */
+function stagger(b: Battle, now: number, t: Unit): void {
+  t.windup = null;
+  t.channel = null;
+  t.attackProgress = 0;
+  t.pounce = null;
+  if (t.abilityAnimUntilMs > now) t.abilityAnimUntilMs = now;
+  b.events.push({ t: 'stagger', ms: now, targetId: t.id });
 }
 
 // ---------- Stati, Kernschmelze ----------
 
-function statusDamage(b: Battle, now: number, t: Unit, amountMilli: number, src: Unit | null, kind: 'burnout' | 'meltdown' | 'fence'): void {
+function statusDamage(b: Battle, now: number, t: Unit, amountMilli: number, src: Unit | null, kind: StatusDamageKind, pierce = false): void {
   let rest = amountMilli;
-  const s = Math.min(t.sp, rest);
+  const s = pierce ? 0 : Math.min(t.sp, rest);
   t.sp -= s;
   rest -= s;
   t.hp -= rest;
@@ -1296,6 +1348,8 @@ function phaseStatuses(b: Battle, now: number, _taken: Map<number, number>): voi
     if (u.fireBuildup > 0 && now - u.fireBuildupLastMs >= BUILDUP_DECAY_DELAY_MS) {
       u.fireBuildup = Math.max(0, u.fireBuildup - 10); // zerfällt zügig (PH)
     }
+    if (u.terraBuildup > 0 && now - u.terraBuildupLastMs >= BUILDUP_DECAY_DELAY_MS) u.terraBuildup = Math.max(0, u.terraBuildup - 10);
+    if (u.terraStacks > 0 && now >= u.terraStacksUntilMs) u.terraStacks = 0;
     if (u.burnout) {
       while (u.burnout && u.burnout.nextTickMs <= now && u.burnout.nextTickMs <= u.burnout.untilMs) {
         statusDamage(b, now, u, BURNOUT_TICK_DAMAGE * 1000, b.units[u.burnout.ownerId] ?? null, 'burnout');

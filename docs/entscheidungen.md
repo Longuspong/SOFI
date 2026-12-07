@@ -88,4 +88,5 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Terra wird das Burst-Element: Stapel, bei 3 Stapeln Beben (% vom max. Leben) plus Erschütterung (bricht den Angriff ab); Kombo-Fähigkeiten legen alle Stapel auf einmal an | Kontrolle gehört schon Frost; ein Burst-Schaden fehlt bisher, die Erschütterung gibt Pseudo-Kontrolle (Nutzer) |
 | Erschütterung ist kein eigener Status mehr, sondern Teil des Bebens | ein Werkzeug, eine Stelle |
 | Verworfen: Verankern (Position festhalten), Geröll (Bodenzone) | Verankern ist zu nah an Frost; Geröll braucht ein neues System (Feature-Freeze) |
-| Umsetzung erst mit der Elementar-Anpassung (Akt 3, Ferronova) | Akt 1 braucht Terra nicht |
+| Werte: 3 Stapel, 8 % max. Leben immer direkt aufs Leben, Erschütterung bricht alles ab (Schlag, Strahl, Fähigkeit, Sprung), danach 5 s immun | Nutzer |
+| Terra wird **jetzt schon** in der Simulation umgesetzt (Ausnahme vom Feature-Freeze, Wunsch des Nutzers); noch kein ARC trägt Terra | Element ist fertig, wenn die Fähigkeiten überarbeitet werden |
