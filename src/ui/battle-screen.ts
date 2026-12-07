@@ -36,7 +36,15 @@ let req: BattleRequest | null = null;
 let battle: Battle;
 let mode: 'deploy' | 'landing' | 'fight' | 'done' = 'deploy';
 let mine: Placement[] = [];
-let speed = 1;
+// Gewähltes Kampftempo bleibt gemerkt (Einstellung, nicht Teil des Spielstands).
+const SPEED_KEY = 'xarc-battle-speed';
+let speed = (() => {
+  try {
+    return localStorage.getItem(SPEED_KEY) === '2' ? 2 : 1;
+  } catch {
+    return 1;
+  }
+})();
 let acc = 0;
 let selected: number | null = null;
 let endShownAt = 0;
@@ -172,10 +180,16 @@ function setupInput(): void {
   $('b-rebond').addEventListener('click', () => {
     if (mode === 'fight' && req?.rebondReady) triggerRebond(battle);
   });
+  $('b-speed').textContent = `${speed}×`;
   $('b-speed').addEventListener('click', (e) => {
     speed = speed === 1 ? 2 : 1;
     if (view) view.animSpeed = speed;
     (e.currentTarget as HTMLButtonElement).textContent = `${speed}×`;
+    try {
+      localStorage.setItem(SPEED_KEY, String(speed));
+    } catch {
+      /* egal */
+    }
   });
   $('b-leave').addEventListener('click', () => {
     if (mode === 'deploy') {

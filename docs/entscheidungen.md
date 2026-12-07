@@ -14,8 +14,8 @@
 | **C3** Vertical Slice | **Tutorial bis Ende von Akt 1 (Solaria)**, spielbar auf dem Nothing Phone 2a mit ≥ 30 fps | erstes komplett fertiges Stück Spiel; alles, was Akt 1 braucht, ist erlaubt |
 | **C4** Simulator | **Hindernisse und Flucht kommen ins Spiel**; Begegnungsarten und Kreisarena werden „Experimentell“ und nicht weiterentwickelt | Hindernisse machen Areale unterschiedlich, Flucht passt zum Fangen |
 | **C5** Modellcode | **Eine Quelle**; Stilfassung 1 wird **gelöscht** (in Git wiederherstellbar) | keine Handarbeit, keine Abweichung zwischen Galerie und Spiel |
-| **D1** Passiver Spieler | (a) 2× Tempo merken und (b) „Ergebnis sofort“ gegen klar unterlegene Rudel **umsetzen**; (c) kürzere Kämpfe **messen**, dann entscheiden; (d) Aufstellung wichtiger machen **nach dem Slice** | größtes Risiko für den Spielspaß, erst die günstigen Hebel |
-| **D2** Start-Squad | Molok und Kaliber **an den Waffen angleichen** (Balancing-Prüfung) | frühe Areale sind sonst trivial |
+| **D1** Passiver Spieler | **Geändert 7.12.2026:** nur 2× Tempo (gewähltes Tempo wird gemerkt). **Kein „Ergebnis sofort“**: das Zuschauen ist der Kern des Autobattlers. Kampfdauer und Schaden regelt der Nutzer selbst beim Balancing-Durchgang. Aufstellung wichtiger machen nach dem Slice | Entscheidung des Nutzers |
+| **D2** Start-Squad | **Geändert 7.12.2026:** Claude ändert **keine** Balancing-Werte. Der Nutzer geht später jeden ARC durch (Passive, Werte, Waffe, Fähigkeit) und passt den Schaden selbst an | Entscheidung des Nutzers |
 | **E2** Dialoge | **Ink** (`inkjs`) | Verzweigungen für spätere Akte; Texte ohne Code lesbar |
 | **E3** Porträts | **Menschen** (teils Cyborgs, Helme) bzw. Roboter (Factory 10), siehe story.md 5.1. Erzeugt mit einem **Büsten-Generator** wie bei den ARC-Modellen, mit kleinen Varianten je Gefühl und ggf. offenem Mund/Visier zum Sprechen | gleicher Stil wie die Modelle; Look wird wie bei Molok abgenommen |
 
@@ -30,4 +30,4 @@
 | Schiff | Der Frachter trug mehrere Mutterschiffe, eines gehört dem Monarc; Reparatur im Außenposten |
 | Begegnungen | nur Schiffskämpfe sind ein eigener Kampftyp; sonst eigene Karten mit linearen Wegen; Ruinen im Slice nur angedeutet; Armee = mehrere Kämpfe hintereinander |
 | Areale | Story-Areale linear, die drei bestehenden Areale werden optionale Exploration |
-
+| Akt-Karte (K19) | Vorschlag angenommen: Karte je Planet/Akt mit Missionsknoten, Story-Areale linear, die drei bestehenden Areale als optionale Exploration, freier Flug nach der Schiffsreparatur im Außenposten |

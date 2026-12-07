@@ -222,14 +222,13 @@ Widersprüche und Lücken zwischen Story und game-design.md / Glossar / MVP. Bis
 - **K18 – Umfang:** so in Ordnung; der Slice besteht vor allem aus Karten-Design und Textbox-Sequenzen.
 - **K20 – Armee:** mehrere Kämpfe hintereinander.
 
-### 7b. Akt-Karte, Story-Areale und Exploration [ENTWURF, 7.12.2026]
+### 7b. Akt-Karte, Story-Areale und Exploration [FEST: Prinzip, 7.12.2026 · Liste der Story-Areale ENTWURF]
 
 - **Story-Areale:** Orte, an oder in denen Missionen stattfinden, sind **eigene Areale** mit linearen Wegen, z. B. „Absturzstelle“, „Schlachtfeld – Outpost Alpha Seven“. Sie werden **linear** freigeschaltet.
 - **Keine eigenen Areale (vorerst):** Außenposten und Hauptstadt Hegrakolios sind Orte für Dialoge und Menüs.
 - **Exploration-Areale:** Die drei bestehenden Areale (Lichtung, Wurzelhain, Sonnenfeld) bleiben als **optionale Exploration** (prozedural, frei erkundbar, Fang, Ressourcen).
-- **Vorschlag (Claude):** **eine Karte je Planet bzw. Akt** mit **Missionsknoten**. Story-Knoten liegen auf einer Linie und schalten nacheinander frei; Außenposten und Hauptstadt sind Knoten ohne Kampf (Dialog, Hangar); Exploration-Areale hängen als Nebenknoten daran. Die Sternkarte bleibt darüber: **Sobald das eigene Schiff im Außenposten repariert ist, kann der Spieler frei fliegen**, auch zu Exploration-Arealen anderer Planeten (z. B. Iskaria), hat dort aber noch nichts zu tun (#freewill). Die Story-Progression ist so vom Planeten gelöst.
+- **Akt-Karte (angenommen 7.12.2026):** **eine Karte je Planet bzw. Akt** mit **Missionsknoten**. Story-Knoten liegen auf einer Linie und schalten nacheinander frei; Außenposten und Hauptstadt sind Knoten ohne Kampf (Dialog, Hangar); Exploration-Areale hängen als Nebenknoten daran. Die Sternkarte bleibt darüber: **Sobald das eigene Schiff im Außenposten repariert ist, kann der Spieler frei fliegen**, auch zu Exploration-Arealen anderer Planeten (z. B. Iskaria), hat dort aber noch nichts zu tun (#freewill). Die Story-Progression ist so vom Planeten gelöst.
 - Vorschlag Story-Areale Akt 1: **Frachter** (Tutorial, Kampf an Bord) → **Absturzstelle** (Weg zum Außenposten) → **Schlachtfeld – Outpost Alpha Seven** (Kämpfe hintereinander, dann Gegenangriff) → **Weg nach Hegrakolios** (Ruinen-Eingang, Schiffskampf) → **Aufträge für Rahrion** (Laborproben, Radardaten; ein oder zwei Areale) → **Alpha-Spur** (Alpha läuft aus dem Bild) → **Höhle** (Ende Akt 1).
 
 **Offen:**
-- **K19:** Vorschlag oben bestätigen (Akt-Karte mit Knoten, Liste der Story-Areale).
 - **K21:** Kehrt der Twist in Akt 4 wieder, und wenn ja, wie (siehe 6)?
