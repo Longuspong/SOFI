@@ -96,3 +96,5 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Entscheidung | Begründung |
 |---|---|
 | Verdrängen (Kollision) ist kein Verschieben: kein Anspringen, keine Neubewertung, kein Abbruch | nur gezielte Effekte (Ziehen, Stoßen) sollen Synergien wie Kingx auslösen (Nutzer) |
+| Elektrozaun macht **keinen Schaden** mehr, er ist nur Begrenzung | Zaunschaden war unerwartet und nicht lesbar (Nutzer) |
+| Wird ein ARC **gegen den Zaun** oder **auf einen anderen ARC** verschoben, ist er **Gebrochen** (Rüstung 0, 4 s, beide Seiten) | belohnt gezieltes Verschieben statt passiven Randschadens (Nutzer). Umgesetzt nur Rüstung 0 + Erneuern; Korrosion gibt es im Code noch nicht |

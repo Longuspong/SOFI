@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createBattle, runToEnd, step, type Battle, type BattleEvent, type Placement } from '../src/sim/battle';
+import { BROKEN_MS, createBattle, runToEnd, step, type Battle, type BattleEvent, type Placement, type Unit } from '../src/sim/battle';
 import { BAOBAB, BLOOM, CHLORA, FLARE, TENDRIL, ZENITH } from '../src/data/solaris';
 import { HYSTERIO, KALIBER, KINGX, MOLOK, ROTOR, TROMBUS } from '../src/data/factory10';
 import type { ArcDef, Battleframe } from '../src/sim/defs';
+import { RECT_ARENA } from '../src/sim/arena';
 
 const at = (arc: ArcDef, frame: Battleframe = 'balanced', col = 3, row = 0): Placement => ({ arc, frame, col, row });
 type Ev<T extends BattleEvent['t']> = Extract<BattleEvent, { t: T }>;
@@ -103,6 +104,44 @@ describe('Waffenmerkmale (ENTWURF)', () => {
     for (let i = 0; i < 4; i++) step(b);
     const d1 = Math.hypot(k.x - t.x, k.y - t.y);
     expect(d0 - d1).toBeGreaterThan(600);
+  });
+
+  it('Gebrochen: an den Zaun gezogen → Rüstung 0 für 4 s', () => {
+    // Rechteck mit Zaun; Tendril und Molok am linken Rand, Tendril zieht Molok entlang des Zauns
+    const arena = { ...RECT_ARENA, fence: true };
+    const b = createBattle({ seed: 1, arena, sides: [[at(TENDRIL)], [at(MOLOK, 'heavy')]] });
+    const t = b.units[0]!;
+    const m = b.units[1]!;
+    t.x = 600;
+    t.y = 10_000;
+    m.x = 680;
+    m.y = 11_800;
+    runUntil(b, () => evs(b, 'broken').length > 0, 20_000);
+    const br = evs(b, 'broken')[0];
+    expect(br).toBeDefined();
+    expect(br!.targetId).toBe(m.id);
+    expect(m.brokenUntilMs).toBe(br!.ms + BROKEN_MS);
+  });
+
+  it('Gebrochen: auf einen anderen ARC gezogen', () => {
+    // Blocker: ein zweiter Molok (weicht nicht aus) steht immer genau auf Tendrils Landepunkt
+    const b = createBattle({ seed: 1, sides: [[at(TENDRIL, 'balanced', 3, 0), at(MOLOK, 'heavy', 1, 2)], [at(MOLOK, 'heavy', 3, 0)]] });
+    const [t, blk, m] = b.units as [Unit, Unit, Unit];
+    while (!b.outcome && evs(b, 'pull').length === 0 && b.ms < 60_000) {
+      const d = Math.hypot(m.x - t.x, m.y - t.y);
+      blk.x = Math.trunc(t.x + ((m.x - t.x) * (t.radius + m.radius + 50)) / d);
+      blk.y = Math.trunc(t.y + ((m.y - t.y) * (t.radius + m.radius + 50)) / d);
+      step(b);
+    }
+    expect(evs(b, 'pull').length).toBe(1);
+    expect(evs(b, 'broken').map((e) => e.targetId)).toEqual([m.id]);
+  });
+
+  it('Ziehen ohne Hindernis bricht nicht', () => {
+    const b = createBattle({ seed: 1, sides: [[at(TENDRIL)], [at(MOLOK, 'heavy')]] });
+    runUntil(b, () => evs(b, 'pull').length > 0);
+    step(b);
+    expect(evs(b, 'broken').length).toBe(0);
   });
 
   it('Kingx springt nicht ohne Verschieben', () => {

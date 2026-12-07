@@ -40,6 +40,7 @@ const COL = {
   enemy: hex('danger'), // Wunsch des Nutzers: Gegner-HP rot (der Bodenring bleibt in Teamfarbe)
   fire: hex('element-fire'),
   terra: hex('element-terra'),
+  broken: hex('danger'),
 };
 
 type Mat = THREE.MeshBasicMaterial;
@@ -114,7 +115,7 @@ function hpMaterial(col: number, maxHp: number): THREE.ShaderMaterial {
 
 // ---------- Zustands-Symbole (Canvas-Texturen, einmal je Art und Zahl) ----------
 const iconCache = new Map<string, THREE.Texture>();
-function iconTexture(kind: 'fire' | 'terra' | 'cc', n = 0): THREE.Texture {
+function iconTexture(kind: 'fire' | 'terra' | 'cc' | 'broken', n = 0): THREE.Texture {
   const key = `${kind}${n}`;
   let t = iconCache.get(key);
   if (t) return t;
@@ -140,6 +141,27 @@ function iconTexture(kind: 'fire' | 'terra' | 'cc', n = 0): THREE.Texture {
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
     g.fillText('!', S / 2, S - 14);
+  } else if (kind === 'broken') {
+    // Gebrochen: Raute mit Riss (Rüstung 0)
+    g.beginPath();
+    g.moveTo(S / 2, 5);
+    g.lineTo(S - 5, S / 2);
+    g.lineTo(S / 2, S - 5);
+    g.lineTo(5, S / 2);
+    g.closePath();
+    g.fillStyle = '#' + COL.broken.toString(16).padStart(6, '0');
+    g.fill();
+    g.lineWidth = 5;
+    g.strokeStyle = ink;
+    g.stroke();
+    g.beginPath();
+    g.moveTo(S / 2 + 4, 12);
+    g.lineTo(S / 2 - 6, S / 2 - 2);
+    g.lineTo(S / 2 + 6, S / 2 + 4);
+    g.lineTo(S / 2 - 3, S - 12);
+    g.lineWidth = 5;
+    g.strokeStyle = '#ffffff';
+    g.stroke();
   } else {
     g.beginPath();
     g.arc(S / 2, S / 2, S / 2 - 4, 0, Math.PI * 2);
@@ -276,7 +298,7 @@ export class UnitBars {
     }
 
     // --- Zustands-Symbole: oben auf der HP-Leiste, links beginnend
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       const m = new THREE.Mesh(PLANE_C, new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false }));
       m.renderOrder = 30;
       m.frustumCulled = false;
@@ -320,6 +342,7 @@ export class UnitBars {
     const st: THREE.Texture[] = [];
     if (u.burnout && u.burnout.untilMs > simMs) st.push(iconTexture('fire', 1));
     if (u.terraStacks > 0) st.push(iconTexture('terra', u.terraStacks));
+    if (u.brokenUntilMs > simMs) st.push(iconTexture('broken'));
     if ((u.taunt && u.taunt.untilMs > simMs) || wallMs < this.ccUntil) st.push(iconTexture('cc'));
     this.icons.forEach((m, i) => {
       const t = st[i];

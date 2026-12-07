@@ -50,7 +50,7 @@ const REGEN_DELAY_CONST = 800_000;
 const REGEN_RATE_PM = 30; // 3 % je s
 
 export type Side = 0 | 1;
-export type StatusDamageKind = 'burnout' | 'meltdown' | 'fence' | 'quake';
+export type StatusDamageKind = 'burnout' | 'meltdown' | 'quake';
 
 export interface Placement {
   arc: ArcDef;
@@ -80,8 +80,8 @@ export interface BattleSetup {
   sides: [Placement[], Placement[]];
 }
 
-/** Elektrozaun: Schaden an wilden ARCs bei Berührung, Promille der Integrität je Sekunde (PH). */
-export const FENCE_DAMAGE_PM_PER_S = 40;
+/** Gebrochen (Rüstung 0) nach Verschieben gegen den Zaun oder auf einen anderen ARC, Dauer in ms (PH). */
+export const BROKEN_MS = 4000;
 
 type StatKey = 'attackSpeed' | 'moveSpeed' | 'shieldgate' | 'damageReduction' | 'wallShare';
 
@@ -143,6 +143,8 @@ export interface Unit {
   periodicTimerMs: number;
   /** Kann bis dahin nicht verschoben werden (Wurzeln schlagen). */
   rootedUntilMs: number;
+  /** Gebrochen bis dahin: Rüstung 0. */
+  brokenUntilMs: number;
   /** Heliostat: Ziel und Beginn des Aufheizens. */
   heatTargetId: number | null;
   heatStartMs: number;
@@ -171,6 +173,7 @@ export type BattleEvent =
   | { t: 'repair'; ms: number; sourceId: number; targetId: number; amount: number }
   | { t: 'pull'; ms: number; sourceId: number; targetId: number }
   | { t: 'pounce'; ms: number; sourceId: number; targetId: number }
+  | { t: 'broken'; ms: number; targetId: number }
   | { t: 'shield'; ms: number; sourceId: number; targetId: number; amount: number };
 
 interface Impact {
@@ -382,6 +385,7 @@ export function createBattle(setup: BattleSetup): Battle {
         quakeImmuneUntilMs: 0,
         periodicTimerMs: 'intervalMs' in p.arc.type.passive ? p.arc.type.passive.intervalMs : 0,
         rootedUntilMs: 0,
+        brokenUntilMs: 0,
         heatTargetId: null,
         heatStartMs: 0,
         bindPartnerId: null,
@@ -658,10 +662,18 @@ function nearestThreat(b: Battle, u: Unit): Unit | null {
 const RETREAT_SPEED_PM = 500;
 
 /**
- * Ein Gegner wurde verschoben (gezogen oder gestoßen): ARCs der anderen Seite mit Waffenmerkmal pounce
- * in Reichweite springen sofort auf ihn (Kingx). Provozierte ARCs bleiben bei ihrem Provokateur.
+ * Ein Gegner wurde verschoben (gezogen oder gestoßen):
+ * - Landet er am Zaun oder auf einem anderen ARC, ist er Gebrochen (Rüstung 0, BROKEN_MS).
+ * - ARCs der anderen Seite mit Waffenmerkmal pounce in Reichweite springen sofort auf ihn (Kingx).
+ *   Provozierte ARCs bleiben bei ihrem Provokateur.
  */
 function onDisplaced(b: Battle, moved: Unit, now: number): void {
+  const atFence = b.arena.fence && edgeClearance(b.arena, moved.x, moved.y) <= moved.radius;
+  const onArc = b.units.some((o) => o.alive && o.id !== moved.id && dist(o.x, o.y, moved.x, moved.y) < o.radius + moved.radius);
+  if (atFence || onArc) {
+    moved.brokenUntilMs = now + BROKEN_MS; // erneuern
+    b.events.push({ t: 'broken', ms: now, targetId: moved.id });
+  }
   for (const k of b.units) {
     const tr = k.def.weapon.trait;
     if (!k.alive || k.side === moved.side || tr?.kind !== 'pounce' || k.taunt || k.channel) continue;
@@ -1234,7 +1246,7 @@ function applyHits(b: Battle, now: number, hits: Hit[]): Map<number, number> {
   for (const u of b.units) {
     if (!u.alive) continue;
     snap.set(u.id, {
-      armor: u.stats.armor,
+      armor: u.brokenUntilMs > now ? 0 : u.stats.armor, // Gebrochen: Rüstung 0
       shieldgate: Math.min(CAP_SHIELDGATE, buffSum(u, 'shieldgate')),
       dr: Math.min(CAP_DR_PM, u.hardeningPm + buffSum(u, 'damageReduction')),
     });
@@ -1371,10 +1383,6 @@ function phaseStatuses(b: Battle, now: number, _taken: Map<number, number>): voi
         u.burnout.nextTickMs += BURNOUT_TICK_MS;
       }
       if (u.burnout.untilMs <= now) u.burnout = null;
-    }
-    // Elektrozaun des Mutterschiffs: wilde ARCs, die ihn berühren, bekommen Schaden (PH)
-    if (b.arena.fence && b.wild && u.side === 1 && edgeClearance(b.arena, u.x, u.y) <= u.radius + 150) {
-      statusDamage(b, now, u, Math.trunc(((u.maxHp + u.maxSp) * FENCE_DAMAGE_PM_PER_S * TICK_MS) / 1000), null, 'fence');
     }
     if (now >= b.meltdownStartMs) {
       // PH-Kurve: 1 %/s ab Beginn, +0,2 %-Punkte je Sekunde
