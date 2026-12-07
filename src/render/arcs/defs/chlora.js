@@ -1,4 +1,4 @@
-// Chlora – Referenzmodell aus dem ARC-Designsystem (Seite „Chlora“) · Stilfassung 2 (design/arc-modelle/defs/chlora-neu.js), Look abgenommen.
+// Chlora – Referenzmodell aus dem ARC-Designsystem (Seite „Chlora“) · Stilfassung 2, Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {

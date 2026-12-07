@@ -21,6 +21,10 @@ npm run balance  # Balancing-Prüfung (Dominanz, Ausreißer)
 3. Messen: Kampf 5 gegen 5 im Kampfsimulator (Optionen) und ein Areal. Jeweils ca. 30 s laufen lassen und die Werte notieren. Referenz ist das Nothing Phone 2a (Ziel: stabil ≥ 30 fps).
 4. Werte in `docs/messungen.md` eintragen (oder Claude schicken).
 
+## ARC-Galerie
+
+`/galerie.html` (lokal `http://localhost:5173/galerie.html`, auch in der Vercel-Vorschau) zeigt alle zwölf ARC-Modelle aus dem Spiel-Code: Battleframe, Detailstufe, Kampfgröße, Angriff und Fähigkeit.
+
 ## Dokumente
 
 - [Game Design Doc](docs/game-design.md) – Spielablauf, Ebenenmodell, Kampfsystem, Klassen, Fraktionen, MVP

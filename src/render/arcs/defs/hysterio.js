@@ -1,4 +1,4 @@
-// Hysterio – Referenzmodell aus dem ARC-Designsystem (Seite „Hysterio“) · Stilfassung 2 (design/arc-modelle/defs/hysterio-neu.js), Look abgenommen.
+// Hysterio – Referenzmodell aus dem ARC-Designsystem (Seite „Hysterio“) · Stilfassung 2, Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {
