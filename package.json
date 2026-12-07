@@ -12,7 +12,8 @@
     "sim": "vite-node tools/sim-cli.ts",
     "balance": "vite-node tools/balance.ts",
     "deaths": "vite-node tools/deaths.ts",
-    "tokens": "vite-node tools/tokens-css.ts"
+    "tokens": "vite-node tools/tokens-css.ts",
+    "shots": "node tools/screenshots.cjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
