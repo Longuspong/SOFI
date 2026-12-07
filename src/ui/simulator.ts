@@ -37,7 +37,7 @@ const DEFAULTS: SimConfig = {
   enemyFrame: 'mixed',
   wild: true,
   wearPct: 30,
-  flee: false,
+  flee: true, // wie im Spiel (Review C4)
   shape: 'hex',
   size: 9,
   obstacles: 0,
@@ -154,6 +154,8 @@ function teamBlock(title: string, preset: string, count: number, frame: FramePic
   );
 }
 
+let expOpen = false;
+
 export function simulatorView(start: (f: SimFight) => void, rerender: () => void): Node[] {
   const c = cfg;
   const set = (p: Partial<SimConfig>) => (cfg = { ...cfg, ...p });
@@ -168,14 +170,22 @@ export function simulatorView(start: (f: SimFight) => void, rerender: () => void
     out.push(seg('Flucht unter 30 %', [[false, 'Aus'], [true, 'An']], c.flee, (v) => set({ flee: v }), rerender));
   } else out.push(h('p', { class: 'muted' }, 'Mutterschiff: volle Stärke, gegnerische Aufstellung bleibt bis zum Start verborgen, kein Rebond.'));
   out.push(
-    seg('Arena', (['hex', 'circle', 'rect'] as ArenaShape[]).map((s) => [s, SHAPE_NAMES[s]] as [ArenaShape, string]), c.shape, (v) => set({ shape: v }), rerender),
+    seg('Arena', (['hex', 'rect'] as ArenaShape[]).map((s) => [s, SHAPE_NAMES[s]] as [ArenaShape, string]), c.shape, (v) => set({ shape: v }), rerender),
   );
   if (c.shape !== 'rect') out.push(seg('Größe (Felder)', [9, 10, 12, 14].map((n) => [n, String(n)] as [number, string]), c.size, (v) => set({ size: v }), rerender));
   out.push(seg('Hindernisse', [[0, 'Keine'], [3, 'Wenige'], [6, 'Viele']], c.obstacles, (v) => set({ obstacles: v }), rerender));
-  out.push(
+  // Experimentell (Review C4): bleibt zum Ausprobieren, wird nicht weiterentwickelt und kommt nicht ins Spiel
+  const exp = h(
+    'details',
+    { class: 'sim-exp', ontoggle: (e: Event) => (expOpen = (e.target as HTMLDetailsElement).open) },
+    h('summary', {}, 'Experimentell'),
+    h('p', { class: 'muted' }, 'Nur zum Ausprobieren, nicht Teil des Spiels.'),
+    seg('Kreisarena', [[false, 'Aus'], [true, 'An']], c.shape === 'circle', (v) => set({ shape: v ? 'circle' : 'hex' }), rerender),
     seg('Begegnung', (Object.keys(ENCOUNTER_NAMES) as Encounter[]).map((e) => [e, ENCOUNTER_NAMES[e]] as [Encounter, string]), c.encounter, (v) => set({ encounter: v }), rerender),
-  );
-  out.push(h('p', { class: 'muted' }, ENCOUNTER_INFO[c.encounter]));
+    h('p', { class: 'muted' }, ENCOUNTER_INFO[c.encounter]),
+  ) as HTMLDetailsElement;
+  exp.open = expOpen || c.shape === 'circle' || c.encounter !== 'frontal';
+  out.push(exp);
   out.push(h('div', { class: 'row', style: 'justify-content:center;margin-top:8px' }, h('button', { class: 'primary', onclick: () => start(buildSimFight(cfg)) }, 'Kampf starten')));
   return out;
 }
