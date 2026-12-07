@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBattle, runToEnd, step, type Placement } from '../src/sim/battle';
-import { contain, edgeClearance, losBlocked, RECT_ARENA, roundArena, slotPos, withObstacles, type Encounter } from '../src/sim/arena';
+import { contain, DEPLOY_CELLS, edgeClearance, losBlocked, RECT_ARENA, roundArena, slotPos, withObstacles, type Encounter } from '../src/sim/arena';
 import { autoFormation } from '../src/sim/formation';
 import { FACTORY10 } from '../src/data/factory10';
 import { SOLARIS } from '../src/data/solaris';
@@ -13,9 +13,9 @@ const ENCOUNTERS: Encounter[] = ['frontal', 'ueberfall', 'zange', 'hinterhalt', 
 
 describe('Arena-Formen (3.3)', () => {
   it('Rechteck-Arena: Reihe 0 bei y = 3000, Aufstellungsfelder 1,5 Felder auseinander', () => {
-    expect(slotPos(RECT_ARENA, 0, 0, 0)).toEqual({ x: 750, y: 3000 });
-    expect(slotPos(RECT_ARENA, 1, 6, 0)).toEqual({ x: 9750, y: 18000 });
-    expect(slotPos(RECT_ARENA, 0, 0, 1)).toEqual({ x: 1500, y: 1701 });
+    expect(slotPos(RECT_ARENA, 0, 0, 0)).toEqual({ x: 2250, y: 3000 });
+    expect(slotPos(RECT_ARENA, 1, 4, 0)).toEqual({ x: 8250, y: 18000 });
+    expect(slotPos(RECT_ARENA, 0, 0, 1)).toEqual({ x: 3000, y: 1701 });
   });
 
   it('Kreis und Sechseck halten Einheiten innerhalb des Rands', () => {
@@ -36,7 +36,7 @@ describe('Arena-Formen (3.3)', () => {
         const a = roundArena(shape, size, enc);
         const pts: { x: number; y: number }[] = [];
         for (const side of [0, 1] as const)
-          for (let row = 0; row < 3; row++) for (let col = 0; col < (row % 2 ? 6 : 7); col++) pts.push(slotPos(a, side, col, row));
+          for (const c of DEPLOY_CELLS) pts.push(slotPos(a, side, c.col, c.row));
         for (const p of pts) expect(edgeClearance(a, p.x, p.y)).toBeGreaterThan(0);
         for (let i = 0; i < pts.length; i++)
           for (let j = i + 1; j < pts.length; j++) expect(Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y)).toBeGreaterThan(300);

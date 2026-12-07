@@ -1,4 +1,5 @@
-// Aufstellung als Hexraster (SVG): 3 Reihen, 7/6/7 Felder (3.3). Antippen: ARC wählen, dann Zielfeld.
+// Aufstellung als Hexraster (SVG): 3 Reihen, 5/4/5 Felder (3.3, seit 7.12.2026). Antippen: ARC wählen, dann Zielfeld.
+import { rowCells } from '../sim/arena';
 import type { ArcClass } from '../sim/defs';
 
 export interface CellUnit {
@@ -33,7 +34,7 @@ export function formationSvg(
 ): SVGSVGElement {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
-  const width = W * 7 + 12;
+  const width = W * 5 + 12;
   const height = R * 2 + R * 3 + 12;
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   svg.classList.add('formation');
@@ -43,7 +44,7 @@ export function formationSvg(
       return `${(cx + R * Math.cos(a)).toFixed(1)},${(cy + R * Math.sin(a)).toFixed(1)}`;
     }).join(' ');
   for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < (row % 2 ? 6 : 7); col++) {
+    for (let col = 0; col < rowCells(row); col++) {
       const c = cellCenter(col, row, !!opts.enemy);
       const poly = document.createElementNS(NS, 'polygon');
       poly.setAttribute('points', hex(c.x, c.y));

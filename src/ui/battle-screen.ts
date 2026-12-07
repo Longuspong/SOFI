@@ -1,6 +1,6 @@
 // Kampf-Screen: Aufstellung (Ziehen und Ablegen, Antippen = Details), Landung (Show), Kampf im festen Takt.
 import { canRebond, createBattle, step, TICK_MS, triggerRebond, type Battle, type Placement, type Unit } from '../sim/battle';
-import { contain, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
+import { contain, DEPLOY_CELLS, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { autoFormation } from '../sim/formation';
 import { ArenaView } from '../render/arena-view';
 import { $, h, toast } from './dom';
@@ -46,8 +46,7 @@ export interface BattleRequest {
   onEnd: (r: BattleEnd) => void;
 }
 
-const CELLS: { col: number; row: number }[] = [];
-for (let row = 0; row < 3; row++) for (let col = 0; col < (row % 2 ? 6 : 7); col++) CELLS.push({ col, row });
+const CELLS = DEPLOY_CELLS;
 
 let view: ArenaView | null = null;
 let req: BattleRequest | null = null;

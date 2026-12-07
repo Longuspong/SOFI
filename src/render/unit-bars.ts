@@ -9,8 +9,8 @@ import * as THREE from 'three';
 import { hex } from '../design/palette';
 import type { Unit } from '../sim/battle';
 
-/** Leben je Strich in der HP-Leiste (Wunsch des Nutzers: 25). */
-export const HP_PER_TICK = 25;
+/** Leben je Strich in der HP-Leiste (Wunsch des Nutzers: 250). */
+export const HP_PER_TICK = 250;
 /** Jeder wievielte Strich ist voll hoch (alle 1 000 Leben). */
 const TICKS_MAJOR = Math.max(1, Math.round(1000 / HP_PER_TICK));
 

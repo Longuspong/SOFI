@@ -22,6 +22,26 @@ describe('Spielstand', () => {
     expect(deserialize('kaputt')).toBeNull();
   });
 
+  it('Migration 1 → 2: Aufstellung 7/6/7 wird zu 5/4/5, kein ARC geht verloren', () => {
+    const s = newGame(3);
+    const old = JSON.parse(serialize(s));
+    old.version = 1;
+    old.squads[0].formation = [
+      { uid: 1, col: 0, row: 0 },
+      { uid: 2, col: 3, row: 0 },
+      { uid: 3, col: 6, row: 0 },
+      { uid: 4, col: 5, row: 1 },
+      { uid: 5, col: 2, row: 2 },
+    ];
+    const back = deserialize(JSON.stringify(old))!;
+    expect(back.version).toBe(2);
+    const f = back.squads[0]!.formation;
+    expect(f.map((x) => x.uid).sort()).toEqual([1, 2, 3, 4, 5]);
+    for (const x of f) expect(x.col).toBeLessThan(x.row % 2 ? 4 : 5);
+    expect(new Set(f.map((x) => `${x.col},${x.row}`)).size).toBe(5);
+    expect(f.find((x) => x.uid === 2)).toMatchObject({ col: 2, row: 0 });
+  });
+
   it('Squad: Hangar-Grenze und jeder ARC nur einmal', () => {
     const s = newGame(1);
     const sq = s.squads[0]!;

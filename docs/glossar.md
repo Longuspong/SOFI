@@ -127,7 +127,7 @@
 |---|---|---|---|
 | **Feld** | **Tile** | Längeneinheit: Breite eines Hexfelds der Aufstellung. Reichweite, Radien und Tempo werden in Feldern angegeben. | FEST |
 | **Aufstellung** | **Formation** | Platzierung der ARCs auf dem Hexraster vor dem Kampf. | FEST |
-| **Kollisionskreis** | – (intern) | Platz, den ein ARC im Kampf belegt; ARCs überlappen nie. Radius kommt vom Typ (Körperbau), seit 7.12.2026 passend zur vollen Modellgröße. Wirkradien (Flächen, Auren, Schutzwall) zählen ab dem Körperrand des Verursachers. | FEST (Radien ENTWURF) |
+| **Kollisionskreis** | – (intern) | Platz, den ein ARC im Kampf belegt; ARCs überlappen nie. Radius kommt vom Typ (Körperbau), seit 7.12.2026 passend zur vollen Modellgröße. Wirkradien (Flächen, Auren, Schutzwall) zählen ab dem Körperrand des Verursachers (7.12.2026). | FEST |
 | **Schritt (Tick)** | – (intern) | Ein Rechenschritt der Simulation (20 pro Sekunde). | FEST |
 | **Angriffsprofil** | – (intern) | Vorlauf, Zustellart und Tempo bzw. Aufbauzeit eines Angriffs. | FEST |
 | **Vorlauf** | **Windup** | Zeit des Ausholens vor dem Auslösen. | FEST |

@@ -4,7 +4,7 @@ import { reportRender } from './debug-stats';
 import { rendererFor } from './gl';
 import { hex } from '../design/palette';
 import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent, type Unit } from '../sim/battle';
-import { RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/arena';
+import { DEPLOY_CELLS, RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
 import { OUTLINE_REF_PX } from './terrain-view';
 import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
@@ -176,15 +176,13 @@ export class ArenaView {
     this.deployGrid.clear();
     const geo = new THREE.CircleGeometry((0.47 * SLOT) / 1000, 6);
     const mat = new THREE.MeshBasicMaterial({ color: hex('team-player'), transparent: true, opacity: 0.18 });
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < (row % 2 ? 6 : 7); col++) {
-        const p = slotPos(a, 0, col, row);
-        const hx = new THREE.Mesh(geo, mat);
-        hx.rotation.x = -Math.PI / 2;
-        hx.rotation.z = Math.PI / 6; // Spitze seitlich: Reihen mit halbem Versatz
-        hx.position.set(p.x * S, 0.012, -p.y * S);
-        this.deployGrid.add(hx);
-      }
+    for (const { col, row } of DEPLOY_CELLS) {
+      const p = slotPos(a, 0, col, row);
+      const hx = new THREE.Mesh(geo, mat);
+      hx.rotation.x = -Math.PI / 2;
+      hx.rotation.z = Math.PI / 6; // Spitze seitlich: Reihen mit halbem Versatz
+      hx.position.set(p.x * S, 0.012, -p.y * S);
+      this.deployGrid.add(hx);
     }
   }
 
@@ -261,14 +259,13 @@ export class ArenaView {
     let z0 = Infinity;
     let z1 = -Infinity;
     for (const side of [0, 1] as const)
-      for (let row = 0; row < 3; row++)
-        for (let col = 0; col < (row % 2 ? 6 : 7); col++) {
-          const p = slotPos(this.arena, side, col, row);
-          x0 = Math.min(x0, p.x * S);
-          x1 = Math.max(x1, p.x * S);
-          z0 = Math.min(z0, -p.y * S);
-          z1 = Math.max(z1, -p.y * S);
-        }
+      for (const { col, row } of DEPLOY_CELLS) {
+        const p = slotPos(this.arena, side, col, row);
+        x0 = Math.min(x0, p.x * S);
+        x1 = Math.max(x1, p.x * S);
+        z0 = Math.min(z0, -p.y * S);
+        z1 = Math.max(z1, -p.y * S);
+      }
     const m = (0.6 * SLOT) / 1000;
     return [new THREE.Vector2(x0 - m, z0 - m), new THREE.Vector2(x1 + m, z0 - m), new THREE.Vector2(x1 + m, z1 + m), new THREE.Vector2(x0 - m, z1 + m)];
   }

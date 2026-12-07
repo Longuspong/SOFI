@@ -110,8 +110,17 @@ function clamp(v: number, lo: number, hi: number): number {
  * größer dargestellt werden und ihre Kollision mitgewachsen ist).
  */
 export const SLOT = 1500;
-/** Halbe Breite der Aufstellung (3 Felder Versatz zur Mitte). */
-const HALF = 3 * SLOT;
+/** Aufstellung: 3 Reihen mit 5/4/5 Feldern (7.12.2026: es stehen höchstens 5 ARCs, vorher 7/6/7). */
+export const DEPLOY_ROWS = 3;
+export const rowCells = (row: number): number => (row % 2 === 1 ? 4 : 5);
+/** Alle Felder der Aufstellung (col, row). */
+export const DEPLOY_CELLS: readonly { col: number; row: number }[] = Array.from({ length: DEPLOY_ROWS }, (_, row) =>
+  Array.from({ length: rowCells(row) }, (_, col) => ({ col, row })),
+).flat();
+/** Reihenfolge der Spalten von der Mitte nach außen (automatische Aufstellung, freie Felder). */
+export const colsFromCenter = (row: number): number[] => (row % 2 === 1 ? [1, 2, 0, 3] : [2, 1, 3, 0, 4]);
+/** Halbe Breite der Aufstellung (2 Felder Versatz zur Mitte). */
+const HALF = 2 * SLOT;
 /** Seitlicher Versatz eines Hexfelds der Aufstellung (−HALF … +HALF), Reihe 0 = vorn. */
 export function slotLateral(col: number, row: number): number {
   return col * SLOT + (row % 2 === 1 ? SLOT / 2 : 0) - HALF;
@@ -202,7 +211,7 @@ export function withObstacles(a: ArenaDef, seed: number, density: number): Arena
   const rng = new Rng((seed ^ 0x0b57ac1e) >>> 0);
   const slots: { x: number; y: number }[] = [];
   for (const side of [0, 1] as const)
-    for (let row = 0; row < 3; row++) for (let col = 0; col < (row % 2 ? 6 : 7); col++) slots.push(slotPos(a, side, col, row));
+    for (const c of DEPLOY_CELLS) slots.push(slotPos(a, side, c.col, c.row));
   const obstacles: Obstacle[] = [];
   for (let tries = 0; tries < 400 && obstacles.length < density; tries++) {
     const r = 450 + rng.int(500);
