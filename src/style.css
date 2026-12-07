@@ -135,6 +135,14 @@ h2:first-child { margin-top: 0; }
 /* Hinweis „Neue Version“ (Service Worker) */
 #update-bar { position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 16px); transform: translateX(-50%); z-index: 30; }
 
+/* Aufgebot in der Aufstellung (Rudelkämpfe) */
+#bench { pointer-events: auto; padding: 6px 8px; flex-basis: 100%; }
+.bench-title { font-size: 12px; line-height: 16px; color: var(--ink-muted); margin-bottom: 4px; }
+.bench-row { display: flex; gap: 6px; overflow-x: auto; }
+.bench-arc { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 6px 10px; font-size: 13px; touch-action: none; }
+.bench-arc .hpbar { display: block; height: 4px; background: var(--surface-sunk); }
+.bench-arc .hpbar i { display: block; height: 100%; background: var(--team-player); }
+
 /* Kampfsimulator (Einstellungen) */
 .sim-row { margin: 8px 0; }
 .sim-exp { margin: 12px 0 4px; border-top: 2px solid var(--line-strong); padding-top: 8px; }

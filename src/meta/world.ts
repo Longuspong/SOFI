@@ -400,9 +400,11 @@ export function buildNav(map: ArealMap): Nav {
 const unbeaten = (map: ArealMap, done: Set<string>) => map.nodes.filter((n) => n.kind === 'pack' && !done.has(n.id));
 
 /**
- * Weg im freien Flug von from nach to. Hindernisse und Reviere unbesiegter Rudel werden umflogen.
- * Ist to selbst gesperrt, endet der Weg am nächstgelegenen erreichbaren Punkt (reach = Abstand, bis zu dem
- * „angekommen“ gilt). null = kein Weg. ignorePacks: Reviere zählen nicht (für die Meldung „Rudel versperrt“).
+ * Weg im freien Flug von from nach to. Hindernisse werden umflogen (reach = Abstand, bis zu dem „angekommen“ gilt;
+ * null = kein Weg). Reviere unbesiegter Rudel (7.12.2026: sie sperren nicht mehr):
+ * - 'avoid' (Standard): Weg darf hindurch, wird aber möglichst außen herum gelegt (Durchschlängeln geht durch Antippen).
+ * - 'block': Reviere sind gesperrt (für Tests der Areal-Erzeugung: Pässe und Engstellen sind bewacht).
+ * - 'ignore': Reviere zählen gar nicht.
  */
 export function findPath(
   map: ArealMap,
@@ -410,17 +412,21 @@ export function findPath(
   from: { x: number; z: number },
   to: { x: number; z: number },
   done: Set<string>,
-  opts: { reach?: number; ignorePacks?: boolean } = {},
+  opts: { reach?: number; packs?: 'avoid' | 'block' | 'ignore' } = {},
 ): { x: number; z: number }[] | null {
-  const packs = opts.ignorePacks ? [] : unbeaten(map, done);
+  const mode = opts.packs ?? 'avoid';
+  const packs = mode === 'ignore' ? [] : unbeaten(map, done);
   const W = nav.w;
   const cellOf = (p: { x: number; z: number }) => Math.max(0, Math.min(W - 1, Math.floor(p.x))) + Math.max(0, Math.min(nav.h - 1, Math.floor(p.z))) * W;
-  const free = (c: number) => {
-    if (nav.blocked[c]) return false;
+  const inRevier = (c: number, r: number) => {
     const x = (c % W) + 0.5;
     const z = Math.floor(c / W) + 0.5;
-    return !packs.some((n) => Math.hypot(n.x - x, n.z - z) < REVIER);
+    return packs.some((n) => Math.hypot(n.x - x, n.z - z) < r);
   };
+  const free = (c: number) => !nav.blocked[c] && (mode !== 'block' || !inRevier(c, REVIER));
+  /** Umweg-Kosten im Revier (und knapp davor), damit der Weg möglichst außen herum führt */
+  const AVOID_COST = 8;
+  const danger = (c: number) => mode === 'avoid' && inRevier(c, REVIER + 0.5);
   const s = cellOf(from);
   const reach = opts.reach ?? 0.8;
   const goal = (c: number) => Math.hypot((c % W) + 0.5 - to.x, Math.floor(c / W) + 0.5 - to.z) <= Math.max(reach, 0.75);
@@ -477,7 +483,7 @@ export function findPath(
         const n = nz * W + nx;
         if (!free(n)) continue;
         if (dx && dz && (!free(cz * W + nx) || !free(nz * W + cx))) continue; // keine Ecken schneiden
-        const nd = dist[c]! + (dx && dz ? Math.SQRT2 : 1);
+        const nd = dist[c]! + (dx && dz ? Math.SQRT2 : 1) * (danger(n) ? AVOID_COST : 1);
         if (nd < dist[n]!) {
           dist[n] = nd;
           prev[n] = c;
@@ -497,7 +503,8 @@ export function findPath(
     const n = Math.ceil(d / 0.4);
     for (let i = 1; i < n; i++) {
       const t = i / n;
-      if (!free(cellOf({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }))) return false;
+      const c = cellOf({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
+      if (!free(c) || danger(c)) return false; // Glätten nicht durch Reviere
     }
     return true;
   };

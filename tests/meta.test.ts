@@ -114,7 +114,7 @@ describe('Welt', () => {
     }
   });
 
-  it('Freier Flug: Kämme trennen die Zonen, Rudel versperren Pässe und Engstellen', () => {
+  it('Freier Flug: Kämme trennen die Zonen, Rudel bewachen Pässe und Engstellen', () => {
     for (const seed of [1, 9, 23]) {
       const s = newGame(seed);
       for (const def of AREALS) {
@@ -123,10 +123,10 @@ describe('Welt', () => {
         expect(blockedAt(m, m.start.x, m.start.z)).toBe(false);
         const all = new Set(m.nodes.filter((n) => n.kind === 'pack').map((n) => n.id));
         const core = m.nodes.find((n) => n.id === coreId(m))!;
-        // Ohne Siege kommt man nicht an den Kern heran …
-        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3 })).toBeNull();
-        // … ohne Rudel-Sperren schon (die Kämme haben Pässe)
-        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3, ignorePacks: true })).not.toBeNull();
+        // Ohne Kontakt mit einem Rudel kommt man nicht an den Kern heran (Pässe bewacht) …
+        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3, packs: 'block' })).toBeNull();
+        // … fliegen darf man aber hin (Reviere sperren nicht, 7.12.2026)
+        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3 })).not.toBeNull();
         // Mit allen Rudeln besiegt ist jede Ressource erreichbar (Traktorstrahl-Reichweite)
         for (const n of m.nodes) {
           if (n.kind === 'pack') continue;
@@ -137,7 +137,7 @@ describe('Welt', () => {
         const guards = m.nodes.filter((n) => n.kind === 'pack' && n.role === 'guard');
         expect(guards.length).toBe(8); // 2 + 3 + 1 Pässe, Engstelle am Fluss, Seitental
         // Erste Zone: mindestens ein Rudel direkt erreichbar
-        expect(m.nodes.some((n) => n.kind === 'pack' && n.zone === 0 && findPath(m, nav, m.start, n, new Set(), { reach: REVIER + 1.3 }))).toBe(true);
+        expect(m.nodes.some((n) => n.kind === 'pack' && n.zone === 0 && findPath(m, nav, m.start, n, new Set(), { reach: REVIER + 1.3, packs: 'block' }))).toBe(true);
       }
     }
   });
