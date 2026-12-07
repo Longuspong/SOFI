@@ -7,7 +7,7 @@
 | Punkt | Entscheidung | Warum |
 |---|---|---|
 | Teil 1: A1–A5, B1–B3, B6, B7, C1, C6 | Ohne Rückfrage umsetzen | reine Verbesserungen (Datensicherheit, Performance, Werkzeuge), keine Änderung an Optik oder Spielgefühl |
-| **B4** Blob-Schatten | Silhouetten-Schatten bleibt Standard; **einfacher Schatten als Grafikoption** (7.12.2026) | Der Silhouetten-Schatten gehört zum abgenommenen Look, ist aber ein großer Kostenpunkt; so kann man auf schwachen Geräten wählen |
+| **B4** Blob-Schatten | Silhouetten-Schatten bleibt Standard; **einfacher Schatten als Grafikoption** (7.12.2026). **Nachtrag 7.12.:** Die Kampfschatten waren nie sichtbar (Boden übermalte sie); sie bleiben **vorerst aus**, später Grafikoption Silhouette / Ellipse / aus | Der Silhouetten-Schatten gehört zum abgenommenen Look, ist aber ein großer Kostenpunkt; so kann man auf schwachen Geräten wählen |
 | **B5** Auflösung | **Ja, nach der Messung (B1)**: Option „Grafik: Hoch / Ausgewogen / Akku“, automatisches Absenken nur, wenn nötig | Schärfe gegen Bildrate erst mit echten Zahlen abwägen |
 | **C2** Docs aufteilen | **Ja**: Spezifikation, `entscheidungen.md`, `messungen.md` | weniger veralteter Text in den verbindlichen Docs |
 | **C3** Feature-Freeze | **Ja**: keine neuen Systeme bis zum Vertical Slice; neue Ideen in `ideen.md` | Scope Creep vermeiden |

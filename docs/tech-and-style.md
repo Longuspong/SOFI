@@ -8,7 +8,7 @@
 
 | Plattform | Priorität | Weg |
 |---|---|---|
-| Web / PWA | **Hauptziel** | Vite-Build, Service Worker (noch nicht umgesetzt, Review A5), installierbar; Name **xARC** [FEST], Manifest `public/manifest.webmanifest` |
+| Web / PWA | **Hauptziel** | Vite-Build, Service Worker (`src/sw-template.js`, beim Bauen von `vite.config.ts` mit der Dateiliste gefüllt): Spiel startet nach dem ersten Besuch offline, bei neuer Version Knopf „Neue Version – neu laden“; im Dev-Server aus, installierbar; Name **xARC** [FEST], Manifest `public/manifest.webmanifest` |
 | Android | später | Capacitor (WebView) |
 | iOS | keine | wird nicht gezielt unterstützt |
 
@@ -91,7 +91,7 @@
 - Erster Download klein halten (Richtwert < 10 MB), Weiteres nachladen.
 - **[OFFEN]** Budgets nach dem Kampf-Prototyp mit Messwerten festlegen.
 - **Testgeräte [FEST, 6.12.2026]:** Nothing Phone 2a (Referenz „günstiges Handy“, muss stabil ≥ 30 fps schaffen, Ziel 60) und Nothing Phone 2.
-- **Schatten [FEST, 7.12.2026]:** Der Silhouetten-Schatten je Segment bleibt Standard (Look); als **Grafikoption** gibt es einen einfachen Schatten (Ellipse je ARC) für schwache Geräte.
+- **Schatten [FEST, 7.12.2026]:** Im Kampf vorerst **keine Bodenschatten** (wie bisher sichtbar: die Silhouetten-Schatten wurden vom Arenaboden übermalt). Schalter `skinOptions.shadows` in `src/render/arcs/skin.js`; später als **Grafikoption** Silhouette / einfache Ellipse / aus.
 - **Auflösung [ENTWURF]:** nach der Messung Option „Grafik: Hoch / Ausgewogen / Akku“.
 
 ## 7. Grafikstil [FEST]

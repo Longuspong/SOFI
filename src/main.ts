@@ -5,6 +5,7 @@ import { enterAreal, initTerrain, terrainTick } from './ui/terrain-screen';
 import { loadNotice, save } from './ui/store';
 import { toast } from './ui/dom';
 import { debugFrame } from './render/debug-stats';
+import { initServiceWorker } from './ui/update';
 
 initTabs();
 initTerrain(() => showMenu('map'));
@@ -28,6 +29,7 @@ save(); // neuer Spielstand sofort sichern
 showMenu('map');
 render();
 if (loadNotice) toast(loadNotice);
+initServiceWorker();
 
 let last = performance.now();
 function frame(now: number): void {
