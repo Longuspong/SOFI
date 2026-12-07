@@ -2,6 +2,7 @@
 // Bergkämme und Flüsse versperren den Weg; Ressourcen in der Nähe holt der Traktorstrahl bzw. der Bergbaulaser.
 // Nur Darstellung; Inhalte und Wegsuche kommen aus src/meta/world.ts.
 import * as THREE from 'three';
+import { reportRender } from './debug-stats';
 import { hex } from '../design/palette';
 import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SIGHT, TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
 import { arcById } from '../data/index';
@@ -575,6 +576,7 @@ export class TerrainView {
     const k = Math.min(1, Math.max(0.3, (pxPerUnit * 1.1) / OUTLINE_REF_PX));
     outlineMat.uniforms.uW.value = 1.3 * k * this.renderer.getPixelRatio();
     this.renderer.render(this.scene, this.camera);
+    reportRender(this.renderer, 'Areal');
   }
 
   /** Strahl (Zylinder mit Ursprung oben) von a nach b ausrichten. */

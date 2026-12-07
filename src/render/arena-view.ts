@@ -1,5 +1,6 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
+import { reportRender } from './debug-stats';
 import { hex } from '../design/palette';
 import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
@@ -573,5 +574,6 @@ export class ArenaView {
     U.uRes.value.copy(this.bufSize);
     outlineMat.uniforms.uW.value = 1.3 * this.outlineK * this.renderer.getPixelRatio();
     this.renderer.render(this.scene, this.camera);
+    reportRender(this.renderer, 'Kampf');
   }
 }

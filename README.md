@@ -14,6 +14,13 @@ npm run typecheck
 npm run balance  # Balancing-Prüfung (Dominanz, Ausreißer)
 ```
 
+## Auf dem Handy messen
+
+1. Die Vercel-Vorschau des Pull Requests (oder die Hauptseite) auf dem Handy öffnen und **`?debug`** an die Adresse hängen, z. B. `https://…vercel.app/?debug`. Die Anzeige bleibt gemerkt; `?debug=0` schaltet sie aus.
+2. Unten links stehen: Bilder pro Sekunde (fps), mittlere und längste Bildzeit, Zeichenaufrufe, Dreiecke, Auflösung.
+3. Messen: Kampf 5 gegen 5 im Kampfsimulator (Optionen) und ein Areal. Jeweils ca. 30 s laufen lassen und die Werte notieren. Referenz ist das Nothing Phone 2a (Ziel: stabil ≥ 30 fps).
+4. Werte in `docs/messungen.md` eintragen (oder Claude schicken).
+
 ## Dokumente
 
 - [Game Design Doc](docs/game-design.md) – Spielablauf, Ebenenmodell, Kampfsystem, Klassen, Fraktionen, MVP
@@ -22,5 +29,6 @@ npm run balance  # Balancing-Prüfung (Dominanz, Ausreißer)
 - [Story und Progression](docs/story.md) – Akte, Fraktionen, Twist, offene Konflikte
 - [Entscheidungen](docs/entscheidungen.md) – datiertes Log
 - [Ideen-Parkplatz](docs/ideen.md) – Ideen bis zum Vertical Slice
+- [Messungen](docs/messungen.md) – Performance- und Balancing-Messungen
 - [Werteblätter Factory 10](docs/werteblaetter-factory10.md) – MVP-ARCs (Entwurf)
 - [Werteblätter Solaris](docs/werteblaetter-solaris.md) – MVP-ARCs (Entwurf)

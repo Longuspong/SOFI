@@ -4,6 +4,7 @@ import { hideMenu, hooks, initTabs, render, showMenu } from './ui/menus';
 import { enterAreal, initTerrain, terrainTick } from './ui/terrain-screen';
 import { loadNotice, save } from './ui/store';
 import { toast } from './ui/dom';
+import { debugFrame } from './render/debug-stats';
 
 initTabs();
 initTerrain(() => showMenu('map'));
@@ -34,6 +35,7 @@ function frame(now: number): void {
   last = now;
   battleTick(now, dt);
   terrainTick(now, dt);
+  debugFrame(now, dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
