@@ -7,6 +7,7 @@
    ============================================================ */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { RigSkin } from './skin.js';
 import {
   PAL, LED_OFF, V, W, PULSE, WEAPONS, Soup, finalize, setDetail, DETAIL, buildArcModel, clamp, lineGeometry, lineMaterial, shadowMat, outlineMat,
 } from './kit.js';
@@ -124,6 +125,9 @@ export class ArcRig {
       },
     };
     def.scene?.(X);
+    // Spiel (Review B3): Teile je Material zusammenfassen, Bewegung über Segment-Matrizen im Shader. o.skin === false = alte Darstellung (Vergleich)
+    this.skin = o.skin === false ? null : new RigSkin([this.Z.model, this.Z.pistonGroup], this.world);
+    this.skin?.sync([this.root, this.world]);
   }
 
   attach(scene) { scene.add(this.root, this.world); }
@@ -131,6 +135,7 @@ export class ArcRig {
     this.scene.remove(this.root, this.world);
     for (const g of [this.root, this.world]) g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     this.toon.dispose();
+    this.skin?.dispose();
   }
   setVisible(v) { this.root.visible = v; this.world.visible = v; }
   setTeamColor(c) { this.ringMat.color.copy(c); }
@@ -239,6 +244,7 @@ export class ArcRig {
     this.toon.uniforms.uFlash.value = Math.max(0, X.flash, this.hitFlash);
     X.flash = Math.max(0, X.flash - dt * 3);
     this.hitFlash = Math.max(0, this.hitFlash - dt * 5);
+    this.skin?.sync([this.root, this.world]);
   }
 }
 

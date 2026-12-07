@@ -73,7 +73,8 @@ function waitForServer(ms) {
 }
 
 (async () => {
-  const server = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore' });
+  // Eigene Prozessgruppe, damit beim Beenden auch der von npx gestartete Vite-Prozess endet
+  const server = spawn('npx', ['vite', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore', detached: true });
   let failed = 0;
   try {
     await waitForServer(30000);
@@ -146,7 +147,11 @@ function waitForServer(ms) {
     }
     await browser.close();
   } finally {
-    server.kill();
+    try {
+      process.kill(-server.pid);
+    } catch {
+      server.kill();
+    }
   }
   process.exit(failed ? 1 : 0);
 })().catch((e) => {
