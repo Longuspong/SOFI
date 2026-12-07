@@ -10,7 +10,7 @@ export const BULWARK: TypeDef = {
   id: 'bulwark',
   name: 'Bulwark',
   arcClass: 'frontliner',
-  radius: 450, // PH: groß
+  radius: 675, // PH: groß
   passive: { kind: 'hardening', perHitPm: 30, maxPm: 450, decayMs: 2000 },
   targeting: { kind: 'nearest' },
   movement: { kind: 'holdNoYield' },
@@ -20,7 +20,7 @@ export const BERSERKER: TypeDef = {
   id: 'berserker',
   name: 'Berserker',
   arcClass: 'frontliner',
-  radius: 380,
+  radius: 570,
   // PH: "bis +60 % Schaden/Angriffstempo" → je ca. +26,5 % (zusammen ×1,6)
   passive: { kind: 'bloodrush', maxDamagePm: 265, maxAttackSpeedPm: 265 },
   targeting: { kind: 'nearest' },
@@ -31,7 +31,7 @@ export const SNIPER: TypeDef = {
   id: 'sniper',
   name: 'Sniper',
   arcClass: 'dps',
-  radius: 330,
+  radius: 495,
   passive: { kind: 'firstShotPerfect' },
   targeting: { kind: 'classPriority', order: ['support', 'specialist', 'dps', 'frontliner'] },
   movement: { kind: 'maxRange' },
@@ -41,7 +41,7 @@ export const LANCER: TypeDef = {
   id: 'lancer',
   name: 'Lancer',
   arcClass: 'dps',
-  radius: 330,
+  radius: 495,
   passive: { kind: 'focusing', perExtraPm: 100, maxPm: 400 },
   targeting: { kind: 'nearest' },
   movement: { kind: 'maxRange' }, // PH: Linien-Positionierung folgt später
@@ -51,7 +51,7 @@ export const SHIELDER: TypeDef = {
   id: 'shielder',
   name: 'Shielder',
   arcClass: 'support',
-  radius: 350,
+  radius: 525,
   passive: { kind: 'periodicShield', intervalMs: 5000, amount: 70 },
   targeting: { kind: 'nearest' },
   movement: { kind: 'behindFront' },
@@ -61,7 +61,7 @@ export const TEMPO: TypeDef = {
   id: 'tempo',
   name: 'Tempo',
   arcClass: 'support',
-  radius: 330,
+  radius: 495,
   passive: { kind: 'attackSpeedAura', radius: 2500, valuePm: 150 },
   targeting: { kind: 'nearest' },
   movement: { kind: 'nearAllies' },

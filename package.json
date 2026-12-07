@@ -12,7 +12,9 @@
     "sim": "vite-node tools/sim-cli.ts",
     "balance": "vite-node tools/balance.ts",
     "deaths": "vite-node tools/deaths.ts",
-    "tokens": "vite-node tools/tokens-css.ts"
+    "tokens": "vite-node tools/tokens-css.ts",
+    "shots": "node tools/screenshots.cjs",
+    "werte": "vite-node tools/werte-export.ts > test-results/werte.json && python3 tools/werte-xlsx.py test-results/werte.json docs/balancing/arc-werte.xlsx"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

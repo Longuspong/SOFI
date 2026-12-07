@@ -27,7 +27,7 @@
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
 | **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs, die in einen Einsatz mitfliegen (Einsatz-Aufgebot, 5 → 10). Nicht die Kampfgröße. | FEST |
 | **Einsatz-Aufgebot** | **Deployment Roster** | Die ARCs des aktiven Squads, die in einen Einsatz mitfliegen (höchstens Hangar-Plätze). Aus ihnen wählt man vor jedem Kampf die Kämpfer. | FEST |
-| **Kampfgröße** | **Fight Size** | ARCs je Seite in einem Kampf: höchstens 5. Gegen Rudel so viele wie das Rudel groß ist (ENTWURF). | FEST (Regel ENTWURF) |
+| **Kampfgröße** | **Fight Size** | ARCs je Seite in einem Kampf: höchstens 5. Gegen Rudel so viele wie das Rudel groß ist; gewählt in der Aufstellung. | FEST |
 | **Squad** | Squad | Gespeicherte Gruppe von ARCs mit Formation; der aktive Squad ist das Einsatz-Aufgebot. | FEST |
 | **Schrott-Stapel** | **Scrap Pile** | Ressourcenfund in einem Areal, wird aufgesammelt. | FEST |
 | **Erz** | **Ore** | Ressource, die das Mutterschiff in Arealen abbaut. | FEST |
@@ -45,8 +45,8 @@
 | **Pass** | **Pass** | Lücke in einem Bergkamm; einziger Weg in die nächste Zone, oft von einem Rudel bewacht. | ENTWURF |
 | **Engstelle** | **Choke Point** | Schmaler Durchgang (z. B. zwischen Fluss und Bergwand), den ein Rudel Rücken an Rücken versperrt: kämpfen oder woanders hin. | ENTWURF |
 | **Revier** | **Territory** | Bereich um ein unbesiegtes Rudel (≈ 3 Felder), durch den das Schiff nicht fliegt. | ENTWURF |
-| **Sichtweite** | **Sight Range** | Abstand (≈ 7,5 Felder), ab dem ein Rudel das Schiff bemerkt („!“ und Sichtkreis) und an der Leine heranrückt. Erreicht es das Schiff: kämpfen oder abdrehen. | ENTWURF |
-| **Abdrehen** | **Break Off** | Aus der Sichtweite eines Rudels fliegen, das das Schiff gestellt hat; kein Kampf. | ENTWURF |
+| **Sichtweite** | **Sight Range** | Abstand (≈ 7,5 Felder), ab dem ein Rudel das Schiff bemerkt („!“ und Sichtkreis) und an der Leine heranrückt. Erreicht es das Schiff: sofort Kampf. | ENTWURF |
+| **Abdrehen** | **Break Off** | Einem gegnerischen Schiff ausweichen, statt zu kämpfen. Nur bei Schiffskämpfen; bei wilden Rudeln gibt es kein Abdrehen (7.12.2026). | ENTWURF |
 | **Anführer** | **Pack Leader** | Ein ARC je Rudel, auf der Areal-Karte größer dargestellt (Lesbarkeit). | ENTWURF |
 | **Größenprofil** | **Size Profile** | Vorkommen der Rudelgrößen 1–5 in einem Areal; steht im Areal-Menü. | ENTWURF |
 | **Nebenweg** | **Side Path** | Optionaler Teil eines Areals abseits des Hauptwegs mit Belohnung (Flusstasche, Seitental, später Rätsel). | ENTWURF |
@@ -127,7 +127,7 @@
 |---|---|---|---|
 | **Feld** | **Tile** | Längeneinheit: Breite eines Hexfelds der Aufstellung. Reichweite, Radien und Tempo werden in Feldern angegeben. | FEST |
 | **Aufstellung** | **Formation** | Platzierung der ARCs auf dem Hexraster vor dem Kampf. | FEST |
-| **Kollisionskreis** | – (intern) | Platz, den ein ARC im Kampf belegt; ARCs überlappen nie. Radius kommt vom Typ (Körperbau). | FEST |
+| **Kollisionskreis** | – (intern) | Platz, den ein ARC im Kampf belegt; ARCs überlappen nie. Radius kommt vom Typ (Körperbau), seit 7.12.2026 passend zur vollen Modellgröße. Wirkradien (Flächen, Auren, Schutzwall) zählen ab dem Körperrand des Verursachers (7.12.2026). | FEST |
 | **Schritt (Tick)** | – (intern) | Ein Rechenschritt der Simulation (20 pro Sekunde). | FEST |
 | **Angriffsprofil** | – (intern) | Vorlauf, Zustellart und Tempo bzw. Aufbauzeit eines Angriffs. | FEST |
 | **Vorlauf** | **Windup** | Zeit des Ausholens vor dem Auslösen. | FEST |
@@ -141,3 +141,20 @@
 | **Kampfsimulator** | **Battle Simulator** | Testkämpfe im Tab Optionen mit frei wählbaren Teams, Arenen und Begegnungsarten; ohne Belohnung. | FEST |
 | **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 120 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |
 
+## Story
+
+| Begriff | EN | Definition | Status |
+|---|---|---|---|
+| **Akt** | **Act** | Story-Kapitel; jeder Akt schaltet genau eine neue Mechanik frei (story.md 1). | FEST |
+| **Solaria** | Solaria | Gebiet der Fraktion Solaris, Schauplatz von Akt 1. | ENTWURF |
+| **Urbauplan** | – | Verworfen 7.12.2026 (Idee: der Spieler als Original-ARC). Vorgemerkt in ideen.md. | VERWORFEN |
+| **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Einsatzweise offen (story.md K7). | ENTWURF |
+| **Alpha-ARC** | **Alpha** | ARC in einem wilden Rudel mit voller Integrität, ggf. angepasst oder aufgestiegen; das Rudel agiert um ihn herum. Verhältnis zum **Anführer** offen (story.md K9). | ENTWURF |
+| **Syndikat** | **Syndicate** | Elite aus verschiedenen Fraktionen, die wilde ARCs für sich nutzt; nicht der Urheber der Verwilderung. | ENTWURF |
+| **Allianz** | **Alliance** | Bündnis gegen das Syndikat, angeführt von Ferronova. | ENTWURF |
+| **Autonomiesystem** | **Autonomy** | Endgame-Mechanik (Akt 5): mehr Autonomie macht ARCs stärker, aber unberechenbarer. | OFFEN |
+| **Monarc** | **Monarc** | Aufgestiegener Super-ARC, der selbst ein Mutterschiff steuert und Einheiten delegiert; die Spielfigur. | ENTWURF |
+| **Clean-Code-Rebound** | **Clean Code Rebound** | Lore des Rebond-Impulses: Neuverbindung eines ARCs mit einem neuen Mainframe, ursprünglich ein Exploit zum Abschalten. | ENTWURF |
+| **Story-Areal** | **Story Area** | Areal einer Mission mit linearen Wegen; wird nacheinander freigeschaltet. | ENTWURF |
+| **Exploration-Areal** | **Exploration Area** | Optionales, prozedurales Areal zum freien Erkunden, Fangen und Sammeln. | ENTWURF |
+| **Elementar-Anpassung** | **Element Tuning** | Waffen und ihr Element anpassen und modifizieren; ab Ferronova (Akt 3). | ENTWURF |

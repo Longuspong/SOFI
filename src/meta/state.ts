@@ -2,6 +2,7 @@
 // Gespeichert wird im Browser (kein Backend, tech-and-style 5).
 import type { Battleframe, Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
+import { colsFromCenter, rowCells } from '../sim/arena';
 import { arcById } from '../data/index';
 import { initialCatchState, type CatchState } from './catch';
 
@@ -68,7 +69,7 @@ export interface Mission {
 }
 
 export interface GameState {
-  version: 1;
+  version: 2;
   /** Grund-Seed des Spielstands; jeder Meta-Zufall nutzt seed + nonce. */
   seed: number;
   nonce: number;
@@ -106,7 +107,7 @@ export const SQUAD_SLOTS = 3;
 
 export function newGame(seed: number): GameState {
   const s: GameState = {
-    version: 1,
+    version: 2,
     seed: seed >>> 0,
     nonce: 0,
     nextUid: 1,
@@ -147,8 +148,6 @@ export const blueprintKey = (arcId: string, frame: Battleframe): string => `${ar
 /** Automatische Aufstellung (3.3) für eine Liste eigener ARCs. */
 export function autoSlots(s: GameState, uids: number[]): FormationSlot[] {
   const rowOf = { frontliner: 0, support: 1, specialist: 1, dps: 2 } as const;
-  const colsEven = [3, 2, 4, 1, 5, 0, 6];
-  const colsOdd = [2, 3, 1, 4, 0, 5];
   const used = new Set<string>();
   const out: FormationSlot[] = [];
   for (const uid of uids) {
@@ -156,7 +155,7 @@ export function autoSlots(s: GameState, uids: number[]): FormationSlot[] {
     if (!a) continue;
     let row: number = rowOf[arcById(a.arcId).type.arcClass];
     for (let t = 0; t < 3; t++, row = (row + 1) % 3) {
-      const col = (row % 2 === 0 ? colsEven : colsOdd).find((c) => !used.has(`${c},${row}`));
+      const col = colsFromCenter(row).find((c) => !used.has(`${c},${row}`));
       if (col !== undefined) {
         used.add(`${col},${row}`);
         out.push({ uid, col, row });
@@ -170,7 +169,7 @@ export function autoSlots(s: GameState, uids: number[]): FormationSlot[] {
 /** Ein freies Hexfeld im eigenen Aufstellungsbereich. */
 export function freeCell(formation: FormationSlot[]): { col: number; row: number } | null {
   for (const row of [0, 1, 2]) {
-    for (const col of row % 2 === 0 ? [3, 2, 4, 1, 5, 0, 6] : [2, 3, 1, 4, 0, 5]) {
+    for (const col of colsFromCenter(row)) {
       if (!formation.some((f) => f.col === col && f.row === row)) return { col, row };
     }
   }
@@ -202,14 +201,68 @@ export function serialize(s: GameState): string {
   return JSON.stringify(s);
 }
 
-export function deserialize(json: string): GameState | null {
+/** Aktuelle Version des Spielstand-Formats. Bei jeder Änderung am Format: erhöhen und eine Migration ergänzen. */
+export const SAVE_VERSION = 2;
+
+/**
+ * Migrationen: MIGRATIONS[v] macht aus einem Stand der Version v einen der Version v + 1.
+ * Beispiel: `2: (s) => ({ ...s, version: 3, storySeen: [] })`.
+ */
+export const MIGRATIONS: Record<number, (s: any) => any> = {
+  // 7.12.2026: Aufstellung 5/4/5 statt 7/6/7 Felder. Spalten rücken eine nach innen; was dann
+  // außerhalb liegt oder doppelt belegt wäre, kommt auf das nächste freie Feld.
+  1: (s) => {
+    for (const sq of s.squads ?? []) {
+      const old: { uid: number; col: number; row: number }[] = sq.formation ?? [];
+      const out: { uid: number; col: number; row: number }[] = [];
+      const taken = (col: number, row: number) => out.some((f) => f.col === col && f.row === row);
+      const rest: typeof old = [];
+      for (const f of old) {
+        const col = f.col - 1;
+        if (col >= 0 && col < rowCells(f.row) && !taken(col, f.row)) out.push({ ...f, col });
+        else rest.push(f);
+      }
+      for (const f of rest) {
+        const cell = freeCell(out);
+        if (cell) out.push({ ...f, ...cell });
+      }
+      sq.formation = out;
+    }
+    return { ...s, version: 2 };
+  },
+};
+
+export type LoadResult =
+  | { ok: true; state: GameState; migratedFrom: number | null }
+  | { ok: false; reason: 'unreadable' | 'newer' };
+
+/** Liest einen Spielstand und bringt ihn auf die aktuelle Version. Überschreibt nie etwas. */
+export function loadSave(json: string, migrations = MIGRATIONS, target = SAVE_VERSION): LoadResult {
+  let s: any;
   try {
-    const s = JSON.parse(json) as GameState;
-    if (s.version !== 1 || !Array.isArray(s.arcs)) return null;
-    s.mission ??= null; // ältere Spielstände
-    if (s.mission && !('ship' in s.mission)) s.mission = null;
-    return s;
+    s = JSON.parse(json);
   } catch {
-    return null;
+    return { ok: false, reason: 'unreadable' };
   }
+  if (!s || typeof s !== 'object' || !Number.isInteger(s.version) || s.version < 1) return { ok: false, reason: 'unreadable' };
+  if (s.version > target) return { ok: false, reason: 'newer' };
+  const from = s.version as number;
+  try {
+    while (s.version < target) {
+      const m = migrations[s.version];
+      if (!m) return { ok: false, reason: 'unreadable' };
+      s = m(s);
+    }
+  } catch {
+    return { ok: false, reason: 'unreadable' };
+  }
+  if (!Array.isArray(s.arcs)) return { ok: false, reason: 'unreadable' };
+  s.mission ??= null; // ältere Stände der Version 1
+  if (s.mission && !('ship' in s.mission)) s.mission = null;
+  return { ok: true, state: s as GameState, migratedFrom: from === target ? null : from };
+}
+
+export function deserialize(json: string): GameState | null {
+  const r = loadSave(json);
+  return r.ok ? r.state : null;
 }

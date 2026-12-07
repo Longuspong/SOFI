@@ -6,8 +6,10 @@
    Nur Darstellung; Zufall hier betrifft nur Optik (Funken, Rauch).
    ============================================================ */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { RigSkin } from './skin.js';
 import {
-  PAL, LED_OFF, V, W, PULSE, WEAPONS, Soup, finalize, setDetail, DETAIL, buildArcModel, clamp, lineGeometry, lineMaterial, shadowMat,
+  PAL, LED_OFF, V, W, PULSE, WEAPONS, Soup, finalize, setDetail, DETAIL, buildArcModel, clamp, lineGeometry, lineMaterial, shadowMat, outlineMat,
 } from './kit.js';
 
 let NEXT_ID = 1;
@@ -123,6 +125,9 @@ export class ArcRig {
       },
     };
     def.scene?.(X);
+    // Spiel (Review B3): Teile je Material zusammenfassen, Bewegung über Segment-Matrizen im Shader. o.skin === false = alte Darstellung (Vergleich)
+    this.skin = o.skin === false ? null : new RigSkin([this.Z.model, this.Z.pistonGroup], this.world);
+    this.skin?.sync([this.root, this.world]);
   }
 
   attach(scene) { scene.add(this.root, this.world); }
@@ -130,6 +135,7 @@ export class ArcRig {
     this.scene.remove(this.root, this.world);
     for (const g of [this.root, this.world]) g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     this.toon.dispose();
+    this.skin?.dispose();
   }
   setVisible(v) { this.root.visible = v; this.world.visible = v; }
   setTeamColor(c) { this.ringMat.color.copy(c); }
@@ -238,6 +244,7 @@ export class ArcRig {
     this.toon.uniforms.uFlash.value = Math.max(0, X.flash, this.hitFlash);
     X.flash = Math.max(0, X.flash - dt * 3);
     this.hitFlash = Math.max(0, this.hitFlash - dt * 5);
+    this.skin?.sync([this.root, this.world]);
   }
 }
 
@@ -247,7 +254,7 @@ export class ArcRig {
  * Grundhaltung, Kolben einmal ausgerichtet, ohne Bodenschatten (der Planarschatten gilt nur für ebenen Boden).
  * @param ring Teamfarbe des Bodenrings oder null
  */
-export function buildStaticArc(def, frameKey, ring = null) {
+export function buildStaticArc(def, frameKey, ring = null, opts = {}) {
   const Z = buildArcModel(def, frameKey, 1);
   const g = new THREE.Group();
   g.add(Z.model, Z.pistonGroup);
@@ -259,6 +266,84 @@ export function buildStaticArc(def, frameKey, ring = null) {
     p.ho.scale.setScalar(Z.frame.scale[0]); p.ro.scale.set(Z.frame.scale[0], len, Z.frame.scale[0]);
   }
   g.traverse(o => { if (o.material === shadowMat) o.visible = false; });
-  if (ring) { const r = makeRing(.62, .8, new THREE.MeshBasicMaterial({ color: ring })); r.scale.setScalar(Z.frame.scale[0] * (def.ring ?? 1)); g.add(r); }
+  const out = opts.merge === false ? g : mergeStatic(g);
+  if (ring) { const r = makeRing(.62, .8, new THREE.MeshBasicMaterial({ color: ring })); r.scale.setScalar(Z.frame.scale[0] * (def.ring ?? 1)); out.add(r); }
+  return out;
+}
+
+/* Spiel (Review B2): Ein unbewegter ARC besteht aus vielen Segmenten mit je Körper, Umriss und Linien
+   (56–156 Zeichenaufrufe). Hier werden alle sichtbaren Teile je Material zu einer Geometrie zusammengefügt
+   (ca. 3–6 Aufrufe), das Bild bleibt gleich:
+   - Positionen (auch pB der Linien) werden in den Raum des ARCs umgerechnet.
+   - Normalen und Umriss-Normalen mit dem linearen Teil der Matrix, wie es der Shader mit mat3(modelMatrix) tut.
+   - Die Werkstoff-Muster rechnen im Shader mit der Segment-Position (vL = position). Die alte Position bleibt
+     deshalb als Attribut lpos erhalten, und das Toon-Material bekommt eine Variante, die lpos liest. */
+const lposVariants = new WeakMap();
+function lposVariant(m) {
+  let v = lposVariants.get(m);
+  if (!v) {
+    v = new THREE.RawShaderMaterial({
+      glslVersion: m.glslVersion, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits,
+      transparent: m.transparent, side: m.side, depthWrite: m.depthWrite,
+      uniforms: m.uniforms, // dieselben Uniform-Objekte (Licht, Zeit) wie das Original
+      vertexShader: m.vertexShader.replace('in vec3 position;', 'in vec3 position; in vec3 lpos;').replace('vL=position;', 'vL=lpos;'),
+      fragmentShader: m.fragmentShader,
+    });
+    lposVariants.set(m, v);
+  }
+  return v;
+}
+function bakeGeometry(src, rel, lin, keep) {
+  const g = new THREE.BufferGeometry();
+  for (const name of keep) {
+    const a = src.getAttribute(name);
+    if (!a) continue;
+    const c = a.clone();
+    if (name === 'position' || name === 'pB') c.applyMatrix4(rel);
+    else if (name === 'normal' || name === 'onrm') c.applyMatrix3(lin);
+    g.setAttribute(name, c);
+  }
+  if (keep.includes('lpos')) g.setAttribute('lpos', src.getAttribute('position').clone());
+  g.setIndex(src.getIndex() ? src.getIndex().clone() : null);
   return g;
+}
+function mergeStatic(root) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert();
+  const bodies = new Map(), outlines = [], lines = new Map();
+  const visible = (o) => { for (let p = o; p && p !== root; p = p.parent) if (!p.visible) return false; return true; };
+  root.traverse((o) => {
+    if (!o.isMesh || !visible(o)) return;
+    const rel = inv.clone().multiply(o.matrixWorld);
+    const lin = new THREE.Matrix3().setFromMatrix4(rel);
+    const m = o.material;
+    if (m === outlineMat) outlines.push(bakeGeometry(o.geometry, rel, lin, ['position', 'onrm']));
+    else if (o.geometry.getAttribute('pB')) {
+      if (!lines.has(m)) lines.set(m, []);
+      lines.get(m).push(bakeGeometry(o.geometry, rel, lin, ['position', 'pB', 'corner']));
+    } else if (m.isRawShaderMaterial && m.vertexShader.includes('vL=position;')) {
+      const v = lposVariant(m);
+      if (!bodies.has(v)) bodies.set(v, []);
+      bodies.get(v).push(bakeGeometry(o.geometry, rel, lin, ['position', 'normal', 'color', 'emit', 'mat', 'lpos']));
+    } else {
+      // Leuchten u. Ä. (MeshBasicMaterial): gleiche Farbe = ein Material
+      const key = m.isMeshBasicMaterial ? `b${m.color.getHexString()}${m.opacity}${m.transparent}` : m.uuid;
+      let e = bodies.get(key);
+      if (!e) { e = []; e.mat = m; bodies.set(key, e); }
+      e.push(bakeGeometry(o.geometry, rel, lin, ['position']));
+    }
+  });
+  const out = new THREE.Group();
+  out.position.copy(root.position); out.quaternion.copy(root.quaternion); out.scale.copy(root.scale);
+  const add = (list, mat, order, culled = true) => {
+    if (!list.length) return;
+    const geo = mergeGeometries(list, false);
+    for (const gg of list) gg.dispose();
+    if (!geo) return;
+    const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = order; mesh.frustumCulled = culled; out.add(mesh);
+  };
+  for (const [k, list] of bodies) add(list, typeof k === 'string' ? list.mat : k, 2);
+  add(outlines, outlineMat, 1);
+  for (const [m, list] of lines) add(list, m, 3, false);
+  return out;
 }

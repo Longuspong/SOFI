@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deserialize, newGame, serialize, toggleSquadMember, START_ARCS, blueprintKey } from '../src/meta/state';
+import { deserialize, loadSave, newGame, serialize, toggleSquadMember, START_ARCS, blueprintKey } from '../src/meta/state';
 import { addCache, applyFight, canRecycleWithBlueprint, openCache, rebuild, recycleWreck, repairWreck, gain } from '../src/meta/economy';
 import { AREALS, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, FIGHT_MAX, REVIER } from '../src/meta/world';
 import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../src/meta/mission';
@@ -20,6 +20,26 @@ describe('Spielstand', () => {
     gain(s, { scrap: 12 });
     expect(deserialize(serialize(s))).toEqual(s);
     expect(deserialize('kaputt')).toBeNull();
+  });
+
+  it('Migration 1 → 2: Aufstellung 7/6/7 wird zu 5/4/5, kein ARC geht verloren', () => {
+    const s = newGame(3);
+    const old = JSON.parse(serialize(s));
+    old.version = 1;
+    old.squads[0].formation = [
+      { uid: 1, col: 0, row: 0 },
+      { uid: 2, col: 3, row: 0 },
+      { uid: 3, col: 6, row: 0 },
+      { uid: 4, col: 5, row: 1 },
+      { uid: 5, col: 2, row: 2 },
+    ];
+    const back = deserialize(JSON.stringify(old))!;
+    expect(back.version).toBe(2);
+    const f = back.squads[0]!.formation;
+    expect(f.map((x) => x.uid).sort()).toEqual([1, 2, 3, 4, 5]);
+    for (const x of f) expect(x.col).toBeLessThan(x.row % 2 ? 4 : 5);
+    expect(new Set(f.map((x) => `${x.col},${x.row}`)).size).toBe(5);
+    expect(f.find((x) => x.uid === 2)).toMatchObject({ col: 2, row: 0 });
   });
 
   it('Squad: Hangar-Grenze und jeder ARC nur einmal', () => {
@@ -114,7 +134,7 @@ describe('Welt', () => {
     }
   });
 
-  it('Freier Flug: Kämme trennen die Zonen, Rudel versperren Pässe und Engstellen', () => {
+  it('Freier Flug: Kämme trennen die Zonen, Rudel bewachen Pässe und Engstellen', () => {
     for (const seed of [1, 9, 23]) {
       const s = newGame(seed);
       for (const def of AREALS) {
@@ -123,10 +143,10 @@ describe('Welt', () => {
         expect(blockedAt(m, m.start.x, m.start.z)).toBe(false);
         const all = new Set(m.nodes.filter((n) => n.kind === 'pack').map((n) => n.id));
         const core = m.nodes.find((n) => n.id === coreId(m))!;
-        // Ohne Siege kommt man nicht an den Kern heran …
-        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3 })).toBeNull();
-        // … ohne Rudel-Sperren schon (die Kämme haben Pässe)
-        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3, ignorePacks: true })).not.toBeNull();
+        // Ohne Kontakt mit einem Rudel kommt man nicht an den Kern heran (Pässe bewacht) …
+        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3, packs: 'block' })).toBeNull();
+        // … fliegen darf man aber hin (Reviere sperren nicht, 7.12.2026)
+        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3 })).not.toBeNull();
         // Mit allen Rudeln besiegt ist jede Ressource erreichbar (Traktorstrahl-Reichweite)
         for (const n of m.nodes) {
           if (n.kind === 'pack') continue;
@@ -137,7 +157,7 @@ describe('Welt', () => {
         const guards = m.nodes.filter((n) => n.kind === 'pack' && n.role === 'guard');
         expect(guards.length).toBe(8); // 2 + 3 + 1 Pässe, Engstelle am Fluss, Seitental
         // Erste Zone: mindestens ein Rudel direkt erreichbar
-        expect(m.nodes.some((n) => n.kind === 'pack' && n.zone === 0 && findPath(m, nav, m.start, n, new Set(), { reach: REVIER + 1.3 }))).toBe(true);
+        expect(m.nodes.some((n) => n.kind === 'pack' && n.zone === 0 && findPath(m, nav, m.start, n, new Set(), { reach: REVIER + 1.3, packs: 'block' }))).toBe(true);
       }
     }
   });
@@ -180,5 +200,27 @@ describe('Einsatz', () => {
     const s = newGame(1) as unknown as Record<string, unknown>;
     delete s.mission;
     expect(deserialize(JSON.stringify(s))!.mission).toBeNull();
+  });
+});
+
+describe('Spielstand: Versionen und Migration (A1)', () => {
+  it('migriert einen alten Stand Schritt für Schritt', () => {
+    const s = newGame(7);
+    const old = JSON.stringify({ ...s, version: 1 });
+    const migrations = { 1: (x: any) => ({ ...x, version: 2, neu: 'a' }), 2: (x: any) => ({ ...x, version: 3 }) };
+    const r = loadSave(old, migrations, 3);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.migratedFrom).toBe(1);
+      expect((r.state as any).neu).toBe('a');
+      expect(r.state.version).toBe(3);
+    }
+  });
+  it('lehnt neuere, kaputte und lückenhafte Stände ab, statt sie umzudeuten', () => {
+    const s = newGame(7);
+    expect(loadSave(JSON.stringify({ ...s, version: 9 }))).toEqual({ ok: false, reason: 'newer' });
+    expect(loadSave('kaputt')).toEqual({ ok: false, reason: 'unreadable' });
+    expect(loadSave(JSON.stringify({ version: 1 }))).toEqual({ ok: false, reason: 'unreadable' });
+    expect(loadSave(JSON.stringify({ ...s, version: 1 }), {}, 2)).toEqual({ ok: false, reason: 'unreadable' });
   });
 });

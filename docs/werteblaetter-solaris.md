@@ -135,7 +135,7 @@
 ## Chlora – Medic (Support)
 
 **Typ Medic**
-- Passive: repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild. Wert: alle **4 s** **60 Reparatur** (Power). *(5.12.2026: 100 → 60, Supports übertrafen den Schaden der DPS.)*
+- Passive: repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild. Wert: alle **4 s** **60 Reparatur** (Power).
 - Verhalten: bleibt hinter der Frontlinie, in Reichweite der meisten Verbündeten.
 - Körper: humanoid, kompakt. Typ-Aufbau: Blattfächer am Rücken. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
@@ -151,7 +151,7 @@
 **Signaturwaffe „Photonenpistole“**
 - Energie · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
 - Puls: **Attackpuls 5**
-- Fähigkeit **Photosynthese:** löst die Passive sofort mit **1,5-facher Menge** aus (90 Reparatur; 5.12.2026: vorher doppelt).
+- Fähigkeit **Photosynthese:** löst die Passive sofort mit **1,5-facher Menge** aus (90 Reparatur).
 - Modul: kleine Pistole mit Lichtkristall.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken (Leuchtstreifen zählen die 4 s herunter), Photonenpistole mit Lichtkristall; Reparatur als Bogenstrahl mit kleinem Schild, Photosynthese öffnet den Fächer.
 

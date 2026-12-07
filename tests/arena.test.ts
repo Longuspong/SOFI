@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBattle, runToEnd, step, type Placement } from '../src/sim/battle';
-import { contain, edgeClearance, losBlocked, RECT_ARENA, roundArena, slotPos, withObstacles, type Encounter } from '../src/sim/arena';
+import { contain, DEPLOY_CELLS, edgeClearance, losBlocked, RECT_ARENA, roundArena, slotPos, withObstacles, type Encounter } from '../src/sim/arena';
 import { autoFormation } from '../src/sim/formation';
 import { FACTORY10 } from '../src/data/factory10';
 import { SOLARIS } from '../src/data/solaris';
@@ -12,10 +12,10 @@ const team = (arcs: ArcDef[], hpPm = 1000): Placement[] =>
 const ENCOUNTERS: Encounter[] = ['frontal', 'ueberfall', 'zange', 'hinterhalt', 'gemenge'];
 
 describe('Arena-Formen (3.3)', () => {
-  it('Rechteck-Arena: Aufstellung wie bisher (Reihe 0 bei y = 3000)', () => {
-    expect(slotPos(RECT_ARENA, 0, 0, 0)).toEqual({ x: 500, y: 3000 });
-    expect(slotPos(RECT_ARENA, 1, 6, 0)).toEqual({ x: 6500, y: 11000 });
-    expect(slotPos(RECT_ARENA, 0, 0, 1)).toEqual({ x: 1000, y: 2134 });
+  it('Rechteck-Arena: Reihe 0 bei y = 3000, Aufstellungsfelder 1,5 Felder auseinander', () => {
+    expect(slotPos(RECT_ARENA, 0, 0, 0)).toEqual({ x: 2250, y: 3000 });
+    expect(slotPos(RECT_ARENA, 1, 4, 0)).toEqual({ x: 8250, y: 18000 });
+    expect(slotPos(RECT_ARENA, 0, 0, 1)).toEqual({ x: 3000, y: 1701 });
   });
 
   it('Kreis und Sechseck halten Einheiten innerhalb des Rands', () => {
@@ -31,12 +31,12 @@ describe('Arena-Formen (3.3)', () => {
   });
 
   it('Alle Begegnungsarten: Aufstellungsfelder liegen in der Arena und überlappen nicht', () => {
-    for (const [shape, size] of [['circle', 12_000], ['hex', 12_000], ['hex', 9_000]] as const) {
+    for (const [shape, size] of [['circle', 16_000], ['hex', 16_000], ['hex', 13_000]] as const) {
       for (const enc of ENCOUNTERS) {
         const a = roundArena(shape, size, enc);
         const pts: { x: number; y: number }[] = [];
         for (const side of [0, 1] as const)
-          for (let row = 0; row < 3; row++) for (let col = 0; col < (row % 2 ? 6 : 7); col++) pts.push(slotPos(a, side, col, row));
+          for (const c of DEPLOY_CELLS) pts.push(slotPos(a, side, c.col, c.row));
         for (const p of pts) expect(edgeClearance(a, p.x, p.y)).toBeGreaterThan(0);
         for (let i = 0; i < pts.length; i++)
           for (let j = i + 1; j < pts.length; j++) expect(Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y)).toBeGreaterThan(300);
@@ -45,7 +45,7 @@ describe('Arena-Formen (3.3)', () => {
   });
 
   it('Kämpfe in allen Formen und Begegnungsarten enden deterministisch, niemand verlässt die Arena', () => {
-    for (const [shape, size] of [['circle', 12_000], ['hex', 12_000], ['hex', 9_000], ['rect', 0]] as const) {
+    for (const [shape, size] of [['circle', 16_000], ['hex', 16_000], ['hex', 13_000], ['rect', 0]] as const) {
       for (const enc of ENCOUNTERS) {
         const base = shape === 'rect' ? { ...RECT_ARENA, encounter: enc } : roundArena(shape, size, enc);
         const arena = withObstacles(base, 42, 4);
@@ -94,18 +94,6 @@ describe('Verschleiß und wildes Verhalten', () => {
     expect(e.hp + e.sp).toBeLessThan(e0);
     expect(p.hp + p.sp).toBe(p0);
   });
-
-  it('Flucht: wilder ARC unter 30 % greift nicht an und läuft weg', () => {
-    const arena = roundArena('circle', 12_000);
-    const b = createBattle({ seed: 1, wild: true, flee: true, arena, sides: [team([FACTORY10[0]!]), team([FACTORY10[2]!], 200)] });
-    const e = b.units[1]!;
-    const p = b.units[0]!;
-    e.sp = 0;
-    const d0 = Math.hypot(e.x - p.x, e.y - p.y);
-    for (let i = 0; i < 20; i++) step(b);
-    expect(b.events.some((ev) => ev.t === 'fire' && ev.attackerId === e.id)).toBe(false);
-    expect(Math.hypot(e.x - p.x, e.y - p.y)).toBeGreaterThan(d0);
-  });
 });
 
 describe('Hindernisse', () => {
@@ -116,7 +104,7 @@ describe('Hindernisse', () => {
   });
 
   it('Kein ARC steht je in einem Felsen', () => {
-    const arena = withObstacles(roundArena('hex', 12_000), 7, 6);
+    const arena = withObstacles(roundArena('hex', 16_000), 7, 6);
     expect(arena.obstacles.length).toBeGreaterThan(0);
     const b = createBattle({ seed: 2, arena, sides: [team(FACTORY10.slice(0, 5)), team(SOLARIS.slice(0, 5))] });
     while (!b.outcome) {

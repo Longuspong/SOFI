@@ -1,0 +1,82 @@
+# Entscheidungen
+
+> Datiertes Log: was entschieden wurde und warum. Die Regeln selbst stehen in der Spezifikation (game-design.md, tech-and-style.md, glossar.md, story.md).
+
+## 6.12.2026 – Externes Review (Code und Docs)
+
+| Punkt | Entscheidung | Warum |
+|---|---|---|
+| Teil 1: A1–A5, B1–B3, B6, B7, C1, C6 | Ohne Rückfrage umsetzen | reine Verbesserungen (Datensicherheit, Performance, Werkzeuge), keine Änderung an Optik oder Spielgefühl |
+| **B4** Blob-Schatten | Silhouetten-Schatten bleibt Standard; **einfacher Schatten als Grafikoption** (7.12.2026). **Nachtrag 7.12.:** Die Kampfschatten waren nie sichtbar (Boden übermalte sie); sie bleiben **vorerst aus**, später Grafikoption Silhouette / Ellipse / aus | Der Silhouetten-Schatten gehört zum abgenommenen Look, ist aber ein großer Kostenpunkt; so kann man auf schwachen Geräten wählen |
+| **B5** Auflösung | **Ja, nach der Messung (B1)**: Option „Grafik: Hoch / Ausgewogen / Akku“, automatisches Absenken nur, wenn nötig | Schärfe gegen Bildrate erst mit echten Zahlen abwägen |
+| **C2** Docs aufteilen | **Ja**: Spezifikation, `entscheidungen.md`, `messungen.md` | weniger veralteter Text in den verbindlichen Docs |
+| **C3** Feature-Freeze | **Ja**: keine neuen Systeme bis zum Vertical Slice; neue Ideen in `ideen.md` | Scope Creep vermeiden |
+| **C3** Vertical Slice | **Tutorial bis Ende von Akt 1 (Solaria)**, spielbar auf dem Nothing Phone 2a mit ≥ 30 fps | erstes komplett fertiges Stück Spiel; alles, was Akt 1 braucht, ist erlaubt |
+| **C4** Simulator | **Hindernisse kommen ins Spiel** (Flucht: siehe 7.12.2026, verworfen); Begegnungsarten und Kreisarena werden „Experimentell“ und nicht weiterentwickelt | Hindernisse machen Areale unterschiedlich, Flucht passt zum Fangen |
+| **C5** Modellcode | **Eine Quelle**; Stilfassung 1 wird **gelöscht** (in Git wiederherstellbar) | keine Handarbeit, keine Abweichung zwischen Galerie und Spiel |
+| **D1** Passiver Spieler | **Geändert 7.12.2026:** nur 2× Tempo (gewähltes Tempo wird gemerkt). **Kein „Ergebnis sofort“**: das Zuschauen ist der Kern des Autobattlers. Kampfdauer und Schaden regelt der Nutzer selbst beim Balancing-Durchgang. Aufstellung wichtiger machen nach dem Slice | Entscheidung des Nutzers |
+| **D2** Start-Squad | **Geändert 7.12.2026:** Claude ändert **keine** Balancing-Werte. Der Nutzer geht später jeden ARC durch (Passive, Werte, Waffe, Fähigkeit) und passt den Schaden selbst an | Entscheidung des Nutzers |
+| **E2** Dialoge | **Ink** (`inkjs`) | Verzweigungen für spätere Akte; Texte ohne Code lesbar |
+| **E3** Porträts | **Menschen** (teils Cyborgs, Helme) bzw. Roboter (Factory 10), siehe story.md 5.1. Erzeugt mit einem **Büsten-Generator** wie bei den ARC-Modellen, mit kleinen Varianten je Gefühl und ggf. offenem Mund/Visier zum Sprechen | gleicher Stil wie die Modelle; Look wird wie bei Molok abgenommen |
+
+## 7.12.2026 – Story-Klärung
+
+| Punkt | Entscheidung |
+|---|---|
+| Twist | Ursprungs-ARC verworfen; der Spieler ist ein **Monarc**, der nächste Meilenstein |
+| Start | Tutorial: je Rolle einer von zwei F10-ARCs zur Wahl, Kampf gegen den anderen (mit Verschleiß) |
+| Elemente | gibt es schon vor Akt 3; Ferronova schaltet die **Elementar-Anpassung** frei |
+| Name | **Ferronova** bleibt |
+| Schiff | Der Frachter trug mehrere Mutterschiffe, eines gehört dem Monarc; Reparatur im Außenposten |
+| Begegnungen | nur Schiffskämpfe sind ein eigener Kampftyp; sonst eigene Karten mit linearen Wegen; Ruinen im Slice nur angedeutet; Armee = mehrere Kämpfe hintereinander |
+| Areale | Story-Areale linear, die drei bestehenden Areale werden optionale Exploration |
+| Flucht wilder ARCs | **Komplett aus dem Konzept gestrichen** (Spiel, Simulator, Code). Wilde ARCs kämpfen bis zum Ende |
+| Akt-Karte (K19) | Vorschlag angenommen: Karte je Planet/Akt mit Missionsknoten, Story-Areale linear, die drei bestehenden Areale als optionale Exploration, freier Flug nach der Schiffsreparatur im Außenposten |
+
+## 5.12.2026 – Balancing nach Messung
+
+Zahlen dazu in `messungen.md`. Die aktuellen Werte stehen in den Werteblättern und in game-design.md.
+
+| Änderung | Warum |
+|---|---|
+| Schild-Regeneration: Verzögerung 400 → **800 ÷ Recovery** s, Rate 6 % → **3 %** der max. SP × Recovery ÷ 100 je s | Assault-Schilde waren zwischen zwei Treffern langsamer Waffen wieder voll (Patt-Kämpfe) |
+| Schadensfaktor **×1,2** für alle Waffen und Fähigkeiten | Kämpfe dauerten deutlich länger als der Maßstab |
+| Chlora: Reparatur 100 → **60**, Photosynthese ×2 → **×1,5** | Supports stellten mehr her, als der stärkste DPS Schaden machte |
+| Trombus: Schildgabe 120 → **70**, Abdichten 300 → **180** | wie oben |
+| Kingx: Schaden 20 → **25** (Integrität unverändert) | Wunsch des Nutzers |
+| Kaliber, Flare, Molok bewusst nicht angepasst | Nutzer will es im Spiel sehen (Stand 7.12.: Balancing macht der Nutzer selbst) |
+| Seitengleichheit der Simulation (Tech-Doc 3) | Im Spiegelkampf gewann Seite B 12 von 15 |
+
+## 7.12.2026 – Docs aufgeteilt (Review C2)
+
+Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, story.md) enthält nur den aktuellen Stand; Messprotokolle stehen in `messungen.md`, datierte Änderungen mit Begründung hier. Die größtenteils entschiedene Klärungsliste zu Treffern und Stapeln liegt in `archiv/` (offen dort nur Terra und Upgrade-System, beide auch in game-design.md vermerkt).
+
+## 7.12.2026 – Areal nach dem Handy-Test
+
+| Punkt | Entscheidung | Warum |
+|---|---|---|
+| Wege im Areal | Reviere sperren den Weg nicht mehr; überall hin tippen, mit Tempo zwischen Rudeln durchschlängeln | Manche Stellen waren nicht antippbar; Geschick soll sich lohnen |
+| Kontakt mit Rudel | Sofort Kampf, kein Abdrehen (nur bei Schiffen), kein Zwischenmenü | Rudel sollen eine echte Gefahr sein |
+| Kampfgröße | = Rudelgröße (höchstens 5); Kämpfer werden in der Aufstellung aus dem Aufgebot gestellt (Ziehen oder Antippen) | ein Schritt statt zwei, Auswahl direkt auf dem Feld |
+| Performance | läuft auf dem Nothing Phone 2a flüssig (Kampf und Areal) | Messung des Nutzers |
+
+## 7.12.2026 – Lebensleiste nach Skizze (ENTWURF)
+
+| Entscheidung | Begründung |
+|---|---|
+| Eine Integritätsleiste mit fester Länge: HP links (Spieler blau, Gegner rot), Schild rechts (immer hellblau), Anteile im Verhältnis von HP zu SP | Schild und Leben auf einen Blick vergleichbar; die Zuordnung zum Team reicht über die HP-Farbe |
+| HP-Striche zeigen die absolute Lebensmenge | Leiste ist für alle ARCs gleich lang, die Striche unterscheiden Tank und DPS |
+| Overshield als sich füllender Rahmen um die Schild-Leiste; bei leerem Schild verschwindet der Rahmen | Overshield klar vom normalen Schild getrennt, ohne die Leiste zu verlängern |
+| Status-Symbole oben auf der HP-Leiste, „!“ für alle Kontrolleffekte, Elemente nebeneinander | eine feste Stelle für alle Zustände |
+
+## 7.12.2026 – ARCs in voller Größe
+
+| Entscheidung | Begründung |
+|---|---|
+| ARCs im Kampf in voller Größe (vorher ×0,72), Kollision ×1,5 | ARCs waren auf dem Handy nicht zu erkennen (Kingx, Backline); Kollision etwas größer als das Modell, damit sich Schulterplatten nicht überschneiden (Nutzer) |
+| Aufstellungsfeld 1,5 Felder statt 1; „1 Feld“ bleibt die Längeneinheit | Reichweiten und Tempo bleiben unverändert (keine Balancing-Werte geändert); nur die Aufstellung braucht mehr Platz |
+| Wirkradien (Stanzschlag, Auren, Turbo, Puls-Ladung, Schutzwall) zählen ab dem Körperrand des Verursachers | sonst hätten größere Körper die Flächen faktisch verkleinert (Stanzschlag traf den Nahkampfgegner nicht mehr) – vom Nutzer bestätigt |
+| Arena für Rudelkämpfe 13 Felder (Simulator 12/13/14/16) | Platz für die größeren Aufstellungsfelder |
+| Kamera: im Kampf enger (0,9 Rand, mind. 4,5 Felder), in der Aufstellung beide Aufstellungsbereiche statt der ganzen Arena | ARCs gut erkennbar |
+| Lebensleiste nach Skizze im Spiel, 1 Strich je 250 HP (erst 25, Nutzer meinte 250), Gegner-HP rot | Wunsch des Nutzers |
+| Aufstellung 5/4/5 Felder statt 7/6/7; Spielstand-Version 2 mit Migration (Spalten rücken nach innen) | es stehen höchstens 5 ARCs; schmalere Zone = Kamera näher in der Aufstellung |

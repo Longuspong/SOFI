@@ -1,8 +1,10 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
+import { reportRender } from './debug-stats';
+import { rendererFor } from './gl';
 import { hex } from '../design/palette';
 import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent, type Unit } from '../sim/battle';
-import { RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
+import { DEPLOY_CELLS, RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
 import { OUTLINE_REF_PX } from './terrain-view';
 import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
@@ -13,10 +15,10 @@ const MARK_COLOR = new THREE.Color(hex('boost'));
 /** Verbündete in diesem Umkreis (Felder) sehen die Modelle für Auren, Schutzwall und Puls-Ladung. */
 const ALLY_RADIUS = 3;
 /** Darstellungsgröße der ARCs im Kampf (1 = Referenzgröße aus der ARC-Galerie). */
-const UNIT_SCALE = 0.72;
+const UNIT_SCALE = 1; // 7.12.2026: volle Größe, Kollision und Aufstellungsfelder sind mitgewachsen
 /** Kamera im Kampf: Rand um die ARCs (Felder), kleinster Ausschnitt, Nachführtempo. */
-const CAM_MARGIN = 1.3;
-const CAM_MIN_SPAN = 5;
+const CAM_MARGIN = 0.9;
+const CAM_MIN_SPAN = 4.5;
 const CAM_FOLLOW = 2.2;
 interface Cam {
   /** Blickpunkt am Boden, Abstand, vertikale Bildverschiebung (NDC). */
@@ -49,7 +51,6 @@ interface UnitView {
 export class ArenaView {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(32, 1, 4, 80); // Nahebene weit vorn: genaue Tiefe für Umriss- und Plattenlinien der Modelle
-  private renderer: THREE.WebGLRenderer;
   private units = new Map<number, UnitView>();
   private fx: ArcFX;
   private eventCursor = 0;
@@ -76,9 +77,7 @@ export class ArenaView {
   private selected: number | null = null;
   private selRing: THREE.Mesh;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+  constructor(private canvas: HTMLCanvasElement) {
     this.scene.background = new THREE.Color(hex('ground'));
     this.scene.add(new THREE.HemisphereLight(0xffffff, hex('model-shadow'), 1.5));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -175,17 +174,15 @@ export class ArenaView {
   /** Hexfelder des eigenen Aufstellungsbereichs (3 Reihen, je nach Begegnungsart verteilt). */
   private buildDeployGrid(a: ArenaDef): void {
     this.deployGrid.clear();
-    const geo = new THREE.CircleGeometry(0.47, 6);
+    const geo = new THREE.CircleGeometry((0.47 * SLOT) / 1000, 6);
     const mat = new THREE.MeshBasicMaterial({ color: hex('team-player'), transparent: true, opacity: 0.18 });
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < (row % 2 ? 6 : 7); col++) {
-        const p = slotPos(a, 0, col, row);
-        const hx = new THREE.Mesh(geo, mat);
-        hx.rotation.x = -Math.PI / 2;
-        hx.rotation.z = Math.PI / 6; // Spitze seitlich: Reihen mit halbem Versatz
-        hx.position.set(p.x * S, 0.012, -p.y * S);
-        this.deployGrid.add(hx);
-      }
+    for (const { col, row } of DEPLOY_CELLS) {
+      const p = slotPos(a, 0, col, row);
+      const hx = new THREE.Mesh(geo, mat);
+      hx.rotation.x = -Math.PI / 2;
+      hx.rotation.z = Math.PI / 6; // Spitze seitlich: Reihen mit halbem Versatz
+      hx.position.set(p.x * S, 0.012, -p.y * S);
+      this.deployGrid.add(hx);
     }
   }
 
@@ -242,15 +239,35 @@ export class ArenaView {
     const cw = window.innerWidth;
     const ch = window.innerHeight;
     if (cw === 0 || ch === 0) return;
-    this.renderer.setSize(cw, ch, false);
     this.camera.aspect = cw / ch;
-    this.cam = this.fit(this.arenaPts());
+    this.cam = this.fit(this.deployPts());
     this.applyCam(this.cam);
   }
 
   /** Umriss der Arena (Aufstellung: ganze Arena im Bild). */
   private arenaPts(): THREE.Vector2[] {
     return this.outline(this.arena);
+  }
+
+  /**
+   * Aufstellung: beide Aufstellungsbereiche plus Rand, nicht die ganze Arena (7.12.2026: ARCs gut
+   * erkennbar). Gegnerische Felder statt Gegner-Positionen, damit die blinde Aufstellung nichts verrät.
+   */
+  private deployPts(): THREE.Vector2[] {
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let z0 = Infinity;
+    let z1 = -Infinity;
+    for (const side of [0, 1] as const)
+      for (const { col, row } of DEPLOY_CELLS) {
+        const p = slotPos(this.arena, side, col, row);
+        x0 = Math.min(x0, p.x * S);
+        x1 = Math.max(x1, p.x * S);
+        z0 = Math.min(z0, -p.y * S);
+        z1 = Math.max(z1, -p.y * S);
+      }
+    const m = (0.6 * SLOT) / 1000;
+    return [new THREE.Vector2(x0 - m, z0 - m), new THREE.Vector2(x1 + m, z0 - m), new THREE.Vector2(x1 + m, z1 + m), new THREE.Vector2(x0 - m, z1 + m)];
   }
 
   /** Lebende ARCs plus Rand; mindestens CAM_MIN_SPAN breit und tief. */
@@ -361,9 +378,9 @@ export class ArenaView {
     this.place(c, true);
   }
 
-  /** Kamera weich nachführen: Aufstellung = ganze Arena, Kampf = Bereich der lebenden ARCs. */
+  /** Kamera weich nachführen: Aufstellung = beide Aufstellungsbereiche, Kampf = Bereich der lebenden ARCs. */
   private follow(b: Battle, realDt: number): void {
-    const goal = this.fit(this.deployGrid.visible || this.landingStart !== null ? this.arenaPts() : this.unitPts(b));
+    const goal = this.fit(this.deployGrid.visible || this.landingStart !== null ? this.deployPts() : this.unitPts(b));
     const cur = this.cam ?? goal;
     const k = 1 - Math.exp(-realDt * CAM_FOLLOW);
     this.cam = {
@@ -388,7 +405,7 @@ export class ArenaView {
       const rig = new ArcRig(def, u.frame, { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE });
       rig.setTeamColor(TEAM_COLORS[u.side]);
       rig.facing = u.side === 0 ? Math.PI : 0; // Modelle schauen entlang +z; eigene Seite blickt nach −z (zum Gegner)
-      const bars = new UnitBars(u, TEAM_COLORS[u.side]);
+      const bars = new UnitBars(u, u.side);
       rig.root.add(bars.group);
       rig.body.updateMatrixWorld(true);
       const barY = new THREE.Box3().setFromObject(rig.body).max.y + 0.22;
@@ -445,6 +462,7 @@ export class ArenaView {
       } else if (e.t === 'pull') {
         const v = this.units.get(e.sourceId);
         if (v) v.rig.X.abTarget = this.units.get(e.targetId)?.asEnemy ?? null;
+        this.units.get(e.targetId)?.bars.control(this.lastWallMs ?? 0);
       } else if (e.t === 'repair') {
         const v = this.units.get(e.sourceId);
         const t = this.units.get(e.targetId);
@@ -564,14 +582,17 @@ export class ArenaView {
         rig.update(dt, this.rigInput(b, u, v, moving && lift === 0));
         // Leisten: Leben + Schild, darunter Puls
         v.bars.group.position.set(0, v.barY, 0);
-        v.bars.update(this.camera, wallMs);
+        v.bars.update(this.camera, wallMs, this.battle?.ms ?? 0);
       }
       this.fx.end(dt);
     }
     // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten (Kampfstufe)
-    this.renderer.getDrawingBufferSize(this.bufSize);
+    const renderer = rendererFor(this.canvas, window.innerWidth, window.innerHeight); // gemeinsame Leitung (B7)
+    if (!renderer) return; // Grafikkontext fehlt gerade (A4)
+    renderer.getDrawingBufferSize(this.bufSize);
     U.uRes.value.copy(this.bufSize);
-    outlineMat.uniforms.uW.value = 1.3 * this.outlineK * this.renderer.getPixelRatio();
-    this.renderer.render(this.scene, this.camera);
+    outlineMat.uniforms.uW.value = 1.3 * this.outlineK * renderer.getPixelRatio();
+    renderer.render(this.scene, this.camera);
+    reportRender(renderer, 'Kampf');
   }
 }

@@ -1,15 +1,28 @@
 // Kampf-Screen: Aufstellung (Ziehen und Ablegen, Antippen = Details), Landung (Show), Kampf im festen Takt.
 import { canRebond, createBattle, step, TICK_MS, triggerRebond, type Battle, type Placement, type Unit } from '../sim/battle';
-import { contain, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
+import { contain, DEPLOY_CELLS, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { autoFormation } from '../sim/formation';
 import { ArenaView } from '../render/arena-view';
-import { $, h } from './dom';
+import { $, h, toast } from './dom';
+import type { ArcDef, Battleframe } from '../sim/defs';
 import { ABILITY_NAMES, CLASS_NAMES, FRAME_NAMES, PASSIVE_NAMES } from './labels';
 
 export interface BattleEnd {
   battle: Battle;
   usedRebond: boolean;
   retreated: boolean;
+  /** Schlüssel der eigenen Kämpfer in Reihenfolge der eigenen Einheiten (nur mit roster). */
+  keys: number[];
+}
+/** ARC aus dem Aufgebot, der in der Aufstellung gestellt werden kann (Rudelkämpfe, 7.12.2026). */
+export interface RosterArc {
+  key: number;
+  arc: ArcDef;
+  frame: Battleframe;
+  hpPm: number;
+  /** bevorzugtes Feld (aus der Squad-Formation) */
+  col: number;
+  row: number;
 }
 export interface BattleRequest {
   mine: Placement[];
@@ -20,23 +33,37 @@ export interface BattleRequest {
   title: string;
   /** Arena (Standard: längliche Arena 7 × 14, frontal). */
   arena?: ArenaDef;
-  /** Wildes Verhalten: Flucht unter 30 % (Simulator-Versuch). */
-  flee?: boolean;
   /** Gegnerische Aufstellung verborgen (Mutterschiff, 3.3). */
   blind?: boolean;
-  onFormation?: (mine: Placement[]) => void;
+  /** Aufgebot: Kämpfer werden in der Aufstellung gewählt (unten die Leiste). mine wird dann aus fielded gebaut. */
+  roster?: RosterArc[];
+  fielded?: number[];
+  /** höchstens so viele eigene ARCs auf dem Feld */
+  fieldMax?: number;
+  /** Kein Zurück aus der Aufstellung (vom Rudel gestellt). */
+  locked?: boolean;
+  onFormation?: (mine: Placement[], keys: number[]) => void;
   onEnd: (r: BattleEnd) => void;
 }
 
-const CELLS: { col: number; row: number }[] = [];
-for (let row = 0; row < 3; row++) for (let col = 0; col < (row % 2 ? 6 : 7); col++) CELLS.push({ col, row });
+const CELLS = DEPLOY_CELLS;
 
 let view: ArenaView | null = null;
 let req: BattleRequest | null = null;
 let battle: Battle;
 let mode: 'deploy' | 'landing' | 'fight' | 'done' = 'deploy';
 let mine: Placement[] = [];
-let speed = 1;
+/** Schlüssel je Eintrag in mine (nur mit roster) */
+let keys: number[] = [];
+// Gewähltes Kampftempo bleibt gemerkt (Einstellung, nicht Teil des Spielstands).
+const SPEED_KEY = 'xarc-battle-speed';
+let speed = (() => {
+  try {
+    return localStorage.getItem(SPEED_KEY) === '2' ? 2 : 1;
+  } catch {
+    return 1;
+  }
+})();
 let acc = 0;
 let selected: number | null = null;
 let endShownAt = 0;
@@ -44,7 +71,7 @@ let endShownAt = 0;
 const canvas = () => $<HTMLCanvasElement>('view');
 
 function rebuild(): void {
-  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, flee: req!.flee, sides: [mine, req!.enemy] });
+  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, sides: [mine, req!.enemy] });
   view!.setBattle(battle);
   view!.select(selected);
 }
@@ -56,7 +83,14 @@ export function openBattle(r: BattleRequest): void {
     setupInput();
   }
   req = r;
-  mine = r.mine.map((p) => ({ ...p }));
+  if (r.roster) {
+    keys = [];
+    mine = [];
+    for (const k of r.fielded ?? []) addToField(k, null);
+  } else {
+    keys = [];
+    mine = r.mine.map((p) => ({ ...p }));
+  }
   mode = 'deploy';
   selected = null;
   acc = 0;
@@ -65,13 +99,19 @@ export function openBattle(r: BattleRequest): void {
   view.resize();
   view.setDeployGrid(true);
   rebuild();
+  renderBench();
   $('result').textContent = `${r.title} · Aufstellung: ARCs ziehen`;
   $('unit-info').hidden = true;
 }
 
 function startFight(): void {
   if (mode !== 'deploy') return;
-  req!.onFormation?.(mine);
+  if (mine.length === 0) {
+    toast('Stell mindestens einen ARC auf');
+    return;
+  }
+  req!.onFormation?.(mine, keys);
+  $('bench').hidden = true;
   rebuild();
   mode = 'landing';
   view!.setDeployGrid(false);
@@ -83,10 +123,124 @@ function finish(retreated: boolean): void {
   const r = req!;
   $('battle').hidden = true;
   req = null;
-  r.onEnd({ battle, usedRebond: battle.inputs.some((i) => i.kind === 'rebond'), retreated });
+  $('bench').hidden = true;
+  r.onEnd({ battle, usedRebond: battle.inputs.some((i) => i.kind === 'rebond'), retreated, keys: [...keys] });
+}
+
+// ---------- Aufgebot in der Aufstellung (Rudelkämpfe) ----------
+
+function nearestCell(x: number, y: number): { col: number; row: number } {
+  let cell = CELLS[0]!;
+  let bestD = Infinity;
+  for (const cc of CELLS) {
+    const pos = slotPos(battle.arena, 0, cc.col, cc.row);
+    const d = Math.hypot(pos.x - x, pos.y - y);
+    if (d < bestD) {
+      bestD = d;
+      cell = cc;
+    }
+  }
+  return cell;
+}
+
+/** ARC aus dem Aufgebot aufs Feld stellen. cell = Zielfeld (sonst sein bevorzugtes bzw. das erste freie). Belegtes Feld: tauscht. */
+function addToField(key: number, cell: { col: number; row: number } | null): boolean {
+  const ra = req?.roster?.find((x) => x.key === key);
+  if (!ra || keys.includes(key)) return false;
+  const free = (c: { col: number; row: number }) => !mine.some((m) => m.col === c.col && m.row === c.row);
+  if (cell) {
+    const occ = mine.findIndex((m) => m.col === cell.col && m.row === cell.row);
+    if (occ >= 0) {
+      mine.splice(occ, 1, { arc: ra.arc, frame: ra.frame, col: cell.col, row: cell.row, hpPm: ra.hpPm });
+      keys.splice(occ, 1, key);
+      return true;
+    }
+  }
+  const max = req?.fieldMax ?? 5;
+  if (mine.length >= max) {
+    // Feld voll: angetippten eigenen ARC ersetzen, bei 1 gegen 1 den einzigen
+    const sel = selected !== null && battle.units[selected]?.side === 0 ? selected : max === 1 ? 0 : -1;
+    if (sel < 0 || !mine[sel]) {
+      toast(`Feld voll (${max}) – erst einen ARC antippen, dann tauschen, oder einen auf die Leiste ziehen`);
+      return false;
+    }
+    const m = mine[sel]!;
+    mine.splice(sel, 1, { arc: ra.arc, frame: ra.frame, col: m.col, row: m.row, hpPm: ra.hpPm });
+    keys.splice(sel, 1, key);
+    return true;
+  }
+  const want = cell ?? { col: ra.col, row: ra.row };
+  const c = free(want) && CELLS.some((x) => x.col === want.col && x.row === want.row) ? want : CELLS.find(free)!;
+  mine.push({ arc: ra.arc, frame: ra.frame, col: c.col, row: c.row, hpPm: ra.hpPm });
+  keys.push(key);
+  return true;
+}
+
+function removeFromField(i: number): void {
+  mine.splice(i, 1);
+  keys.splice(i, 1);
+  selected = null;
+}
+
+/** Leiste unten: ARCs des Aufgebots, die nicht auf dem Feld stehen. Antippen = aufs Feld, Ziehen = auf ein Feld. */
+function renderBench(): void {
+  const bench = $('bench');
+  const r = req;
+  if (!r?.roster || mode !== 'deploy') {
+    bench.hidden = true;
+    return;
+  }
+  bench.hidden = false;
+  const max = r.fieldMax ?? 5;
+  const off = r.roster.filter((x) => !keys.includes(x.key));
+  bench.replaceChildren(
+    h('div', { class: 'bench-title' }, `Auf dem Feld ${mine.length}/${max}`, off.length ? ' · antippen oder aufs Feld ziehen' : ''),
+    h(
+      'div',
+      { class: 'bench-row' },
+      ...off.map((x) =>
+        h(
+          'button',
+          { class: 'bench-arc', 'data-key': String(x.key) },
+          h('span', {}, x.arc.name),
+          h('i', { class: 'hpbar' }, h('i', { style: `width:${x.hpPm / 10}%` })),
+        ),
+      ),
+    ),
+  );
+}
+
+function setupBench(): void {
+  const bench = $('bench');
+  let drag: { key: number; x: number; y: number; moved: boolean } | null = null;
+  bench.addEventListener('pointerdown', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('.bench-arc');
+    if (!b || mode !== 'deploy') return;
+    drag = { key: Number(b.dataset.key), x: e.clientX, y: e.clientY, moved: false };
+    b.setPointerCapture(e.pointerId);
+  });
+  bench.addEventListener('pointermove', (e) => {
+    if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) drag.moved = true;
+  });
+  bench.addEventListener('pointerup', (e) => {
+    const d = drag;
+    drag = null;
+    if (!d || mode !== 'deploy') return;
+    let ok = false;
+    if (!d.moved) ok = addToField(d.key, null);
+    else if (!bench.contains(document.elementFromPoint(e.clientX, e.clientY))) {
+      const p = view!.pickGround(e.clientX, e.clientY);
+      if (p) ok = addToField(d.key, nearestCell(p.x, p.y));
+    }
+    if (ok) {
+      rebuild();
+      renderBench();
+    }
+  });
 }
 
 function setupInput(): void {
+  setupBench();
   const c = canvas();
   let dragIdx = -1;
   let downAt: { x: number; y: number } | null = null;
@@ -141,16 +295,15 @@ function setupInput(): void {
     }
     if (dragIdx < 0) return;
     const u = battle.units[dragIdx]!;
-    let cell = CELLS[0]!;
-    let bestD = Infinity;
-    for (const cc of CELLS) {
-      const pos = slotPos(battle.arena, 0, cc.col, cc.row);
-      const d = Math.hypot(pos.x - u.x, pos.y - u.y);
-      if (d < bestD) {
-        bestD = d;
-        cell = cc;
-      }
+    // Mit Aufgebot: auf die Leiste gezogen = vom Feld nehmen
+    if (req?.roster && $('bench').contains(document.elementFromPoint(e.clientX, e.clientY))) {
+      removeFromField(dragIdx);
+      dragIdx = -1;
+      rebuild();
+      renderBench();
+      return;
     }
+    const cell = nearestCell(u.x, u.y);
     const moving = mine[dragIdx]!;
     const other = mine.find((m) => m !== moving && m.col === cell.col && m.row === cell.row);
     if (other) {
@@ -166,20 +319,28 @@ function setupInput(): void {
   $('b-start').addEventListener('click', startFight);
   $('b-auto').addEventListener('click', () => {
     if (mode !== 'deploy') return;
-    mine = autoFormation(mine.map(({ arc, frame }) => ({ arc, frame })));
+    // Abnutzung (hpPm) bleibt erhalten; Reihenfolge und Schlüssel ändern sich nicht
+    mine = autoFormation(mine.map(({ arc, frame }) => ({ arc, frame }))).map((p, i) => ({ ...p, hpPm: mine[i]!.hpPm }));
     rebuild();
   });
   $('b-rebond').addEventListener('click', () => {
     if (mode === 'fight' && req?.rebondReady) triggerRebond(battle);
   });
+  $('b-speed').textContent = `${speed}×`;
   $('b-speed').addEventListener('click', (e) => {
     speed = speed === 1 ? 2 : 1;
     if (view) view.animSpeed = speed;
     (e.currentTarget as HTMLButtonElement).textContent = `${speed}×`;
+    try {
+      localStorage.setItem(SPEED_KEY, String(speed));
+    } catch {
+      /* egal */
+    }
   });
   $('b-leave').addEventListener('click', () => {
     if (mode === 'deploy') {
-      req?.onFormation?.(mine);
+      if (req?.locked) return;
+      req?.onFormation?.(mine, keys);
       finish(true);
     } else if (mode === 'done') finish(false);
   });
@@ -189,13 +350,26 @@ function pct(a: number, b: number): number {
   return b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0;
 }
 
+// Das HUD wird nur angefasst, wenn sich ein angezeigter Wert ändert (vorher 60× pro Sekunde neu gebaut).
+let infoKey = '';
+const shown = new Map<string, string>();
+function setText(id: string, text: string): void {
+  if (shown.get(id) === text) return;
+  shown.set(id, text);
+  $(id).textContent = text;
+}
+function setFlag(el: HTMLElement & { disabled?: boolean }, prop: 'hidden' | 'disabled', v: boolean): void {
+  if (el[prop] !== v) el[prop] = v;
+}
+
 function renderInfo(u: Unit | undefined): void {
   const box = $('unit-info');
   if (!u) {
-    box.hidden = true;
+    setFlag(box, 'hidden', true);
+    infoKey = '';
     return;
   }
-  box.hidden = false;
+  setFlag(box, 'hidden', false);
   const d = u.def;
   const w = d.weapon;
   const hp = Math.max(0, Math.ceil(u.hp / 1000));
@@ -203,10 +377,14 @@ function renderInfo(u: Unit | undefined): void {
   const pulse = w.pulse;
   const pulseText =
     u.abilityReady ? 'bereit' : pulse.kind === 'attack' ? `Attackpuls ${pulse.n}` : pulse.kind === 'time' ? `Timepuls ${pulse.ms / 1000} s` : `Combatpuls ${u.pulseCharge}/${pulse.trigger}`;
+  const state = u.alive ? '' : u.shutDown ? ' · abgeschaltet' : ' · zerstört';
+  const key = `${u.id}|${hp}|${sp}|${u.maxHp}|${u.maxSp}|${pulseText}|${state}|${u.frame}`;
+  if (key === infoKey) return;
+  infoKey = key;
   box.replaceChildren(
     h('h3', {}, `${d.name} `, h('span', { class: `chip cls-${d.type.arcClass}` }, CLASS_NAMES[d.type.arcClass]), ' ', h('span', { class: 'chip' }, FRAME_NAMES[u.frame]), u.side === 1 ? ' · Gegner' : ''),
     h('div', { class: 'muted' }, `${d.type.name} · Passive: ${PASSIVE_NAMES[d.type.passive.kind]}`),
-    h('div', {}, `Leben ${hp}/${u.maxHp} · Schild ${sp}/${u.maxSp}${u.alive ? '' : u.shutDown ? ' · abgeschaltet' : ' · zerstört'}`),
+    h('div', {}, `Leben ${hp}/${u.maxHp} · Schild ${sp}/${u.maxSp}${state}`),
     h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.sp / 1000, u.maxSp)}%;background:var(--shield)` })),
     h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.hp / 1000, u.maxHp)}%;background:${u.side ? 'var(--team-enemy)' : 'var(--team-player)'}` })),
     h('div', {}, `${w.name} · ${w.damageType === 'kinetic' ? 'kinetisch' : 'Energie'} · Reichweite ${w.range / 1000} · Attackspeed ${w.attackSpeed} · ${w.damage} Schaden`),
@@ -240,15 +418,15 @@ export function battleTick(now: number, dt: number): void {
     finish(false);
     return;
   }
-  $('clock').textContent = `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= battle.meltdownStartMs ? ' · Kernschmelze' : ''}`;
+  setText('clock', `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= battle.meltdownStartMs ? ' · Kernschmelze' : ''}`);
   const rb = $<HTMLButtonElement>('b-rebond');
-  rb.hidden = !req.wild || (mode !== 'fight' && mode !== 'landing');
-  rb.disabled = mode !== 'fight' || !req.rebondReady || !canRebond(battle);
-  rb.textContent = req.rebondReady ? 'Rebond' : 'Rebond (lädt)';
-  $('b-start').hidden = mode !== 'deploy';
-  $('b-auto').hidden = mode !== 'deploy';
-  $('b-leave').hidden = mode !== 'deploy';
-  $('b-leave').textContent = 'Zurück';
+  setFlag(rb, 'hidden', !req.wild || (mode !== 'fight' && mode !== 'landing'));
+  setFlag(rb, 'disabled', mode !== 'fight' || !req.rebondReady || !canRebond(battle));
+  setText('b-rebond', req.rebondReady ? 'Rebond' : 'Rebond (lädt)');
+  setFlag($('b-start'), 'hidden', mode !== 'deploy');
+  setFlag($('b-auto'), 'hidden', mode !== 'deploy');
+  setFlag($('b-leave'), 'hidden', mode !== 'deploy' || !!req.locked);
+  setText('b-leave', 'Zurück');
   renderInfo(selected === null ? undefined : battle.units[selected]);
   view.render(Math.min(1, acc / TICK_MS), now);
 }

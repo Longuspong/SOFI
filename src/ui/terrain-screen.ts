@@ -21,16 +21,14 @@ import {
   REVIER,
   SIGHT,
   ZONE_LOOT_PM,
-  ZONE_NAMES,
   type ArealDef,
   type ArealMap,
   type Nav,
   type TerrainNode,
 } from '../meta/world';
 import { TerrainView } from '../render/terrain-view';
-import { openBattle } from './battle-screen';
+import { openBattle, type RosterArc } from './battle-screen';
 import { $, closeModal, h, openModal, toast } from './dom';
-import { formationSvg } from './formation';
 import { CLASS_NAMES, costText, FRAME_NAMES } from './labels';
 import { resourceBar } from './menus';
 import { game, save } from './store';
@@ -147,7 +145,8 @@ function shipMenu(): void {
   );
 }
 
-/** Freier Flug: Ziel antippen. Bergkämme, Flüsse und Reviere unbesiegter Rudel werden umflogen. */
+/** Freier Flug: Ziel antippen. Bergkämme und Flüsse werden umflogen; Reviere unbesiegter Rudel möglichst auch,
+ *  sie sperren aber nicht (7.12.2026: mit Tempo zwischen Rudeln durchschlängeln). */
 function goTo(x: number, z: number, node: TerrainNode | null): void {
   const s = game();
   const from = view!.shipXZ;
@@ -156,7 +155,7 @@ function goTo(x: number, z: number, node: TerrainNode | null): void {
     // Bis an den Rand des Reviers, dann Rudel ansehen
     const path = findPath(map!, nav!, from, node, d, { reach: REVIER + 1.3 });
     if (!path) {
-      toast('Kein Weg dorthin – ein anderes Rudel versperrt den Pass');
+      toast('Da kommt das Schiff nicht hin');
       return;
     }
     $('t-hint').hidden = true;
@@ -180,8 +179,7 @@ function goTo(x: number, z: number, node: TerrainNode | null): void {
   }
   const path = findPath(map!, nav!, from, { x: tx, z: tz }, d);
   if (!path) {
-    const around = findPath(map!, nav!, from, { x: tx, z: tz }, d, { ignorePacks: true });
-    toast(around ? 'Ein Rudel versperrt den Weg – stell dich dem Kampf oder flieg woanders hin' : 'Da kommt das Schiff nicht hin');
+    toast('Da kommt das Schiff nicht hin');
     return;
   }
   $('t-hint').hidden = true;
@@ -195,13 +193,14 @@ function arrive(n: TerrainNode | null): void {
   // Bei einem Rudel: stehen bleiben – es hat das Schiff gesehen und kommt heran (Sichtweite)
 }
 
-/** Ein Rudel hat das Schiff erreicht: kämpfen oder abdrehen. */
+/** Ein Rudel hat das Schiff erreicht: sofort Kampf, kein Abdrehen (7.12.2026). */
 function contact(n: TerrainNode): void {
   if (n.kind !== 'pack') return;
   const s = game();
   s.mission!.ship = view!.shipXZ;
   save();
-  showPack(n, true);
+  if (ready(s).length === 0) return; // kann nicht vorkommen: ohne Einsatzbereite endet der Einsatz
+  fight(n);
 }
 
 /** Abdrehen: aus der Sichtweite des Rudels fliegen; es lässt das Schiff dabei kurz in Ruhe. */
@@ -256,82 +255,9 @@ function packPlacements(n: PackNode): Placement[] {
   return autoFormation(n.members.map((mb) => ({ arc: arcById(mb.arcId), frame: mb.frame }))).map((p) => ({ ...p, hpPm }));
 }
 
-function wearText(n: PackNode): string {
-  if (n.wear === 0) return 'intakt – volle Stärke';
-  return `Verschleiß ${n.wear} % – das Rudel startet mit ${100 - n.wear} % Leben`;
-}
-
-function showPack(n: PackNode, met = false): void {
-  const enemy = packPlacements(n);
-  const types = new Set(n.members.map((m) => m.arcId)).size;
-  const size = Math.min(FIGHT_MAX, n.members.length);
-  openModal(
-    h('h3', {}, `${n.alpha ? 'Kern-Rudel' : 'Wildes Rudel'} · ${n.members.length} ARCs`),
-    h('p', { class: 'muted' }, `${ZONE_NAMES[n.zone]} · ${types === 1 ? 'Monotyp-Rudel' : `gemischt aus ${types} Typen`} · Beute ×${ZONE_LOOT_PM[n.zone] / 1000}`),
-    h('div', { class: `wear wear-${n.wear >= 40 ? 'high' : n.wear >= 15 ? 'mid' : n.wear > 0 ? 'low' : 'none'}` }, h('i', { style: `width:${100 - n.wear}%` }), h('span', {}, wearText(n))),
-    h('div', { class: 'list' }, ...enemy.map((e) => h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `${e.arc.name} · ${FRAME_NAMES[e.frame]}`), h('div', { class: 'sub' }, h('span', { class: `chip cls-${e.arc.type.arcClass}` }, CLASS_NAMES[e.arc.type.arcClass]), ` ${e.arc.type.name}`))))),
-    h('p', { class: 'muted' }, 'Aufstellung des Rudels (unten = vorn):'),
-    formationSvg(enemy.map((e, i) => ({ key: i, col: e.col, row: e.row, label: e.arc.name.slice(0, 5), cls: e.arc.type.arcClass })), { enemy: true }),
-    h('p', { class: 'muted' }, met ? 'Das Rudel hat dich gestellt. Kämpfen oder abdrehen?' : 'Kommst du in Sichtweite, bemerkt dich das Rudel und kommt heran.'),
-    h(
-      'div',
-      { class: 'actions' },
-      met ? h('button', { onclick: () => (closeModal(), retreat(n)) }, 'Abdrehen') : h('button', { onclick: closeModal }, 'Weiterfliegen'),
-      h('button', { class: 'primary', onclick: () => pickFighters(n, enemy, size, met) }, `Kampf (${size} gegen ${n.members.length})`),
-    ),
-  );
-}
-
-/** Kämpfer wählen: so viele wie das Rudel groß ist (höchstens 5), aus den einsatzbereiten ARCs. */
-function pickFighters(n: PackNode, enemy: Placement[], size: number, met = false): void {
-  const s = game();
-  if (ready(s).length === 0) {
-    toast('Keine einsatzbereiten ARCs – zurück zum Hangar');
-    return;
-  }
-  const picked = new Set(suggestFighters(s, size));
-  const draw = () => {
-    const rows = roster(s).map((uid) => {
-      const a = ownedArc(s, uid)!;
-      const def = arcById(a.arcId);
-      const down = isDown(s, uid);
-      const pm = hpPmOf(s, uid);
-      const on = picked.has(uid);
-      const el = h(
-        'div',
-        { class: `card${on ? ' selected' : ''}${down ? ' locked' : ''}` },
-        h(
-          'div',
-          { class: 'grow' },
-          h('div', { class: 'title' }, `${def.name} · ${FRAME_NAMES[a.frame]}`),
-          h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), down ? ' ausgefallen' : ` Leben ${Math.round(pm / 10)} %`),
-          down ? null : h('i', { class: 'hpbar wide' }, h('i', { style: `width:${pm / 10}%` })),
-        ),
-        h('button', {
-          class: on ? 'small' : 'small primary',
-          disabled: down || (!on && picked.size >= size),
-          onclick: () => {
-            if (on) picked.delete(uid);
-            else picked.add(uid);
-            draw();
-          },
-        }, on ? 'Raus' : 'Rein'),
-      );
-      return el;
-    });
-    openModal(
-      h('h3', {}, `Kämpfer wählen (${picked.size}/${size})`),
-      h('p', { class: 'muted' }, 'Leben bleibt im Einsatz beschädigt, der Schild lädt sich voll auf. Repariert wird erst im Hangar.'),
-      h('div', { class: 'list' }, ...rows),
-      h('div', { class: 'actions' }, h('button', { onclick: () => showPack(n, met) }, 'Zurück'), h('button', { class: 'primary', disabled: picked.size === 0, onclick: () => (closeModal(), fight(n, enemy, [...picked])) }, 'Aufstellen')),
-    );
-  };
-  draw();
-}
-
 /** Arena gegen wilde Rudel: Kreis oder Sechseck mit Elektrozaun des Mutterschiffs (3.3, ENTWURF). */
-/** Rudelkämpfe: Sechseck, 9 Felder lang (ENTWURF, 6.12.2026). */
-const PACK_ARENA_SIZE = 9_000;
+/** Rudelkämpfe: Sechseck, 13 Felder lang (7.12.2026: größere ARCs, Aufstellungsfelder 1,5). */
+const PACK_ARENA_SIZE = 13_000;
 
 function packArena(n: PackNode): ArenaDef {
   const def = map!.def;
@@ -341,34 +267,46 @@ function packArena(n: PackNode): ArenaDef {
   return withObstacles(base, h2, def.terrain === 'grove' ? 3 : def.terrain === 'dunes' ? 2 : 0);
 }
 
-function fight(n: PackNode, enemy: Placement[], uids: number[]): void {
+/** Kampf gegen ein Rudel: direkt in die Aufstellung; die Kämpfer werden dort aus dem Aufgebot gestellt (7.12.2026). */
+function fight(n: PackNode): void {
   const s = game();
   const sq = s.squads[s.activeSquad]!;
-  const fielded = uids.map((uid) => sq.formation.find((f) => f.uid === uid)!).filter(Boolean);
-  const mine: Placement[] = fielded.map((f) => {
-    const a = ownedArc(s, f.uid)!;
-    return { arc: arcById(a.arcId), frame: a.frame, col: f.col, row: f.row, hpPm: hpPmOf(s, f.uid) };
+  const enemy = packPlacements(n);
+  const size = Math.min(FIGHT_MAX, n.members.length);
+  const slotOf = (uid: number) => sq.formation.find((f) => f.uid === uid)!;
+  const roster: RosterArc[] = ready(s).map((uid) => {
+    const a = ownedArc(s, uid)!;
+    const f = slotOf(uid);
+    return { key: uid, arc: arcById(a.arcId), frame: a.frame, hpPm: hpPmOf(s, uid), col: f.col, row: f.row };
   });
   active = false;
   $('terrain').hidden = true;
   openBattle({
-    mine,
+    mine: [],
     enemy,
+    roster,
+    fielded: suggestFighters(s, size),
+    fieldMax: size,
+    locked: true,
     wild: true,
     arena: packArena(n),
     rebondReady: s.catch.rebondCooldown === 0,
     title: `${map!.def.name} · ${n.alpha ? 'Kern-Rudel' : 'Rudel'}`,
-    onFormation: (placed) => {
+    onFormation: (placed, keys) => {
+      // Gestellte Felder in die Squad-Formation übernehmen (belegte Felder tauschen)
       placed.forEach((m, i) => {
-        const slot = fielded[i];
-        if (slot) {
-          slot.col = m.col;
-          slot.row = m.row;
+        const slot = slotOf(keys[i]!);
+        const other = sq.formation.find((f) => f !== slot && f.col === m.col && f.row === m.row);
+        if (other) {
+          other.col = slot.col;
+          other.row = slot.row;
         }
+        slot.col = m.col;
+        slot.row = m.row;
       });
       save();
     },
-    onEnd: ({ battle, usedRebond, retreated }) => {
+    onEnd: ({ battle, usedRebond, retreated, keys }) => {
       if (retreated) {
         showTerrain();
         retreat(n);
@@ -379,7 +317,7 @@ function fight(n: PackNode, enemy: Placement[], uids: number[]): void {
       const mineUnits = battle.units.filter((u) => u.side === 0);
       recordFight(
         s,
-        mineUnits.map((u, i) => ({ uid: fielded[i]!.uid, alive: u.alive, hpPm: Math.trunc((Math.max(0, u.hp) * 1000) / (u.maxHp * 1000)) })),
+        mineUnits.map((u, i) => ({ uid: keys[i]!, alive: u.alive, hpPm: Math.trunc((Math.max(0, u.hp) * 1000) / (u.maxHp * 1000)) })),
       );
       const packRefs = n.members.map((m) => ({ ...m }));
       const shutDown = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id, frame: u.frame }));

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>xARC · ARC-Galerie</title>
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      #labels { position: fixed; inset: 0; pointer-events: none; }
+      .g-label { position: absolute; left: 0; top: 0; font-size: 11px; line-height: 14px; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--ground) 80%, transparent); padding: 0 4px; }
+      .g-panel { position: fixed; left: 8px; right: 8px; bottom: var(--safe-bottom); display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+      .g-panel > div { display: flex; gap: 4px; }
+      .g-panel button { padding: 6px 10px; font-size: 13px; }
+      #g-total { position: fixed; top: var(--safe-top); left: 0; right: 0; text-align: center; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="labels"></div>
+    <div id="g-total"></div>
+    <div class="g-panel">
+      <div id="g-frame"></div>
+      <div id="g-lod"></div>
+      <div id="g-spin"></div>
+      <div><button id="g-fire">Angriff</button><button id="g-ability">Fähigkeit</button></div>
+    </div>
+    <script type="module" src="/src/galerie.ts"></script>
+  </body>
+</html>

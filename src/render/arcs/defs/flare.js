@@ -1,4 +1,4 @@
-// Flare – Referenzmodell aus dem ARC-Designsystem (Seite „Flare“) · Stilfassung 2 (design/arc-modelle/defs/flare-neu.js), Look abgenommen.
+// Flare – Referenzmodell aus dem ARC-Designsystem (Seite „Flare“) · Stilfassung 2, Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {

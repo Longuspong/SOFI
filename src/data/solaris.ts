@@ -9,7 +9,7 @@ export const BASTION: TypeDef = {
   id: 'bastion',
   name: 'Bastion',
   arcClass: 'frontliner',
-  radius: 460, // PH: sehr breit
+  radius: 690, // PH: sehr breit
   passive: { kind: 'shieldWall', radius: 2000, sharePm: 250 }, // PH: Radius 2 Felder
   targeting: { kind: 'nearest' },
   movement: { kind: 'advance' }, // PH: "zwischen Gegner und Backline" folgt später
@@ -19,7 +19,7 @@ export const WARDEN: TypeDef = {
   id: 'warden',
   name: 'Warden',
   arcClass: 'frontliner',
-  radius: 380,
+  radius: 570,
   passive: { kind: 'binding', boostPm: 200 },
   targeting: { kind: 'dangerousMelee' },
   movement: { kind: 'advance' },
@@ -29,7 +29,7 @@ export const HELIOSTAT: TypeDef = {
   id: 'heliostat',
   name: 'Heliostat',
   arcClass: 'dps',
-  radius: 340,
+  radius: 510,
   passive: { kind: 'heatUp', perSecondPm: 50, maxPm: 400 },
   targeting: { kind: 'mostIntegrity' },
   movement: { kind: 'maxRange' },
@@ -39,7 +39,7 @@ export const CONDUIT: TypeDef = {
   id: 'conduit',
   name: 'Conduit',
   arcClass: 'dps',
-  radius: 320,
+  radius: 480,
   passive: { kind: 'conduction', perStatus: 1, maxExtra: 3 },
   targeting: { kind: 'mostClustered', radius: 2000 },
   movement: { kind: 'maxRange' },
@@ -49,7 +49,7 @@ export const MEDIC: TypeDef = {
   id: 'medic',
   name: 'Medic',
   arcClass: 'support',
-  radius: 340,
+  radius: 510,
   passive: { kind: 'periodicRepair', intervalMs: 4000, amount: 60 },
   targeting: { kind: 'nearest' },
   movement: { kind: 'behindFront' },
@@ -59,7 +59,7 @@ export const PULSAR: TypeDef = {
   id: 'pulsar',
   name: 'Pulsar',
   arcClass: 'support',
-  radius: 360,
+  radius: 540,
   passive: { kind: 'pulseCharge', intervalMs: 6000, radius: 3000, attack: 1, timeMs: 1000, combat: 10 },
   targeting: { kind: 'nearest' },
   movement: { kind: 'nearAllies' },

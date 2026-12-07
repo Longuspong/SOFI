@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototyp Lebensleiste</title>
+<style>
+  :root { --ink:#1f2a44; --muted:#5a6480; --ground:#fdf8ef; --line:#e2d8c6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font:14px/1.4 system-ui, sans-serif; padding:14px; }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:15px; margin:18px 0 6px; }
+  p.note { color:var(--muted); margin:0 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:12px; }
+  .card { background:#fff; border:2px solid var(--ink); padding:10px; }
+  .card b { display:block; margin-bottom:4px; }
+  .card small { color:var(--muted); display:block; margin-top:4px; }
+  .row { display:flex; align-items:flex-end; gap:16px; }
+  .ctrl { display:grid; grid-template-columns:130px 1fr 46px; gap:6px 8px; align-items:center; max-width:520px; }
+  .ctrl select, .ctrl input { width:100%; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; } .chips label { white-space:nowrap; } .ctrl .chips input[type=checkbox] { width:auto; } .ctrl .chips input[type=number] { width:44px; }
+  .legend td { padding:2px 8px 2px 0; vertical-align:top; }
+</style>
+</head>
+<body>
+<h1>Prototyp Lebensleiste</h1>
+<p class="note">Nach der Skizze vom 7.12.2026. Oben groß zum Prüfen, darunter etwa in Spielgröße. Werte sind die echten Lebens- und Schildwerte der ARCs.</p>
+
+<h2>Zum Ausprobieren</h2>
+<div class="row" style="flex-wrap:wrap">
+  <div class="card" style="min-width:300px"><div id="live-big"></div><div id="live-small" style="margin-top:8px"></div><small id="live-info"></small></div>
+  <div class="ctrl" id="ctrl">
+    <label>ARC</label><select id="arc"></select><span></span>
+    <label>Seite</label><select id="side"><option value="p">Spieler</option><option value="e">Gegner</option></select><span></span>
+    <label>HP je Strich</label><select id="per"><option selected>25</option><option>50</option><option>100</option><option>250</option><option>500</option></select><span></span>
+    <label>Leben</label><input id="hp" type="range" min="0" max="100" value="100" /><span id="hp-v"></span>
+    <label>Schild</label><input id="sp" type="range" min="0" max="100" value="100" /><span id="sp-v"></span>
+    <label>Overshield</label><input id="os" type="range" min="0" max="100" value="80" /><span id="os-v"></span>
+    <label>Puls</label><input id="pu" type="range" min="0" max="100" value="60" /><span id="pu-v"></span>
+    <label>Zustände</label>
+    <div class="chips" style="grid-column:span 2">
+      <label><input type="checkbox" id="st-fire" checked /> Burnout</label>
+      <input type="number" id="st-fire-n" min="1" max="9" value="1" style="width:40px" />
+      <label><input type="checkbox" id="st-frost" /> Frost</label>
+      <label><input type="checkbox" id="st-virus" /> Virus</label>
+      <label><input type="checkbox" id="st-cc" checked /> Kontrolle „!“</label>
+    </div>
+  </div>
+</div>
+
+<h2>Beispiele</h2>
+<div class="grid" id="examples"></div>
+<p class="note">Je Beispiel oben groß, darunter etwa in Spielgröße.</p>
+
+<h2>Lesehilfe</h2>
+<table class="legend">
+  <tr><td><b>HP</b></td><td>links, Spieler blau, Gegner rot. Feine Striche: je Strich die eingestellte Menge Leben.</td></tr>
+  <tr><td><b>Schild</b></td><td>rechts daneben, immer hellblau. Die Längen von HP und Schild teilen sich die feste Gesamtlänge im Verhältnis von max. Leben zu max. Schild.</td></tr>
+  <tr><td><b>Overshield</b></td><td>dunkler Rahmen um die Schild-Leiste. Füllt sich mittig links beginnend gleichmäßig nach oben und unten, dann oben und unten von links nach rechts. Voll (+50 % der max. SP) = ganzer Rahmen.</td></tr>
+  <tr><td><b>Schild leer</b></td><td>der Rahmen der Schild-Leiste verschwindet, nur der leere Platz bleibt.</td></tr>
+  <tr><td><b>Zustände</b></td><td>oben auf der HP-Leiste: Elemente nebeneinander mit Stapelzahl, „!“ für alle Kontrolleffekte.</td></tr>
+  <tr><td><b>Puls</b></td><td>unten: Segmente (Attackpuls) oder Leiste (Time- und Combatpuls).</td></tr>
+</table>
+
+<script>
+const C = {
+  ink:'#1f2a44', empty:'#5a6480', ground:'#fdf8ef', shield:'#29b6d8', player:'#2563d9', enemy:'#c43d3d',
+  white:'#ffffff', time:'#7b61d1', ready:'#ffc21a',
+  fire:'#e8452c', frost:'#9fdcf0', virus:'#86c33b',
+};
+// echte Werte (Leben, Schild, Puls) aus den Spieldaten vom 7.12.2026
+const ARCS = [
+  ['Molok Heavy', 2400, 600, {k:'combat'}], ['Molok Balanced', 1500, 1000, {k:'combat'}], ['Molok Assault', 840, 1260, {k:'combat'}],
+  ['Kingx Heavy', 1920, 480, {k:'attack', n:5}], ['Kingx Balanced', 1200, 800, {k:'attack', n:5}], ['Kingx Assault', 680, 1020, {k:'attack', n:5}],
+  ['Kaliber Heavy', 1000, 250, {k:'attack', n:4}], ['Kaliber Balanced', 600, 400, {k:'attack', n:4}], ['Kaliber Assault', 320, 480, {k:'attack', n:4}],
+  ['Hysterio Balanced', 600, 400, {k:'time'}], ['Trombus Balanced', 1050, 700, {k:'time'}], ['Rotor Assault', 600, 900, {k:'attack', n:6}],
+  ['Baobab Heavy', 2400, 600, {k:'time'}], ['Tendril Balanced', 1440, 960, {k:'attack', n:4}], ['Flare Assault', 280, 420, {k:'time'}],
+];
+
+/** Leiste als SVG. s = Zoom (Pixel je Einheit), Gesamtbreite 100 Einheiten. */
+function barSvg(o, s) {
+  const W = 100, H = 11, PH = 6, GAP = 2.5, B = 1.2, OSW = 2.2, ICON = 9;
+  const top = ICON * 0.55 + OSW + 1;           // Platz für Symbole und Overshield oben
+  const yI = top, yP = yI + H + GAP + OSW;     // Integrität, Puls
+  const total = yP + PH + 2;
+  const hpW = Math.max(6, W * o.maxHp / (o.maxHp + o.maxSp));
+  const gap = 2.5;
+  const spX = hpW + gap, spW = W - spX;
+  const team = o.side === 'e' ? C.enemy : C.player;
+  let g = '';
+  // HP: dunkler Grund, Füllung, Striche, Rahmen
+  g += `<rect x="0" y="${yI}" width="${hpW}" height="${H}" fill="${C.empty}"/>`;
+  g += `<rect x="0" y="${yI}" width="${hpW * o.hp}" height="${H}" fill="${team}"/>`;
+  const n = Math.floor((o.maxHp - 1) / o.per);
+  const sw = Math.max(0.25, Math.min(0.8, hpW / (n + 1) * 0.25));
+  for (let i = 1; i <= n; i++) {
+    const x = hpW * (i * o.per) / o.maxHp;
+    const major = o.per * i % 1000 === 0 && o.per < 500;
+    g += `<rect x="${x - sw / 2}" y="${yI + (major ? 0 : H * 0.35)}" width="${sw}" height="${major ? H : H * 0.65}" fill="${C.ink}" opacity="${major ? 0.9 : 0.75}"/>`;
+  }
+  g += `<rect x="0" y="${yI}" width="${hpW}" height="${H}" fill="none" stroke="${C.ink}" stroke-width="${B}"/>`;
+  // Schild
+  g += `<rect x="${spX}" y="${yI}" width="${spW}" height="${H}" fill="${C.empty}" opacity="${o.sp > 0 ? 1 : 0.35}"/>`;
+  if (o.sp > 0) {
+    g += `<rect x="${spX}" y="${yI}" width="${spW * o.sp}" height="${H}" fill="${C.shield}"/>`;
+    g += `<rect x="${spX}" y="${yI}" width="${spW}" height="${H}" fill="none" stroke="${C.ink}" stroke-width="${B}"/>`;
+  }
+  // Overshield: zwei Hälften, beginnen mittig links, laufen nach oben bzw. unten und dann nach rechts
+  if (o.os > 0 && o.sp >= 1) {
+    const d = OSW / 2 + B / 2 + 0.6;
+    const x0 = spX - d, x1 = spX + spW + d, y0 = yI - d, y1 = yI + H + d, ym = yI + H / 2;
+    const up = `M${x0} ${ym} L${x0} ${y0} L${x1} ${y0} L${x1} ${ym}`;
+    const dn = `M${x0} ${ym} L${x0} ${y1} L${x1} ${y1} L${x1} ${ym}`;
+    const len = (ym - y0) + (x1 - x0) + (ym - y0);
+    for (const p of [up, dn]) g += `<path d="${p}" fill="none" stroke="${C.ink}" stroke-width="${OSW}" stroke-linecap="butt" stroke-dasharray="${len * o.os} ${len}"/>`;
+  }
+  // Puls
+  const p = o.pulse;
+  if (p.k === 'attack') {
+    const sg = 1.4, segW = (W - sg * (p.n - 1)) / p.n, k = Math.round(o.pu * p.n);
+    for (let i = 0; i < p.n; i++) g += `<rect x="${i * (segW + sg)}" y="${yP}" width="${segW}" height="${PH}" fill="${i < k ? C.white : C.empty}" stroke="${C.ink}" stroke-width="${B * 0.8}"/>`;
+  } else {
+    const col = p.k === 'time' ? C.time : C.white;
+    g += `<rect x="0" y="${yP}" width="${W}" height="${PH}" fill="${p.k === 'time' ? C.ground : C.empty}"/>`;
+    const fw = W * o.pu;
+    g += `<rect x="${p.k === 'time' ? W - fw : 0}" y="${yP}" width="${fw}" height="${PH}" fill="${col}"/>`;
+    g += `<rect x="0" y="${yP}" width="${W}" height="${PH}" fill="none" stroke="${C.ink}" stroke-width="${B * 0.8}"/>`;
+  }
+  // Zustände: oben auf der HP-Leiste, links beginnend
+  let ix = 1;
+  const cy = yI - 0.5;
+  for (const st of o.status) {
+    if (st.k === 'cc') {
+      g += `<g transform="translate(${ix + ICON / 2},${cy})"><path d="M0 ${-ICON / 2 - 0.5} L${ICON / 2 + 0.5} ${ICON / 2 - 0.5} L${-ICON / 2 - 0.5} ${ICON / 2 - 0.5}Z" fill="${C.ready}" stroke="${C.ink}" stroke-width="0.9" stroke-linejoin="round"/><text y="${ICON / 2 - 1.6}" text-anchor="middle" font-size="${ICON * 0.8}" font-weight="900" fill="${C.ink}">!</text></g>`;
+      ix += ICON + 1.5;
+      continue;
+    }
+    const col = C[st.k];
+    g += `<circle cx="${ix + ICON / 2}" cy="${cy}" r="${ICON / 2}" fill="${col}" stroke="${C.ink}" stroke-width="0.9"/>`;
+    g += `<text x="${ix + ICON / 2}" y="${cy + ICON * 0.3}" text-anchor="middle" font-size="${ICON * 0.78}" font-weight="900" fill="${st.k === 'frost' ? C.ink : '#fff'}" stroke="${C.ink}" stroke-width="${st.k === 'frost' ? 0 : 0.35}" paint-order="stroke">${st.n}</text>`;
+    ix += ICON + 1.5;
+  }
+  const pad = 3 + OSW;
+  const vb = `${-pad} ${-pad} ${W + 2 * pad} ${total + 2 * pad}`;
+  return `<svg viewBox="${vb}" width="${(W + 2 * pad) * s}" height="${(total + 2 * pad) * s}" style="display:block;overflow:visible">${g}</svg>`;
+}
+
+const EX = [
+  { t:'Deine Skizze: Kingx Balanced', d:'fast voller Overshield, volles Leben, Attackpuls 3/5, 1× Burnout, betäubt', a:4, hp:1, sp:1, os:0.9, pu:0.6, st:[{k:'fire',n:1},{k:'cc'}] },
+  { t:'Molok Heavy, angeschlagen', d:'viel Leben, wenig Schild, Combatpuls halb', a:0, hp:0.55, sp:0.4, os:0, pu:0.5, st:[] },
+  { t:'Molok Assault', d:'wenig Leben, viel Schild, Overshield ein Drittel', a:2, hp:1, sp:1, os:0.33, pu:0.2, st:[] },
+  { t:'Kaliber Assault, Gegner', d:'Glaskanone, Schild leer, 2× Frost', a:8, side:'e', hp:0.7, sp:0, os:0, pu:0.75, st:[{k:'frost',n:2}] },
+  { t:'Baobab Heavy, Gegner', d:'Timepuls fast voll, Virus 3 + Burnout 1 + Kontrolle', a:12, side:'e', hp:0.85, sp:0.6, os:0, pu:0.85, st:[{k:'virus',n:3},{k:'fire',n:1},{k:'cc'}] },
+  { t:'Flare Assault', d:'kleinster Lebenswert im Spiel (280 HP)', a:14, hp:0.5, sp:0.8, os:0, pu:0.4, st:[] },
+];
+
+const per = () => Number(document.getElementById('per').value);
+function opts(e) {
+  const [, maxHp, maxSp, pulse] = ARCS[e.a];
+  return { maxHp, maxSp, pulse, side: e.side || 'p', hp: e.hp, sp: e.sp, os: e.os, pu: e.pu, status: e.st, per: per() };
+}
+function renderExamples() {
+  document.getElementById('examples').innerHTML = EX.map((e) => {
+    const o = opts(e);
+    return `<div class="card"><b>${e.t}</b>${barSvg(o, 2.4)}<div style="margin-top:6px">${barSvg(o, 0.7)}</div><small>${e.d} · ${o.maxHp} HP / ${o.maxSp} SP · ${Math.floor((o.maxHp - 1) / o.per)} Striche</small></div>`;
+  }).join('');
+}
+
+const $ = (id) => document.getElementById(id);
+$('arc').innerHTML = ARCS.map((a, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${a[0]} · ${a[1]} HP / ${a[2]} SP</option>`).join('');
+function renderLive() {
+  const st = [];
+  if ($('st-fire').checked) st.push({ k: 'fire', n: Number($('st-fire-n').value) || 1 });
+  if ($('st-frost').checked) st.push({ k: 'frost', n: 1 });
+  if ($('st-virus').checked) st.push({ k: 'virus', n: 1 });
+  if ($('st-cc').checked) st.push({ k: 'cc' });
+  const e = { a: Number($('arc').value), side: $('side').value, hp: $('hp').value / 100, sp: $('sp').value / 100, os: $('os').value / 100, pu: $('pu').value / 100, st };
+  const o = opts(e);
+  for (const k of ['hp', 'sp', 'os', 'pu']) $(k + '-v').textContent = $(k).value + ' %';
+  $('live-big').innerHTML = barSvg(o, 3.2);
+  $('live-small').innerHTML = barSvg(o, 0.7);
+  $('live-info').textContent = `${Math.floor((o.maxHp - 1) / o.per)} Striche · Overshield wirkt nur bei vollem Schild`;
+  renderExamples();
+}
+document.querySelectorAll('#ctrl input, #ctrl select').forEach((el) => el.addEventListener('input', renderLive));
+renderLive();
+</script>
+</body>
+</html>

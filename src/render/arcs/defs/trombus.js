@@ -1,4 +1,4 @@
-// Trombus – Referenzmodell aus dem ARC-Designsystem (Seite „Trombus“) · Stilfassung 2 (design/arc-modelle/defs/trombus-neu.js), Look abgenommen.
+// Trombus – Referenzmodell aus dem ARC-Designsystem (Seite „Trombus“) · Stilfassung 2, Look abgenommen.
 // Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
 import * as THREE from 'three';
 import {

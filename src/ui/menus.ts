@@ -39,7 +39,7 @@ import { $, closeModal, h, openModal, toast } from './dom';
 import { formationSvg, type CellUnit } from './formation';
 import { ABILITY_NAMES, CLASS_NAMES, costText, FRAME_NAMES, PASSIVE_NAMES } from './labels';
 import { simulatorView, type SimFight } from './simulator';
-import { game, resetGame, save } from './store';
+import { exportSave, game, importSave, resetGame, save } from './store';
 
 export type Tab = 'map' | 'squad' | 'collection' | 'storage' | 'ship' | 'settings';
 let tab: Tab = 'map';
@@ -492,12 +492,38 @@ function shipTab(s: GameState): Node[] {
 
 // ---------- Einstellungen ----------
 
+function pickImportFile(): void {
+  const input = h('input', { type: 'file', accept: '.json,application/json' }) as HTMLInputElement;
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    openModal(
+      h('h3', {}, 'Spielstand laden?'),
+      h('p', {}, `„${file.name}“ ersetzt den aktuellen Spielstand. Tipp: vorher exportieren.`),
+      h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Abbrechen'), h('button', {
+        onclick: () => {
+          const err = importSave(text);
+          closeModal();
+          if (err) toast(err);
+          else {
+            toast('Spielstand geladen.');
+            mapView = 'stars';
+            render();
+          }
+        },
+      }, 'Laden')),
+    );
+  };
+  input.click();
+}
+
 function settingsTab(s: GameState): Node[] {
   return [
     h('h2', {}, 'Kampfsimulator'),
     ...simulatorView((f) => hooks.simFight(f), render),
     h('h2', {}, 'Spielstand'),
-    h('p', { class: 'muted' }, `Kämpfe: ${s.fights} · gespeichert im Browser`),
+    h('p', { class: 'muted' }, `Kämpfe: ${s.fights} · gespeichert im Browser. Exportieren sichert ihn als Datei (Backup, anderes Gerät).`),
     h('button', {
       onclick: () =>
         openModal(
@@ -506,5 +532,7 @@ function settingsTab(s: GameState): Node[] {
           h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Abbrechen'), h('button', { onclick: () => (resetGame(), closeModal(), (mapView = 'stars'), render()) }, 'Zurücksetzen')),
         ),
     }, 'Zurücksetzen'),
+    h('button', { onclick: exportSave }, 'Exportieren'),
+    h('button', { onclick: pickImportFile }, 'Importieren'),
   ];
 }
