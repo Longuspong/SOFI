@@ -90,3 +90,9 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Verworfen: Verankern (Position festhalten), Geröll (Bodenzone) | Verankern ist zu nah an Frost; Geröll braucht ein neues System (Feature-Freeze) |
 | Werte: 3 Stapel, 8 % max. Leben immer direkt aufs Leben, Erschütterung bricht alles ab (Schlag, Strahl, Fähigkeit, Sprung), danach 5 s immun | Nutzer |
 | Terra wird **jetzt schon** in der Simulation umgesetzt (Ausnahme vom Feature-Freeze, Wunsch des Nutzers); noch kein ARC trägt Terra | Element ist fertig, wenn die Fähigkeiten überarbeitet werden |
+
+## 7.12.2026 – Verschieben und Verdrängen
+
+| Entscheidung | Begründung |
+|---|---|
+| Verdrängen (Kollision) ist kein Verschieben: kein Anspringen, keine Neubewertung, kein Abbruch | nur gezielte Effekte (Ziehen, Stoßen) sollen Synergien wie Kingx auslösen (Nutzer) |

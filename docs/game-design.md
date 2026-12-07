@@ -481,7 +481,7 @@ Ergänzende Regeln:
 **Zielwahl [FEST]:**
 - Grundregel (wenn der Typ nichts anderes vorgibt): nächster Gegner; bei Gleichstand der mit dem niedrigsten Leben in Prozent; danach feste Reihenfolge.
 - Ein ARC **bleibt an seinem Ziel**, statt ständig zu wechseln.
-- **Neubewertung bei Ereignissen:** Das Ziel wird neu gewählt, wenn das Ziel stirbt oder unerreichbar wird, wenn der ARC selbst verschoben wird (Push, Pull, Sprung, Teleport), wenn eine Provokation endet oder wenn eine Typ- oder Waffenregel es verlangt (z. B. Stalker springt auf ein Ziel, das er erledigen kann, und bleibt dort). Er läuft nicht zu seinem alten Ziel zurück.
+- **Neubewertung bei Ereignissen:** Das Ziel wird neu gewählt, wenn das Ziel stirbt oder unerreichbar wird, wenn der ARC selbst verschoben wird (Push, Pull, Sprung, Teleport; **nicht** beim Verdrängen durch Kollision [FEST, 7.12.2026]), wenn eine Provokation endet oder wenn eine Typ- oder Waffenregel es verlangt (z. B. Stalker springt auf ein Ziel, das er erledigen kann, und bleibt dort). Er läuft nicht zu seinem alten Ziel zurück.
 
 **Angriffsablauf [FEST]:** Schaden entsteht erst **beim Einschlag**, nicht beim Ausholen.
 ```

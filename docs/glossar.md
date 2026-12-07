@@ -74,6 +74,8 @@
 | **Passive** | **Passive** | Identitätsmechanik des Typs. | FEST |
 | **Waffenmerkmal** | **Weapon Trait** | Zweite, passive Identitätsmechanik, an die Waffe bzw. ihre Fähigkeit gebunden; zusätzlich zur Typ-Passive, erlaubt Synergien (z. B. Kingx: Anspringen, Trombus: Schild nach Bedarf). | ENTWURF |
 | **Anspringen** | **Pounce** | Waffenmerkmal von Kingx: springt auf einen Gegner in der Nähe, der gezogen oder gestoßen wurde. | ENTWURF |
+| **Verschieben** | **Displace** | Gezieltes Versetzen eines ARCs durch einen Effekt (Ziehen, Stoßen, Sprung, Teleport). Löst Neubewertung des Ziels und Anspringen aus. | FEST |
+| **Verdrängen** | – | Wegdrücken durch die Kollision mit einem anderen ARC (z. B. wenn ein gezogener ARC auf ihm landet). **Kein Verschieben:** löst nichts aus. | FEST |
 | **Schild nach Bedarf** | **Shield by Need** | Waffenmerkmal von Trombus: Schildgabe an das Ziel mit der geringsten Integrität (Leben oder Schild), größer je weniger es hat. | ENTWURF |
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
 | **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: schaltet alle wilden ARCs mit höchstens 30 % Integrität ab statt sie zu zerstören (×3 Fangchance). Abklingzeit 10 Kämpfe. | FEST (Werte Platzhalter) |
