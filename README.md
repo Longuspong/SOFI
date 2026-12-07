@@ -23,7 +23,7 @@ npm run balance  # Balancing-Prüfung (Dominanz, Ausreißer)
 
 ## ARC-Galerie
 
-`/galerie.html` (lokal `http://localhost:5173/galerie.html`, auch in der Vercel-Vorschau) zeigt alle zwölf ARC-Modelle aus dem Spiel-Code: Battleframe, Detailstufe, Kampfgröße, Angriff und Fähigkeit.
+`/galerie.html` (lokal `http://localhost:5173/galerie.html`, auch in der Vercel-Vorschau) zeigt alle zwölf ARC-Modelle aus dem Spiel-Code: Battleframe, Detailstufe, Angriff und Fähigkeit.
 
 ## Dokumente
 

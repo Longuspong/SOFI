@@ -5,8 +5,8 @@ import { Rng } from './rng';
 import { contain, edgeClearance, losBlocked, RECT_ARENA, slotPos, type ArenaDef } from './arena';
 
 export const TICK_MS = 50; // 20 Schritte pro Sekunde (5.6)
-export const ARENA_W = 7000; // längliche Arena 7 × 14 Felder (3.3)
-export const ARENA_H = 14000;
+export const ARENA_W = RECT_ARENA.w; // längliche Arena (3.3)
+export const ARENA_H = RECT_ARENA.h;
 export const MELTDOWN_START_MS = 120_000; // 5.6: 120 s (vorher 90 s)
 /** Sicherheitsgrenze nach Beginn der Kernschmelze (die Kurve beendet jeden Kampf deutlich früher). */
 export const TIME_LIMIT_AFTER_MELTDOWN_MS = 180_000;
@@ -535,7 +535,7 @@ function expireAndAuras(b: Battle, now: number): void {
     const v = scaledByPower(src, p.valuePm);
     for (const a of b.units) {
       if (!a.alive || a.side !== src.side) continue;
-      if (dist(a.x, a.y, src.x, src.y) <= p.radius) a.auraAttackSpeedPm = Math.max(a.auraAttackSpeedPm, v);
+      if (dist(a.x, a.y, src.x, src.y) <= p.radius + src.radius) a.auraAttackSpeedPm = Math.max(a.auraAttackSpeedPm, v);
     }
   }
 }
@@ -826,7 +826,7 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
   switch (a.kind) {
     case 'slam': {
       const targets = b.units.filter(
-        (e) => e.alive && e.side !== u.side && dist(u.x, u.y, e.x, e.y) <= a.radius + e.radius,
+        (e) => e.alive && e.side !== u.side && dist(u.x, u.y, e.x, e.y) <= a.radius + u.radius + e.radius,
       );
       if (targets.length === 0) return false;
       for (const e of targets) hits.push(mkHit(u, e, a.damage, w.damageType, 0, 0, false, false, a.tauntMs));
@@ -865,7 +865,7 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
     }
     case 'turbo': {
       for (const al of b.units) {
-        if (!al.alive || al.side !== u.side || dist(u.x, u.y, al.x, al.y) > a.radius) continue;
+        if (!al.alive || al.side !== u.side || dist(u.x, u.y, al.x, al.y) > a.radius + u.radius) continue;
         addBuff(al, 'turbo', 'attackSpeed', scaledByPower(u, a.attackSpeedPm), now + a.durationMs);
         addBuff(al, 'turbo', 'moveSpeed', scaledByPower(u, a.moveSpeedPm), now + a.durationMs);
       }
@@ -992,7 +992,7 @@ function periodicRepair(b: Battle, u: Unit, amount: number, now: number): boolea
 /** Pulsar: lädt die Pulse von Verbündeten im Radius (sich selbst eingeschlossen). */
 function chargePulses(b: Battle, u: Unit, p: Extract<PassiveDef, { kind: 'pulseCharge' }>): void {
   for (const al of b.units) {
-    if (!al.alive || al.side !== u.side || dist(u.x, u.y, al.x, al.y) > p.radius || al.abilityReady) continue;
+    if (!al.alive || al.side !== u.side || dist(u.x, u.y, al.x, al.y) > p.radius + u.radius || al.abilityReady) continue;
     const pulse = al.def.weapon.pulse;
     if (pulse.kind === 'attack') {
       if (b.ms < al.abilityAnimUntilMs) continue;
@@ -1178,7 +1178,7 @@ function shieldWallFor(b: Battle, t: Unit): { wall: Unit; share: number } | null
   for (const w of b.units) {
     const p = w.def.type.passive;
     if (!w.alive || w.hp <= 0 || w.side !== t.side || w.id === t.id || p.kind !== 'shieldWall') continue;
-    if (dist(w.x, w.y, t.x, t.y) > p.radius + t.radius) continue;
+    if (dist(w.x, w.y, t.x, t.y) > p.radius + w.radius + t.radius) continue;
     const share = Math.max(p.sharePm, maxBuff(w, 'wallShare'));
     if (!best || share > best.share) best = { wall: w, share };
   }

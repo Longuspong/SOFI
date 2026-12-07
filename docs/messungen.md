@@ -20,6 +20,12 @@ Budget (Tech-Doc 6): unter 100 Zeichenaufrufe, Dreiecke im Kampf unter 200 k.
 
 Werkzeuge: `npm run balance`, `npm run deaths` (Tech-Doc 4). Siegquoten sind Anteile gewonnener Szenarien innerhalb der eigenen Klasse.
 
+### 7.12.2026 – ARCs in voller Größe
+Kollision ×1,5, Aufstellungsfelder 1,5 Felder, Wirkradien ab Körperrand des Verursachers (3840 Kämpfe):
+- Kampfdauer Median 75 → 80 s, Kernschmelze beendet 9 → 11 % (neuer Befund, Grenze 10 %).
+- Siegquoten: Kaliber 84 → 85 %, Flare 32 → 37 %, Molok 95 → 94 %, Baobab 87 → 80 %, Tendril 84 → 75 %, Kingx 70 → 70 %; Supports ±4.
+- Neuer Befund: Molok ist in allen 128 Szenarien mindestens so gut wie Kingx (Dominanz).
+
 ### 6.12.2026
 - **Balance über die Waffen** (nach den neuen Reichweiten): Ausreißer **Kaliber 84 %** Siegquote (Ø DPS 56 %) und **Flare 32 %**. Kingx in allen Battleframes ca. 30 %, Molok 95 %.
 - **Waffenmerkmale** (Anspringen, Schild nach Bedarf): keine neuen Ausreißer (Trombus 56 → 60 %, Kingx unverändert 70 %).

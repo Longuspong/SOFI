@@ -68,3 +68,14 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | HP-Striche zeigen die absolute Lebensmenge | Leiste ist für alle ARCs gleich lang, die Striche unterscheiden Tank und DPS |
 | Overshield als sich füllender Rahmen um die Schild-Leiste; bei leerem Schild verschwindet der Rahmen | Overshield klar vom normalen Schild getrennt, ohne die Leiste zu verlängern |
 | Status-Symbole oben auf der HP-Leiste, „!“ für alle Kontrolleffekte, Elemente nebeneinander | eine feste Stelle für alle Zustände |
+
+## 7.12.2026 – ARCs in voller Größe
+
+| Entscheidung | Begründung |
+|---|---|
+| ARCs im Kampf in voller Größe (vorher ×0,72), Kollision ×1,5 | ARCs waren auf dem Handy nicht zu erkennen (Kingx, Backline); Kollision etwas größer als das Modell, damit sich Schulterplatten nicht überschneiden (Nutzer) |
+| Aufstellungsfeld 1,5 Felder statt 1; „1 Feld“ bleibt die Längeneinheit | Reichweiten und Tempo bleiben unverändert (keine Balancing-Werte geändert); nur die Aufstellung braucht mehr Platz |
+| Wirkradien (Stanzschlag, Auren, Turbo, Puls-Ladung, Schutzwall) zählen ab dem Körperrand des Verursachers | sonst hätten größere Körper die Flächen faktisch verkleinert (Stanzschlag traf den Nahkampfgegner nicht mehr) – ENTWURF, Nutzer bestätigt |
+| Arena für Rudelkämpfe 13 Felder (Simulator 12/13/14/16) | Platz für die größeren Aufstellungsfelder |
+| Kamera: im Kampf enger (0,9 Rand, mind. 4,5 Felder), in der Aufstellung beide Aufstellungsbereiche statt der ganzen Arena | ARCs gut erkennbar |
+| Lebensleiste nach Skizze im Spiel, 1 Strich je 25 HP, Gegner-HP rot | Wunsch des Nutzers |

@@ -26,7 +26,7 @@ export interface SimConfig {
   encounter: Encounter;
 }
 
-const KEY = 'arc-sim-config-v2';
+const KEY = 'arc-sim-config-v3';
 const DEFAULTS: SimConfig = {
   mine: 'f10',
   mineCount: 5,
@@ -37,7 +37,7 @@ const DEFAULTS: SimConfig = {
   wild: true,
   wearPct: 30,
   shape: 'hex',
-  size: 9,
+  size: 13,
   obstacles: 0,
   encounter: 'frontal',
 };
@@ -72,7 +72,7 @@ const ENCOUNTER_INFO: Record<Encounter, string> = {
   hinterhalt: 'Du stehst in der Mitte, der Gegner rundherum.',
   gemenge: 'Beide Seiten abwechselnd in Tortenstücken – sofort Nahkontakt.',
 };
-const SHAPE_NAMES: Record<ArenaShape, string> = { rect: 'Rechteck 7 × 14', circle: 'Kreis', hex: 'Sechseck' };
+const SHAPE_NAMES: Record<ArenaShape, string> = { rect: 'Rechteck', circle: 'Kreis', hex: 'Sechseck' };
 const FRAMES: FramePick[] = ['balanced', 'heavy', 'assault', 'mixed'];
 const FRAME_ORDER: Battleframe[] = ['heavy', 'balanced', 'assault'];
 
@@ -167,7 +167,7 @@ export function simulatorView(start: (f: SimFight) => void, rerender: () => void
   out.push(
     seg('Arena', (['hex', 'rect'] as ArenaShape[]).map((s) => [s, SHAPE_NAMES[s]] as [ArenaShape, string]), c.shape, (v) => set({ shape: v }), rerender),
   );
-  if (c.shape !== 'rect') out.push(seg('Größe (Felder)', [9, 10, 12, 14].map((n) => [n, String(n)] as [number, string]), c.size, (v) => set({ size: v }), rerender));
+  if (c.shape !== 'rect') out.push(seg('Größe (Felder)', [12, 13, 14, 16].map((n) => [n, String(n)] as [number, string]), c.size, (v) => set({ size: v }), rerender));
   out.push(seg('Hindernisse', [[0, 'Keine'], [3, 'Wenige'], [6, 'Viele']], c.obstacles, (v) => set({ obstacles: v }), rerender));
   // Experimentell (Review C4): bleibt zum Ausprobieren, wird nicht weiterentwickelt und kommt nicht ins Spiel
   const exp = h(

@@ -135,10 +135,10 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 **Spielfeld [FEST]: Mischform.**
 - **Aufstellung auf einem Hexraster** im eigenen Aufstellungsbereich (unten, Hochformat; Gegner oben).
 - **Im Kampf freie Bewegung** auf einer kontinuierlichen Fläche. Das Raster verschwindet nach der Aufstellung.
-- Jeder ARC hat einen **Kollisionskreis** (Radius kommt vom **Typ**, passend zum Körperbau; der Battleframe ändert nur die Modellgröße, nicht die Kollision). ARCs überlappen nie; ein einfaches, deterministisches Ausweichverhalten hält sie auseinander. Positionen werden intern ganzzahlig gerechnet, ohne Physik-Engine.
+- Jeder ARC hat einen **Kollisionskreis** (Radius kommt vom **Typ**, passend zum Körperbau; der Battleframe ändert nur die Modellgröße, nicht die Kollision). **[ENTWURF, 7.12.2026]** ARCs werden im Kampf in voller Größe gezeigt (vorher ×0,72); die Kollision ist deshalb ×1,5 gewachsen (0,48–0,69 Felder), etwas mehr als das Modell, damit sich Schulterplatten nicht überschneiden. ARCs überlappen nie; ein einfaches, deterministisches Ausweichverhalten hält sie auseinander. Positionen werden intern ganzzahlig gerechnet, ohne Physik-Engine.
 - Grund: Ein reines Hexraster wäre zu starr (Bewegung nur in ganzen Feldern, Positionierung zu grob, Flächenschaden würde feldgenau bestrafen).
 
-**Längeneinheit [FEST]:** **1 Feld** = Breite eines Hexfelds der Aufstellung. Reichweiten, Radien und Bewegungstempo werden in Feldern angegeben und im freien Raum als Abstand gemessen. Es gibt kein unsichtbares Raster im Kampf.
+**Längeneinheit [FEST, angepasst 7.12.2026]:** **1 Feld** ist die Längeneinheit (bis 7.12.2026 = Breite eines Hexfelds der Aufstellung). Seit den größeren ARCs ist ein **Aufstellungsfeld 1,5 Felder** breit (`SLOT` in `arena.ts`); Reichweiten und Tempo sind unverändert in Feldern. Reichweiten, Radien und Bewegungstempo werden in Feldern angegeben und im freien Raum als Abstand gemessen. Es gibt kein unsichtbares Raster im Kampf.
 
 **Arenen [ENTWURF]:**
 - Feste Arenen, Form abhängig vom Terrain: **länglich** (Fernkampf, Richtwert 7 × 14 Felder), **rund** (Skirmish, Richtwert 11 Felder Durchmesser). Später auch mit Hindernissen.
@@ -736,11 +736,12 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 | Zustände | am Modell sichtbar (Bulwark-Platten schließen sich, Berserker-Schlitze glühen, Sniper-Ziellinie zeigt das Ziel) |
 
 **Leisten über dem ARC im Kampf [ENTWURF, 6.12.2026, zur Ansicht umgesetzt]:**
-- **Integritätsleiste nach Skizze des Nutzers [ENTWURF, 7.12.2026, ersetzt die zwei getrennten Balken vom 6.12.]:**
+- **Integritätsleiste nach Skizze des Nutzers [ENTWURF, 7.12.2026, im Spiel umgesetzt; ersetzt die zwei getrennten Balken vom 6.12.]:**
   - **Eine Leiste mit fester Gesamtlänge** (gleich für alle ARCs). Links die **HP-Leiste** (Spieler **blau**, Gegner **rot**), rechts daneben die **Schild-Leiste** (immer **hellblau**). Die Längen teilen sich die Gesamtlänge im Verhältnis von max. HP zu max. SP: viel Schild = lange hellblaue Leiste, wenig Schild = kurze. Fehlender Anteil bleibt dunkel.
-  - **HP-Striche:** feine Trennstriche in der HP-Leiste, mehr Striche = mehr Leben (Vorschlag: 1 Strich je 500 HP, siehe offene Punkte). Damit ist die absolute Lebensmenge trotz gleicher Leistenlänge ablesbar.
+  - **HP-Striche:** feine Trennstriche in der HP-Leiste, mehr Striche = mehr Leben: **1 Strich je 25 HP** (Wunsch des Nutzers, `HP_PER_TICK`), jeder 1 000. Strich voll hoch. Damit ist die absolute Lebensmenge trotz gleicher Leistenlänge ablesbar.
   - **Overshield:** ein **dunkler Rahmen um die Schild-Leiste**, der sich auflädt, wenn der Schild voll ist und trotzdem Schildgabe kommt (nicht durch Schildregeneration). Voller Overshield (+50 % der max. SP) = fast vollständig umlaufender Rahmen. Wird der Overshield abgebaut, schrumpft der Rahmen wieder.
   - **Schild leer:** Der Rahmen der Schild-Leiste verschwindet; kommt wieder Schild, erscheint er wieder, entsprechend gefüllt.
+  - **Stil:** Rahmen in Tinte mit Fasen oben links (Leben) und unten rechts (Puls) wie die Bedienelemente; Gegner-HP rot (`danger`), der Bodenring bleibt in Teamfarbe.
   - **Status-Symbole sitzen oben auf der HP-Leiste:** Element-Zustände nebeneinander (mit Stapelzahl, z. B. 1 Burnout), dazu ein **„!“ für alle Kontrolleffekte** (Betäubung, Rückstoß, Knockback, Freeze, EMP …).
 - **Darunter: der Puls** in der Anzeige aus 5.3 (Segmente oder Leiste): Attackpuls als weiße Segmente, Combatpuls als weiße Leiste (beide von links nach rechts, auf dunklem Grund), Timepuls als lila Leiste, die sich von rechts nach links füllt (`pulse-time`). **Volle Leiste:** siehe 5.3.
 - Die Leisten drehen sich immer zur Kamera und stehen knapp über dem Modell.
@@ -750,8 +751,8 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Die Kämpfe selbst (Ablauf, Gefühl).
 - Optische Hürden: Wann ein ARC eine **Fähigkeit** einsetzt, ist schwer zu erkennen; ebenso **Reparatur** und andere Fähigkeitswirkungen. (Erledigt 6.12.2026: Trombus' **Schildgabe** umhüllt den ganzen ARC und wandert mit ihm.)
 - **Dauer der Fähigkeits-Animationen bestätigen** (siehe 5.3): Molok 1,5 s · Tendril 1,3 s · Trombus 1,2 s · Flare, Chlora 1,0 s · Kaliber 0,9 s · Bloom 0,8 s · Zenith 0,55 s · Kingx, Rotor, Baobab 0,4 s · Hysterio = Strahldauer. Folge prüfen: Molok und Hysterio verlieren dadurch am meisten Angriffszeit.
-- **Leisten über dem ARC** (Abschnitt oben, [ENTWURF 7.12.2026]): offen sind HP je Strich, Laufrichtung des Overshield-Rahmens und Platz für viele Status-Symbole.
-- **Technik, offen:** manche Modelle sind größer als ihr Kollisionsradius. (Draw-Calls sind seit 7.12.2026 zusammengefasst, siehe `messungen.md`; die Balance-Prüfung gibt es: `npm run balance`.)
+- **Leisten über dem ARC** (Abschnitt oben, [ENTWURF 7.12.2026], im Spiel): ansehen; offen sind HP je Strich (25 ergibt bei Molok Heavy 95 Striche) und Platz für mehr als 3 Status-Symbole.
+- **Technik:** Modelle und Kollision passen seit 7.12.2026 zusammen (volle Größe, Kollision ×1,5). (Draw-Calls sind seit 7.12.2026 zusammengefasst, siehe `messungen.md`; die Balance-Prüfung gibt es: `npm run balance`.)
 - **Balance über die Waffen:** Reichweiten bleiben bei den Richtwerten (5.x Klassen-Schablonen), angepasst wird an den Waffen; das macht der Nutzer beim Balancing-Durchgang aller ARCs. Aktuelle Siegquoten: `messungen.md`.
 - **Ausweichen bei Gefahr** im Spiel ansehen: Platzhalter 2 Felder Gefahrenabstand und halbes Tempo bestätigen oder anpassen.
 - **Supports:** später ggf. Nahkampfwaffen statt Reichweite 3.

@@ -256,8 +256,8 @@ function packPlacements(n: PackNode): Placement[] {
 }
 
 /** Arena gegen wilde Rudel: Kreis oder Sechseck mit Elektrozaun des Mutterschiffs (3.3, ENTWURF). */
-/** Rudelkämpfe: Sechseck, 9 Felder lang (ENTWURF, 6.12.2026). */
-const PACK_ARENA_SIZE = 9_000;
+/** Rudelkämpfe: Sechseck, 13 Felder lang (7.12.2026: größere ARCs, Aufstellungsfelder 1,5). */
+const PACK_ARENA_SIZE = 13_000;
 
 function packArena(n: PackNode): ArenaDef {
   const def = map!.def;

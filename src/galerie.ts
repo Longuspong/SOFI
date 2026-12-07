@@ -1,5 +1,5 @@
 // ARC-Galerie (Review C5): alle Modelle aus dem Spiel-Code (`src/render/arcs`), keine eigene Kopie.
-// Aufruf: /galerie.html. Schalter: Battleframe, Detailstufe (Hangar = LOD0, Kampf = LOD1), Größe,
+// Aufruf: /galerie.html. Schalter: Battleframe, Detailstufe (Hangar = LOD0, Kampf = LOD1),
 // Drehen, Angriff, Fähigkeit. Zum Prüfen von Look und Animationen, nicht Teil des Spiels.
 import * as THREE from 'three';
 import { hex } from './design/palette';
@@ -10,10 +10,8 @@ const ORDER = ['f10-molok', 'f10-kingx', 'f10-kaliber', 'f10-hysterio', 'f10-tro
 const COLS = 3;
 const GAP_X = 2.6;
 const GAP_Z = 3.6;
-/** Kampfgröße wie in arena-view.ts (UNIT_SCALE). */
-const BATTLE_SCALE = 0.72;
 
-const opts = { frame: 'balanced' as Battleframe, lod: 1 as 0 | 1, battleSize: false, spin: true };
+const opts = { frame: 'balanced' as Battleframe, lod: 1 as 0 | 1, spin: true };
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -57,7 +55,7 @@ function build(): void {
     const col = i % COLS;
     const row = Math.floor(i / COLS);
     const base = new THREE.Vector3((col - (COLS - 1) / 2) * GAP_X, 0, (row - (rows() - 1) / 2) * GAP_Z);
-    const rig = new ArcRig(def, opts.frame, { fx, scene, lod: opts.lod, scale: opts.battleSize ? BATTLE_SCALE : 1 });
+    const rig = new ArcRig(def, opts.frame, { fx, scene, lod: opts.lod, scale: 1 });
     rig.setTeamColor(team);
     rig.root.position.copy(base);
     rig.proxy.g.position.copy(base);
@@ -140,10 +138,6 @@ seg('g-frame', [['heavy', 'Heavy'], ['balanced', 'Balanced'], ['assault', 'Assau
 });
 seg('g-lod', [['0', 'Hangar'], ['1', 'Kampf']], () => String(opts.lod), (v) => {
   opts.lod = Number(v) as 0 | 1;
-  build();
-});
-seg('g-size', [['near', 'Nah'], ['battle', 'Kampfgröße']], () => (opts.battleSize ? 'battle' : 'near'), (v) => {
-  opts.battleSize = v === 'battle';
   build();
 });
 seg('g-spin', [['on', 'Drehen'], ['off', 'Stopp']], () => (opts.spin ? 'on' : 'off'), (v) => {

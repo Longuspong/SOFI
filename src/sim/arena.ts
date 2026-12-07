@@ -30,8 +30,8 @@ export interface ArenaDef {
   encounter: Encounter;
 }
 
-/** Bisherige längliche Arena 7 × 14 Felder, frontal, ohne Hindernisse. */
-export const RECT_ARENA: ArenaDef = { shape: 'rect', w: 7000, h: 14000, obstacles: [], fence: false, encounter: 'frontal' };
+/** Bisherige längliche Arena, frontal, ohne Hindernisse: 7 × 14 Aufstellungsfelder (10,5 × 21 Felder). */
+export const RECT_ARENA: ArenaDef = { shape: 'rect', w: 10500, h: 21000, obstacles: [], fence: false, encounter: 'frontal' };
 
 const SQRT3_2 = Math.sqrt(3) / 2;
 /** Kantennormalen des Sechsecks (flache Kante oben und unten). */
@@ -105,17 +105,24 @@ function clamp(v: number, lo: number, hi: number): number {
 
 // ---------- Aufstellungszonen ----------
 
-/** Seitlicher Versatz eines Hexfelds der Aufstellung (−3000 … +3000), Reihe 0 = vorn. */
+/**
+ * Abstand zweier Aufstellungsfelder in Milli-Feldern (7.12.2026: 1,5 statt 1, weil die ARCs
+ * größer dargestellt werden und ihre Kollision mitgewachsen ist).
+ */
+export const SLOT = 1500;
+/** Halbe Breite der Aufstellung (3 Felder Versatz zur Mitte). */
+const HALF = 3 * SLOT;
+/** Seitlicher Versatz eines Hexfelds der Aufstellung (−HALF … +HALF), Reihe 0 = vorn. */
 export function slotLateral(col: number, row: number): number {
-  return col * 1000 + (row % 2 === 1 ? 500 : 0) - 3000;
+  return col * SLOT + (row % 2 === 1 ? SLOT / 2 : 0) - HALF;
 }
-const ROW_DEPTH = 866;
+const ROW_DEPTH = Math.trunc((SLOT * 866) / 1000);
 
 /** Abstand der vordersten Reihe zur Mitte bei frontaler Aufstellung. */
 function frontDist(a: ArenaDef): number {
-  if (a.shape === 'rect') return a.h / 2 - 3000; // 7 × 14: Reihe 0 bei y = 3000 wie bisher
+  if (a.shape === 'rect') return a.h / 2 - 2 * SLOT; // Reihe 0 zwei Aufstellungsfelder vom Rand
   const lim = innerRadius(a) - 600;
-  const back = Math.sqrt(Math.max(0, lim * lim - 3000 * 3000));
+  const back = Math.sqrt(Math.max(0, lim * lim - HALF * HALF));
   return Math.max(1000, Math.trunc(back) - 2 * ROW_DEPTH);
 }
 
@@ -144,7 +151,7 @@ export function slotPos(a: ArenaDef, side: 0 | 1, col: number, row: number, spre
   if (enc === 'zange') {
     if (side === 1) return frontal(row);
     const g = lx < 0 || (lx === 0 && row % 2 === 0 && col < 3) ? -1 : 1;
-    const local = lx - g * 1750;
+    const local = lx - Math.trunc((g * 7 * SLOT) / 4);
     const R = innerRadius(a);
     const ax = cx + g * Math.trunc(R * 0.5);
     const ay = cy - Math.trunc(R * 0.15);
@@ -164,22 +171,22 @@ export function slotPos(a: ArenaDef, side: 0 | 1, col: number, row: number, spre
   if (enc === 'hinterhalt') {
     if (side === 0) {
       // Mitte, vorderste Reihe knapp über der Mitte
-      return { x: cx + Math.trunc(lx * 0.8), y: cy + 900 - row * ROW_DEPTH };
+      return { x: cx + Math.trunc(lx * 0.8), y: cy + Math.trunc((SLOT * 9) / 10) - row * ROW_DEPTH };
     }
     // Rundherum: gleichmäßig nach Einheit verteilt (sonst Spalte → Winkel), vorderste Reihe innen
-    const frac = spread ? (spread.i + 0.5) / spread.n : (lx + 3500) / 7000;
+    const frac = spread ? (spread.i + 0.5) / spread.n : (lx + HALF + SLOT / 2) / (2 * HALF + SLOT);
     const angle = -Math.PI / 2 + frac * Math.PI * 2 + Math.PI / 7;
-    return onRing(a, angle, 700 + (2 - row) * 800);
+    return onRing(a, angle, Math.trunc((SLOT * 7) / 10) + (2 - row) * Math.trunc((SLOT * 8) / 10));
   }
   // Gemenge: sechs Tortenstücke, abwechselnd
   // Gegner: reihum auf die drei Stücke verteilt; eigene Seite: nach Spalte (per Ziehen wählbar)
-  const wedge = side === 1 && spread ? spread.i % 3 : lx < -1000 ? 0 : lx <= 1000 ? 1 : 2;
-  const centerLx = wedge === 0 ? -2250 : wedge === 1 ? 0 : 2250;
+  const wedge = side === 1 && spread ? spread.i % 3 : lx < -SLOT ? 0 : lx <= SLOT ? 1 : 2;
+  const centerLx = wedge === 0 ? -(9 * SLOT) / 4 : wedge === 1 ? 0 : (9 * SLOT) / 4;
   const base = side === 0 ? [210, 330, 90] : [150, 30, 270];
   const ang = (base[wedge]! * Math.PI) / 180;
   const inner = Math.trunc(innerRadius(a) * 0.42);
   const r = inner + row * ROW_DEPTH;
-  const t = side === 1 && spread ? (Math.trunc(spread.i / 3) % 2 === 0 ? -500 : 500) : (lx - centerLx) * 0.9;
+  const t = side === 1 && spread ? (Math.trunc(spread.i / 3) % 2 === 0 ? -SLOT / 2 : SLOT / 2) : (lx - centerLx) * 0.9;
   const ux = Math.cos(ang);
   const uy = Math.sin(ang);
   const sx = (a.w / 2) / innerRadius(a);

@@ -12,10 +12,10 @@ const team = (arcs: ArcDef[], hpPm = 1000): Placement[] =>
 const ENCOUNTERS: Encounter[] = ['frontal', 'ueberfall', 'zange', 'hinterhalt', 'gemenge'];
 
 describe('Arena-Formen (3.3)', () => {
-  it('Rechteck-Arena: Aufstellung wie bisher (Reihe 0 bei y = 3000)', () => {
-    expect(slotPos(RECT_ARENA, 0, 0, 0)).toEqual({ x: 500, y: 3000 });
-    expect(slotPos(RECT_ARENA, 1, 6, 0)).toEqual({ x: 6500, y: 11000 });
-    expect(slotPos(RECT_ARENA, 0, 0, 1)).toEqual({ x: 1000, y: 2134 });
+  it('Rechteck-Arena: Reihe 0 bei y = 3000, Aufstellungsfelder 1,5 Felder auseinander', () => {
+    expect(slotPos(RECT_ARENA, 0, 0, 0)).toEqual({ x: 750, y: 3000 });
+    expect(slotPos(RECT_ARENA, 1, 6, 0)).toEqual({ x: 9750, y: 18000 });
+    expect(slotPos(RECT_ARENA, 0, 0, 1)).toEqual({ x: 1500, y: 1701 });
   });
 
   it('Kreis und Sechseck halten Einheiten innerhalb des Rands', () => {
@@ -31,7 +31,7 @@ describe('Arena-Formen (3.3)', () => {
   });
 
   it('Alle Begegnungsarten: Aufstellungsfelder liegen in der Arena und überlappen nicht', () => {
-    for (const [shape, size] of [['circle', 12_000], ['hex', 12_000], ['hex', 9_000]] as const) {
+    for (const [shape, size] of [['circle', 16_000], ['hex', 16_000], ['hex', 13_000]] as const) {
       for (const enc of ENCOUNTERS) {
         const a = roundArena(shape, size, enc);
         const pts: { x: number; y: number }[] = [];
@@ -45,7 +45,7 @@ describe('Arena-Formen (3.3)', () => {
   });
 
   it('Kämpfe in allen Formen und Begegnungsarten enden deterministisch, niemand verlässt die Arena', () => {
-    for (const [shape, size] of [['circle', 12_000], ['hex', 12_000], ['hex', 9_000], ['rect', 0]] as const) {
+    for (const [shape, size] of [['circle', 16_000], ['hex', 16_000], ['hex', 13_000], ['rect', 0]] as const) {
       for (const enc of ENCOUNTERS) {
         const base = shape === 'rect' ? { ...RECT_ARENA, encounter: enc } : roundArena(shape, size, enc);
         const arena = withObstacles(base, 42, 4);
@@ -104,7 +104,7 @@ describe('Hindernisse', () => {
   });
 
   it('Kein ARC steht je in einem Felsen', () => {
-    const arena = withObstacles(roundArena('hex', 12_000), 7, 6);
+    const arena = withObstacles(roundArena('hex', 16_000), 7, 6);
     expect(arena.obstacles.length).toBeGreaterThan(0);
     const b = createBattle({ seed: 2, arena, sides: [team(FACTORY10.slice(0, 5)), team(SOLARIS.slice(0, 5))] });
     while (!b.outcome) {
