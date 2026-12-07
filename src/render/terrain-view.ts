@@ -3,6 +3,7 @@
 // Nur Darstellung; Inhalte und Wegsuche kommen aus src/meta/world.ts.
 import * as THREE from 'three';
 import { reportRender } from './debug-stats';
+import { rendererFor } from './gl';
 import { hex } from '../design/palette';
 import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SIGHT, TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
 import { arcById } from '../data/index';
@@ -57,7 +58,6 @@ interface NodeView {
 export class TerrainView {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
-  private renderer: THREE.WebGLRenderer;
   private world = new THREE.Group();
   private nodes: NodeView[] = [];
   private ship: THREE.Group;
@@ -85,8 +85,6 @@ export class TerrainView {
   private camX = TERRAIN_W / 2;
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
     this.scene.background = new THREE.Color(0x9fc4e0);
     this.scene.fog = new THREE.Fog(0x9fc4e0, 45, 95);
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x445544, 1.3));
@@ -141,7 +139,6 @@ export class TerrainView {
     const w = window.innerWidth;
     const h = window.innerHeight;
     if (!w || !h) return;
-    this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -568,15 +565,17 @@ export class TerrainView {
     const cx = this.camX;
     this.camera.position.set(cx, 34 * fit, this.camZ + 16 * fit);
     this.camera.lookAt(cx, 0, this.camZ - 6);
-    this.renderer.getDrawingBufferSize(this.bufSize);
+    const renderer = rendererFor(this.canvas, window.innerWidth, window.innerHeight); // gemeinsame Leitung (B7)
+    if (!renderer) return; // Grafikkontext fehlt gerade (A4)
+    renderer.getDrawingBufferSize(this.bufSize);
     U.uRes.value.copy(this.bufSize); // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten
     // Umriss mit der Bildgröße der Modelle skalieren (sonst laufen kleine Modelle schwarz zu)
     const distCam = Math.hypot(34 * fit, 22 * fit);
     const pxPerUnit = window.innerHeight / (2 * distCam * Math.tan((this.camera.fov * Math.PI) / 360));
     const k = Math.min(1, Math.max(0.3, (pxPerUnit * 1.1) / OUTLINE_REF_PX));
-    outlineMat.uniforms.uW.value = 1.3 * k * this.renderer.getPixelRatio();
-    this.renderer.render(this.scene, this.camera);
-    reportRender(this.renderer, 'Areal');
+    outlineMat.uniforms.uW.value = 1.3 * k * renderer.getPixelRatio();
+    renderer.render(this.scene, this.camera);
+    reportRender(renderer, 'Areal');
   }
 
   /** Strahl (Zylinder mit Ursprung oben) von a nach b ausrichten. */

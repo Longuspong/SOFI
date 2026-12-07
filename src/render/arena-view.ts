@@ -1,6 +1,7 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
 import { reportRender } from './debug-stats';
+import { rendererFor } from './gl';
 import { hex } from '../design/palette';
 import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
@@ -50,7 +51,6 @@ interface UnitView {
 export class ArenaView {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(32, 1, 4, 80); // Nahebene weit vorn: genaue Tiefe für Umriss- und Plattenlinien der Modelle
-  private renderer: THREE.WebGLRenderer;
   private units = new Map<number, UnitView>();
   private fx: ArcFX;
   private eventCursor = 0;
@@ -77,9 +77,7 @@ export class ArenaView {
   private selected: number | null = null;
   private selRing: THREE.Mesh;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+  constructor(private canvas: HTMLCanvasElement) {
     this.scene.background = new THREE.Color(hex('ground'));
     this.scene.add(new THREE.HemisphereLight(0xffffff, hex('model-shadow'), 1.5));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -243,7 +241,6 @@ export class ArenaView {
     const cw = window.innerWidth;
     const ch = window.innerHeight;
     if (cw === 0 || ch === 0) return;
-    this.renderer.setSize(cw, ch, false);
     this.camera.aspect = cw / ch;
     this.cam = this.fit(this.arenaPts());
     this.applyCam(this.cam);
@@ -570,10 +567,12 @@ export class ArenaView {
       this.fx.end(dt);
     }
     // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten (Kampfstufe)
-    this.renderer.getDrawingBufferSize(this.bufSize);
+    const renderer = rendererFor(this.canvas, window.innerWidth, window.innerHeight); // gemeinsame Leitung (B7)
+    if (!renderer) return; // Grafikkontext fehlt gerade (A4)
+    renderer.getDrawingBufferSize(this.bufSize);
     U.uRes.value.copy(this.bufSize);
-    outlineMat.uniforms.uW.value = 1.3 * this.outlineK * this.renderer.getPixelRatio();
-    this.renderer.render(this.scene, this.camera);
-    reportRender(this.renderer, 'Kampf');
+    outlineMat.uniforms.uW.value = 1.3 * this.outlineK * renderer.getPixelRatio();
+    renderer.render(this.scene, this.camera);
+    reportRender(renderer, 'Kampf');
   }
 }

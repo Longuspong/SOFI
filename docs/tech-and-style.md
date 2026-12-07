@@ -92,6 +92,7 @@
 - **[OFFEN]** Budgets nach dem Kampf-Prototyp mit Messwerten festlegen.
 - **Testgeräte [FEST, 6.12.2026]:** Nothing Phone 2a (Referenz „günstiges Handy“, muss stabil ≥ 30 fps schaffen, Ziel 60) und Nothing Phone 2.
 - **Schatten [FEST, 7.12.2026]:** Im Kampf vorerst **keine Bodenschatten** (wie bisher sichtbar: die Silhouetten-Schatten wurden vom Arenaboden übermalt). Schalter `skinOptions.shadows` in `src/render/arcs/skin.js`; später als **Grafikoption** Silhouette / einfache Ellipse / aus.
+- **Grafikkontext:** Kampf und Areal teilen sich einen Renderer (`src/render/gl.ts`); seine Zeichenfläche hängt hinter der Platzhalter-Canvas des gerade sichtbaren Bildschirms, die die Eingaben bekommt. Geht der Grafikkontext verloren (Android im Hintergrund), baut three.js ihn bei Rückgabe neu auf; kommt er bei sichtbarer Seite nach 2 s nicht zurück, entsteht ein neuer Renderer.
 - **Auflösung [ENTWURF]:** nach der Messung Option „Grafik: Hoch / Ausgewogen / Akku“.
 
 ## 7. Grafikstil [FEST]

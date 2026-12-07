@@ -18,6 +18,8 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--ground); color: var(--ink); font: 400 16px/24px var(--font-text); overflow: hidden; }
 canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; }
+/* Gemeinsame Zeichenfläche (B7) liegt hinter der Platzhalter-Canvas, die die Eingaben bekommt */
+.gl-surface { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 [hidden] { display: none !important; }
 .mode { position: fixed; inset: 0; }
 h2, h3, b, .title, #m-title { font-family: var(--font-display); }
