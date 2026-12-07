@@ -30,6 +30,21 @@ const TERRA_STACKS_FOR_QUAKE = 3;
 const TERRA_STACK_MS = 4000; // PH: Standarddauer, jeder neue Stapel erneuert
 const TERRA_QUAKE_PM = 80; // 8 % des max. Lebens
 const TERRA_IMMUNE_MS = 5000;
+/** Werte der Elementar-Stati für die Balancing-Tabelle (tools/werte-export.ts). */
+export const STATUS_WERTE = {
+  buildupDecayDelayMs: BUILDUP_DECAY_DELAY_MS,
+  buildupDecayPerTick: 10,
+  tickMs: TICK_MS,
+  burnoutTickMs: BURNOUT_TICK_MS,
+  burnoutTickDamage: BURNOUT_TICK_DAMAGE,
+  burnoutAddMs: BURNOUT_ADD_MS,
+  burnoutMaxMs: BURNOUT_MAX_MS,
+  burnoutFireBoostPm: BURNOUT_FIRE_BOOST_PM,
+  terraStacksForQuake: TERRA_STACKS_FOR_QUAKE,
+  terraStackMs: TERRA_STACK_MS,
+  terraQuakePm: TERRA_QUAKE_PM,
+  terraImmuneMs: TERRA_IMMUNE_MS,
+};
 // Schildregeneration (5.4): Verzögerung = 800 ÷ Recovery s, Rate = 3 % max SP × Recovery ÷ 100 je s
 const REGEN_DELAY_CONST = 800_000;
 const REGEN_RATE_PM = 30; // 3 % je s
