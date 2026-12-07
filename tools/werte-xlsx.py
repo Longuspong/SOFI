@@ -28,7 +28,7 @@ CLASS = {'frontliner': 'Frontliner', 'dps': 'DPS', 'support': 'Support', 'specia
 FRAME = {'heavy': 'Heavy', 'balanced': 'Balanced', 'assault': 'Assault'}
 DMGTYPE = {'kinetic': 'kinetisch', 'energy': 'Energie'}
 DELIVERY = {'melee': 'Nahkampf', 'bullet': 'Geschoss', 'bolt': 'Projektil', 'laser': 'Laser (Linie)', 'beam': 'Strahl'}
-ELEMENT = {'fire': 'Feuer (Burnout)', 'frost': 'Frost', 'electro': 'Elektro', 'earth': 'Terra', 'poison': 'Virus', 'water': 'Wasser'}
+ELEMENT = {'fire': 'Feuer (Burnout)', 'frost': 'Frost', 'electro': 'Elektro', 'terra': 'Terra (Beben)', 'poison': 'Virus', 'water': 'Wasser'}
 TARGET = {'nearest': 'nächster Gegner', 'classPriority': 'nach Klasse', 'dangerousMelee': 'gefährlichster Nahkämpfer',
           'mostIntegrity': 'meiste Integrität', 'mostClustered': 'dichteste Gruppe'}
 MOVE = {'holdNoYield': 'hält die Stellung, weicht nicht', 'advance': 'rückt vor', 'maxRange': 'bleibt auf max. Reichweite',
@@ -159,7 +159,65 @@ for a in ARCS:
     rows.append([w['name'], a['name'], name, txt, dmg if dmg is not None else '', pk, pv, every if every is not None else '', S(w['ability'].get('animMs', 0))])
 sheet(wb.create_sheet(), 'Fähigkeiten', cols, rows, edit={'Wirkung', 'Schaden (Werteblatt)', 'Puls-Wert'})
 
-# 5) Erklärung
+# 5) Elemente: Status- und Schadenstabelle
+ST = D['status']
+burn_dps = ST['burnoutTickDamage'] * 1000 / ST['burnoutTickMs']
+decay_s = ST['buildupDecayPerTick'] * 1000 / ST['tickMs']
+cols = ['Status', 'Element', 'Stand', 'Im Spiel', 'Rolle', 'Wirkung', 'Schaden', 'Stapel / Schwelle', 'Dauer', 'Immunität / Abklingzeit', 'Konter']
+rows = [
+    ['Burnout (Kabelbrand)', 'Feuer', 'Einordnung FEST, Werte ENTWURF', 'ja', 'verhindert Regeneration',
+     f"Ticks alle {S(ST['burnoutTickMs'])} s; jeder Tick setzt die Verzögerung der Schildregeneration zurück. Feuer-Treffer auf brennende Ziele +{P(ST['burnoutFireBoostPm'])} % Schaden (nicht die Ticks)",
+     f"{ST['burnoutTickDamage']} je Tick = {burn_dps:g}/s, max. {round(burn_dps * ST['burnoutMaxMs'] / 1000)} je volle Dauer; geht auf Schild, dann Leben",
+     'stapelt nicht im Schaden; jede Auslösung verlängert nur',
+     f"+{S(ST['burnoutAddMs'])} s je Auslösung, Rest höchstens {S(ST['burnoutMaxMs'])} s", '–', 'Burst-Reparatur, Schildgabe, Cleanse'],
+    ['Beben + Erschütterung', 'Terra', 'FEST (7.12.2026), Werte Platzhalter', 'ja', 'Burst + Pseudo-Kontrolle',
+     'Jede Auslösung = 1 Terra-Stapel (jeder neue erneuert). Bei der Schwelle: Beben (Statusschaden) + Erschütterung: bricht Ausholen, Strahl, Fähigkeits-Animation und Sprung ab; Stapel werden verbraucht',
+     f"{P(ST['terraQuakePm'])} % des max. Lebens, immer direkt aufs Leben (am Schild vorbei)",
+     f"{ST['terraStacksForQuake']} Stapel → Beben", f"Stapel halten {S(ST['terraStackMs'])} s",
+     f"{S(ST['terraImmuneMs'])} s nach dem Beben: keine Terra-Belastung, kein Beben", 'Stapel verfallen lassen (Abstand), hohes Leben schützt nicht'],
+    ['Frost', 'Kälte', 'ENTWURF (Werte)', 'nein', 'Kontrolle',
+     'je Stapel −5 % Bewegung und Attackspeed, bremst auch den Timepuls; beim 6. Stapel eingefroren 1 s (wie Betäubung, alle Pulse pausieren), danach alle Stapel weg',
+     'kein Schaden', '6 Stapel → Einfrieren', 'Stapel je 4 s, neue Auslösung erneuert alle', '5 s immun gegen Einfrieren (Stapel bauen sich weiter auf)', '–'],
+    ['Overload', 'Elektro', 'ENTWURF (Werte)', 'nein', 'Schaden in die Breite (Kette)',
+     'Kettenblitz verbraucht die Stapel am Ziel (max. 5); 3 Sprünge je 2 Felder, Startziel mitgetroffen; legt bei jedem Ziel feste 20 Elektro-Belastung an (außer beim Ausgangs-ARC)',
+     'je Stapel 3 % des max. Lebens des jeweiligen Ziels (additiv)', 'max. 5 Stapel je Blitz', 'sofort', 'je Ziel höchstens 1 Blitz pro Sekunde', 'Abstand halten (Sprungweite)'],
+    ['Virus', 'Gift', 'ENTWURF', 'nein', 'Schaden über Zeit',
+     'Stapel sammeln sich; fester Timer (alle 3 s ab dem ersten Stapel) lässt sie platzen und verbraucht sie; wer schneller stapelt, macht mehr Schaden',
+     'fester Wert je Stapel (offen)', 'max. 5 Stapel je Platzen, Rest wartet', 'Timer 3 s', '–', '–'],
+    ['Flooded', 'Wasser', 'ENTWURF', 'nein', 'Support gegen Gegner',
+     'je Stapel −5 % Waffenschaden des Ziels (Summe nie unter −50 %); bei 5 Stapeln 5 s lang +20 % Elementarbelastung für alle anderen Elemente',
+     'kein Schaden', 'max. 5 Stapel; Schwelle bei 5', 'Stapel je 4 s', '–', '–'],
+]
+sheet(wb.create_sheet(), 'Elemente', cols, rows)
+ws = wb['Elemente']
+ws.column_dimensions['F'].width = 60
+r0 = len(rows) + 3
+for i, line in enumerate([
+    'Elementarbelastung (für alle Elemente): Jeder Treffer legt den Elementarwert der Waffe an. Bei 100 löst der Status einmal aus, der Überschuss bleibt stehen.',
+    f"Ein Konto je Element und Ziel, gemeinsam für alle Angreifer. Nach {S(ST['buildupDecayDelayMs'])} s ohne neue Belastung zerfällt sie mit {decay_s:g} je Sekunde. Volltreffer und Verstärkungen erhöhen sie nicht.",
+    'Statusschaden skaliert nicht mit Power oder dem Treffer (feste innere Skalierung) und ist kein Treffer (löst keine Treffereffekte aus). Ausnahme: Leakage.',
+    'Fähigkeiten tragen ein Element nur, wenn sie es selbst angeben (Kombo, z. B. Terra 300 = Beben sofort).',
+]):
+    ws.cell(row=r0 + i, column=1, value=line)
+
+cols = ['Träger', 'ARC', 'Quelle', 'Element', 'Elementarwert je Treffer', 'Treffer bis Auslösung', 'Treffer/s', 'ca. s bis 1. Auslösung', 'ca. s bis Schwelle (Beben)']
+rows = []
+for a in ARCS:
+    w = a['weapon']
+    srcs = []
+    if w.get('element'): srcs.append((w['name'], 'Waffe', w['element'], (w.get('hitsPerAttack') or 1) * w['attackSpeed'] / 100))
+    if w['ability'].get('element'): srcs.append((w['name'], 'Fähigkeit', w['ability']['element'], None))
+    for name, q, el, hps in srcs:
+        need = -(-100 // el['power'])
+        quake = ST['terraStacksForQuake'] * need if el['element'] == 'terra' else None
+        rows.append([name, a['name'], q, ELEMENT.get(el['element'], el['element']), el['power'], need, round(hps, 2) if hps else '',
+                     round(need / hps, 1) if hps else 'sofort' if need <= 1 else '', (round(quake / hps, 1) if hps else ('sofort' if quake <= 1 else '')) if quake else ''])
+ws2 = wb.create_sheet()
+sheet(ws2, 'Elementar-Träger', cols, rows, edit={'Elementarwert je Treffer'})
+ws2.append([])
+ws2.append(['Treffer/s = Angriffe/s × Treffer je Angriff (ohne Auren, Volltreffer zählen nicht extra). Flächenangriffe belasten jeden getroffenen Gegner.'])
+
+# 6) Erklärung
 ws = wb.create_sheet('Lesehilfe')
 for line in [
     'Gelbe Spalten sind die Werte zum Bearbeiten. Ändere direkt in der Tabelle; Claude baut die Änderungen in die Spieldaten und Werteblätter um.',

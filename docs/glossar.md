@@ -35,7 +35,7 @@
 | **Fraktionsressource** | **Faction Resource** | Eine Ressource je Fraktion für deren ARCs und Aufrüstungen. MVP: Factory 10 **Bauteile** (EN: Parts), Solaris **Lichtkristalle** (EN: Light Crystals). Namen sind Platzhalter. | FEST |
 | **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen. Stufen Normal, Groß, Deluxe. Fund im Areal, Drop von Rudeln, garantiert nach Sieg gegen ein Schiff. Geöffnet im Lager der Basis. | FEST |
 | **Lager** | **Storage** | Bereich der Basis; hier werden Loot-Caches geöffnet. | FEST |
-| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Sein Revier lässt das Schiff nicht hindurch, bis es besiegt ist. | FEST |
+| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Sein Revier sperrt den Weg nicht; wer es berührt, muss kämpfen (7.12.2026). | FEST |
 | **Verschleiß** | **Wear** | Wilde ARCs starten mit weniger Leben (in %, Schild voll). Am Rand eines Areals hoch, im Kern 0. Wird vor dem Kampf angezeigt. | FEST (Werte PH) |
 | **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
 | **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |
@@ -104,7 +104,7 @@
 | **Schildgabe** | **Shield Recharge** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
 | **Overshield** | Overshield | Schild über dem Maximum: bis +50 % der max. SP (keine Kopplung an das Leben). Technisch normaler Schild, regeneriert nicht. | FEST |
 | **Schildregeneration** | **Shield Recovery** | Wert **Recovery** (ganze Zahl, Balanced = 100): Verzögerung = 800 ÷ Recovery s, Rate = 3 % der max. SP × Recovery ÷ 100 je s. Kommt vom Battleframe (Heavy 65, Balanced 100, Assault 200). Jeder Schaden setzt die Verzögerung zurück. | FEST (Konstanten Platzhalter) |
-| **Element** | **Element** | Zusatz an einer kinetischen oder Energiewaffe, der über die Elementarbelastung einen Statuseffekt auslöst. Keine Schadensart. Feuer (Burnout), Kälte (Frost), Elektro (Overload), Erde (Terra, Wirkung offen), Gift (Virus), Wasser (Flooded). | FEST |
+| **Element** | **Element** | Zusatz an einer kinetischen oder Energiewaffe, der über die Elementarbelastung einen Statuseffekt auslöst. Keine Schadensart. Feuer (Burnout), Kälte (Frost), Elektro (Overload), Erde (Terra, Burst: Beben bei 3 Stapeln), Gift (Virus), Wasser (Flooded). | FEST |
 | **Elementarwert** | **Element Power** | Wie viel Elementarbelastung eine Waffe je Treffer anlegt. | FEST |
 | **Elementarbelastung** | **Buildup** | Verborgenes Konto je Element und Ziel, gemeinsam für alle Angreifer. Bei 100 wird der Status ausgelöst, der Überschuss bleibt. | FEST |
 | **Statuseffekt** | **Status Effect** | Zeitlich begrenzter Zustand am Ziel, elementar (über Elementarbelastung) oder nicht elementar (über Passiven, Fähigkeiten, Waffeneigenschaften). | FEST (Liste ENTWURF) |
@@ -117,7 +117,8 @@
 | **Instabil** | **Unstable** | Je Stapel 1 % max. HP reserviert; Stapel ≥ Leben in Prozent → Zerfall, unabhängig vom Schild. Stapel halten 5 s, dann alle 3 s einer weniger. | FEST (Werte Platzhalter) |
 | **EMP** | **EMP** | Sofort −50 % max. SP (mindestens 50), danach 7 s kein Schild-Nachschub (Regeneration, Schildgabe, Omnireparatur auf Schild). Kein Schaden. | FEST (Werte Platzhalter) |
 | **Reparaturblockade** | **Repair Lock** | Blockiert Reparatur, Schildgabe und Omnireparatur für 4 s, nicht die Schildregeneration. | FEST (Werte Platzhalter) |
-| **Erschütterung** | **Stagger** | Vorgemerkt: unterbricht das Ausholen; für schwere Waffen. | OFFEN |
+| **Erschütterung** | **Stagger** | Bricht alles ab, was gerade läuft (Ausholen, Strahl, Fähigkeits-Animation, Sprung); der Angriffsfortschritt fällt zurück. Teil des Terra-Bebens. | FEST |
+| **Beben** | **Quake** | Terra-Ereignis bei 3 Stapeln: 8 % des max. Lebens direkt aufs Leben (am Schild vorbei) plus Erschütterung; verbraucht die Stapel, danach 5 s immun. | FEST (Werte Platzhalter) |
 | **Cleanse** | **Cleanse** | Entfernt negative Statuseffekte; Konter gegen jeden negativen Status. | ENTWURF |
 | **Stapeln** | **Stacking** | Regeln, ob und wie gleiche Effekte sich addieren. Fünf Stapelarten (Stapeln bis Deckel, nur der stärkste wirkt, Erneuern, Verlängern mit Deckel, Verbrauchen), optional Schwellen-Ereignis; siehe game-design 5.5. | FEST |
 

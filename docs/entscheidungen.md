@@ -80,3 +80,13 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Kamera: im Kampf enger (0,9 Rand, mind. 4,5 Felder), in der Aufstellung beide Aufstellungsbereiche statt der ganzen Arena | ARCs gut erkennbar |
 | Lebensleiste nach Skizze im Spiel, 1 Strich je 250 HP (erst 25, Nutzer meinte 250), Gegner-HP rot | Wunsch des Nutzers |
 | Aufstellung 5/4/5 Felder statt 7/6/7; Spielstand-Version 2 mit Migration (Spalten rücken nach innen) | es stehen höchstens 5 ARCs; schmalere Zone = Kamera näher in der Aufstellung |
+
+## 7.12.2026 – Terra
+
+| Entscheidung | Begründung |
+|---|---|
+| Terra wird das Burst-Element: Stapel, bei 3 Stapeln Beben (% vom max. Leben) plus Erschütterung (bricht den Angriff ab); Kombo-Fähigkeiten legen alle Stapel auf einmal an | Kontrolle gehört schon Frost; ein Burst-Schaden fehlt bisher, die Erschütterung gibt Pseudo-Kontrolle (Nutzer) |
+| Erschütterung ist kein eigener Status mehr, sondern Teil des Bebens | ein Werkzeug, eine Stelle |
+| Verworfen: Verankern (Position festhalten), Geröll (Bodenzone) | Verankern ist zu nah an Frost; Geröll braucht ein neues System (Feature-Freeze) |
+| Werte: 3 Stapel, 8 % max. Leben immer direkt aufs Leben, Erschütterung bricht alles ab (Schlag, Strahl, Fähigkeit, Sprung), danach 5 s immun | Nutzer |
+| Terra wird **jetzt schon** in der Simulation umgesetzt (Ausnahme vom Feature-Freeze, Wunsch des Nutzers); noch kein ARC trägt Terra | Element ist fertig, wenn die Fähigkeiten überarbeitet werden |
