@@ -80,7 +80,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Rüstung | 35 | 25 | 10 |
 
 **Signaturwaffe „Trennschleifer“**
-- kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 25 Schaden (= 18,75/s, mit Blutrausch bis ca. 30/s; 5.12.2026: vorher 20)
+- kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 25 Schaden (= 18,75/s, mit Blutrausch bis ca. 30/s)
 - Puls: **Attackpuls 5**
 - Fähigkeit **Überdrehen:** 4 s lang +50 % Attackspeed; kostet 8 % des aktuellen Lebens (nie tödlich) und schiebt ihn so tiefer in den Blutrausch.
 - **Waffenmerkmal Anspringen [ENTWURF, 6.12.2026]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
@@ -149,7 +149,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 ## Trombus – Shielder (Support)
 
 **Typ Shielder**
-- Passive: gibt der Frontlinie periodisch Schilde. Wert: alle **5 s** erhält der Frontliner mit dem geringsten Schild in % **70 Schildgabe** (Power; Überschuss wird Overshield). *(5.12.2026: 120 → 70, Supports übertrafen den Schaden der DPS.)*
+- Passive: gibt der Frontlinie periodisch Schilde. Wert: alle **5 s** erhält der Frontliner mit dem geringsten Schild in % **70 Schildgabe** (Power; Überschuss wird Overshield).
 - Verhalten: bleibt hinter der Frontlinie in Reichweite der Frontliner.
 - Körper: humanoid, kompakt. Typ-Aufbau: Schildprojektor als Rückentank. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
@@ -165,7 +165,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 **Signaturwaffe „Nietpistole“**
 - kinetisch · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
 - Puls: **Timepuls 10 s**
-- Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **180 Schildgabe** (5.12.2026: vorher 300) und **4 s lang +20 Shieldgate**.
+- Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **180 Schildgabe** und **4 s lang +20 Shieldgate**.
 - **Waffenmerkmal Schild nach Bedarf [ENTWURF, 6.12.2026]:** Passive und Abdichten wählen den Verbündeten mit der geringsten Integrität (das Schwächere aus Leben und Schild in %; die Passive bevorzugt weiter Frontliner). Menge × (1 + 0,5 × fehlender Anteil), also bis +50 % bei 0 %.
 - Modul: kurze, klobige Pistole.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Trombus“) – kompakt, Schildprojektor als Rückentank (5-s-Takt als Leuchten), Nietpistole als Einhandmodul; Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle.

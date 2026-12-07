@@ -31,3 +31,21 @@
 | Begegnungen | nur Schiffskämpfe sind ein eigener Kampftyp; sonst eigene Karten mit linearen Wegen; Ruinen im Slice nur angedeutet; Armee = mehrere Kämpfe hintereinander |
 | Areale | Story-Areale linear, die drei bestehenden Areale werden optionale Exploration |
 | Akt-Karte (K19) | Vorschlag angenommen: Karte je Planet/Akt mit Missionsknoten, Story-Areale linear, die drei bestehenden Areale als optionale Exploration, freier Flug nach der Schiffsreparatur im Außenposten |
+
+## 5.12.2026 – Balancing nach Messung
+
+Zahlen dazu in `messungen.md`. Die aktuellen Werte stehen in den Werteblättern und in game-design.md.
+
+| Änderung | Warum |
+|---|---|
+| Schild-Regeneration: Verzögerung 400 → **800 ÷ Recovery** s, Rate 6 % → **3 %** der max. SP × Recovery ÷ 100 je s | Assault-Schilde waren zwischen zwei Treffern langsamer Waffen wieder voll (Patt-Kämpfe) |
+| Schadensfaktor **×1,2** für alle Waffen und Fähigkeiten | Kämpfe dauerten deutlich länger als der Maßstab |
+| Chlora: Reparatur 100 → **60**, Photosynthese ×2 → **×1,5** | Supports stellten mehr her, als der stärkste DPS Schaden machte |
+| Trombus: Schildgabe 120 → **70**, Abdichten 300 → **180** | wie oben |
+| Kingx: Schaden 20 → **25** (Integrität unverändert) | Wunsch des Nutzers |
+| Kaliber, Flare, Molok bewusst nicht angepasst | Nutzer will es im Spiel sehen (Stand 7.12.: Balancing macht der Nutzer selbst) |
+| Seitengleichheit der Simulation (Tech-Doc 3) | Im Spiegelkampf gewann Seite B 12 von 15 |
+
+## 7.12.2026 – Docs aufgeteilt (Review C2)
+
+Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, story.md) enthält nur den aktuellen Stand; Messprotokolle stehen in `messungen.md`, datierte Änderungen mit Begründung hier. Die größtenteils entschiedene Klärungsliste zu Treffern und Stapeln liegt in `archiv/` (offen dort nur Terra und Upgrade-System, beide auch in game-design.md vermerkt).

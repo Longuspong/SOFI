@@ -260,7 +260,6 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 **Waffenmerkmal [ENTWURF, 6.12.2026]:** Zusätzlich zur Typ-Passive kann eine Waffe ein **Waffenmerkmal** haben: eine zweite, passive Identitätsmechanik, die an die Waffe bzw. ihre Fähigkeit gebunden ist. Es setzt einen klaren Identitätsmarker an der Waffe und erlaubt **Synergien** zwischen ARCs. Erste Merkmale (Werte PH):
 - **Kingx – Anspringen:** Wird ein Gegner im Umkreis von 5 Feldern **verschoben** (gezogen oder gestoßen, z. B. von Tendrils Einholen), springt Kingx sofort auf ihn (Zielwechsel, vierfaches Tempo bis zur Berührung, höchstens 1,2 s; nicht, solange er provoziert ist). Zusätzlich zum Blutrausch.
 - **Trombus – Schild nach Bedarf:** Schildgaben (Passive und Abdichten) gehen an den Verbündeten mit der **geringsten Integrität**, egal ob wenig Leben oder wenig Schild (das Schwächere von beidem in %), und sind umso größer, je weniger er hat: bis **+50 %** bei 0 %. Der Schild kommt oben aufs Leben; das Leben muss nicht voll sein.
-- Balancing-Prüfung 6.12.2026: keine neuen Ausreißer (Trombus 56 → 60 %, Kingx unverändert 70 %).
 
 **Aktiv und passiv [FEST]:** Aktive Fähigkeiten liegen **immer an der Waffe** (Waffenfähigkeit). Typ-Passiven sind passiv (Bedingungen, Auren, periodische Effekte, Verhalten).
 - **Passive und Waffenfähigkeit greifen ineinander** (z. B. Sniper: Passive „erster Schuss auf ein neues Ziel = Volltreffer“, Waffenfähigkeit „Präzisionsschuss“). Deshalb muss **jede Waffe eines Typs** (Signaturwaffe und alle Varianten) eine Fähigkeit haben, die mit der Typ-Passive zusammenspielt bzw. sie auslösen kann.
@@ -389,7 +388,7 @@ Ergänzende Regeln:
 - **Jeder Battleframe bringt SP mit** (mindestens 20 %), damit Schild-Buffer bei jedem ARC etwas bewirken.
 
 **Schildregeneration [FEST]:**
-- **Recovery** (EN: Shield Recovery) ist **ein** Wert für Wartezeit und Rate: ganze Zahl, höher = besser, Balanced = 100 (Logik wie Attackspeed, 5.7). **Verzögerung = 800 ÷ Recovery (s)**, **Rate = 3 % der max. SP × Recovery ÷ 100 je s** (5.12.2026 deutlich abgeschwächt, vorher 400 und 6 %: Assault-Schilde waren zwischen zwei Treffern langsamer Waffen wieder voll). Doppelte Recovery = halbe Wartezeit, doppelte Rate, halbe Zeit bis zum vollen Schild (≈ 4130 ÷ Recovery s aus leerem Schild). Konstanten sind Platzhalter.
+- **Recovery** (EN: Shield Recovery) ist **ein** Wert für Wartezeit und Rate: ganze Zahl, höher = besser, Balanced = 100 (Logik wie Attackspeed, 5.7). **Verzögerung = 800 ÷ Recovery (s)**, **Rate = 3 % der max. SP × Recovery ÷ 100 je s**. Doppelte Recovery = halbe Wartezeit, doppelte Rate, halbe Zeit bis zum vollen Schild (≈ 4130 ÷ Recovery s aus leerem Schild). Konstanten sind Platzhalter.
   - Anzeige: „Recovery 200“; Detailansicht „Schild nach 21 s ohne Schaden wieder voll“. Buffs: `(Grundwert + fest) × (1 + Prozent)`.
 - Recovery kommt **vom Battleframe** (Richtwerte Heavy 65, Balanced 100, Assault 200; je Typ festgelegt, siehe 4.1). Overshield regeneriert nicht.
 - Jeder Schaden (auch Statusschaden) setzt die Verzögerung zurück.
@@ -748,8 +747,8 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Optische Hürden: Wann ein ARC eine **Fähigkeit** einsetzt, ist schwer zu erkennen; ebenso **Reparatur** und andere Fähigkeitswirkungen. (Erledigt 6.12.2026: Trombus' **Schildgabe** umhüllt den ganzen ARC und wandert mit ihm.)
 - **Dauer der Fähigkeits-Animationen bestätigen** (siehe 5.3): Molok 1,5 s · Tendril 1,3 s · Trombus 1,2 s · Flare, Chlora 1,0 s · Kaliber 0,9 s · Bloom 0,8 s · Zenith 0,55 s · Kingx, Rotor, Baobab 0,4 s · Hysterio = Strahldauer. Folge prüfen: Molok und Hysterio verlieren dadurch am meisten Angriffszeit.
 - **Leisten über dem ARC** (Abschnitt oben, noch [ENTWURF]): bestätigen oder anpassen.
-- **Technik, offen:** Draw-Calls für Handys zusammenfassen; manche Modelle sind größer als ihr Kollisionsradius. (Die Balance-Prüfung gibt es inzwischen: `npm run balance`.)
-- **Balance über die Waffen** (Stand 6.12.2026, nach den neuen Reichweiten): Ausreißer **Kaliber 84 %** Siegquote (Ø DPS 56 %) und **Flare 32 %**. Kingx liegt in allen Battleframes bei ca. 30 %, Molok bei 95 %. Reichweiten bleiben bei den Richtwerten (5.x Klassen-Schablonen), angepasst wird an den Waffen.
+- **Technik, offen:** manche Modelle sind größer als ihr Kollisionsradius. (Draw-Calls sind seit 7.12.2026 zusammengefasst, siehe `messungen.md`; die Balance-Prüfung gibt es: `npm run balance`.)
+- **Balance über die Waffen:** Reichweiten bleiben bei den Richtwerten (5.x Klassen-Schablonen), angepasst wird an den Waffen; das macht der Nutzer beim Balancing-Durchgang aller ARCs. Aktuelle Siegquoten: `messungen.md`.
 - **Ausweichen bei Gefahr** im Spiel ansehen: Platzhalter 2 Felder Gefahrenabstand und halbes Tempo bestätigen oder anpassen.
 - **Supports:** später ggf. Nahkampfwaffen statt Reichweite 3.
 - **Lancer:** Linien-Positionierung (möglichst viele Gegner in einer Linie) fehlt noch; Hysterio nutzt vorerst „bleibt auf maximaler Reichweite“.
@@ -790,7 +789,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 **A. Nötig für den Kampf-Prototyp** (in dieser Reihenfolge):
 1. ~~Spielfeld und Aufstellung~~ erledigt (3.3)
 2. ~~Kampfablauf~~ erledigt (5.6/5.7); offen nur Steigerungskurve der Kernschmelze
-3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `klaerung-treffer-und-stapel.md`
+3. **Stapelregeln** im Detail; **Volltreffer und verstärkte Treffer**; Treffereffekte. Arbeitsliste: `archiv/klaerung-treffer-und-stapel.md` (größtenteils entschieden; offen dort nur Terra und Upgrade-System)
 4. **Werteblätter** für die MVP-ARCs (Entwürfe: `werteblaetter-factory10.md`, `werteblaetter-solaris.md`), Klassen-Schablonen erledigt (6)
 5. ~~Eine Operator-Fähigkeit fürs MVP~~ entschieden: **Rebond-Impuls** (3.2)
 6. ~~Element, Deckel, Rundung~~ erledigt: MVP-Element **Burnout** (Hysterio, Zenith); Deckel der Schadensreduktion 50 % und Rundung in 5.4
