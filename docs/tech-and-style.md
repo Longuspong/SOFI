@@ -22,7 +22,7 @@
 - **Build:** Vite
 - **3D:** Three.js (WebGL2)
 - **Menüs/UI:** HTML/CSS über dem 3D-Canvas mit eigenen kleinen DOM-Helfern (`src/ui/dom.ts`), ohne Framework [FEST, 6.12.2026: Preact gestrichen, wird nicht gebraucht]
-- **Speichern [FEST, 6.12.2026]:** **localStorage** reicht vorerst (der Spielstand ist wenige KB groß); IndexedDB erst, wenn er über ~1 MB wächst. Versionierter Spielstand mit **Migrationskette** (`SAVE_VERSION`, `MIGRATIONS` in `src/meta/state.ts`); ein unlesbarer oder neuerer Stand wird nie überschrieben, sondern unter `…-backup-<Zeit>` gesichert. Gespeichert wird bei jeder Änderung und beim Verstecken der Seite. **Export/Import als Datei** (Backup) folgt (Review A3).
+- **Speichern [FEST, 6.12.2026]:** **localStorage** reicht vorerst (der Spielstand ist wenige KB groß); IndexedDB erst, wenn er über ~1 MB wächst. Versionierter Spielstand mit **Migrationskette** (`SAVE_VERSION`, `MIGRATIONS` in `src/meta/state.ts`); ein unlesbarer oder neuerer Stand wird nie überschrieben, sondern unter `…-backup-<Zeit>` gesichert. Gespeichert wird bei jeder Änderung und beim Verstecken der Seite. **Export/Import als Datei** (Backup) unter Optionen → Spielstand; der Import läuft durch dieselbe Prüfung und Migration und ersetzt den Stand erst nach Bestätigung.
 - **Android:** Capacitor
 - **Tests:** Unit-Tests mit Vitest (`npm test`); Playwright-Screenshots im Handyformat folgen (Review C6)
 

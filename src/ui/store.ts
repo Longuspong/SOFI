@@ -48,3 +48,25 @@ export function resetGame(): void {
   state = newGame(freshSeed());
   save();
 }
+
+/** Spielstand als Datei herunterladen (Backup, Gerätewechsel). */
+export function exportSave(): void {
+  save();
+  const blob = new Blob([serialize(state)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `xarc-spielstand-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** Prüft eine Spielstand-Datei. Ersetzt den laufenden Stand nur bei Erfolg (dann gespeichert). */
+export function importSave(text: string): string | null {
+  const r = loadSave(text);
+  if (!r.ok) return r.reason === 'newer' ? 'Die Datei stammt aus einer neueren Version des Spiels.' : 'Die Datei ist kein lesbarer Spielstand.';
+  state = r.state;
+  save();
+  return null;
+}
