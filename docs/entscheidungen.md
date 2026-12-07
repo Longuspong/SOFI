@@ -59,3 +59,12 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Kontakt mit Rudel | Sofort Kampf, kein Abdrehen (nur bei Schiffen), kein Zwischenmenü | Rudel sollen eine echte Gefahr sein |
 | Kampfgröße | = Rudelgröße (höchstens 5); Kämpfer werden in der Aufstellung aus dem Aufgebot gestellt (Ziehen oder Antippen) | ein Schritt statt zwei, Auswahl direkt auf dem Feld |
 | Performance | läuft auf dem Nothing Phone 2a flüssig (Kampf und Areal) | Messung des Nutzers |
+
+## 7.12.2026 – Lebensleiste nach Skizze (ENTWURF)
+
+| Entscheidung | Begründung |
+|---|---|
+| Eine Integritätsleiste mit fester Länge: HP links (Spieler blau, Gegner rot), Schild rechts (immer hellblau), Anteile im Verhältnis von HP zu SP | Schild und Leben auf einen Blick vergleichbar; die Zuordnung zum Team reicht über die HP-Farbe |
+| HP-Striche zeigen die absolute Lebensmenge | Leiste ist für alle ARCs gleich lang, die Striche unterscheiden Tank und DPS |
+| Overshield als sich füllender Rahmen um die Schild-Leiste; bei leerem Schild verschwindet der Rahmen | Overshield klar vom normalen Schild getrennt, ohne die Leiste zu verlängern |
+| Status-Symbole oben auf der HP-Leiste, „!“ für alle Kontrolleffekte, Elemente nebeneinander | eine feste Stelle für alle Zustände |

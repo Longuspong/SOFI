@@ -736,8 +736,13 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 | Zustände | am Modell sichtbar (Bulwark-Platten schließen sich, Berserker-Schlitze glühen, Sniper-Ziellinie zeigt das Ziel) |
 
 **Leisten über dem ARC im Kampf [ENTWURF, 6.12.2026, zur Ansicht umgesetzt]:**
-- **Oben: Schild und Leben als zwei getrennte Balken [ENTWURF, 6.12.2026].** Oben ein schmaler Schildbalken (`shield`, in % der max. SP), darunter der Lebensbalken in Teamfarbe (in % der max. HP). Fehlender Anteil bleibt dunkel. Overshield füllt den Schildbalken ganz und wird heller. Grund: Leben und Schild sind zwei völlig getrennte Integritätsbalken; Schild liegt „oben auf dem Leben“ und kann auch bei beschädigtem Leben gegeben werden (vorher sah ein Schild auf beschädigtem Leben wie Reparatur aus). Das ist auch die Grundlage für spätere Builds, die den Schild umgehen und direkt aufs Leben gehen (z. B. Gift/Virus).
-- **Darunter: der Puls** in der Anzeige aus 5.3: Attackpuls als weiße Segmente, Combatpuls als weiße Leiste (beide von links nach rechts, auf dunklem Grund), Timepuls als lila Leiste, die sich von rechts nach links füllt (`pulse-time`). **Volle Leiste:** siehe 5.3.
+- **Integritätsleiste nach Skizze des Nutzers [ENTWURF, 7.12.2026, ersetzt die zwei getrennten Balken vom 6.12.]:**
+  - **Eine Leiste mit fester Gesamtlänge** (gleich für alle ARCs). Links die **HP-Leiste** (Spieler **blau**, Gegner **rot**), rechts daneben die **Schild-Leiste** (immer **hellblau**). Die Längen teilen sich die Gesamtlänge im Verhältnis von max. HP zu max. SP: viel Schild = lange hellblaue Leiste, wenig Schild = kurze. Fehlender Anteil bleibt dunkel.
+  - **HP-Striche:** feine Trennstriche in der HP-Leiste, mehr Striche = mehr Leben (Vorschlag: 1 Strich je 500 HP, siehe offene Punkte). Damit ist die absolute Lebensmenge trotz gleicher Leistenlänge ablesbar.
+  - **Overshield:** ein **dunkler Rahmen um die Schild-Leiste**, der sich auflädt, wenn der Schild voll ist und trotzdem Schildgabe kommt (nicht durch Schildregeneration). Voller Overshield (+50 % der max. SP) = fast vollständig umlaufender Rahmen. Wird der Overshield abgebaut, schrumpft der Rahmen wieder.
+  - **Schild leer:** Der Rahmen der Schild-Leiste verschwindet; kommt wieder Schild, erscheint er wieder, entsprechend gefüllt.
+  - **Status-Symbole sitzen oben auf der HP-Leiste:** Element-Zustände nebeneinander (mit Stapelzahl, z. B. 1 Burnout), dazu ein **„!“ für alle Kontrolleffekte** (Betäubung, Rückstoß, Knockback, Freeze, EMP …).
+- **Darunter: der Puls** in der Anzeige aus 5.3 (Segmente oder Leiste): Attackpuls als weiße Segmente, Combatpuls als weiße Leiste (beide von links nach rechts, auf dunklem Grund), Timepuls als lila Leiste, die sich von rechts nach links füllt (`pulse-time`). **Volle Leiste:** siehe 5.3.
 - Die Leisten drehen sich immer zur Kamera und stehen knapp über dem Modell.
 
 **Offen für ein eigenes Gespräch [OFFEN, 6.12.2026]:**
@@ -745,7 +750,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Die Kämpfe selbst (Ablauf, Gefühl).
 - Optische Hürden: Wann ein ARC eine **Fähigkeit** einsetzt, ist schwer zu erkennen; ebenso **Reparatur** und andere Fähigkeitswirkungen. (Erledigt 6.12.2026: Trombus' **Schildgabe** umhüllt den ganzen ARC und wandert mit ihm.)
 - **Dauer der Fähigkeits-Animationen bestätigen** (siehe 5.3): Molok 1,5 s · Tendril 1,3 s · Trombus 1,2 s · Flare, Chlora 1,0 s · Kaliber 0,9 s · Bloom 0,8 s · Zenith 0,55 s · Kingx, Rotor, Baobab 0,4 s · Hysterio = Strahldauer. Folge prüfen: Molok und Hysterio verlieren dadurch am meisten Angriffszeit.
-- **Leisten über dem ARC** (Abschnitt oben, noch [ENTWURF]): bestätigen oder anpassen.
+- **Leisten über dem ARC** (Abschnitt oben, [ENTWURF 7.12.2026]): offen sind HP je Strich, Laufrichtung des Overshield-Rahmens und Platz für viele Status-Symbole.
 - **Technik, offen:** manche Modelle sind größer als ihr Kollisionsradius. (Draw-Calls sind seit 7.12.2026 zusammengefasst, siehe `messungen.md`; die Balance-Prüfung gibt es: `npm run balance`.)
 - **Balance über die Waffen:** Reichweiten bleiben bei den Richtwerten (5.x Klassen-Schablonen), angepasst wird an den Waffen; das macht der Nutzer beim Balancing-Durchgang aller ARCs. Aktuelle Siegquoten: `messungen.md`.
 - **Ausweichen bei Gefahr** im Spiel ansehen: Platzhalter 2 Felder Gefahrenabstand und halbes Tempo bestätigen oder anpassen.
