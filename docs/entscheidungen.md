@@ -50,3 +50,12 @@ Zahlen dazu in `messungen.md`. Die aktuellen Werte stehen in den Werteblättern 
 ## 7.12.2026 – Docs aufgeteilt (Review C2)
 
 Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, story.md) enthält nur den aktuellen Stand; Messprotokolle stehen in `messungen.md`, datierte Änderungen mit Begründung hier. Die größtenteils entschiedene Klärungsliste zu Treffern und Stapeln liegt in `archiv/` (offen dort nur Terra und Upgrade-System, beide auch in game-design.md vermerkt).
+
+## 7.12.2026 – Areal nach dem Handy-Test
+
+| Punkt | Entscheidung | Warum |
+|---|---|---|
+| Wege im Areal | Reviere sperren den Weg nicht mehr; überall hin tippen, mit Tempo zwischen Rudeln durchschlängeln | Manche Stellen waren nicht antippbar; Geschick soll sich lohnen |
+| Kontakt mit Rudel | Sofort Kampf, kein Abdrehen (nur bei Schiffen), kein Zwischenmenü | Rudel sollen eine echte Gefahr sein |
+| Kampfgröße | = Rudelgröße (höchstens 5); Kämpfer werden in der Aufstellung aus dem Aufgebot gestellt (Ziehen oder Antippen) | ein Schritt statt zwei, Auswahl direkt auf dem Feld |
+| Performance | läuft auf dem Nothing Phone 2a flüssig (Kampf und Areal) | Messung des Nutzers |

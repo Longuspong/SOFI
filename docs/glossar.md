@@ -27,7 +27,7 @@
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
 | **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs, die in einen Einsatz mitfliegen (Einsatz-Aufgebot, 5 → 10). Nicht die Kampfgröße. | FEST |
 | **Einsatz-Aufgebot** | **Deployment Roster** | Die ARCs des aktiven Squads, die in einen Einsatz mitfliegen (höchstens Hangar-Plätze). Aus ihnen wählt man vor jedem Kampf die Kämpfer. | FEST |
-| **Kampfgröße** | **Fight Size** | ARCs je Seite in einem Kampf: höchstens 5. Gegen Rudel so viele wie das Rudel groß ist (ENTWURF). | FEST (Regel ENTWURF) |
+| **Kampfgröße** | **Fight Size** | ARCs je Seite in einem Kampf: höchstens 5. Gegen Rudel so viele wie das Rudel groß ist; gewählt in der Aufstellung. | FEST |
 | **Squad** | Squad | Gespeicherte Gruppe von ARCs mit Formation; der aktive Squad ist das Einsatz-Aufgebot. | FEST |
 | **Schrott-Stapel** | **Scrap Pile** | Ressourcenfund in einem Areal, wird aufgesammelt. | FEST |
 | **Erz** | **Ore** | Ressource, die das Mutterschiff in Arealen abbaut. | FEST |
@@ -45,8 +45,8 @@
 | **Pass** | **Pass** | Lücke in einem Bergkamm; einziger Weg in die nächste Zone, oft von einem Rudel bewacht. | ENTWURF |
 | **Engstelle** | **Choke Point** | Schmaler Durchgang (z. B. zwischen Fluss und Bergwand), den ein Rudel Rücken an Rücken versperrt: kämpfen oder woanders hin. | ENTWURF |
 | **Revier** | **Territory** | Bereich um ein unbesiegtes Rudel (≈ 3 Felder), durch den das Schiff nicht fliegt. | ENTWURF |
-| **Sichtweite** | **Sight Range** | Abstand (≈ 7,5 Felder), ab dem ein Rudel das Schiff bemerkt („!“ und Sichtkreis) und an der Leine heranrückt. Erreicht es das Schiff: kämpfen oder abdrehen. | ENTWURF |
-| **Abdrehen** | **Break Off** | Aus der Sichtweite eines Rudels fliegen, das das Schiff gestellt hat; kein Kampf. | ENTWURF |
+| **Sichtweite** | **Sight Range** | Abstand (≈ 7,5 Felder), ab dem ein Rudel das Schiff bemerkt („!“ und Sichtkreis) und an der Leine heranrückt. Erreicht es das Schiff: sofort Kampf. | ENTWURF |
+| **Abdrehen** | **Break Off** | Einem gegnerischen Schiff ausweichen, statt zu kämpfen. Nur bei Schiffskämpfen; bei wilden Rudeln gibt es kein Abdrehen (7.12.2026). | ENTWURF |
 | **Anführer** | **Pack Leader** | Ein ARC je Rudel, auf der Areal-Karte größer dargestellt (Lesbarkeit). | ENTWURF |
 | **Größenprofil** | **Size Profile** | Vorkommen der Rudelgrößen 1–5 in einem Areal; steht im Areal-Menü. | ENTWURF |
 | **Nebenweg** | **Side Path** | Optionaler Teil eines Areals abseits des Hauptwegs mit Belohnung (Flusstasche, Seitental, später Rätsel). | ENTWURF |
