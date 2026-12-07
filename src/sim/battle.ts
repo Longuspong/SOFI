@@ -56,13 +56,9 @@ export interface BattleSetup {
   meltdownStartMs?: number;
   /** Arena (Form, Hindernisse, Zaun, Begegnungsart). Standard: längliche Arena 7 × 14, frontal. */
   arena?: ArenaDef;
-  /** Wildes Verhalten [ENTWURF]: wilde ARCs fliehen unter 30 % Integrität (Versuch im Simulator). */
-  flee?: boolean;
   sides: [Placement[], Placement[]];
 }
 
-/** Flucht-Schwelle wilder ARCs (Promille der Integrität, PH). */
-export const FLEE_THRESHOLD_PM = 300;
 /** Elektrozaun: Schaden an wilden ARCs bei Berührung, Promille der Integrität je Sekunde (PH). */
 export const FENCE_DAMAGE_PM_PER_S = 40;
 
@@ -186,7 +182,6 @@ export interface Battle {
   inputs: OperatorInput[];
   meltdownStartMs: number;
   arena: ArenaDef;
-  flee: boolean;
 }
 
 // ---------- Hilfen ----------
@@ -210,11 +205,6 @@ function inReach(b: Battle, u: Unit, t: Unit): boolean {
   if (edgeDist(u, t) > u.def.weapon.range) return false;
   if (u.def.weapon.delivery === 'melee' || b.arena.obstacles.length === 0) return true;
   return !losBlocked(b.arena, u.x, u.y, t.x, t.y);
-}
-
-/** Wilder ARC auf der Flucht (nur mit Flucht-Option). */
-function isFleeing(b: Battle, u: Unit): boolean {
-  return b.flee && b.wild && u.side === 1 && u.hp + u.sp <= (u.maxHp + u.maxSp) * FLEE_THRESHOLD_PM;
 }
 
 /** Hindernisse und Arena-Rand: Einheit hinausschieben bzw. zurückhalten. */
@@ -396,7 +386,6 @@ export function createBattle(setup: BattleSetup): Battle {
     inputs: [...(setup.inputs ?? [])].sort((p, q) => p.ms - q.ms),
     meltdownStartMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
     arena,
-    flee: setup.flee ?? false,
   };
 }
 
@@ -650,27 +639,6 @@ function onDisplaced(b: Battle, moved: Unit, now: number): void {
 }
 
 function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; speedPm?: number } | null {
-  if (isFleeing(b, u)) {
-    // Flucht: weg vom nächsten Gegner (der Zaun hält das Rudel in der Arena)
-    let near: Unit | null = null;
-    let nd = Infinity;
-    for (const e of b.units) {
-      if (!e.alive || e.side === u.side) continue;
-      const d = edgeDist(u, e);
-      if (d < nd) {
-        nd = d;
-        near = e;
-      }
-    }
-    if (!near) return null;
-    const cd = Math.max(1, dist(u.x, u.y, near.x, near.y));
-    const g = contain(b.arena, u.x + Math.trunc(((u.x - near.x) * 2000) / cd), u.y + Math.trunc(((u.y - near.y) * 2000) / cd), u.radius);
-    if (dist(u.x, u.y, g.x, g.y) > 100) return { x: g.x, y: g.y, stopAt: 0 };
-    // am Rand: entlang des Zauns ausweichen
-    const side = { x: u.x + Math.trunc(((u.y - near.y) * 1500) / cd), y: u.y - Math.trunc(((u.x - near.x) * 1500) / cd) };
-    const s2 = contain(b.arena, side.x, side.y, u.radius);
-    return { x: s2.x, y: s2.y, stopAt: 0 };
-  }
   if (u.pounce) {
     const pt = byId(b, u.pounce.targetId);
     const tr = u.def.weapon.trait;
@@ -793,8 +761,8 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
       continue;
     }
 
-    // Fähigkeit auslösen, sobald kein Angriff läuft (kein Animation-Cancel, 5.3); nicht auf der Flucht
-    if (u.abilityReady && !u.windup && !isFleeing(b, u) && tryCastAbility(b, u, now, hits)) {
+    // Fähigkeit auslösen, sobald kein Angriff läuft (kein Animation-Cancel, 5.3)
+    if (u.abilityReady && !u.windup && tryCastAbility(b, u, now, hits)) {
       u.abilityReady = false;
       if (w.pulse.kind === 'time') u.pulseTimerMs = w.pulse.ms;
       const ch = u.channel as Unit['channel']; // von tryCastAbility gesetzt (Strahl)
@@ -805,12 +773,6 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
 
     // Während der Fähigkeits-Animation wird nicht angegriffen; ein verstärkter Angriff (Kaliber) folgt erst danach (5.3)
     if (now < u.abilityAnimUntilMs) continue;
-    // Fliehende wilde ARCs greifen nicht an
-    if (isFleeing(b, u)) {
-      u.windup = null;
-      continue;
-    }
-
     // Normaler Angriff
     if (u.windup) {
       if (now >= u.windup.endMs) {

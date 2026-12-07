@@ -20,7 +20,6 @@ export interface SimConfig {
   /** Wildes Rudel (Verschleiß, Zaun, Rebond) oder Mutterschiff (volle Stärke, Aufstellung blind). */
   wild: boolean;
   wearPct: number;
-  flee: boolean;
   shape: ArenaShape;
   size: number;
   obstacles: number;
@@ -37,7 +36,6 @@ const DEFAULTS: SimConfig = {
   enemyFrame: 'mixed',
   wild: true,
   wearPct: 30,
-  flee: true, // wie im Spiel (Review C4)
   shape: 'hex',
   size: 9,
   obstacles: 0,
@@ -93,7 +91,6 @@ export interface SimFight {
   mine: Placement[];
   enemy: Placement[];
   wild: boolean;
-  flee: boolean;
   blind: boolean;
   arena: ArenaDef;
   title: string;
@@ -105,7 +102,6 @@ export function buildSimFight(c: SimConfig = cfg): SimFight {
     mine: team(c.mine, c.mineCount, c.mineFrame, 0),
     enemy: team(c.enemy, c.enemyCount, c.enemyFrame, c.wild ? c.wearPct * 10 : 0),
     wild: c.wild,
-    flee: c.wild && c.flee,
     blind: !c.wild,
     arena: simArena(c, seed),
     title: `Simulator · ${c.wild ? 'Wildes Rudel' : 'Mutterschiff'} · ${ENCOUNTER_NAMES[c.encounter]}`,
@@ -167,7 +163,6 @@ export function simulatorView(start: (f: SimFight) => void, rerender: () => void
   ];
   if (c.wild) {
     out.push(seg('Verschleiß', [0, 15, 30, 45, 60].map((n) => [n, `${n} %`] as [number, string]), c.wearPct, (v) => set({ wearPct: v }), rerender));
-    out.push(seg('Flucht unter 30 %', [[false, 'Aus'], [true, 'An']], c.flee, (v) => set({ flee: v }), rerender));
   } else out.push(h('p', { class: 'muted' }, 'Mutterschiff: volle Stärke, gegnerische Aufstellung bleibt bis zum Start verborgen, kein Rebond.'));
   out.push(
     seg('Arena', (['hex', 'rect'] as ArenaShape[]).map((s) => [s, SHAPE_NAMES[s]] as [ArenaShape, string]), c.shape, (v) => set({ shape: v }), rerender),

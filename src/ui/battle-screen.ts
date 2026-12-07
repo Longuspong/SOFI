@@ -20,8 +20,6 @@ export interface BattleRequest {
   title: string;
   /** Arena (Standard: längliche Arena 7 × 14, frontal). */
   arena?: ArenaDef;
-  /** Wildes Verhalten: Flucht unter 30 % (Simulator-Versuch). */
-  flee?: boolean;
   /** Gegnerische Aufstellung verborgen (Mutterschiff, 3.3). */
   blind?: boolean;
   onFormation?: (mine: Placement[]) => void;
@@ -52,7 +50,7 @@ let endShownAt = 0;
 const canvas = () => $<HTMLCanvasElement>('view');
 
 function rebuild(): void {
-  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, flee: req!.flee, sides: [mine, req!.enemy] });
+  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, sides: [mine, req!.enemy] });
   view!.setBattle(battle);
   view!.select(selected);
 }

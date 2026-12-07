@@ -355,7 +355,6 @@ function fight(n: PackNode, enemy: Placement[], uids: number[]): void {
     mine,
     enemy,
     wild: true,
-    flee: true, // wilde ARCs fliehen unter 30 % Integrität (Review C4)
     arena: packArena(n),
     rebondReady: s.catch.rebondCooldown === 0,
     title: `${map!.def.name} · ${n.alpha ? 'Kern-Rudel' : 'Rudel'}`,

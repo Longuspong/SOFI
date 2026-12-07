@@ -146,7 +146,6 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - **Kampf gegen wilde Rudel [FEST, 6.12.2026]:** Das Mutterschiff steckt einen **Elektrozaun** ab, damit das Rudel nicht wegrennen kann: **Sechseck**, 9 Felder lang (von flacher Kante zu flacher Kante) **[ENTWURF, 6.12.2026: Sechseck gefällt am besten; Kreis nur noch im Simulator]**. **Kamera:** Bei der Aufstellung ist die ganze Arena im Bild, im Kampf folgt die Kamera weich dem Bereich der lebenden ARCs. ARCs im Kampf wieder größer (Faktor 0,72), damit sie lesbar bleiben. Wilde ARCs, die den Zaun berühren, bekommen Schaden (PH 4 % der Integrität je Sekunde). Richtige Arenen kommen später.
 - **Hindernisse [ENTWURF]:** Felsen blockieren Bewegung und die **Sichtlinie** von Fernkampf (Nahkampf nicht). ARCs weichen entlang des Felsens aus. Im Spiel: Wurzelhain 3, Sonnenfeld 2, Lichtung keine.
 - **Begegnungsarten [ENTWURF, im Simulator zum Ausprobieren]:** bestimmen die Aufstellungszonen. **Frontal** (wie bisher), **Überfall** (Rudel ahnungslos: seine Aufstellung zeigt weg, Backline vorn), **Zange** (eigener Squad geteilt, kommt von links und rechts), **Hinterhalt** (du in der Mitte, der Gegner rundherum), **Gemenge** (beide Seiten abwechselnd in Tortenstücken). Die gespeicherte Formation behält ihren Sinn: Reihe 0 steht immer dem Gegner zugewandt. Im Spiel derzeit nur Frontal.
-- **Wildes Verhalten: Flucht [FEST: im Spiel, 6.12.2026 · Schwelle PH]:** wilde ARCs unter 30 % Integrität greifen nicht mehr an und laufen weg (der Zaun hält sie). Passt zum Rebond-Impuls. Gilt in allen Kämpfen gegen wilde Rudel im Areal; im Simulator abschaltbar.
 
 **Aufstellung [FEST]:**
 - Frei per Ziehen und Ablegen auf Hexfelder.
@@ -759,7 +758,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 ## 10. MVP
 
 **Vertical Slice [FEST, 6.12.2026]:** nächstes Ziel ist Akt 1 komplett spielbar, vom Tutorial bis zum Ende von Solaria (story.md 7), auf dem Nothing Phone 2a mit ≥ 30 fps. Bis dahin keine neuen Systeme außer denen, die Akt 1 braucht (Ideen: `ideen.md`, Entscheidungen: `entscheidungen.md`).
-- **Kampfformen im Spiel [FEST, 6.12.2026]:** Hindernisse und Flucht wilder ARCs kommen ins Spiel; Begegnungsarten und Kreisarena bleiben „Experimentell“ im Simulator.
+- **Kampfformen im Spiel [FEST, 6.12.2026]:** Hindernisse kommen ins Spiel (Flucht wilder ARCs ist verworfen, 7.12.2026); Begegnungsarten und Kreisarena bleiben „Experimentell“ im Simulator.
 - **Kampftempo [FEST, 7.12.2026]:** gewähltes Tempo (1×/2×) wird gemerkt. Kein „Ergebnis sofort“ (das Zuschauen ist der Kern). Kampfdauer und Schaden stellt der Nutzer beim Balancing-Durchgang aller ARCs selbst ein; bis dahin ändert Claude keine Balancing-Werte.
 
 **Prinzip [FEST]:** strukturell vollständig, inhaltlich minimal. Jede Kategorie mit einem funktionierenden Beispiel, damit das Zusammenspiel testbar ist.
@@ -777,7 +776,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 **Umsetzung Schritt 2 [FEST, 5.12.2026]:**
 - **Hauptmenü: 6 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Einsatz-Aufgebot, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, Wracks reparieren/recyceln, Umbau), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet), **Optionen** (Einstellungen: **Kampfsimulator**, Spielstand) [FEST, 6.12.2026].
-- **Kampfsimulator [FEST, 6.12.2026]:** vorgefertigte Teams (1–5 ARCs, Battleframe wählbar), Gegnerart **wildes Rudel** (Verschleiß 0–60 %, Flucht an/aus, Zaun, Rebond) oder **Mutterschiff** (volle Stärke, Aufstellung blind), Arena (Sechseck, Rechteck; 9/10/12/14 Felder), Hindernisse (keine/wenige/viele). Unter **„Experimentell“** (nicht Teil des Spiels, wird nicht weiterentwickelt): Kreisarena und Begegnungsart. Ohne Belohnung, ändert den Spielstand nicht.
+- **Kampfsimulator [FEST, 6.12.2026]:** vorgefertigte Teams (1–5 ARCs, Battleframe wählbar), Gegnerart **wildes Rudel** (Verschleiß 0–60 %, Zaun, Rebond) oder **Mutterschiff** (volle Stärke, Aufstellung blind), Arena (Sechseck, Rechteck; 9/10/12/14 Felder), Hindernisse (keine/wenige/viele). Unter **„Experimentell“** (nicht Teil des Spiels, wird nicht weiterentwickelt): Kreisarena und Begegnungsart. Ohne Belohnung, ändert den Spielstand nicht.
 - **Start:** 5 Factory-10-ARCs in Balanced (Hangar 5). Die Sternkarte zeigt Factory 10 und Solaris; spielbar ist im MVP **Solaris** mit **3 Arealen**. Dort leben Rudel aus Solaris-ARCs, die man fangen kann.
 - **Ressourcen (Platzhalter):** **Schrott** (allgemein: Stapel, Rudel-Beute, Recyceln), **Erz** (Abbau mit dem Schiff), je Fraktion eine **Fraktionsressource** (Factory 10: **Bauteile**, Solaris: **Lichtkristalle**). Kosten und Mengen sind Platzhalter (`src/meta/economy.ts`).
 - **Terrain:** prozedural je Areal (Seed), Low-Poly. Ziel antippen → Schiff fliegt hin. Darauf: sichtbare wilde Rudel (Antippen → Zusammensetzung und Aufstellung → Kampf), Schrott-Stapel, Erz-Vorkommen, Loot-Caches. Rätsel kommen später. Fortschritt wird im Browser gespeichert.
@@ -806,6 +805,6 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 15. Finale Namen (Klassen mit \*, Spieltitel)
 16. Musik mit BeepBox (eigene Sitzung)
 17. **Aufstellung relevant machen (6.12.2026, Plan des Nutzers):** über Mobilitätsfähigkeiten und Passiven, nicht über die Arena: klassische Sniper, die wenig laufen wollen, und mobile, dafür weniger gefährliche Einheiten, die den Squad zusammenhalten (anfällig für Flächenschaden). Weitere Waffenmerkmale mit Synergien. Rest über Playtesting.
-17a. **Kampfformen (6.12.2026):** entschieden: Hindernisse und Flucht wilder ARCs im Spiel, Begegnungsarten und Kreisarena nur „Experimentell“ im Simulator (10, Review C4). Noch offen: Arenagröße (Sechseck 9 im Spiel; im Simulator 9/10/12/14), Kampfgröße = Rudelgröße oder fest 5.
+17a. **Kampfformen (6.12.2026):** entschieden: Hindernisse im Spiel, Flucht wilder ARCs verworfen, Begegnungsarten und Kreisarena nur „Experimentell“ im Simulator (10, Review C4). Noch offen: Arenagröße (Sechseck 9 im Spiel; im Simulator 9/10/12/14), Kampfgröße = Rudelgröße oder fest 5.
 18. **Progression:** Upgrade-System (Form, z. B. mit Elementen), Mutterschiff-Kämpfe im Areal, Fluss als Hindernis oder überfliegbar, Größenprofile der Areale (einheitlich oder gemischt), Kosten der Reparatur im Hangar (derzeit kostenlos), Gefahrstufe der Rudel aus der Simulation (Bedrohungsbudget).
 

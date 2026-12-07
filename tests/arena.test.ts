@@ -94,18 +94,6 @@ describe('Verschleiß und wildes Verhalten', () => {
     expect(e.hp + e.sp).toBeLessThan(e0);
     expect(p.hp + p.sp).toBe(p0);
   });
-
-  it('Flucht: wilder ARC unter 30 % greift nicht an und läuft weg', () => {
-    const arena = roundArena('circle', 12_000);
-    const b = createBattle({ seed: 1, wild: true, flee: true, arena, sides: [team([FACTORY10[0]!]), team([FACTORY10[2]!], 200)] });
-    const e = b.units[1]!;
-    const p = b.units[0]!;
-    e.sp = 0;
-    const d0 = Math.hypot(e.x - p.x, e.y - p.y);
-    for (let i = 0; i < 20; i++) step(b);
-    expect(b.events.some((ev) => ev.t === 'fire' && ev.attackerId === e.id)).toBe(false);
-    expect(Math.hypot(e.x - p.x, e.y - p.y)).toBeGreaterThan(d0);
-  });
 });
 
 describe('Hindernisse', () => {

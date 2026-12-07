@@ -12,7 +12,7 @@
 | **C2** Docs aufteilen | **Ja**: Spezifikation, `entscheidungen.md`, `messungen.md` | weniger veralteter Text in den verbindlichen Docs |
 | **C3** Feature-Freeze | **Ja**: keine neuen Systeme bis zum Vertical Slice; neue Ideen in `ideen.md` | Scope Creep vermeiden |
 | **C3** Vertical Slice | **Tutorial bis Ende von Akt 1 (Solaria)**, spielbar auf dem Nothing Phone 2a mit ≥ 30 fps | erstes komplett fertiges Stück Spiel; alles, was Akt 1 braucht, ist erlaubt |
-| **C4** Simulator | **Hindernisse und Flucht kommen ins Spiel**; Begegnungsarten und Kreisarena werden „Experimentell“ und nicht weiterentwickelt | Hindernisse machen Areale unterschiedlich, Flucht passt zum Fangen |
+| **C4** Simulator | **Hindernisse kommen ins Spiel** (Flucht: siehe 7.12.2026, verworfen); Begegnungsarten und Kreisarena werden „Experimentell“ und nicht weiterentwickelt | Hindernisse machen Areale unterschiedlich, Flucht passt zum Fangen |
 | **C5** Modellcode | **Eine Quelle**; Stilfassung 1 wird **gelöscht** (in Git wiederherstellbar) | keine Handarbeit, keine Abweichung zwischen Galerie und Spiel |
 | **D1** Passiver Spieler | **Geändert 7.12.2026:** nur 2× Tempo (gewähltes Tempo wird gemerkt). **Kein „Ergebnis sofort“**: das Zuschauen ist der Kern des Autobattlers. Kampfdauer und Schaden regelt der Nutzer selbst beim Balancing-Durchgang. Aufstellung wichtiger machen nach dem Slice | Entscheidung des Nutzers |
 | **D2** Start-Squad | **Geändert 7.12.2026:** Claude ändert **keine** Balancing-Werte. Der Nutzer geht später jeden ARC durch (Passive, Werte, Waffe, Fähigkeit) und passt den Schaden selbst an | Entscheidung des Nutzers |
@@ -30,6 +30,7 @@
 | Schiff | Der Frachter trug mehrere Mutterschiffe, eines gehört dem Monarc; Reparatur im Außenposten |
 | Begegnungen | nur Schiffskämpfe sind ein eigener Kampftyp; sonst eigene Karten mit linearen Wegen; Ruinen im Slice nur angedeutet; Armee = mehrere Kämpfe hintereinander |
 | Areale | Story-Areale linear, die drei bestehenden Areale werden optionale Exploration |
+| Flucht wilder ARCs | **Komplett aus dem Konzept gestrichen** (Spiel, Simulator, Code). Wilde ARCs kämpfen bis zum Ende |
 | Akt-Karte (K19) | Vorschlag angenommen: Karte je Planet/Akt mit Missionsknoten, Story-Areale linear, die drei bestehenden Areale als optionale Exploration, freier Flug nach der Schiffsreparatur im Außenposten |
 
 ## 5.12.2026 – Balancing nach Messung
