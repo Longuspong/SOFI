@@ -91,7 +91,7 @@
 - Erster Download klein halten (Richtwert < 10 MB), Weiteres nachladen.
 - **[OFFEN]** Budgets nach dem Kampf-Prototyp mit Messwerten festlegen.
 - **Testgeräte [FEST, 6.12.2026]:** Nothing Phone 2a (Referenz „günstiges Handy“, muss stabil ≥ 30 fps schaffen, Ziel 60) und Nothing Phone 2.
-- **Schatten [FEST, 6.12.2026]:** Der Silhouetten-Schatten je Segment bleibt (Look); ein einfacher Fleck nur als Notlösung.
+- **Schatten [FEST, 7.12.2026]:** Der Silhouetten-Schatten je Segment bleibt Standard (Look); als **Grafikoption** gibt es einen einfachen Schatten (Ellipse je ARC) für schwache Geräte.
 - **Auflösung [ENTWURF]:** nach der Messung Option „Grafik: Hoch / Ausgewogen / Akku“.
 
 ## 7. Grafikstil [FEST]

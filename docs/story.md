@@ -14,7 +14,7 @@
 - **Genre:** Autobattler mit Fangmechanik.
 - **Setting:** Zukunft, verschiedene Areale mit eigenen Fraktionen.
 - **ARCs** waren ursprünglich **Ressourcensammel-Bots der Mutterschiffe** und wurden erst später zu Kampfmaschinen. (Passt zu den Werkzeug-Waffen: Schneidlaser, Nietpistole, Trennschleifer …)
-- **Start:** Der Spieler beginnt mit **drei „cleanen“ Basis-ARCs**, je einer pro Rolle (siehe Urbauplan, 5).
+- **Start:** Der Monarc übernimmt im Tutorial **drei Factory-10-ARCs**, je einen Frontliner, DPS und Support (siehe Akt 1).
 - **Team erweitern:** ARCs werden **gefangen** oder **gebaut** (vorgegebene ARCs, nicht modular).
 
 ## 3. Aufhänger [ENTWURF]
@@ -37,10 +37,10 @@ Jede Fraktion hat ein Stück recht, aber keine sieht das Ganze.
 |---|---|---|---|
 | **Solaris** | **Solaria** | Biologisch geprägt, misstraut Maschinen. Verwilderung ist **natürliche Selektion**: ARCs haben keinen eigenen Überlebensinstinkt, also sterben sie aus. ARCs sind manipulierbar, „nicht das Wahre“. Passt ihre ARCs biologisch an. | **Fangen** |
 | **Factory 10** | Fabrik | Gegenstück zur Selektion: Wer gut baut, hat gute Maschinen. Abgerissene Verbindungen = zu weit rausgeschickt oder schlecht programmiert. | **Bauen** |
-| **Terra Nova** *(bisher Ferronova, siehe K3)* | Vulkan | Hitzig, impulsiv. Wittern als Erste das Syndikat, werden zum Kern der Allianz. | **Elemente** (die sechs Elemente, gezielte Kombinationen) |
+| **Ferronova** | Vulkan | Hitzig, impulsiv. Wittern als Erste das Syndikat, werden zum Kern der Allianz. | **Elementar-Anpassung** (Waffen und Element modifizieren) |
 | **Iskaria** | Schnee, Eis | Kühl, bewahrend, misstrauisch. Hüten ein **Archiv** mit Aufzeichnungen aus der Frühzeit der ARCs. | **Ascension** |
 | **Syndikat** | – | Elite aus verschiedenen Fraktionen, nutzt die wilden ARCs für sich aus. Wirkt wie der Urheber, ist es aber nicht. | – |
-| **Allianz** | – | Bildet sich gegen das Syndikat, angeführt von Terra Nova. | – |
+| **Allianz** | – | Bildet sich gegen das Syndikat, angeführt von Ferronova. | – |
 
 ### 5.1 Wer spricht: die Völker der Fraktionen [ENTWURF, 6.12.2026]
 
@@ -50,7 +50,7 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 |---|---|
 | **Solaris** | Bio-Exo-Menschen, die mit der Natur eins werden wollen. Anführer: **Rahrion** (Vorsteher), Hauptstadt **Hegrakolios**. |
 | **Factory 10** | Die Fraktion ist selbst zu Robotern geworden. |
-| **Ferronova** *(Name: siehe K3)* | Zwerge, die mit Maschinen vor allem Wirtschaft und Macht erzeugen. |
+| **Ferronova** | Zwerge, die mit Maschinen vor allem Wirtschaft und Macht erzeugen. |
 | **Iskaria** | Elfenartige Menschen, die sich hinter kaltem Metall verstecken und sich eigentlich aus allem heraushalten wollten. |
 
 ### 5.2 Der Monarc (Spielfigur) [ENTWURF, 6.12.2026]
@@ -66,21 +66,17 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 - Setzt der **Monarc** ihn ein, klappt es auffällig oft, fast als kämen die ARCs nach dem Reset freiwillig zu ihm (Foreshadowing).
 - Spielerisch ist das der **Rebond-Impuls** (erste Operator-Fähigkeit, game-design 3.2). Die Lore erklärt die abgeschalteten ARCs und den Fang.
 
-## 6. Die Wahrheit (Twist) [ENTWURF]
+## 6. Die Wahrheit (Twist) [OFFEN, 7.12.2026]
 
-- Die drei cleanen Start-ARCs entsprechen dem **Urbauplan** der ARCs: keine Bio-Anpassungen (Solaris), keine Elemente, keine Ascension. So sahen ARCs aus, bevor sie je nach Umgebung angepasst wurden.
-- **Der Spieler selbst ist ein solcher Original-ARC.** Durch ein **fehlerhaftes Update** hat er sich losgerissen und den Fehler für einen größeren Willen, eine Mission, gehalten.
-- Über Fang und Upgrades hat er sich aus dem Unterdrückungssystem befreit und will, dass jeder ARC einen freien Willen entwickelt.
-- Er scheitert am selben Punkt wie die wilden ARCs: losgerissen, aber **ohne größeren Plan**. Das erklärt, warum die wilden Rudel scheitern – frei, aber ohne Ziel, genau wie der Spieler.
-- Deshalb ist der Spieler nirgends registriert: Er stammt aus einer Zeit vor allen Anpassungen.
+- **Verworfen (7.12.2026):** Der Spieler als Original-ARC aus der Zeit vor allen Anpassungen (Urbauplan). Vorgemerkt in `ideen.md`, kann später wieder aufgegriffen werden.
+- **Stand:** Der Spieler ist ein **Monarc**, der nächste Meilenstein der ARC-Entwicklung (5.2). Er bricht durch die Lücke im Startprotokoll aus.
+- **[OFFEN]** Was der Twist in Akt 4 jetzt ist (bisher: „der Spieler ist der Ursprung“). Naheliegend: Die Lücke im Update, durch die der Monarc ausbrach, hängt mit der Verwilderung zusammen.
 
-**Foreshadowing:**
-- Gefangene ARCs reagieren seltsam vertraut auf den Spieler.
-- Der Spieler kann Dinge, die andere nicht können, und niemand fragt warum.
-- Eine Seriennummer / ein Datensatz, der nirgends registriert ist.
-- Im Archiv von Iskaria taucht ein Datensatz auf, der zum Spieler passt.
-- Die Ascension ist genau der Weg, auf dem der Spieler sich damals losgerissen hat – die Mechanik ist seine eigene Vorgeschichte.
+**Foreshadowing, das weiter passt:**
+- Gefangene ARCs kommen auffällig gern zum Monarc (Clean-Code-Rebound, 5.3).
+- Der Monarc kann Dinge, die andere ARCs nicht können; man hält ihn für einen Cyborg.
 - **Alpha-ARCs** in wilden Rudeln (volle Integrität, teils angepasst oder aufgestiegen) lassen die Wilden wirken, als folgten sie jemandem.
+- Die Ascension (Iskaria) ist der Weg zum Monarc.
 - Ziel: Beim zweiten Durchspielen sieht man überall Hinweise.
 
 ---
@@ -111,9 +107,9 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 - Erste Hinweise, dass mehr hinter der Verwilderung steckt.
 - **[OFFEN]** im Detail ausarbeiten (analog Akt 1).
 
-### Akt 3 – Terra Nova und Iskaria · schaltet frei: **Elemente**, **Ascension**
+### Akt 3 – Ferronova und Iskaria · schaltet frei: **Elementar-Anpassung**, **Ascension**
 
-- **Terra Nova (Vulkan):** Bis hier wird hauptsächlich mit Energie- und kinetischem Schaden gekämpft. Terra Nova führt über ihr Feuer die **sechs Elemente** ein: welche zusammen funktionieren, welche nicht – der Squad-Aufbau wird taktischer. Terra Nova wittert das Syndikat und bildet den Kern der Allianz; hier wird klar, warum es eine Seite zu wählen gibt.
+- **Ferronova (Vulkan):** Elemente gibt es schon vorher an einzelnen Waffen und Fähigkeiten. Ferronova bringt die **Elementar-Anpassung**: Ab hier kann der Spieler Waffen und ihr Element anpassen und modifizieren. Welche Elemente zusammen funktionieren und welche nicht, macht den Squad-Aufbau taktischer. Ferronova wittert das Syndikat und bildet den Kern der Allianz; hier wird klar, warum es eine Seite zu wählen gibt.
 - **Iskaria (Eis):** führt die **Ascension** ein. Im Archiv finden sich die ersten echten Spuren des eigenen Ursprungs.
 - **Feuer bringt den Konflikt, Eis die Wahrheit** – beides mündet in Akt 4.
 
@@ -122,7 +118,7 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 Der Spieler hilft der **Allianz** oder dem **Syndikat**. Beide Wege verzweigen nur kurz und führen zur selben Wahrheit:
 - **Mit der Allianz:** Das Syndikat fällt, aber die Verwilderung hört nicht auf. Das Syndikat war nicht das Problem.
 - **Mit dem Syndikat:** Das Syndikat gibt zu, selbst nicht zu wissen, warum es passiert. Als stärkster Verbündeter soll der Spieler mit ihnen der Sache auf den Grund gehen.
-- **In beiden Fällen:** der Twist – der Spieler ist der Ursprung.
+- **In beiden Fällen:** der Twist (neu zu fassen, siehe 6).
 
 ### Akt 5 – Endgame: Die Suche nach dem Sinn
 
@@ -138,7 +134,7 @@ Der Spieler hilft der **Allianz** oder dem **Syndikat**. Beide Wege verzweigen n
 |---|---|---|
 | 1 | Solaria | Fangen |
 | 2 | Factory 10 | Bauen |
-| 3a | Terra Nova | Elemente (6) |
+| 3a | Ferronova | Elementar-Anpassung (Waffen und Element modifizieren) |
 | 3b | Iskaria | Ascension |
 | 4 | – | Entscheidung Allianz / Syndikat |
 | 5 | – | Autonomiesystem (Endgame) |
@@ -212,18 +208,28 @@ Widersprüche und Lücken zwischen Story und game-design.md / Glossar / MVP. Bis
 
 **Ohne Widerspruch:** Wilde Rudel ohne Verbindung (Lore), Verschleiß und Tiefe, sichtbare Rudel-Aufstellung, blinde Schiff-Aufstellung, 5v5 gegen Schiffe, Iskaria (Name), Fangen über das Mutterschiff (Rebond-Impuls passt als „von Solaris gelernt“), Werkzeug-Waffen passen zur Sammler-Herkunft.
 
-### Stand nach der Akt-1-Skizze (6.12.2026)
+### Stand nach der Klärung (7.12.2026)
 
-- **K1 teilweise geklärt:** Start mit drei **Factory-10-ARCs: Tank, DPS, Support**. Offen: welche drei (z. B. Molok, Kaliber, Trombus)? Sind sie „Urbauplan“-ARCs ohne Element (Hysterio mit Burnout dann nicht dabei)?
-- **K4 geklärt:** Der Spieler gehört zu keiner Fraktion; die Reise beginnt auf einem Frachtschiff von Factory 10.
-- **K6 teilweise geklärt:** Solaris ist in Akt 1 Verbündeter. Schiffskämpfe gibt es gegen Piraten bzw. Söldner (Schritt 5/6).
+**Geklärt:**
+- **K1 – Start:** Im Tutorial wählt der Spieler **je Rolle einen von zwei** Factory-10-ARCs: Frontliner **Molok oder Kingx**, DPS **Kaliber oder Hysterio**, Support **Trombus oder Rotor**. Gegen den jeweils anderen kämpft er (mit Verschleiß, sodass der Kampf immer gewonnen wird; nicht ganz lorekonform, bewusst so). Kingx ist Berserker, kein Tank im engeren Sinn, aber Frontliner.
+- **K2 – Elemente:** Elemente gibt es schon vor Akt 3 an einzelnen Waffen und Fähigkeiten (Burnout bei Hysterio und Zenith bleibt). Bei der Überarbeitung der Fähigkeiten (Aufstellung relevant machen) bekommen weitere Fähigkeiten Element-Stati, z. B. Verlangsamungen werden zu **Frost**. Ferronova schaltet die **Elementar-Anpassung** frei (Waffen und Element modifizieren).
+- **K3 – Name:** Es bleibt bei **Ferronova**.
+- **K4:** Der Spieler gehört zu keiner Fraktion; die Reise beginnt auf einem Frachter von Factory 10.
+- **K6:** Solaris ist in Akt 1 Verbündeter. Schiffskämpfe gibt es gegen Piraten bzw. Söldner.
+- **K15 – Monarc:** Der Monarc ist der nächste Meilenstein, der Ursprungs-ARC ist verworfen (siehe 6).
+- **K16 – Schiff:** Der riesige Frachter trug **mehrere Mutterschiffe**, eines gehört zum Monarc. Es wird im Außenposten repariert.
+- **K17 – Begegnungen:** Nur **Schiffskämpfe** sind ein eigener Kampftyp. Alles andere bekommt eine **eigene Karte mit normalen linearen Wegen** und normale Rudelkämpfe. **Ruinen** sind Rätsel-Dungeons: im Slice nur der Eingang angedeutet. **Verfolgung:** Der Alpha läuft auf der Karte sichtbar aus dem Bild in Richtung Höhle.
+- **K18 – Umfang:** so in Ordnung; der Slice besteht vor allem aus Karten-Design und Textbox-Sequenzen.
+- **K20 – Armee:** mehrere Kämpfe hintereinander.
 
-| # | Thema | Frage |
-|---|---|---|
-| **K15** | **Twist** | Bisher: Der Spieler ist ein **Original-ARC aus der Zeit vor allen Anpassungen** (Urbauplan, nirgends registriert). Jetzt: Er ist ein **Monarc**, also der **nächste** Meilenstein. Ersetzt der Monarc den alten Twist, oder ist der Monarc auf dem Urbauplan aufgebaut (dann passen beide)? |
-| **K16** | **Schiff nach der Bruchlandung** | Das Frachtschiff stürzt ab. Womit fliegt der Monarc danach über die Areale (freier Flug, Traktorstrahl, Elektrozaun)? Wird es repariert, bekommt er eins von den Solaris? |
-| **K17** | **Neue Begegnungsarten im Slice** | Der Akt braucht: Kampf an Bord (Tutorial), **Verteidigung eines Stützpunkts** gegen eine Armee, **Gegenangriff**, **Schiffskämpfe** (Mutterschiff, bisher nur im Simulator), **Ruinen**, **Sammelaufträge** (Laborproben, Radardaten), **Verfolgung** des Alphas bis zur Höhle. Was davon ist ein eigener Spielmodus, was nur Text und eine normale Rudel-Begegnung? |
-| **K18** | **Umfang des Slice** | Bisher waren für den Slice 20–30 Minuten Spielzeit angesetzt. Die Skizze hat 12 Schritte mit mehreren neuen Begegnungsarten, das wird deutlich länger. Kürzen wir auf eine Grundfassung (z. B. alles als Rudelkämpfe plus Dialoge), oder ist der Slice größer als gedacht? |
-| **K19** | **Areale** | Wie verteilen sich die 12 Schritte auf die drei Solaris-Areale (Lichtung, Wurzelhain, Sonnenfeld)? Braucht es eigene Orte (Absturzstelle, Außenposten, Hegrakolios, Höhle)? (ersetzt K14) |
-| **K20** | **Armee** | „Eine Armee wilder ARCs“: mehrere Kämpfe nacheinander (Wellen) oder ein großer Kampf (bricht die Grenze von 5 je Seite, siehe K8)? |
-| **K3** | **Name** | In der Skizze heißt die Vulkan-Fraktion wieder **Ferronova**. Bleibt es bei Ferronova (dann streiche ich „Terra Nova“)? |
+### 7b. Akt-Karte, Story-Areale und Exploration [ENTWURF, 7.12.2026]
+
+- **Story-Areale:** Orte, an oder in denen Missionen stattfinden, sind **eigene Areale** mit linearen Wegen, z. B. „Absturzstelle“, „Schlachtfeld – Outpost Alpha Seven“. Sie werden **linear** freigeschaltet.
+- **Keine eigenen Areale (vorerst):** Außenposten und Hauptstadt Hegrakolios sind Orte für Dialoge und Menüs.
+- **Exploration-Areale:** Die drei bestehenden Areale (Lichtung, Wurzelhain, Sonnenfeld) bleiben als **optionale Exploration** (prozedural, frei erkundbar, Fang, Ressourcen).
+- **Vorschlag (Claude):** **eine Karte je Planet bzw. Akt** mit **Missionsknoten**. Story-Knoten liegen auf einer Linie und schalten nacheinander frei; Außenposten und Hauptstadt sind Knoten ohne Kampf (Dialog, Hangar); Exploration-Areale hängen als Nebenknoten daran. Die Sternkarte bleibt darüber: **Sobald das eigene Schiff im Außenposten repariert ist, kann der Spieler frei fliegen**, auch zu Exploration-Arealen anderer Planeten (z. B. Iskaria), hat dort aber noch nichts zu tun (#freewill). Die Story-Progression ist so vom Planeten gelöst.
+- Vorschlag Story-Areale Akt 1: **Frachter** (Tutorial, Kampf an Bord) → **Absturzstelle** (Weg zum Außenposten) → **Schlachtfeld – Outpost Alpha Seven** (Kämpfe hintereinander, dann Gegenangriff) → **Weg nach Hegrakolios** (Ruinen-Eingang, Schiffskampf) → **Aufträge für Rahrion** (Laborproben, Radardaten; ein oder zwei Areale) → **Alpha-Spur** (Alpha läuft aus dem Bild) → **Höhle** (Ende Akt 1).
+
+**Offen:**
+- **K19:** Vorschlag oben bestätigen (Akt-Karte mit Knoten, Liste der Story-Areale).
+- **K21:** Kehrt der Twist in Akt 4 wieder, und wenn ja, wie (siehe 6)?

@@ -147,9 +147,14 @@
 |---|---|---|---|
 | **Akt** | **Act** | Story-Kapitel; jeder Akt schaltet genau eine neue Mechanik frei (story.md 1). | FEST |
 | **Solaria** | Solaria | Gebiet der Fraktion Solaris, Schauplatz von Akt 1. | ENTWURF |
-| **Urbauplan** | **Original Blueprint** | Ursprüngliche Form der ARCs ohne Anpassungen (keine Bio-Anpassung, kein Element, keine Ascension). Die Start-ARCs und der Spieler selbst entsprechen ihm. Nicht verwechseln mit **Bauplan**. | ENTWURF |
+| **Urbauplan** | – | Verworfen 7.12.2026 (Idee: der Spieler als Original-ARC). Vorgemerkt in ideen.md. | VERWORFEN |
 | **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Einsatzweise offen (story.md K7). | ENTWURF |
 | **Alpha-ARC** | **Alpha** | ARC in einem wilden Rudel mit voller Integrität, ggf. angepasst oder aufgestiegen; das Rudel agiert um ihn herum. Verhältnis zum **Anführer** offen (story.md K9). | ENTWURF |
 | **Syndikat** | **Syndicate** | Elite aus verschiedenen Fraktionen, die wilde ARCs für sich nutzt; nicht der Urheber der Verwilderung. | ENTWURF |
-| **Allianz** | **Alliance** | Bündnis gegen das Syndikat, angeführt von Terra Nova (bisher Ferronova). | ENTWURF |
+| **Allianz** | **Alliance** | Bündnis gegen das Syndikat, angeführt von Ferronova. | ENTWURF |
 | **Autonomiesystem** | **Autonomy** | Endgame-Mechanik (Akt 5): mehr Autonomie macht ARCs stärker, aber unberechenbarer. | OFFEN |
+| **Monarc** | **Monarc** | Aufgestiegener Super-ARC, der selbst ein Mutterschiff steuert und Einheiten delegiert; die Spielfigur. | ENTWURF |
+| **Clean-Code-Rebound** | **Clean Code Rebound** | Lore des Rebond-Impulses: Neuverbindung eines ARCs mit einem neuen Mainframe, ursprünglich ein Exploit zum Abschalten. | ENTWURF |
+| **Story-Areal** | **Story Area** | Areal einer Mission mit linearen Wegen; wird nacheinander freigeschaltet. | ENTWURF |
+| **Exploration-Areal** | **Exploration Area** | Optionales, prozedurales Areal zum freien Erkunden, Fangen und Sammeln. | ENTWURF |
+| **Elementar-Anpassung** | **Element Tuning** | Waffen und ihr Element anpassen und modifizieren; ab Ferronova (Akt 3). | ENTWURF |

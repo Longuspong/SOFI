@@ -675,7 +675,7 @@ Eine Fraktion hat doppelte Tiefe: ihre **Schiffe und Areale** als Gegner und ihr
 |---|---|---|---|---|
 | **Factory 10** („Ten“) | Fabrik | Startfraktion des Spielers | gemischt | – |
 | **Solaris** | Sonne, Pflanzen, Oase in der Wüste | Teamwork, Schilde | eher Energie | wenige Nahkampf-Frontliner |
-| **Ferronova** (Story: Terra Nova, [OFFEN] story.md K3) | Vulkan, Schrott | Rüstung, Durchhalten, Druck | eher kinetisch | wenige Supports |
+| **Ferronova** | Vulkan, Schrott | Rüstung, Durchhalten, Druck | eher kinetisch | wenige Supports |
 | **Iskaria** | Schnee, Eis | Kontrolle, Statuseffekte | Elemente | wenige Tanks (Frontliner) |
 
 Fraktionen dürfen den Schadensschwerpunkt ihrer Klassen brechen (z. B. Solaris-Sniper mit Energiewaffe = Schildbrecher).
