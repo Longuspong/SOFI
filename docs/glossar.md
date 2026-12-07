@@ -113,7 +113,7 @@
 | **Positiver Status** | **Buff** | Status für Verbündete, z. B. aus Fähigkeiten oder Passiven. | FEST |
 | **Negativer Status** | **Debuff** | Status für Gegner; wird von Cleanse entfernt. | FEST |
 | **Korrosion** | **Corrosion** | −5 Rüstung je Stapel, bis 10 Stapel. Rüstung aufgebraucht → Gebrochen. | FEST (Werte Platzhalter) |
-| **Gebrochen** | **Broken** | Rüstung 0 für 4 s, Rüstungs-Buffs wirken nicht. Verbraucht am Ende die Korrosion, aus der es entstanden ist. | FEST (Werte Platzhalter) |
+| **Gebrochen** | **Broken** | Rüstung 0 für 4 s, Rüstungs-Buffs wirken nicht. Entsteht auch, wenn ein ARC gegen den Zaun oder auf einen anderen ARC verschoben wird. Verbraucht am Ende die Korrosion, aus der es entstanden ist. | FEST (Werte Platzhalter) |
 | **Verwundbar** | **Vulnerable** | +20 % erlittener Schaden (jeder Schaden, auch Kernschmelze), additiv; nur der stärkste wirkt. | FEST (Werte Platzhalter) |
 | **Leitungsschaden** | **Leakage** | Blutung: 50 % des Rohschadens des Treffers (mit Verstärkungen, ohne Volltreffer) über 3 s, gemeinsamer Vorrat am Ziel. | FEST (Werte Platzhalter) |
 | **Instabil** | **Unstable** | Je Stapel 1 % max. HP reserviert; Stapel ≥ Leben in Prozent → Zerfall, unabhängig vom Schild. Stapel halten 5 s, dann alle 3 s einer weniger. | FEST (Werte Platzhalter) |
@@ -138,7 +138,7 @@
 | **Einschlag** | **Impact** | Moment, in dem der Schaden entsteht. | FEST |
 | **Salve** | **Volley** | Ein Angriff aus mehreren Treffern. | FEST |
 | **Attackspeed** | **Attack Speed** | Angriffe pro 100 Sekunden (100 = ein Angriff pro Sekunde), ganze Zahl, höher = schneller, Obergrenze 300. Buffs fest oder prozentual: `(Grundwert + fest) × (1 + Prozent)`. | FEST |
-| **Elektrozaun** | **Fence** | Grenze der Arena gegen wilde Rudel (Sechseck oder Kreis), vom Mutterschiff abgesteckt; schadet wilden ARCs bei Berührung. | FEST (Schaden PH) |
+| **Elektrozaun** | **Fence** | Grenze der Arena gegen wilde Rudel (Sechseck oder Kreis), vom Mutterschiff abgesteckt; nur Begrenzung, kein Schaden. Wer dagegen verschoben wird, ist Gebrochen. | FEST |
 | **Begegnungsart** | **Encounter** | Bestimmt die Aufstellungszonen: Frontal, Überfall, Zange, Hinterhalt, Gemenge. | ENTWURF |
 | **Hindernis** | **Obstacle** | Felsen in der Arena; blockiert Bewegung und die Sichtlinie von Fernkampf. | ENTWURF |
 | **Kampfsimulator** | **Battle Simulator** | Testkämpfe im Tab Optionen mit frei wählbaren Teams, Arenen und Begegnungsarten; ohne Belohnung. | FEST |

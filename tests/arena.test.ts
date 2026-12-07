@@ -78,12 +78,12 @@ describe('Verschleiß und wildes Verhalten', () => {
     expect(runToEnd(mirror)).toBe('victory');
   });
 
-  it('Elektrozaun schadet nur wilden ARCs am Rand', () => {
+  it('Elektrozaun ist nur Begrenzung: kein Schaden am Rand (7.12.2026)', () => {
     const arena = roundArena('circle', 10_000);
     const b = createBattle({ seed: 1, wild: true, arena, sides: [team([FACTORY10[0]!]), team([SOLARIS[0]!])] });
     const e = b.units[1]!;
     const p = b.units[0]!;
-    // Gegner an den Zaun schieben, Spieler ebenfalls
+    // beide an den Zaun schieben
     e.x = arena.w / 2;
     e.y = arena.h - e.radius - 50;
     p.x = arena.w / 2;
@@ -91,7 +91,7 @@ describe('Verschleiß und wildes Verhalten', () => {
     const e0 = e.hp + e.sp;
     const p0 = p.hp + p.sp;
     step(b);
-    expect(e.hp + e.sp).toBeLessThan(e0);
+    expect(e.hp + e.sp).toBe(e0);
     expect(p.hp + p.sp).toBe(p0);
   });
 });
