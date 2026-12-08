@@ -98,3 +98,11 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Verdrängen (Kollision) ist kein Verschieben: kein Anspringen, keine Neubewertung, kein Abbruch | nur gezielte Effekte (Ziehen, Stoßen) sollen Synergien wie Kingx auslösen (Nutzer) |
 | Elektrozaun macht **keinen Schaden** mehr, er ist nur Begrenzung | Zaunschaden war unerwartet und nicht lesbar (Nutzer) |
 | Wird ein ARC **gegen den Zaun** oder **auf einen anderen ARC** verschoben, ist er **Gebrochen** (Rüstung 0, 4 s, beide Seiten) | belohnt gezieltes Verschieben statt passiven Randschadens (Nutzer). Umgesetzt nur Rüstung 0 + Erneuern; Korrosion gibt es im Code noch nicht |
+
+## 8.12.2026 – Reihenfolge: Identitäten vor Werten vor Upgrade-System
+
+| Entscheidung | Begründung |
+|---|---|
+| Erst jeden ARC **einzeln** auf seine Identität durchgehen, dann die Excel-Werte füllen, erst danach das Upgrade-System | Die Werte sollen zur Identität passen (z. B. Sniper: langsam, harter Treffer, dafür unbeweglich und zerbrechlich); die Identitäten bestimmen, wohin ein Upgrade-System einen ARC weiter spezialisieren kann (Nutzer) |
+| Kingx wird **Follow-up-Frontliner**: springt auf vom eigenen Team verschobene Gegner, dort Schaden (mit Selbstschaden und Sustain) **oder** Verwundbarkeit (mit weniger Schaden) [ENTWURF] | eigene Rolle statt reiner Blutrausch-Nahkämpfer; nie beides voll, weil das schwer einzuschätzen wäre (Nutzer) |
+

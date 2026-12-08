@@ -85,6 +85,10 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Fähigkeit **Überdrehen:** 4 s lang +50 % Attackspeed; kostet 8 % des aktuellen Lebens (nie tödlich) und schiebt ihn so tiefer in den Blutrausch.
 - **Waffenmerkmal Anspringen [ENTWURF, 6.12.2026]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
 - Modul: je eine Trennscheibe an den Unterarmen.
+- **Identität „Follow-up-Frontliner“ [ENTWURF, 8.12.2026, Nutzer]:** Kingx verstärkt die Kontrolleffekte des eigenen Teams. Wird ein Gegner verschoben (Ziehen, Stoßen), wechselt er auf dieses Ziel (Anspringen) und macht dort **entweder Schaden oder Verwundbarkeit**, nie beides voll:
+  - *Schaden:* hoher Schaden, Kingx verletzt sich dabei selbst; dafür eine **Sustain-Möglichkeit**, z. B. etwas Leben bei Beteiligung an einem Kill.
+  - *Verwundbarkeit:* legt Verwundbar an, eigener Schaden entsprechend gedrosselt.
+  - **[OFFEN]** Siehe Rückfragen R6–R10.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kingx“, Gruppe ARC-Modelle) – vorgebeugt, Kühlschlitze glühen mit dem Blutrausch (Regler Leben), Trennschleifer als Modul an beiden Unterarmen; Attackpuls als 5 Segmente am rechten Schleifer; Überdrehen mit Dampfstößen.
 
 **Stärke:** lange Kämpfe, Synergie mit Schild und Reparatur. **Schwäche:** Burst, Betäubung, Abstand.
@@ -208,3 +212,8 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R4** Solaris bekommt eine eigene Auswahl (6 ARCs), siehe Klärungsliste 16.8.
 - ☑ **R5** Namen: Barret → **Kaliber**, Flash → **Rotor** (Namensrisiko).
 - ☑ **R2** Blutrausch bleibt vorerst wie in Kap. 6; Balancing später.
+- ☐ **R6** Kingx: Wie wählt man zwischen Schaden und Verwundbarkeit – Signaturwaffe/Waffenvariante oder Upgrade-System?
+- ☐ **R7** Kingx: Wann verletzt er sich selbst (je Anspringen, je Treffer, wie Überdrehen)?
+- ☐ **R8** Kingx: Was zählt als „an einem Kill beteiligt“ (bisher bekommt nur den Kill, wer im tödlichen Schritt trifft)?
+- ☐ **R9** Kingx: Im MVP verschiebt nur Tendril (Einholen). Braucht Factory 10 eine eigene Quelle, damit Kingx ohne Solaris funktioniert?
+- ☐ **R10** Kingx: Bleiben Blutrausch und Überdrehen unverändert?
