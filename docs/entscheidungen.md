@@ -117,5 +117,4 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Leitlinie: Alle Kombinationen sollen funktionieren, manche passen bewusst besser (Stoßen > Ziehen für Kingx); Fraktionen dürfen begünstigen, die Wahl bleibt frei | Nutzer |
 | Vorschlag [ENTWURF]: Kill-Beteiligung = Treffer/Status in den letzten 3 s oder ≥ 25 % max. Integrität | belohnt auch, wer weggestoßen wurde und das Ziel wechseln musste (Nutzer: Zeit + Schadensschwelle) |
 | Idee [ENTWURF]: Terra-Erschütterung stößt ½ Feld vom Auslöser weg | weitere Stoß-Quelle (Nutzer) |
-| **[OFFEN]** weitere Quellen für Ziehen und Stoßen | mehr Quellen gewünscht, wer sie bekommt, ist noch offen |
-
+| **[OFFEN]** weitere Quellen für Ziehen und Stoßen | mehr Quellen gewünscht, wer sie bekommt, ist noch offen || Blutrausch bleibt; Drehangriff-Serie **je Ziel**; Selbstschaden hängt am Anspringen (beide Waffen); Poliermaschine: Reparatur je getroffenem Gegner beim Rundumschlag | Selbstschaden je Sprung treibt in den Blutrausch; Serie je Ziel passt zum ständigen Zielwechsel; jede Variante hat ihren eigenen Sustain (Nutzer) |

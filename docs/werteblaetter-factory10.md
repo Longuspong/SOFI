@@ -82,14 +82,14 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 **Signaturwaffe „Trennschleifer“**
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 25 Schaden (= 18,75/s, mit Blutrausch bis ca. 30/s)
 - Puls: **Attackpuls 3** [8.12.2026, vorher 5]
-- Fähigkeit **Drehangriff** [8.12.2026, ersetzt Überdrehen samt dessen Selbstschaden]: Rundumschlag um sich herum; wird stärker, je öfter er **dasselbe Ziel hintereinander** trifft. **[OFFEN]** R11.
-- **Selbstschaden [FEST, 8.12.2026]:** einmal **je Anspringen** ein Anteil des aktuellen Lebens (nie tödlich; Wert Platzhalter). Treibt ihn in den Blutrausch.
+- Fähigkeit **Drehangriff** [8.12.2026, ersetzt Überdrehen samt dessen Selbstschaden]: Rundumschlag um sich herum; wird stärker, je öfter er **dasselbe Ziel hintereinander** trifft. **Serie je Ziel [FEST, 8.12.2026]:** Jedes getroffene Ziel merkt sich seine eigenen Stapel; ein Zielwechsel (Anspringen) löscht sie nicht, sie verfallen erst nach einigen Sekunden ohne Treffer (Wert Platzhalter). Da der Drehangriff mehrere trifft, wächst die Serie an mehreren Zielen zugleich.
+- **Selbstschaden [FEST, 8.12.2026]:** einmal **je Anspringen** ein Anteil des aktuellen Lebens (nie tödlich; Wert Platzhalter). Gehört zum Anspringen, gilt also mit **beiden Waffen**. Treibt ihn in den Blutrausch (Typ-Passive bleibt).
 - **Sustain [ENTWURF]:** bei **Kill-Beteiligung** (game-design 5.4) erhält er Leben zurück (Wert Platzhalter).
 - **Waffenmerkmal Anspringen [ENTWURF, 6.12.2026]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
 - Modul: je eine Trennscheibe an den Unterarmen.
 - **Identität „Follow-up-Frontliner“ [FEST, 8.12.2026, Nutzer]:** Kingx verstärkt die Kontrolleffekte des eigenen Teams. Wird ein Gegner verschoben, springt er hinterher (Anspringen) und macht dort **entweder Schaden oder Verwundbarkeit**, nie beides voll. Die Wahl läuft über die **Waffe**:
   - **Trennschleifer** (Signaturwaffe): Schaden, Selbstschaden je Anspringen, Sustain über Kill-Beteiligung.
-  - **Poliermaschine** (erste Waffenvariante, früh mit etwas Investment erreichbar, schon bei Factory 10): runde Polierknäuel; Attackpuls 3, Fähigkeit **Rundumschlag**, legt **Verwundbar** an alle Getroffenen; eigener Schaden entsprechend gedrosselt. Selbstschaden und Sustain dieser Variante: **[OFFEN]** R12.
+  - **Poliermaschine** (erste Waffenvariante, früh mit etwas Investment erreichbar, schon bei Factory 10): runde Polierknäuel; Attackpuls 3, Fähigkeit **Rundumschlag**, legt **Verwundbar** an alle Getroffenen; eigener Schaden entsprechend gedrosselt. Selbstschaden wie beim Trennschleifer (je Anspringen). **Sustain [FEST, 8.12.2026]:** der Rundumschlag gibt eine kleine Reparatur **je getroffenem Gegner** (Wert Platzhalter).
   - **Stoßen lohnt mehr als Ziehen:** Ein in die gegnerische Backline gestoßener Gegner zieht Kingx dorthin; der Rundumschlag trifft dann mehrere (Backline infiltrieren). Ziehen funktioniert, ist aber weniger lohnend (Tendril passt eher zu Squads, die Gegner heranholen).
   - Ein späteres Upgrade-System kann die gewählte Richtung vertiefen (Schaden ↔ Verwundbar/Sustain).
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kingx“, Gruppe ARC-Modelle) – vorgebeugt, Kühlschlitze glühen mit dem Blutrausch (Regler Leben), Trennschleifer als Modul an beiden Unterarmen; Attackpuls als 5 Segmente am rechten Schleifer; Überdrehen mit Dampfstößen.
@@ -219,6 +219,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R7** Kingx: Selbstschaden einmal je Anspringen; Überdrehen entfällt.
 - ☐ **R8** Kingx: Kill-Beteiligung – Vorschlag in game-design 5.4 [ENTWURF], Bestätigung offen.
 - ☑ **R9** Molok stößt mit dem Stanzschlag. **[OFFEN]** Welche ARCs außerdem Ziehen/Stoßen bekommen (mehr Quellen gewünscht).
-- ☐ **R10** Kingx: Blutrausch als Typ-Passive behalten, ersetzen oder Anspringen zur Typ-Passive machen?
-- ☐ **R11** Drehangriff: Was zählt als „hintereinander dasselbe Ziel“ (nur Drehangriffe oder auch Normalangriffe), und bricht das Anspringen die Serie ab?
-- ☐ **R12** Poliermaschine: auch Selbstschaden je Anspringen? Sustain erst über das Upgrade-System?
+- ☑ **R10** Blutrausch bleibt Typ-Passive.
+- ☑ **R11** Serie je Ziel, Zielwechsel löscht sie nicht. **[OFFEN]** ob Normalangriffe die Serie mit aufbauen oder nur Drehangriffe.
+- ☑ **R12** Selbstschaden gehört zum Anspringen (beide Waffen); Poliermaschine: Reparatur je getroffenem Gegner beim Rundumschlag.
+- ☐ **R13** Tutorial (story.md K1): Wahl Molok **oder** Kingx – die Frontline Molok + Kingx gibt es dann erst nach dem Fang des anderen. So gewollt?
