@@ -114,6 +114,7 @@
 | **Negativer Status** | **Debuff** | Status für Gegner; wird von Cleanse entfernt. | FEST |
 | **Korrosion** | **Corrosion** | −5 Rüstung je Stapel, bis 10 Stapel. Rüstung aufgebraucht → Gebrochen. | FEST (Werte Platzhalter) |
 | **Gebrochen** | **Broken** | Rüstung 0 für 4 s, Rüstungs-Buffs wirken nicht. Entsteht auch, wenn ein ARC gegen den Zaun oder auf einen anderen ARC verschoben wird. Verbraucht am Ende die Korrosion, aus der es entstanden ist. | FEST (Werte Platzhalter) |
+| **Kill-Beteiligung** | **Kill Assist** | Beteiligt an einem Kill: Treffer oder Status in den letzten 3 s vor dem Tod des Ziels, oder mind. 25 % seiner max. Integrität an Schaden. Wer den Kill hat, ist immer beteiligt. | ENTWURF |
 | **Verwundbar** | **Vulnerable** | +20 % erlittener Schaden (jeder Schaden, auch Kernschmelze), additiv; nur der stärkste wirkt. | FEST (Werte Platzhalter) |
 | **Leitungsschaden** | **Leakage** | Blutung: 50 % des Rohschadens des Treffers (mit Verstärkungen, ohne Volltreffer) über 3 s, gemeinsamer Vorrat am Ziel. | FEST (Werte Platzhalter) |
 | **Instabil** | **Unstable** | Je Stapel 1 % max. HP reserviert; Stapel ≥ Leben in Prozent → Zerfall, unabhängig vom Schild. Stapel halten 5 s, dann alle 3 s einer weniger. | FEST (Werte Platzhalter) |

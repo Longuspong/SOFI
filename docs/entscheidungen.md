@@ -106,3 +106,16 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Erst jeden ARC **einzeln** auf seine Identität durchgehen, dann die Excel-Werte füllen, erst danach das Upgrade-System | Die Werte sollen zur Identität passen (z. B. Sniper: langsam, harter Treffer, dafür unbeweglich und zerbrechlich); die Identitäten bestimmen, wohin ein Upgrade-System einen ARC weiter spezialisieren kann (Nutzer) |
 | Kingx wird **Follow-up-Frontliner**: springt auf vom eigenen Team verschobene Gegner, dort Schaden (mit Selbstschaden und Sustain) **oder** Verwundbarkeit (mit weniger Schaden) [ENTWURF] | eigene Rolle statt reiner Blutrausch-Nahkämpfer; nie beides voll, weil das schwer einzuschätzen wäre (Nutzer) |
 
+## 8.12.2026 – Kingx: Waffen, Anspringen, Stoßen
+
+| Entscheidung | Begründung |
+|---|---|
+| Kingx wählt über die **Waffe**: Trennschleifer (Schaden) oder Poliermaschine (Verwundbar, erste Variante, früh erreichbar, schon bei Factory 10) | klare Builds; Waffenvarianten gibt es schon, kein neues System (Nutzer) |
+| Beide Waffen **Attackpuls 3**; Trennschleifer: Drehangriff (stärker bei Serie auf dasselbe Ziel); Poliermaschine: Rundumschlag mit Verwundbar | belohnt: Gegner in die Backline stoßen, Kingx springt hinterher, trifft mehrere (Nutzer) |
+| Selbstschaden **einmal je Anspringen**; Überdrehen und sein Selbstschaden entfallen | einfach zu lesen und zu balancen |
+| Moloks Stanzschlag **stößt das Hauptziel 1 Feld** nach hinten | Tendril allein reicht als Quelle nicht und zieht eher heran; Molok + Kingx als Frontline (Nutzer) |
+| Leitlinie: Alle Kombinationen sollen funktionieren, manche passen bewusst besser (Stoßen > Ziehen für Kingx); Fraktionen dürfen begünstigen, die Wahl bleibt frei | Nutzer |
+| Vorschlag [ENTWURF]: Kill-Beteiligung = Treffer/Status in den letzten 3 s oder ≥ 25 % max. Integrität | belohnt auch, wer weggestoßen wurde und das Ziel wechseln musste (Nutzer: Zeit + Schadensschwelle) |
+| Idee [ENTWURF]: Terra-Erschütterung stößt ½ Feld vom Auslöser weg | weitere Stoß-Quelle (Nutzer) |
+| **[OFFEN]** weitere Quellen für Ziehen und Stoßen | mehr Quellen gewünscht, wer sie bekommt, ist noch offen |
+

@@ -30,7 +30,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
 |---|---|---|---|---|---|---|
 | **Molok** | Bulwark | Frontliner | Stanzhammer | kinetisch | Combatpuls | Stanzschlag (Fläche + Provokation) |
-| **Kingx** | Berserker | Frontliner | Trennschleifer | kinetisch | Attackpuls 5 | Überdrehen (Attackspeed, kostet Leben) |
+| **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
 | **Kaliber** | Sniper | DPS | Bolzengewehr | kinetisch | Attackpuls 4 | Präzisionsschuss (nächster Angriff = Volltreffer) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls 8 s | Dauerschnitt (Strahl in einer Linie) |
 | **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls 10 s | Abdichten (Schild + Shieldgate) |
@@ -57,7 +57,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 **Signaturwaffe „Stanzhammer“**
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
 - Puls: **Combatpuls** (eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100)
-- Fähigkeit **Stanzschlag:** Schlag auf den Boden, Fläche Radius 1,5 Felder, 40 Schaden je Gegner, **Provokation 2 s**. Provozierte schlagen auf ihn ein → Verhärtung und Combatpuls füllen sich.
+- Fähigkeit **Stanzschlag:** Schlag auf den Boden, Fläche Radius 1,5 Felder, 40 Schaden je Gegner, **Provokation 2 s**. **[FEST, 8.12.2026; Weite Platzhalter]** Das **Hauptziel** wird zusätzlich **1 Feld nach hinten gestoßen** (Push, vom Molok weg) – Quelle für Kingx' Anspringen innerhalb von Factory 10. Provozierte schlagen auf ihn ein → Verhärtung und Combatpuls füllen sich.
 - Modul: Hammerkopf am Arm.
 
 **Stärke:** viele kleine Treffer. **Schwäche:** große Einzeltreffer, Korrosion, Statusschaden.
@@ -81,14 +81,17 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 **Signaturwaffe „Trennschleifer“**
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 25 Schaden (= 18,75/s, mit Blutrausch bis ca. 30/s)
-- Puls: **Attackpuls 5**
-- Fähigkeit **Überdrehen:** 4 s lang +50 % Attackspeed; kostet 8 % des aktuellen Lebens (nie tödlich) und schiebt ihn so tiefer in den Blutrausch.
+- Puls: **Attackpuls 3** [8.12.2026, vorher 5]
+- Fähigkeit **Drehangriff** [8.12.2026, ersetzt Überdrehen samt dessen Selbstschaden]: Rundumschlag um sich herum; wird stärker, je öfter er **dasselbe Ziel hintereinander** trifft. **[OFFEN]** R11.
+- **Selbstschaden [FEST, 8.12.2026]:** einmal **je Anspringen** ein Anteil des aktuellen Lebens (nie tödlich; Wert Platzhalter). Treibt ihn in den Blutrausch.
+- **Sustain [ENTWURF]:** bei **Kill-Beteiligung** (game-design 5.4) erhält er Leben zurück (Wert Platzhalter).
 - **Waffenmerkmal Anspringen [ENTWURF, 6.12.2026]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
 - Modul: je eine Trennscheibe an den Unterarmen.
-- **Identität „Follow-up-Frontliner“ [ENTWURF, 8.12.2026, Nutzer]:** Kingx verstärkt die Kontrolleffekte des eigenen Teams. Wird ein Gegner verschoben (Ziehen, Stoßen), wechselt er auf dieses Ziel (Anspringen) und macht dort **entweder Schaden oder Verwundbarkeit**, nie beides voll:
-  - *Schaden:* hoher Schaden, Kingx verletzt sich dabei selbst; dafür eine **Sustain-Möglichkeit**, z. B. etwas Leben bei Beteiligung an einem Kill.
-  - *Verwundbarkeit:* legt Verwundbar an, eigener Schaden entsprechend gedrosselt.
-  - **[OFFEN]** Siehe Rückfragen R6–R10.
+- **Identität „Follow-up-Frontliner“ [FEST, 8.12.2026, Nutzer]:** Kingx verstärkt die Kontrolleffekte des eigenen Teams. Wird ein Gegner verschoben, springt er hinterher (Anspringen) und macht dort **entweder Schaden oder Verwundbarkeit**, nie beides voll. Die Wahl läuft über die **Waffe**:
+  - **Trennschleifer** (Signaturwaffe): Schaden, Selbstschaden je Anspringen, Sustain über Kill-Beteiligung.
+  - **Poliermaschine** (erste Waffenvariante, früh mit etwas Investment erreichbar, schon bei Factory 10): runde Polierknäuel; Attackpuls 3, Fähigkeit **Rundumschlag**, legt **Verwundbar** an alle Getroffenen; eigener Schaden entsprechend gedrosselt. Selbstschaden und Sustain dieser Variante: **[OFFEN]** R12.
+  - **Stoßen lohnt mehr als Ziehen:** Ein in die gegnerische Backline gestoßener Gegner zieht Kingx dorthin; der Rundumschlag trifft dann mehrere (Backline infiltrieren). Ziehen funktioniert, ist aber weniger lohnend (Tendril passt eher zu Squads, die Gegner heranholen).
+  - Ein späteres Upgrade-System kann die gewählte Richtung vertiefen (Schaden ↔ Verwundbar/Sustain).
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kingx“, Gruppe ARC-Modelle) – vorgebeugt, Kühlschlitze glühen mit dem Blutrausch (Regler Leben), Trennschleifer als Modul an beiden Unterarmen; Attackpuls als 5 Segmente am rechten Schleifer; Überdrehen mit Dampfstößen.
 
 **Stärke:** lange Kämpfe, Synergie mit Schild und Reparatur. **Schwäche:** Burst, Betäubung, Abstand.
@@ -212,8 +215,10 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R4** Solaris bekommt eine eigene Auswahl (6 ARCs), siehe Klärungsliste 16.8.
 - ☑ **R5** Namen: Barret → **Kaliber**, Flash → **Rotor** (Namensrisiko).
 - ☑ **R2** Blutrausch bleibt vorerst wie in Kap. 6; Balancing später.
-- ☐ **R6** Kingx: Wie wählt man zwischen Schaden und Verwundbarkeit – Signaturwaffe/Waffenvariante oder Upgrade-System?
-- ☐ **R7** Kingx: Wann verletzt er sich selbst (je Anspringen, je Treffer, wie Überdrehen)?
-- ☐ **R8** Kingx: Was zählt als „an einem Kill beteiligt“ (bisher bekommt nur den Kill, wer im tödlichen Schritt trifft)?
-- ☐ **R9** Kingx: Im MVP verschiebt nur Tendril (Einholen). Braucht Factory 10 eine eigene Quelle, damit Kingx ohne Solaris funktioniert?
-- ☐ **R10** Kingx: Bleiben Blutrausch und Überdrehen unverändert?
+- ☑ **R6** Kingx: Schaden oder Verwundbarkeit über die Waffe (Trennschleifer ↔ Poliermaschine).
+- ☑ **R7** Kingx: Selbstschaden einmal je Anspringen; Überdrehen entfällt.
+- ☐ **R8** Kingx: Kill-Beteiligung – Vorschlag in game-design 5.4 [ENTWURF], Bestätigung offen.
+- ☑ **R9** Molok stößt mit dem Stanzschlag. **[OFFEN]** Welche ARCs außerdem Ziehen/Stoßen bekommen (mehr Quellen gewünscht).
+- ☐ **R10** Kingx: Blutrausch als Typ-Passive behalten, ersetzen oder Anspringen zur Typ-Passive machen?
+- ☐ **R11** Drehangriff: Was zählt als „hintereinander dasselbe Ziel“ (nur Drehangriffe oder auch Normalangriffe), und bricht das Anspringen die Serie ab?
+- ☐ **R12** Poliermaschine: auch Selbstschaden je Anspringen? Sustain erst über das Upgrade-System?
