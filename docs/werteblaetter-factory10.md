@@ -59,8 +59,8 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
 - Puls: **Combatpuls** (eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100)
 - Fähigkeit **Stanzschlag** [FEST, 9.12.2026]: Einzelschlag auf das Ziel, **kein Flächenschaden, keine Provokation**; Schaden „für einen Tank genug“ und stößt das Ziel **1–1,5 Felder** von Molok weg (Push; Weite und Schaden Platzhalter). Quelle für Kingx' Anspringen.
-- **Waffenvariante [FEST, 9.12.2026; Name OFFEN, Vorschlag „Rüttelplatte“]:** Fähigkeit mit **Schaden rundum + Provokation** (der bisherige Stanzschlag wandert hierher). Wahl: **Stoßen** (Stanzhammer, Kombi mit Kingx) **oder Provozieren** (Variante, klassischer Tank).
-- **ARC-Passive Lastverteilung [ENTWURF, 9.12.2026, Favorit des Nutzers]:** Verbündete im Umkreis von 1,5 Feldern (ab Moloks Körperrand, also etwa die direkten Nachbarn in der Aufstellung) erhalten die Hälfte seiner aktuellen Verhärtung als Schadensreduktion (Werte Platzhalter). Abgrenzung zum Bastion-Typ (Baobab, Schutzwall) noch prüfen.
+- **Waffenvariante [FEST, 9.12.2026; Name OFFEN, muss eine Waffe sein]:** Fähigkeit mit **Schaden rundum + Provokation** (der bisherige Stanzschlag wandert hierher). Wahl: **Stoßen** (Stanzhammer, Kombi mit Kingx) **oder Provozieren** (Variante, klassischer Tank).
+- **ARC-Passive Lastverteilung [ENTWURF, 9.12.2026, Nutzer; Werte Platzhalter]:** Solange die **Verhärtung voll** ist (45 %): Molok und der **nächste Verbündete in bis zu 3 Feldern** erhalten **+25 % kinetischen Schaden**; dieser Verbündete erhält außerdem **25 % des Schadens, den Moloks Verhärtung abgefangen hat**. **[OFFEN]** R14.
 - Modul: Hammerkopf am Arm.
 
 **Stärke:** viele kleine Treffer. **Schwäche:** große Einzeltreffer, Korrosion, Statusschaden.
@@ -226,6 +226,6 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R11** Serie je Ziel, Zielwechsel löscht sie nicht; nur Drehangriffe bauen sie auf.
 - ☑ **R12** Selbstschaden gehört zum Anspringen (beide Waffen); Poliermaschine: Reparatur je getroffenem Gegner beim Rundumschlag.
 - ☑ **R13** Tutorial: vorerst Molok **oder** Kingx; später neu ansehen, was ins Tutorial kommt.
-- ☐ **R14** Molok: ARC-Passive – Favorit Lastverteilung [ENTWURF], Bestätigung offen.
-- ☐ **R15** Molok: Name und Optik der Waffenvariante (Vorschlag: Rüttelplatte).
+- ☐ **R14** Lastverteilung: Wofür erhält der Verbündete die 25 % des abgefangenen Schadens (Schild, Reparatur oder Bonusschaden)? Gilt +25 % nur für kinetische Angriffe?
+- ☐ **R15** Molok: Name und Optik der Waffenvariante (Rüttelplatte verworfen, keine Waffe).
 - ☐ **R16** Trombus: Wird *Schild nach Bedarf* seine ARC-Passive?
