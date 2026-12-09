@@ -34,7 +34,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 |---|---|---|---|---|---|---|
 | **Molok** | Bulwark | Frontliner | Stanzhammer (Variante: Abrissbirne) | kinetisch | Combatpuls | Stanzschlag (Einzelziel + Stoß; Variante: Rundum + Provokation) |
 | **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
-| **Kaliber** | Sniper | DPS | Bolzengewehr | kinetisch | Attackpuls 4 | Präzisionsschuss (nächster Angriff = Volltreffer) |
+| **Kaliber** | Sniper | DPS | Bolzengewehr (Variante: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls 8 s | Dauerschnitt (Strahl in einer Linie) |
 | **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls 10 s | Abdichten (Schild + Shieldgate) |
 | **Rotor** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
@@ -124,8 +124,9 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Puls: **Attackpuls 4**
 - Fähigkeit **Präzisionsschuss:** Der nächste normale Angriff ist ein Volltreffer. Zusammen mit der Passive: zweiter Volltreffer auf dasselbe Ziel bzw. doppelter Volltreffer (+200 %) beim ersten Schuss auf ein neues Ziel.
 - Modul: langes Gewehr, ein Schuss, Mündungsfeuer und Knall.
-- Variante (später, als Beispiel für die Optik): **Blaster** (Energie, schnellere Treffer) – gleicher Anbaupunkt, kürzerer Lauf mit leuchtender Mündung, Bolzen statt Kugel.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen (ohne Stützbein, 6.12.2026), Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Blaster kommt später als eigenes Modul an denselben Anbaupunkt.
+- **Waffenvariante „Repetiergewehr“ [FEST, 9.12.2026, Nutzer; ersetzt den Blaster]:** kinetisch, **mehr Attackspeed** (weniger Schaden je Schuss). Puls: **Attackpuls 6**. Fähigkeit (Name Vorschlag **Streufeuer**): je **ein Schuss schnell hintereinander auf jedes verschiedene Ziel in Reichweite**. Belohnt eine Aufstellung, die viele Gegner in Reichweite bringt. **[OFFEN]** R19.
+- **ARC-Passive „Heckenschütze“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Je **2 s ohne Bewegung** ein Stapel, **max. 3**. Je Stapel **+10 % kinetischer Schaden** und **+10 Attackspeed** (fest). **[OFFEN]** R18.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen (ohne Stützbein, 6.12.2026), Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Repetiergewehr kommt später als eigenes Modul an denselben Anbaupunkt.
 
 **Stärke:** schaltet Supports aus. **Schwäche:** langsam; Schilde schlucken den Volltreffer; Dives.
 
@@ -230,5 +231,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R13** Tutorial: vorerst Molok **oder** Kingx; später neu ansehen, was ins Tutorial kommt.
 - ☑ **R14** Lastverteilung: +25 % kinetischer Schaden bei voller Verhärtung, anteilig je Stapel; der Effekt mit dem abgefangenen Schaden entfällt.
 - ☑ **R15** Variante heißt **Abrissbirne** (Kugel an Kette, Rundumschwung).
-- ◐ **R17** Factory 10 baut auf kinetischen Schaden. **Hysterio bleibt bewusst die Energie-Ausnahme** (Lancer macht seinen Schaden über die Fähigkeit = Energie-Bild; einzige F10-Antwort auf hohe Rüstung neben Durchdringung). Offen: Kalibers geplante Variante Blaster (Energie).
+- ☑ **R17** Factory 10 baut auf kinetischen Schaden. **Hysterio bleibt bewusst die Energie-Ausnahme** (Lancer macht seinen Schaden über die Fähigkeit = Energie-Bild; einzige F10-Antwort auf hohe Rüstung neben Durchdringung). Kalibers Blaster ist durch das kinetische Repetiergewehr ersetzt.
 - ☐ **R16** Trombus: Wird *Schild nach Bedarf* seine ARC-Passive?
+- ☐ **R18** Heckenschütze: Verliert Kaliber bei Bewegung **alle** Stapel auf einmal? Zählt auch Verschieben durch Gegner (Ziehen, Stoßen) als Bewegung? Hinweis: +10 Attackspeed fest wirkt beim Bolzengewehr (30) stark (3 Stapel = doppelt so schnell), beim Repetiergewehr relativ schwächer.
+- ☐ **R19** Streufeuer: Gilt die Zielerfassung (erster Schuss auf neues Ziel = Volltreffer) für jeden Salvenschuss? Vorschlag: ja, für jedes Ziel außer dem aktuellen; danach bleibt sein Ziel unverändert.

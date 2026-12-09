@@ -138,4 +138,6 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Baobab: Waffe heißt **Blattschild** (statt Schildstoß); ARC-Passive **Wurzelnetz** (Normalangriffe auf Verbündete im Radius gehen auf ihn); Wurzeln schlagen: Provokation 1,5, Blockhaltung, 50 % Schaden speichern → Omnireparatur; Timepuls 10 s, startet erst nach der Animation; Variante **Dornenschild** wirft gespeicherten Schaden zurück | „Schildstoß“ klang nach Stoßen; Baobab soll der ultimative Backline-Schützer sein (Nutzer) |
 | **Timepuls** beginnt bei allen ARCs erst **nach dem Ende der Fähigkeit** (vorher lief er während der Animation weiter) | Nutzer |
 | Wurzelnetz nur **während der Waffenfähigkeit**, Radius 3 Felder, gegen Baobabs Abwehr; Wurzeln schlagen ohne die alten Werte, Provokation für die ganze Dauer; Dornenschild: 50 % zurück an jeden Angreifer, auch umgeleitete, mit Blockhaltung | Nutzer |
+| Baobab: Schutzwall bleibt | Nutzer |
+| Kaliber: ARC-Passive **Heckenschütze** (je 2 s Stillstand ein Stapel, max. 3, je +10 % kinetischer Schaden und +10 Attackspeed); Bolzengewehr behält Präzisionsschuss; Variante **Repetiergewehr** (kinetisch, mehr Attackspeed, Attackpuls 6, je ein Schuss auf jedes Ziel in Reichweite) ersetzt den Blaster | Sniper soll stehen bleiben wollen; Aufstellung bekommt Sinn; Factory 10 bleibt kinetisch (Nutzer) |
 
