@@ -15,7 +15,7 @@
 
 | Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
 |---|---|---|---|---|---|---|
-| **Baobab** | Bastion | Frontliner | Schildstoß | Energie | Timepuls 9 s | Wurzeln schlagen (Schutzwall 50 % + Schadensreduktion) |
+| **Baobab** | Bastion | Frontliner | Blattschild (Variante: Dornenschild) | Energie | Timepuls 10 s | Wurzeln schlagen (Provokation, Blockhaltung, 50 % Schaden speichern → Omnireparatur; Variante: gespeicherten Schaden zurückwerfen) |
 | **Tendril** | Warden | Frontliner | Rankenhaken (Variante: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
 | **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt) |
 | **Flare** | Conduit | DPS | Lichtbogenwerfer | Energie | Timepuls 7 s | Sonnenkette (springender Blitz) |
@@ -41,12 +41,16 @@
 | Tempo | 85 | 100 | 120 |
 | Rüstung | 45 | 35 | 20 |
 
-**Signaturwaffe „Schildstoß“**
+**ARC-Passive „Wurzelnetz“ [FEST, 9.12.2026, Nutzer; Radius Platzhalter]:** Alle **normalen Angriffe** auf Verbündete im Radius werden auf Baobab **umgeleitet**. **[OFFEN]** S11, S12.
+
+**Signaturwaffe „Blattschild“** (bis 9.12.2026 „Schildstoß“)
 - Energie · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
-- Puls: **Timepuls 9 s** (kein Combatpuls: umgeleiteter Schaden ist kein Treffer, er würde den Puls nicht füllen)
-- Fähigkeit **Wurzeln schlagen:** 4 s lang steht er fest (kann nicht verschoben werden), der Schutzwall steigt auf **50 %** und er erhält **25 % Schadensreduktion**.
-- Modul: Schildplatte mit Emitter am Arm; beim Stoß blitzt die Platte auf.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Baobab“, Gruppe ARC-Modelle) – sehr breit, Stammrumpf mit Rindenplatten, Wurzelfüße, Blätterkrone als Schulterschirm; Schildstoß als Blattschild am linken Arm (Timepuls als 9 Randsegmente); Schutzwall als Linien zu den Verbündeten; Wurzeln schlagen mit Wurzeln, gesenkter Krone und Schildhülle.
+- Puls: **Timepuls 10 s** [9.12.2026, vorher 9 s]; läuft erst **nach dem Ende der Fähigkeits-Animation** wieder an (Ausnahme zu 5.2, dort läuft der Timepuls während der Animation weiter).
+- Fähigkeit **Wurzeln schlagen [FEST, 9.12.2026]:** **provoziert Gegner im Radius 1,5**; Baobab geht in **Blockhaltung**: kann **nicht gezogen oder gestoßen** werden und **greift nicht an**. Er **speichert 50 %** des Schadens, den er währenddessen erleidet, und repariert sich nach Ablauf um diesen Wert als **Omnireparatur**. Dauer Platzhalter (bisher 4 s). **[OFFEN]** S13.
+- **Waffenvariante „Dornenschild“ [FEST, 9.12.2026]:** Fähigkeit ebenfalls mit **Provokation im Radius 1,5**; speichert erlittenen Schaden und **wirft ihn als Schaden zurück**. **[OFFEN]** S14.
+- Modul: Schildplatte mit Emitter am Arm; beim Schlag blitzt die Platte auf.
+- Rolle: **der ultimative Backline-Schützer** (Nutzer).
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Baobab“, Gruppe ARC-Modelle) – sehr breit, Stammrumpf mit Rindenplatten, Wurzelfüße, Blätterkrone als Schulterschirm; Blattschild am linken Arm (Timepuls als 9 Randsegmente); Schutzwall als Linien zu den Verbündeten; Wurzeln schlagen mit Wurzeln, gesenkter Krone und Schildhülle.
 
 **Stärke:** schützt die Backline gegen Fokusfeuer und Burst. **Schwäche:** Flächenschaden trifft ihn doppelt; Status und Leakage laufen weiter.
 
@@ -200,3 +204,7 @@
 - ☑ **S8** Dornenpeitsche **ohne Provokation**: Rankenhaken bindet, Peitsche markiert.
 - ☐ **S9** Festhalten: Reicht die Abgrenzung zum Disruptor (Specialist, nicht im MVP)? Mit der Dornenpeitsche hält Festhalten alle Gegner in 3 Feldern an – Ausreißer prüfen.
 - ☐ **S10** Verwundbar kommt jetzt von Kingx (Poliermaschine) und Tendril (Dornenpeitsche); es wirkt nur der stärkste, beide zusammen bringen nichts extra.
+- ☐ **S11** Wurzelnetz: Bleibt Baobabs **Typ-Passive Schutzwall** (25 % des Schadens an Verbündeten)? Wenn alle Normalangriffe ohnehin umgeleitet werden, greift sie nur noch bei Fähigkeiten und Flächenschaden.
+- ☐ **S12** Wurzelnetz: Trifft ein umgeleiteter Angriff Baobab mit **seiner** Rüstung bzw. seinem Schild (wie ein Angriff auf ihn), und gilt es immer oder nur während Wurzeln schlagen?
+- ☐ **S13** Wurzeln schlagen: Entfallen die bisherigen Effekte (Schutzwall 50 %, 25 % Schadensreduktion)? Wie lange hält die Provokation?
+- ☐ **S14** Dornenschild: Wohin geht der Rückwurf (alle Gegner im Radius 1,5, oder die Angreifer), wie viel Prozent, und gilt auch hier Blockhaltung (nicht verschiebbar, kein Angriff)?
