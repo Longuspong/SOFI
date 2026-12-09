@@ -1,6 +1,6 @@
 # Werteblätter Factory 10 (MVP)
 
-> **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung).
+> **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung). Bewusste Ausnahme: **Hysterio** (Energie).
 
 > **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
@@ -230,5 +230,5 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R13** Tutorial: vorerst Molok **oder** Kingx; später neu ansehen, was ins Tutorial kommt.
 - ☑ **R14** Lastverteilung: +25 % kinetischer Schaden bei voller Verhärtung, anteilig je Stapel; der Effekt mit dem abgefangenen Schaden entfällt.
 - ☑ **R15** Variante heißt **Abrissbirne** (Kugel an Kette, Rundumschwung).
-- ☐ **R17** Factory 10 baut auf kinetischen Schaden: Hysterio (Schneidlaser, Energie) und Kalibers geplante Variante Blaster (Energie) passen nicht mehr.
+- ◐ **R17** Factory 10 baut auf kinetischen Schaden. **Hysterio bleibt bewusst die Energie-Ausnahme** (Lancer macht seinen Schaden über die Fähigkeit = Energie-Bild; einzige F10-Antwort auf hohe Rüstung neben Durchdringung). Offen: Kalibers geplante Variante Blaster (Energie).
 - ☐ **R16** Trombus: Wird *Schild nach Bedarf* seine ARC-Passive?

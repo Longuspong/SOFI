@@ -132,3 +132,4 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Lastverteilung: je Verhärtungs-Stapel mehr kinetischer Schaden für Molok und den nächsten Verbündeten (≤ 3 Felder), max. +25 %, für Angriffe und Fähigkeiten; Weitergabe des abgefangenen Schadens verworfen | aggressiver als reine Schutzwirkung (Nutzer) |
 | Moloks Waffenvariante: **Abrissbirne** (Rüttelplatte verworfen) | klingt nach Waffe (Nutzer) |
 | **Factory 10 baut auf kinetischen Schaden** | Fraktionsidentität, Synergie mit Lastverteilung (Nutzer); Konflikt mit Hysterio (Energie) offen |
+| Hysterio bleibt Energie (Ausnahme in Factory 10) | Lancer macht Schaden über die Fähigkeit, das ist nach 4.1 ein Energie-Bild; ein Laser liest sich immer als Energie; F10 behält eine Antwort auf hohe Rüstung (Nutzer) |
