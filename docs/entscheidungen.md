@@ -133,3 +133,4 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Moloks Waffenvariante: **Abrissbirne** (Rüttelplatte verworfen) | klingt nach Waffe (Nutzer) |
 | **Factory 10 baut auf kinetischen Schaden** | Fraktionsidentität, Synergie mit Lastverteilung (Nutzer); Konflikt mit Hysterio (Energie) offen |
 | Hysterio bleibt Energie (Ausnahme in Factory 10) | Lancer macht Schaden über die Fähigkeit, das ist nach 4.1 ein Energie-Bild; ein Laser liest sich immer als Energie; F10 behält eine Antwort auf hohe Rüstung (Nutzer) |
+| Tendril: ARC-Passive **Festhalten** (mit einer Fähigkeit getroffene Gegner sammeln 3 s keinen Puls); Variante **Dornenpeitsche** (alle Gegner in 3 Feldern, Verwundbar) | Tendril bekommt eine Antwort auf Fernkampf-/Fähigkeiten-Squads; Peitsche passt zum Tentakel-Look (Nutzer) |
