@@ -35,7 +35,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | **Molok** | Bulwark | Frontliner | Stanzhammer (Variante: Abrissbirne) | kinetisch | Combatpuls | Stanzschlag (Einzelziel + Stoß; Variante: Rundum + Provokation) |
 | **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
 | **Kaliber** | Sniper | DPS | Bolzengewehr (Variante: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
-| **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls 8 s | Dauerschnitt (Strahl in einer Linie) |
+| **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (Variante: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
 | **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls 10 s | Abdichten (Schild + Shieldgate) |
 | **Rotor** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
 
@@ -151,7 +151,9 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 **Signaturwaffe „Schneidlaser“**
 - Energie · Laser (Aufbauzeit 0,4 s) · trifft **alle Gegner in einer Linie** bis Reichweite 5 · Attackspeed 50 · 30 Schaden (= 15/s je Ziel) · **Element Feuer, Elementarwert 25** (Burnout = MVP-Element)
 - Puls: **Timepuls 8 s**
-- Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
+- Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, **[FEST, 9.12.2026]** geht **durch alle Gegner** und reicht **bis zum Arenarand** („gigantisch“; Normalangriff bleibt bei Reichweite 5), alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
+- **ARC-Passive „Aufschneiden“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Tick seiner Fähigkeit legt einen Stapel **Korrosion** an (−5 Rüstung je Stapel, gilt für alle Angreifer; bei Rüstung 0 Gebrochen). Korrosion ist an keinen Typ gebunden. Macht die Energie-Ausnahme zum Türöffner für das kinetische Factory-10-Squad.
+- **Waffenvariante „Plasmabrenner“ [FEST, 9.12.2026]:** **Kegel** statt Linie, Reichweite begrenzt (ca. 3 Felder, Platzhalter), breiter; Fähigkeit **Brennfächer** (breiter, schwenkender Schnitt über den Kegel). Antwort auf verteilte Aufstellungen; steht näher an der Front.
 - Modul: Laserkopf auf der Schulter. Optik **[FEST, 6.12.2026]:** Normalangriff als **Energiekugel** (lädt 0,4 s an der Linse, fliegt dann schnell zum Ziel; keine Bodenlinie mehr). Dauerschnitt als **dicker Dauerstrahl in Orange** statt Rot.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Hysterio“) – hoch und schmal, Kühlrippen am Rücken, Schneidlaser als Schultermodul; Dauerschnitt als Dauerstrahl. *(6.12.2026: Bodenlinie und dünner Normalstrahl ersetzt durch Energiekugel, siehe Modul.)*
 

@@ -140,4 +140,6 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Wurzelnetz nur **während der Waffenfähigkeit**, Radius 3 Felder, gegen Baobabs Abwehr; Wurzeln schlagen ohne die alten Werte, Provokation für die ganze Dauer; Dornenschild: 50 % zurück an jeden Angreifer, auch umgeleitete, mit Blockhaltung | Nutzer |
 | Baobab: Schutzwall bleibt | Nutzer |
 | Kaliber: ARC-Passive **Heckenschütze** (je 2 s Stillstand ein Stapel, max. 3, je +10 % kinetischer Schaden und +10 Attackspeed); Bolzengewehr behält Präzisionsschuss; Variante **Repetiergewehr** (kinetisch, mehr Attackspeed, Attackpuls 6, je ein Schuss auf jedes Ziel in Reichweite) ersetzt den Blaster | Sniper soll stehen bleiben wollen; Aufstellung bekommt Sinn; Factory 10 bleibt kinetisch (Nutzer) |
+| Kaliber: Bewegung (auch Verschieben durch Gegner) löscht alle Heckenschütze-Stapel; Streufeuer: Zielerfassung je Salvenschuss | Nutzer |
+| Hysterio: ARC-Passive **Aufschneiden** (Korrosion je Fähigkeits-Tick); Dauerschnitt geht durch alle bis zum Arenarand; Variante **Plasmabrenner** (Kegel, begrenzte Reichweite, Brennfächer) | Energie-ARC öffnet Rüstung für das kinetische F10-Squad; Korrosion ist an keinen Typ gebunden (Nutzer) |
 
