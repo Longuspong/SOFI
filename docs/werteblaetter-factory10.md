@@ -15,6 +15,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 |---|---|---|
 | **Typ** | Passive (immer passiv), Verhalten, Zielwahl, **Körper** (Silhouette, Kollisionskreis) | Kap. 6, unverändert übernommen |
 | **Battleframes** | Integrität, Power, Tempo, Rüstung (Schwerpunkt je Klasse, fester Kern HP/Rüstung ↔ SP/Recovery) | 4.1 |
+| **ARC-Passive** | zweite Passive, nur dieser ARC, mit jeder Waffe [FEST, 9.12.2026] | 5.2 |
 | **Signaturwaffe** | Schaden, Schadensart, Attackspeed, Reichweite, Durchdringung …, **Puls** und **aktive Fähigkeit**, sichtbares **Waffenmodul** | 5.2 |
 | **Waffenvariante** | andere Spielweise, gleicher Anbaupunkt, erkennbar anderes Waffenmodul | 3.2 (später ausarbeiten) |
 
@@ -29,7 +30,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 | Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
 |---|---|---|---|---|---|---|
-| **Molok** | Bulwark | Frontliner | Stanzhammer | kinetisch | Combatpuls | Stanzschlag (Fläche + Provokation) |
+| **Molok** | Bulwark | Frontliner | Stanzhammer (Variante: OFFEN) | kinetisch | Combatpuls | Stanzschlag (Einzelziel + Stoß; Variante: Rundum + Provokation) |
 | **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
 | **Kaliber** | Sniper | DPS | Bolzengewehr | kinetisch | Attackpuls 4 | Präzisionsschuss (nächster Angriff = Volltreffer) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls 8 s | Dauerschnitt (Strahl in einer Linie) |
@@ -57,7 +58,9 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 **Signaturwaffe „Stanzhammer“**
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
 - Puls: **Combatpuls** (eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100)
-- Fähigkeit **Stanzschlag:** Schlag auf den Boden, Fläche Radius 1,5 Felder, 40 Schaden je Gegner, **Provokation 2 s**. **[FEST, 8.12.2026; Weite Platzhalter]** Das **Hauptziel** wird zusätzlich **1 Feld nach hinten gestoßen** (Push, vom Molok weg) – Quelle für Kingx' Anspringen innerhalb von Factory 10. Provozierte schlagen auf ihn ein → Verhärtung und Combatpuls füllen sich.
+- Fähigkeit **Stanzschlag** [FEST, 9.12.2026]: Einzelschlag auf das Ziel, **kein Flächenschaden, keine Provokation**; Schaden „für einen Tank genug“ und stößt das Ziel **1–1,5 Felder** von Molok weg (Push; Weite und Schaden Platzhalter). Quelle für Kingx' Anspringen.
+- **Waffenvariante [FEST, 9.12.2026; Name OFFEN, Vorschlag „Rüttelplatte“]:** Fähigkeit mit **Schaden rundum + Provokation** (der bisherige Stanzschlag wandert hierher). Wahl: **Stoßen** (Stanzhammer, Kombi mit Kingx) **oder Provozieren** (Variante, klassischer Tank).
+- **ARC-Passive:** **[OFFEN]** R14.
 - Modul: Hammerkopf am Arm.
 
 **Stärke:** viele kleine Treffer. **Schwäche:** große Einzeltreffer, Korrosion, Statusschaden.
@@ -82,10 +85,10 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 **Signaturwaffe „Trennschleifer“**
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 25 Schaden (= 18,75/s, mit Blutrausch bis ca. 30/s)
 - Puls: **Attackpuls 3** [8.12.2026, vorher 5]
-- Fähigkeit **Drehangriff** [8.12.2026, ersetzt Überdrehen samt dessen Selbstschaden]: Rundumschlag um sich herum; wird stärker, je öfter er **dasselbe Ziel hintereinander** trifft. **Serie je Ziel [FEST, 8.12.2026]:** Jedes getroffene Ziel merkt sich seine eigenen Stapel; ein Zielwechsel (Anspringen) löscht sie nicht, sie verfallen erst nach einigen Sekunden ohne Treffer (Wert Platzhalter). Da der Drehangriff mehrere trifft, wächst die Serie an mehreren Zielen zugleich.
+- Fähigkeit **Drehangriff** [8.12.2026, ersetzt Überdrehen samt dessen Selbstschaden]: Rundumschlag um sich herum; wird stärker, je öfter er **dasselbe Ziel hintereinander** trifft. **Serie je Ziel [FEST, 8.12.2026]:** Nur **Drehangriffe** bauen die Serie auf, Normalangriffe nicht (9.12.2026). Jedes getroffene Ziel merkt sich seine eigenen Stapel; ein Zielwechsel (Anspringen) löscht sie nicht, sie verfallen erst nach einigen Sekunden ohne Treffer (Wert Platzhalter). Da der Drehangriff mehrere trifft, wächst die Serie an mehreren Zielen zugleich.
 - **Selbstschaden [FEST, 8.12.2026]:** einmal **je Anspringen** ein Anteil des aktuellen Lebens (nie tödlich; Wert Platzhalter). Gehört zum Anspringen, gilt also mit **beiden Waffen**. Treibt ihn in den Blutrausch (Typ-Passive bleibt).
 - **Sustain [ENTWURF]:** bei **Kill-Beteiligung** (game-design 5.4) erhält er Leben zurück (Wert Platzhalter).
-- **Waffenmerkmal Anspringen [ENTWURF, 6.12.2026]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
+- **ARC-Passive Anspringen [FEST, 9.12.2026; Werte Platzhalter]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
 - Modul: je eine Trennscheibe an den Unterarmen.
 - **Identität „Follow-up-Frontliner“ [FEST, 8.12.2026, Nutzer]:** Kingx verstärkt die Kontrolleffekte des eigenen Teams. Wird ein Gegner verschoben, springt er hinterher (Anspringen) und macht dort **entweder Schaden oder Verwundbarkeit**, nie beides voll. Die Wahl läuft über die **Waffe**:
   - **Trennschleifer** (Signaturwaffe): Schaden, Selbstschaden je Anspringen, Sustain über Kill-Beteiligung.
@@ -220,6 +223,9 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☐ **R8** Kingx: Kill-Beteiligung – Vorschlag in game-design 5.4 [ENTWURF], Bestätigung offen.
 - ☑ **R9** Molok stößt mit dem Stanzschlag. **[OFFEN]** Welche ARCs außerdem Ziehen/Stoßen bekommen (mehr Quellen gewünscht).
 - ☑ **R10** Blutrausch bleibt Typ-Passive.
-- ☑ **R11** Serie je Ziel, Zielwechsel löscht sie nicht. **[OFFEN]** ob Normalangriffe die Serie mit aufbauen oder nur Drehangriffe.
+- ☑ **R11** Serie je Ziel, Zielwechsel löscht sie nicht; nur Drehangriffe bauen sie auf.
 - ☑ **R12** Selbstschaden gehört zum Anspringen (beide Waffen); Poliermaschine: Reparatur je getroffenem Gegner beim Rundumschlag.
-- ☐ **R13** Tutorial (story.md K1): Wahl Molok **oder** Kingx – die Frontline Molok + Kingx gibt es dann erst nach dem Fang des anderen. So gewollt?
+- ☑ **R13** Tutorial: vorerst Molok **oder** Kingx; später neu ansehen, was ins Tutorial kommt.
+- ☐ **R14** Molok: ARC-Passive fehlt noch.
+- ☐ **R15** Molok: Name und Optik der Waffenvariante (Vorschlag: Rüttelplatte).
+- ☐ **R16** Trombus: Wird *Schild nach Bedarf* seine ARC-Passive?

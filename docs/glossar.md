@@ -72,8 +72,9 @@
 | **Timepuls** | **Time Pulse** | Cooldown; laufender Angriff wird beendet, dann folgt die Fähigkeit. Anzeige: Leiste füllt sich von rechts nach links. | FEST |
 | **Combatpuls** | **Combat Pulse** | Eigener Treffer gibt x, erlittener Treffer gibt y, Auslösen bei z. Anzeige: Leiste füllt sich weiß von links nach rechts; während der Fähigkeits-Animation wird nichts gesammelt (siehe Fähigkeits-Animation). | FEST |
 | **Passive** | **Passive** | Identitätsmechanik des Typs. | FEST |
+| **ARC-Passive** | **ARC Passive** | Zweite Passive, die nur ein bestimmter ARC hat, mit jeder seiner Waffen; zusätzlich zur Typ-Passive (z. B. Kingx: Anspringen). | FEST (Begriff ENTWURF) |
 | **Waffenmerkmal** | **Weapon Trait** | Zweite, passive Identitätsmechanik, an die Waffe bzw. ihre Fähigkeit gebunden; zusätzlich zur Typ-Passive, erlaubt Synergien (z. B. Kingx: Anspringen, Trombus: Schild nach Bedarf). | ENTWURF |
-| **Anspringen** | **Pounce** | Waffenmerkmal von Kingx: springt auf einen Gegner in der Nähe, der gezogen oder gestoßen wurde. | ENTWURF |
+| **Anspringen** | **Pounce** | ARC-Passive von Kingx: springt auf einen Gegner in der Nähe, der gezogen oder gestoßen wurde. | ENTWURF |
 | **Verschieben** | **Displace** | Gezieltes Versetzen eines ARCs durch einen Effekt (Ziehen, Stoßen, Sprung, Teleport). Löst Neubewertung des Ziels und Anspringen aus. | FEST |
 | **Verdrängen** | – | Wegdrücken durch die Kollision mit einem anderen ARC (z. B. wenn ein gezogener ARC auf ihm landet). **Kein Verschieben:** löst nichts aus. | FEST |
 | **Schild nach Bedarf** | **Shield by Need** | Waffenmerkmal von Trombus: Schildgabe an das Ziel mit der geringsten Integrität (Leben oder Schild), größer je weniger es hat. | ENTWURF |

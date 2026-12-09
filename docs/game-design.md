@@ -255,9 +255,12 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 | Angriff | Waffe | Schadensart, Element, Angriffsmuster |
 | Waffenfähigkeit | Waffe | wird über den **Puls** ausgelöst; **einzige aktive Fähigkeit** eines ARCs |
 | Passive | Typ | Identität: Verhalten + Sonderregel; **immer passiv** |
+| **ARC-Passive** [FEST, 9.12.2026; Begriff ENTWURF] | ARC | zweite Passive, die nur dieser ARC hat (unabhängig von der Waffe); sein persönlicher Identitätsmarker, erlaubt Synergien |
 
-**Waffenmerkmal [ENTWURF, 6.12.2026]:** Zusätzlich zur Typ-Passive kann eine Waffe ein **Waffenmerkmal** haben: eine zweite, passive Identitätsmechanik, die an die Waffe bzw. ihre Fähigkeit gebunden ist. Es setzt einen klaren Identitätsmarker an der Waffe und erlaubt **Synergien** zwischen ARCs. Erste Merkmale (Werte PH):
-- **Kingx – Anspringen** (an beiden Waffen, Trennschleifer und Poliermaschine, samt Selbstschaden je Sprung; damit eigentlich ein Merkmal des ARCs, nicht einer Waffe; siehe Werteblatt)**:** Wird ein Gegner im Umkreis von 5 Feldern **verschoben** (gezogen oder gestoßen, z. B. von Tendrils Einholen), springt Kingx sofort auf ihn (Zielwechsel, vierfaches Tempo bis zur Berührung, höchstens 1,2 s; nicht, solange er provoziert ist). Zusätzlich zum Blutrausch (bleibt Typ-Passive, 8.12.2026).
+**Aufbau eines ARCs [FEST, 9.12.2026, Nutzer]:** Typ-Passive (gilt für den Typ in allen Fraktionen) + **ARC-Passive** (nur dieser ARC, mit jeder Waffe) + **Signaturwaffe und Waffenvariante**, jede mit **eigener aktiven Fähigkeit**. Die Waffen unterscheiden die Spielweise (z. B. Kingx: Schaden ↔ Verwundbar; Molok: Stoßen ↔ Provozieren).
+
+**Waffenmerkmal [ENTWURF, 6.12.2026; 9.12.2026 für Kingx durch die ARC-Passive ersetzt, für Trombus OFFEN]:** Bisher eine zweite, passive Identitätsmechanik an der Waffe. Erste Merkmale (Werte PH):
+- **Kingx – Anspringen** (**ARC-Passive** seit 9.12.2026, mit beiden Waffen, samt Selbstschaden je Sprung; siehe Werteblatt)**:** Wird ein Gegner im Umkreis von 5 Feldern **verschoben** (gezogen oder gestoßen, z. B. von Tendrils Einholen), springt Kingx sofort auf ihn (Zielwechsel, vierfaches Tempo bis zur Berührung, höchstens 1,2 s; nicht, solange er provoziert ist). Zusätzlich zum Blutrausch (bleibt Typ-Passive, 8.12.2026).
 - **Trombus – Schild nach Bedarf:** Schildgaben (Passive und Abdichten) gehen an den Verbündeten mit der **geringsten Integrität**, egal ob wenig Leben oder wenig Schild (das Schwächere von beidem in %), und sind umso größer, je weniger er hat: bis **+50 %** bei 0 %. Der Schild kommt oben aufs Leben; das Leben muss nicht voll sein.
 
 **Aktiv und passiv [FEST]:** Aktive Fähigkeiten liegen **immer an der Waffe** (Waffenfähigkeit). Typ-Passiven sind passiv (Bedingungen, Auren, periodische Effekte, Verhalten).
