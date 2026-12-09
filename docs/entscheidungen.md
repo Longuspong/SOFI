@@ -143,3 +143,4 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Kaliber: Bewegung (auch Verschieben durch Gegner) löscht alle Heckenschütze-Stapel; Streufeuer: Zielerfassung je Salvenschuss | Nutzer |
 | Hysterio: ARC-Passive **Aufschneiden** (Korrosion je Fähigkeits-Tick); Dauerschnitt geht durch alle bis zum Arenarand; Variante **Plasmabrenner** (Kegel, begrenzte Reichweite, Brennfächer) | Energie-ARC öffnet Rüstung für das kinetische F10-Squad; Korrosion ist an keinen Typ gebunden (Nutzer) |
 | Zenith: ARC-Passive **Glutkern** (voll aufgeheizt = doppelte Feuer-Belastung) | Solaris-Teamwork mit Flare (Nutzer) |
+| Zenith: Variante **Brennglas** (Aufheizen bleibt beim Zielwechsel, Sonnenschlag entlädt es auf das schwächste Ziel) | Burst-Gegenstück zum Dauerfeuer (Nutzer) |

@@ -17,7 +17,7 @@
 |---|---|---|---|---|---|---|
 | **Baobab** | Bastion | Frontliner | Blattschild (Variante: Dornenschild) | Energie | Timepuls 10 s | Wurzeln schlagen (Provokation, Blockhaltung, 50 % Schaden speichern → Omnireparatur; Variante: gespeicherten Schaden zurückwerfen) |
 | **Tendril** | Warden | Frontliner | Rankenhaken (Variante: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
-| **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt) |
+| **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (Variante: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
 | **Flare** | Conduit | DPS | Lichtbogenwerfer | Energie | Timepuls 7 s | Sonnenkette (springender Blitz) |
 | **Chlora** | Medic | Support | Photonenpistole | Energie | Attackpuls 5 | Photosynthese (Reparatur ×1,5, sofort) |
 | **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
@@ -105,7 +105,8 @@
 - Puls: **Timepuls 10 s**
 - Fähigkeit **Brennpunkt:** sofort voll aufgeheizt (+40 %) und 3 s lang +50 % Attackspeed (≈ 79/s in diesem Fenster).
 - Modul: Linsenkanone mit großer Sammellinse vorn.
-- **ARC-Passive „Glutkern“ [FEST, 9.12.2026, Nutzer]:** Solange Zenith **voll aufgeheizt** ist (+40 %), legen seine Treffer **doppelte Feuer-Belastung** an (Synergie mit Flare). Waffenvariante: **[OFFEN]** S15.
+- **ARC-Passive „Glutkern“ [FEST, 9.12.2026, Nutzer]:** Solange Zenith **voll aufgeheizt** ist (+40 %), legen seine Treffer **doppelte Feuer-Belastung** an (Synergie mit Flare).
+- **Waffenvariante „Brennglas“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** langsamer, schwerer Normalangriff; das Aufheizen bleibt beim **Zielwechsel erhalten**, bis es entladen wird. Fähigkeit **Sonnenschlag:** verbraucht das ganze Aufheizen für einen schweren Strahl (z. B. bis ca. ×3 bei +40 %) auf das Ziel mit der **wenigsten Integrität** in Reichweite; danach Aufheizen 0. Lädt am Tank auf, entlädt auf die Backline; mit Glutkern meist sofort Burnout.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Zenith“) – Kollektorscheibe mit 8 Spiegelblättern, je 5 % Aufheizen glüht ein Blatt mehr (hell → Gelb → Feuerrot), Spulen, Linse und Brustkern glühen mit; Timepuls als 10 Bogensegmente auf dem Scheibenrand; Brennpunkt bündelt die Blätter und feuert 3 s einen dicken Strahl. Beide Arme greifen per IK an die Kanone.
 
 **Stärke:** Frontliner und lange Duelle; Feuer liefert Status für Flare. **Schwäche:** erzwungener Zielwechsel (Provokation, Bastion, sterbende Ziele); Rüstung wirkt bei Energie nur über die Matrix.
@@ -209,4 +210,4 @@
 - ☑ **S12** Umgeleitet gegen Baobabs Abwehr, nur während der Waffenfähigkeit, Radius 3 Felder.
 - ☑ **S13** Alte Effekte entfallen; Provokation so lange wie die Fähigkeit.
 - ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
-- ☐ **S15** Zenith: Waffenvariante (Vorschläge: Prismalinse, Brennglas).
+- ☑ **S15** Zenith: Waffenvariante **Brennglas**.
