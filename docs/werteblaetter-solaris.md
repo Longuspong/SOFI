@@ -204,7 +204,7 @@
 - ☑ **S8** Dornenpeitsche **ohne Provokation**: Rankenhaken bindet, Peitsche markiert.
 - ☐ **S9** Festhalten: Reicht die Abgrenzung zum Disruptor (Specialist, nicht im MVP)? Mit der Dornenpeitsche hält Festhalten alle Gegner in 3 Feldern an – Ausreißer prüfen.
 - ☐ **S10** Verwundbar kommt jetzt von Kingx (Poliermaschine) und Tendril (Dornenpeitsche); es wirkt nur der stärkste, beide zusammen bringen nichts extra.
-- ☐ **S11** Schutzwall (Typ-Passive) bleibt vermutlich: Wurzelnetz wirkt nur während der Fähigkeit, sonst trägt der Schutzwall. Bestätigung offen.
+- ☑ **S11** Schutzwall bleibt Typ-Passive (Wurzelnetz wirkt nur während der Fähigkeit).
 - ☑ **S12** Umgeleitet gegen Baobabs Abwehr, nur während der Waffenfähigkeit, Radius 3 Felder.
 - ☑ **S13** Alte Effekte entfallen; Provokation so lange wie die Fähigkeit.
 - ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
