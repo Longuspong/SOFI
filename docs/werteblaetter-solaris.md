@@ -18,7 +18,7 @@
 | **Baobab** | Bastion | Frontliner | Blattschild (Variante: Dornenschild) | Energie | Timepuls 10 s | Wurzeln schlagen (Provokation, Blockhaltung, 50 % Schaden speichern → Omnireparatur; Variante: gespeicherten Schaden zurückwerfen) |
 | **Tendril** | Warden | Frontliner | Rankenhaken (Variante: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
 | **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (Variante: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
-| **Flare** | Conduit | DPS | Lichtbogenwerfer | Energie | Timepuls 7 s | Sonnenkette (springender Blitz) |
+| **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (Variante: Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
 | **Chlora** | Medic | Support | Photonenpistole | Energie | Attackpuls 5 | Photosynthese (Reparatur ×1,5, sofort) |
 | **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
 
@@ -131,9 +131,12 @@
 
 **Signaturwaffe „Lichtbogenwerfer“**
 - Energie · Bolzen · Reichweite 5 · Attackspeed 60 · 30 Schaden (= 18/s)
-- Puls: **Timepuls 7 s**
+- Puls: **Attackpuls 4** [9.12.2026, vorher Timepuls 7 s]
+- **Element Elektro (Overload)** [9.12.2026]: Die Fähigkeit legt dem getroffenen Ziel **100 Elektro-Belastung** an (löst Overload aus). **[OFFEN]** S16.
 - Fähigkeit **Sonnenkette:** Blitz mit 80 Schaden, springt 2-mal (+1 je Gegner mit Statuseffekt, max. +3), Sprungweite 2 Felder, jedes Ziel nur einmal.
 - Modul: Emitter mit Spule; Blitze sichtbar als Linie zwischen den Zielen.
+- **ARC-Passive [FEST, 9.12.2026, Nutzer; Name OFFEN, Werte Platzhalter]:** Jeder Treffer seiner **Fähigkeit** legt **zusätzlich 40 Elementarbelastung** an (Element der Waffe). Die Kette frisst sich so Stück für Stück durch die Reihen und löst Status aus; jeder neue Status verlängert über die Leitung die nächste Kette.
+- **Waffenvariante [FEST, 9.12.2026, Nutzer; Name OFFEN, Vorschlag „Erdungsstab“]:** wie der Lichtbogenwerfer, aber **Element Terra**: die Fähigkeit legt dem getroffenen Ziel **100 Terra-Belastung** an (= 1 Terra-Stapel), **Attackpuls 4**. Damit trägt **Flare Terra** (offene Frage aus game-design 5.4 beantwortet). Mit der geplanten Erschütterung (½ Feld Stoß) eine Quelle für Kingx' Anspringen.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Flare“) – leicht, Spulenkranz auf den Schultern lädt sichtbar mit dem Timepuls; Lichtbogenwerfer als Einhandmodul (7 Spulen-Segmente); Sonnenkette springt als Blitzlinie, Regler „Gegner mit Status“ verlängert die Kette.
 
 **Stärke:** viele Gegner, mit Zeniths Feuer zusammen. **Schwäche:** wenige starke Einheiten, Bulwark; ohne Status nur kurze Ketten.
@@ -211,3 +214,4 @@
 - ☑ **S13** Alte Effekte entfallen; Provokation so lange wie die Fähigkeit.
 - ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
 - ☑ **S15** Zenith: Waffenvariante **Brennglas**.
+- ☐ **S16** Flare: Bekommen die 100 Belastung nur das **erste** Ziel der Kette (die Sprünge über die Passive je 40) oder jedes Ziel? Namen für ARC-Passive und Variante. Overload ist noch nicht umgesetzt (Akt 1 braucht es jetzt, da Flare Solaris ist).

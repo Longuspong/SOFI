@@ -144,3 +144,4 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Hysterio: ARC-Passive **Aufschneiden** (Korrosion je Fähigkeits-Tick); Dauerschnitt geht durch alle bis zum Arenarand; Variante **Plasmabrenner** (Kegel, begrenzte Reichweite, Brennfächer) | Energie-ARC öffnet Rüstung für das kinetische F10-Squad; Korrosion ist an keinen Typ gebunden (Nutzer) |
 | Zenith: ARC-Passive **Glutkern** (voll aufgeheizt = doppelte Feuer-Belastung) | Solaris-Teamwork mit Flare (Nutzer) |
 | Zenith: Variante **Brennglas** (Aufheizen bleibt beim Zielwechsel, Sonnenschlag entlädt es auf das schwächste Ziel) | Burst-Gegenstück zum Dauerfeuer (Nutzer) |
+| Flare: ARC-Passive +40 Elementarbelastung je Fähigkeitstreffer; Lichtbogenwerfer mit **Elektro** (100 Belastung), Variante mit **Terra** (100 Belastung); beide Attackpuls 4 | Fähigkeit frisst sich durch die Reihen und erzeugt Status, die die Leitung verlängern (Nutzer) |
