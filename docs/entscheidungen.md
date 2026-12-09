@@ -129,4 +129,6 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Drehangriff-Serie: nur Drehangriffe bauen sie auf | Nutzer |
 | Tutorial vorerst weiter Molok **oder** Kingx | später neu ansehen (Nutzer) |
 | Molok: Stanzschlag = Einzelschlag mit Stoß 1–1,5 Felder, ohne Fläche und Provokation; Variante: Rundum-Schaden + Provokation; Verhärtung bleibt | klare Wahl Stoßen ↔ Provozieren statt beides in einer Fähigkeit; löst den Konflikt „gestoßenes Ziel läuft provoziert zurück“ (Nutzer) |
-
+| Lastverteilung: je Verhärtungs-Stapel mehr kinetischer Schaden für Molok und den nächsten Verbündeten (≤ 3 Felder), max. +25 %, für Angriffe und Fähigkeiten; Weitergabe des abgefangenen Schadens verworfen | aggressiver als reine Schutzwirkung (Nutzer) |
+| Moloks Waffenvariante: **Abrissbirne** (Rüttelplatte verworfen) | klingt nach Waffe (Nutzer) |
+| **Factory 10 baut auf kinetischen Schaden** | Fraktionsidentität, Synergie mit Lastverteilung (Nutzer); Konflikt mit Hysterio (Energie) offen |

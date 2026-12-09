@@ -1,5 +1,7 @@
 # Werteblätter Factory 10 (MVP)
 
+> **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung).
+
 > **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
 > **Schadensfaktor [FEST, 5.12.2026]:** Alle Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden in der Simulation einheitlich mit **×1,2** gerechnet (`DAMAGE_SCALE_PM` in `src/data/frames.ts`).
@@ -30,7 +32,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 | Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
 |---|---|---|---|---|---|---|
-| **Molok** | Bulwark | Frontliner | Stanzhammer (Variante: OFFEN) | kinetisch | Combatpuls | Stanzschlag (Einzelziel + Stoß; Variante: Rundum + Provokation) |
+| **Molok** | Bulwark | Frontliner | Stanzhammer (Variante: Abrissbirne) | kinetisch | Combatpuls | Stanzschlag (Einzelziel + Stoß; Variante: Rundum + Provokation) |
 | **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
 | **Kaliber** | Sniper | DPS | Bolzengewehr | kinetisch | Attackpuls 4 | Präzisionsschuss (nächster Angriff = Volltreffer) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls 8 s | Dauerschnitt (Strahl in einer Linie) |
@@ -59,8 +61,8 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
 - Puls: **Combatpuls** (eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100)
 - Fähigkeit **Stanzschlag** [FEST, 9.12.2026]: Einzelschlag auf das Ziel, **kein Flächenschaden, keine Provokation**; Schaden „für einen Tank genug“ und stößt das Ziel **1–1,5 Felder** von Molok weg (Push; Weite und Schaden Platzhalter). Quelle für Kingx' Anspringen.
-- **Waffenvariante [FEST, 9.12.2026; Name OFFEN, muss eine Waffe sein]:** Fähigkeit mit **Schaden rundum + Provokation** (der bisherige Stanzschlag wandert hierher). Wahl: **Stoßen** (Stanzhammer, Kombi mit Kingx) **oder Provozieren** (Variante, klassischer Tank).
-- **ARC-Passive Lastverteilung [ENTWURF, 9.12.2026, Nutzer; Werte Platzhalter]:** Solange die **Verhärtung voll** ist (45 %): Molok und der **nächste Verbündete in bis zu 3 Feldern** erhalten **+25 % kinetischen Schaden**; dieser Verbündete erhält außerdem **25 % des Schadens, den Moloks Verhärtung abgefangen hat**. **[OFFEN]** R14.
+- **Waffenvariante [FEST, 9.12.2026; „Abrissbirne“]:** Fähigkeit mit **Schaden rundum + Provokation** (der bisherige Stanzschlag wandert hierher). Wahl: **Stoßen** (Stanzhammer, Kombi mit Kingx) **oder Provozieren** (Variante, klassischer Tank).
+- **ARC-Passive Lastverteilung [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Je Stapel Verhärtung erhalten Molok und der **nächste Verbündete in bis zu 3 Feldern** zusätzlichen **kinetischen Schaden**, sodass die maximalen Stapel (15 × 3 % = 45 %) **+25 %** ergeben (≈ +1,67 % je Stapel). Gilt für **jeden kinetischen Schaden**, aus Angriffen und Fähigkeiten. Wächst und zerfällt mit der Verhärtung.
 - Modul: Hammerkopf am Arm.
 
 **Stärke:** viele kleine Treffer. **Schwäche:** große Einzeltreffer, Korrosion, Statusschaden.
@@ -226,6 +228,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R11** Serie je Ziel, Zielwechsel löscht sie nicht; nur Drehangriffe bauen sie auf.
 - ☑ **R12** Selbstschaden gehört zum Anspringen (beide Waffen); Poliermaschine: Reparatur je getroffenem Gegner beim Rundumschlag.
 - ☑ **R13** Tutorial: vorerst Molok **oder** Kingx; später neu ansehen, was ins Tutorial kommt.
-- ☐ **R14** Lastverteilung: Wofür erhält der Verbündete die 25 % des abgefangenen Schadens (Schild, Reparatur oder Bonusschaden)? Gilt +25 % nur für kinetische Angriffe?
-- ☐ **R15** Molok: Name und Optik der Waffenvariante (Rüttelplatte verworfen, keine Waffe).
+- ☑ **R14** Lastverteilung: +25 % kinetischer Schaden bei voller Verhärtung, anteilig je Stapel; der Effekt mit dem abgefangenen Schaden entfällt.
+- ☑ **R15** Variante heißt **Abrissbirne** (Kugel an Kette, Rundumschwung).
+- ☐ **R17** Factory 10 baut auf kinetischen Schaden: Hysterio (Schneidlaser, Energie) und Kalibers geplante Variante Blaster (Energie) passen nicht mehr.
 - ☐ **R16** Trombus: Wird *Schild nach Bedarf* seine ARC-Passive?

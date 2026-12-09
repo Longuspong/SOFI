@@ -678,7 +678,7 @@ Eine Fraktion hat doppelte Tiefe: ihre **Schiffe und Areale** als Gegner und ihr
 
 | Fraktion | Stimmung / Areale | Spielweise | Schaden | Typische Lücke |
 |---|---|---|---|---|
-| **Factory 10** („Ten“) | Fabrik | Startfraktion des Spielers | gemischt | – |
+| **Factory 10** („Ten“) | Fabrik | Startfraktion des Spielers | **kinetisch** [FEST, 9.12.2026] | – |
 | **Solaris** | Sonne, Pflanzen, Oase in der Wüste | Teamwork, Schilde | eher Energie | wenige Nahkampf-Frontliner |
 | **Ferronova** | Vulkan, Schrott | Rüstung, Durchhalten, Druck | eher kinetisch | wenige Supports |
 | **Iskaria** | Schnee, Eis | Kontrolle, Statuseffekte | Elemente | wenige Tanks (Frontliner) |
