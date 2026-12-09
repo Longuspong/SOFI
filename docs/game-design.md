@@ -255,9 +255,12 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 | Angriff | Waffe | Schadensart, Element, Angriffsmuster |
 | Waffenfähigkeit | Waffe | wird über den **Puls** ausgelöst; **einzige aktive Fähigkeit** eines ARCs |
 | Passive | Typ | Identität: Verhalten + Sonderregel; **immer passiv** |
+| **ARC-Passive** [FEST, 9.12.2026; Begriff ENTWURF] | ARC | zweite Passive, die nur dieser ARC hat (unabhängig von der Waffe); sein persönlicher Identitätsmarker, erlaubt Synergien |
 
-**Waffenmerkmal [ENTWURF, 6.12.2026]:** Zusätzlich zur Typ-Passive kann eine Waffe ein **Waffenmerkmal** haben: eine zweite, passive Identitätsmechanik, die an die Waffe bzw. ihre Fähigkeit gebunden ist. Es setzt einen klaren Identitätsmarker an der Waffe und erlaubt **Synergien** zwischen ARCs. Erste Merkmale (Werte PH):
-- **Kingx – Anspringen:** Wird ein Gegner im Umkreis von 5 Feldern **verschoben** (gezogen oder gestoßen, z. B. von Tendrils Einholen), springt Kingx sofort auf ihn (Zielwechsel, vierfaches Tempo bis zur Berührung, höchstens 1,2 s; nicht, solange er provoziert ist). Zusätzlich zum Blutrausch.
+**Aufbau eines ARCs [FEST, 9.12.2026, Nutzer]:** Typ-Passive (gilt für den Typ in allen Fraktionen) + **ARC-Passive** (nur dieser ARC, mit jeder Waffe) + **Signaturwaffe und Waffenvariante**, jede mit **eigener aktiven Fähigkeit**. Die Waffen unterscheiden die Spielweise (z. B. Kingx: Schaden ↔ Verwundbar; Molok: Stoßen ↔ Provozieren).
+
+**Waffenmerkmal [ENTWURF, 6.12.2026; 9.12.2026 für Kingx durch die ARC-Passive ersetzt, für Trombus OFFEN]:** Bisher eine zweite, passive Identitätsmechanik an der Waffe. Erste Merkmale (Werte PH):
+- **Kingx – Anspringen** (**ARC-Passive** seit 9.12.2026, mit beiden Waffen, samt Selbstschaden je Sprung; siehe Werteblatt)**:** Wird ein Gegner im Umkreis von 5 Feldern **verschoben** (gezogen oder gestoßen, z. B. von Tendrils Einholen), springt Kingx sofort auf ihn (Zielwechsel, vierfaches Tempo bis zur Berührung, höchstens 1,2 s; nicht, solange er provoziert ist). Zusätzlich zum Blutrausch (bleibt Typ-Passive, 8.12.2026).
 - **Trombus – Schild nach Bedarf:** Schildgaben (Passive und Abdichten) gehen an den Verbündeten mit der **geringsten Integrität**, egal ob wenig Leben oder wenig Schild (das Schwächere von beidem in %), und sind umso größer, je weniger er hat: bis **+50 %** bei 0 %. Der Schild kommt oben aufs Leben; das Leben muss nicht voll sein.
 
 **Aktiv und passiv [FEST]:** Aktive Fähigkeiten liegen **immer an der Waffe** (Waffenfähigkeit). Typ-Passiven sind passiv (Bedingungen, Auren, periodische Effekte, Verhalten).
@@ -303,7 +306,7 @@ Ergänzende Regeln:
 - Timepuls- und Combatpuls-Leiste werden zusätzlich leicht unterschiedlich eingefärbt.
 - Begriff „Puls“ ist bewusst getrennt von „Energieschaden“: Es gibt keine inhaltliche Verbindung.
 - **Volle Leiste [FEST, 6.12.2026]:** Ist die Leiste voll, sieht man das deutlich, dann löst die Fähigkeit der Waffe aus. Timepuls: die Leiste blinkt gelb (`perfect-hit`). Attack- und Combatpuls (weiß): die Leiste leuchtet kurz auf (gelber Lichtschein). Nach dem Auslösen klingt das Leuchten kurz nach.
-- **Fähigkeits-Animation [FEST, 6.12.2026]:** Solange die Animation einer Fähigkeit läuft, greift der ARC **nicht an** (kein neuer Angriff, kein Ausholen), bewegt sich nicht und sammelt **weder Attack- noch Combatpuls** (auch nicht über den Pulsar). Ist die Fähigkeit ein verstärkter Angriff (Kaliber: nächster Schuss Volltreffer), folgt dieser Angriff erst **nach** der Animation. Der Timepuls läuft während der Animation normal weiter. Die Dauer hängt von der Fähigkeit ab und steht als `animMs` in den Spieldaten; Strahl-Fähigkeiten (Hysterio) sperren für die Dauer des Strahls.
+- **Fähigkeits-Animation [FEST, 6.12.2026]:** Solange die Animation einer Fähigkeit läuft, greift der ARC **nicht an** (kein neuer Angriff, kein Ausholen), bewegt sich nicht und sammelt **weder Attack- noch Combatpuls** (auch nicht über den Pulsar). Ist die Fähigkeit ein verstärkter Angriff (Kaliber: nächster Schuss Volltreffer), folgt dieser Angriff erst **nach** der Animation. **[FEST, 9.12.2026, geändert]** Auch der **Timepuls** steht still: Er beginnt immer erst **nach dem Ende der Fähigkeit** (Animation bzw. Wirkdauer) neu zu laufen. Die Dauer hängt von der Fähigkeit ab und steht als `animMs` in den Spieldaten; Strahl-Fähigkeiten (Hysterio) sperren für die Dauer des Strahls.
   - Dauern: Molok 1,5 s · Tendril 1,3 s · Trombus 1,2 s · Flare 1,0 s · Chlora 1,0 s · Kaliber 0,9 s · Bloom 0,8 s · Zenith 0,55 s · Kingx, Rotor, Baobab 0,4 s (Verstärkungen: nur das kurze Aktivieren sperrt, die Wirkung läuft danach weiter).
 
 ### 5.4 Schaden und Verteidigung
@@ -412,10 +415,10 @@ Ergänzende Regeln:
   - **Frost (Kälte) [ENTWURF: Werte]:** Kontrolle, kein Schaden. Jede Auslösung legt einen Stapel an; jeder Stapel verlangsamt **Bewegung und Attackspeed** um 5 % und bremst auch den **Timepuls**. Jeder Stapel hält 4 s; eine neue Auslösung erneuert alle. Mit dem **6. Stapel** ist das Ziel **eingefroren** (1 s, wirkt wie Betäubung: handelt nicht, alle Pulse pausieren). Danach sind alle Stapel weg, und das Ziel ist **5 s immun gegen Einfrieren** (Stapel können sich in der Zeit wieder aufbauen und verlangsamen).
   - **Overload (Elektro) [ENTWURF: Werte]:** klassischer **Kettenblitz** (Statusschaden). Der Blitz springt auf weitere Gegner (Reihenfolge: Regel für springenden Schaden, 5.4) und macht **x % vom max. Leben** des jeweiligen Ziels (Platzhalter 3 %). Overload-Stapel sammeln sich am Ziel; ein Blitz **verbraucht die vorhandenen Stapel, höchstens 5**, der Schaden ist additiv (3 Stapel = 3 × x %). Je Ziel höchstens ein Blitz pro Sekunde; Stapel aus dieser Zeit gehen in den nächsten Blitz. 3 Sprünge, je 2 Felder, jedes Ziel einmal pro Kette, das Startziel wird mitgetroffen. Der Blitz legt bei jedem getroffenen Ziel **feste 20 Elektro-Belastung** an, **außer beim ARC, von dem er ausgeht** (ausdrückliche Ausnahme zur Regel, dass erzeugter Schaden nichts weiter auslöst). Löst das bei einem anderen ARC einen neuen Blitz aus, kann dieser zum ersten ARC zurückspringen und ihm erneut Schaden machen: Ein ARC kann **mehrfach als Ableiter** dienen, aber dank Abklingzeit nicht dauerhaft Blitze auslösen. Kettenreaktionen sind gewollt, aber begrenzt: **Sprünge × Ketten-Belastung bleibt immer unter 100** (auch mit Buffs), damit Ketten von selbst abklingen.
   - **Flooded (Wasser) [ENTWURF]:** das **Support-Element gegen Gegner**. Höchstens 5 Stapel (je 4 s); jeder Stapel senkt den **Waffenschaden** des Ziels um 5 % (negativer Eintrag im Topf der Verstärkungen, Summe nie unter −50 %). Bei 5 Stapeln erhält das Ziel 5 s lang **+20 % Elementarbelastung** für alle anderen Elemente.
-  - **Terra (Erde) [FEST, 7.12.2026; Werte Platzhalter; in der Simulation umgesetzt]:** das **Burst-Element**. Jede Auslösung (100 Belastung) legt einen **Terra-Stapel** an (hält 4 s, jeder neue erneuert). Bei **3 Stapeln** kommt das **Beben**: einmaliger **Statusschaden von 8 % des max. Lebens**, der **immer direkt aufs Leben** geht (am Schild vorbei), plus **Erschütterung**: bricht **alles** ab, was gerade läuft (Ausholen, Strahl, Fähigkeits-Animation, Sprung/Mobilität). Danach ist das Ziel **5 s immun** (keine Terra-Belastung, kein Beben). Die Stapel werden verbraucht (Stapelart: Schwellen-Ereignis + Verbrauchen). Damit hat Terra **Pseudo-Kontrolle** (Abbruch) und als einziges Element einen **Burst**. **Kombo:** Eine Fähigkeit mit hohem eigenem Terra-Elementarwert (z. B. 300) legt alle Stapel auf einmal an und löst das Beben sofort aus.
+  - **Terra (Erde) [FEST, 7.12.2026; Werte Platzhalter; in der Simulation umgesetzt]:** das **Burst-Element**. Jede Auslösung (100 Belastung) legt einen **Terra-Stapel** an (hält 4 s, jeder neue erneuert). Bei **3 Stapeln** kommt das **Beben**: einmaliger **Statusschaden von 8 % des max. Lebens**, der **immer direkt aufs Leben** geht (am Schild vorbei), plus **Erschütterung**: **[ENTWURF, 8.12.2026]** stößt das Ziel **½ Feld** vom Angreifer weg, der das Beben ausgelöst hat (Quelle für Kingx' Anspringen), und bricht **alles** ab, was gerade läuft (Ausholen, Strahl, Fähigkeits-Animation, Sprung/Mobilität). Danach ist das Ziel **5 s immun** (keine Terra-Belastung, kein Beben). Die Stapel werden verbraucht (Stapelart: Schwellen-Ereignis + Verbrauchen). Damit hat Terra **Pseudo-Kontrolle** (Abbruch) und als einziges Element einen **Burst**. **Kombo:** Eine Fähigkeit mit hohem eigenem Terra-Elementarwert (z. B. 300) legt alle Stapel auf einmal an und löst das Beben sofort aus.
     - Abgrenzung: **Virus** ist Schaden über Zeit im festen Takt (je schneller gestapelt, desto mehr); **Overload** verteilt Schaden in die Breite (Kette); **Terra** ist ein einzelner, planbarer Schlag am Schwellenwert. Frost bleibt allein die Kontrolle (Tempo, Einfrieren).
     - Die bisherige Idee (Element an einer Reparatur-Wirkung) ist **verworfen**, weil Reparatur nur aus Fähigkeiten und Passiven kommt.
-    - Darstellung: Terra-Symbol mit Stapelzahl an der Lebensleiste, beim Beben „!“ und Aufblitzen des ARCs. **[OFFEN]** Welche ARCs/Waffen/Fähigkeiten Terra tragen (bisher keiner; kommt mit der Überarbeitung der Fähigkeiten), eigener Beben-Effekt.
+    - Darstellung: Terra-Symbol mit Stapelzahl an der Lebensleiste, beim Beben „!“ und Aufblitzen des ARCs. **[FEST, 9.12.2026]** Terra trägt **Flares Waffenvariante**; weitere Träger offen, eigener Beben-Effekt.
   - **[OFFEN]** Ob es **Resonanz** (Wechselwirkungen) zwischen Elementen geben soll, z. B. Flooded + Frost. Wird noch überdacht.
   - **Elementar (6, Anzahl FEST):** Kabelbrand (**Burnout**, Feuer), **Frost** (Kälte), **Overload** (Elektro), Terra (Erde), Virus (Gift), **Flooded** (Wasser). Ausgelöst durch das Element einer Waffe.
   - **Nicht elementar [FEST]:** ausgelöst durch Passiven, Fähigkeiten oder Waffeneigenschaften. Werte sind Platzhalter; Standarddauer **4 s**, Abweichungen nur mit Grund.
@@ -443,6 +446,7 @@ Ergänzende Regeln:
 **Ablauf eines Treffers:**
 - Zuerst Schaden mit dem **alten Zustand**, danach die Effekte (der Korrosions-Treffer profitiert nicht von seinem eigenen Stapel).
 - **Momentaufnahme:** Alle Treffer eines Schritts sehen die Werte vom Schrittbeginn. Nur Schild und Leben werden der Reihe nach abgezogen.
+- **Kill-Beteiligung [ENTWURF, 8.12.2026]:** Für Effekte „bei Kill-Beteiligung“ (z. B. Kingx' Sustain) gilt als beteiligt, wer (a) das Ziel in den **letzten 3 s** vor seinem Tod getroffen oder ihm einen Status angelegt hat (auch Verwundbar), **oder** (b) ihm im Kampf insgesamt mindestens **25 % seiner max. Integrität** (Leben + Schild) an Schaden zugefügt hat, egal wann. Statusschaden zählt für den Besitzer. Wer den Kill hat, ist immer beteiligt. Effekte „bei Kill“ bleiben beim Kill. (Werte Platzhalter.)
 - **Kill bei gleichzeitigen Treffern:** Landen im tödlichen Schritt mehrere Treffer, bekommen **alle** diese Angreifer den Kill. Die interne Reihenfolge beim Abziehen ist dann ohne Bedeutung.
 - Tötender Treffer: Effekte auf den Angreifer lösen aus, Effekte auf das tote Ziel nicht. Überschussschaden verfällt; Prozentwerte rechnen vom Rohschaden.
 - „Treffereffekte lösen doppelt aus“ (Assassinen-Variante): jeder Treffereffekt wird zweimal angewandt, und der Treffer legt doppelte Elementarbelastung an.
@@ -631,6 +635,17 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 
 ### Support
 
+**Zusammenfassung [FEST, 9.12.2026, Nutzer; Passiven und Namen OFFEN]:** Die Supports werden auf **zwei Typen** zusammengefasst: alle **erhaltenden** (Medic, Shielder → eine gemeinsame Typ-Passive) und alle **verstärkenden** (Tempo, Pulsar → eine gemeinsame Typ-Passive). Was sie unterscheidet (Reparatur ↔ Schild, Attackspeed ↔ Puls), liegt künftig an ARC-Passive und Waffen. Recycler und Breaker bleiben vorerst außen vor. Die Tabellen unten sind der Stand davor.
+
+**Typ Sustainer [FEST, 9.12.2026, Nutzer; Werte Platzhalter]** (erhaltend; Chlora, Trombus) – Typ-Passive **Feldversorgung:** Statt Gegner anzugreifen, kann ein Sustainer mit seinen Angriffen Verbündete um die **Hälfte des Schadens** reparieren.
+- **Wann:** Er heilt, wenn ein Verbündeter in Waffenreichweite mindestens so viel Leben verloren hat, wie der Heilschuss bringt (bei mehreren: geringste Integrität in %); sonst greift er Gegner an.
+- **Wie viel:** halber **Rohschaden** der Waffe × Power, **ohne** Verstärkungen (Blutrausch, Lastverteilung, Volltreffer …).
+- **Heilschüsse** tragen nichts mit: kein Element, keine Treffereffekte, keine Belastung; nur Reparatur (Leben). Schild statt Leben nur über eine ARC-Passive (z. B. Trombus).
+- **Puls:** Ein Heilschuss zählt als Angriff (Attackpuls) bzw. als eigener Treffer (Combatpuls).
+- Ideen für ARC-Passiven der Sustainer (vom Nutzer als passend markiert): Triage, Überschuss, Nachsorge.
+
+**Verstärkender Typ:** Typ-Passive und Name **[OFFEN]** (Vorschlag: Auftakt – zu Kampfbeginn Puls voll).
+
 *Früher Sustainer:*
 
 | Typ | Passive | Schwäche |
@@ -674,7 +689,7 @@ Eine Fraktion hat doppelte Tiefe: ihre **Schiffe und Areale** als Gegner und ihr
 
 | Fraktion | Stimmung / Areale | Spielweise | Schaden | Typische Lücke |
 |---|---|---|---|---|
-| **Factory 10** („Ten“) | Fabrik | Startfraktion des Spielers | gemischt | – |
+| **Factory 10** („Ten“) | Fabrik | Startfraktion des Spielers | **kinetisch** [FEST, 9.12.2026] | – |
 | **Solaris** | Sonne, Pflanzen, Oase in der Wüste | Teamwork, Schilde | eher Energie | wenige Nahkampf-Frontliner |
 | **Ferronova** | Vulkan, Schrott | Rüstung, Durchhalten, Druck | eher kinetisch | wenige Supports |
 | **Iskaria** | Schnee, Eis | Kontrolle, Statuseffekte | Elemente | wenige Tanks (Frontliner) |

@@ -98,3 +98,55 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Verdrängen (Kollision) ist kein Verschieben: kein Anspringen, keine Neubewertung, kein Abbruch | nur gezielte Effekte (Ziehen, Stoßen) sollen Synergien wie Kingx auslösen (Nutzer) |
 | Elektrozaun macht **keinen Schaden** mehr, er ist nur Begrenzung | Zaunschaden war unerwartet und nicht lesbar (Nutzer) |
 | Wird ein ARC **gegen den Zaun** oder **auf einen anderen ARC** verschoben, ist er **Gebrochen** (Rüstung 0, 4 s, beide Seiten) | belohnt gezieltes Verschieben statt passiven Randschadens (Nutzer). Umgesetzt nur Rüstung 0 + Erneuern; Korrosion gibt es im Code noch nicht |
+
+## 8.12.2026 – Reihenfolge: Identitäten vor Werten vor Upgrade-System
+
+| Entscheidung | Begründung |
+|---|---|
+| Erst jeden ARC **einzeln** auf seine Identität durchgehen, dann die Excel-Werte füllen, erst danach das Upgrade-System | Die Werte sollen zur Identität passen (z. B. Sniper: langsam, harter Treffer, dafür unbeweglich und zerbrechlich); die Identitäten bestimmen, wohin ein Upgrade-System einen ARC weiter spezialisieren kann (Nutzer) |
+| Kingx wird **Follow-up-Frontliner**: springt auf vom eigenen Team verschobene Gegner, dort Schaden (mit Selbstschaden und Sustain) **oder** Verwundbarkeit (mit weniger Schaden) [ENTWURF] | eigene Rolle statt reiner Blutrausch-Nahkämpfer; nie beides voll, weil das schwer einzuschätzen wäre (Nutzer) |
+
+## 8.12.2026 – Kingx: Waffen, Anspringen, Stoßen
+
+| Entscheidung | Begründung |
+|---|---|
+| Kingx wählt über die **Waffe**: Trennschleifer (Schaden) oder Poliermaschine (Verwundbar, erste Variante, früh erreichbar, schon bei Factory 10) | klare Builds; Waffenvarianten gibt es schon, kein neues System (Nutzer) |
+| Beide Waffen **Attackpuls 3**; Trennschleifer: Drehangriff (stärker bei Serie auf dasselbe Ziel); Poliermaschine: Rundumschlag mit Verwundbar | belohnt: Gegner in die Backline stoßen, Kingx springt hinterher, trifft mehrere (Nutzer) |
+| Selbstschaden **einmal je Anspringen**; Überdrehen und sein Selbstschaden entfallen | einfach zu lesen und zu balancen |
+| Moloks Stanzschlag **stößt das Hauptziel 1 Feld** nach hinten | Tendril allein reicht als Quelle nicht und zieht eher heran; Molok + Kingx als Frontline (Nutzer) |
+| Leitlinie: Alle Kombinationen sollen funktionieren, manche passen bewusst besser (Stoßen > Ziehen für Kingx); Fraktionen dürfen begünstigen, die Wahl bleibt frei | Nutzer |
+| Vorschlag [ENTWURF]: Kill-Beteiligung = Treffer/Status in den letzten 3 s oder ≥ 25 % max. Integrität | belohnt auch, wer weggestoßen wurde und das Ziel wechseln musste (Nutzer: Zeit + Schadensschwelle) |
+| Idee [ENTWURF]: Terra-Erschütterung stößt ½ Feld vom Auslöser weg | weitere Stoß-Quelle (Nutzer) |
+| **[OFFEN]** weitere Quellen für Ziehen und Stoßen | mehr Quellen gewünscht, wer sie bekommt, ist noch offen |
+| Blutrausch bleibt; Drehangriff-Serie **je Ziel**; Selbstschaden hängt am Anspringen (beide Waffen); Poliermaschine: Reparatur je getroffenem Gegner beim Rundumschlag | Selbstschaden je Sprung treibt in den Blutrausch; Serie je Ziel passt zum ständigen Zielwechsel; jede Variante hat ihren eigenen Sustain (Nutzer) |
+
+## 9.12.2026 – ARC-Passive; Molok: Stoßen oder Provozieren
+
+| Entscheidung | Begründung |
+|---|---|
+| Jeder ARC hat **Typ-Passive + eigene ARC-Passive + zwei Waffen mit je eigener aktiver Fähigkeit** | Typ-Passive gilt für alle Fraktionen; die persönliche Identität soll am ARC hängen, nicht an einer Waffe (Nutzer) |
+| Kingx' Anspringen (samt Selbstschaden) ist seine **ARC-Passive**, kein Waffenmerkmal | Nutzer |
+| Drehangriff-Serie: nur Drehangriffe bauen sie auf | Nutzer |
+| Tutorial vorerst weiter Molok **oder** Kingx | später neu ansehen (Nutzer) |
+| Molok: Stanzschlag = Einzelschlag mit Stoß 1–1,5 Felder, ohne Fläche und Provokation; Variante: Rundum-Schaden + Provokation; Verhärtung bleibt | klare Wahl Stoßen ↔ Provozieren statt beides in einer Fähigkeit; löst den Konflikt „gestoßenes Ziel läuft provoziert zurück“ (Nutzer) |
+| Lastverteilung: je Verhärtungs-Stapel mehr kinetischer Schaden für Molok und den nächsten Verbündeten (≤ 3 Felder), max. +25 %, für Angriffe und Fähigkeiten; Weitergabe des abgefangenen Schadens verworfen | aggressiver als reine Schutzwirkung (Nutzer) |
+| Moloks Waffenvariante: **Abrissbirne** (Rüttelplatte verworfen) | klingt nach Waffe (Nutzer) |
+| **Factory 10 baut auf kinetischen Schaden** | Fraktionsidentität, Synergie mit Lastverteilung (Nutzer); Konflikt mit Hysterio (Energie) offen |
+| Hysterio bleibt Energie (Ausnahme in Factory 10) | Lancer macht Schaden über die Fähigkeit, das ist nach 4.1 ein Energie-Bild; ein Laser liest sich immer als Energie; F10 behält eine Antwort auf hohe Rüstung (Nutzer) |
+| Tendril: ARC-Passive **Festhalten** (mit einer Fähigkeit getroffene Gegner sammeln 3 s keinen Puls); Variante **Dornenpeitsche** (alle Gegner in 3 Feldern, Verwundbar) | Tendril bekommt eine Antwort auf Fernkampf-/Fähigkeiten-Squads; Peitsche passt zum Tentakel-Look (Nutzer) |
+| Tendril: Dornenpeitsche ohne Provokation | Rankenhaken bindet, Peitsche markiert (Nutzer) |
+| Baobab: Waffe heißt **Blattschild** (statt Schildstoß); ARC-Passive **Wurzelnetz** (Normalangriffe auf Verbündete im Radius gehen auf ihn); Wurzeln schlagen: Provokation 1,5, Blockhaltung, 50 % Schaden speichern → Omnireparatur; Timepuls 10 s, startet erst nach der Animation; Variante **Dornenschild** wirft gespeicherten Schaden zurück | „Schildstoß“ klang nach Stoßen; Baobab soll der ultimative Backline-Schützer sein (Nutzer) |
+| **Timepuls** beginnt bei allen ARCs erst **nach dem Ende der Fähigkeit** (vorher lief er während der Animation weiter) | Nutzer |
+| Wurzelnetz nur **während der Waffenfähigkeit**, Radius 3 Felder, gegen Baobabs Abwehr; Wurzeln schlagen ohne die alten Werte, Provokation für die ganze Dauer; Dornenschild: 50 % zurück an jeden Angreifer, auch umgeleitete, mit Blockhaltung | Nutzer |
+| Baobab: Schutzwall bleibt | Nutzer |
+| Kaliber: ARC-Passive **Heckenschütze** (je 2 s Stillstand ein Stapel, max. 3, je +10 % kinetischer Schaden und +10 Attackspeed); Bolzengewehr behält Präzisionsschuss; Variante **Repetiergewehr** (kinetisch, mehr Attackspeed, Attackpuls 6, je ein Schuss auf jedes Ziel in Reichweite) ersetzt den Blaster | Sniper soll stehen bleiben wollen; Aufstellung bekommt Sinn; Factory 10 bleibt kinetisch (Nutzer) |
+| Kaliber: Bewegung (auch Verschieben durch Gegner) löscht alle Heckenschütze-Stapel; Streufeuer: Zielerfassung je Salvenschuss | Nutzer |
+| Hysterio: ARC-Passive **Aufschneiden** (Korrosion je Fähigkeits-Tick); Dauerschnitt geht durch alle bis zum Arenarand; Variante **Plasmabrenner** (Kegel, begrenzte Reichweite, Brennfächer) | Energie-ARC öffnet Rüstung für das kinetische F10-Squad; Korrosion ist an keinen Typ gebunden (Nutzer) |
+| Zenith: ARC-Passive **Glutkern** (voll aufgeheizt = doppelte Feuer-Belastung) | Solaris-Teamwork mit Flare (Nutzer) |
+| Zenith: Variante **Brennglas** (Aufheizen bleibt beim Zielwechsel, Sonnenschlag entlädt es auf das schwächste Ziel) | Burst-Gegenstück zum Dauerfeuer (Nutzer) |
+| Flare: ARC-Passive +40 Elementarbelastung je Fähigkeitstreffer; Lichtbogenwerfer mit **Elektro** (100 Belastung), Variante mit **Terra** (100 Belastung); beide Attackpuls 4 | Fähigkeit frisst sich durch die Reihen und erzeugt Status, die die Leitung verlängern (Nutzer) |
+| Flare: 100 Belastung nur auf dem ersten Ziel; Namen Aufladung und Erdungsstab | Nutzer |
+| Supports auf zwei Typen zusammenfassen: erhaltend (eine Typ-Passive) und verstärkend (eine Typ-Passive); Recycler und Breaker vorerst außen vor | weniger Typen, Unterschiede über ARC-Passive und Waffen (Nutzer) |
+| Typ-Passive der Sustainer soll allgemein sein; Triage/Überschuss/Nachsorge sind Ideen für ARC-Passiven | Typ-Passiven zu speziell sonst; eine periodische Heilung würde die Heil-Fähigkeiten nur verdoppeln (Nutzer) |
+| Typ **Sustainer**, Passive **Feldversorgung** (Angriffe heilen Verbündete um 50 % des Rohschadens, mit den Regeln in game-design 6) | allgemein, lesbar, Sustainer sind zwischen den Fähigkeiten nie untätig (Nutzer) |
+

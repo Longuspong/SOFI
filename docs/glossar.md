@@ -72,8 +72,9 @@
 | **Timepuls** | **Time Pulse** | Cooldown; laufender Angriff wird beendet, dann folgt die Fähigkeit. Anzeige: Leiste füllt sich von rechts nach links. | FEST |
 | **Combatpuls** | **Combat Pulse** | Eigener Treffer gibt x, erlittener Treffer gibt y, Auslösen bei z. Anzeige: Leiste füllt sich weiß von links nach rechts; während der Fähigkeits-Animation wird nichts gesammelt (siehe Fähigkeits-Animation). | FEST |
 | **Passive** | **Passive** | Identitätsmechanik des Typs. | FEST |
+| **ARC-Passive** | **ARC Passive** | Zweite Passive, die nur ein bestimmter ARC hat, mit jeder seiner Waffen; zusätzlich zur Typ-Passive (z. B. Kingx: Anspringen). | FEST (Begriff ENTWURF) |
 | **Waffenmerkmal** | **Weapon Trait** | Zweite, passive Identitätsmechanik, an die Waffe bzw. ihre Fähigkeit gebunden; zusätzlich zur Typ-Passive, erlaubt Synergien (z. B. Kingx: Anspringen, Trombus: Schild nach Bedarf). | ENTWURF |
-| **Anspringen** | **Pounce** | Waffenmerkmal von Kingx: springt auf einen Gegner in der Nähe, der gezogen oder gestoßen wurde. | ENTWURF |
+| **Anspringen** | **Pounce** | ARC-Passive von Kingx: springt auf einen Gegner in der Nähe, der gezogen oder gestoßen wurde. | ENTWURF |
 | **Verschieben** | **Displace** | Gezieltes Versetzen eines ARCs durch einen Effekt (Ziehen, Stoßen, Sprung, Teleport). Löst Neubewertung des Ziels und Anspringen aus. | FEST |
 | **Verdrängen** | – | Wegdrücken durch die Kollision mit einem anderen ARC (z. B. wenn ein gezogener ARC auf ihm landet). **Kein Verschieben:** löst nichts aus. | FEST |
 | **Schild nach Bedarf** | **Shield by Need** | Waffenmerkmal von Trombus: Schildgabe an das Ziel mit der geringsten Integrität (Leben oder Schild), größer je weniger es hat. | ENTWURF |
@@ -114,6 +115,9 @@
 | **Negativer Status** | **Debuff** | Status für Gegner; wird von Cleanse entfernt. | FEST |
 | **Korrosion** | **Corrosion** | −5 Rüstung je Stapel, bis 10 Stapel. Rüstung aufgebraucht → Gebrochen. | FEST (Werte Platzhalter) |
 | **Gebrochen** | **Broken** | Rüstung 0 für 4 s, Rüstungs-Buffs wirken nicht. Entsteht auch, wenn ein ARC gegen den Zaun oder auf einen anderen ARC verschoben wird. Verbraucht am Ende die Korrosion, aus der es entstanden ist. | FEST (Werte Platzhalter) |
+| **Kill-Beteiligung** | **Kill Assist** | Beteiligt an einem Kill: Treffer oder Status in den letzten 3 s vor dem Tod des Ziels, oder mind. 25 % seiner max. Integrität an Schaden. Wer den Kill hat, ist immer beteiligt. | ENTWURF |
+| **Sustainer** | **Sustainer** | Erhaltender Support-Typ (Medic und Shielder zusammengefasst). Typ-Passive Feldversorgung. | FEST |
+| **Feldversorgung** | **Field Care** | Typ-Passive der Sustainer: Angriffe können statt Gegnern Verbündete um die Hälfte des Rohschadens reparieren. | FEST (Werte Platzhalter) |
 | **Verwundbar** | **Vulnerable** | +20 % erlittener Schaden (jeder Schaden, auch Kernschmelze), additiv; nur der stärkste wirkt. | FEST (Werte Platzhalter) |
 | **Leitungsschaden** | **Leakage** | Blutung: 50 % des Rohschadens des Treffers (mit Verstärkungen, ohne Volltreffer) über 3 s, gemeinsamer Vorrat am Ziel. | FEST (Werte Platzhalter) |
 | **Instabil** | **Unstable** | Je Stapel 1 % max. HP reserviert; Stapel ≥ Leben in Prozent → Zerfall, unabhängig vom Schild. Stapel halten 5 s, dann alle 3 s einer weniger. | FEST (Werte Platzhalter) |

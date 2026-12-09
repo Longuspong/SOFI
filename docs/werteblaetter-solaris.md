@@ -15,10 +15,10 @@
 
 | Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
 |---|---|---|---|---|---|---|
-| **Baobab** | Bastion | Frontliner | Schildstoß | Energie | Timepuls 9 s | Wurzeln schlagen (Schutzwall 50 % + Schadensreduktion) |
-| **Tendril** | Warden | Frontliner | Rankenhaken | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation) |
-| **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt) |
-| **Flare** | Conduit | DPS | Lichtbogenwerfer | Energie | Timepuls 7 s | Sonnenkette (springender Blitz) |
+| **Baobab** | Bastion | Frontliner | Blattschild (Variante: Dornenschild) | Energie | Timepuls 10 s | Wurzeln schlagen (Provokation, Blockhaltung, 50 % Schaden speichern → Omnireparatur; Variante: gespeicherten Schaden zurückwerfen) |
+| **Tendril** | Warden | Frontliner | Rankenhaken (Variante: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
+| **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (Variante: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
+| **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (Variante: Erdungsstab, Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
 | **Chlora** | Medic | Support | Photonenpistole | Energie | Attackpuls 5 | Photosynthese (Reparatur ×1,5, sofort) |
 | **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
 
@@ -41,12 +41,16 @@
 | Tempo | 85 | 100 | 120 |
 | Rüstung | 45 | 35 | 20 |
 
-**Signaturwaffe „Schildstoß“**
+**ARC-Passive „Wurzelnetz“ [FEST, 9.12.2026, Nutzer]:** **Während seiner Waffenfähigkeit** (Wurzeln schlagen bzw. Dornenschild) werden alle **normalen Angriffe** auf Verbündete im Radius **3 Felder** auf Baobab **umgeleitet**. Sie treffen ihn gegen **seine** Abwehr (Rüstung, Schild), als hätte man ihn direkt angegriffen.
+
+**Signaturwaffe „Blattschild“** (bis 9.12.2026 „Schildstoß“)
 - Energie · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
-- Puls: **Timepuls 9 s** (kein Combatpuls: umgeleiteter Schaden ist kein Treffer, er würde den Puls nicht füllen)
-- Fähigkeit **Wurzeln schlagen:** 4 s lang steht er fest (kann nicht verschoben werden), der Schutzwall steigt auf **50 %** und er erhält **25 % Schadensreduktion**.
-- Modul: Schildplatte mit Emitter am Arm; beim Stoß blitzt die Platte auf.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Baobab“, Gruppe ARC-Modelle) – sehr breit, Stammrumpf mit Rindenplatten, Wurzelfüße, Blätterkrone als Schulterschirm; Schildstoß als Blattschild am linken Arm (Timepuls als 9 Randsegmente); Schutzwall als Linien zu den Verbündeten; Wurzeln schlagen mit Wurzeln, gesenkter Krone und Schildhülle.
+- Puls: **Timepuls 10 s** [9.12.2026, vorher 9 s]; läuft wie bei allen ARCs erst **nach dem Ende der Fähigkeit** wieder an (5.2).
+- Fähigkeit **Wurzeln schlagen [FEST, 9.12.2026]:** **provoziert Gegner im Radius 1,5** für die ganze Dauer der Fähigkeit; Baobab geht in **Blockhaltung**: kann **nicht gezogen oder gestoßen** werden und **greift nicht an**. Er **speichert 50 %** des Schadens, den er währenddessen erleidet, und repariert sich nach Ablauf um diesen Wert als **Omnireparatur**. Die alten Effekte (Schutzwall 50 %, 25 % Schadensreduktion) entfallen. Dauer Platzhalter (bisher 4 s).
+- **Waffenvariante „Dornenschild“ [FEST, 9.12.2026]:** Fähigkeit ebenfalls mit **Provokation im Radius 1,5**; gleiche **Blockhaltung**; **jeder Angreifer** bekommt am Ende **50 % des Schadens zurück, den er Baobab zugefügt hat**, umgeleitete Angriffe eingeschlossen. Keine Selbstreparatur.
+- Modul: Schildplatte mit Emitter am Arm; beim Schlag blitzt die Platte auf.
+- Rolle: **der ultimative Backline-Schützer** (Nutzer).
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Baobab“, Gruppe ARC-Modelle) – sehr breit, Stammrumpf mit Rindenplatten, Wurzelfüße, Blätterkrone als Schulterschirm; Blattschild am linken Arm (Timepuls als 9 Randsegmente); Schutzwall als Linien zu den Verbündeten; Wurzeln schlagen mit Wurzeln, gesenkter Krone und Schildhülle.
 
 **Stärke:** schützt die Backline gegen Fokusfeuer und Burst. **Schwäche:** Flächenschaden trifft ihn doppelt; Status und Leakage laufen weiter.
 
@@ -72,6 +76,8 @@
 - Puls: **Attackpuls 4**
 - Fähigkeit **Einholen:** zieht den gefährlichsten gegnerischen Nahkämpfer (sonst den gefährlichsten Gegner, z. B. einen Fernkämpfer aus der Backline) bis zu 3 Felder zu sich heran (Pull) und **provoziert ihn 3 s**. Er greift den Warden an → Bindung greift für den Partner.
 - Modul: lange Ranke mit Hakenspitze am Arm.
+- **Waffenvariante „Dornenpeitsche“ [FEST, 9.12.2026, Nutzer]:** Fähigkeit trifft **alle Gegner in 3 Feldern** und legt **Verwundbar** an; kein Ziehen, **keine Provokation**. Passt zum Tentakel-Look. Wahl: **Heranholen und Binden** (Rankenhaken) **oder Flächen-Markieren** (Dornenpeitsche).
+- **ARC-Passive Festhalten [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Gegner, den Tendril mit einer **Fähigkeit** trifft (Einholen oder Dornenpeitsche), sammelt **3 s lang keinen Puls** (Attack- und Combatpuls zählen nicht, Timepuls steht still). Antwort auf Fernkampf- und Fähigkeiten-Squads. Abgrenzung zum Disruptor (Puls-Störung zieht Fortschritt ab; Festhalten hält ihn nur an) **[OFFEN]** S9.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Tendril“) – schlank, lang, gebogene Haltung, Rankenbündel im Köcher am Rücken; Rankenhaken am rechten Arm fliegt an der Ranke zum Ziel; Einholen zieht den hinteren Gegner heran und zeigt die Provokation als Marke; Bindung als Linie zum Partner.
 
 **Stärke:** fängt Dives und Berserker ab, Kombo mit dem Partner; holt gegen Fernkampf-Squads Backliner nach vorn. **Schwäche:** Fernkampf-Squads (Reichweite 2, wenig Wirkung zwischen den Pulls); Pull ohne Partner bringt wenig.
@@ -99,6 +105,8 @@
 - Puls: **Timepuls 10 s**
 - Fähigkeit **Brennpunkt:** sofort voll aufgeheizt (+40 %) und 3 s lang +50 % Attackspeed (≈ 79/s in diesem Fenster).
 - Modul: Linsenkanone mit großer Sammellinse vorn.
+- **ARC-Passive „Glutkern“ [FEST, 9.12.2026, Nutzer]:** Solange Zenith **voll aufgeheizt** ist (+40 %), legen seine Treffer **doppelte Feuer-Belastung** an (Synergie mit Flare).
+- **Waffenvariante „Brennglas“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** langsamer, schwerer Normalangriff; das Aufheizen bleibt beim **Zielwechsel erhalten**, bis es entladen wird. Fähigkeit **Sonnenschlag:** verbraucht das ganze Aufheizen für einen schweren Strahl (z. B. bis ca. ×3 bei +40 %) auf das Ziel mit der **wenigsten Integrität** in Reichweite; danach Aufheizen 0. Lädt am Tank auf, entlädt auf die Backline; mit Glutkern meist sofort Burnout.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Zenith“) – Kollektorscheibe mit 8 Spiegelblättern, je 5 % Aufheizen glüht ein Blatt mehr (hell → Gelb → Feuerrot), Spulen, Linse und Brustkern glühen mit; Timepuls als 10 Bogensegmente auf dem Scheibenrand; Brennpunkt bündelt die Blätter und feuert 3 s einen dicken Strahl. Beide Arme greifen per IK an die Kanone.
 
 **Stärke:** Frontliner und lange Duelle; Feuer liefert Status für Flare. **Schwäche:** erzwungener Zielwechsel (Provokation, Bastion, sterbende Ziele); Rüstung wirkt bei Energie nur über die Matrix.
@@ -123,9 +131,12 @@
 
 **Signaturwaffe „Lichtbogenwerfer“**
 - Energie · Bolzen · Reichweite 5 · Attackspeed 60 · 30 Schaden (= 18/s)
-- Puls: **Timepuls 7 s**
+- Puls: **Attackpuls 4** [9.12.2026, vorher Timepuls 7 s]
+- **Element Elektro (Overload)** [9.12.2026]: Die Fähigkeit legt dem **ersten** Ziel der Kette **100 Elektro-Belastung** an (löst Overload aus); die weiteren Sprungziele erhalten die 40 aus der ARC-Passive.
 - Fähigkeit **Sonnenkette:** Blitz mit 80 Schaden, springt 2-mal (+1 je Gegner mit Statuseffekt, max. +3), Sprungweite 2 Felder, jedes Ziel nur einmal.
 - Modul: Emitter mit Spule; Blitze sichtbar als Linie zwischen den Zielen.
+- **ARC-Passive „Aufladung“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Treffer seiner **Fähigkeit** legt **zusätzlich 40 Elementarbelastung** an (Element der Waffe). Die Kette frisst sich so Stück für Stück durch die Reihen und löst Status aus; jeder neue Status verlängert über die Leitung die nächste Kette.
+- **Waffenvariante „Erdungsstab“ [FEST, 9.12.2026, Nutzer]:** wie der Lichtbogenwerfer, aber **Element Terra**: die Fähigkeit legt dem **ersten** Ziel **100 Terra-Belastung** an (= 1 Terra-Stapel), **Attackpuls 4**. Damit trägt **Flare Terra** (offene Frage aus game-design 5.4 beantwortet). Mit der geplanten Erschütterung (½ Feld Stoß) eine Quelle für Kingx' Anspringen.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Flare“) – leicht, Spulenkranz auf den Schultern lädt sichtbar mit dem Timepuls; Lichtbogenwerfer als Einhandmodul (7 Spulen-Segmente); Sonnenkette springt als Blitzlinie, Regler „Gegner mit Status“ verlängert die Kette.
 
 **Stärke:** viele Gegner, mit Zeniths Feuer zusammen. **Schwäche:** wenige starke Einheiten, Bulwark; ohne Status nur kurze Ketten.
@@ -194,3 +205,13 @@
 - ☑ **S4** Bloom lädt auch den eigenen Puls (Supports supporten sich selbst mit).
 - ☑ **S5** Warden: Nahkämpfer werden bevorzugt, nicht ausschließlich gewählt.
 - ☑ **S6** Flare bekommt eigene Battleframes [ENTWURF]; Zielwahl „meiste Gegner in Sprungweite“ bestätigt.
+- ☑ **S7** Tendril: Einholen bleibt Ziehen **und** Provokation (anders als Molok: das gezogene Ziel steht schon bei ihm; Bindung lebt davon).
+- ☑ **S8** Dornenpeitsche **ohne Provokation**: Rankenhaken bindet, Peitsche markiert.
+- ☐ **S9** Festhalten: Reicht die Abgrenzung zum Disruptor (Specialist, nicht im MVP)? Mit der Dornenpeitsche hält Festhalten alle Gegner in 3 Feldern an – Ausreißer prüfen.
+- ☐ **S10** Verwundbar kommt jetzt von Kingx (Poliermaschine) und Tendril (Dornenpeitsche); es wirkt nur der stärkste, beide zusammen bringen nichts extra.
+- ☑ **S11** Schutzwall bleibt Typ-Passive (Wurzelnetz wirkt nur während der Fähigkeit).
+- ☑ **S12** Umgeleitet gegen Baobabs Abwehr, nur während der Waffenfähigkeit, Radius 3 Felder.
+- ☑ **S13** Alte Effekte entfallen; Provokation so lange wie die Fähigkeit.
+- ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
+- ☑ **S15** Zenith: Waffenvariante **Brennglas**.
+- ☑ **S16** Flare: 100 Belastung nur auf dem ersten Ziel; Namen Aufladung und Erdungsstab. Overload muss für Akt 1 umgesetzt werden.

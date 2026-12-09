@@ -1,5 +1,7 @@
 # Werteblätter Factory 10 (MVP)
 
+> **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung). Bewusste Ausnahme: **Hysterio** (Energie).
+
 > **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
 > **Schadensfaktor [FEST, 5.12.2026]:** Alle Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden in der Simulation einheitlich mit **×1,2** gerechnet (`DAMAGE_SCALE_PM` in `src/data/frames.ts`).
@@ -15,6 +17,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 |---|---|---|
 | **Typ** | Passive (immer passiv), Verhalten, Zielwahl, **Körper** (Silhouette, Kollisionskreis) | Kap. 6, unverändert übernommen |
 | **Battleframes** | Integrität, Power, Tempo, Rüstung (Schwerpunkt je Klasse, fester Kern HP/Rüstung ↔ SP/Recovery) | 4.1 |
+| **ARC-Passive** | zweite Passive, nur dieser ARC, mit jeder Waffe [FEST, 9.12.2026] | 5.2 |
 | **Signaturwaffe** | Schaden, Schadensart, Attackspeed, Reichweite, Durchdringung …, **Puls** und **aktive Fähigkeit**, sichtbares **Waffenmodul** | 5.2 |
 | **Waffenvariante** | andere Spielweise, gleicher Anbaupunkt, erkennbar anderes Waffenmodul | 3.2 (später ausarbeiten) |
 
@@ -29,10 +32,10 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 | Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
 |---|---|---|---|---|---|---|
-| **Molok** | Bulwark | Frontliner | Stanzhammer | kinetisch | Combatpuls | Stanzschlag (Fläche + Provokation) |
-| **Kingx** | Berserker | Frontliner | Trennschleifer | kinetisch | Attackpuls 5 | Überdrehen (Attackspeed, kostet Leben) |
-| **Kaliber** | Sniper | DPS | Bolzengewehr | kinetisch | Attackpuls 4 | Präzisionsschuss (nächster Angriff = Volltreffer) |
-| **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) | Energie | Timepuls 8 s | Dauerschnitt (Strahl in einer Linie) |
+| **Molok** | Bulwark | Frontliner | Stanzhammer (Variante: Abrissbirne) | kinetisch | Combatpuls | Stanzschlag (Einzelziel + Stoß; Variante: Rundum + Provokation) |
+| **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
+| **Kaliber** | Sniper | DPS | Bolzengewehr (Variante: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
+| **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (Variante: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
 | **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls 10 s | Abdichten (Schild + Shieldgate) |
 | **Rotor** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
 
@@ -57,7 +60,9 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 **Signaturwaffe „Stanzhammer“**
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
 - Puls: **Combatpuls** (eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100)
-- Fähigkeit **Stanzschlag:** Schlag auf den Boden, Fläche Radius 1,5 Felder, 40 Schaden je Gegner, **Provokation 2 s**. Provozierte schlagen auf ihn ein → Verhärtung und Combatpuls füllen sich.
+- Fähigkeit **Stanzschlag** [FEST, 9.12.2026]: Einzelschlag auf das Ziel, **kein Flächenschaden, keine Provokation**; Schaden „für einen Tank genug“ und stößt das Ziel **1–1,5 Felder** von Molok weg (Push; Weite und Schaden Platzhalter). Quelle für Kingx' Anspringen.
+- **Waffenvariante [FEST, 9.12.2026; „Abrissbirne“]:** Fähigkeit mit **Schaden rundum + Provokation** (der bisherige Stanzschlag wandert hierher). Wahl: **Stoßen** (Stanzhammer, Kombi mit Kingx) **oder Provozieren** (Variante, klassischer Tank).
+- **ARC-Passive Lastverteilung [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Je Stapel Verhärtung erhalten Molok und der **nächste Verbündete in bis zu 3 Feldern** zusätzlichen **kinetischen Schaden**, sodass die maximalen Stapel (15 × 3 % = 45 %) **+25 %** ergeben (≈ +1,67 % je Stapel). Gilt für **jeden kinetischen Schaden**, aus Angriffen und Fähigkeiten. Wächst und zerfällt mit der Verhärtung.
 - Modul: Hammerkopf am Arm.
 
 **Stärke:** viele kleine Treffer. **Schwäche:** große Einzeltreffer, Korrosion, Statusschaden.
@@ -81,10 +86,17 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 **Signaturwaffe „Trennschleifer“**
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 75 · 25 Schaden (= 18,75/s, mit Blutrausch bis ca. 30/s)
-- Puls: **Attackpuls 5**
-- Fähigkeit **Überdrehen:** 4 s lang +50 % Attackspeed; kostet 8 % des aktuellen Lebens (nie tödlich) und schiebt ihn so tiefer in den Blutrausch.
-- **Waffenmerkmal Anspringen [ENTWURF, 6.12.2026]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
+- Puls: **Attackpuls 3** [8.12.2026, vorher 5]
+- Fähigkeit **Drehangriff** [8.12.2026, ersetzt Überdrehen samt dessen Selbstschaden]: Rundumschlag um sich herum; wird stärker, je öfter er **dasselbe Ziel hintereinander** trifft. **Serie je Ziel [FEST, 8.12.2026]:** Nur **Drehangriffe** bauen die Serie auf, Normalangriffe nicht (9.12.2026). Jedes getroffene Ziel merkt sich seine eigenen Stapel; ein Zielwechsel (Anspringen) löscht sie nicht, sie verfallen erst nach einigen Sekunden ohne Treffer (Wert Platzhalter). Da der Drehangriff mehrere trifft, wächst die Serie an mehreren Zielen zugleich.
+- **Selbstschaden [FEST, 8.12.2026]:** einmal **je Anspringen** ein Anteil des aktuellen Lebens (nie tödlich; Wert Platzhalter). Gehört zum Anspringen, gilt also mit **beiden Waffen**. Treibt ihn in den Blutrausch (Typ-Passive bleibt).
+- **Sustain [ENTWURF]:** bei **Kill-Beteiligung** (game-design 5.4) erhält er Leben zurück (Wert Platzhalter).
+- **ARC-Passive Anspringen [FEST, 9.12.2026; Werte Platzhalter]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
 - Modul: je eine Trennscheibe an den Unterarmen.
+- **Identität „Follow-up-Frontliner“ [FEST, 8.12.2026, Nutzer]:** Kingx verstärkt die Kontrolleffekte des eigenen Teams. Wird ein Gegner verschoben, springt er hinterher (Anspringen) und macht dort **entweder Schaden oder Verwundbarkeit**, nie beides voll. Die Wahl läuft über die **Waffe**:
+  - **Trennschleifer** (Signaturwaffe): Schaden, Selbstschaden je Anspringen, Sustain über Kill-Beteiligung.
+  - **Poliermaschine** (erste Waffenvariante, früh mit etwas Investment erreichbar, schon bei Factory 10): runde Polierknäuel; Attackpuls 3, Fähigkeit **Rundumschlag**, legt **Verwundbar** an alle Getroffenen; eigener Schaden entsprechend gedrosselt. Selbstschaden wie beim Trennschleifer (je Anspringen). **Sustain [FEST, 8.12.2026]:** der Rundumschlag gibt eine kleine Reparatur **je getroffenem Gegner** (Wert Platzhalter).
+  - **Stoßen lohnt mehr als Ziehen:** Ein in die gegnerische Backline gestoßener Gegner zieht Kingx dorthin; der Rundumschlag trifft dann mehrere (Backline infiltrieren). Ziehen funktioniert, ist aber weniger lohnend (Tendril passt eher zu Squads, die Gegner heranholen).
+  - Ein späteres Upgrade-System kann die gewählte Richtung vertiefen (Schaden ↔ Verwundbar/Sustain).
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kingx“, Gruppe ARC-Modelle) – vorgebeugt, Kühlschlitze glühen mit dem Blutrausch (Regler Leben), Trennschleifer als Modul an beiden Unterarmen; Attackpuls als 5 Segmente am rechten Schleifer; Überdrehen mit Dampfstößen.
 
 **Stärke:** lange Kämpfe, Synergie mit Schild und Reparatur. **Schwäche:** Burst, Betäubung, Abstand.
@@ -112,8 +124,9 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Puls: **Attackpuls 4**
 - Fähigkeit **Präzisionsschuss:** Der nächste normale Angriff ist ein Volltreffer. Zusammen mit der Passive: zweiter Volltreffer auf dasselbe Ziel bzw. doppelter Volltreffer (+200 %) beim ersten Schuss auf ein neues Ziel.
 - Modul: langes Gewehr, ein Schuss, Mündungsfeuer und Knall.
-- Variante (später, als Beispiel für die Optik): **Blaster** (Energie, schnellere Treffer) – gleicher Anbaupunkt, kürzerer Lauf mit leuchtender Mündung, Bolzen statt Kugel.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen (ohne Stützbein, 6.12.2026), Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Blaster kommt später als eigenes Modul an denselben Anbaupunkt.
+- **Waffenvariante „Repetiergewehr“ [FEST, 9.12.2026, Nutzer; ersetzt den Blaster]:** kinetisch, **mehr Attackspeed** (weniger Schaden je Schuss). Puls: **Attackpuls 6**. Fähigkeit **Streufeuer**: je **ein Schuss schnell hintereinander auf jedes verschiedene Ziel in Reichweite**; die Zielerfassung macht jeden Schuss auf ein anderes als das aktuelle Ziel zum **Volltreffer**, danach bleibt das Ziel unverändert. Belohnt eine Aufstellung, die viele Gegner in Reichweite bringt.
+- **ARC-Passive „Heckenschütze“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Je **2 s ohne Bewegung** ein Stapel, **max. 3**. Je Stapel **+10 % kinetischer Schaden** und **+10 Attackspeed** (fest). Jede Bewegung, auch **Verschieben durch Gegner**, löscht **alle** Stapel.
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen (ohne Stützbein, 6.12.2026), Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Repetiergewehr kommt später als eigenes Modul an denselben Anbaupunkt.
 
 **Stärke:** schaltet Supports aus. **Schwäche:** langsam; Schilde schlucken den Volltreffer; Dives.
 
@@ -138,7 +151,9 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 **Signaturwaffe „Schneidlaser“**
 - Energie · Laser (Aufbauzeit 0,4 s) · trifft **alle Gegner in einer Linie** bis Reichweite 5 · Attackspeed 50 · 30 Schaden (= 15/s je Ziel) · **Element Feuer, Elementarwert 25** (Burnout = MVP-Element)
 - Puls: **Timepuls 8 s**
-- Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
+- Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, **[FEST, 9.12.2026]** geht **durch alle Gegner** und reicht **bis zum Arenarand** („gigantisch“; Normalangriff bleibt bei Reichweite 5), alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
+- **ARC-Passive „Aufschneiden“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Tick seiner Fähigkeit legt einen Stapel **Korrosion** an (−5 Rüstung je Stapel, gilt für alle Angreifer; bei Rüstung 0 Gebrochen). Korrosion ist an keinen Typ gebunden. Macht die Energie-Ausnahme zum Türöffner für das kinetische Factory-10-Squad.
+- **Waffenvariante „Plasmabrenner“ [FEST, 9.12.2026]:** **Kegel** statt Linie, Reichweite begrenzt (ca. 3 Felder, Platzhalter), breiter; Fähigkeit **Brennfächer** (breiter, schwenkender Schnitt über den Kegel). Antwort auf verteilte Aufstellungen; steht näher an der Front.
 - Modul: Laserkopf auf der Schulter. Optik **[FEST, 6.12.2026]:** Normalangriff als **Energiekugel** (lädt 0,4 s an der Linse, fliegt dann schnell zum Ziel; keine Bodenlinie mehr). Dauerschnitt als **dicker Dauerstrahl in Orange** statt Rot.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Hysterio“) – hoch und schmal, Kühlrippen am Rücken, Schneidlaser als Schultermodul; Dauerschnitt als Dauerstrahl. *(6.12.2026: Bodenlinie und dünner Normalstrahl ersetzt durch Energiekugel, siehe Modul.)*
 
@@ -208,3 +223,17 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R4** Solaris bekommt eine eigene Auswahl (6 ARCs), siehe Klärungsliste 16.8.
 - ☑ **R5** Namen: Barret → **Kaliber**, Flash → **Rotor** (Namensrisiko).
 - ☑ **R2** Blutrausch bleibt vorerst wie in Kap. 6; Balancing später.
+- ☑ **R6** Kingx: Schaden oder Verwundbarkeit über die Waffe (Trennschleifer ↔ Poliermaschine).
+- ☑ **R7** Kingx: Selbstschaden einmal je Anspringen; Überdrehen entfällt.
+- ☐ **R8** Kingx: Kill-Beteiligung – Vorschlag in game-design 5.4 [ENTWURF], Bestätigung offen.
+- ☑ **R9** Molok stößt mit dem Stanzschlag. **[OFFEN]** Welche ARCs außerdem Ziehen/Stoßen bekommen (mehr Quellen gewünscht).
+- ☑ **R10** Blutrausch bleibt Typ-Passive.
+- ☑ **R11** Serie je Ziel, Zielwechsel löscht sie nicht; nur Drehangriffe bauen sie auf.
+- ☑ **R12** Selbstschaden gehört zum Anspringen (beide Waffen); Poliermaschine: Reparatur je getroffenem Gegner beim Rundumschlag.
+- ☑ **R13** Tutorial: vorerst Molok **oder** Kingx; später neu ansehen, was ins Tutorial kommt.
+- ☑ **R14** Lastverteilung: +25 % kinetischer Schaden bei voller Verhärtung, anteilig je Stapel; der Effekt mit dem abgefangenen Schaden entfällt.
+- ☑ **R15** Variante heißt **Abrissbirne** (Kugel an Kette, Rundumschwung).
+- ☑ **R17** Factory 10 baut auf kinetischen Schaden. **Hysterio bleibt bewusst die Energie-Ausnahme** (Lancer macht seinen Schaden über die Fähigkeit = Energie-Bild; einzige F10-Antwort auf hohe Rüstung neben Durchdringung). Kalibers Blaster ist durch das kinetische Repetiergewehr ersetzt.
+- ☐ **R16** Trombus: Wird *Schild nach Bedarf* seine ARC-Passive?
+- ☑ **R18** Heckenschütze: Bewegung löscht **alle** Stapel; Verschieben durch Gegner zählt als Bewegung.
+- ☑ **R19** Streufeuer heißt so; Zielerfassung gilt für jeden Salvenschuss außer auf das aktuelle Ziel, danach bleibt das Ziel unverändert.
