@@ -72,7 +72,7 @@
 - Puls: **Attackpuls 4**
 - Fähigkeit **Einholen:** zieht den gefährlichsten gegnerischen Nahkämpfer (sonst den gefährlichsten Gegner, z. B. einen Fernkämpfer aus der Backline) bis zu 3 Felder zu sich heran (Pull) und **provoziert ihn 3 s**. Er greift den Warden an → Bindung greift für den Partner.
 - Modul: lange Ranke mit Hakenspitze am Arm.
-- **Waffenvariante „Dornenpeitsche“ [FEST, 9.12.2026, Nutzer]:** Fähigkeit trifft **alle Gegner in 3 Feldern** und legt **Verwundbar** an; kein Ziehen. Passt zum Tentakel-Look. Wahl: **Heranholen und Binden** (Rankenhaken) **oder Flächen-Markieren** (Dornenpeitsche).
+- **Waffenvariante „Dornenpeitsche“ [FEST, 9.12.2026, Nutzer]:** Fähigkeit trifft **alle Gegner in 3 Feldern** und legt **Verwundbar** an; kein Ziehen, **keine Provokation**. Passt zum Tentakel-Look. Wahl: **Heranholen und Binden** (Rankenhaken) **oder Flächen-Markieren** (Dornenpeitsche).
 - **ARC-Passive Festhalten [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Gegner, den Tendril mit einer **Fähigkeit** trifft (Einholen oder Dornenpeitsche), sammelt **3 s lang keinen Puls** (Attack- und Combatpuls zählen nicht, Timepuls steht still). Antwort auf Fernkampf- und Fähigkeiten-Squads. Abgrenzung zum Disruptor (Puls-Störung zieht Fortschritt ab; Festhalten hält ihn nur an) **[OFFEN]** S9.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Tendril“) – schlank, lang, gebogene Haltung, Rankenbündel im Köcher am Rücken; Rankenhaken am rechten Arm fliegt an der Ranke zum Ziel; Einholen zieht den hinteren Gegner heran und zeigt die Provokation als Marke; Bindung als Linie zum Partner.
 
@@ -197,6 +197,6 @@
 - ☑ **S5** Warden: Nahkämpfer werden bevorzugt, nicht ausschließlich gewählt.
 - ☑ **S6** Flare bekommt eigene Battleframes [ENTWURF]; Zielwahl „meiste Gegner in Sprungweite“ bestätigt.
 - ☑ **S7** Tendril: Einholen bleibt Ziehen **und** Provokation (anders als Molok: das gezogene Ziel steht schon bei ihm; Bindung lebt davon).
-- ☐ **S8** Dornenpeitsche: auch Provokation? Ohne Provokation greifen weniger Gegner Tendril an, die Bindung (Typ-Passive) wirkt dann seltener.
+- ☑ **S8** Dornenpeitsche **ohne Provokation**: Rankenhaken bindet, Peitsche markiert.
 - ☐ **S9** Festhalten: Reicht die Abgrenzung zum Disruptor (Specialist, nicht im MVP)? Mit der Dornenpeitsche hält Festhalten alle Gegner in 3 Feldern an – Ausreißer prüfen.
 - ☐ **S10** Verwundbar kommt jetzt von Kingx (Poliermaschine) und Tendril (Dornenpeitsche); es wirkt nur der stärkste, beide zusammen bringen nichts extra.
