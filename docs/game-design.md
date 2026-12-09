@@ -635,6 +635,8 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 
 ### Support
 
+**Zusammenfassung [FEST, 9.12.2026, Nutzer; Passiven und Namen OFFEN]:** Die Supports werden auf **zwei Typen** zusammengefasst: alle **erhaltenden** (Medic, Shielder → eine gemeinsame Typ-Passive) und alle **verstärkenden** (Tempo, Pulsar → eine gemeinsame Typ-Passive). Was sie unterscheidet (Reparatur ↔ Schild, Attackspeed ↔ Puls), liegt künftig an ARC-Passive und Waffen. Recycler und Breaker bleiben vorerst außen vor. Die Tabellen unten sind der Stand davor.
+
 *Früher Sustainer:*
 
 | Typ | Passive | Schwäche |

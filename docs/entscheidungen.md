@@ -145,3 +145,6 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Zenith: ARC-Passive **Glutkern** (voll aufgeheizt = doppelte Feuer-Belastung) | Solaris-Teamwork mit Flare (Nutzer) |
 | Zenith: Variante **Brennglas** (Aufheizen bleibt beim Zielwechsel, Sonnenschlag entlädt es auf das schwächste Ziel) | Burst-Gegenstück zum Dauerfeuer (Nutzer) |
 | Flare: ARC-Passive +40 Elementarbelastung je Fähigkeitstreffer; Lichtbogenwerfer mit **Elektro** (100 Belastung), Variante mit **Terra** (100 Belastung); beide Attackpuls 4 | Fähigkeit frisst sich durch die Reihen und erzeugt Status, die die Leitung verlängern (Nutzer) |
+| Flare: 100 Belastung nur auf dem ersten Ziel; Namen Aufladung und Erdungsstab | Nutzer |
+| Supports auf zwei Typen zusammenfassen: erhaltend (eine Typ-Passive) und verstärkend (eine Typ-Passive); Recycler und Breaker vorerst außen vor | weniger Typen, Unterschiede über ARC-Passive und Waffen (Nutzer) |
+
