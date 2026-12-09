@@ -136,4 +136,6 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Tendril: ARC-Passive **Festhalten** (mit einer Fähigkeit getroffene Gegner sammeln 3 s keinen Puls); Variante **Dornenpeitsche** (alle Gegner in 3 Feldern, Verwundbar) | Tendril bekommt eine Antwort auf Fernkampf-/Fähigkeiten-Squads; Peitsche passt zum Tentakel-Look (Nutzer) |
 | Tendril: Dornenpeitsche ohne Provokation | Rankenhaken bindet, Peitsche markiert (Nutzer) |
 | Baobab: Waffe heißt **Blattschild** (statt Schildstoß); ARC-Passive **Wurzelnetz** (Normalangriffe auf Verbündete im Radius gehen auf ihn); Wurzeln schlagen: Provokation 1,5, Blockhaltung, 50 % Schaden speichern → Omnireparatur; Timepuls 10 s, startet erst nach der Animation; Variante **Dornenschild** wirft gespeicherten Schaden zurück | „Schildstoß“ klang nach Stoßen; Baobab soll der ultimative Backline-Schützer sein (Nutzer) |
+| **Timepuls** beginnt bei allen ARCs erst **nach dem Ende der Fähigkeit** (vorher lief er während der Animation weiter) | Nutzer |
+| Wurzelnetz nur **während der Waffenfähigkeit**, Radius 3 Felder, gegen Baobabs Abwehr; Wurzeln schlagen ohne die alten Werte, Provokation für die ganze Dauer; Dornenschild: 50 % zurück an jeden Angreifer, auch umgeleitete, mit Blockhaltung | Nutzer |
 

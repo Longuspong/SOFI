@@ -41,13 +41,13 @@
 | Tempo | 85 | 100 | 120 |
 | Rüstung | 45 | 35 | 20 |
 
-**ARC-Passive „Wurzelnetz“ [FEST, 9.12.2026, Nutzer; Radius Platzhalter]:** Alle **normalen Angriffe** auf Verbündete im Radius werden auf Baobab **umgeleitet**. **[OFFEN]** S11, S12.
+**ARC-Passive „Wurzelnetz“ [FEST, 9.12.2026, Nutzer]:** **Während seiner Waffenfähigkeit** (Wurzeln schlagen bzw. Dornenschild) werden alle **normalen Angriffe** auf Verbündete im Radius **3 Felder** auf Baobab **umgeleitet**. Sie treffen ihn gegen **seine** Abwehr (Rüstung, Schild), als hätte man ihn direkt angegriffen.
 
 **Signaturwaffe „Blattschild“** (bis 9.12.2026 „Schildstoß“)
 - Energie · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
-- Puls: **Timepuls 10 s** [9.12.2026, vorher 9 s]; läuft erst **nach dem Ende der Fähigkeits-Animation** wieder an (Ausnahme zu 5.2, dort läuft der Timepuls während der Animation weiter).
-- Fähigkeit **Wurzeln schlagen [FEST, 9.12.2026]:** **provoziert Gegner im Radius 1,5**; Baobab geht in **Blockhaltung**: kann **nicht gezogen oder gestoßen** werden und **greift nicht an**. Er **speichert 50 %** des Schadens, den er währenddessen erleidet, und repariert sich nach Ablauf um diesen Wert als **Omnireparatur**. Dauer Platzhalter (bisher 4 s). **[OFFEN]** S13.
-- **Waffenvariante „Dornenschild“ [FEST, 9.12.2026]:** Fähigkeit ebenfalls mit **Provokation im Radius 1,5**; speichert erlittenen Schaden und **wirft ihn als Schaden zurück**. **[OFFEN]** S14.
+- Puls: **Timepuls 10 s** [9.12.2026, vorher 9 s]; läuft wie bei allen ARCs erst **nach dem Ende der Fähigkeit** wieder an (5.2).
+- Fähigkeit **Wurzeln schlagen [FEST, 9.12.2026]:** **provoziert Gegner im Radius 1,5** für die ganze Dauer der Fähigkeit; Baobab geht in **Blockhaltung**: kann **nicht gezogen oder gestoßen** werden und **greift nicht an**. Er **speichert 50 %** des Schadens, den er währenddessen erleidet, und repariert sich nach Ablauf um diesen Wert als **Omnireparatur**. Die alten Effekte (Schutzwall 50 %, 25 % Schadensreduktion) entfallen. Dauer Platzhalter (bisher 4 s).
+- **Waffenvariante „Dornenschild“ [FEST, 9.12.2026]:** Fähigkeit ebenfalls mit **Provokation im Radius 1,5**; gleiche **Blockhaltung**; **jeder Angreifer** bekommt am Ende **50 % des Schadens zurück, den er Baobab zugefügt hat**, umgeleitete Angriffe eingeschlossen. Keine Selbstreparatur.
 - Modul: Schildplatte mit Emitter am Arm; beim Schlag blitzt die Platte auf.
 - Rolle: **der ultimative Backline-Schützer** (Nutzer).
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Baobab“, Gruppe ARC-Modelle) – sehr breit, Stammrumpf mit Rindenplatten, Wurzelfüße, Blätterkrone als Schulterschirm; Blattschild am linken Arm (Timepuls als 9 Randsegmente); Schutzwall als Linien zu den Verbündeten; Wurzeln schlagen mit Wurzeln, gesenkter Krone und Schildhülle.
@@ -204,7 +204,7 @@
 - ☑ **S8** Dornenpeitsche **ohne Provokation**: Rankenhaken bindet, Peitsche markiert.
 - ☐ **S9** Festhalten: Reicht die Abgrenzung zum Disruptor (Specialist, nicht im MVP)? Mit der Dornenpeitsche hält Festhalten alle Gegner in 3 Feldern an – Ausreißer prüfen.
 - ☐ **S10** Verwundbar kommt jetzt von Kingx (Poliermaschine) und Tendril (Dornenpeitsche); es wirkt nur der stärkste, beide zusammen bringen nichts extra.
-- ☐ **S11** Wurzelnetz: Bleibt Baobabs **Typ-Passive Schutzwall** (25 % des Schadens an Verbündeten)? Wenn alle Normalangriffe ohnehin umgeleitet werden, greift sie nur noch bei Fähigkeiten und Flächenschaden.
-- ☐ **S12** Wurzelnetz: Trifft ein umgeleiteter Angriff Baobab mit **seiner** Rüstung bzw. seinem Schild (wie ein Angriff auf ihn), und gilt es immer oder nur während Wurzeln schlagen?
-- ☐ **S13** Wurzeln schlagen: Entfallen die bisherigen Effekte (Schutzwall 50 %, 25 % Schadensreduktion)? Wie lange hält die Provokation?
-- ☐ **S14** Dornenschild: Wohin geht der Rückwurf (alle Gegner im Radius 1,5, oder die Angreifer), wie viel Prozent, und gilt auch hier Blockhaltung (nicht verschiebbar, kein Angriff)?
+- ☐ **S11** Schutzwall (Typ-Passive) bleibt vermutlich: Wurzelnetz wirkt nur während der Fähigkeit, sonst trägt der Schutzwall. Bestätigung offen.
+- ☑ **S12** Umgeleitet gegen Baobabs Abwehr, nur während der Waffenfähigkeit, Radius 3 Felder.
+- ☑ **S13** Alte Effekte entfallen; Provokation so lange wie die Fähigkeit.
+- ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
