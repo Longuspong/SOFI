@@ -60,7 +60,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Puls: **Combatpuls** (eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100)
 - Fähigkeit **Stanzschlag** [FEST, 9.12.2026]: Einzelschlag auf das Ziel, **kein Flächenschaden, keine Provokation**; Schaden „für einen Tank genug“ und stößt das Ziel **1–1,5 Felder** von Molok weg (Push; Weite und Schaden Platzhalter). Quelle für Kingx' Anspringen.
 - **Waffenvariante [FEST, 9.12.2026; Name OFFEN, Vorschlag „Rüttelplatte“]:** Fähigkeit mit **Schaden rundum + Provokation** (der bisherige Stanzschlag wandert hierher). Wahl: **Stoßen** (Stanzhammer, Kombi mit Kingx) **oder Provozieren** (Variante, klassischer Tank).
-- **ARC-Passive:** **[OFFEN]** R14.
+- **ARC-Passive Lastverteilung [ENTWURF, 9.12.2026, Favorit des Nutzers]:** Verbündete im Umkreis von 1,5 Feldern (ab Moloks Körperrand, also etwa die direkten Nachbarn in der Aufstellung) erhalten die Hälfte seiner aktuellen Verhärtung als Schadensreduktion (Werte Platzhalter). Abgrenzung zum Bastion-Typ (Baobab, Schutzwall) noch prüfen.
 - Modul: Hammerkopf am Arm.
 
 **Stärke:** viele kleine Treffer. **Schwäche:** große Einzeltreffer, Korrosion, Statusschaden.
@@ -226,6 +226,6 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R11** Serie je Ziel, Zielwechsel löscht sie nicht; nur Drehangriffe bauen sie auf.
 - ☑ **R12** Selbstschaden gehört zum Anspringen (beide Waffen); Poliermaschine: Reparatur je getroffenem Gegner beim Rundumschlag.
 - ☑ **R13** Tutorial: vorerst Molok **oder** Kingx; später neu ansehen, was ins Tutorial kommt.
-- ☐ **R14** Molok: ARC-Passive fehlt noch.
+- ☐ **R14** Molok: ARC-Passive – Favorit Lastverteilung [ENTWURF], Bestätigung offen.
 - ☐ **R15** Molok: Name und Optik der Waffenvariante (Vorschlag: Rüttelplatte).
 - ☐ **R16** Trombus: Wird *Schild nach Bedarf* seine ARC-Passive?
