@@ -637,6 +637,15 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 
 **Zusammenfassung [FEST, 9.12.2026, Nutzer; Passiven und Namen OFFEN]:** Die Supports werden auf **zwei Typen** zusammengefasst: alle **erhaltenden** (Medic, Shielder → eine gemeinsame Typ-Passive) und alle **verstärkenden** (Tempo, Pulsar → eine gemeinsame Typ-Passive). Was sie unterscheidet (Reparatur ↔ Schild, Attackspeed ↔ Puls), liegt künftig an ARC-Passive und Waffen. Recycler und Breaker bleiben vorerst außen vor. Die Tabellen unten sind der Stand davor.
 
+**Typ Sustainer [FEST, 9.12.2026, Nutzer; Werte Platzhalter]** (erhaltend; Chlora, Trombus) – Typ-Passive **Feldversorgung:** Statt Gegner anzugreifen, kann ein Sustainer mit seinen Angriffen Verbündete um die **Hälfte des Schadens** reparieren.
+- **Wann:** Er heilt, wenn ein Verbündeter in Waffenreichweite mindestens so viel Leben verloren hat, wie der Heilschuss bringt (bei mehreren: geringste Integrität in %); sonst greift er Gegner an.
+- **Wie viel:** halber **Rohschaden** der Waffe × Power, **ohne** Verstärkungen (Blutrausch, Lastverteilung, Volltreffer …).
+- **Heilschüsse** tragen nichts mit: kein Element, keine Treffereffekte, keine Belastung; nur Reparatur (Leben). Schild statt Leben nur über eine ARC-Passive (z. B. Trombus).
+- **Puls:** Ein Heilschuss zählt als Angriff (Attackpuls) bzw. als eigener Treffer (Combatpuls).
+- Ideen für ARC-Passiven der Sustainer (vom Nutzer als passend markiert): Triage, Überschuss, Nachsorge.
+
+**Verstärkender Typ:** Typ-Passive und Name **[OFFEN]** (Vorschlag: Auftakt – zu Kampfbeginn Puls voll).
+
 *Früher Sustainer:*
 
 | Typ | Passive | Schwäche |

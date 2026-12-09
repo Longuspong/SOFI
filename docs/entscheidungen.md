@@ -147,4 +147,6 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Flare: ARC-Passive +40 Elementarbelastung je Fähigkeitstreffer; Lichtbogenwerfer mit **Elektro** (100 Belastung), Variante mit **Terra** (100 Belastung); beide Attackpuls 4 | Fähigkeit frisst sich durch die Reihen und erzeugt Status, die die Leitung verlängern (Nutzer) |
 | Flare: 100 Belastung nur auf dem ersten Ziel; Namen Aufladung und Erdungsstab | Nutzer |
 | Supports auf zwei Typen zusammenfassen: erhaltend (eine Typ-Passive) und verstärkend (eine Typ-Passive); Recycler und Breaker vorerst außen vor | weniger Typen, Unterschiede über ARC-Passive und Waffen (Nutzer) |
+| Typ-Passive der Sustainer soll allgemein sein; Triage/Überschuss/Nachsorge sind Ideen für ARC-Passiven | Typ-Passiven zu speziell sonst; eine periodische Heilung würde die Heil-Fähigkeiten nur verdoppeln (Nutzer) |
+| Typ **Sustainer**, Passive **Feldversorgung** (Angriffe heilen Verbündete um 50 % des Rohschadens, mit den Regeln in game-design 6) | allgemein, lesbar, Sustainer sind zwischen den Fähigkeiten nie untätig (Nutzer) |
 
