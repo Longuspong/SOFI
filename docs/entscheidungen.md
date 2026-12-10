@@ -171,3 +171,10 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Signaturwaffe: Fähigkeit Regeneration in der Fläche (viel Reparatur über Zeit); Variante: Burst-Heilung in der Fläche (relativ etwas weniger) | Wahl stetig ↔ sofort (Nutzer) |
 | Namen: **Samenschleuder** (Aussaat) und **Kapselwerfer** (Aufplatzen) | kinetisch klingende Blütenwaffen (Nutzer) |
 | ARC-Passive zählt **nur Fähigkeiten** (jede dritte wirkt doppelt, bei Flächen auf alle); Puls **Timepuls 5 s**; Reichweite 2 mit Schwäche Flächenschaden | Nutzer |
+
+## 10.12.2026 – Typ Enhancer, Teamgeist
+
+| Entscheidung | Begründung |
+|---|---|
+| Verstärkender Support-Typ heißt **Enhancer** (Rotor, Bloom) | Nutzer |
+| Typ-Passive **Teamgeist:** Buffs an andere erhält er zu 50 % selbst; bei Buffs, die er sich ohnehin gibt, stapelt sich der Anteil (30 % → 45 %) | allgemein, gilt für Attackspeed wie Puls (Nutzer) |

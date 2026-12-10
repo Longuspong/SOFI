@@ -647,7 +647,10 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 - **Puls:** Ein Heilschuss zählt als Angriff (Attackpuls) bzw. als eigener Treffer (Combatpuls).
 - ARC-Passiven: Trombus *Schild nach Bedarf*, Chlora *Dreiblatt* (jede dritte Fähigkeit doppelt) (10.12.2026). Ideen Triage, Überschuss, Nachsorge nicht vergeben.
 
-**Verstärkender Typ:** Typ-Passive und Name **[OFFEN]** (Vorschlag: Auftakt – zu Kampfbeginn Puls voll).
+**Typ Enhancer [FEST, 10.12.2026, Nutzer; Werte Platzhalter]** (verstärkend; Rotor, Bloom) – Typ-Passive **Teamgeist:** Buffs, die ein Enhancer **anderen** gibt, erhält er zu **50 %** auch selbst.
+- Gibt er sich den Buff ohnehin selbst (z. B. Aura oder Fähigkeit, die ihn einschließt), **stapelt** sich der Anteil darauf: +30 % Attackspeed für andere und sich → er selbst erhält insgesamt **+45 %**.
+- Skaliert wie der Buff selbst mit Power; die Deckel (z. B. Attackspeed 300) gelten.
+- **[OFFEN]** Buffed er mehrere Verbündete mit demselben Buff: erhält er die 50 % **einmal** (Vorschlag) oder je Verbündetem?
 
 *Früher Sustainer:*
 
