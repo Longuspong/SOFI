@@ -161,3 +161,11 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Integrität = Leben + Schild zusammen in %; Abdichten behält +20 Shieldgate und wählt die geringste Integrität | Nutzer |
 | Trombus' Waffen: **Photonenpistole** (Einzelziel-Schild) und **Phasenschweißer** (Flächen-Schild, Fähigkeit **Funkenschirm**) | Nutzer |
 | Chlora bekommt eine **kinetische Waffe** (repariert Leben); Details beim Durchgang von Chlora | sonst repariert kein Sustainer Leben (Nutzer) |
+
+## 10.12.2026 – Chlora: kinetische Blütenwaffen
+
+| Entscheidung | Begründung |
+|---|---|
+| Chlora: ARC-Passive **jede dritte Heilung wirkt doppelt** | Nutzer |
+| Beide Waffen kinetisch (Heilschüsse = Leben), Reichweite 2, Blütenwaffen | Nutzer |
+| Signaturwaffe: Fähigkeit Regeneration in der Fläche (viel Reparatur über Zeit); Variante: Burst-Heilung in der Fläche (relativ etwas weniger) | Wahl stetig ↔ sofort (Nutzer) |

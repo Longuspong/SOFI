@@ -19,7 +19,7 @@
 | **Tendril** | Warden | Frontliner | Rankenhaken (Variante: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
 | **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (Variante: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
 | **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (Variante: Erdungsstab, Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
-| **Chlora** | Medic | Support | Photonenpistole | Energie | Attackpuls 5 | Photosynthese (Reparatur ×1,5, sofort) |
+| **Chlora** | Sustainer | Support | Blütenwaffe (Name offen; Variante offen) | kinetisch | offen | Regeneration in der Fläche (Variante: Burst-Heilung in der Fläche) |
 | **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
 
 **Mischung:** 4 Energie, 2 kinetisch. Solaris spielt damit gegen Rüstung (Heavy) stark, gegen hohe Schilde schwächer (Matrix 4.1). Kinetik bei Tendril und Bloom sorgt dafür, dass Schilde nicht alles abfangen.
@@ -143,10 +143,10 @@
 
 ---
 
-## Chlora – Medic (Support)
+## Chlora – Sustainer (Support)
 
-**Typ Medic**
-- Passive: repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild. Wert: alle **4 s** **60 Reparatur** (Power).
+**Typ Sustainer [FEST, 9.12.2026]** (früher Medic; die periodische Reparatur alle 4 s entfällt)
+- Passive **Feldversorgung** (game-design 6): Angriffe können statt Gegnern Verbündete um die Hälfte des Rohschadens reparieren. Ihre Waffen sind **kinetisch** → Heilschüsse geben **Leben** (10.12.2026).
 - Verhalten: bleibt hinter der Frontlinie, in Reichweite der meisten Verbündeten.
 - Körper: humanoid, kompakt. Typ-Aufbau: Blattfächer am Rücken. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
@@ -159,14 +159,21 @@
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**Signaturwaffe „Photonenpistole“** **[ÜBERHOLT, 10.12.2026]:** Chlora bekommt eine kinetische Waffe (neuer Name offen); die Photonenpistole geht an Trombus. Bis zum Durchgang von Chlora alter Stand:
-- Energie · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
-- Puls: **Attackpuls 5**
-- Fähigkeit **Photosynthese:** löst die Passive sofort mit **1,5-facher Menge** aus (90 Reparatur).
-- Modul: kleine Pistole mit Lichtkristall.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken (Leuchtstreifen zählen die 4 s herunter), Photonenpistole mit Lichtkristall; Reparatur als Bogenstrahl mit kleinem Schild, Photosynthese öffnet den Fächer.
+**ARC-Passive [FEST, 10.12.2026, Nutzer; Name OFFEN]:** **Jede dritte Heilung wirkt doppelt.** **[OFFEN]** Was als Heilung zählt (Heilschüsse und Fähigkeiten?) und ob eine Flächen-Fähigkeit als eine Heilung zählt.
 
-**Stärke:** lange Kämpfe, verteilter Schaden. **Schwäche:** Burst, Reparaturblockade.
+**Beide Waffen [FEST, 10.12.2026]:** kinetisch · **Reichweite 2** · eine Art **Blütenwaffe** (Solaris-Optik). Namen OFFEN. *Alter Stand: Photonenpistole (Energie, Reichweite 3, Attackspeed 100, 30 Schaden, Attackpuls 5) – ging an Trombus.*
+
+**Signaturwaffe (Name OFFEN)**
+- kinetisch · Reichweite 2 · übrige Werte offen (Nutzer)
+- Fähigkeit (Name OFFEN): **Regeneration in der Fläche**, Leben über Zeit für Verbündete im Umkreis; **viel Reparatur** insgesamt.
+
+**Waffenvariante (Name OFFEN)**
+- kinetisch · Reichweite 2
+- Fähigkeit (Name OFFEN): **Burst-Heilung in der Fläche**, sofort; insgesamt **etwas weniger** als die Regeneration (relativ).
+
+- Referenzmodell **[FEST, Look abgenommen; Waffe veraltet]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken; die Photonenpistole muss durch die Blütenwaffe ersetzt werden.
+
+**Stärke:** lange Kämpfe, verteilter Schaden, Gruppen. **Schwäche:** Burst, Reparaturblockade, Flächenschaden (steht mit Reichweite 2 näher an der Front).
 
 ---
 
