@@ -19,7 +19,7 @@
 | **Tendril** | Warden | Frontliner | Rankenhaken (Variante: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
 | **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (Variante: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
 | **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (Variante: Erdungsstab, Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
-| **Chlora** | Sustainer | Support | Blütenwaffe (Name offen; Variante offen) | kinetisch | Timepuls 5 s | Regeneration in der Fläche (Variante: Burst-Heilung in der Fläche) |
+| **Chlora** | Sustainer | Support | Samenschleuder (Variante: Kapselwerfer) | kinetisch | Timepuls 5 s | Aussaat (Regeneration in der Fläche; Variante: Aufplatzen, Burst-Heilung in der Fläche) |
 | **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
 
 **Mischung:** 4 Energie, 2 kinetisch. Solaris spielt damit gegen Rüstung (Heavy) stark, gegen hohe Schilde schwächer (Matrix 4.1). Kinetik bei Tendril und Bloom sorgt dafür, dass Schilde nicht alles abfangen.
@@ -161,17 +161,17 @@
 
 **ARC-Passive „Dreiblatt“ [FEST, 10.12.2026, Nutzer]:** **Jede dritte Heilung wirkt doppelt.** Als Heilung zählen **nur ihre Fähigkeiten** (keine Heilschüsse): Jeder dritte Einsatz der Fähigkeit wirkt doppelt, bei Flächen auf alle Getroffenen (10.12.2026).
 
-**Beide Waffen [FEST, 10.12.2026]:** kinetisch · **Reichweite 2** · eine Art **Blütenwaffe** (Solaris-Optik). **Puls: Timepuls 5 s** (beide Waffen, 10.12.2026). Namen OFFEN. *Alter Stand: Photonenpistole (Energie, Reichweite 3, Attackspeed 100, 30 Schaden, Attackpuls 5) – ging an Trombus.*
+**Beide Waffen [FEST, 10.12.2026]:** kinetisch · **Reichweite 2** · eine Art **Blütenwaffe** (Solaris-Optik). **Puls: Timepuls 5 s** (beide Waffen, 10.12.2026). *Alter Stand: Photonenpistole (Energie, Reichweite 3, Attackspeed 100, 30 Schaden, Attackpuls 5) – ging an Trombus.*
 
-**Signaturwaffe (Name OFFEN)**
+**Signaturwaffe „Samenschleuder“** [Name FEST, 10.12.2026]
 - kinetisch · Reichweite 2 · übrige Werte offen (Nutzer)
-- Fähigkeit (Name OFFEN): **Regeneration in der Fläche**, Leben über Zeit für Verbündete im Umkreis; **viel Reparatur** insgesamt.
+- Fähigkeit **Aussaat:** Samen landen im Umkreis, keimen und geben **Regeneration in der Fläche**, Leben über Zeit für Verbündete im Umkreis; **viel Reparatur** insgesamt.
 
-**Waffenvariante (Name OFFEN)**
+**Waffenvariante „Kapselwerfer“** [Name FEST, 10.12.2026]
 - kinetisch · Reichweite 2
-- Fähigkeit (Name OFFEN): **Burst-Heilung in der Fläche**, sofort; insgesamt **etwas weniger** als die Regeneration (relativ).
+- Fähigkeit **Aufplatzen:** eine Samenkapsel schlägt ein und platzt; **Burst-Heilung in der Fläche**, sofort; insgesamt **etwas weniger** als die Regeneration (relativ).
 
-- Referenzmodell **[FEST, Look abgenommen; Waffe veraltet]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken; die Photonenpistole muss durch die Blütenwaffe ersetzt werden.
+- Referenzmodell **[FEST, Look abgenommen; Waffe veraltet]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken; die Photonenpistole muss durch Samenschleuder bzw. Kapselwerfer ersetzt werden.
 
 **Stärke:** lange Kämpfe, verteilter Schaden, Gruppen. **Schwäche:** Burst, Reparaturblockade, Flächenschaden (steht mit Reichweite 2 näher an der Front).
 
