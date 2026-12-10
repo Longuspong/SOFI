@@ -166,7 +166,7 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 
 | Entscheidung | Begründung |
 |---|---|
-| Chlora: ARC-Passive **jede dritte Heilung wirkt doppelt** | Nutzer |
+| Chlora: ARC-Passive **Dreiblatt** (jede dritte Heilung wirkt doppelt) | Nutzer |
 | Beide Waffen kinetisch (Heilschüsse = Leben), Reichweite 2, Blütenwaffen | Nutzer |
 | Signaturwaffe: Fähigkeit Regeneration in der Fläche (viel Reparatur über Zeit); Variante: Burst-Heilung in der Fläche (relativ etwas weniger) | Wahl stetig ↔ sofort (Nutzer) |
 | ARC-Passive zählt **nur Fähigkeiten** (jede dritte wirkt doppelt, bei Flächen auf alle); Puls **Timepuls 5 s**; Reichweite 2 mit Schwäche Flächenschaden | Nutzer |

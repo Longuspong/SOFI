@@ -78,6 +78,7 @@
 | **Verschieben** | **Displace** | Gezieltes Versetzen eines ARCs durch einen Effekt (Ziehen, Stoßen, Sprung, Teleport). Löst Neubewertung des Ziels und Anspringen aus. | FEST |
 | **Verdrängen** | – | Wegdrücken durch die Kollision mit einem anderen ARC (z. B. wenn ein gezogener ARC auf ihm landet). **Kein Verschieben:** löst nichts aus. | FEST |
 | **Schild nach Bedarf** | **Shield by Need** | ARC-Passive von Trombus: Seine Schildgaben werden stärker, wenn die Integrität des Ziels unter 50 % liegt. | FEST (Werte Platzhalter) |
+| **Dreiblatt** | **Trefoil** | ARC-Passive von Chlora: Jeder dritte Einsatz ihrer Fähigkeit wirkt doppelt. | FEST (Begriff ENTWURF) |
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
 | **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: schaltet alle wilden ARCs mit höchstens 30 % Integrität ab statt sie zu zerstören (×3 Fangchance). Abklingzeit 10 Kämpfe. | FEST (Werte Platzhalter) |
 | **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs nach dem Rebond-Impuls: gilt im Kampf als ausgeschaltet, kann aber gefangen werden. | FEST |

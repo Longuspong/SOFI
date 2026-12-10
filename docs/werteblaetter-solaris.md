@@ -159,7 +159,7 @@
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**ARC-Passive [FEST, 10.12.2026, Nutzer; Name OFFEN]:** **Jede dritte Heilung wirkt doppelt.** Als Heilung zählen **nur ihre Fähigkeiten** (keine Heilschüsse): Jeder dritte Einsatz der Fähigkeit wirkt doppelt, bei Flächen auf alle Getroffenen (10.12.2026).
+**ARC-Passive „Dreiblatt“ [FEST, 10.12.2026, Nutzer]:** **Jede dritte Heilung wirkt doppelt.** Als Heilung zählen **nur ihre Fähigkeiten** (keine Heilschüsse): Jeder dritte Einsatz der Fähigkeit wirkt doppelt, bei Flächen auf alle Getroffenen (10.12.2026).
 
 **Beide Waffen [FEST, 10.12.2026]:** kinetisch · **Reichweite 2** · eine Art **Blütenwaffe** (Solaris-Optik). **Puls: Timepuls 5 s** (beide Waffen, 10.12.2026). Namen OFFEN. *Alter Stand: Photonenpistole (Energie, Reichweite 3, Attackspeed 100, 30 Schaden, Attackpuls 5) – ging an Trombus.*
 

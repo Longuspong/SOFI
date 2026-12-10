@@ -645,7 +645,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
   - **Chlora** bekommt eine **kinetische Waffe** (repariert Leben) [FEST, 10.12.2026, Nutzer; Details beim Durchgang von Chlora]. Der Name Photonenpistole geht an Trombus.
 - **Heilschüsse** tragen nichts mit: kein Element, keine Treffereffekte, keine Belastung; nur Reparatur bzw. Schildgabe.
 - **Puls:** Ein Heilschuss zählt als Angriff (Attackpuls) bzw. als eigener Treffer (Combatpuls).
-- ARC-Passiven: Trombus *Schild nach Bedarf*, Chlora *jede dritte Heilung doppelt* (10.12.2026). Ideen Triage, Überschuss, Nachsorge nicht vergeben.
+- ARC-Passiven: Trombus *Schild nach Bedarf*, Chlora *Dreiblatt* (jede dritte Fähigkeit doppelt) (10.12.2026). Ideen Triage, Überschuss, Nachsorge nicht vergeben.
 
 **Verstärkender Typ:** Typ-Passive und Name **[OFFEN]** (Vorschlag: Auftakt – zu Kampfbeginn Puls voll).
 
