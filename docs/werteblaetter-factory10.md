@@ -37,7 +37,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | **Kaliber** | Sniper | DPS | Bolzengewehr (Variante: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (Variante: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
 | **Trombus** | Sustainer | Support | Photonenpistole (Variante: Phasenschweißer) | Energie | Timepuls 10 s | Abdichten (großer Schild, Einzelziel; Variante: Funkenschirm, kleiner Schild im Umkreis + Lauftempo) |
-| **Rotor** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
+| **Rotor** | Enhancer | Support | Schwungrad (Variante: Klingenrad), Nahkampf | kinetisch | offen | Einzelschlag mit Verwundbar (Variante: Rundumdrehung mit Leakage) |
 
 ---
 
@@ -190,11 +190,11 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 ---
 
-## Rotor – Tempo (Support)
+## Rotor – Enhancer (Support)
 
-**Typ Tempo**
-- Passive: Aura **+Angriffstempo**. Wert: Radius 2,5 Felder, **+15 % Attackspeed** für Verbündete und sich selbst (Power).
-- Verhalten: hält sich nah an den meisten Verbündeten.
+**Typ Enhancer [FEST, 10.12.2026]** – Typ-Passive **Teamgeist** (game-design 6): Buffs an andere erhält er zu 50 % auch selbst.
+- **ARC-Passive [FEST, 10.12.2026]** (bisher Typ-Passive Tempo; Name OFFEN): Aura **+Angriffstempo**, Radius 2,5 Felder, **+15 % Attackspeed** für Verbündete und sich selbst (Power). Mit Teamgeist erhält er selbst +22,5 %.
+- Verhalten: hält sich nah an den meisten Verbündeten. **[OFFEN]** Mit Nahkampfwaffen muss er an die Front; Verhalten anpassen?
 - Körper: humanoid, schlank, Läufer. Typ-Aufbau: Schwungrad auf dem Rücken (einfacher Zylinder, dreht sich im Takt). Anbaupunkt: **rechte Hand** (Einhandmodul).
 
 **Battleframes** (Support)
@@ -206,14 +206,17 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Tempo | 110 | 120 | 135 |
 | Rüstung | 30 | 20 | 5 |
 
-**Signaturwaffe „Schnellnagler“**
-- kinetisch · Bolzen · Reichweite 3 · Attackspeed 150 · 20 Schaden (= 30/s)
-- Puls: **Attackpuls 6**
-- Fähigkeit **Turbo:** 4 s lang für Verbündete im Radius 3: **+25 % Attackspeed, +30 % Bewegungstempo**.
-- Modul: kompakter Nagler mit Trommel.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Rotor“) – schlanker Läufer, Schwungrad dreht im Takt der Angriffe, Schnellnagler mit drehender Trommel (6 Puls-Segmente); Aura als Bodenring 2,5 Felder, Turbo beschleunigt Rad und Aura.
+**Signaturwaffe „Schwungrad“ [FEST, 10.12.2026, Nutzer]**
+- **kinetisch · Nahkampf** · übrige Werte offen (Nutzer). *Alter Stand: Schnellnagler (Bolzen, Reichweite 3, Attackspeed 150, 20 Schaden, Attackpuls 6, Fähigkeit Turbo) – ersetzt.*
+- Fähigkeit (Name OFFEN): **schlägt einmal zu** und legt **1 Stapel Verwundbar** an.
 
-**Stärke:** beschleunigt Pulse und Angriffe des ganzen Squads. **Schwäche:** Verbündete stehen dicht → Flächenschaden; wenig eigener Schaden.
+**Waffenvariante „Klingenrad“ [FEST, 10.12.2026, Nutzer]**
+- **kinetisch · Nahkampf**
+- Fähigkeit (Name OFFEN): **dreht das Klingenrad einmal um sich herum**, trifft alle Gegner im Umkreis und legt bei jedem **einmal Leakage** an.
+
+- Referenzmodell **[FEST, Look abgenommen; Waffe veraltet]:** im Designsystem (Seite „Rotor“) – schlanker Läufer, Schwungrad dreht im Takt; der Schnellnagler muss durch Schwungrad bzw. Klingenrad ersetzt werden.
+
+**Stärke:** beschleunigt das Squad und bereitet Ziele vor (Verwundbar bzw. Leakage). **Schwäche:** Verbündete stehen dicht → Flächenschaden; als Nahkämpfer exponiert.
 
 ---
 

@@ -121,7 +121,7 @@
 | **Feldversorgung** | **Field Care** | Typ-Passive der Sustainer: Angriffe können statt Gegnern Verbündete um die Hälfte des Rohschadens versorgen: kinetische Waffe → Reparatur, Energiewaffe → Schildgabe. | FEST (Werte Platzhalter) |
 | **Enhancer** | **Enhancer** | Verstärkender Support-Typ (Tempo und Pulsar zusammengefasst). Typ-Passive Teamgeist. | FEST |
 | **Teamgeist** | **Team Spirit** | Typ-Passive der Enhancer: Buffs, die er anderen gibt, erhält er zu 50 % auch selbst; gibt er sich den Buff ohnehin, stapelt sich der Anteil. | FEST (Werte Platzhalter) |
-| **Verwundbar** | **Vulnerable** | +20 % erlittener Schaden (jeder Schaden, auch Kernschmelze), additiv; nur der stärkste wirkt. | FEST (Werte Platzhalter) |
+| **Verwundbar** | **Vulnerable** | +10 % erlittener Schaden je Stapel (jeder Schaden, auch Kernschmelze), additiv; stapelt bis 5 (= +50 %). | FEST (Werte Platzhalter) |
 | **Leitungsschaden** | **Leakage** | Blutung: 50 % des Rohschadens des Treffers (mit Verstärkungen, ohne Volltreffer) über 3 s, gemeinsamer Vorrat am Ziel. | FEST (Werte Platzhalter) |
 | **Instabil** | **Unstable** | Je Stapel 1 % max. HP reserviert; Stapel ≥ Leben in Prozent → Zerfall, unabhängig vom Schild. Stapel halten 5 s, dann alle 3 s einer weniger. | FEST (Werte Platzhalter) |
 | **EMP** | **EMP** | Sofort −50 % max. SP (mindestens 50), danach 7 s kein Schild-Nachschub (Regeneration, Schildgabe, Omnireparatur auf Schild). Kein Schaden. | FEST (Werte Platzhalter) |

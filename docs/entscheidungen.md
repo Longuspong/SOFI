@@ -178,3 +178,6 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 |---|---|
 | Verstärkender Support-Typ heißt **Enhancer** (Rotor, Bloom) | Nutzer |
 | Typ-Passive **Teamgeist:** Buffs an andere erhält er zu 50 % selbst; bei Buffs, die er sich ohnehin gibt, stapelt sich der Anteil (30 % → 45 %) | allgemein, gilt für Attackspeed wie Puls (Nutzer) |
+| Rotor und Bloom: bisherige Typ-Passiven werden ihre **ARC-Passiven** (Aura +Attackspeed; Puls-Ladung) | Nutzer |
+| **Verwundbar stapelt:** +10 % erlittener Schaden je Stapel, max. 5; gilt für alle Quellen | mehrere Verwundbar-Quellen ergänzen sich (Nutzer) |
+| Rotor: **Schwungrad** (Nahkampf, kinetisch, Einzelschlag + 1 Stapel Verwundbar) und **Klingenrad** (Nahkampf, kinetisch, Rundumdrehung mit Leakage); Schnellnagler und Turbo ersetzt | Nutzer |

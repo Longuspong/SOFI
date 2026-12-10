@@ -177,10 +177,10 @@
 
 ---
 
-## Bloom – Pulsar (Support)
+## Bloom – Enhancer (Support)
 
-**Typ Pulsar**
-- Passive: lädt regelmäßig den Puls von Verbündeten in der Nähe. Wert: alle **6 s** Puls-Ladung für Verbündete im **Radius 3**, **Bloom selbst eingeschlossen**: Attackpuls +1, Timepuls −1 s, Combatpuls +10.
+**Typ Enhancer [FEST, 10.12.2026]** – Typ-Passive **Teamgeist** (game-design 6). *Noch nicht durchgegangen.*
+- **ARC-Passive [FEST, 10.12.2026]** (bisher Typ-Passive Pulsar): lädt regelmäßig den Puls von Verbündeten in der Nähe. Wert: alle **6 s** Puls-Ladung für Verbündete im **Radius 3**, **Bloom selbst eingeschlossen**: Attackpuls +1, Timepuls −1 s, Combatpuls +10.
 - Verhalten: hält sich in der Mitte des eigenen Squads.
 - Körper: rundlich, Blütenform. Typ-Aufbau: Blütenkelch auf dem Rücken (öffnet sich beim Laden). Anbaupunkt: **rechte Hand**.
 
@@ -215,7 +215,7 @@
 - ☑ **S7** Tendril: Einholen bleibt Ziehen **und** Provokation (anders als Molok: das gezogene Ziel steht schon bei ihm; Bindung lebt davon).
 - ☑ **S8** Dornenpeitsche **ohne Provokation**: Rankenhaken bindet, Peitsche markiert.
 - ☐ **S9** Festhalten: Reicht die Abgrenzung zum Disruptor (Specialist, nicht im MVP)? Mit der Dornenpeitsche hält Festhalten alle Gegner in 3 Feldern an – Ausreißer prüfen.
-- ☐ **S10** Verwundbar kommt jetzt von Kingx (Poliermaschine) und Tendril (Dornenpeitsche); es wirkt nur der stärkste, beide zusammen bringen nichts extra.
+- ☑ **S10** Verwundbar stapelt jetzt (+10 % je Stapel, max. 5; 10.12.2026). Kingx (Poliermaschine), Tendril (Dornenpeitsche) und Rotor (Schwungrad) ergänzen sich; je Fähigkeitstreffer 1 Stapel.
 - ☑ **S11** Schutzwall bleibt Typ-Passive (Wurzelnetz wirkt nur während der Fähigkeit).
 - ☑ **S12** Umgeleitet gegen Baobabs Abwehr, nur während der Waffenfähigkeit, Radius 3 Felder.
 - ☑ **S13** Alte Effekte entfallen; Provokation so lange wie die Fähigkeit.
