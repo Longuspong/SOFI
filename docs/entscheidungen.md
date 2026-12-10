@@ -159,5 +159,5 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Trombus: Signaturwaffe-Fähigkeit = großer Schild auf ein Ziel; Variante = kleiner Schild auf alle um ihn herum + 4 s mehr Lauftempo; Plattennieter (Rüstung) verworfen | Nutzer |
 | Trombus: ARC-Passive **Schild nach Bedarf** neu: Schildgaben stärker bei Zielen unter 50 % Integrität (bis +50 % bei 0 %, Platzhalter) | Nutzer |
 | Integrität = Leben + Schild zusammen in %; Abdichten behält +20 Shieldgate und wählt die geringste Integrität | Nutzer |
-| Trombus' Waffen: **Photonenpistole** (Einzelziel-Schild) und **Phasenschweißer** (Flächen-Schild) | Nutzer |
+| Trombus' Waffen: **Photonenpistole** (Einzelziel-Schild) und **Phasenschweißer** (Flächen-Schild, Fähigkeit **Funkenschirm**) | Nutzer |
 | Chlora bekommt eine **kinetische Waffe** (repariert Leben); Details beim Durchgang von Chlora | sonst repariert kein Sustainer Leben (Nutzer) |

@@ -36,7 +36,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
 | **Kaliber** | Sniper | DPS | Bolzengewehr (Variante: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (Variante: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
-| **Trombus** | Sustainer | Support | Photonenpistole (Variante: Phasenschweißer) | Energie | Timepuls 10 s | Abdichten (großer Schild, Einzelziel; Variante: kleiner Schild im Umkreis + Lauftempo) |
+| **Trombus** | Sustainer | Support | Photonenpistole (Variante: Phasenschweißer) | Energie | Timepuls 10 s | Abdichten (großer Schild, Einzelziel; Variante: Funkenschirm, kleiner Schild im Umkreis + Lauftempo) |
 | **Rotor** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
 
 ---
@@ -182,7 +182,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Puls: **Timepuls 10 s**
 - Fähigkeit **Abdichten [FEST, 10.12.2026]:** **großer Schild auf ein einzelnes Ziel**: Der Verbündete mit der **geringsten Integrität** in % (auch Trombus selbst) erhält **180 Schildgabe** und **4 s lang +20 Shieldgate** (Shieldgate bleibt, 10.12.2026).
 - **ARC-Passive „Schild nach Bedarf“ [FEST, 10.12.2026, Nutzer; Werte Platzhalter]:** Alle Schildgaben von Trombus (Heilschüsse und Fähigkeiten, beide Waffen) werden stärker, wenn die **Integrität** des Ziels (Leben + Schild zusammen in %, bestätigt 10.12.2026) **unter 50 %** liegt: linear bis **+50 %** bei 0 % Integrität (Platzhalter). Darüber normal.
-- **Waffenvariante „Phasenschweißer“ [FEST, 10.12.2026]:** Energie, Flächen-Schildwaffe; Fähigkeit (Name offen): **kleiner Schild auf alle Verbündeten um ihn herum** und **4 s mehr Lauftempo**. Werte (Schildmenge, Radius, Tempo-Bonus, Trombus selbst eingeschlossen?) offen. Wahl: ein Ziel retten ↔ Gruppe schützen und umpositionieren.
+- **Waffenvariante „Phasenschweißer“ [FEST, 10.12.2026]:** Energie, Flächen-Schildwaffe; Fähigkeit **Funkenschirm** (Name FEST, 10.12.2026): **kleiner Schild auf alle Verbündeten um ihn herum** und **4 s mehr Lauftempo**. Werte (Schildmenge, Radius, Tempo-Bonus, Trombus selbst eingeschlossen?) offen. Wahl: ein Ziel retten ↔ Gruppe schützen und umpositionieren.
 - Modul: kurze, klobige Pistole.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Trombus“) – kompakt, Schildprojektor als Rückentank (5-s-Takt als Leuchten), Nietpistole als Einhandmodul; Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle.
 
@@ -236,6 +236,6 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R15** Variante heißt **Abrissbirne** (Kugel an Kette, Rundumschwung).
 - ☑ **R17** Factory 10 baut auf kinetischen Schaden. **Hysterio bleibt bewusst die Energie-Ausnahme** (Lancer macht seinen Schaden über die Fähigkeit = Energie-Bild; einzige F10-Antwort auf hohe Rüstung neben Durchdringung). Kalibers Blaster ist durch das kinetische Repetiergewehr ersetzt.
 - ☑ **R16** Trombus: *Schild nach Bedarf* wird ARC-Passive, neu gefasst (stärkere Schildgabe unter 50 % Integrität). Die Schadensart entscheidet über Schild/Leben, Trombus bekommt eine Energiewaffe.
-- ☑ **R20** Trombus: Integrität = Leben + Schild zusammen in %; Abdichten behält Shieldgate, Ziel = geringste Integrität; Waffen **Photonenpistole** (Einzelziel) und **Phasenschweißer** (Fläche). Offen nur noch der Name der Fähigkeit des Phasenschweißers.
+- ☑ **R20** Trombus: Integrität = Leben + Schild zusammen in %; Abdichten behält Shieldgate, Ziel = geringste Integrität; Waffen **Photonenpistole** (Einzelziel) und **Phasenschweißer** (Fläche). Fähigkeit des Phasenschweißers: **Funkenschirm**.
 - ☑ **R18** Heckenschütze: Bewegung löscht **alle** Stapel; Verschieben durch Gegner zählt als Bewegung.
 - ☑ **R19** Streufeuer heißt so; Zielerfassung gilt für jeden Salvenschuss außer auf das aktuelle Ziel, danach bleibt das Ziel unverändert.
