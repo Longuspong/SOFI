@@ -19,7 +19,7 @@
 | **Tendril** | Warden | Frontliner | Rankenhaken (Variante: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
 | **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (Variante: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
 | **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (Variante: Erdungsstab, Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
-| **Chlora** | Sustainer | Support | Blütenwaffe (Name offen; Variante offen) | kinetisch | offen | Regeneration in der Fläche (Variante: Burst-Heilung in der Fläche) |
+| **Chlora** | Sustainer | Support | Blütenwaffe (Name offen; Variante offen) | kinetisch | Timepuls 5 s | Regeneration in der Fläche (Variante: Burst-Heilung in der Fläche) |
 | **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
 
 **Mischung:** 4 Energie, 2 kinetisch. Solaris spielt damit gegen Rüstung (Heavy) stark, gegen hohe Schilde schwächer (Matrix 4.1). Kinetik bei Tendril und Bloom sorgt dafür, dass Schilde nicht alles abfangen.
@@ -159,9 +159,9 @@
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**ARC-Passive [FEST, 10.12.2026, Nutzer; Name OFFEN]:** **Jede dritte Heilung wirkt doppelt.** **[OFFEN]** Was als Heilung zählt (Heilschüsse und Fähigkeiten?) und ob eine Flächen-Fähigkeit als eine Heilung zählt.
+**ARC-Passive [FEST, 10.12.2026, Nutzer; Name OFFEN]:** **Jede dritte Heilung wirkt doppelt.** Als Heilung zählen **nur ihre Fähigkeiten** (keine Heilschüsse): Jeder dritte Einsatz der Fähigkeit wirkt doppelt, bei Flächen auf alle Getroffenen (10.12.2026).
 
-**Beide Waffen [FEST, 10.12.2026]:** kinetisch · **Reichweite 2** · eine Art **Blütenwaffe** (Solaris-Optik). Namen OFFEN. *Alter Stand: Photonenpistole (Energie, Reichweite 3, Attackspeed 100, 30 Schaden, Attackpuls 5) – ging an Trombus.*
+**Beide Waffen [FEST, 10.12.2026]:** kinetisch · **Reichweite 2** · eine Art **Blütenwaffe** (Solaris-Optik). **Puls: Timepuls 5 s** (beide Waffen, 10.12.2026). Namen OFFEN. *Alter Stand: Photonenpistole (Energie, Reichweite 3, Attackspeed 100, 30 Schaden, Attackpuls 5) – ging an Trombus.*
 
 **Signaturwaffe (Name OFFEN)**
 - kinetisch · Reichweite 2 · übrige Werte offen (Nutzer)
