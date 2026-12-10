@@ -13,7 +13,7 @@
 
 - **Genre:** Autobattler mit Fangmechanik.
 - **Setting:** Zukunft, verschiedene Areale mit eigenen Fraktionen.
-- **ARCs** waren ursprünglich **Ressourcensammel-Bots der Mutterschiffe** und wurden erst später zu Kampfmaschinen. (Passt zu den Werkzeug-Waffen: Schneidlaser, Nietpistole, Trennschleifer …)
+- **ARCs** waren ursprünglich **Ressourcensammel-Bots der Mutterschiffe** und wurden erst später zu Kampfmaschinen. (Passt zu den Werkzeug-Waffen: Schneidlaser, Phasenschweißer, Trennschleifer …)
 - **Start:** Der Monarc übernimmt im Tutorial **drei Factory-10-ARCs**, je einen Frontliner, DPS und Support (siehe Akt 1).
 - **Team erweitern:** ARCs werden **gefangen** oder **gebaut** (vorgegebene ARCs, nicht modular).
 

@@ -642,7 +642,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 - **Wie viel:** halber **Rohschaden** der Waffe × Power, **ohne** Verstärkungen (Blutrausch, Lastverteilung, Volltreffer …).
 - **Die Schadensart der Waffe entscheidet, was ankommt [FEST, 10.12.2026, Nutzer]:** **kinetisch → Reparatur** (Leben), **Energie → Schildgabe** (Schild; Überschuss wird Overshield). Keine Sonderregel je ARC nötig.
   - **[ENTWURF] Wann bei Energie:** Einem Verbündeten in Reichweite fehlt mindestens so viel **Schild** (bis zum Maximum), wie der Heilschuss bringt.
-  - **[OFFEN] Chlora** hat eine Energiewaffe (Photonenpistole) und gäbe damit ebenfalls Schild statt Leben; dann repariert kein Sustainer mehr Leben. Klären beim Durchgang von Chlora.
+  - **Chlora** bekommt eine **kinetische Waffe** (repariert Leben) [FEST, 10.12.2026, Nutzer; Details beim Durchgang von Chlora]. Der Name Photonenpistole geht an Trombus.
 - **Heilschüsse** tragen nichts mit: kein Element, keine Treffereffekte, keine Belastung; nur Reparatur bzw. Schildgabe.
 - **Puls:** Ein Heilschuss zählt als Angriff (Attackpuls) bzw. als eigener Treffer (Combatpuls).
 - Ideen für ARC-Passiven der Sustainer (vom Nutzer als passend markiert): Triage, Überschuss, Nachsorge.

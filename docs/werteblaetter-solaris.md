@@ -159,7 +159,7 @@
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**Signaturwaffe „Photonenpistole“**
+**Signaturwaffe „Photonenpistole“** **[ÜBERHOLT, 10.12.2026]:** Chlora bekommt eine kinetische Waffe (neuer Name offen); die Photonenpistole geht an Trombus. Bis zum Durchgang von Chlora alter Stand:
 - Energie · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
 - Puls: **Attackpuls 5**
 - Fähigkeit **Photosynthese:** löst die Passive sofort mit **1,5-facher Menge** aus (90 Reparatur).
