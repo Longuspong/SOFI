@@ -1,5 +1,7 @@
 # Werteblätter Solaris (MVP)
 
+> **Battleframes [VERWORFEN, 10.12.2026]:** Jeder ARC bekommt eigene, passende Werte (Excel). Die Battleframe-Tabellen unten sind alter Stand; bis zum Excel gilt die Spalte **Balanced** als vorläufiger Wert des ARCs. Material = Material der Fraktion.
+
 > **[ENTWURF]** Die sechs Solaris-ARCs des MVP (Auswahl [FEST], Kap. 10). Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Aufbau und Regeln wie in `werteblaetter-factory10.md`. Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
 > **Schadensfaktor [FEST, 5.12.2026]:** Alle Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden in der Simulation einheitlich mit **×1,2** gerechnet (`DAMAGE_SCALE_PM` in `src/data/frames.ts`).
@@ -20,7 +22,7 @@
 | **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (Variante: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
 | **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (Variante: Erdungsstab, Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
 | **Chlora** | Sustainer | Support | Samenschleuder (Variante: Kapselwerfer) | kinetisch | Timepuls 5 s | Aussaat (Regeneration in der Fläche; Variante: Aufplatzen, Burst-Heilung in der Fläche) |
-| **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
+| **Bloom** | Enhancer | Support | Pollenwerfer (Variante: Knollenmörser) | kinetisch | Timepuls 10 s | Verwelken (Schaden + −50 % Puls am Ziel; Variante: Pulsieren, Team +50 % Puls und +50 % Power) |
 
 **Mischung:** 4 Energie, 2 kinetisch. Solaris spielt damit gegen Rüstung (Heavy) stark, gegen hohe Schilde schwächer (Matrix 4.1). Kinetik bei Tendril und Bloom sorgt dafür, dass Schilde nicht alles abfangen.
 
@@ -33,7 +35,7 @@
 - Verhalten: stellt sich zwischen Gegner und Backline.
 - Körper: sehr breit, stammartiger Rumpf, Beine wie Wurzelfüße. Typ-Aufbau: Blätterkrone als Schulterschirm. Anbaupunkt: **linker Arm**. Kollisionskreis groß.
 
-**Battleframes** (Frontliner, ähnlich Molok)
+**Battleframes – alter Stand, verworfen** (Frontliner, ähnlich Molok)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -63,7 +65,7 @@
 - Verhalten: sucht bevorzugt den gefährlichsten Nahkämpfer; gibt es keinen erreichbaren, den gefährlichsten Gegner überhaupt.
 - Körper: schlank und lang, gebogene Haltung. Typ-Aufbau: Rankenbündel am Rücken. Anbaupunkt: **rechter Arm**. Kollisionskreis mittel.
 
-**Battleframes** (Frontliner: beweglicher als Baobab)
+**Battleframes – alter Stand, verworfen** (Frontliner: beweglicher als Baobab)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -91,7 +93,7 @@
 - Verhalten: Zielwahl Ziel mit der meisten max. Integrität; wechselt nur bei Neubewertung.
 - Körper: humanoid, aufrecht. Typ-Aufbau: Spiegel-/Kollektorscheibe hinter dem Kopf (glüht mit dem Aufheizen). Anbaupunkt: **beide Hände** (Zweihandmodul).
 
-**Battleframes** (DPS)
+**Battleframes – alter Stand, verworfen** (DPS)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -120,7 +122,7 @@
 - Verhalten: Ziel mit den meisten Gegnern in Sprungweite.
 - Körper: humanoid, leicht. Typ-Aufbau: Spulenkranz auf den Schultern. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Battleframes** (DPS, eigene Werte: Schaden kommt über die Fähigkeit, darum mehr Power-Spanne, weniger Integrität)
+**Battleframes – alter Stand, verworfen** (DPS, eigene Werte: Schaden kommt über die Fähigkeit, darum mehr Power-Spanne, weniger Integrität)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -150,7 +152,7 @@
 - Verhalten: bleibt hinter der Frontlinie, in Reichweite der meisten Verbündeten.
 - Körper: humanoid, kompakt. Typ-Aufbau: Blattfächer am Rücken. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Battleframes** (Support, wie Trombus)
+**Battleframes – alter Stand, verworfen** (Support, wie Trombus)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -179,12 +181,12 @@
 
 ## Bloom – Enhancer (Support)
 
-**Typ Enhancer [FEST, 10.12.2026]** – Typ-Passive **Teamgeist** (game-design 6). *Noch nicht durchgegangen.*
+**Typ Enhancer [FEST, 10.12.2026]** – Typ-Passive **Teamgeist** (game-design 6).
 - **ARC-Passive [FEST, 10.12.2026]** (bisher Typ-Passive Pulsar): lädt regelmäßig den Puls von Verbündeten in der Nähe. Wert: alle **6 s** Puls-Ladung für Verbündete im **Radius 3**, **Bloom selbst eingeschlossen**: Attackpuls +1, Timepuls −1 s, Combatpuls +10.
 - Verhalten: hält sich in der Mitte des eigenen Squads.
 - Körper: rundlich, Blütenform. Typ-Aufbau: Blütenkelch auf dem Rücken (öffnet sich beim Laden). Anbaupunkt: **rechte Hand**.
 
-**Battleframes** (Support)
+**Battleframes – alter Stand, verworfen** (Support)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -193,12 +195,16 @@
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**Signaturwaffe „Pollenwerfer“**
+**Signaturwaffe „Pollenwerfer“** [bleibt, 10.12.2026]
 - kinetisch · Bolzen · Reichweite 3 · Attackspeed 120 · 25 Schaden (= 30/s)
-- Puls: **Attackpuls 6**
-- Fähigkeit **Erblühen:** löst die Passive sofort aus (Timer der Passive läuft weiter).
+- Puls: **Timepuls 10 s** (vorher Attackpuls 6)
+- Fähigkeit **Verwelken [FEST, 10.12.2026, Nutzer]:** Schaden an **einem einzelnen Gegner** und nimmt ihm **50 % seines Pulses** (bei Attackpuls: Segmente, **aufgerundet**; bei Timepuls/Combatpuls: 50 % des Fortschritts). Ersetzt Erblühen.
 - Modul: kurzer Werfer mit Kapselmagazin.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Bloom“) – rundlich, Blütenkelch auf dem Rücken öffnet sich über die 6 s; Pollenwerfer mit Kapselmagazin (6 Kapseln = Attackpuls) schießt im Bogen; Puls-Ladung als Welle im Radius 3 (Bodenring).
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Bloom“) – rundlich, Blütenkelch auf dem Rücken öffnet sich über die 6 s; Pollenwerfer mit Kapselmagazin schießt im Bogen; Puls-Ladung als Welle im Radius 3 (Bodenring).
+
+**Waffenvariante „Knollenmörser“ [FEST, 10.12.2026, Nutzer]**
+- Puls: **Timepuls 10 s**; übrige Werte offen
+- Fähigkeit **Pulsieren:** schlägt auf den Boden; **alle Teammitglieder** erhalten **50 % Puls** und **5 s lang +50 % Power**. **[OFFEN]** Bloom selbst eingeschlossen (mit Teamgeist dann 75 %)? Ganzes Team oder Radius? +50 % Power additiv zum Power-Faktor (×1,0 → ×1,5)?
 
 **Stärke:** Squads mit starken Fähigkeiten (Flare, Zenith, Baobab). **Schwäche:** Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen).
 

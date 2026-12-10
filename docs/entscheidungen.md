@@ -181,3 +181,15 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Rotor und Bloom: bisherige Typ-Passiven werden ihre **ARC-Passiven** (Aura +Attackspeed; Puls-Ladung) | Nutzer |
 | **Verwundbar stapelt:** +10 % erlittener Schaden je Stapel, max. 5; gilt für alle Quellen | mehrere Verwundbar-Quellen ergänzen sich (Nutzer) |
 | Rotor: **Schwungrad** (Nahkampf, kinetisch, Einzelschlag + 1 Stapel Verwundbar) und **Klingenrad** (Nahkampf, kinetisch, Rundumdrehung mit Leakage); Schnellnagler und Turbo ersetzt | Nutzer |
+| Teamgeist: 50 % **einmal**, nicht je gebufftem Verbündeten | sonst sofort am Deckel (Nutzer) |
+| Rotor: Attackpuls 6 für beide Waffen; Fähigkeiten **Zentrifugalschlag** und **Verwundumschlag** | Nutzer |
+| Bloom: Pollenwerfer bleibt, Timepuls 10 s, Fähigkeit **Verwelken** (Schaden + 50 % Puls weg, aufgerundet); Variante **Knollenmörser**, Timepuls 10 s, **Pulsieren** (Team +50 % Puls, 5 s +50 % Power) | Nutzer |
+
+## 10.12.2026 – Battleframes verworfen
+
+| Entscheidung | Begründung |
+|---|---|
+| **Keine Battleframes** mehr: jeder ARC bekommt die Werte, die zu ihm passen | Nutzer |
+| Material ist immer das der Fraktion (Factory 10 Legierung/Stahl, Solaris Holz/Pflanze) | Nutzer |
+| Individuelle Anpassung kommt über das **Upgrade-System** | Nutzer |
+| Offen: Baupläne/Recyceln, mehrfacher Besitz, Resonanzbonus, Morpher-Idee, Code (`frames.ts`), Galerie, Simulator | Folgen des Wegfalls |

@@ -10,19 +10,19 @@
 |---|---|---|---|
 | **ARC** | **ARC** (Battle ARC) | Autonomous Robotic Combatant (früher „BACK“). Kampfroboter, der vom Mutterschiff in die Arena gelauncht wird. Ein ARC = Fraktion × Typ. | FEST |
 | **Klasse** | **Class** | Grobe Rolle zur Orientierung des Spielers: **Frontliner, DPS, Support, Specialist**. Liefert eine Vorschlagsschablone für Grundwerte (Vergleichswert fürs Balancing), nicht die festen Werte. Optik hängt am Typ. Typnamen (Bastion, Warden …) sind Arbeitsnamen bis zur Namensrunde. | FEST |
-| **Typ** | Type | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. Hat eigene feste Battleframe-Werte und bestimmt Körperbau und Optik. | FEST |
+| **Typ** | Type | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. Hat eigene feste Werte (je ARC; Battleframes verworfen) und bestimmt Körperbau und Optik. | FEST |
 | **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
 | **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines ARCs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
 | **Wrack** | **Wreck** | Ergebnis eines Fangs (Item). Reparieren → spielbarer ARC; Recyceln → Ressourcen und Baupläne; später verkaufbar. | FEST |
 | **Fangchance** | **Catch Chance** | Chance je Kampf gegen ein wildes Rudel, ein Wrack zu erhalten: 6 %, +2 Prozentpunkte je Kampf ohne Fang (Pity), ×3 für abgeschaltete ARCs. | FEST |
 | **Bauplan** | **Blueprint** | Kommt aus recycelten Wracks (bzw. vom Fang eines ARCs mit Waffenvariante). Wird zusammen mit Ressourcen beim Umbau verbraucht. | FEST |
-| **Umbau** | **Rebuild** | Wechsel des Battleframes oder der Waffe eines ARCs mit Bauplan + Ressourcen. Fortschritt bleibt am ARC. Rückbau braucht einen neuen Bauplan. | FEST |
+| **Umbau** | **Rebuild** | Wechsel der Waffe eines ARCs (Battleframes verworfen) mit Bauplan + Ressourcen. Fortschritt bleibt am ARC. Rückbau braucht einen neuen Bauplan. | FEST |
 | **Pity-System** | **Pity** | Steigende Fangchance je Kampf ohne Fang (+2 Prozentpunkte), zurück auf den Startwert nach einem Fang. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten ARCs. | OFFEN |
 | **Chassis** | – | Verworfen (früher austauschbares Teil mit Material). Als Idee für später vorgemerkt (Ausrüstungsteil, Skill-Tree). | VERWORFEN |
-| **Battleframe** | **Battleframe** | **Heavy / Balanced / Assault.** Eigenschaft des ARCs; man fängt ihn in einem bestimmten Battleframe und wechselt ihn per Umbau. Werte je Typ × Battleframe, **keine starren Verhältnisse**; Schwerpunkt je Klasse (Frontliner: Mobilität, HP/SP-Aufteilung, Synergie; DPS: Spielstil standfest ↔ Glaskanone). Grundmuster: Heavy zäh/Rüstung, Assault beweglich/viel SP. Gleicher Typ anderer Fraktion: gleiche Rollen der Battleframes, nicht zwingend gleiche Werte. Früher „Bauform“ + „Material“. | FEST (Werte ENTWURF) |
-| **Material** | – | Nur noch Optik/Lore des Battleframes (Stahl = Heavy, Legierung = Balanced, Phase = Assault); kein eigener Spielwert. | FEST |
+| **Battleframe** | **Battleframe** | Verworfen (10.12.2026). Früher Heavy / Balanced / Assault je ARC. Jetzt hat jeder ARC eigene, passende Werte; Anpassung über das Upgrade-System. | VERWORFEN |
+| **Material** | – | Immer das Material der Fraktion (Factory 10 Legierung/Stahl, Solaris Holz/Pflanze); nur Optik/Lore, kein Spielwert. | FEST |
 | **Resonanzbonus** | **Resonance Bonus** | Bisher: Bonus, wenn ein Material zur Fraktion passt. Braucht neue Grundlage oder entfällt. | OFFEN |
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
 | **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs, die in einen Einsatz mitfliegen (Einsatz-Aufgebot, 5 → 10). Nicht die Kampfgröße. | FEST |
@@ -35,7 +35,7 @@
 | **Fraktionsressource** | **Faction Resource** | Eine Ressource je Fraktion für deren ARCs und Aufrüstungen. MVP: Factory 10 **Bauteile** (EN: Parts), Solaris **Lichtkristalle** (EN: Light Crystals). Namen sind Platzhalter. | FEST |
 | **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen. Stufen Normal, Groß, Deluxe. Fund im Areal, Drop von Rudeln, garantiert nach Sieg gegen ein Schiff. Geöffnet im Lager der Basis. | FEST |
 | **Lager** | **Storage** | Bereich der Basis; hier werden Loot-Caches geöffnet. | FEST |
-| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene Battleframes möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Sein Revier sperrt den Weg nicht; wer es berührt, muss kämpfen (7.12.2026). | FEST |
+| **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene ARCs möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Sein Revier sperrt den Weg nicht; wer es berührt, muss kämpfen (7.12.2026). | FEST |
 | **Verschleiß** | **Wear** | Wilde ARCs starten mit weniger Leben (in %, Schild voll). Am Rand eines Areals hoch, im Kern 0. Wird vor dem Kampf angezeigt. | FEST (Werte PH) |
 | **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
 | **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |
@@ -94,7 +94,7 @@
 | **Energieschaden** | **Energy Damage** | Waffen-Schadensart. Auf Schild × (1 − Shieldgate), auf Leben ×0,8. | FEST |
 | **Statusschaden** | **Status Damage** | Schaden, den ein Statuseffekt selbst verursacht. Faktor 1,0 auf Schild und Leben, keine Reduktion, **kein Treffer**. Elementare Stati: feste innere Skalierung. Einzige Ausnahme Leitungsschaden: skaliert mit dem auslösenden Treffer (mit Verstärkungen, ohne Volltreffer). | FEST |
 | **Schaden** | **Damage** | Alles, was einem Gegner Leben oder Schild abzieht. | FEST |
-| **Power** | **Power** | Ein Wert für die gesamte Ausgabe eines ARCs (Faktor, Standard ×1,0, je Typ × Battleframe). Skaliert alles, was der ARC anderen gibt oder antut (Schaden, Reparatur, Schildgabe, Buffs, Debuffs inkl. Prozentwerten; aus Waffe, Fähigkeit oder Passive); nicht Werte nur für sich selbst, Dauern, Reichweiten, Statusschaden, Elementarbelastung.  | FEST (Werte Platzhalter) |
+| **Power** | **Power** | Ein Wert für die gesamte Ausgabe eines ARCs (Faktor, Standard ×1,0, je ARC). Skaliert alles, was der ARC anderen gibt oder antut (Schaden, Reparatur, Schildgabe, Buffs, Debuffs inkl. Prozentwerten; aus Waffe, Fähigkeit oder Passive); nicht Werte nur für sich selbst, Dauern, Reichweiten, Statusschaden, Elementarbelastung.  | FEST (Werte Platzhalter) |
 | **Rohschaden** | **Raw Damage** | Waffenschaden × Power × (1 + Summe der Verstärkungen), vor allen Reduktionen. Läuft bei Schildbruch auf das Leben über. | FEST |
 | **Schadensreduktion** | **Damage Reduction** | Allgemeine Reduktion auf allen Schaden (z. B. Bulwark), eigene Stufe mit eigenem Deckel. | FEST (Deckel offen) |
 | **Durchdringung** | **Penetration** | Eigenschaft kinetischer Waffen: zieht Prozentpunkte von der Rüstung ab, minimal bis 0. Überschuss verfällt. Nur schwere, langsame Waffen bekommen Durchdringung. | FEST |
@@ -107,7 +107,7 @@
 | **Omnireparatur** | **Omnirepair** | Repariert Leben und Schild zugleich, aber nur bereits entstandenen Schaden: füllt keinen Overshield und erzeugt keinen Überschuss. | FEST |
 | **Schildgabe** | **Shield Recharge** | Füllt nur Schild auf; Überschuss wird Overshield. | FEST |
 | **Overshield** | Overshield | Schild über dem Maximum: bis +50 % der max. SP (keine Kopplung an das Leben). Technisch normaler Schild, regeneriert nicht. | FEST |
-| **Schildregeneration** | **Shield Recovery** | Wert **Recovery** (ganze Zahl, Balanced = 100): Verzögerung = 800 ÷ Recovery s, Rate = 3 % der max. SP × Recovery ÷ 100 je s. Kommt vom Battleframe (Heavy 65, Balanced 100, Assault 200). Jeder Schaden setzt die Verzögerung zurück. | FEST (Konstanten Platzhalter) |
+| **Schildregeneration** | **Shield Recovery** | Wert **Recovery** (ganze Zahl, Richtwert 100): Verzögerung = 800 ÷ Recovery s, Rate = 3 % der max. SP × Recovery ÷ 100 je s. Kommt vom Battleframe (Heavy 65, Balanced 100, Assault 200). Jeder Schaden setzt die Verzögerung zurück. | FEST (Konstanten Platzhalter) |
 | **Element** | **Element** | Zusatz an einer kinetischen oder Energiewaffe, der über die Elementarbelastung einen Statuseffekt auslöst. Keine Schadensart. Feuer (Burnout), Kälte (Frost), Elektro (Overload), Erde (Terra, Burst: Beben bei 3 Stapeln), Gift (Virus), Wasser (Flooded). | FEST |
 | **Elementarwert** | **Element Power** | Wie viel Elementarbelastung eine Waffe je Treffer anlegt. | FEST |
 | **Elementarbelastung** | **Buildup** | Verborgenes Konto je Element und Ziel, gemeinsam für alle Angreifer. Bei 100 wird der Status ausgelöst, der Überschuss bleibt. | FEST |
@@ -120,7 +120,7 @@
 | **Sustainer** | **Sustainer** | Erhaltender Support-Typ (Medic und Shielder zusammengefasst). Typ-Passive Feldversorgung. | FEST |
 | **Feldversorgung** | **Field Care** | Typ-Passive der Sustainer: Angriffe können statt Gegnern Verbündete um die Hälfte des Rohschadens versorgen: kinetische Waffe → Reparatur, Energiewaffe → Schildgabe. | FEST (Werte Platzhalter) |
 | **Enhancer** | **Enhancer** | Verstärkender Support-Typ (Tempo und Pulsar zusammengefasst). Typ-Passive Teamgeist. | FEST |
-| **Teamgeist** | **Team Spirit** | Typ-Passive der Enhancer: Buffs, die er anderen gibt, erhält er zu 50 % auch selbst; gibt er sich den Buff ohnehin, stapelt sich der Anteil. | FEST (Werte Platzhalter) |
+| **Teamgeist** | **Team Spirit** | Typ-Passive der Enhancer: Buffs, die er anderen gibt, erhält er zu 50 % auch selbst (einmal, nicht je Verbündetem); gibt er sich den Buff ohnehin, stapelt sich der Anteil. | FEST (Werte Platzhalter) |
 | **Verwundbar** | **Vulnerable** | +10 % erlittener Schaden je Stapel (jeder Schaden, auch Kernschmelze), additiv; stapelt bis 5 (= +50 %). | FEST (Werte Platzhalter) |
 | **Leitungsschaden** | **Leakage** | Blutung: 50 % des Rohschadens des Treffers (mit Verstärkungen, ohne Volltreffer) über 3 s, gemeinsamer Vorrat am Ziel. | FEST (Werte Platzhalter) |
 | **Instabil** | **Unstable** | Je Stapel 1 % max. HP reserviert; Stapel ≥ Leben in Prozent → Zerfall, unabhängig vom Schild. Stapel halten 5 s, dann alle 3 s einer weniger. | FEST (Werte Platzhalter) |

@@ -1,5 +1,7 @@
 # Werteblätter Factory 10 (MVP)
 
+> **Battleframes [VERWORFEN, 10.12.2026]:** Jeder ARC bekommt eigene, passende Werte (Excel). Die Battleframe-Tabellen unten sind alter Stand; bis zum Excel gilt die Spalte **Balanced** als vorläufiger Wert des ARCs. Material = Material der Fraktion.
+
 > **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung). Bewusste Ausnahmen: **Hysterio** (Energie) und **Trombus** (Energie, damit seine Heilschüsse Schild geben; 10.12.2026).
 
 > **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
@@ -11,7 +13,7 @@
 **Regel [FEST]:** Jede Waffe eines Typs (Signaturwaffe und Varianten) hat eine Fähigkeit, die mit der Typ-Passive zusammenspielt bzw. sie auslösen kann.
 
 
-Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder Teil hat genau seine Aufgabe:
+Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **Signaturwaffe**. Jeder Teil hat genau seine Aufgabe:
 
 | Teil | Liefert | Quelle |
 |---|---|---|
@@ -37,7 +39,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | **Kaliber** | Sniper | DPS | Bolzengewehr (Variante: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (Variante: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
 | **Trombus** | Sustainer | Support | Photonenpistole (Variante: Phasenschweißer) | Energie | Timepuls 10 s | Abdichten (großer Schild, Einzelziel; Variante: Funkenschirm, kleiner Schild im Umkreis + Lauftempo) |
-| **Rotor** | Enhancer | Support | Schwungrad (Variante: Klingenrad), Nahkampf | kinetisch | offen | Einzelschlag mit Verwundbar (Variante: Rundumdrehung mit Leakage) |
+| **Rotor** | Enhancer | Support | Schwungrad (Variante: Klingenrad), Nahkampf | kinetisch | Attackpuls 6 | Zentrifugalschlag (Verwundbar; Variante: Verwundumschlag, Rundumdrehung mit Leakage) |
 
 ---
 
@@ -49,7 +51,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Körper: breiter, kastiger Rumpf, kurze stämmige Beine. Typ-Aufbau: großer Schulterpanzer (schließt sich sichtbar mit der Verhärtung). Anbaupunkt: **rechter Arm**. Kollisionskreis groß.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Molok“) – Schulterplatten fächern mit der Verhärtung nach vorn, Kinnschild hebt sich, 15 Kragen-LEDs (je 3 %); Combat Pulse als 5 Leuchtsegmente am Stanzhammer.
 
-**Battleframes** (Frontliner: Mobilität und HP/SP, Power ×1,0)
+**Battleframes – alter Stand, verworfen** (Frontliner: Mobilität und HP/SP, Power ×1,0)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -76,7 +78,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Verhalten: nächstes Ziel, weicht nie.
 - Körper: humanoid, vorgebeugt, lange Arme. Typ-Aufbau: Abluftschlitze im Rumpf, die mit sinkendem Leben glühen. Anbaupunkt: **beide Unterarme** (paariges Modul).
 
-**Battleframes** (Frontliner)
+**Battleframes – alter Stand, verworfen** (Frontliner)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -110,7 +112,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Verhalten: Zielwahl Support > Specialist > DPS; bleibt auf maximaler Reichweite; weicht nur bei Gefahr zurück (Game-Design, Klassen-Schablonen: „Ausweichen bei Gefahr“).
 - Körper: humanoid, schlank, **kniet** beim Schießen (kein Stützbein; 6.12.2026 entfernt, das Knien reicht). Typ-Aufbau: Zielsensor am Kopf (zeigt die Ziellinie). Anbaupunkt: **beide Hände** (langes Zweihandmodul).
 
-**Battleframes** (DPS: standfest ↔ Glaskanone)
+**Battleframes – alter Stand, verworfen** (DPS: standfest ↔ Glaskanone)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -139,7 +141,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Verhaltensmodifikator: sucht eine Position, aus der möglichst viele Gegner in einer Linie stehen.
 - Körper: humanoid, hoch und schmal. Typ-Aufbau: Kühlrippen am Rücken. Anbaupunkt: **Schulter** (Schultermodul).
 
-**Battleframes** (DPS)
+**Battleframes – alter Stand, verworfen** (DPS)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -168,7 +170,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Verhalten: bleibt hinter der Frontlinie in Reichweite der Frontliner.
 - Körper: humanoid, kompakt. Typ-Aufbau: Schildprojektor als Rückentank. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Battleframes** (Support: Heavy steht vorn, Assault mehr Wirkung)
+**Battleframes – alter Stand, verworfen** (Support: Heavy steht vorn, Assault mehr Wirkung)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -197,7 +199,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Verhalten: hält sich nah an den meisten Verbündeten. **[OFFEN]** Mit Nahkampfwaffen muss er an die Front; Verhalten anpassen?
 - Körper: humanoid, schlank, Läufer. Typ-Aufbau: Schwungrad auf dem Rücken (einfacher Zylinder, dreht sich im Takt). Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Battleframes** (Support)
+**Battleframes – alter Stand, verworfen** (Support)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -208,11 +210,13 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 **Signaturwaffe „Schwungrad“ [FEST, 10.12.2026, Nutzer]**
 - **kinetisch · Nahkampf** · übrige Werte offen (Nutzer). *Alter Stand: Schnellnagler (Bolzen, Reichweite 3, Attackspeed 150, 20 Schaden, Attackpuls 6, Fähigkeit Turbo) – ersetzt.*
-- Fähigkeit (Name OFFEN): **schlägt einmal zu** und legt **1 Stapel Verwundbar** an.
+- Puls: **Attackpuls 6**
+- Fähigkeit **Zentrifugalschlag:** **schlägt einmal zu** und legt **1 Stapel Verwundbar** an.
 
 **Waffenvariante „Klingenrad“ [FEST, 10.12.2026, Nutzer]**
 - **kinetisch · Nahkampf**
-- Fähigkeit (Name OFFEN): **dreht das Klingenrad einmal um sich herum**, trifft alle Gegner im Umkreis und legt bei jedem **einmal Leakage** an.
+- Puls: **Attackpuls 6**
+- Fähigkeit **Verwundumschlag** (Wortspiel aus „rundum“ und „verwunden“): **dreht das Klingenrad einmal um sich herum**, trifft alle Gegner im Umkreis und legt bei jedem **einmal Leakage** an.
 
 - Referenzmodell **[FEST, Look abgenommen; Waffe veraltet]:** im Designsystem (Seite „Rotor“) – schlanker Läufer, Schwungrad dreht im Takt; der Schnellnagler muss durch Schwungrad bzw. Klingenrad ersetzt werden.
 
