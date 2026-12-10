@@ -1,6 +1,6 @@
 # Werteblätter Factory 10 (MVP)
 
-> **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung). Bewusste Ausnahme: **Hysterio** (Energie).
+> **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung). Bewusste Ausnahmen: **Hysterio** (Energie) und **Trombus** (Energie, damit seine Heilschüsse Schild geben; 10.12.2026).
 
 > **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
@@ -36,7 +36,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
 | **Kaliber** | Sniper | DPS | Bolzengewehr (Variante: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (Variante: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
-| **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls 10 s | Abdichten (Schild + Shieldgate) |
+| **Trombus** | Sustainer | Support | Nietpistole (Variante: Name offen) | Energie | Timepuls 10 s | Abdichten (großer Schild, Einzelziel; Variante: kleiner Schild im Umkreis + Lauftempo) |
 | **Rotor** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
 
 ---
@@ -161,10 +161,10 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 ---
 
-## Trombus – Shielder (Support)
+## Trombus – Sustainer (Support)
 
-**Typ Shielder**
-- Passive: gibt der Frontlinie periodisch Schilde. Wert: alle **5 s** erhält der Frontliner mit dem geringsten Schild in % **70 Schildgabe** (Power; Überschuss wird Overshield).
+**Typ Sustainer [FEST, 9.12.2026]** (früher Shielder; die periodische Schildgabe alle 5 s entfällt)
+- Passive **Feldversorgung** (game-design 6): Angriffe können statt Gegnern Verbündete versorgen, um die Hälfte des Rohschadens. Da seine Waffe **Energie** ist, geben seine Heilschüsse **Schildgabe** statt Reparatur (10.12.2026).
 - Verhalten: bleibt hinter der Frontlinie in Reichweite der Frontliner.
 - Körper: humanoid, kompakt. Typ-Aufbau: Schildprojektor als Rückentank. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
@@ -178,14 +178,15 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Rüstung | 30 | 20 | 5 |
 
 **Signaturwaffe „Nietpistole“**
-- kinetisch · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
+- **Energie [FEST, 10.12.2026]** (vorher kinetisch) · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s); Heilschuss = 15 Schildgabe
 - Puls: **Timepuls 10 s**
-- Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **180 Schildgabe** und **4 s lang +20 Shieldgate**.
-- **Waffenmerkmal Schild nach Bedarf [ENTWURF, 6.12.2026]:** Passive und Abdichten wählen den Verbündeten mit der geringsten Integrität (das Schwächere aus Leben und Schild in %; die Passive bevorzugt weiter Frontliner). Menge × (1 + 0,5 × fehlender Anteil), also bis +50 % bei 0 %.
+- Fähigkeit **Abdichten [FEST, 10.12.2026]:** **großer Schild auf ein einzelnes Ziel**. Bisheriger Stand: Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **180 Schildgabe** und **4 s lang +20 Shieldgate**. **[OFFEN]** Zielwahl jetzt geringste Integrität in %? Shieldgate bleibt?
+- **ARC-Passive „Schild nach Bedarf“ [FEST, 10.12.2026, Nutzer; Werte Platzhalter]:** Alle Schildgaben von Trombus (Heilschüsse und Fähigkeiten, beide Waffen) werden stärker, wenn die **Integrität** des Ziels (Leben + Schild in %) **unter 50 %** liegt: linear bis **+50 %** bei 0 % Integrität (Platzhalter). Darüber normal.
+- **Waffenvariante [FEST, 10.12.2026; Name OFFEN, Plattennieter passt nicht mehr]:** Energie; Fähigkeit: **kleiner Schild auf alle Verbündeten um ihn herum** und **4 s mehr Lauftempo**. Werte (Schildmenge, Radius, Tempo-Bonus, Trombus selbst eingeschlossen?) offen. Wahl: ein Ziel retten ↔ Gruppe schützen und umpositionieren.
 - Modul: kurze, klobige Pistole.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Trombus“) – kompakt, Schildprojektor als Rückentank (5-s-Takt als Leuchten), Nietpistole als Einhandmodul; Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle.
 
-**Stärke:** hält Assault-Frontliner oben, macht Schilde gegen Energie zäh. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben.
+**Stärke:** rettet stark angeschlagene Ziele (unter 50 % Integrität), hält Assault-Frontliner oben. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben; repariert kein Leben.
 
 ---
 
@@ -234,6 +235,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R14** Lastverteilung: +25 % kinetischer Schaden bei voller Verhärtung, anteilig je Stapel; der Effekt mit dem abgefangenen Schaden entfällt.
 - ☑ **R15** Variante heißt **Abrissbirne** (Kugel an Kette, Rundumschwung).
 - ☑ **R17** Factory 10 baut auf kinetischen Schaden. **Hysterio bleibt bewusst die Energie-Ausnahme** (Lancer macht seinen Schaden über die Fähigkeit = Energie-Bild; einzige F10-Antwort auf hohe Rüstung neben Durchdringung). Kalibers Blaster ist durch das kinetische Repetiergewehr ersetzt.
-- ☐ **R16** Trombus: Wird *Schild nach Bedarf* seine ARC-Passive?
+- ☑ **R16** Trombus: *Schild nach Bedarf* wird ARC-Passive, neu gefasst (stärkere Schildgabe unter 50 % Integrität). Die Schadensart entscheidet über Schild/Leben, Trombus bekommt eine Energiewaffe.
+- ☐ **R20** Trombus: Name der Variante; Name der Signaturwaffe (Nietpistole als Energiewaffe?); Abdichten mit Shieldgate und Zielwahl nach Integrität?
 - ☑ **R18** Heckenschütze: Bewegung löscht **alle** Stapel; Verschieben durch Gegner zählt als Bewegung.
 - ☑ **R19** Streufeuer heißt so; Zielerfassung gilt für jeden Salvenschuss außer auf das aktuelle Ziel, danach bleibt das Ziel unverändert.

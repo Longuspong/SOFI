@@ -259,9 +259,9 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 
 **Aufbau eines ARCs [FEST, 9.12.2026, Nutzer]:** Typ-Passive (gilt für den Typ in allen Fraktionen) + **ARC-Passive** (nur dieser ARC, mit jeder Waffe) + **Signaturwaffe und Waffenvariante**, jede mit **eigener aktiven Fähigkeit**. Die Waffen unterscheiden die Spielweise (z. B. Kingx: Schaden ↔ Verwundbar; Molok: Stoßen ↔ Provozieren).
 
-**Waffenmerkmal [ENTWURF, 6.12.2026; 9.12.2026 für Kingx durch die ARC-Passive ersetzt, für Trombus OFFEN]:** Bisher eine zweite, passive Identitätsmechanik an der Waffe. Erste Merkmale (Werte PH):
+**Waffenmerkmal [ENTWURF, 6.12.2026; 9.12.2026 für Kingx, 10.12.2026 für Trombus durch die ARC-Passive ersetzt]:** Bisher eine zweite, passive Identitätsmechanik an der Waffe. Erste Merkmale (Werte PH):
 - **Kingx – Anspringen** (**ARC-Passive** seit 9.12.2026, mit beiden Waffen, samt Selbstschaden je Sprung; siehe Werteblatt)**:** Wird ein Gegner im Umkreis von 5 Feldern **verschoben** (gezogen oder gestoßen, z. B. von Tendrils Einholen), springt Kingx sofort auf ihn (Zielwechsel, vierfaches Tempo bis zur Berührung, höchstens 1,2 s; nicht, solange er provoziert ist). Zusätzlich zum Blutrausch (bleibt Typ-Passive, 8.12.2026).
-- **Trombus – Schild nach Bedarf:** Schildgaben (Passive und Abdichten) gehen an den Verbündeten mit der **geringsten Integrität**, egal ob wenig Leben oder wenig Schild (das Schwächere von beidem in %), und sind umso größer, je weniger er hat: bis **+50 %** bei 0 %. Der Schild kommt oben aufs Leben; das Leben muss nicht voll sein.
+- **Trombus – Schild nach Bedarf** (**ARC-Passive** seit 10.12.2026, neu gefasst; siehe Werteblatt)**:** Seine Schildgaben wirken stärker, je weiter die Integrität des Ziels unter **50 %** gesunken ist.
 
 **Aktiv und passiv [FEST]:** Aktive Fähigkeiten liegen **immer an der Waffe** (Waffenfähigkeit). Typ-Passiven sind passiv (Bedingungen, Auren, periodische Effekte, Verhalten).
 - **Passive und Waffenfähigkeit greifen ineinander** (z. B. Sniper: Passive „erster Schuss auf ein neues Ziel = Volltreffer“, Waffenfähigkeit „Präzisionsschuss“). Deshalb muss **jede Waffe eines Typs** (Signaturwaffe und alle Varianten) eine Fähigkeit haben, die mit der Typ-Passive zusammenspielt bzw. sie auslösen kann.
@@ -640,7 +640,10 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 **Typ Sustainer [FEST, 9.12.2026, Nutzer; Werte Platzhalter]** (erhaltend; Chlora, Trombus) – Typ-Passive **Feldversorgung:** Statt Gegner anzugreifen, kann ein Sustainer mit seinen Angriffen Verbündete um die **Hälfte des Schadens** reparieren.
 - **Wann:** Er heilt, wenn ein Verbündeter in Waffenreichweite mindestens so viel Leben verloren hat, wie der Heilschuss bringt (bei mehreren: geringste Integrität in %); sonst greift er Gegner an.
 - **Wie viel:** halber **Rohschaden** der Waffe × Power, **ohne** Verstärkungen (Blutrausch, Lastverteilung, Volltreffer …).
-- **Heilschüsse** tragen nichts mit: kein Element, keine Treffereffekte, keine Belastung; nur Reparatur (Leben). Schild statt Leben nur über eine ARC-Passive (z. B. Trombus).
+- **Die Schadensart der Waffe entscheidet, was ankommt [FEST, 10.12.2026, Nutzer]:** **kinetisch → Reparatur** (Leben), **Energie → Schildgabe** (Schild; Überschuss wird Overshield). Keine Sonderregel je ARC nötig.
+  - **[ENTWURF] Wann bei Energie:** Einem Verbündeten in Reichweite fehlt mindestens so viel **Schild** (bis zum Maximum), wie der Heilschuss bringt.
+  - **[OFFEN] Chlora** hat eine Energiewaffe (Photonenpistole) und gäbe damit ebenfalls Schild statt Leben; dann repariert kein Sustainer mehr Leben. Klären beim Durchgang von Chlora.
+- **Heilschüsse** tragen nichts mit: kein Element, keine Treffereffekte, keine Belastung; nur Reparatur bzw. Schildgabe.
 - **Puls:** Ein Heilschuss zählt als Angriff (Attackpuls) bzw. als eigener Treffer (Combatpuls).
 - Ideen für ARC-Passiven der Sustainer (vom Nutzer als passend markiert): Triage, Überschuss, Nachsorge.
 

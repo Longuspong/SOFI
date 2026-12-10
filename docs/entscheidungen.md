@@ -150,3 +150,12 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Typ-Passive der Sustainer soll allgemein sein; Triage/Überschuss/Nachsorge sind Ideen für ARC-Passiven | Typ-Passiven zu speziell sonst; eine periodische Heilung würde die Heil-Fähigkeiten nur verdoppeln (Nutzer) |
 | Typ **Sustainer**, Passive **Feldversorgung** (Angriffe heilen Verbündete um 50 % des Rohschadens, mit den Regeln in game-design 6) | allgemein, lesbar, Sustainer sind zwischen den Fähigkeiten nie untätig (Nutzer) |
 
+## 10.12.2026 – Trombus: Energie, Schild nach Bedarf
+
+| Entscheidung | Begründung |
+|---|---|
+| Feldversorgung: **Schadensart der Waffe entscheidet**, kinetisch → Reparatur (Leben), Energie → Schildgabe | keine Sonderregel je ARC nötig (Nutzer) |
+| Trombus bekommt eine **Energiewaffe** (zweite Ausnahme in Factory 10 neben Hysterio) | damit seine Heilschüsse Schild geben (Nutzer) |
+| Trombus: Signaturwaffe-Fähigkeit = großer Schild auf ein Ziel; Variante = kleiner Schild auf alle um ihn herum + 4 s mehr Lauftempo; Plattennieter (Rüstung) verworfen | Nutzer |
+| Trombus: ARC-Passive **Schild nach Bedarf** neu: Schildgaben stärker bei Zielen unter 50 % Integrität (bis +50 % bei 0 %, Platzhalter) | Nutzer |
+| Offen: Chlora (Energiewaffe) gäbe nach der neuen Regel ebenfalls Schild | beim Durchgang von Chlora klären |
