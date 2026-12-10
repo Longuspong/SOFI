@@ -15,7 +15,7 @@
 - **Feature-Freeze [FEST, 6.12.2026]:** Bis zum **Vertical Slice** (Tutorial bis Ende Akt 1 Solaria, Nothing Phone 2a mit ≥ 30 fps) keine neuen Systeme außer denen, die Akt 1 braucht. Neue Ideen in `docs/ideen.md`. Entscheidungen mit Begründung in `docs/entscheidungen.md`.
 - **Balancing:** Keine Balancing-Werte (Schaden, Leben, Fähigkeiten) eigenständig ändern; das macht der Nutzer selbst beim Durchgang aller ARCs (7.12.2026).
 - **Reihenfolge (Stand 9.12.2026):** 1. jeden ARC einzeln auf seine **Identität** durchgehen, 2. danach füllt der Nutzer die Excel-Werte (`docs/balancing/arc-werte-2026-12-07.xlsx`, nur seine Änderungen übernehmen), 3. erst dann **Upgrade-System** (game-design 3.2, story.md K11 – sind Ascension und Upgrade-System dasselbe?). Danach Umsetzung im Code, Fähigkeits-Animationen.
-- **Nächste Sitzung (Stand 9.12.2026): direkt mit Trombus weitermachen.**
+- **Nächste Sitzung (Stand 10.12.2026): mit dem verstärkenden Support-Typ weitermachen (Name + Typ-Passive), dann Rotor, Bloom.**
   - Aufbau jedes ARCs: Typ-Passive + **ARC-Passive** + Signaturwaffe und Waffenvariante mit je eigener aktiver Fähigkeit (game-design 5.2).
   - Fertig durchgegangen: alle **Frontliner** (Molok, Kingx, Tendril, Baobab) und alle **DPS** (Kaliber, Hysterio, Zenith, Flare). Ergebnisse in den Werteblättern und `docs/entscheidungen.md` (8./9.12.2026).
   - Supports: zwei Typen. **Sustainer** (Chlora, Trombus) mit Typ-Passive **Feldversorgung** ist fertig (game-design 6). Der **verstärkende Typ** (Rotor, Bloom) braucht noch Name und Typ-Passive (Vorschlag „Auftakt“, nicht entschieden; Typ-Passiven sollen allgemein sein).
