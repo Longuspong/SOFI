@@ -150,3 +150,77 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Typ-Passive der Sustainer soll allgemein sein; Triage/Überschuss/Nachsorge sind Ideen für ARC-Passiven | Typ-Passiven zu speziell sonst; eine periodische Heilung würde die Heil-Fähigkeiten nur verdoppeln (Nutzer) |
 | Typ **Sustainer**, Passive **Feldversorgung** (Angriffe heilen Verbündete um 50 % des Rohschadens, mit den Regeln in game-design 6) | allgemein, lesbar, Sustainer sind zwischen den Fähigkeiten nie untätig (Nutzer) |
 
+## 10.12.2026 – Trombus: Energie, Schild nach Bedarf
+
+| Entscheidung | Begründung |
+|---|---|
+| Feldversorgung: **Schadensart der Waffe entscheidet**, kinetisch → Reparatur (Leben), Energie → Schildgabe | keine Sonderregel je ARC nötig (Nutzer) |
+| Trombus bekommt eine **Energiewaffe** (zweite Ausnahme in Factory 10 neben Hysterio) | damit seine Heilschüsse Schild geben (Nutzer) |
+| Trombus: Signaturwaffe-Fähigkeit = großer Schild auf ein Ziel; Variante = kleiner Schild auf alle um ihn herum + 4 s mehr Lauftempo; Plattennieter (Rüstung) verworfen | Nutzer |
+| Trombus: ARC-Passive **Schild nach Bedarf** neu: Schildgaben stärker bei Zielen unter 50 % Integrität (bis +50 % bei 0 %, Platzhalter) | Nutzer |
+| Integrität = Leben + Schild zusammen in %; Abdichten behält +20 Shieldgate und wählt die geringste Integrität | Nutzer |
+| Trombus' Waffen: **Photonenpistole** (Einzelziel-Schild) und **Phasenschweißer** (Flächen-Schild, Fähigkeit **Funkenschirm**) | Nutzer |
+| Chlora bekommt eine **kinetische Waffe** (repariert Leben); Details beim Durchgang von Chlora | sonst repariert kein Sustainer Leben (Nutzer) |
+
+## 10.12.2026 – Chlora: kinetische Blütenwaffen
+
+| Entscheidung | Begründung |
+|---|---|
+| Chlora: ARC-Passive **Dreiblatt** (jede dritte Heilung wirkt doppelt) | Nutzer |
+| Beide Waffen kinetisch (Heilschüsse = Leben), Reichweite 2, Blütenwaffen | Nutzer |
+| Signaturwaffe: Fähigkeit Regeneration in der Fläche (viel Reparatur über Zeit); Variante: Burst-Heilung in der Fläche (relativ etwas weniger) | Wahl stetig ↔ sofort (Nutzer) |
+| Namen: **Samenschleuder** (Aussaat) und **Kapselwerfer** (Aufplatzen) | kinetisch klingende Blütenwaffen (Nutzer) |
+| ARC-Passive zählt **nur Fähigkeiten** (jede dritte wirkt doppelt, bei Flächen auf alle); Puls **Timepuls 5 s**; Reichweite 2 mit Schwäche Flächenschaden | Nutzer |
+
+## 10.12.2026 – Typ Enhancer, Teamgeist
+
+| Entscheidung | Begründung |
+|---|---|
+| Verstärkender Support-Typ heißt **Enhancer** (Rotor, Bloom) | Nutzer |
+| Typ-Passive **Teamgeist:** Buffs an andere erhält er zu 50 % selbst; bei Buffs, die er sich ohnehin gibt, stapelt sich der Anteil (30 % → 45 %) | allgemein, gilt für Attackspeed wie Puls (Nutzer) |
+| Rotor und Bloom: bisherige Typ-Passiven werden ihre **ARC-Passiven** (Aura +Attackspeed; Puls-Ladung) | Nutzer |
+| **Verwundbar stapelt:** +10 % erlittener Schaden je Stapel, max. 5; gilt für alle Quellen | mehrere Verwundbar-Quellen ergänzen sich (Nutzer) |
+| Rotor: **Schwungrad** (Nahkampf, kinetisch, Einzelschlag + 1 Stapel Verwundbar) und **Klingenrad** (Nahkampf, kinetisch, Rundumdrehung mit Leakage); Schnellnagler und Turbo ersetzt | Nutzer |
+| Teamgeist: 50 % **einmal**, nicht je gebufftem Verbündeten | sonst sofort am Deckel (Nutzer) |
+| Rotor: Attackpuls 6 für beide Waffen; Fähigkeiten **Zentrifugalschlag** und **Verwundumschlag** | Nutzer |
+| Bloom: Pollenwerfer bleibt, Timepuls 10 s, Fähigkeit **Verwelken** (Schaden + 50 % Puls weg, aufgerundet); Variante **Knollenmörser**, Timepuls 10 s, **Pulsieren** (Team +50 % Puls, 5 s +50 % Power) | Nutzer |
+
+## 10.12.2026 – Battleframes verworfen
+
+| Entscheidung | Begründung |
+|---|---|
+| **Keine Battleframes** mehr: jeder ARC bekommt die Werte, die zu ihm passen | Nutzer |
+| Material ist immer das der Fraktion (Factory 10 Legierung/Stahl, Solaris Holz/Pflanze) | Nutzer |
+| Individuelle Anpassung kommt über das **Upgrade-System** | Nutzer |
+| Offen: Baupläne/Recyceln, mehrfacher Besitz, Resonanzbonus, Morpher-Idee, Code (`frames.ts`), Galerie, Simulator | Folgen des Wegfalls |
+
+## 11.12.2026 – Bloom, Rotor, Folgen ohne Battleframes
+
+| Entscheidung | Begründung |
+|---|---|
+| Pulsieren: Radius 5 Felder, nicht auf Bloom selbst (er erhält nur den Teamgeist-Anteil); +50 % Power additiv zum Power-Faktor | Nutzer |
+| Rotor bekommt Frontliner-Support-Verhalten | Nahkampfwaffen (Nutzer) |
+| **Fang liefert Baupläne** für noch nicht gebaute ARCs; Rebond erhöht die Chance für den abgeschalteten ARC; **bauen** macht den ARC einsetzbar und upgradebar; **jeden ARC nur einmal besitzen**; Wrack, Reparieren und Umbau entfallen | ohne Battleframes kein Grund für Mehrfachbesitz (Nutzer) |
+| Recyceln liefert Ressourcen für Upgrade-System und Freischaltung der Waffenvariante | Nutzer |
+| Material und Farbe je Fraktion: F10 Fabrikstahl + schwarz-gelbe Absperrbanner; Solaris Chlorophyll-Grün + Blumen; Ferronova schwarzer Obsidian + Rot; Iskaria Diamantstahl hellblau–weiß + dunkelblauer Saphir | Nutzer |
+| Resonanzbonus verworfen; Morpher (Specialist) wechselt die Spielweise über die Waffenvariante | Nutzer |
+| Code-Anpassungen erst, wenn alles konzeptionell besprochen ist; dann Schritt für Schritt | Nutzer |
+| Doppelter Fang: Bauplan wird direkt beim Fang in einer Animation in Ressourcen aufgeteilt | kein Item-Ballast, jeder Fang bringt etwas (Nutzer) |
+| Waffen frei wechselbar; Upgrades bleiben an der Waffe, der Charger sitzt am ARC | Nutzer |
+| Story-Freischaltung: Akt 1 Fangen (inkl. Bauen), Akt 2 Waffen-Upgrades, Akt 3 Charger | löst Konflikt K5 (Nutzer) |
+| **Charger = Elementar-Anpassung** (am ARC, Ferronova); **Ascension** bei Iskaria; vorerst keine Upgrades direkt am ARC | Nutzer |
+| **Exploration-Areal Absturzstelle:** mit dem Story-Knoten Absturzstelle freigeschaltet; die übrigen F10-ARCs des Frachters laufen dort wild herum und sind fangbar | Molok-Kingx-Kombi u. Ä. schon in Akt 1 möglich, nicht erst bei Factory 10 (Nutzer) |
+| Exploration Absturzstelle öffnet erst nach dem Außenposten (Hinweis der Solaris); eigener Exploration-Knoten neben dem Story-Knoten; alle F10-ARCs inkl. Rotor | Nutzer |
+| **Grundwerte je ARC** (Integrität, Schild-Anteil, Rüstung, Recovery, Tempo, Power) festgelegt; F10 eher Leben/Rüstung, Solaris eher Schild; Supports etwa halb und halb; Tabellen in den Werteblättern, Excel-Blatt „ARCs je ARC“ | ersetzt die Battleframes (Nutzer) |
+| Debuffer (jetzt Suppressor): beides kombinieren, bestehende ARCs bekommen Blockade-Werkzeuge und es kommen höchstens 2 neue ARCs dazu (Feature-Freeze) | Sustainer sollen das Balancing nicht dominieren (Nutzer) |
+| Bloom: Verwelken legt zusätzlich 4 s Reparaturblockade an | Debuff-Werkzeug ohne neuen ARC (Nutzer) |
+| Neuer Support-Typ **Debuffer** (Arbeitsname), Typ-Passive **Nachwirkung** (Debuff springt nur beim **Tod** des Ziels mit halber Restdauer weiter) | Nutzer |
+| Zwei neue ARCs: **Saboto** (F10; Sperrnieter/Lockout, Störsender) und **Distolio** (Solaris; Saugdorn/Befall, Sporenwolke); Factory 10 und Solaris je 7 ARCs | höchstens 2 neue ARCs wegen Feature-Freeze (Nutzer) |
+| Distolio: ARC-Passive **Distelknospe** (läuft ein Debuff aus oder springt weiter, platzt kurz danach eine Knospe: Schaden + 40 Terra-Belastung) | Dornen-Richtung, Synergie mit Nachwirkung und Flare/Terra (Nutzer) |
+| Nachwirkung: Es springen **alle Debuffs, die ein Suppressor angelegt hat**, aber keine Debuffs von ARCs anderer Typen | Nutzer |
+| Typ-Name **Suppressor** (statt Arbeitsname „Debuffer“) | Gegenstück zum Enhancer, passt zu beiden Fraktionen (Nutzer) |
+| Saboto: Lockout Attackpuls 5, Störsender Timepuls 8 s mit Fähigkeit **Funkstille**, Kurzschluss −30 % Ladetempo, Grundwerte 1600/30 %/25/90/110/×1,00, Verhalten: hintere Reihe, Ziel bevorzugt der zuletzt reparierte Gegner; Modell Techniker-Bot mit Antenne | Vorschläge abgenommen (Nutzer) |
+| Distolio: Befall Attackpuls 5, Sporenwolke Timepuls 8 s mit Fähigkeit **Mehltau** (Radius 2, Buffs entfernen), Distelknospe bleibt am Boden, platzt nach 1,5 s in Radius 1; Grundwerte 1550/50 %/15/150/115/×1,00; Verhalten: hintere Reihe, Ziel bevorzugt der Gegner mit dem meisten Schild; Modell Distel-Bot mit violetten Blüten | Vorschläge abgenommen (Nutzer) |
+| Neue Mechanik **Buffs entfernen:** einmalig alle zeitlich begrenzten Buffs; Auren, Passiven und Schild bleiben | Vorschlag abgenommen (Nutzer) |
+| R8: Regel **Kill-Beteiligung** bestätigt (letzte 3 s getroffen oder Status angelegt, oder ≥ 25 % max. Integrität Schaden; Werte Platzhalter) | (a) belohnt Kingx im Getümmel, (b) hilft in langen Duellen (Nutzer) |
+| S9: Festhalten reicht als Abgrenzung zum Disruptor; vier Puls-Effekte (Festhalten, Kurzschluss, Verwelken, Puls-Störung) mit Zusammenspiel-Regel (Stillstand schlägt Verlangsamen, Verwelken immer sofort); Dornenpeitsche bleibt bei 3 s, im Simulator prüfen | Nutzer |
