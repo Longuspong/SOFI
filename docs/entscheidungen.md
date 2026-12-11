@@ -216,3 +216,4 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Bloom: Verwelken legt zusätzlich 4 s Reparaturblockade an | Debuff-Werkzeug ohne neuen ARC (Nutzer) |
 | Neuer Support-Typ **Debuffer** (Arbeitsname), Typ-Passive **Nachwirkung** (Debuff springt nur beim **Tod** des Ziels mit halber Restdauer weiter) | Nutzer |
 | Zwei neue ARCs: **Saboto** (F10; Sperrnieter/Lockout, Störsender) und **Distolio** (Solaris; Saugdorn/Befall, Sporenwolke); Factory 10 und Solaris je 7 ARCs | höchstens 2 neue ARCs wegen Feature-Freeze (Nutzer) |
+| Distolio: ARC-Passive **Distelknospe** (läuft ein Debuff aus oder springt weiter, platzt kurz danach eine Knospe: Schaden + 40 Terra-Belastung) | Dornen-Richtung, Synergie mit Nachwirkung und Flare/Terra (Nutzer) |
