@@ -209,3 +209,4 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Waffen frei wechselbar; Upgrades bleiben an der Waffe, der Charger sitzt am ARC | Nutzer |
 | Story-Freischaltung: Akt 1 Fangen (inkl. Bauen), Akt 2 Waffen-Upgrades, Akt 3 Charger | löst Konflikt K5 (Nutzer) |
 | **Charger = Elementar-Anpassung** (am ARC, Ferronova); **Ascension** bei Iskaria; vorerst keine Upgrades direkt am ARC | Nutzer |
+| **Exploration-Areal Absturzstelle:** mit dem Story-Knoten Absturzstelle freigeschaltet; die übrigen F10-ARCs des Frachters laufen dort wild herum und sind fangbar | Molok-Kingx-Kombi u. Ä. schon in Akt 1 möglich, nicht erst bei Factory 10 (Nutzer) |
