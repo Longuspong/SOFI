@@ -39,10 +39,11 @@
 | **Verschleiß** | **Wear** | Wilde ARCs starten mit weniger Leben (in %, Schild voll). Am Rand eines Areals hoch, im Kern 0. Wird vor dem Kampf angezeigt. | FEST (Werte PH) |
 | **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
 | **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |
-| **Zone** | **Zone** | Tiefe im Areal: Rand, Mitte, Tiefe, Kern. Tiefer = frischere, größere Rudel, mehr Beute. | FEST (Werte PH) |
+| **Zone** | **Zone** | Ring im runden Areal: Rand, Mitte, Tiefe, Kern (von außen nach innen). Tiefer = frischere, größere Rudel, mehr Beute. | FEST (Werte PH) |
+| **Abschnitt** | **Sector** | Stück eines Rings im Exploration-Areal mit eigenem Gelände (z. B. Lichtung, Flussaue, Felsgarten); nie zwei gleiche nebeneinander. | FEST (Namen Arbeitstitel) |
 | **Freier Flug** | **Free Flight** | Bewegung im Areal: Ziel antippen, das Schiff sucht den Weg um Barrieren und Reviere herum. Ersetzt das frühere Wegpunkt-Netz. | FEST |
 | **Barriere** | **Barrier** | Natürliches Hindernis im Areal: Bergkamm, Felswand, Fluss. Lenkt den Weg, kann nicht durchflogen werden. | ENTWURF |
-| **Pass** | **Pass** | Lücke in einem Bergkamm; einziger Weg in die nächste Zone, oft von einem Rudel bewacht. | ENTWURF |
+| **Pass** | **Pass** | Lücke in einem Bergring; einziger Weg in die nächste Zone, oft von einem Rudel bewacht. 3 / 2 / 1 Pässe von außen nach innen. | FEST |
 | **Engstelle** | **Choke Point** | Schmaler Durchgang (z. B. zwischen Fluss und Bergwand), den ein Rudel Rücken an Rücken versperrt: kämpfen oder woanders hin. | ENTWURF |
 | **Revier** | **Territory** | Bereich um ein unbesiegtes Rudel (≈ 3 Felder), durch den das Schiff nicht fliegt. | ENTWURF |
 | **Sichtweite** | **Sight Range** | Abstand (≈ 7,5 Felder), ab dem ein Rudel das Schiff bemerkt („!“ und Sichtkreis) und an der Leine heranrückt. Erreicht es das Schiff: sofort Kampf. | ENTWURF |
@@ -157,6 +158,7 @@
 | **Urbauplan** | – | Verworfen 7.12.2026 (Idee: der Spieler als Original-ARC). Vorgemerkt in ideen.md. | VERWORFEN |
 | **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Einsatzweise offen (story.md K7). | ENTWURF |
 | **Alpha-ARC** | **Alpha** | ARC in einem wilden Rudel mit voller Integrität, ggf. angepasst oder aufgestiegen; das Rudel agiert um ihn herum. Verhältnis zum **Anführer** offen (story.md K9). | ENTWURF |
+| **Rogue** | **Rogue** | Piraten und Söldner mit eigenen, geflickten Mutterschiffen; fangen wilde ARCs mit Netzen. Gegner in Schiffskämpfen. | ENTWURF |
 | **Syndikat** | **Syndicate** | Elite aus verschiedenen Fraktionen, die wilde ARCs für sich nutzt; nicht der Urheber der Verwilderung. | ENTWURF |
 | **Allianz** | **Alliance** | Bündnis gegen das Syndikat, angeführt von Ferronova. | ENTWURF |
 | **Autonomiesystem** | **Autonomy** | Endgame-Mechanik (Akt 5): mehr Autonomie macht ARCs stärker, aber unberechenbarer. | OFFEN |

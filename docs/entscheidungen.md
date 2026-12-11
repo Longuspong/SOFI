@@ -150,3 +150,17 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Typ-Passive der Sustainer soll allgemein sein; Triage/Überschuss/Nachsorge sind Ideen für ARC-Passiven | Typ-Passiven zu speziell sonst; eine periodische Heilung würde die Heil-Fähigkeiten nur verdoppeln (Nutzer) |
 | Typ **Sustainer**, Passive **Feldversorgung** (Angriffe heilen Verbündete um 50 % des Rohschadens, mit den Regeln in game-design 6) | allgemein, lesbar, Sustainer sind zwischen den Fähigkeiten nie untätig (Nutzer) |
 
+## 11.12.2026 – Art-Form Akt 1: Mutterschiffe, Exploration, Akt-Karte
+
+| Entscheidung | Begründung |
+|---|---|
+| Exploration-Areale sind **runde, schwebende Inseln**: Einstieg am äußeren Ring, nach innen schwerer (ersetzt Zonen von unten nach oben, game-design 3.1) | Wunsch des Nutzers; Spirale durch die Pässe gibt echte Wegwahl |
+| Pässe **3 / 2 / 1** von außen nach innen | Rand offen, Kern ein einziger Zugang |
+| **Abschnitte** je Ringstück aus vorhandenen Bausteinen, nie zwei gleiche nebeneinander; Kern-Typ je Areal; freie Plätze für spätere Events, Strukturen, Freundschafts-/Rogue-Kämpfe und Rätsel | jede Exploration anders, ohne neues System (Feature-Freeze) |
+| Weiche Übergänge, Insel groß gegen das Schiff, spitze Berge im Boden | Rückmeldung des Nutzers zu den 3D-Entwürfen |
+| Mutterschiff des Monarc („Kiel“), drei Solaris- und drei Rogue-Mutterschiffe als parametrische 3D-Modelle aus dem ARC-Baukasten (`src/render/ships`) | Stil wie die ARCs; Entwürfe im Design-Canvas abgenommen |
+| Rogue in Akt 1: **Harpunier** = Schiffskampf auf dem Weg nach Hegrakolios, **Söldnerträger** = nur gesehen, Hinweis auf das Syndikat, **Schrottkutter** = Kulisse | passt zur Skizze (Akt 1, Punkte 5 und 6) |
+| Akt-Karte Solaria von unten (Absturz) nach oben (Höhle), Exploration-Zugänge seitlich, offen ab dem Außenposten | Lage der Zugänge vom Nutzer bestätigt |
+| Alle Namen (Schiffe, Abschnitte, Orte) sind **Arbeitstitel**; Spieltexte englisch | Nutzer |
+| Der Spielcode nutzt vorerst weiter die alten Areal-Karten und Modelle; die neuen liegen als Generatoren und Viewer bereit | Umsetzung im Spiel später (Nutzer) |
+
