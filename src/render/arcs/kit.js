@@ -42,6 +42,9 @@ function newell(pts) {
 /* Werkstoff der Panzerung (Stilfassung 2): Flächen in der Rumpffarbe bekommen einen Werkstoff-Code
    0 = keiner (Metall), 1 = Stein, 2 = Holz, 3 = Onyx (durchscheinend wie Phase) */
 let MAT_HULL = null, MAT_CODE = 0;
+/* Mutterschiffe: mehrere Werkstoffe in einem Modell (Farbe → Code). null = aus. */
+let MAT_MAP = null;
+export const setMaterialMap = (map) => { MAT_MAP = map; };
 export class Soup {
   constructor() { this.P = []; this.N = []; this.O = []; this.C = []; this.E = []; this.Mt = []; this.L = []; this.tris = 0; this.lk = new Set(); }
   add(shape, m = new THREE.Matrix4()) {
@@ -62,7 +65,7 @@ export class Soup {
       for (let i = 1; i < pts.length - 1; i++) {
         for (const v of [pts[0], pts[i], pts[i + 1]]) {
           this.P.push(v.x, v.y, v.z); this.N.push(n.x, n.y, n.z);
-          this.C.push(p.col.r, p.col.g, p.col.b); this.E.push(p.emit); this.Mt.push(p.col === MAT_HULL ? MAT_CODE : 0);
+          this.C.push(p.col.r, p.col.g, p.col.b); this.E.push(p.emit); this.Mt.push(p.col === MAT_HULL ? MAT_CODE : (MAT_MAP && MAT_MAP.get(p.col)) || 0);
           const o = shape.outline === false ? V(0, 0, 0) : sm.get(key(v)).clone().normalize();
           this.O.push(o.x, o.y, o.z);
         }
