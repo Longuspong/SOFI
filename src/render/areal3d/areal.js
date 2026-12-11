@@ -41,8 +41,8 @@ export const AREALE = {
 const SOL_ARCS = ['sol-baobab', 'sol-tendril', 'sol-flare', 'sol-chlora', 'sol-bloom', 'sol-zenith'];
 const FRAMES = ['heavy', 'balanced', 'assault'];
 
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function noise2(seed) {
+export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+export function noise2(seed) {
   const R = rng(seed), P = [...Array(256).keys()].map(() => R());
   const h = (x, z) => P[((x * 73856093) ^ (z * 19349663)) & 255];
   const sm = t => t * t * (3 - 2 * t);
@@ -107,6 +107,43 @@ export function planAreal(seed, arealKey = 'lichtung') {
   return { seed, areal: arealKey, A, RAD, radii, ringR, center, polar, zoneOf, at, passes, inPass, sectors, sectionAt, entry, entryA, river, packs, finds, slots, coreType: A.core };
 }
 
+/* Probe-Inseln für die Abschnitt-Tafel: ein Abschnitt oder ein Kern als kleine Insel,
+   gebaut mit demselben buildAreal. Typische Belegung je Abschnitt (Platzhalter). */
+export const PROBES = {
+  L: { size: 2, roam: true, finds: ['scrap', 'cache'] },
+  F: { size: 2, river: true, finds: ['cache'] },
+  X: { size: 1, finds: ['scrap', 'scrap', 'scrap'] },
+  R: { size: 2, finds: ['ore', 'ore'] },
+  W: { size: 3, finds: ['cache'] },
+  S: { size: 3, finds: ['cache', 'ore'] },
+  baumkrone: { core: true }, kristallsenke: { core: true }, wrackfeld: { core: true },
+};
+export function planSection(key, seed = 3) {
+  const pr = PROBES[key], R = rng(seed * 104729 + key.length * 17), RAD = 13;
+  const wob = (() => { const ph = [R() * 6.3, R() * 6.3], am = [.05, .03]; return a => 1 + am[0] * Math.sin(2 * a + ph[0]) + am[1] * Math.sin(3 * a + ph[1]); })();
+  const radii = [1, 0, 0, 0];
+  const ringR = (k, a) => (k === 0 ? RAD * wob(a) : 0);
+  const center = () => ({ x: 0, z: 0 });
+  const polar = (x, z) => ({ a: Math.atan2(z, x), r: Math.hypot(x, z) });
+  const zoneOf = (x, z) => (Math.hypot(x, z) < ringR(0, Math.atan2(z, x)) ? 0 : -1);
+  const at = (k, a, f) => { const r = ringR(0, a) * f; return { x: Math.cos(a) * r, z: Math.sin(a) * r }; };
+  const sec = pr.core ? 'K' : key;
+  const river = pr.river ? [...Array(9).keys()].map(i => { const u = i / 8; return { x: -14 + u * 28, z: Math.sin(u * 3.2) * 2.2 - 1 }; }) : [];
+  const packs = [], finds = [];
+  if (pr.core) {
+    packs.push({ x: 3.5, z: 0, zone: 3, size: 3, core: true, seed: seed * 7 + 1 });
+  } else {
+    packs.push({ x: -2.5, z: 4.5, zone: 1, size: pr.size, roam: !!pr.roam, seed: seed * 7 + 2 });
+    pr.finds.forEach((kind, i) => { const a = 2.4 + i * 1.5; finds.push({ x: Math.cos(a) * 7, z: Math.sin(a) * 7 - 1, zone: 1, kind, big: i === 0 && kind === 'cache' }); });
+  }
+  for (const p of packs) { const r = rng(p.seed); const first = SOL_ARCS[Math.floor(r() * SOL_ARCS.length)]; p.arcs = [...Array(p.size).keys()].map((i) => ({ id: i && r() < .5 ? SOL_ARCS[Math.floor(r() * SOL_ARCS.length)] : first, frame: FRAMES[Math.floor(r() * 3)] })); }
+  return {
+    seed, areal: null, A: null, RAD, radii, ringR, center, polar, zoneOf, at,
+    passes: [[], [], []], inPass: () => true, sectors: [], sectionAt: (x, z) => (zoneOf(x, z) < 0 ? null : pr.core && Math.hypot(x, z) > 6.5 ? 'L' : sec),
+    entry: null, entryA: 0, river, packs, finds, slots: [], coreType: pr.core ? key : null,
+  };
+}
+
 /** Höhe: sanfte Hügel, Bergringe außerhalb der Pässe, innen jede Zone eine Stufe höher */
 function heightFn(P, seed) {
   const n = noise2(seed);
@@ -139,7 +176,9 @@ export function buildAreal(P, o = {}) {
       arcs.push({ m, x: p.x + ox, z: p.z + oz, s: (lead ? 1.3 : 1) * (p.core ? 1.2 : 1), yaw: r() * 6.3 });
     });
   }
-  const ship = buildShip(SHIPS.kiel, { lod: 1 });
+  const ship = P.entry ? buildShip(SHIPS.kiel, { lod: 1 }) : null;
+  // Wrackfeld: ein altes F10-Mutterschiff, halb versunken (Modell der Kiel im Zustand Bruchlandung)
+  const wreck = P.coreType === 'wrackfeld' ? buildShip(SHIPS.kiel, { lod: D ? 0 : 1, state: 'damaged' }) : null;
   setDetail(D); setMaterialMap(new Map([[S.wood, 2], [S.woodDark, 2], [TERRAIN.cliffDark, 1]]));
   const toon = makeToonMaterial({ gloss: 0, phase: 0 }), toonGloss = makeToonMaterial({ gloss: .6, phase: 0 });
   const H = heightFn(P, P.seed), R = rng(P.seed * 31 + 7);
@@ -216,8 +255,8 @@ export function buildAreal(P, o = {}) {
   for (let x = -P.RAD; x < P.RAD; x += step) for (let z = -P.RAD; z < P.RAD; z += step) {
     const px = x + (R() - .5) * step * .9, pz = z + (R() - .5) * step * .9, s = P.sectionAt(px, pz);
     if (!s || s === 'K') continue;
-    if (Math.hypot(px - P.entry.x, pz - P.entry.z) < 5) continue;
-    let ridge = false; for (let r = 1; r <= 3; r++) { const p = P.polar(px, pz, r); if (Math.abs(p.r - P.ringR(r, p.a)) < 2.6) ridge = true; }
+    if (P.entry && Math.hypot(px - P.entry.x, pz - P.entry.z) < 5) continue;
+    let ridge = false; for (let r = 1; r <= 3; r++) { if (!P.radii[r]) continue; const p = P.polar(px, pz, r); if (Math.abs(p.r - P.ringR(r, p.a)) < 2.6) ridge = true; }
     if (ridge || [...P.packs, ...P.finds, ...P.slots].some(o => Math.hypot(o.x - px, o.z - pz) < 3)) continue;
     if (P.river.some(q => Math.hypot(q.x - px, q.z - pz) < 2.4)) continue;
     const u = R();
@@ -244,7 +283,8 @@ export function buildAreal(P, o = {}) {
 
   /* --- Kern: Typ je Areal, Leuchtsäule, Kern-Rudel --- */
   const cc = P.center(3), cy = H(cc.x, cc.z);
-  if (P.coreType === 'baumkrone') {
+  if (!P.coreType) { /* Probe eines Abschnitts: kein Kern */ }
+  else if (P.coreType === 'baumkrone') {
     soups.flora.add(prism({ r: 1.5, r2: .9, h: 8, n: 9, col: S.woodDark, c: .1 }), M([cc.x, cy + 4, cc.z]));
     for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; cable(soups.flora, [[cc.x + Math.cos(a) * 1.2, cy + 1.5, cc.z + Math.sin(a) * 1.2], [cc.x + Math.cos(a) * 2.8, cy + .6, cc.z + Math.sin(a) * 2.8], [cc.x + Math.cos(a) * 4, cy, cc.z + Math.sin(a) * 4]], .35, S.woodDark); }
     for (const [dy, r, c] of [[7.5, 4.2, S.leafDark], [9.2, 3.4, S.leaf], [10.6, 2.2, S.leafLight]]) soups.flora.add(lathe({ prof: [[0, -.6], [r, 0], [r * .8, .9], [0, 1.4]], n: 9, col: c }), M([cc.x, cy + dy, cc.z]));
@@ -252,14 +292,11 @@ export function buildAreal(P, o = {}) {
     soups.props.add(torus(4.2, 5.4, .8, TERRAIN.cliff, { n: 12 }), M([cc.x, cy + .2, cc.z]));
     for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, r = 1.2 + (k % 3) * 1.1; crystal(cc.x + Math.cos(a) * r, cc.z + Math.sin(a) * r, k % 2 ? PAL.electro : PAL.light, 1.8); }
   } else {
-    const wm = M([cc.x - 1, cy + .6, cc.z], [.25, .7, .18]);
-    soups.props.add(block({ w: 3.2, h: 2.2, d: 9, tw: .85, col: S.f10Steel, c: .2 }), wm);
-    soups.props.add(block({ w: 2.2, h: 1.6, d: 3, col: S.f10Hull, c: .15 }), wm.clone().multiply(M([0, 1.6, -1.5], [0, 0, .2])));
-    for (let k = 0; k < 4; k++) soups.props.add(prism({ r: .5, h: 1.2, n: 6, col: PAL.recess }), wm.clone().multiply(M([-1 + k * .7, 0, -4.8], [Math.PI / 2, 0, 0])));
+    for (let k = 0; k < 5; k++) { const a = k * 1.3; scrapPile(cc.x + Math.cos(a) * 4.2, cc.z + Math.sin(a) * 4.2, .7); }
     for (let k = 0; k < 6; k++) tree(cc.x + Math.cos(k) * 5, cc.z + Math.sin(k) * 5, 1.1);
   }
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 30, 8, 1, true), new THREE.MeshBasicMaterial({ color: PAL.ready, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide }));
-  pillar.position.set(cc.x + 3.5, cy + 15, cc.z); root.add(pillar);
+  pillar.position.set(cc.x + 3.5, cy + 15, cc.z); if (P.coreType) root.add(pillar);
 
   /* --- Alles zusammensetzen --- */
   const add = (soup, mat, shadow = false) => { const g = new THREE.Group(); finalize(soup, g, { mat, shadow }); root.add(g); return g; };
@@ -267,8 +304,14 @@ export function buildAreal(P, o = {}) {
   const lg = new THREE.Mesh(lineGeometry(lines), lineMaterial(PAL.ink, 2)); lg.frustumCulled = false; root.add(lg);
   setMaterialMap(null); setDetail(true);
   for (const a of arcs) { a.m.position.set(a.x, H(a.x, a.z), a.z); a.m.scale.setScalar(a.s); a.m.rotation.y = a.yaw; root.add(a.m); }
-  const sy = H(P.entry.x, P.entry.z);
-  ship.root.scale.setScalar(.55); ship.root.position.set(P.entry.x, sy, P.entry.z); ship.root.rotation.y = Math.atan2(-P.entry.x, -P.entry.z); root.add(ship.root);
+  if (wreck) {
+    if (wreck.ring) wreck.ring.visible = false;
+    wreck.root.scale.setScalar(1.25); wreck.root.position.set(cc.x - 1.5, cy - 1.6, cc.z - .5); wreck.root.rotation.set(.16, .9, .26); root.add(wreck.root);
+  }
+  if (ship) {
+    const sy = H(P.entry.x, P.entry.z);
+    ship.root.scale.setScalar(.55); ship.root.position.set(P.entry.x, sy, P.entry.z); ship.root.rotation.y = Math.atan2(-P.entry.x, -P.entry.z); root.add(ship.root);
+  }
   const tris = Object.values(soups).reduce((n, s) => n + s.tris, 0);
-  return { root, tris, update: (t, dt) => { ship.update(t, dt); pillar.material.opacity = .22 + .08 * Math.sin(t * 2); } };
+  return { root, tris, update: (t, dt) => { ship && ship.update(t, dt); pillar.material.opacity = .22 + .08 * Math.sin(t * 2); } };
 }
