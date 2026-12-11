@@ -1,5 +1,21 @@
 # Werteblätter Solaris (MVP)
 
+> **Battleframes [VERWORFEN, 10.12.2026]:** Jeder ARC hat eigene Grundwerte (Tabelle unten). Die Battleframe-Tabellen weiter unten sind **alter Stand und gelten nicht mehr**. Material = Material der Fraktion.
+
+## Grundwerte je ARC [FEST, 11.12.2026, Nutzer; Feinwerte im Excel]
+
+Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte liegen in der alten Spanne Heavy ↔ Assault (kein Power-Creep). Recovery folgt dem Schild-Anteil (20 % → 65, 40 % → 100, 60 % → 200, dazwischen gerundet). Rüstung wirkt nur aufs Leben.
+
+| ARC | Typ | Integrität | Leben | Schild | Schild-Anteil | Rüstung | Recovery | Tempo | Power |
+|---|---|---|---|---|---|---|---|---|---|
+| **Baobab** | Bastion | 2700 | 1350 | 1350 | 50 % | 30 | 150 | 90 | ×1,00 |
+| **Tendril** | Warden | 2300 | 1380 | 920 | 40 % | 25 | 100 | 115 | ×1,00 |
+| **Zenith** | Heliostat | 1000 | 500 | 500 | 50 % | 10 | 150 | 120 | ×1,00 |
+| **Flare** | Conduit | 850 | 382 | 468 | 55 % | 5 | 175 | 125 | ×1,05 |
+| **Chlora** | Sustainer | 1750 | 875 | 875 | 50 % | 15 | 150 | 115 | ×1,00 |
+| **Bloom** | Enhancer | 1700 | 765 | 935 | 55 % | 15 | 175 | 115 | ×1,00 |
+| **Distolio** | Suppressor | 1550 | 775 | 775 | 50 % | 15 | 150 | 115 | ×1,00 |
+
 > **[ENTWURF]** Die sechs Solaris-ARCs des MVP (Auswahl [FEST], Kap. 10). Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Aufbau und Regeln wie in `werteblaetter-factory10.md`. Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
 > **Schadensfaktor [FEST, 5.12.2026]:** Alle Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden in der Simulation einheitlich mit **×1,2** gerechnet (`DAMAGE_SCALE_PM` in `src/data/frames.ts`).
@@ -19,8 +35,9 @@
 | **Tendril** | Warden | Frontliner | Rankenhaken (Variante: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
 | **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (Variante: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
 | **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (Variante: Erdungsstab, Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
-| **Chlora** | Medic | Support | Photonenpistole | Energie | Attackpuls 5 | Photosynthese (Reparatur ×1,5, sofort) |
-| **Bloom** | Pulsar | Support | Pollenwerfer | kinetisch | Attackpuls 6 | Erblühen (Puls-Ladung sofort) |
+| **Chlora** | Sustainer | Support | Samenschleuder (Variante: Kapselwerfer) | kinetisch | Timepuls 5 s | Aussaat (Regeneration in der Fläche; Variante: Aufplatzen, Burst-Heilung in der Fläche) |
+| **Bloom** | Enhancer | Support | Pollenwerfer (Variante: Knollenmörser) | kinetisch | Timepuls 10 s | Verwelken (Schaden + −50 % Puls am Ziel; Variante: Pulsieren, Team +50 % Puls und +50 % Power) |
+| **Distolio** | Suppressor | Support | Saugdorn (Variante: Sporenwolke) | Energie | Attackpuls 5 (Variante Timepuls 8 s) | Befall (EMP am Einzelziel; Variante: Mehltau, Buffs entfernen in der Fläche) |
 
 **Mischung:** 4 Energie, 2 kinetisch. Solaris spielt damit gegen Rüstung (Heavy) stark, gegen hohe Schilde schwächer (Matrix 4.1). Kinetik bei Tendril und Bloom sorgt dafür, dass Schilde nicht alles abfangen.
 
@@ -33,7 +50,7 @@
 - Verhalten: stellt sich zwischen Gegner und Backline.
 - Körper: sehr breit, stammartiger Rumpf, Beine wie Wurzelfüße. Typ-Aufbau: Blätterkrone als Schulterschirm. Anbaupunkt: **linker Arm**. Kollisionskreis groß.
 
-**Battleframes** (Frontliner, ähnlich Molok)
+**Battleframes – alter Stand, verworfen** (Frontliner, ähnlich Molok)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -63,7 +80,7 @@
 - Verhalten: sucht bevorzugt den gefährlichsten Nahkämpfer; gibt es keinen erreichbaren, den gefährlichsten Gegner überhaupt.
 - Körper: schlank und lang, gebogene Haltung. Typ-Aufbau: Rankenbündel am Rücken. Anbaupunkt: **rechter Arm**. Kollisionskreis mittel.
 
-**Battleframes** (Frontliner: beweglicher als Baobab)
+**Battleframes – alter Stand, verworfen** (Frontliner: beweglicher als Baobab)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -77,7 +94,7 @@
 - Fähigkeit **Einholen:** zieht den gefährlichsten gegnerischen Nahkämpfer (sonst den gefährlichsten Gegner, z. B. einen Fernkämpfer aus der Backline) bis zu 3 Felder zu sich heran (Pull) und **provoziert ihn 3 s**. Er greift den Warden an → Bindung greift für den Partner.
 - Modul: lange Ranke mit Hakenspitze am Arm.
 - **Waffenvariante „Dornenpeitsche“ [FEST, 9.12.2026, Nutzer]:** Fähigkeit trifft **alle Gegner in 3 Feldern** und legt **Verwundbar** an; kein Ziehen, **keine Provokation**. Passt zum Tentakel-Look. Wahl: **Heranholen und Binden** (Rankenhaken) **oder Flächen-Markieren** (Dornenpeitsche).
-- **ARC-Passive Festhalten [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Gegner, den Tendril mit einer **Fähigkeit** trifft (Einholen oder Dornenpeitsche), sammelt **3 s lang keinen Puls** (Attack- und Combatpuls zählen nicht, Timepuls steht still). Antwort auf Fernkampf- und Fähigkeiten-Squads. Abgrenzung zum Disruptor (Puls-Störung zieht Fortschritt ab; Festhalten hält ihn nur an) **[OFFEN]** S9.
+- **ARC-Passive Festhalten [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Gegner, den Tendril mit einer **Fähigkeit** trifft (Einholen oder Dornenpeitsche), sammelt **3 s lang keinen Puls** (Attack- und Combatpuls zählen nicht, Timepuls steht still). Antwort auf Fernkampf- und Fähigkeiten-Squads. Abgrenzung zum Disruptor (Puls-Störung zieht Fortschritt ab; Festhalten hält ihn nur an) **geklärt** (S9, 11.12.2026): reicht. Zusammenspiel mit Kurzschluss und Verwelken: game-design 5.4 „Puls-Effekte auf Gegner“. Mit der Dornenpeitsche (alle Gegner in 3 Feldern, ca. 37 % Stillstand bei Fähigkeit alle ~8 s) **bleibt es bei 3 s**; im Kampfsimulator gegen Fähigkeiten-Squads prüfen. Fallback, falls zu stark: halbe Dauer (1,5 s) mit der Dornenpeitsche (Entscheidung Nutzer).
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Tendril“) – schlank, lang, gebogene Haltung, Rankenbündel im Köcher am Rücken; Rankenhaken am rechten Arm fliegt an der Ranke zum Ziel; Einholen zieht den hinteren Gegner heran und zeigt die Provokation als Marke; Bindung als Linie zum Partner.
 
 **Stärke:** fängt Dives und Berserker ab, Kombo mit dem Partner; holt gegen Fernkampf-Squads Backliner nach vorn. **Schwäche:** Fernkampf-Squads (Reichweite 2, wenig Wirkung zwischen den Pulls); Pull ohne Partner bringt wenig.
@@ -91,7 +108,7 @@
 - Verhalten: Zielwahl Ziel mit der meisten max. Integrität; wechselt nur bei Neubewertung.
 - Körper: humanoid, aufrecht. Typ-Aufbau: Spiegel-/Kollektorscheibe hinter dem Kopf (glüht mit dem Aufheizen). Anbaupunkt: **beide Hände** (Zweihandmodul).
 
-**Battleframes** (DPS)
+**Battleframes – alter Stand, verworfen** (DPS)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -120,7 +137,7 @@
 - Verhalten: Ziel mit den meisten Gegnern in Sprungweite.
 - Körper: humanoid, leicht. Typ-Aufbau: Spulenkranz auf den Schultern. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Battleframes** (DPS, eigene Werte: Schaden kommt über die Fähigkeit, darum mehr Power-Spanne, weniger Integrität)
+**Battleframes – alter Stand, verworfen** (DPS, eigene Werte: Schaden kommt über die Fähigkeit, darum mehr Power-Spanne, weniger Integrität)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -143,14 +160,14 @@
 
 ---
 
-## Chlora – Medic (Support)
+## Chlora – Sustainer (Support)
 
-**Typ Medic**
-- Passive: repariert periodisch den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird kleiner Schild. Wert: alle **4 s** **60 Reparatur** (Power).
+**Typ Sustainer [FEST, 9.12.2026]** (früher Medic; die periodische Reparatur alle 4 s entfällt)
+- Passive **Feldversorgung** (game-design 6): Angriffe können statt Gegnern Verbündete um die Hälfte des Rohschadens reparieren. Ihre Waffen sind **kinetisch** → Heilschüsse geben **Leben** (10.12.2026).
 - Verhalten: bleibt hinter der Frontlinie, in Reichweite der meisten Verbündeten.
 - Körper: humanoid, kompakt. Typ-Aufbau: Blattfächer am Rücken. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Battleframes** (Support, wie Trombus)
+**Battleframes – alter Stand, verworfen** (Support, wie Trombus)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -159,25 +176,32 @@
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**Signaturwaffe „Photonenpistole“**
-- Energie · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
-- Puls: **Attackpuls 5**
-- Fähigkeit **Photosynthese:** löst die Passive sofort mit **1,5-facher Menge** aus (90 Reparatur).
-- Modul: kleine Pistole mit Lichtkristall.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken (Leuchtstreifen zählen die 4 s herunter), Photonenpistole mit Lichtkristall; Reparatur als Bogenstrahl mit kleinem Schild, Photosynthese öffnet den Fächer.
+**ARC-Passive „Dreiblatt“ [FEST, 10.12.2026, Nutzer]:** **Jede dritte Heilung wirkt doppelt.** Als Heilung zählen **nur ihre Fähigkeiten** (keine Heilschüsse): Jeder dritte Einsatz der Fähigkeit wirkt doppelt, bei Flächen auf alle Getroffenen (10.12.2026).
 
-**Stärke:** lange Kämpfe, verteilter Schaden. **Schwäche:** Burst, Reparaturblockade.
+**Beide Waffen [FEST, 10.12.2026]:** kinetisch · **Reichweite 2** · eine Art **Blütenwaffe** (Solaris-Optik). **Puls: Timepuls 5 s** (beide Waffen, 10.12.2026). *Alter Stand: Photonenpistole (Energie, Reichweite 3, Attackspeed 100, 30 Schaden, Attackpuls 5) – ging an Trombus.*
+
+**Signaturwaffe „Samenschleuder“** [Name FEST, 10.12.2026]
+- kinetisch · Reichweite 2 · übrige Werte offen (Nutzer)
+- Fähigkeit **Aussaat:** Samen landen im Umkreis, keimen und geben **Regeneration in der Fläche**, Leben über Zeit für Verbündete im Umkreis; **viel Reparatur** insgesamt.
+
+**Waffenvariante „Kapselwerfer“** [Name FEST, 10.12.2026]
+- kinetisch · Reichweite 2
+- Fähigkeit **Aufplatzen:** eine Samenkapsel schlägt ein und platzt; **Burst-Heilung in der Fläche**, sofort; insgesamt **etwas weniger** als die Regeneration (relativ).
+
+- Referenzmodell **[FEST, Look abgenommen; Waffe veraltet]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken; die Photonenpistole muss durch Samenschleuder bzw. Kapselwerfer ersetzt werden.
+
+**Stärke:** lange Kämpfe, verteilter Schaden, Gruppen. **Schwäche:** Burst, Reparaturblockade, Flächenschaden (steht mit Reichweite 2 näher an der Front).
 
 ---
 
-## Bloom – Pulsar (Support)
+## Bloom – Enhancer (Support)
 
-**Typ Pulsar**
-- Passive: lädt regelmäßig den Puls von Verbündeten in der Nähe. Wert: alle **6 s** Puls-Ladung für Verbündete im **Radius 3**, **Bloom selbst eingeschlossen**: Attackpuls +1, Timepuls −1 s, Combatpuls +10.
+**Typ Enhancer [FEST, 10.12.2026]** – Typ-Passive **Teamgeist** (game-design 6).
+- **ARC-Passive [FEST, 10.12.2026]** (bisher Typ-Passive Pulsar): lädt regelmäßig den Puls von Verbündeten in der Nähe. Wert: alle **6 s** Puls-Ladung für Verbündete im **Radius 3**, **Bloom selbst eingeschlossen**: Attackpuls +1, Timepuls −1 s, Combatpuls +10.
 - Verhalten: hält sich in der Mitte des eigenen Squads.
 - Körper: rundlich, Blütenform. Typ-Aufbau: Blütenkelch auf dem Rücken (öffnet sich beim Laden). Anbaupunkt: **rechte Hand**.
 
-**Battleframes** (Support)
+**Battleframes – alter Stand, verworfen** (Support)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -186,14 +210,38 @@
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**Signaturwaffe „Pollenwerfer“**
+**Signaturwaffe „Pollenwerfer“** [bleibt, 10.12.2026]
 - kinetisch · Bolzen · Reichweite 3 · Attackspeed 120 · 25 Schaden (= 30/s)
-- Puls: **Attackpuls 6**
-- Fähigkeit **Erblühen:** löst die Passive sofort aus (Timer der Passive läuft weiter).
+- Puls: **Timepuls 10 s** (vorher Attackpuls 6)
+- Fähigkeit **Verwelken [FEST, 10.12.2026, Nutzer]:** Schaden an **einem einzelnen Gegner** und nimmt ihm **50 % seines Pulses** (bei Attackpuls: Segmente, **aufgerundet**; bei Timepuls/Combatpuls: 50 % des Fortschritts). Ersetzt Erblühen. **Legt zusätzlich 4 s Reparaturblockade an** [FEST, 11.12.2026, Nutzer].
 - Modul: kurzer Werfer mit Kapselmagazin.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Bloom“) – rundlich, Blütenkelch auf dem Rücken öffnet sich über die 6 s; Pollenwerfer mit Kapselmagazin (6 Kapseln = Attackpuls) schießt im Bogen; Puls-Ladung als Welle im Radius 3 (Bodenring).
+- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Bloom“) – rundlich, Blütenkelch auf dem Rücken öffnet sich über die 6 s; Pollenwerfer mit Kapselmagazin schießt im Bogen; Puls-Ladung als Welle im Radius 3 (Bodenring).
+
+**Waffenvariante „Knollenmörser“ [FEST, 10.12.2026, Nutzer]**
+- Puls: **Timepuls 10 s**; übrige Werte offen
+- Fähigkeit **Pulsieren:** schlägt auf den Boden; **Verbündete im Radius 5** erhalten **50 % Puls** und **5 s lang +50 % Power**. Wirkt auf alle Verbündeten im **Radius 5 Felder**, **nicht auf Bloom selbst**; Bloom erhält nur den Teamgeist-Anteil (**25 % Puls, +25 % Power**). +50 % Power wird zum Power-Faktor **addiert** (×1,0 → ×1,5) (11.12.2026).
 
 **Stärke:** Squads mit starken Fähigkeiten (Flare, Zenith, Baobab). **Schwäche:** Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen).
+
+---
+
+## Distolio – Suppressor (Support) [NEU, 11.12.2026; Richtung FEST, Werte offen]
+
+**Typ Suppressor** – Typ-Passive **Nachwirkung** (game-design 6).
+- **ARC-Passive „Distelknospe“ [FEST, 11.12.2026, Nutzer; Name ENTWURF, Werte offen]:** **Läuft einer seiner Debuffs aus oder springt er weiter** (Nachwirkung beim Tod), entsteht am Ziel eine kleine **Distelknospe**. Sie **platzt nach kurzer Zeit** auf, macht **Schaden** und legt **40 Elementarbelastung Terra** an.
+  - **Details [FEST, 11.12.2026, Nutzer; Schaden Platzhalter]:** Die Knospe **bleibt am Boden** an der Stelle, wo der Debuff endete (auch wenn das Ziel tot ist), **platzt nach 1,5 s** auf und trifft alle Gegner in **Radius 1** (Schaden + 40 Terra-Belastung). Schadenshöhe: Excel (Nutzer). Die Knospe ist ein **neues Objekt im Kampf** (verzögerte Explosion).
+- Idee: Distel/Schmarotzerpflanze. Kontert **Schilde** (Trombus, Solaris allgemein). Fangbar in den Solaris-Arealen.
+- **Grundwerte [11.12.2026, Platzhalter, Nutzer abgenommen]:** Integrität 1550 (50 % Schild → 775 Leben / 775 Schild), Rüstung 15, Recovery 150, Tempo 115, Power ×1,00.
+- **Verhalten [FEST, 11.12.2026]:** hintere Reihe (Reichweite 3). Befall zielt bevorzugt auf den Gegner mit dem **meisten Schild** (Gegenstück zu Saboto, der auf Reparatur zielt).
+- **Modell [ENTWURF, 11.12.2026]:** Distel-Bot mit stacheligem Kopf und Sporensäcken auf dem Rücken, chlorophyllgrün mit **violetten Distelblüten** als Blumenakzent (Fraktionsmaterial Solaris).
+
+**Signaturwaffe „Saugdorn“** – Energie · Reichweite 3 · **Attackpuls 5**
+- Fähigkeit **Befall:** Einzelziel, **EMP** (Schild aus, keine Schildgabe).
+
+**Waffenvariante „Sporenwolke“** – Energie · **Timepuls 8 s**
+- Fähigkeit **Mehltau:** Fläche **Radius 2**, **Buffs entfernen** bei allen Gegnern darin: einmalig alle zeitlich begrenzten Buffs weg; Auren, ARC-/Typ-Passiven und Schild bleiben (Regel: game-design 6, Typ Suppressor).
+
+Puls, Fähigkeitsname, Buff-Regel, Distelknospe-Details, Verhalten, Grundwerte und Modell entschieden (11.12.2026, Nutzer). Offen: Schadens- und Dauerwerte (Excel, Nutzer).
 
 ---
 
@@ -207,11 +255,12 @@
 - ☑ **S6** Flare bekommt eigene Battleframes [ENTWURF]; Zielwahl „meiste Gegner in Sprungweite“ bestätigt.
 - ☑ **S7** Tendril: Einholen bleibt Ziehen **und** Provokation (anders als Molok: das gezogene Ziel steht schon bei ihm; Bindung lebt davon).
 - ☑ **S8** Dornenpeitsche **ohne Provokation**: Rankenhaken bindet, Peitsche markiert.
-- ☐ **S9** Festhalten: Reicht die Abgrenzung zum Disruptor (Specialist, nicht im MVP)? Mit der Dornenpeitsche hält Festhalten alle Gegner in 3 Feldern an – Ausreißer prüfen.
-- ☐ **S10** Verwundbar kommt jetzt von Kingx (Poliermaschine) und Tendril (Dornenpeitsche); es wirkt nur der stärkste, beide zusammen bringen nichts extra.
+- ☑ **S9** Festhalten: Abgrenzung zum Disruptor reicht (11.12.2026, Nutzer). Zusammenspiel der Puls-Effekte in game-design 5.4. Dornenpeitsche bleibt bei 3 s, im Kampfsimulator prüfen (Fallback 1,5 s).
+- ☑ **S10** Verwundbar stapelt jetzt (+10 % je Stapel, max. 5; 10.12.2026). Kingx (Poliermaschine), Tendril (Dornenpeitsche) und Rotor (Schwungrad) ergänzen sich; je Fähigkeitstreffer 1 Stapel.
 - ☑ **S11** Schutzwall bleibt Typ-Passive (Wurzelnetz wirkt nur während der Fähigkeit).
 - ☑ **S12** Umgeleitet gegen Baobabs Abwehr, nur während der Waffenfähigkeit, Radius 3 Felder.
 - ☑ **S13** Alte Effekte entfallen; Provokation so lange wie die Fähigkeit.
 - ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
 - ☑ **S15** Zenith: Waffenvariante **Brennglas**.
 - ☑ **S16** Flare: 100 Belastung nur auf dem ersten Ziel; Namen Aufladung und Erdungsstab. Overload muss für Akt 1 umgesetzt werden.
+- ☑ **S11** Distolio (11.12.2026 erledigt, Rest Excel): ARC-Passive **Distelknospe** entschieden (11.12.2026); offen: ihre Werte und Fläche/Einzelziel. Typ-Name: **Suppressor** (entschieden). (Nachwirkung geklärt: alle von Suppressoren angelegten Debuffs springen, keine anderen.)

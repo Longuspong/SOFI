@@ -57,7 +57,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - **Wilde Rudel [FEST]:** ARCs, die die Verbindung zu ihrem Mutterschiff verloren haben. Sie leben in Gruppen zusammen, streifen ziellos umher und sammeln oft Ressourcen. Aufstellung ist **vorher sichtbar**. Quelle für Ressourcen, Loot und ARCs (Fang, siehe 3.2).
   - **Das Terrain bestimmt**, welche Rudel vorkommen.
   - **Zusammensetzung:** Monotyp-Rudel oder gemischt aus **zwei bis drei Typen**, je nach Gesamtgröße.
-  - **Battleframes:** Innerhalb eines Rudels kann derselbe Typ in **verschiedenen Battleframes** auftreten. So kann man gezielt nach ARCs Ausschau halten, die man noch nicht hat.
+  - ~~**Battleframes:** Innerhalb eines Rudels kann derselbe Typ in verschiedenen Battleframes auftreten.~~ **[VERWORFEN, 10.12.2026, Nutzer]** (4.1)
 - **Gegnerische Schiffe / Mutterschiffe:** Man sieht vorher nur, *welche* ARCs der Gegner hat, nicht deren Aufstellung.
 - **Stützpunkte:** können eingenommen werden. Kämpfe dort sind **symmetrisch** (gleiche Squad-Größe).
 
@@ -103,24 +103,26 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 
 - Story-Fortschritt
 - Erweiterung der Basis (im MVP nur angedeutet)
-- Sammeln von ARCs (in verschiedenen Battleframes), Waffenvarianten
-- **Fortschritt am ARC [FEST: Ziel]:** ARCs lassen sich über ein **Upgrade-System** verbessern, **Waffenvarianten** freischalten und evtl. **Items** (z. B. die verworfene Chassis-Idee als Artefakt) ausrüsten. Investition in einen ARC darf **nicht verloren gehen**, wenn man später einen anderen Battleframe dieses ARCs bekommt.
+- Sammeln von ARCs, Waffenvarianten
+- **Fortschritt am ARC [FEST: Ziel]:** ARCs lassen sich über ein **Upgrade-System** verbessern, **Waffenvarianten** freischalten und evtl. **Items** (z. B. die verworfene Chassis-Idee als Artefakt) ausrüsten. Investition in einen ARC darf **nicht verloren gehen**. Individuelle Anpassung (standfester ↔ zerbrechlicher, mehr Wirkung) läuft über das Upgrade-System (Battleframes verworfen, 10.12.2026).
 - **Fangen soll nie nur Selbstzweck sein [FEST: Ziel]:** Auch ein ARC, den man schon hat, soll beim Fang etwas bringen.
 - **Fang [FEST]** (Klärungsliste Block 17):
   - **Rebond-Impuls** (Operator-Fähigkeit): ein Impuls über das ganze Feld. Jeder wilde ARC, der in dem Moment nur noch **20–30 % Integrität** hat (Platzhalter: höchstens 30 %), wird **nicht zerstört, sondern abgeschaltet**. Mehrere ARCs können gleichzeitig erwischt werden. Abgeschaltete ARCs haben die **dreifache Fangchance**. Abklingzeit: **10 Kämpfe**. Wirkt nur gegen wilde Rudel.
   - **Ohne Rebond** besteht bei jedem Kampf gegen ein wildes Rudel die geringe Chance, einen kaputten ARC zu erhalten.
   - **Fangchance und Pity:** beginnt bei **6 %**. Jeder Kampf ohne Fang erhöht sie um **2 Prozentpunkte**; nach einem Fang fällt sie auf 6 % zurück. Mit Rebond ×3 (6 % → 18 %, 8 % → 24 %, … 28 % → 84 %).
-  - **Ergebnis eines Fangs ist ein Wrack** (Item). Ein Wrack kann man
-    - **reparieren** (gegen Ressourcen): Man erhält den ARC als spielbare Einheit, im Battleframe des Wracks. Man darf denselben ARC **mehrfach besitzen** (z. B. für verschiedene Builds und Squads); im Squad bleibt jeder ARC einmalig (7.3).
-    - **recyceln:** Man erhält Ressourcen für andere ARCs und **Baupläne für andere Battleframes**.
-      Beim Recyceln wählt man „Bauplan + Ressourcen“ oder „nur Ressourcen (+50 %)“; hat man den ARC in diesem Battleframe schon, gibt es nur „nur Ressourcen“. Ungewollte Baupläne kann man ebenfalls recyceln (wenige Ressourcen) oder verkaufen; im Lager stapeln sie je ARC × Battleframe.
-    - später im **Shop verkaufen** (Wracks und Baupläne).
-  - So lohnt sich jeder Fang (3.2, Ziel „Fangen nie Selbstzweck“).
-- **Baupläne und Umbau [FEST]:**
-  - Mit **Bauplan + Ressourcen** wird ein ARC **umgebaut** (anderer Battleframe). Bauplan und Ressourcen werden **verbraucht**. Fortschritt und Investition bleiben am ARC.
-  - **Rückbau** in einen früheren Battleframe braucht einen **neuen Bauplan**.
-  - **Waffenvarianten** funktionieren genauso: Kommt eine neue Variante für ARC X ins Spiel, können Rudel mit dieser Variante auftauchen; ein solcher Fang kann den Bauplan der Variante bringen.
-  - **[OFFEN]** Herkunft der Baupläne im Detail (siehe Klärungsliste 17.8).
+  - **Ergebnis eines Fangs ist ein Bauplan [FEST, 11.12.2026, Nutzer]** (ersetzt das Wrack):
+    - Nach einem Kampf gegen ein wildes Rudel kann ein **Bauplan für einen ARC droppen, den man noch nicht gebaut hat**. Fangchance und Pity wie oben. Setzt man den **Rebond-Impuls** günstig ein, steigt die Chance auf den Bauplan **genau des abgeschalteten ARCs** (×3).
+    - **Bauen:** Mit dem Bauplan (und Ressourcen, **[OFFEN]** Kosten) baut man den ARC. Erst dann ist er **einsetzbar und upgradebar**.
+    - **Jeden ARC gibt es nur einmal** im Besitz (nicht nur im Squad). Mehrfach besitzen hat keinen Sinn mehr (Battleframes und Builds je Exemplar entfallen).
+    - **Recyceln [FEST, 11.12.2026, Nutzer]:** Fängt man einen ARC, den man **schon gebaut** hat, wird sein Bauplan **direkt beim Fang in einer Animation in die passenden Ressourcen aufgeteilt** (kein Item, keine Wahl). Die Ressourcen dienen dem **Upgrade-System** und der **Freischaltung der Waffenvariante**. So bringt auch ein doppelter Fang etwas (Ziel „Fangen nie Selbstzweck“).
+    - *Alter Stand bis 10.12.2026: Fang = Wrack → reparieren (spielbarer ARC, mehrfach besitzbar) oder recyceln (Ressourcen + Battleframe-Bauplan); Umbau/Rückbau des Battleframes mit Bauplan. Entfällt.*
+- **Waffenvarianten [FEST, 11.12.2026, Nutzer]:** werden mit **Ressourcen** (u. a. aus dem Recyceln) **freigeschaltet**, kein Bauplan und kein Umbau mehr. Danach wählt man **frei** zwischen Signaturwaffe und Variante (außerhalb des Kampfes) [FEST, 11.12.2026].
+  - **Upgrades gehören zur Waffe:** Jede Waffe behält ihre eigenen Upgrades beim Wechsel.
+  - **Charger gehören zum ARC:** Der **Charger** ist die **Elementar-Anpassung** [FEST, 11.12.2026, Nutzer]. Er sitzt direkt am ARC und bleibt beim Waffenwechsel; er passt das Element des ARCs an bzw. modifiziert es.
+    - **[OFFEN]** Wie viele Charger ein ARC trägt, wie man sie bekommt, und was mit Waffen passiert, die schon ein Element haben (Hysterio, Zenith: Feuer; Flare: Elektro/Terra).
+  - **Upgrades direkt am ARC:** vorerst **keine** (11.12.2026). Individuelle Anpassung läuft über Waffen-Upgrades und Charger.
+- **Freischaltung im Story-Verlauf [FEST, 11.12.2026, Nutzer]:** Akt 1 **Fangen** (inkl. Bauen aus Bauplänen), Akt 2 (Factory 10) **Waffen-Upgrades**, Akt 3 **Charger** (Ferronova) und **Ascension** (Iskaria; was Ascension ist: **[OFFEN]**) (story.md).
+  - **[OFFEN]** Kosten; ob wilde Rudel mit Waffenvariante auftreten.
 - **Ressourcen [FEST]:**
   - **Rudel-Beute:** Die Ressourcen, die ein wildes Rudel gesammelt hat, droppen nach einem **gewonnenen** Kampf.
   - **Schrott-Stapel** liegen in den Arealen und können aufgesammelt werden.
@@ -147,7 +149,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 **Spielfeld [FEST]: Mischform.**
 - **Aufstellung auf einem Hexraster** im eigenen Aufstellungsbereich (unten, Hochformat; Gegner oben): **3 Reihen mit 5/4/5 Feldern** [FEST, 7.12.2026; vorher 7/6/7], da höchstens 5 ARCs stehen.
 - **Im Kampf freie Bewegung** auf einer kontinuierlichen Fläche. Das Raster verschwindet nach der Aufstellung.
-- Jeder ARC hat einen **Kollisionskreis** (Radius kommt vom **Typ**, passend zum Körperbau; der Battleframe ändert nur die Modellgröße, nicht die Kollision). **[FEST, 7.12.2026]** ARCs werden im Kampf in voller Größe gezeigt (vorher ×0,72); die Kollision ist deshalb ×1,5 gewachsen (0,48–0,69 Felder), etwas mehr als das Modell, damit sich Schulterplatten nicht überschneiden. ARCs überlappen nie; ein einfaches, deterministisches Ausweichverhalten hält sie auseinander. Positionen werden intern ganzzahlig gerechnet, ohne Physik-Engine.
+- Jeder ARC hat einen **Kollisionskreis** (Radius kommt vom **Typ**, passend zum Körperbau; die Modellgröße kommt vom ARC). **[FEST, 7.12.2026]** ARCs werden im Kampf in voller Größe gezeigt (vorher ×0,72); die Kollision ist deshalb ×1,5 gewachsen (0,48–0,69 Felder), etwas mehr als das Modell, damit sich Schulterplatten nicht überschneiden. ARCs überlappen nie; ein einfaches, deterministisches Ausweichverhalten hält sie auseinander. Positionen werden intern ganzzahlig gerechnet, ohne Physik-Engine.
 - Grund: Ein reines Hexraster wäre zu starr (Bewegung nur in ganzen Feldern, Positionierung zu grob, Flächenschaden würde feldgenau bestrafen).
 
 **Längeneinheit [FEST, angepasst 7.12.2026]:** **1 Feld** ist die Längeneinheit (bis 7.12.2026 = Breite eines Hexfelds der Aufstellung). Seit den größeren ARCs ist ein **Aufstellungsfeld 1,5 Felder** breit (`SLOT` in `arena.ts`); Reichweiten und Tempo sind unverändert in Feldern. Reichweiten, Radien und Bewegungstempo werden in Feldern angegeben und im freien Raum als Abstand gemessen. Es gibt kein unsichtbares Raster im Kampf.
@@ -179,7 +181,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 | 1 | **Klasse** | fest | Rolle, Stat-Profil, Grundverhalten |
 | 2 | **Typ** | fest | **eine** passive Identitätsmechanik + Verhaltensmodifikator |
 | 3 | **Fraktion** | fest | Herkunft → Signaturwaffe, Optik, Fraktions-Trait |
-| 4 | **Battleframe** | je ARC (wird mitgefangen) | Heavy / Balanced / Assault: Werte je Typ, Schwerpunkt je Klasse |
+| 4 | ~~Battleframe~~ | – | **[VERWORFEN, 10.12.2026, Nutzer]** Werte je ARC; Anpassung über das Upgrade-System |
 | 5 | **Mutterschiff** | Spieler | Operator-Fähigkeiten, Hangar-Plätze (= Einsatz-Aufgebot) |
 
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
@@ -190,7 +192,23 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 - **Rollen-Synergien sind keine eigene Ebene**, sondern stecken in Typ-Passiven (z. B. „der nächste DPS-Verbündete erhält …“).
 - Die Fraktionswaffe muss in den Rahmen des Typs passen (Reichweite, Zielwahl, Angriffsmuster).
 
-### 4.1 Battleframe [FEST: Modell · ENTWURF: Werte]
+### 4.1 Battleframe – VERWORFEN (10.12.2026)
+
+**Neu [FEST, 10.12.2026, Nutzer]:** Es gibt **keine Battleframes** mehr. **Jeder ARC bekommt die Werte, die zu ihm passen** (Integrität, Aufteilung Leben/Schild, Rüstung, Recovery, Tempo, Power). **Grundwerte je ARC [FEST, 11.12.2026]:** Tabellen am Anfang der Werteblätter und Excel-Blatt „ARCs je ARC“. Das **Material ist immer das der Fraktion** (Factory 10 = Legierung/Stahl, Solaris = Holz/Pflanze; Ferronova und Iskaria **[OFFEN]**). **Individuelle Anpassungen** (standfester ↔ zerbrechlicher, mehr Wirkung) kommen über das **Upgrade-System** (3.2).
+- **Material und Farbe je Fraktion [FEST, 11.12.2026, Nutzer]:**
+
+| Fraktion | Material / Grundfarbe | Akzente |
+|---|---|---|
+| **Factory 10** | klassischer Fabrikstahl | schwarz-gelb gestreifte Absperrbanner u. Ä. |
+| **Solaris** | Holz/Pflanze, klassisches Chlorophyll-Grün | Blumen |
+| **Ferronova** | schwarzer Obsidian | Rot |
+| **Iskaria** | Diamantstahl, hellblau bis weiß | dunkelblauer Saphir |
+
+- Folgen (11.12.2026 geklärt): Fang und Recyceln siehe 3.2 (Bauplan, jeder ARC nur einmal); **Resonanzbonus verworfen**; die **Morpher-Idee** (Specialist) läuft über die **Waffenvariante**, die seine Spielweise ändert. **Code** (`src/data/frames.ts`, Galerie, Kampfsimulator: Battleframe-Schalter) wird erst bei der Umsetzung angepasst.
+- Der folgende Text ist der **alte Stand** und gilt nicht mehr; Grundsätze wie „Power“, „Shieldgate ist kein Grundwert“ und die Matchups der Schadensarten gelten weiter, jetzt **je ARC** statt je Typ × Battleframe.
+
+<details><summary>Alter Stand Battleframe (bis 9.12.2026)</summary>
+
 
 Der **Battleframe** (früher „Bauform“ + „Chassis/Material“) ist eine **Eigenschaft des ARCs**: Man fängt einen ARC **in einem bestimmten, vorher sichtbaren Battleframe** und kann gezielt nach anderen Battleframes suchen. Recycelte Wracks bringen **Baupläne**, mit denen man einen ARC gegen Ressourcen in einen anderen Battleframe **umbaut** (3.2). Die Investition bleibt am ARC.
 
@@ -222,7 +240,7 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 - **Mittelweg ist nicht per se besser:** Jeder Battleframe hat klare Stärken und Schwächen. Die Dominanzprüfung (8) prüft das auch für Battleframes.
 - Das **Verhalten bleibt das der Klasse** (ein Assault-Tank provoziert weiterhin). Werte sind Platzhalter; die Simulation legt sie fest.
 - In wilden Rudeln können ARCs desselben Typs in verschiedenen Battleframes auftreten und dort verschiedene Rollen übernehmen.
-- **Power [FEST]** ist **ein** Wert für die gesamte Ausgabe eines ARCs (je Typ × Battleframe festgelegt, Standard ×1,0) (früher „Hauptwirkung“ bzw. „Bauform-Faktor“). Kein eigener Heil- oder Buff-Faktor.
+- **Power [FEST]** ist **ein** Wert für die gesamte Ausgabe eines ARCs (je ARC festgelegt, Standard ×1,0) (früher „Hauptwirkung“ bzw. „Bauform-Faktor“). Kein eigener Heil- oder Buff-Faktor.
   - **Skaliert alles, was ein ARC anderen gibt oder antut**, egal ob aus Waffe, Fähigkeit oder Passive: Schaden, Reparatur, Schildgabe, Overshield-Menge, Buffs und Debuffs (auch deren Prozentwerte: +20 % Attackspeed bei Power ×1,25 → +25 %; Warden-Bindung +20 % → +25 %). Die Deckel (Attackspeed 300, Verlangsamung −50 % …) fangen Ausreißer ab.
   - **Skaliert nicht:** Werte, die nur den ARC selbst betreffen (Verhärtung, Blutrausch, Schutzwall), Dauern, Reichweiten, Statusschaden (feste innere Skalierung; Leakage rechnet vom Rohschaden und bekommt Power dadurch indirekt) und Elementarbelastung.
   - Was bei einem ARC groß ist, bestimmen Klasse, Waffe, Fähigkeit und Passive, nicht Power. Ein Medic mit viel Power repariert spürbar mehr und schießt nur ein bisschen stärker; das Balancing läuft über die Waffe.
@@ -241,7 +259,9 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 - Nachprüfen in der Simulation, sobald Waffen und echte Werte stehen (Rechnung und verworfene Alternativen: Klärungsliste, Block 12).
 
 **Verworfen, als Idee vorgemerkt:** austauschbares **Chassis** bzw. ein Ausrüstungsteil mit eigenen Werten oder einer Passive, oder ein Skill-Tree. Kann später Anpassungstiefe zurückbringen; nicht im Kern.
-**[OFFEN]** Resonanzboni (bisher Material ↔ Fraktion) brauchen eine neue Grundlage oder entfallen.
+~~Resonanzboni~~ verworfen (11.12.2026).
+
+</details>
 
 ### 4.2 Mutterschiff [ENTWURF]
 
@@ -275,9 +295,9 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 
 **Aufbau eines ARCs [FEST, 9.12.2026, Nutzer]:** Typ-Passive (gilt für den Typ in allen Fraktionen) + **ARC-Passive** (nur dieser ARC, mit jeder Waffe) + **Signaturwaffe und Waffenvariante**, jede mit **eigener aktiven Fähigkeit**. Die Waffen unterscheiden die Spielweise (z. B. Kingx: Schaden ↔ Verwundbar; Molok: Stoßen ↔ Provozieren).
 
-**Waffenmerkmal [ENTWURF, 6.12.2026; 9.12.2026 für Kingx durch die ARC-Passive ersetzt, für Trombus OFFEN]:** Bisher eine zweite, passive Identitätsmechanik an der Waffe. Erste Merkmale (Werte PH):
+**Waffenmerkmal [ENTWURF, 6.12.2026; 9.12.2026 für Kingx, 10.12.2026 für Trombus durch die ARC-Passive ersetzt]:** Bisher eine zweite, passive Identitätsmechanik an der Waffe. Erste Merkmale (Werte PH):
 - **Kingx – Anspringen** (**ARC-Passive** seit 9.12.2026, mit beiden Waffen, samt Selbstschaden je Sprung; siehe Werteblatt)**:** Wird ein Gegner im Umkreis von 5 Feldern **verschoben** (gezogen oder gestoßen, z. B. von Tendrils Einholen), springt Kingx sofort auf ihn (Zielwechsel, vierfaches Tempo bis zur Berührung, höchstens 1,2 s; nicht, solange er provoziert ist). Zusätzlich zum Blutrausch (bleibt Typ-Passive, 8.12.2026).
-- **Trombus – Schild nach Bedarf:** Schildgaben (Passive und Abdichten) gehen an den Verbündeten mit der **geringsten Integrität**, egal ob wenig Leben oder wenig Schild (das Schwächere von beidem in %), und sind umso größer, je weniger er hat: bis **+50 %** bei 0 %. Der Schild kommt oben aufs Leben; das Leben muss nicht voll sein.
+- **Trombus – Schild nach Bedarf** (**ARC-Passive** seit 10.12.2026, neu gefasst; siehe Werteblatt)**:** Seine Schildgaben wirken stärker, je weiter die Integrität des Ziels unter **50 %** gesunken ist.
 
 **Aktiv und passiv [FEST]:** Aktive Fähigkeiten liegen **immer an der Waffe** (Waffenfähigkeit). Typ-Passiven sind passiv (Bedingungen, Auren, periodische Effekte, Verhalten).
 - **Passive und Waffenfähigkeit greifen ineinander** (z. B. Sniper: Passive „erster Schuss auf ein neues Ziel = Volltreffer“, Waffenfähigkeit „Präzisionsschuss“). Deshalb muss **jede Waffe eines Typs** (Signaturwaffe und alle Varianten) eine Fähigkeit haben, die mit der Typ-Passive zusammenspielt bzw. sie auslösen kann.
@@ -403,12 +423,12 @@ Ergänzende Regeln:
 **Overshield [FEST]:**
 - Schildgabe über das Maximum hinaus wird Overshield, bis zu **+50 % der maximalen SP**. Keine Kopplung an das Leben.
 - Overshield ist technisch normaler Schild.
-- **Jeder Battleframe bringt SP mit** (mindestens 20 %), damit Schild-Buffer bei jedem ARC etwas bewirken.
+- **Jeder ARC bringt SP mit** (mindestens 20 %), damit Schild-Buffer bei jedem ARC etwas bewirken.
 
 **Schildregeneration [FEST]:**
 - **Recovery** (EN: Shield Recovery) ist **ein** Wert für Wartezeit und Rate: ganze Zahl, höher = besser, Balanced = 100 (Logik wie Attackspeed, 5.7). **Verzögerung = 800 ÷ Recovery (s)**, **Rate = 3 % der max. SP × Recovery ÷ 100 je s**. Doppelte Recovery = halbe Wartezeit, doppelte Rate, halbe Zeit bis zum vollen Schild (≈ 4130 ÷ Recovery s aus leerem Schild). Konstanten sind Platzhalter.
   - Anzeige: „Recovery 200“; Detailansicht „Schild nach 21 s ohne Schaden wieder voll“. Buffs: `(Grundwert + fest) × (1 + Prozent)`.
-- Recovery kommt **vom Battleframe** (Richtwerte Heavy 65, Balanced 100, Assault 200; je Typ festgelegt, siehe 4.1). Overshield regeneriert nicht.
+- Recovery ist ein Wert **je ARC** (Richtwert 100; früher je Battleframe 65/100/200). Overshield regeneriert nicht.
 - Jeder Schaden (auch Statusschaden) setzt die Verzögerung zurück.
 - Zweck: Leben (HP) ist Substanz, Schild (SP) ist ein Puffer, der sich erholt. HP und SP sind zwei getrennte Systeme mit eigenen Schutzwerten (Rüstung / Shieldgate), eigener Versorgung (Reparatur / Schildgabe + Regeneration) und eigenen Builds.
 - Belohnt Fokusfeuer und Schutz der Backline; Dauerdruck und Statusschaden kontern Schilde.
@@ -443,7 +463,7 @@ Ergänzende Regeln:
 |---|---|---|
 | **Korrosion** (Corrosion) | −5 Rüstung je Stapel; zersetzt die **aktuelle** Rüstung, also auch gebuffte | Stapeln bis Deckel, **10 Stapel** (= −50); alle weg nach 4 s ohne neuen Stapel |
 | **Gebrochen** (Broken) | Rüstung 0, Rüstungs-Buffs wirken nicht, Korrosion zerfällt währenddessen nicht. Entsteht durch eine Fähigkeit, wenn die Korrosion die Rüstung aufgebraucht hat, oder **[FEST, 7.12.2026]** wenn ein ARC **verschoben** wird (Ziehen, Stoßen) und dabei am **Zaun** oder **auf einem anderen ARC** landet. Verdrängen (Kollision) bricht nicht | Erneuern, **4 s**. Kam es von der Korrosion, **verbraucht es am Ende die Korrosions-Stapel** (Rhythmus: aufbauen → brechen → neu aufbauen). Von einer Fähigkeit: vorhandene Korrosion bleibt |
-| **Verwundbar** (Vulnerable) | **+20 %** erlittener Schaden, additiv zu den Verstärkungen, für **jeden** Schaden (auch Statusschaden und Kernschmelze) | nur der stärkste wirkt + Erneuern, **4 s** |
+| **Verwundbar** (Vulnerable) **[FEST, 10.12.2026, Nutzer]** | **+10 % erlittener Schaden je Stapel**, additiv zu den Verstärkungen, für **jeden** Schaden (auch Statusschaden und Kernschmelze) | **Stapeln bis 5** (= +50 %), auch aus verschiedenen Quellen; ein Fähigkeitstreffer legt **1 Stapel** an, sofern nicht anders angegeben. **[ENTWURF]** Ein neuer Stapel erneuert alle auf **4 s** |
 | **Leakage** (Leitungsschaden) | entspricht Blutung; einziger Statusschaden, der mit dem Treffer skaliert: gesamt **50 % des Rohschadens** des auslösenden Treffers (mit Verstärkungen, ohne Volltreffer), Tick alle **500 ms** | **3 s**. Neuer Leakage legt seinen Schaden in einen **gemeinsamen Vorrat** am Ziel und setzt die Dauer auf 3 s zurück; die Ticks zahlen den Vorrat gleichmäßig über die Restdauer aus. Kein Deckel. Kill: Besitzer der letzten Auslösung |
 | **Instabil** (Unstable) | jeder Stapel reserviert 1 % der max. HP; sobald die Stapel das aktuelle Leben in Prozent erreichen (Gleichstand reicht), zerfällt der ARC sofort, unabhängig vom Schild. Geprüft bei jeder Änderung | Stapeln (Deckel ergibt sich: 100). Stapel bleiben **5 s** nach dem letzten neuen Stapel, danach geht **alle 3 s ein Stapel** weg |
 | **EMP** | schaltet den Schild ab: beim Anlegen sofort Abzug von **50 % der max. SP oder 50 SP, je nachdem, was mehr ist** (Overshield zuerst). Danach **7 s Schild aus**: keine Schildregeneration, keine Schildgabe, keine Omnireparatur auf den Schild. Der Abzug ist **kein Schaden** (kein Verwundbar, kein Überlauf aufs Leben, kein Kill), setzt aber die Regenerations-Verzögerung zurück | Erneuern, **7 s**; erneutes Anlegen zieht erneut ab |
@@ -462,7 +482,13 @@ Ergänzende Regeln:
 **Ablauf eines Treffers:**
 - Zuerst Schaden mit dem **alten Zustand**, danach die Effekte (der Korrosions-Treffer profitiert nicht von seinem eigenen Stapel).
 - **Momentaufnahme:** Alle Treffer eines Schritts sehen die Werte vom Schrittbeginn. Nur Schild und Leben werden der Reihe nach abgezogen.
-- **Kill-Beteiligung [ENTWURF, 8.12.2026]:** Für Effekte „bei Kill-Beteiligung“ (z. B. Kingx' Sustain) gilt als beteiligt, wer (a) das Ziel in den **letzten 3 s** vor seinem Tod getroffen oder ihm einen Status angelegt hat (auch Verwundbar), **oder** (b) ihm im Kampf insgesamt mindestens **25 % seiner max. Integrität** (Leben + Schild) an Schaden zugefügt hat, egal wann. Statusschaden zählt für den Besitzer. Wer den Kill hat, ist immer beteiligt. Effekte „bei Kill“ bleiben beim Kill. (Werte Platzhalter.)
+- **Kill-Beteiligung [FEST, 11.12.2026, Nutzer; vorher ENTWURF 8.12.2026; Werte Platzhalter]:** Für Effekte „bei Kill-Beteiligung“ (z. B. Kingx' Sustain) gilt als beteiligt, wer (a) das Ziel in den **letzten 3 s** vor seinem Tod getroffen oder ihm einen Status angelegt hat (auch Verwundbar), **oder** (b) ihm im Kampf insgesamt mindestens **25 % seiner max. Integrität** (Leben + Schild) an Schaden zugefügt hat, egal wann. Statusschaden zählt für den Besitzer. Wer den Kill hat, ist immer beteiligt. Effekte „bei Kill“ bleiben beim Kill. (Werte Platzhalter.)
+- **Puls-Effekte auf Gegner [FEST, 11.12.2026, Nutzer]:** Es gibt vier verschiedene Mechanismen, jeder wirkt anders:
+  - **Festhalten** (Tendril): Puls **steht 3 s still**. Ein neuer Treffer setzt die Dauer wieder auf 3 s; stapelt nicht.
+  - **Kurzschluss** (Saboto): Puls lädt **30 % langsamer**, solange die Reparaturblockade liegt.
+  - **Verwelken** (Bloom): **nimmt einmalig 50 %** des Puls weg (aufgerundet).
+  - **Puls-Störung** (Disruptor, Specialist, nicht im MVP): zieht Fortschritt ab.
+  - **Zusammenspiel:** Steht der Puls still (Festhalten), hat Kurzschluss in dieser Zeit **keine Wirkung** (Stillstand schlägt Verlangsamen); danach wirkt Kurzschluss normal weiter. Verwelken wirkt **immer sofort**, auch während Festhalten.
 - **Kill bei gleichzeitigen Treffern:** Landen im tödlichen Schritt mehrere Treffer, bekommen **alle** diese Angreifer den Kill. Die interne Reihenfolge beim Abziehen ist dann ohne Bedeutung.
 - Tötender Treffer: Effekte auf den Angreifer lösen aus, Effekte auf das tote Ziel nicht. Überschussschaden verfällt; Prozentwerte rechnen vom Rohschaden.
 - „Treffereffekte lösen doppelt aus“ (Assassinen-Variante): jeder Treffereffekt wird zweimal angewandt, und der Treffer legt doppelte Elementarbelastung an.
@@ -588,11 +614,11 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 - **Maßstab [FEST]:** Die ARCs sollen Zeit haben, sich zu prügeln und ihre Fähigkeiten mehrmals zu zünden. Richtwert: Ein DPS hält gegen einen gleichwertigen DPS ca. **20 s**, ein Frontliner gegen einen DPS deutlich länger.
 - **Treffergröße:** Ein einzelner Treffer soll nicht unter ca. **20 Schaden** liegen, damit Prozent-Effekte (−5 %, +20 %) trotz Rundung pro Treffer genau bleiben. Schnelle Waffen bekommen deshalb eher mehr Treffer pro Angriff als winzige Einzeltreffer.
 
-Typische Spannweite der Battleframes (Heavy ↔ Assault, Richtwert): Frontliner Integrität ×1,2 ↔ ×0,85, Power gleich, Tempo −15 % ↔ +20 % · DPS Integrität ×1,25 ↔ ×0,8, Power ×0,85 ↔ ×1,2, Tempo ±10 % · Support Integrität ×1,2 ↔ ×0,85, Power ×0,9 ↔ ×1,2, Tempo ±10 %.
-- **Jeder Typ hat seine eigenen drei Battleframes** (Heavy / Balanced / Assault) mit eigenen Werten; der Schwerpunkt der Battleframes hängt von der Klasse ab (siehe 4.1). Gleicher Typ in anderen Fraktionen: nicht zwingend gleiche Werte, aber gleiche Rollen der Battleframes.
+~~Typische Spannweite der Battleframes~~ **[VERWORFEN, 10.12.2026, Nutzer]** (Heavy ↔ Assault, Richtwert): Frontliner Integrität ×1,2 ↔ ×0,85, Power gleich, Tempo −15 % ↔ +20 % · DPS Integrität ×1,25 ↔ ×0,8, Power ×0,85 ↔ ×1,2, Tempo ±10 % · Support Integrität ×1,2 ↔ ×0,85, Power ×0,9 ↔ ×1,2, Tempo ±10 %.
+- ~~**Jeder Typ hat seine eigenen drei Battleframes**~~ **[VERWORFEN, 10.12.2026, Nutzer]** (Heavy / Balanced / Assault) mit eigenen Werten; der Schwerpunkt der Battleframes hängt von der Klasse ab (siehe 4.1). Gleicher Typ in anderen Fraktionen: nicht zwingend gleiche Werte, aber gleiche Rollen der Battleframes.
 
 **Specialist [FEST]:** ARCs, die nicht in eine klassische Rolle fallen oder eine Sonderregel haben, z. B.:
-- **Battleframes mit Sonderregeln**, bis hin zu drei völlig verschiedenen Rollen (Idee „Morpher“, Arbeitsname: Heavy mit extrem viel Integrität und Shieldgate aus der eigenen Waffenfähigkeit, Assault mit kaum Integrität, aber viel Beweglichkeit und Schaden).
+- ~~Battleframes mit Sonderregeln~~ (**[VERWORFEN, 10.12.2026, Nutzer]**; **Morpher** wechselt seine Spielweise jetzt über die **Waffenvariante**, 11.12.2026), bis hin zu drei völlig verschiedenen Rollen (Idee „Morpher“, Arbeitsname: Heavy mit extrem viel Integrität und Shieldgate aus der eigenen Waffenfähigkeit, Assault mit kaum Integrität, aber viel Beweglichkeit und Schaden).
 - **Mechaniken, die ein bestimmtes Setup brauchen**, auch wenn die Rolle eigentlich klar ist (Idee: ein ARC, der seinen eigenen Schild verbraucht, um seinen Schaden zu verstärken; ohne externen Shielder schadet er sich vor allem selbst).
 - Kontrolle und Puls-Manipulation, die in kein anderes Raster passen.
 
@@ -656,11 +682,23 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 **Typ Sustainer [FEST, 9.12.2026, Nutzer; Werte Platzhalter]** (erhaltend; Chlora, Trombus) – Typ-Passive **Feldversorgung:** Statt Gegner anzugreifen, kann ein Sustainer mit seinen Angriffen Verbündete um die **Hälfte des Schadens** reparieren.
 - **Wann:** Er heilt, wenn ein Verbündeter in Waffenreichweite mindestens so viel Leben verloren hat, wie der Heilschuss bringt (bei mehreren: geringste Integrität in %); sonst greift er Gegner an.
 - **Wie viel:** halber **Rohschaden** der Waffe × Power, **ohne** Verstärkungen (Blutrausch, Lastverteilung, Volltreffer …).
-- **Heilschüsse** tragen nichts mit: kein Element, keine Treffereffekte, keine Belastung; nur Reparatur (Leben). Schild statt Leben nur über eine ARC-Passive (z. B. Trombus).
+- **Die Schadensart der Waffe entscheidet, was ankommt [FEST, 10.12.2026, Nutzer]:** **kinetisch → Reparatur** (Leben), **Energie → Schildgabe** (Schild; Überschuss wird Overshield). Keine Sonderregel je ARC nötig.
+  - **[ENTWURF] Wann bei Energie:** Einem Verbündeten in Reichweite fehlt mindestens so viel **Schild** (bis zum Maximum), wie der Heilschuss bringt.
+  - **Chlora** bekommt eine **kinetische Waffe** (repariert Leben) [FEST, 10.12.2026, Nutzer; Details beim Durchgang von Chlora]. Der Name Photonenpistole geht an Trombus.
+- **Heilschüsse** tragen nichts mit: kein Element, keine Treffereffekte, keine Belastung; nur Reparatur bzw. Schildgabe.
 - **Puls:** Ein Heilschuss zählt als Angriff (Attackpuls) bzw. als eigener Treffer (Combatpuls).
-- Ideen für ARC-Passiven der Sustainer (vom Nutzer als passend markiert): Triage, Überschuss, Nachsorge.
+- ARC-Passiven: Trombus *Schild nach Bedarf*, Chlora *Dreiblatt* (jede dritte Fähigkeit doppelt) (10.12.2026). Ideen Triage, Überschuss, Nachsorge nicht vergeben.
 
-**Verstärkender Typ:** Typ-Passive und Name **[OFFEN]** (Vorschlag: Auftakt – zu Kampfbeginn Puls voll).
+**Typ Enhancer [FEST, 10.12.2026, Nutzer; Werte Platzhalter]** (verstärkend; Rotor, Bloom) – Typ-Passive **Teamgeist:** Buffs, die ein Enhancer **anderen** gibt, erhält er zu **50 %** auch selbst.
+- Gibt er sich den Buff ohnehin selbst (z. B. Aura oder Fähigkeit, die ihn einschließt), **stapelt** sich der Anteil darauf: +30 % Attackspeed für andere und sich → er selbst erhält insgesamt **+45 %**.
+- Skaliert wie der Buff selbst mit Power; die Deckel (z. B. Attackspeed 300) gelten.
+- **Rotor, Bloom [FEST, 10.12.2026]:** Ihre bisherigen Typ-Passiven werden ihre **ARC-Passiven** (Rotor: Aura +Attackspeed; Bloom: periodische Puls-Ladung).
+- Buffed er mehrere Verbündete mit demselben Buff, erhält er die 50 % **nur einmal**, nicht je Verbündetem [FEST, 10.12.2026].
+
+**Typ Suppressor [FEST, 11.12.2026, Nutzer; früherer Arbeitsname „Debuffer“; Werte Platzhalter]** (schwächend; **Saboto**, **Distolio**) – dritter Support-Typ, Gegengewicht zu den starken Sustainern. Typ-Passive **Nachwirkung:** **Stirbt** ein Gegner, der einen Debuff dieses ARCs trägt, **springt der Debuff mit halber Restdauer** auf den nächsten Gegner über (nur beim Tod, nicht beim normalen Ablaufen). **Es springen alle Debuffs, die ein Suppressor angelegt hat** (11.12.2026, Nutzer); Debuffs von ARCs anderer Typen (z. B. Verwundbar von Rotor, Reparaturblockade von Bloom) springen **nicht**.
+- ~~[OFFEN] Bei mehreren Debuffs am sterbenden Ziel: springen alle über?~~ Geklärt (11.12.2026): alle von Suppressoren angelegten Debuffs springen. „Nächster Gegner“ = vom sterbenden Ziel aus gesehen.
+- **Buffs entfernen [FEST, 11.12.2026, Nutzer]** (neue Mechanik, bisher nur Distolios Mehltau): entfernt **einmalig alle zeitlich begrenzten Buffs** der getroffenen Gegner (z. B. +Power aus Pulsieren, +Lauftempo aus Funkenschirm). **Nicht** entfernt werden dauerhafte Effekte: Auren, ARC- und Typ-Passiven (z. B. Rotors Attackspeed-Aura) sowie Schild (Schild ist kein Buff).
+- Höchstens **2 neue ARCs** (Feature-Freeze), je einer pro Fraktion, beide im Vertical Slice fangbar.
 
 *Früher Sustainer:*
 
@@ -730,7 +768,7 @@ Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste 
 
 ### 7.3 Doppelbesetzung [FEST]
 
-- **Jeder ARC darf nur einmal im Squad sein**, auch wenn man ihn mehrfach besitzt (z. B. in verschiedenen Battleframes, siehe 3.2).
+- **Jeder ARC darf nur einmal im Squad sein**; man besitzt jeden ARC ohnehin nur einmal (3.2, 11.12.2026).
 - Gibt es denselben Typ in verschiedenen Fraktionen, darf man **von jeder Fraktion einen** mitnehmen (z. B. Solaris-Ripper und Ferronova-Ripper).
 - Traits zählen nur verschiedene ARCs.
 - Die Stapelregeln (5.5) verhindern Ausreißer. Wenn die Balancing-Simulation trotzdem dominante Stacks findet, wird nachgeschärft.
@@ -761,7 +799,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 | Masse (Leben + Rüstung) | **Größe** (dicker Bulwark = groß; ein fähigkeitslastiger ARC mit viel Leben = dicke, glockenförmige Schwebeeinheit) |
 | Spielweise | **Formsprache**: kantig/schwer = defensiv, spitz/schlank = offensiv, rund/schwebend = fähigkeitslastig |
 | Typ | **Körperbau** (z. B. Sniper kniend wie ein Heckenschütze, Artillery mit Spinnenbeinen) + Aufbau an Kopf/Schultern |
-| Battleframe | **Größe und Oberfläche**: Heavy groß, kantig, matt (Stahl) · Balanced glänzend (Legierung) · Assault schlank, halbtransparent leuchtend (Phase) |
+| ~~Battleframe~~ | **[VERWORFEN, 10.12.2026, Nutzer]** Oberfläche = **Material der Fraktion** (Factory 10 Legierung/Stahl, Solaris Holz/Pflanze) |
 | Waffe | sichtbares **Waffenmodul** an einem festen Anbaupunkt (Hand, Unterarm, Schulter, beide Hände) + Form/Farbe des Projektils. **[FEST]** Waffenvarianten müssen optisch klar unterscheidbar sein. **[ENTWURF]** gleicher Anbaupunkt, ein klares Unterscheidungsmerkmal (Kopfteil/Mündung, Lauf, Projektil) |
 | Team | **Farbe des Bodenrings** – hat immer Vorrang |
 | Fraktion | Farbakzent / Muster |
@@ -808,15 +846,14 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 2. **Skelett aller Screens:** Hauptmenü mit allen Tabs (Anpassung angedeutet), Sternkarte, eine Fraktion, Story-Menü, Areal-Menü, ein prozedurales Terrain, eine Arena, Basis angedeutet.
 
 **Inhalt:** (Startaufgebot und Burnout widersprechen der Story, siehe story.md K1, K2, K4)
-- **Factory 10 [FEST], 6 ARCs** (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Kaliber** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Rotor** (Tempo, Support). Namen sind Arbeitsnamen.
-- **Solaris [FEST], 6 ARCs, eigene Auswahl** (Werteblätter: `werteblaetter-solaris.md`): **Baobab** (Bastion, Frontliner), **Tendril** (Warden, Frontliner), **Zenith** (Heliostat, DPS), **Flare** (Conduit, DPS), **Chlora** (Medic, Support), **Bloom** (Pulsar, Support).
-- Wilde Rudel als Gegner im Terrain (aus den MVP-ARCs, Monotyp und gemischt, verschiedene Battleframes)
-- Alle drei Battleframes sind über die 12 ARCs abgedeckt (jeder Typ hat Heavy, Balanced, Assault)
+- **Factory 10 [FEST], 7 ARCs** (+ **Saboto**, Suppressor, 11.12.2026) (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Kaliber** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Rotor** (Tempo, Support). Namen sind Arbeitsnamen.
+- **Solaris [FEST], 7 ARCs, eigene Auswahl** (+ **Distolio**, Suppressor, 11.12.2026) (Werteblätter: `werteblaetter-solaris.md`): **Baobab** (Bastion, Frontliner), **Tendril** (Warden, Frontliner), **Zenith** (Heliostat, DPS), **Flare** (Conduit, DPS), **Chlora** (Medic, Support), **Bloom** (Pulsar, Support).
+- Wilde Rudel als Gegner im Terrain (aus den MVP-ARCs, Monotyp und gemischt)
 - Eine Operator-Fähigkeit
 
 **Umsetzung Schritt 2 [FEST, 5.12.2026]:**
-- **Hauptmenü: 6 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Einsatz-Aufgebot, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, Wracks reparieren/recyceln, Umbau), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet), **Optionen** (Einstellungen: **Kampfsimulator**, Spielstand) [FEST, 6.12.2026].
-- **Kampfsimulator [FEST, 6.12.2026]:** vorgefertigte Teams (1–5 ARCs, Battleframe wählbar), Gegnerart **wildes Rudel** (Verschleiß 0–60 %, Zaun, Rebond) oder **Mutterschiff** (volle Stärke, Aufstellung blind), Arena (Sechseck, Rechteck; 9/10/12/14 Felder), Hindernisse (keine/wenige/viele). Unter **„Experimentell“** (nicht Teil des Spiels, wird nicht weiterentwickelt): Kreisarena und Begegnungsart. Ohne Belohnung, ändert den Spielstand nicht.
+- **Hauptmenü: 6 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Einsatz-Aufgebot, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, aus Bauplänen bauen, recyceln, Waffenvarianten freischalten, Upgrades), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet), **Optionen** (Einstellungen: **Kampfsimulator**, Spielstand) [FEST, 6.12.2026].
+- **Kampfsimulator [FEST, 6.12.2026]:** vorgefertigte Teams (1–5 ARCs; Battleframe-Wahl entfällt, 10.12.2026), Gegnerart **wildes Rudel** (Verschleiß 0–60 %, Zaun, Rebond) oder **Mutterschiff** (volle Stärke, Aufstellung blind), Arena (Sechseck, Rechteck; 9/10/12/14 Felder), Hindernisse (keine/wenige/viele). Unter **„Experimentell“** (nicht Teil des Spiels, wird nicht weiterentwickelt): Kreisarena und Begegnungsart. Ohne Belohnung, ändert den Spielstand nicht.
 - **Start:** 5 Factory-10-ARCs in Balanced (Hangar 5). Die Sternkarte zeigt Factory 10 und Solaris; spielbar ist im MVP **Solaris** mit **3 Arealen**. Dort leben Rudel aus Solaris-ARCs, die man fangen kann.
 - **Ressourcen (Platzhalter):** **Schrott** (allgemein: Stapel, Rudel-Beute, Recyceln), **Erz** (Abbau mit dem Schiff), je Fraktion eine **Fraktionsressource** (Factory 10: **Bauteile**, Solaris: **Lichtkristalle**). Kosten und Mengen sind Platzhalter (`src/meta/economy.ts`).
 - **Terrain:** prozedural je Areal (Seed), Low-Poly. Ziel antippen → Schiff fliegt hin. Darauf: sichtbare wilde Rudel (Kontakt → sofort Aufstellung, eigene ARCs unten in der Leiste, antippen oder aufs Feld ziehen, höchstens Rudelgröße → Kampf), Schrott-Stapel, Erz-Vorkommen, Loot-Caches. Rätsel kommen später. Fortschritt wird im Browser gespeichert.
@@ -837,10 +874,10 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 **B. Kann nach dem Kampf-Prototyp kommen:**
 8. Restliche Elemente und Statuseffekte
 9. Specialist-Typen und frühere Mage-Typen final auswählen; offene Schwächen schärfen (Flankierer, Gravitor, Kryostat, Breaker)
-10. Traits von Ferronova und Iskaria; Resonanzboni (neue Grundlage, siehe 4.1)
+10. Traits von Ferronova und Iskaria; ~~Resonanzboni~~ verworfen (11.12.2026)
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
-13. Ökonomie: ~~Ressourcenquellen, Baupläne/Umbau, Pity, Fang, Wracks, Loot-Caches~~ entschieden (3.2); offen: Ressourcenarten, Ingame-Währung, Kosten, Inhalt der Caches, Upgrade-System (17.3), Shop
+13. Ökonomie: ~~Ressourcenquellen, Baupläne, Pity, Fang, Loot-Caches~~ entschieden (3.2; Wracks und Umbau verworfen 11.12.2026); offen: Ressourcenarten, Ingame-Währung, Kosten, Inhalt der Caches, Upgrade-System (17.3), Shop
 14. Rätsel im Terrain (als Nebenweg im Areal, 3.1)
 15. Finale Namen (Klassen mit \*, Spieltitel)
 16. Musik mit BeepBox (eigene Sitzung)

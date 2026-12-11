@@ -13,7 +13,7 @@
 
 - **Genre:** Autobattler mit Fangmechanik.
 - **Setting:** Zukunft, verschiedene Areale mit eigenen Fraktionen.
-- **ARCs** waren ursprünglich **Ressourcensammel-Bots der Mutterschiffe** und wurden erst später zu Kampfmaschinen. (Passt zu den Werkzeug-Waffen: Schneidlaser, Nietpistole, Trennschleifer …)
+- **ARCs** waren ursprünglich **Ressourcensammel-Bots der Mutterschiffe** und wurden erst später zu Kampfmaschinen. (Passt zu den Werkzeug-Waffen: Schneidlaser, Phasenschweißer, Trennschleifer …)
 - **Start:** Der Monarc übernimmt im Tutorial **drei Factory-10-ARCs**, je einen Frontliner, DPS und Support (siehe Akt 1).
 - **Team erweitern:** ARCs werden **gefangen** oder **gebaut** (vorgegebene ARCs, nicht modular).
 
@@ -100,14 +100,19 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 11. **Alpha-Rudel (erste Begegnung mit Alpha-ARCs):** Das Rudel wirkt geordnet und klar. Es hat eine Taktik, aber kein richtiges Ziel. Der Monarc verfolgt den Alpha bis in eine **Höhle** und stellt ihn dort. In einer Ecke stehen nur **Kisten von Factory 10**.
 12. **Ende Akt 1:** Der Monarc verabschiedet sich von Rahrion und macht sich auf den Weg zu Factory 10.
 
-### Akt 2 – Factory 10 · schaltet frei: **Bauen**
+### Akt 2 – Factory 10 · schaltet frei: **Waffen-Upgrades** [FEST, 11.12.2026, Nutzer]
+
+- *Vorher: „Bauen“. Bauen gehört jetzt zum Fangen in Akt 1 (Fang liefert einen Bauplan, game-design 3.2).*
 
 - Führt in die eigentliche Story ein.
 - Gegenposition zu Solaris: Gute Konstruktion entscheidet, Verwilderung ist ein Bau- oder Programmierfehler.
 - Erste Hinweise, dass mehr hinter der Verwilderung steckt.
 - **[OFFEN]** im Detail ausarbeiten (analog Akt 1).
 
-### Akt 3 – Ferronova und Iskaria · schaltet frei: **Elementar-Anpassung**, **Ascension**
+### Akt 3 – Ferronova und Iskaria · schaltet frei: **Charger** (Ferronova), **Ascension** (Iskaria) [FEST, 11.12.2026, Nutzer]
+
+- **Charger = Elementar-Anpassung** (Ferronova). Ascension kommt erst bei **Iskaria**.
+- Hinweis: Akt 3 schaltet damit wie bisher zwei Mechaniken frei (je Fraktion eine); die Regel „jeder Akt genau eine Mechanik“ gilt hier je Fraktion.
 
 - **Ferronova (Vulkan):** Elemente gibt es schon vorher an einzelnen Waffen und Fähigkeiten. Ferronova bringt die **Elementar-Anpassung**: Ab hier kann der Spieler Waffen und ihr Element anpassen und modifizieren. Welche Elemente zusammen funktionieren und welche nicht, macht den Squad-Aufbau taktischer. Ferronova wittert das Syndikat und bildet den Kern der Allianz; hier wird klar, warum es eine Seite zu wählen gibt.
 - **Iskaria (Eis):** führt die **Ascension** ein. Im Archiv finden sich die ersten echten Spuren des eigenen Ursprungs.
@@ -195,13 +200,13 @@ Widersprüche und Lücken zwischen Story und game-design.md / Glossar / MVP. Bis
 | **K2** | **Elemente vor Akt 3** | Elemente erst bei Terra Nova; Urbauplan ohne Elemente | Hysterio (F10) und Zenith (Solaris) tragen schon **Burnout** (Feuer) | Burnout bei beiden bis Akt 3 entfernen, oder als bewusste Ausnahme („hauptsächlich“) behalten? |
 | **K3** | **Name Vulkan-Fraktion** | Terra Nova | Ferronova (auch Fraktionsfarbe Karmin, Beispiele im Doc) | Umbenennen? Achtung: Kollision mit dem Element **Terra** (Erde). |
 | **K4** | **Rolle von Factory 10** | Akt-2-Areal mit eigener Gegenposition; der Spieler ist nirgends registriert | „Startfraktion des Spielers“; F10-Trait *Adapter* / *Serienfertigung* | Gehört der Spieler zu keiner Fraktion? Sind die F10-ARCs erst ab Akt 2 erhältlich (dann passt das MVP-Startaufgebot nicht)? |
-| **K5** | **Fangen vs. Bauen** | Fangen in Akt 1, Bauen in Akt 2 | Fang liefert Wracks; Wrack **reparieren** (Ressourcen) oder **recyceln** (Baupläne) → **Umbau**; neue ARCs bauen gibt es bisher nicht | Was ist „Bauen“ genau: neue ARCs aus Ressourcen/Bauplänen herstellen, der Umbau, oder beides? Was davon ist in Akt 1 schon da (Wrack reparieren?), was erst in Akt 2 (Recyceln, Baupläne, Umbau)? |
+| **K5** | **Fangen vs. Bauen** | Fangen in Akt 1, Bauen in Akt 2 | Fang liefert Wracks; Wrack **reparieren** (Ressourcen) oder **recyceln** (Baupläne) → **Umbau**; neue ARCs bauen gibt es bisher nicht | **Geklärt 11.12.2026:** Fang liefert einen **Bauplan**, aus dem man den ARC **baut**; das gehört zu **Akt 1 (Fangen)**. Wrack, Reparieren und Umbau entfallen (game-design 3.2). **Akt 2** schaltet **Waffen-Upgrades** frei, **Akt 3** die **Charger**. |
 | **K6** | **Solaris: Verbündeter oder Gegner?** | Solaris nimmt den Spieler auf und bringt das Fangen bei | Fraktion = auch Gegnerpartei; Mutterschiff- und Stützpunkt-Kämpfe in ihren Arealen | Gibt es in Akt 1 Schiffskämpfe – und gegen wen? |
 | **K7** | **Reparatur im Einsatz** | 1 Reparaturkanister je Einsatz; „nicht dauerhaft im Mutterschiff repariert“ | Keine Reparatur im Einsatz; nach „Zum Hangar“ kostenlos voll repariert (PH) | Wann wird der Kanister benutzt (zwischen Kämpfen am ganzen Aufgebot, an einem ARC, oder im Kampf wie eine Operator-Fähigkeit)? Bleibt die Reparatur im Hangar nach dem Einsatz? |
 | **K8** | **Unterzahl-Kämpfe** | 5 gegen 7 oder 8 | Höchstens **5 je Seite** (Lesbarkeit, 10v10 verworfen) | Gilt das Limit nur für die eigene Seite? Dann Lesbarkeit und Performance mit bis zu 13 ARCs prüfen. |
 | **K9** | **Alpha vs. Anführer** | Alpha: volle Integrität, ggf. angepasst/aufgestiegen, Rudel agiert um ihn herum | Anführer: nur optisch größer auf der Karte, im Kampf alle gleich; Kern-Rudel volle Stärke | Wird der Anführer zum Alpha (Spielmechanik)? „Agieren um ihn herum“ = neues Verhalten (z. B. Schutz, Aura)? Ab welchem Akt? |
 | **K10** | **Begriffe Squad / Hangar** | „Squad-Größe 5“, „Squad aus dem Hangar“ (Hangar = alle ARCs) | Hangar-Plätze = **Einsatz-Aufgebot** (5 → 10); Kampfgröße höchstens 5; Squad = gespeicherte Gruppe | Meinst du mit „Squad-Größe 5“ die Kampfgröße (bleibt 5) oder das Aufgebot (wächst bis 10)? |
-| **K11** | **Ascension** | Upgrade-Mechanik, freigeschaltet bei Iskaria (Akt 3) | Ascension „oft gespielte ARCs aufwerten“ und ein getrenntes **Upgrade-System** (evtl. mit Elementen) | Sind Ascension und Upgrade-System dasselbe? Gibt es vor Akt 3 gar keinen Fortschritt am ARC (außer Battleframe-Umbau)? |
+| **K11** | **Ascension** | Upgrade-Mechanik, freigeschaltet bei Iskaria (Akt 3) | Ascension „oft gespielte ARCs aufwerten“ und ein getrenntes **Upgrade-System** (evtl. mit Elementen) | **Teilweise geklärt 11.12.2026:** Upgrades sitzen an den **Waffen** (ab Akt 2), **Charger** am ARC (ab Akt 3). **Charger = Elementar-Anpassung** (Ferronova, Akt 3); **Ascension** kommt bei Iskaria (Akt 3). Upgrades direkt am ARC: vorerst keine. **[OFFEN]** Was Ascension genau ist. |
 | **K12** | **Autonomiesystem** | ARCs ignorieren Befehle, eigene Ziele | ARCs kämpfen ohnehin autonom; einzige Eingabe ist die Operator-Fähigkeit | Welche „Befehle“? (Vermutlich Aufstellung/Zielvorgaben.) Erst für das Endgame relevant – nur vormerken. |
 | **K13** | **Integrität** | „ca. 70 % Integrität“ | Verschleiß senkt nur das **Leben**, Schild voll; Zahlen PH | Ist 70 % Leben gemeint (Schild weiter voll)? |
 | **K14** | **Story-Kapitel im Spiel** | Akt 1 mit Tutorial, Ankunft, Missionen, Boss | Story-Menü mit 3 Platzhalter-Kapiteln (Funkstille, Wurzelwerk, Sonnenfeld) je Areal; 3 Areale | Wie verteilen sich die sechs Schritte von Akt 1 auf die drei Areale? Ist der Boss das Kern-Rudel des letzten Areals? |
@@ -227,8 +232,14 @@ Widersprüche und Lücken zwischen Story und game-design.md / Glossar / MVP. Bis
 - **Story-Areale:** Orte, an oder in denen Missionen stattfinden, sind **eigene Areale** mit linearen Wegen, z. B. „Absturzstelle“, „Schlachtfeld – Outpost Alpha Seven“. Sie werden **linear** freigeschaltet.
 - **Keine eigenen Areale (vorerst):** Außenposten und Hauptstadt Hegrakolios sind Orte für Dialoge und Menüs.
 - **Exploration-Areale:** Die drei bestehenden Areale (Lichtung, Wurzelhain, Sonnenfeld) bleiben als **optionale Exploration** (prozedural, frei erkundbar, Fang, Ressourcen).
+- **Exploration Absturzstelle [FEST: Prinzip, 11.12.2026, Nutzer]:** Mit dem Story-Knoten **Absturzstelle** wird dort ein **Exploration-Areal** freigeschaltet. Darin laufen die **übrigen Factory-10-ARCs des Frachtschiffs** als wilde Rudel herum; man kann sie dort **fangen**, nicht erst auf dem Factory-10-Planeten in Akt 2.
+  - **Warum:** Im Tutorial wählt man je Rolle nur einen von zwei ARCs (K1). Wer z. B. Molok und Kingx zusammen spielen will, müsste sonst bis Factory 10 warten.
+  - **Lore:** Der Frachter hatte eine Lieferung neuer Factory-10-ARCs für die Solaris an Bord (Akt 1, Schritt 7); nach der Bruchlandung sind sie verwildert.
+  - Kein neues System: ein weiteres Exploration-Areal (Nebenknoten an der Absturzstelle) mit Factory-10-Rudeln. Erweitert aber den Umfang des Vertical Slice um ein Areal mit eigenen Terrain- und Rudel-Daten.
+  - **Reihenfolge [FEST, 11.12.2026]:** Das Exploration-Areal öffnet **erst nach dem Außenposten** (Schritt 4, Fangen freigeschaltet). Die Solaris sagen sinngemäß: „Gut, dass du es bis hierher geschafft hast. Wir können hier ARCs fangen. Geh zurück zur Absturzstelle und versuch es.“ Danach gibt es auf der Akt-Karte **zwei Knoten**: den **Story-Knoten Absturzstelle** (nochmal spielbar) und den **Exploration-Knoten Absturzstelle**.
+  - **Welche ARCs [FEST, 11.12.2026]:** **alle** Factory-10-ARCs können dort herumlaufen, auch **Rotor** und auch die im Tutorial gewählten (deren Fang wird zu Ressourcen, 3.2).
 - **Akt-Karte (angenommen 7.12.2026):** **eine Karte je Planet bzw. Akt** mit **Missionsknoten**. Story-Knoten liegen auf einer Linie und schalten nacheinander frei; Außenposten und Hauptstadt sind Knoten ohne Kampf (Dialog, Hangar); Exploration-Areale hängen als Nebenknoten daran. Die Sternkarte bleibt darüber: **Sobald das eigene Schiff im Außenposten repariert ist, kann der Spieler frei fliegen**, auch zu Exploration-Arealen anderer Planeten (z. B. Iskaria), hat dort aber noch nichts zu tun (#freewill). Die Story-Progression ist so vom Planeten gelöst.
-- **Akt-Karte Solaria [FEST, 11.12.2026]:** schwebende Landschaft wie die Areale; die Story läuft **von unten (Absturz) nach oben (Höhle)**. Knoten: Frachter (am Himmel) → Absturzstelle → Außenposten → Outpost Alpha Seven → Weg nach Hegrakolios → Hegrakolios → Labor → Radar → Alpha-Spur → Höhle. Die Absturzbahn des Frachters ist orange. Die **drei Exploration-Zugänge** (Lichtung, Wurzelhain, Sonnenfeld) liegen seitlich an der Route und sind ab dem Außenposten offen. Schiffe stehen dort, wo sie in der Story auftauchen (game-design 4.2). Ortsnamen sind Arbeitstitel; Spieltexte englisch.
+- **Akt-Karte Solaria [FEST, 11.12.2026]:** schwebende Landschaft wie die Areale; die Story läuft **von unten (Absturz) nach oben (Höhle)**. Knoten: Frachter (am Himmel) → Absturzstelle → Außenposten → Outpost Alpha Seven → Weg nach Hegrakolios → Hegrakolios → Labor → Radar → Alpha-Spur → Höhle. Die Absturzbahn des Frachters ist orange. Die **Exploration-Zugänge** (Lichtung, Wurzelhain, Sonnenfeld) liegen seitlich an der Route und sind ab dem Außenposten offen; dazu kommt der Exploration-Knoten **Absturzstelle** (siehe oben), der auf dem Entwurf der Karte noch fehlt. Schiffe stehen dort, wo sie in der Story auftauchen (game-design 4.2). Ortsnamen sind Arbeitstitel; Spieltexte englisch.
 - Vorschlag Story-Areale Akt 1: **Frachter** (Tutorial, Kampf an Bord) → **Absturzstelle** (Weg zum Außenposten) → **Schlachtfeld – Outpost Alpha Seven** (Kämpfe hintereinander, dann Gegenangriff) → **Weg nach Hegrakolios** (Ruinen-Eingang, Schiffskampf) → **Aufträge für Rahrion** (Laborproben, Radardaten; ein oder zwei Areale) → **Alpha-Spur** (Alpha läuft aus dem Bild) → **Höhle** (Ende Akt 1).
 
 **Offen:**

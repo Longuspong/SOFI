@@ -1,6 +1,22 @@
 # Werteblätter Factory 10 (MVP)
 
-> **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung). Bewusste Ausnahme: **Hysterio** (Energie).
+> **Battleframes [VERWORFEN, 10.12.2026]:** Jeder ARC hat eigene Grundwerte (Tabelle unten). Die Battleframe-Tabellen weiter unten sind **alter Stand und gelten nicht mehr**. Material = Material der Fraktion.
+
+## Grundwerte je ARC [FEST, 11.12.2026, Nutzer; Feinwerte im Excel]
+
+Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte liegen in der alten Spanne Heavy ↔ Assault (kein Power-Creep). Recovery folgt dem Schild-Anteil (20 % → 65, 40 % → 100, 60 % → 200, dazwischen gerundet). Rüstung wirkt nur aufs Leben.
+
+| ARC | Typ | Integrität | Leben | Schild | Schild-Anteil | Rüstung | Recovery | Tempo | Power |
+|---|---|---|---|---|---|---|---|---|---|
+| **Molok** | Bulwark | 2800 | 2240 | 560 | 20 % | 45 | 65 | 90 | ×1,00 |
+| **Kingx** | Berserker | 2200 | 1650 | 550 | 25 % | 30 | 75 | 110 | ×1,00 |
+| **Kaliber** | Sniper | 950 | 665 | 285 | 30 % | 15 | 80 | 110 | ×1,00 |
+| **Hysterio** | Lancer | 1000 | 650 | 350 | 35 % | 15 | 90 | 115 | ×1,00 |
+| **Trombus** | Sustainer | 1800 | 900 | 900 | 50 % | 20 | 150 | 110 | ×1,00 |
+| **Rotor** | Enhancer | 1900 | 1235 | 665 | 35 % | 25 | 90 | 130 | ×1,00 |
+| **Saboto** | Suppressor | 1600 | 1120 | 480 | 30 % | 25 | 90 | 110 | ×1,00 |
+
+> **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung). Bewusste Ausnahmen: **Hysterio** (Energie) und **Trombus** (Energie, damit seine Heilschüsse Schild geben; 10.12.2026).
 
 > **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
@@ -11,7 +27,7 @@
 **Regel [FEST]:** Jede Waffe eines Typs (Signaturwaffe und Varianten) hat eine Fähigkeit, die mit der Typ-Passive zusammenspielt bzw. sie auslösen kann.
 
 
-Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder Teil hat genau seine Aufgabe:
+Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **Signaturwaffe**. Jeder Teil hat genau seine Aufgabe:
 
 | Teil | Liefert | Quelle |
 |---|---|---|
@@ -36,8 +52,9 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
 | **Kaliber** | Sniper | DPS | Bolzengewehr (Variante: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (Variante: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
-| **Trombus** | Shielder | Support | Nietpistole | kinetisch | Timepuls 10 s | Abdichten (Schild + Shieldgate) |
-| **Rotor** | Tempo | Support | Schnellnagler | kinetisch | Attackpuls 6 | Turbo (Attackspeed + Tempo im Umkreis) |
+| **Trombus** | Sustainer | Support | Photonenpistole (Variante: Phasenschweißer) | Energie | Timepuls 10 s | Abdichten (großer Schild, Einzelziel; Variante: Funkenschirm, kleiner Schild im Umkreis + Lauftempo) |
+| **Rotor** | Enhancer | Support | Schwungrad (Variante: Klingenrad), Nahkampf | kinetisch | Attackpuls 6 | Zentrifugalschlag (Verwundbar; Variante: Verwundumschlag, Rundumdrehung mit Leakage) |
+| **Saboto** | Suppressor | Support | Sperrnieter (Variante: Störsender) | kinetisch | Attackpuls 5 (Variante Timepuls 8 s) | Lockout (Reparaturblockade + Verwundbar; Variante: Funkstille, Fläche) |
 
 ---
 
@@ -49,7 +66,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Körper: breiter, kastiger Rumpf, kurze stämmige Beine. Typ-Aufbau: großer Schulterpanzer (schließt sich sichtbar mit der Verhärtung). Anbaupunkt: **rechter Arm**. Kollisionskreis groß.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Molok“) – Schulterplatten fächern mit der Verhärtung nach vorn, Kinnschild hebt sich, 15 Kragen-LEDs (je 3 %); Combat Pulse als 5 Leuchtsegmente am Stanzhammer.
 
-**Battleframes** (Frontliner: Mobilität und HP/SP, Power ×1,0)
+**Battleframes – alter Stand, verworfen** (Frontliner: Mobilität und HP/SP, Power ×1,0)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -76,7 +93,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Verhalten: nächstes Ziel, weicht nie.
 - Körper: humanoid, vorgebeugt, lange Arme. Typ-Aufbau: Abluftschlitze im Rumpf, die mit sinkendem Leben glühen. Anbaupunkt: **beide Unterarme** (paariges Modul).
 
-**Battleframes** (Frontliner)
+**Battleframes – alter Stand, verworfen** (Frontliner)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -89,7 +106,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Puls: **Attackpuls 3** [8.12.2026, vorher 5]
 - Fähigkeit **Drehangriff** [8.12.2026, ersetzt Überdrehen samt dessen Selbstschaden]: Rundumschlag um sich herum; wird stärker, je öfter er **dasselbe Ziel hintereinander** trifft. **Serie je Ziel [FEST, 8.12.2026]:** Nur **Drehangriffe** bauen die Serie auf, Normalangriffe nicht (9.12.2026). Jedes getroffene Ziel merkt sich seine eigenen Stapel; ein Zielwechsel (Anspringen) löscht sie nicht, sie verfallen erst nach einigen Sekunden ohne Treffer (Wert Platzhalter). Da der Drehangriff mehrere trifft, wächst die Serie an mehreren Zielen zugleich.
 - **Selbstschaden [FEST, 8.12.2026]:** einmal **je Anspringen** ein Anteil des aktuellen Lebens (nie tödlich; Wert Platzhalter). Gehört zum Anspringen, gilt also mit **beiden Waffen**. Treibt ihn in den Blutrausch (Typ-Passive bleibt).
-- **Sustain [ENTWURF]:** bei **Kill-Beteiligung** (game-design 5.4) erhält er Leben zurück (Wert Platzhalter).
+- **Sustain [FEST, 11.12.2026]:** bei **Kill-Beteiligung** (game-design 5.4, Regel bestätigt) erhält er Leben zurück (Wert Platzhalter).
 - **ARC-Passive Anspringen [FEST, 9.12.2026; Werte Platzhalter]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
 - Modul: je eine Trennscheibe an den Unterarmen.
 - **Identität „Follow-up-Frontliner“ [FEST, 8.12.2026, Nutzer]:** Kingx verstärkt die Kontrolleffekte des eigenen Teams. Wird ein Gegner verschoben, springt er hinterher (Anspringen) und macht dort **entweder Schaden oder Verwundbarkeit**, nie beides voll. Die Wahl läuft über die **Waffe**:
@@ -110,7 +127,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Verhalten: Zielwahl Support > Specialist > DPS; bleibt auf maximaler Reichweite; weicht nur bei Gefahr zurück (Game-Design, Klassen-Schablonen: „Ausweichen bei Gefahr“).
 - Körper: humanoid, schlank, **kniet** beim Schießen (kein Stützbein; 6.12.2026 entfernt, das Knien reicht). Typ-Aufbau: Zielsensor am Kopf (zeigt die Ziellinie). Anbaupunkt: **beide Hände** (langes Zweihandmodul).
 
-**Battleframes** (DPS: standfest ↔ Glaskanone)
+**Battleframes – alter Stand, verworfen** (DPS: standfest ↔ Glaskanone)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -139,7 +156,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - Verhaltensmodifikator: sucht eine Position, aus der möglichst viele Gegner in einer Linie stehen.
 - Körper: humanoid, hoch und schmal. Typ-Aufbau: Kühlrippen am Rücken. Anbaupunkt: **Schulter** (Schultermodul).
 
-**Battleframes** (DPS)
+**Battleframes – alter Stand, verworfen** (DPS)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -161,14 +178,14 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 
 ---
 
-## Trombus – Shielder (Support)
+## Trombus – Sustainer (Support)
 
-**Typ Shielder**
-- Passive: gibt der Frontlinie periodisch Schilde. Wert: alle **5 s** erhält der Frontliner mit dem geringsten Schild in % **70 Schildgabe** (Power; Überschuss wird Overshield).
+**Typ Sustainer [FEST, 9.12.2026]** (früher Shielder; die periodische Schildgabe alle 5 s entfällt)
+- Passive **Feldversorgung** (game-design 6): Angriffe können statt Gegnern Verbündete versorgen, um die Hälfte des Rohschadens. Da seine Waffe **Energie** ist, geben seine Heilschüsse **Schildgabe** statt Reparatur (10.12.2026).
 - Verhalten: bleibt hinter der Frontlinie in Reichweite der Frontliner.
 - Körper: humanoid, kompakt. Typ-Aufbau: Schildprojektor als Rückentank. Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Battleframes** (Support: Heavy steht vorn, Assault mehr Wirkung)
+**Battleframes – alter Stand, verworfen** (Support: Heavy steht vorn, Assault mehr Wirkung)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -177,26 +194,27 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**Signaturwaffe „Nietpistole“**
-- kinetisch · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s)
+**Signaturwaffe „Photonenpistole“** [Name FEST, 10.12.2026; vorher Nietpistole]
+- **Energie [FEST, 10.12.2026]** (vorher kinetisch) · Bolzen · Reichweite 3 · Attackspeed 100 · 30 Schaden (= 30/s); Heilschuss = 15 Schildgabe
 - Puls: **Timepuls 10 s**
-- Fähigkeit **Abdichten:** Der Verbündete mit dem geringsten Schild in % (auch Trombus selbst) erhält **180 Schildgabe** und **4 s lang +20 Shieldgate**.
-- **Waffenmerkmal Schild nach Bedarf [ENTWURF, 6.12.2026]:** Passive und Abdichten wählen den Verbündeten mit der geringsten Integrität (das Schwächere aus Leben und Schild in %; die Passive bevorzugt weiter Frontliner). Menge × (1 + 0,5 × fehlender Anteil), also bis +50 % bei 0 %.
+- Fähigkeit **Abdichten [FEST, 10.12.2026]:** **großer Schild auf ein einzelnes Ziel**: Der Verbündete mit der **geringsten Integrität** in % (auch Trombus selbst) erhält **180 Schildgabe** und **4 s lang +20 Shieldgate** (Shieldgate bleibt, 10.12.2026).
+- **ARC-Passive „Schild nach Bedarf“ [FEST, 10.12.2026, Nutzer; Werte Platzhalter]:** Alle Schildgaben von Trombus (Heilschüsse und Fähigkeiten, beide Waffen) werden stärker, wenn die **Integrität** des Ziels (Leben + Schild zusammen in %, bestätigt 10.12.2026) **unter 50 %** liegt: linear bis **+50 %** bei 0 % Integrität (Platzhalter). Darüber normal.
+- **Waffenvariante „Phasenschweißer“ [FEST, 10.12.2026]:** Energie, Flächen-Schildwaffe; Fähigkeit **Funkenschirm** (Name FEST, 10.12.2026): **kleiner Schild auf alle Verbündeten um ihn herum** und **4 s mehr Lauftempo**. Werte (Schildmenge, Radius, Tempo-Bonus, Trombus selbst eingeschlossen?) offen. Wahl: ein Ziel retten ↔ Gruppe schützen und umpositionieren.
 - Modul: kurze, klobige Pistole.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Trombus“) – kompakt, Schildprojektor als Rückentank (5-s-Takt als Leuchten), Nietpistole als Einhandmodul; Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle.
 
-**Stärke:** hält Assault-Frontliner oben, macht Schilde gegen Energie zäh. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben.
+**Stärke:** rettet stark angeschlagene Ziele (unter 50 % Integrität), hält Assault-Frontliner oben. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben; repariert kein Leben.
 
 ---
 
-## Rotor – Tempo (Support)
+## Rotor – Enhancer (Support)
 
-**Typ Tempo**
-- Passive: Aura **+Angriffstempo**. Wert: Radius 2,5 Felder, **+15 % Attackspeed** für Verbündete und sich selbst (Power).
-- Verhalten: hält sich nah an den meisten Verbündeten.
+**Typ Enhancer [FEST, 10.12.2026]** – Typ-Passive **Teamgeist** (game-design 6): Buffs an andere erhält er zu 50 % auch selbst.
+- **ARC-Passive [FEST, 10.12.2026]** (bisher Typ-Passive Tempo; Name OFFEN): Aura **+Angriffstempo**, Radius 2,5 Felder, **+15 % Attackspeed** für Verbündete und sich selbst (Power). Mit Teamgeist erhält er selbst +22,5 %.
+- Verhalten **[FEST, 11.12.2026, Nutzer]:** **Frontliner-Support**: kämpft mit seinen Nahkampfwaffen vorn bei der Frontlinie; seine Aura (2,5 Felder) wirkt dort auf die Frontliner und Nahkämpfer.
 - Körper: humanoid, schlank, Läufer. Typ-Aufbau: Schwungrad auf dem Rücken (einfacher Zylinder, dreht sich im Takt). Anbaupunkt: **rechte Hand** (Einhandmodul).
 
-**Battleframes** (Support)
+**Battleframes – alter Stand, verworfen** (Support)
 
 | | Heavy | Balanced | Assault |
 |---|---|---|---|
@@ -205,14 +223,38 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 | Tempo | 110 | 120 | 135 |
 | Rüstung | 30 | 20 | 5 |
 
-**Signaturwaffe „Schnellnagler“**
-- kinetisch · Bolzen · Reichweite 3 · Attackspeed 150 · 20 Schaden (= 30/s)
+**Signaturwaffe „Schwungrad“ [FEST, 10.12.2026, Nutzer]**
+- **kinetisch · Nahkampf** · übrige Werte offen (Nutzer). *Alter Stand: Schnellnagler (Bolzen, Reichweite 3, Attackspeed 150, 20 Schaden, Attackpuls 6, Fähigkeit Turbo) – ersetzt.*
 - Puls: **Attackpuls 6**
-- Fähigkeit **Turbo:** 4 s lang für Verbündete im Radius 3: **+25 % Attackspeed, +30 % Bewegungstempo**.
-- Modul: kompakter Nagler mit Trommel.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Rotor“) – schlanker Läufer, Schwungrad dreht im Takt der Angriffe, Schnellnagler mit drehender Trommel (6 Puls-Segmente); Aura als Bodenring 2,5 Felder, Turbo beschleunigt Rad und Aura.
+- Fähigkeit **Zentrifugalschlag:** **schlägt einmal zu** und legt **1 Stapel Verwundbar** an.
 
-**Stärke:** beschleunigt Pulse und Angriffe des ganzen Squads. **Schwäche:** Verbündete stehen dicht → Flächenschaden; wenig eigener Schaden.
+**Waffenvariante „Klingenrad“ [FEST, 10.12.2026, Nutzer]**
+- **kinetisch · Nahkampf**
+- Puls: **Attackpuls 6**
+- Fähigkeit **Verwundumschlag** (Wortspiel aus „rundum“ und „verwunden“): **dreht das Klingenrad einmal um sich herum**, trifft alle Gegner im Umkreis und legt bei jedem **einmal Leakage** an.
+
+- Referenzmodell **[FEST, Look abgenommen; Waffe veraltet]:** im Designsystem (Seite „Rotor“) – schlanker Läufer, Schwungrad dreht im Takt; der Schnellnagler muss durch Schwungrad bzw. Klingenrad ersetzt werden.
+
+**Stärke:** beschleunigt das Squad und bereitet Ziele vor (Verwundbar bzw. Leakage). **Schwäche:** Verbündete stehen dicht → Flächenschaden; als Nahkämpfer exponiert.
+
+---
+
+## Saboto – Suppressor (Support) [NEU, 11.12.2026; Richtung FEST, Werte offen]
+
+**Typ Suppressor** – Typ-Passive **Nachwirkung** (game-design 6): stirbt ein Gegner mit seinem Debuff, springt der Debuff mit halber Restdauer auf den nächsten Gegner (alle von Suppressoren angelegten Debuffs, keine von anderen Typen).
+- **ARC-Passive „Kurzschluss“ [FEST, 11.12.2026, Nutzer; Wert Platzhalter]:** Gegner mit Reparaturblockade laden ihren Puls **30 % langsamer** (Ladetempo −30 %).
+- Idee: Saboteur aus der Fabrik. Kontert **Reparatur** (Leben). Fangbar im Exploration-Areal Absturzstelle.
+- **Grundwerte [11.12.2026, Platzhalter, Nutzer abgenommen]:** Integrität 1600 (30 % Schild → 1120 Leben / 480 Schild), Rüstung 25, Recovery 90, Tempo 110, Power ×1,00.
+- **Verhalten [FEST, 11.12.2026]:** hintere Reihe (Reichweite 3). Lockout zielt bevorzugt auf den Gegner, der **zuletzt repariert** wurde (Leben durch Reparatur erhalten); gibt es keinen, auf den nächsten Gegner. So kontert er Sustainer gezielt.
+- **Modell [ENTWURF, 11.12.2026]:** schlanker Fabrik-Techniker-Bot, Antenne auf dem Rücken (Störsender), Absperrband-Streifen (Fraktionsmaterial Factory 10).
+
+**Signaturwaffe „Sperrnieter“** – kinetisch · Reichweite 3 · **Attackpuls 5**
+- Fähigkeit **Lockout:** Einzelziel, **Reparaturblockade** + **1 Stapel Verwundbar**.
+
+**Waffenvariante „Störsender“** – kinetisch · **Timepuls 8 s**
+- Fähigkeit **Funkstille:** Fläche Radius 2, **kürzere Reparaturblockade** auf alle Gegner darin.
+
+Puls, Fähigkeitsname, Verhalten, Grundwerte und Kurzschluss-Wert entschieden (11.12.2026, Nutzer). Offen: Schadens- und Dauerwerte (Excel, Nutzer).
 
 ---
 
@@ -225,7 +267,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R2** Blutrausch bleibt vorerst wie in Kap. 6; Balancing später.
 - ☑ **R6** Kingx: Schaden oder Verwundbarkeit über die Waffe (Trennschleifer ↔ Poliermaschine).
 - ☑ **R7** Kingx: Selbstschaden einmal je Anspringen; Überdrehen entfällt.
-- ☐ **R8** Kingx: Kill-Beteiligung – Vorschlag in game-design 5.4 [ENTWURF], Bestätigung offen.
+- ☑ **R8** Kingx: Kill-Beteiligung – Regel in game-design 5.4 bestätigt (11.12.2026, Nutzer): letzte 3 s getroffen/Status angelegt **oder** ≥ 25 % max. Integrität Schaden im Kampf.
 - ☑ **R9** Molok stößt mit dem Stanzschlag. **[OFFEN]** Welche ARCs außerdem Ziehen/Stoßen bekommen (mehr Quellen gewünscht).
 - ☑ **R10** Blutrausch bleibt Typ-Passive.
 - ☑ **R11** Serie je Ziel, Zielwechsel löscht sie nicht; nur Drehangriffe bauen sie auf.
@@ -234,6 +276,7 @@ Ein ARC = **Typ** + **Fraktion** + **Battleframes** + **Signaturwaffe**. Jeder T
 - ☑ **R14** Lastverteilung: +25 % kinetischer Schaden bei voller Verhärtung, anteilig je Stapel; der Effekt mit dem abgefangenen Schaden entfällt.
 - ☑ **R15** Variante heißt **Abrissbirne** (Kugel an Kette, Rundumschwung).
 - ☑ **R17** Factory 10 baut auf kinetischen Schaden. **Hysterio bleibt bewusst die Energie-Ausnahme** (Lancer macht seinen Schaden über die Fähigkeit = Energie-Bild; einzige F10-Antwort auf hohe Rüstung neben Durchdringung). Kalibers Blaster ist durch das kinetische Repetiergewehr ersetzt.
-- ☐ **R16** Trombus: Wird *Schild nach Bedarf* seine ARC-Passive?
+- ☑ **R16** Trombus: *Schild nach Bedarf* wird ARC-Passive, neu gefasst (stärkere Schildgabe unter 50 % Integrität). Die Schadensart entscheidet über Schild/Leben, Trombus bekommt eine Energiewaffe.
+- ☑ **R20** Trombus: Integrität = Leben + Schild zusammen in %; Abdichten behält Shieldgate, Ziel = geringste Integrität; Waffen **Photonenpistole** (Einzelziel) und **Phasenschweißer** (Fläche). Fähigkeit des Phasenschweißers: **Funkenschirm**.
 - ☑ **R18** Heckenschütze: Bewegung löscht **alle** Stapel; Verschieben durch Gegner zählt als Bewegung.
 - ☑ **R19** Streufeuer heißt so; Zielerfassung gilt für jeden Salvenschuss außer auf das aktuelle Ziel, danach bleibt das Ziel unverändert.
