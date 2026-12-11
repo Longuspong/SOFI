@@ -106,8 +106,10 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
     - *Alter Stand bis 10.12.2026: Fang = Wrack → reparieren (spielbarer ARC, mehrfach besitzbar) oder recyceln (Ressourcen + Battleframe-Bauplan); Umbau/Rückbau des Battleframes mit Bauplan. Entfällt.*
 - **Waffenvarianten [FEST, 11.12.2026, Nutzer]:** werden mit **Ressourcen** (u. a. aus dem Recyceln) **freigeschaltet**, kein Bauplan und kein Umbau mehr. Danach wählt man **frei** zwischen Signaturwaffe und Variante (außerhalb des Kampfes) [FEST, 11.12.2026].
   - **Upgrades gehören zur Waffe:** Jede Waffe behält ihre eigenen Upgrades beim Wechsel.
-  - **Charger gehören zum ARC:** Der genutzte **Charger** sitzt direkt am ARC und bleibt beim Waffenwechsel. **[OFFEN]** Was ein Charger ist.
-- **Freischaltung im Story-Verlauf [FEST, 11.12.2026, Nutzer]:** Akt 1 **Fangen** (inkl. Bauen aus Bauplänen), Akt 2 (Factory 10) **Waffen-Upgrades**, Akt 3 **Charger** (story.md).
+  - **Charger gehören zum ARC:** Der **Charger** ist die **Elementar-Anpassung** [FEST, 11.12.2026, Nutzer]. Er sitzt direkt am ARC und bleibt beim Waffenwechsel; er passt das Element des ARCs an bzw. modifiziert es.
+    - **[OFFEN]** Wie viele Charger ein ARC trägt, wie man sie bekommt, und was mit Waffen passiert, die schon ein Element haben (Hysterio, Zenith: Feuer; Flare: Elektro/Terra).
+  - **Upgrades direkt am ARC:** vorerst **keine** (11.12.2026). Individuelle Anpassung läuft über Waffen-Upgrades und Charger.
+- **Freischaltung im Story-Verlauf [FEST, 11.12.2026, Nutzer]:** Akt 1 **Fangen** (inkl. Bauen aus Bauplänen), Akt 2 (Factory 10) **Waffen-Upgrades**, Akt 3 **Charger** (Ferronova) und **Ascension** (Iskaria; was Ascension ist: **[OFFEN]**) (story.md).
   - **[OFFEN]** Kosten; ob wilde Rudel mit Waffenvariante auftreten.
 - **Ressourcen [FEST]:**
   - **Rudel-Beute:** Die Ressourcen, die ein wildes Rudel gesammelt hat, droppen nach einem **gewonnenen** Kampf.

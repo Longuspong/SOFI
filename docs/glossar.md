@@ -20,7 +20,7 @@
 | **Bauen** | **Build** | Aus Bauplan + Ressourcen einen ARC herstellen; erst danach ist er einsetzbar und upgradebar. Jeden ARC besitzt man nur einmal. | FEST |
 | **Recyceln** | **Recycle** | Der Bauplan eines bereits gebauten ARCs wird direkt beim Fang (Animation) in Ressourcen aufgeteilt; sie dienen dem Upgrade-System und der Freischaltung der Waffenvariante. | FEST |
 | **Waffen-Upgrade** | **Weapon Upgrade** | Upgrade, das an einer Waffe sitzt und beim Waffenwechsel an ihr bleibt. Freigeschaltet in Akt 2 (Factory 10). | FEST (Details OFFEN) |
-| **Charger** | **Charger** | Wird direkt am ARC genutzt (nicht an der Waffe) und bleibt beim Waffenwechsel. Freigeschaltet in Akt 3. Was er genau ist: OFFEN. | ENTWURF |
+| **Charger** | **Charger** | Die Elementar-Anpassung: sitzt direkt am ARC (nicht an der Waffe), bleibt beim Waffenwechsel und passt das Element an. Freigeschaltet in Akt 3 bei Ferronova. Anzahl und Herkunft OFFEN. | FEST (Details OFFEN) |
 | **Umbau** | **Rebuild** | Verworfen (11.12.2026). Waffenvarianten werden mit Ressourcen freigeschaltet; Battleframes entfallen. | VERWORFEN |
 | **Pity-System** | **Pity** | Steigende Fangchance je Kampf ohne Fang (+2 Prozentpunkte), zurück auf den Startwert nach einem Fang. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten ARCs. | OFFEN |

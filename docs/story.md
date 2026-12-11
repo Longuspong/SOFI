@@ -109,9 +109,10 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 - Erste Hinweise, dass mehr hinter der Verwilderung steckt.
 - **[OFFEN]** im Detail ausarbeiten (analog Akt 1).
 
-### Akt 3 – Ferronova und Iskaria · schaltet frei: **Charger** [FEST, 11.12.2026, Nutzer]
+### Akt 3 – Ferronova und Iskaria · schaltet frei: **Charger** (Ferronova), **Ascension** (Iskaria) [FEST, 11.12.2026, Nutzer]
 
-- **[OFFEN]** Was ein Charger genau ist, und was aus **Elementar-Anpassung** und **Ascension** (bisheriger Stand unten) wird: sind sie Teil der Charger, entfallen sie oder wandern sie woandershin?
+- **Charger = Elementar-Anpassung** (Ferronova). Ascension kommt erst bei **Iskaria**.
+- Hinweis: Akt 3 schaltet damit wie bisher zwei Mechaniken frei (je Fraktion eine); die Regel „jeder Akt genau eine Mechanik“ gilt hier je Fraktion.
 
 - **Ferronova (Vulkan):** Elemente gibt es schon vorher an einzelnen Waffen und Fähigkeiten. Ferronova bringt die **Elementar-Anpassung**: Ab hier kann der Spieler Waffen und ihr Element anpassen und modifizieren. Welche Elemente zusammen funktionieren und welche nicht, macht den Squad-Aufbau taktischer. Ferronova wittert das Syndikat und bildet den Kern der Allianz; hier wird klar, warum es eine Seite zu wählen gibt.
 - **Iskaria (Eis):** führt die **Ascension** ein. Im Archiv finden sich die ersten echten Spuren des eigenen Ursprungs.
@@ -205,7 +206,7 @@ Widersprüche und Lücken zwischen Story und game-design.md / Glossar / MVP. Bis
 | **K8** | **Unterzahl-Kämpfe** | 5 gegen 7 oder 8 | Höchstens **5 je Seite** (Lesbarkeit, 10v10 verworfen) | Gilt das Limit nur für die eigene Seite? Dann Lesbarkeit und Performance mit bis zu 13 ARCs prüfen. |
 | **K9** | **Alpha vs. Anführer** | Alpha: volle Integrität, ggf. angepasst/aufgestiegen, Rudel agiert um ihn herum | Anführer: nur optisch größer auf der Karte, im Kampf alle gleich; Kern-Rudel volle Stärke | Wird der Anführer zum Alpha (Spielmechanik)? „Agieren um ihn herum“ = neues Verhalten (z. B. Schutz, Aura)? Ab welchem Akt? |
 | **K10** | **Begriffe Squad / Hangar** | „Squad-Größe 5“, „Squad aus dem Hangar“ (Hangar = alle ARCs) | Hangar-Plätze = **Einsatz-Aufgebot** (5 → 10); Kampfgröße höchstens 5; Squad = gespeicherte Gruppe | Meinst du mit „Squad-Größe 5“ die Kampfgröße (bleibt 5) oder das Aufgebot (wächst bis 10)? |
-| **K11** | **Ascension** | Upgrade-Mechanik, freigeschaltet bei Iskaria (Akt 3) | Ascension „oft gespielte ARCs aufwerten“ und ein getrenntes **Upgrade-System** (evtl. mit Elementen) | **Teilweise geklärt 11.12.2026:** Upgrades sitzen an den **Waffen** (ab Akt 2), **Charger** am ARC (ab Akt 3). **[OFFEN]** Bleibt Ascension, und was ist ein Charger? |
+| **K11** | **Ascension** | Upgrade-Mechanik, freigeschaltet bei Iskaria (Akt 3) | Ascension „oft gespielte ARCs aufwerten“ und ein getrenntes **Upgrade-System** (evtl. mit Elementen) | **Teilweise geklärt 11.12.2026:** Upgrades sitzen an den **Waffen** (ab Akt 2), **Charger** am ARC (ab Akt 3). **Charger = Elementar-Anpassung** (Ferronova, Akt 3); **Ascension** kommt bei Iskaria (Akt 3). Upgrades direkt am ARC: vorerst keine. **[OFFEN]** Was Ascension genau ist. |
 | **K12** | **Autonomiesystem** | ARCs ignorieren Befehle, eigene Ziele | ARCs kämpfen ohnehin autonom; einzige Eingabe ist die Operator-Fähigkeit | Welche „Befehle“? (Vermutlich Aufstellung/Zielvorgaben.) Erst für das Endgame relevant – nur vormerken. |
 | **K13** | **Integrität** | „ca. 70 % Integrität“ | Verschleiß senkt nur das **Leben**, Schild voll; Zahlen PH | Ist 70 % Leben gemeint (Schild weiter voll)? |
 | **K14** | **Story-Kapitel im Spiel** | Akt 1 mit Tutorial, Ankunft, Missionen, Boss | Story-Menü mit 3 Platzhalter-Kapiteln (Funkstille, Wurzelwerk, Sonnenfeld) je Areal; 3 Areale | Wie verteilen sich die sechs Schritte von Akt 1 auf die drei Areale? Ist der Boss das Kern-Rudel des letzten Areals? |

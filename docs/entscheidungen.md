@@ -208,3 +208,4 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Doppelter Fang: Bauplan wird direkt beim Fang in einer Animation in Ressourcen aufgeteilt | kein Item-Ballast, jeder Fang bringt etwas (Nutzer) |
 | Waffen frei wechselbar; Upgrades bleiben an der Waffe, der Charger sitzt am ARC | Nutzer |
 | Story-Freischaltung: Akt 1 Fangen (inkl. Bauen), Akt 2 Waffen-Upgrades, Akt 3 Charger | löst Konflikt K5 (Nutzer) |
+| **Charger = Elementar-Anpassung** (am ARC, Ferronova); **Ascension** bei Iskaria; vorerst keine Upgrades direkt am ARC | Nutzer |
