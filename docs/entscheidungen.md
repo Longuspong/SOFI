@@ -213,3 +213,6 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Exploration Absturzstelle öffnet erst nach dem Außenposten (Hinweis der Solaris); eigener Exploration-Knoten neben dem Story-Knoten; alle F10-ARCs inkl. Rotor | Nutzer |
 | **Grundwerte je ARC** (Integrität, Schild-Anteil, Rüstung, Recovery, Tempo, Power) festgelegt; F10 eher Leben/Rüstung, Solaris eher Schild; Supports etwa halb und halb; Tabellen in den Werteblättern, Excel-Blatt „ARCs je ARC“ | ersetzt die Battleframes (Nutzer) |
 | Debuffer: beides kombinieren, bestehende ARCs bekommen Blockade-Werkzeuge und es kommen höchstens 2 neue ARCs dazu (Feature-Freeze) | Sustainer sollen das Balancing nicht dominieren (Nutzer) |
+| Bloom: Verwelken legt zusätzlich 4 s Reparaturblockade an | Debuff-Werkzeug ohne neuen ARC (Nutzer) |
+| Neuer Support-Typ **Debuffer** (Arbeitsname), Typ-Passive **Nachwirkung** (Debuff springt nur beim **Tod** des Ziels mit halber Restdauer weiter) | Nutzer |
+| Zwei neue ARCs: **Saboto** (F10; Sperrnieter/Lockout, Störsender) und **Distolio** (Solaris; Saugdorn/Befall, Sporenwolke); Factory 10 und Solaris je 7 ARCs | höchstens 2 neue ARCs wegen Feature-Freeze (Nutzer) |

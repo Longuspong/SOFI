@@ -673,6 +673,10 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 - **Rotor, Bloom [FEST, 10.12.2026]:** Ihre bisherigen Typ-Passiven werden ihre **ARC-Passiven** (Rotor: Aura +Attackspeed; Bloom: periodische Puls-Ladung).
 - Buffed er mehrere Verbündete mit demselben Buff, erhält er die 50 % **nur einmal**, nicht je Verbündetem [FEST, 10.12.2026].
 
+**Typ Debuffer [FEST, 11.12.2026, Nutzer; Name des Typs Arbeitsname, Werte Platzhalter]** (schwächend; **Saboto**, **Distolio**) – dritter Support-Typ, Gegengewicht zu den starken Sustainern. Typ-Passive **Nachwirkung:** **Stirbt** ein Gegner, der einen Debuff dieses ARCs trägt, **springt der Debuff mit halber Restdauer** auf den nächsten Gegner über (nur beim Tod, nicht beim normalen Ablaufen).
+- **[OFFEN]** Bei mehreren Debuffs am sterbenden Ziel: springen alle über? Gilt „nächster Gegner“ vom sterbenden Ziel aus gesehen?
+- Höchstens **2 neue ARCs** (Feature-Freeze), je einer pro Fraktion, beide im Vertical Slice fangbar.
+
 *Früher Sustainer:*
 
 | Typ | Passive | Schwäche |
@@ -819,8 +823,8 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 2. **Skelett aller Screens:** Hauptmenü mit allen Tabs (Anpassung angedeutet), Sternkarte, eine Fraktion, Story-Menü, Areal-Menü, ein prozedurales Terrain, eine Arena, Basis angedeutet.
 
 **Inhalt:** (Startaufgebot und Burnout widersprechen der Story, siehe story.md K1, K2, K4)
-- **Factory 10 [FEST], 6 ARCs** (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Kaliber** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Rotor** (Tempo, Support). Namen sind Arbeitsnamen.
-- **Solaris [FEST], 6 ARCs, eigene Auswahl** (Werteblätter: `werteblaetter-solaris.md`): **Baobab** (Bastion, Frontliner), **Tendril** (Warden, Frontliner), **Zenith** (Heliostat, DPS), **Flare** (Conduit, DPS), **Chlora** (Medic, Support), **Bloom** (Pulsar, Support).
+- **Factory 10 [FEST], 7 ARCs** (+ **Saboto**, Debuffer, 11.12.2026) (Werteblätter: `werteblaetter-factory10.md`): **Molok** (Bulwark, Frontliner), **Kingx** (Berserker, Frontliner), **Kaliber** (Sniper, DPS), **Hysterio** (Lancer, DPS), **Trombus** (Shielder, Support), **Rotor** (Tempo, Support). Namen sind Arbeitsnamen.
+- **Solaris [FEST], 7 ARCs, eigene Auswahl** (+ **Distolio**, Debuffer, 11.12.2026) (Werteblätter: `werteblaetter-solaris.md`): **Baobab** (Bastion, Frontliner), **Tendril** (Warden, Frontliner), **Zenith** (Heliostat, DPS), **Flare** (Conduit, DPS), **Chlora** (Medic, Support), **Bloom** (Pulsar, Support).
 - Wilde Rudel als Gegner im Terrain (aus den MVP-ARCs, Monotyp und gemischt)
 - Eine Operator-Fähigkeit
 

@@ -237,6 +237,23 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 
 ---
 
+## Saboto – Debuffer (Support) [NEU, 11.12.2026; Richtung FEST, Werte offen]
+
+**Typ Debuffer** – Typ-Passive **Nachwirkung** (game-design 6): stirbt ein Gegner mit seinem Debuff, springt der Debuff mit halber Restdauer auf den nächsten Gegner.
+- **ARC-Passive „Kurzschluss“:** Gegner mit Reparaturblockade laden ihren Puls langsamer (Wert offen).
+- Idee: Saboteur aus der Fabrik. Kontert **Reparatur** (Leben). Fangbar im Exploration-Areal Absturzstelle.
+- Grundwerte: offen (Richtung Factory 10: eher Leben/Rüstung).
+
+**Signaturwaffe „Sperrnieter“** – kinetisch · Reichweite 3
+- Fähigkeit **Lockout:** Einzelziel, **Reparaturblockade** + **1 Stapel Verwundbar**.
+
+**Waffenvariante „Störsender“** – kinetisch
+- Fähigkeit (Name offen): Fläche Radius 2, **kürzere Reparaturblockade** auf alle Gegner darin.
+
+Puls, Werte, Verhalten und Modell: offen.
+
+---
+
 ## Rückfragen
 
 - ☑ **R1** Lancer-Passive *Bündelung* entschieden.

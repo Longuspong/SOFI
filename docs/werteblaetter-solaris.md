@@ -211,7 +211,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 **Signaturwaffe „Pollenwerfer“** [bleibt, 10.12.2026]
 - kinetisch · Bolzen · Reichweite 3 · Attackspeed 120 · 25 Schaden (= 30/s)
 - Puls: **Timepuls 10 s** (vorher Attackpuls 6)
-- Fähigkeit **Verwelken [FEST, 10.12.2026, Nutzer]:** Schaden an **einem einzelnen Gegner** und nimmt ihm **50 % seines Pulses** (bei Attackpuls: Segmente, **aufgerundet**; bei Timepuls/Combatpuls: 50 % des Fortschritts). Ersetzt Erblühen.
+- Fähigkeit **Verwelken [FEST, 10.12.2026, Nutzer]:** Schaden an **einem einzelnen Gegner** und nimmt ihm **50 % seines Pulses** (bei Attackpuls: Segmente, **aufgerundet**; bei Timepuls/Combatpuls: 50 % des Fortschritts). Ersetzt Erblühen. **Legt zusätzlich 4 s Reparaturblockade an** [FEST, 11.12.2026, Nutzer].
 - Modul: kurzer Werfer mit Kapselmagazin.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Bloom“) – rundlich, Blütenkelch auf dem Rücken öffnet sich über die 6 s; Pollenwerfer mit Kapselmagazin schießt im Bogen; Puls-Ladung als Welle im Radius 3 (Bodenring).
 
@@ -220,6 +220,23 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - Fähigkeit **Pulsieren:** schlägt auf den Boden; **Verbündete im Radius 5** erhalten **50 % Puls** und **5 s lang +50 % Power**. Wirkt auf alle Verbündeten im **Radius 5 Felder**, **nicht auf Bloom selbst**; Bloom erhält nur den Teamgeist-Anteil (**25 % Puls, +25 % Power**). +50 % Power wird zum Power-Faktor **addiert** (×1,0 → ×1,5) (11.12.2026).
 
 **Stärke:** Squads mit starken Fähigkeiten (Flare, Zenith, Baobab). **Schwäche:** Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen).
+
+---
+
+## Distolio – Debuffer (Support) [NEU, 11.12.2026; Richtung FEST, Werte offen]
+
+**Typ Debuffer** – Typ-Passive **Nachwirkung** (game-design 6).
+- **ARC-Passive:** **[OFFEN]** Richtung „Dornen“ (Nutzer); Vorschläge siehe Rückfrage S11. (Der frühere Vorschlag „Wirtswechsel“ entfällt, er ist jetzt die Typ-Passive.)
+- Idee: Distel/Schmarotzerpflanze. Kontert **Schilde** (Trombus, Solaris allgemein). Fangbar in den Solaris-Arealen.
+- Grundwerte: offen (Richtung Solaris: eher Schild).
+
+**Signaturwaffe „Saugdorn“** – Energie · Reichweite 3
+- Fähigkeit **Befall:** Einzelziel, **EMP** (Schild aus, keine Schildgabe).
+
+**Waffenvariante „Sporenwolke“** – Energie
+- Fähigkeit (Name offen): Fläche, Gegner verlieren **ihre Buffs**. **Neue Mechanik** („Buffs entfernen“), **[OFFEN]** genaue Regel.
+
+Puls, Werte, Verhalten und Modell: offen.
 
 ---
 
@@ -241,3 +258,4 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
 - ☑ **S15** Zenith: Waffenvariante **Brennglas**.
 - ☑ **S16** Flare: 100 Belastung nur auf dem ersten Ziel; Namen Aufladung und Erdungsstab. Overload muss für Akt 1 umgesetzt werden.
+- ☐ **S11** Distolio: ARC-Passive (Richtung Dornen). Typ-Name „Debuffer“ endgültig?
