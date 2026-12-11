@@ -14,6 +14,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 | **Hysterio** | Lancer | 1000 | 650 | 350 | 35 % | 15 | 90 | 115 | ×1,00 |
 | **Trombus** | Sustainer | 1800 | 900 | 900 | 50 % | 20 | 150 | 110 | ×1,00 |
 | **Rotor** | Enhancer | 1900 | 1235 | 665 | 35 % | 25 | 90 | 130 | ×1,00 |
+| **Saboto** | Suppressor | 1600 | 1120 | 480 | 30 % | 25 | 90 | 110 | ×1,00 |
 
 > **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung). Bewusste Ausnahmen: **Hysterio** (Energie) und **Trombus** (Energie, damit seine Heilschüsse Schild geben; 10.12.2026).
 
@@ -53,6 +54,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 | **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (Variante: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
 | **Trombus** | Sustainer | Support | Photonenpistole (Variante: Phasenschweißer) | Energie | Timepuls 10 s | Abdichten (großer Schild, Einzelziel; Variante: Funkenschirm, kleiner Schild im Umkreis + Lauftempo) |
 | **Rotor** | Enhancer | Support | Schwungrad (Variante: Klingenrad), Nahkampf | kinetisch | Attackpuls 6 | Zentrifugalschlag (Verwundbar; Variante: Verwundumschlag, Rundumdrehung mit Leakage) |
+| **Saboto** | Suppressor | Support | Sperrnieter (Variante: Störsender) | kinetisch | Attackpuls 5 (Variante Timepuls 8 s) | Lockout (Reparaturblockade + Verwundbar; Variante: Funkstille, Fläche) |
 
 ---
 
@@ -240,17 +242,19 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 ## Saboto – Suppressor (Support) [NEU, 11.12.2026; Richtung FEST, Werte offen]
 
 **Typ Suppressor** – Typ-Passive **Nachwirkung** (game-design 6): stirbt ein Gegner mit seinem Debuff, springt der Debuff mit halber Restdauer auf den nächsten Gegner (alle von Suppressoren angelegten Debuffs, keine von anderen Typen).
-- **ARC-Passive „Kurzschluss“:** Gegner mit Reparaturblockade laden ihren Puls langsamer (Wert offen).
+- **ARC-Passive „Kurzschluss“ [FEST, 11.12.2026, Nutzer; Wert Platzhalter]:** Gegner mit Reparaturblockade laden ihren Puls **30 % langsamer** (Ladetempo −30 %).
 - Idee: Saboteur aus der Fabrik. Kontert **Reparatur** (Leben). Fangbar im Exploration-Areal Absturzstelle.
-- Grundwerte: offen (Richtung Factory 10: eher Leben/Rüstung).
+- **Grundwerte [11.12.2026, Platzhalter, Nutzer abgenommen]:** Integrität 1600 (30 % Schild → 1120 Leben / 480 Schild), Rüstung 25, Recovery 90, Tempo 110, Power ×1,00.
+- **Verhalten [FEST, 11.12.2026]:** hintere Reihe (Reichweite 3). Lockout zielt bevorzugt auf den Gegner, der **zuletzt repariert** wurde (Leben durch Reparatur erhalten); gibt es keinen, auf den nächsten Gegner. So kontert er Sustainer gezielt.
+- **Modell [ENTWURF, 11.12.2026]:** schlanker Fabrik-Techniker-Bot, Antenne auf dem Rücken (Störsender), Absperrband-Streifen (Fraktionsmaterial Factory 10).
 
-**Signaturwaffe „Sperrnieter“** – kinetisch · Reichweite 3
+**Signaturwaffe „Sperrnieter“** – kinetisch · Reichweite 3 · **Attackpuls 5**
 - Fähigkeit **Lockout:** Einzelziel, **Reparaturblockade** + **1 Stapel Verwundbar**.
 
-**Waffenvariante „Störsender“** – kinetisch
-- Fähigkeit (Name offen): Fläche Radius 2, **kürzere Reparaturblockade** auf alle Gegner darin.
+**Waffenvariante „Störsender“** – kinetisch · **Timepuls 8 s**
+- Fähigkeit **Funkstille:** Fläche Radius 2, **kürzere Reparaturblockade** auf alle Gegner darin.
 
-Puls, Werte, Verhalten und Modell: offen.
+Puls, Fähigkeitsname, Verhalten, Grundwerte und Kurzschluss-Wert entschieden (11.12.2026, Nutzer). Offen: Schadens- und Dauerwerte (Excel, Nutzer).
 
 ---
 

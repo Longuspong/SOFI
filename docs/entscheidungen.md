@@ -219,3 +219,4 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Distolio: ARC-Passive **Distelknospe** (läuft ein Debuff aus oder springt weiter, platzt kurz danach eine Knospe: Schaden + 40 Terra-Belastung) | Dornen-Richtung, Synergie mit Nachwirkung und Flare/Terra (Nutzer) |
 | Nachwirkung: Es springen **alle Debuffs, die ein Suppressor angelegt hat**, aber keine Debuffs von ARCs anderer Typen | Nutzer |
 | Typ-Name **Suppressor** (statt Arbeitsname „Debuffer“) | Gegenstück zum Enhancer, passt zu beiden Fraktionen (Nutzer) |
+| Saboto: Lockout Attackpuls 5, Störsender Timepuls 8 s mit Fähigkeit **Funkstille**, Kurzschluss −30 % Ladetempo, Grundwerte 1600/30 %/25/90/110/×1,00, Verhalten: hintere Reihe, Ziel bevorzugt der zuletzt reparierte Gegner; Modell Techniker-Bot mit Antenne | Vorschläge abgenommen (Nutzer) |
