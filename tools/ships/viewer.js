@@ -144,7 +144,7 @@ function mountStory(canvas, opt = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setClearColor(new THREE.Color('#fdf8ef'));
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 10, 600);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 24, 600);
   let st = { lod: opt.lod ?? 0, progress: opt.progress ?? 0, focus: opt.focus ?? 'all', yaw: opt.yaw ?? .35, pitch: opt.pitch ?? .95, zoom: 1 };
   let A = null; const f = new THREE.Vector3(), fT = new THREE.Vector3(); let dist = 200, distT = 200;
   function rebuild() {

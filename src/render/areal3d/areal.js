@@ -231,18 +231,28 @@ export function buildAreal(P, o = {}) {
 
   /* --- Bergringe: gefaste Felsblöcke, Pässe mit Leuchtpfeilern --- */
   // Fels am tiefsten Punkt seiner Grundfläche verankern und nach unten verlängern: kein Schweben am Hang
-  const boulder = (s, x, z, r, h, col = TERRAIN.rock) => {
+  const boulder = (s, x, z, r, h, col = TERRAIN.rock, o = {}) => {
     const d = r * (1.3 + R() * .5), y0 = H(x, z); let lo = y0;
-    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lo = Math.min(lo, H(x + Math.cos(a) * r * 1.05, z + Math.sin(a) * Math.max(r, d / 2) * 1.05)); }
-    const hh = h * .9 + (y0 - lo) + h * .25;
-    s.add(block({ w: r * 2, h: hh, d, tw: .45 + R() * .3, td: .4 + R() * .35, ox: (R() - .5) * r * .5, oz: (R() - .5) * r * .5, col, c: D ? .14 : 0 }), M([x, lo - h * .25 + hh / 2, z], [(R() - .5) * .3, R() * 6, (R() - .5) * .3]));
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lo = Math.min(lo, H(x + Math.cos(a) * r * .9, z + Math.sin(a) * Math.max(r, d / 2) * .9)); }
+    const hh = h * .9 + (y0 - lo) + h * .1;
+    s.add(block({ w: r * 2, h: hh, d, tw: o.tw ?? .45 + R() * .3, td: o.td ?? .4 + R() * .35, ox: o.ox ?? (R() - .5) * r * .5, oz: o.oz ?? (R() - .5) * r * .5, col, c: o.c ?? (D ? .14 : 0) }), M([x, lo - h * .1 + hh / 2, z], [(R() - .5) * .3, R() * 6, (R() - .5) * .3]));
+  };
+  /* Gipfel: spitzer, schiefer Hauptblock und ein bis zwei Vorgipfel daneben; ab und zu ein hoher Zacken */
+  const peak = (s, x, z, r, h, col = TERRAIN.rock) => {
+    const tall = R() < .2 ? 1.5 : 1; r *= 1.3;
+    boulder(s, x, z, r, h * (1 + R() * .45) * tall, col, { c: D ? .05 : 0, tw: .08 + R() * .16, td: .1 + R() * .2, ox: (R() - .5) * r * .7, oz: (R() - .5) * r * .7 });
+    const nS = 1 + (R() < .55 ? 1 : 0);
+    for (let i = 0; i < nS; i++) {
+      const a = R() * Math.PI * 2, d = r * (.7 + R() * .4);
+      boulder(s, x + Math.cos(a) * d, z + Math.sin(a) * d, r * (.5 + R() * .25), h * (.45 + R() * .35), R() < .5 ? TERRAIN.cliff : col, { c: D ? .05 : 0, tw: .15 + R() * .25, td: .15 + R() * .25 });
+    }
   };
   for (let k = 1; k <= 3; k++) {
     const len = 2 * Math.PI * P.radii[k] * P.RAD, n = Math.floor(len / ((D ? 3.0 : 3.8) * K * .75));
     for (let i = 0; i < n; i++) {
       const a = i / n * Math.PI * 2 + R() * .02; if (P.inPass(k, a)) continue;
       const p = P.at(k, a, 1 + (R() - .5) * .05);
-      boulder(soups.rocks, p.x, p.z, (1.7 + R() * .9) * K * .8, (1.8 + R() * 2.0) * K * .85, R() < .3 ? TERRAIN.cliff : TERRAIN.rock);
+      peak(soups.rocks, p.x, p.z, (1.7 + R() * .9) * K * .8, (1.8 + R() * 2.0) * K * .85, R() < .3 ? TERRAIN.cliff : TERRAIN.rock);
       if (D && R() < .5) { const q = P.at(k, a + .01, 1 + (R() < .5 ? -1 : 1) * .045); boulder(soups.rocks, q.x, q.z, (.5 + R() * .4) * K * .7, (1 + R()) * K * .7, TERRAIN.cliff); }
     }
     for (const pa of P.passes[k - 1]) for (const sd of [-1, 1]) {

@@ -113,11 +113,21 @@ export function buildStoryMap(o = {}) {
 
   /* --- Helfer --- */
   // Fels am tiefsten Punkt seiner Grundfläche verankern und nach unten verlängern: kein Schweben am Hang
-  const boulder = (x, z, r, h, col = TERRAIN.rock) => {
+  const boulder = (x, z, r, h, col = TERRAIN.rock, o = {}) => {
     const d = r * (1.3 + R() * .5), y0 = H(x, z); let lo = y0;
-    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lo = Math.min(lo, H(x + Math.cos(a) * r * 1.05, z + Math.sin(a) * Math.max(r, d / 2) * 1.05)); }
-    const hh = h * .9 + (y0 - lo) + h * .25;
-    soups.rocks.add(block({ w: r * 2, h: hh, d, tw: .45 + R() * .3, td: .4 + R() * .35, col, c: D ? .14 : 0 }), M([x, lo - h * .25 + hh / 2, z], [(R() - .5) * .3, R() * 6, (R() - .5) * .3]));
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lo = Math.min(lo, H(x + Math.cos(a) * r * .9, z + Math.sin(a) * Math.max(r, d / 2) * .9)); }
+    const hh = h * .9 + (y0 - lo) + h * .1;
+    soups.rocks.add(block({ w: r * 2, h: hh, d, tw: o.tw ?? .45 + R() * .3, td: o.td ?? .4 + R() * .35, ox: o.ox ?? (R() - .5) * r * .5, oz: o.oz ?? (R() - .5) * r * .5, col, c: o.c ?? (D ? .14 : 0) }), M([x, lo - h * .1 + hh / 2, z], [(R() - .5) * .3, R() * 6, (R() - .5) * .3]));
+  };
+  /* Gipfel: spitzer, schiefer Hauptblock und ein bis zwei Vorgipfel daneben; ab und zu ein hoher Zacken */
+  const peak = (x, z, r, h, col = TERRAIN.rock) => {
+    const tall = R() < .2 ? 1.5 : 1; r *= 1.3;
+    boulder(x, z, r, h * (1 + R() * .45) * tall, col, { c: D ? .05 : 0, tw: .08 + R() * .16, td: .1 + R() * .2, ox: (R() - .5) * r * .7, oz: (R() - .5) * r * .7 });
+    const nS = 1 + (R() < .55 ? 1 : 0);
+    for (let i = 0; i < nS; i++) {
+      const a = R() * Math.PI * 2, d = r * (.7 + R() * .4);
+      boulder(x + Math.cos(a) * d, z + Math.sin(a) * d, r * (.5 + R() * .25), h * (.45 + R() * .35), TERRAIN.cliffDark, { c: D ? .05 : 0, tw: .15 + R() * .25, td: .15 + R() * .25 });
+    }
   };
   const tree = (x, z, s) => {
     const y = H(x, z), hh = (1.2 + R() * 1.4) * s;
@@ -155,7 +165,7 @@ export function buildStoryMap(o = {}) {
     else if (c === TERRAIN.rock) { if (u < .3) boulder(px, pz, .7 + R() * .6, 1.2 + R() * 1.6); else if (u < .36) tree(px, pz, .8); }
     else if (c === TERRAIN.glowfield) { if (u < .1) crystal(px, pz, PAL.electro, .8); else if (u < .2) tree(px, pz, .8); }
     else if (c === TERRAIN.grove) { if (u < .5) tree(px, pz, 1.1 + R() * .5); }
-    else if (u < .4) boulder(px, pz, 1 + R(), 2 + R() * 2.5, R() < .5 ? TERRAIN.cliff : TERRAIN.rock);
+    else if (u < .3) peak(px, pz, 1.2 + R(), 2.4 + R() * 2.5, R() < .5 ? S.stoneLight : TERRAIN.rock);
   }
   // Pfad-Schätzung zum Freihalten: grob die Hauptlinie der Story
   function pathX(z) { const L = ['crash', 'outpost', 'alpha7', 'road', 'hegra', 'trail', 'cave'].map(k => NODE[k]); for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1]; if (z <= a.z && z >= b.z) return a.x + (b.x - a.x) * (z - a.z) / (b.z - a.z); } return 999; }
