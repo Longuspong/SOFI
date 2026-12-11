@@ -14,16 +14,18 @@
 | **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
 | **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines ARCs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
-| **Wrack** | **Wreck** | Ergebnis eines Fangs (Item). Reparieren → spielbarer ARC; Recyceln → Ressourcen und Baupläne; später verkaufbar. | FEST |
-| **Fangchance** | **Catch Chance** | Chance je Kampf gegen ein wildes Rudel, ein Wrack zu erhalten: 6 %, +2 Prozentpunkte je Kampf ohne Fang (Pity), ×3 für abgeschaltete ARCs. | FEST |
-| **Bauplan** | **Blueprint** | Kommt aus recycelten Wracks (bzw. vom Fang eines ARCs mit Waffenvariante). Wird zusammen mit Ressourcen beim Umbau verbraucht. | FEST |
-| **Umbau** | **Rebuild** | Wechsel der Waffe eines ARCs (Battleframes verworfen) mit Bauplan + Ressourcen. Fortschritt bleibt am ARC. Rückbau braucht einen neuen Bauplan. | FEST |
+| **Wrack** | **Wreck** | Verworfen (11.12.2026): Ergebnis eines Fangs ist jetzt ein Bauplan. | VERWORFEN |
+| **Fangchance** | **Catch Chance** | Chance je Kampf gegen ein wildes Rudel, einen Bauplan zu erhalten: 6 %, +2 Prozentpunkte je Kampf ohne Fang (Pity), ×3 für abgeschaltete ARCs (Bauplan genau dieses ARCs). | FEST |
+| **Bauplan** | **Blueprint** | Ergebnis eines Fangs: Bauplan eines ARCs, den man noch nicht gebaut hat. Mit Ressourcen wird daraus der ARC gebaut. Ein Bauplan eines bereits gebauten ARCs wird recycelt (Auslegung). | FEST |
+| **Bauen** | **Build** | Aus Bauplan + Ressourcen einen ARC herstellen; erst danach ist er einsetzbar und upgradebar. Jeden ARC besitzt man nur einmal. | FEST |
+| **Recyceln** | **Recycle** | Liefert Ressourcen für das Upgrade-System und die Freischaltung der Waffenvariante. | FEST |
+| **Umbau** | **Rebuild** | Verworfen (11.12.2026). Waffenvarianten werden mit Ressourcen freigeschaltet; Battleframes entfallen. | VERWORFEN |
 | **Pity-System** | **Pity** | Steigende Fangchance je Kampf ohne Fang (+2 Prozentpunkte), zurück auf den Startwert nach einem Fang. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten ARCs. | OFFEN |
 | **Chassis** | – | Verworfen (früher austauschbares Teil mit Material). Als Idee für später vorgemerkt (Ausrüstungsteil, Skill-Tree). | VERWORFEN |
 | **Battleframe** | **Battleframe** | Verworfen (10.12.2026). Früher Heavy / Balanced / Assault je ARC. Jetzt hat jeder ARC eigene, passende Werte; Anpassung über das Upgrade-System. | VERWORFEN |
-| **Material** | – | Immer das Material der Fraktion (Factory 10 Legierung/Stahl, Solaris Holz/Pflanze); nur Optik/Lore, kein Spielwert. | FEST |
-| **Resonanzbonus** | **Resonance Bonus** | Bisher: Bonus, wenn ein Material zur Fraktion passt. Braucht neue Grundlage oder entfällt. | OFFEN |
+| **Material** | – | Immer das der Fraktion: Factory 10 Fabrikstahl, Solaris Holz/Pflanze (Chlorophyll-Grün), Ferronova schwarzer Obsidian, Iskaria Diamantstahl; nur Optik/Lore, kein Spielwert. | FEST |
+| **Resonanzbonus** | **Resonance Bonus** | Verworfen (11.12.2026). | VERWORFEN |
 | **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
 | **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs, die in einen Einsatz mitfliegen (Einsatz-Aufgebot, 5 → 10). Nicht die Kampfgröße. | FEST |
 | **Einsatz-Aufgebot** | **Deployment Roster** | Die ARCs des aktiven Squads, die in einen Einsatz mitfliegen (höchstens Hangar-Plätze). Aus ihnen wählt man vor jedem Kampf die Kämpfer. | FEST |

@@ -193,3 +193,15 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Material ist immer das der Fraktion (Factory 10 Legierung/Stahl, Solaris Holz/Pflanze) | Nutzer |
 | Individuelle Anpassung kommt über das **Upgrade-System** | Nutzer |
 | Offen: Baupläne/Recyceln, mehrfacher Besitz, Resonanzbonus, Morpher-Idee, Code (`frames.ts`), Galerie, Simulator | Folgen des Wegfalls |
+
+## 11.12.2026 – Bloom, Rotor, Folgen ohne Battleframes
+
+| Entscheidung | Begründung |
+|---|---|
+| Pulsieren: Radius 5 Felder, nicht auf Bloom selbst (er erhält nur den Teamgeist-Anteil); +50 % Power additiv zum Power-Faktor | Nutzer |
+| Rotor bekommt Frontliner-Support-Verhalten | Nahkampfwaffen (Nutzer) |
+| **Fang liefert Baupläne** für noch nicht gebaute ARCs; Rebond erhöht die Chance für den abgeschalteten ARC; **bauen** macht den ARC einsetzbar und upgradebar; **jeden ARC nur einmal besitzen**; Wrack, Reparieren und Umbau entfallen | ohne Battleframes kein Grund für Mehrfachbesitz (Nutzer) |
+| Recyceln liefert Ressourcen für Upgrade-System und Freischaltung der Waffenvariante | Nutzer |
+| Material und Farbe je Fraktion: F10 Fabrikstahl + schwarz-gelbe Absperrbanner; Solaris Chlorophyll-Grün + Blumen; Ferronova schwarzer Obsidian + Rot; Iskaria Diamantstahl hellblau–weiß + dunkelblauer Saphir | Nutzer |
+| Resonanzbonus verworfen; Morpher (Specialist) wechselt die Spielweise über die Waffenvariante | Nutzer |
+| Code-Anpassungen erst, wenn alles konzeptionell besprochen ist; dann Schritt für Schritt | Nutzer |

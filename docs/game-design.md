@@ -92,23 +92,20 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - Story-Fortschritt
 - Erweiterung der Basis (im MVP nur angedeutet)
 - Sammeln von ARCs, Waffenvarianten
-- **Fortschritt am ARC [FEST: Ziel]:** ARCs lassen sich über ein **Upgrade-System** verbessern, **Waffenvarianten** freischalten und evtl. **Items** (z. B. die verworfene Chassis-Idee als Artefakt) ausrüsten. Investition in einen ARC darf **nicht verloren gehen**, wenn man später einen anderen Battleframe dieses ARCs bekommt.
+- **Fortschritt am ARC [FEST: Ziel]:** ARCs lassen sich über ein **Upgrade-System** verbessern, **Waffenvarianten** freischalten und evtl. **Items** (z. B. die verworfene Chassis-Idee als Artefakt) ausrüsten. Investition in einen ARC darf **nicht verloren gehen**. Individuelle Anpassung (standfester ↔ zerbrechlicher, mehr Wirkung) läuft über das Upgrade-System (Battleframes verworfen, 10.12.2026).
 - **Fangen soll nie nur Selbstzweck sein [FEST: Ziel]:** Auch ein ARC, den man schon hat, soll beim Fang etwas bringen.
 - **Fang [FEST]** (Klärungsliste Block 17):
   - **Rebond-Impuls** (Operator-Fähigkeit): ein Impuls über das ganze Feld. Jeder wilde ARC, der in dem Moment nur noch **20–30 % Integrität** hat (Platzhalter: höchstens 30 %), wird **nicht zerstört, sondern abgeschaltet**. Mehrere ARCs können gleichzeitig erwischt werden. Abgeschaltete ARCs haben die **dreifache Fangchance**. Abklingzeit: **10 Kämpfe**. Wirkt nur gegen wilde Rudel.
   - **Ohne Rebond** besteht bei jedem Kampf gegen ein wildes Rudel die geringe Chance, einen kaputten ARC zu erhalten.
   - **Fangchance und Pity:** beginnt bei **6 %**. Jeder Kampf ohne Fang erhöht sie um **2 Prozentpunkte**; nach einem Fang fällt sie auf 6 % zurück. Mit Rebond ×3 (6 % → 18 %, 8 % → 24 %, … 28 % → 84 %).
-  - **Ergebnis eines Fangs ist ein Wrack** (Item). Ein Wrack kann man
-    - **reparieren** (gegen Ressourcen): Man erhält den ARC als spielbare Einheit. Man darf denselben ARC **mehrfach besitzen** (z. B. für verschiedene Builds und Squads); im Squad bleibt jeder ARC einmalig (7.3).
-    - **recyceln:** Man erhält Ressourcen für andere ARCs und ~~Baupläne für andere Battleframes~~ (Battleframes verworfen 10.12.2026; was Baupläne künftig bringen, **[OFFEN]**).
-      Beim Recyceln wählt man „Bauplan + Ressourcen“ oder „nur Ressourcen (+50 %)“; hat man den ARC in diesem Battleframe schon, gibt es nur „nur Ressourcen“. Ungewollte Baupläne kann man ebenfalls recyceln (wenige Ressourcen) oder verkaufen; im Lager stapeln sie je ARC × Battleframe.
-    - später im **Shop verkaufen** (Wracks und Baupläne).
-  - So lohnt sich jeder Fang (3.2, Ziel „Fangen nie Selbstzweck“).
-- **Baupläne und Umbau [FEST]:**
-  - Mit **Bauplan + Ressourcen** wird ein ARC **umgebaut** (~~anderer Battleframe~~ **[VERWORFEN, 10.12.2026, Nutzer]**; bleibt für Waffenvarianten?). Bauplan und Ressourcen werden **verbraucht**. Fortschritt und Investition bleiben am ARC.
-  - **Rückbau** in einen früheren Battleframe braucht einen **neuen Bauplan**.
-  - **Waffenvarianten** funktionieren genauso: Kommt eine neue Variante für ARC X ins Spiel, können Rudel mit dieser Variante auftauchen; ein solcher Fang kann den Bauplan der Variante bringen.
-  - **[OFFEN]** Herkunft der Baupläne im Detail (siehe Klärungsliste 17.8).
+  - **Ergebnis eines Fangs ist ein Bauplan [FEST, 11.12.2026, Nutzer]** (ersetzt das Wrack):
+    - Nach einem Kampf gegen ein wildes Rudel kann ein **Bauplan für einen ARC droppen, den man noch nicht gebaut hat**. Fangchance und Pity wie oben. Setzt man den **Rebond-Impuls** günstig ein, steigt die Chance auf den Bauplan **genau des abgeschalteten ARCs** (×3).
+    - **Bauen:** Mit dem Bauplan (und Ressourcen, **[OFFEN]** Kosten) baut man den ARC. Erst dann ist er **einsetzbar und upgradebar**.
+    - **Jeden ARC gibt es nur einmal** im Besitz (nicht nur im Squad). Mehrfach besitzen hat keinen Sinn mehr (Battleframes und Builds je Exemplar entfallen).
+    - **Recyceln:** bringt **Ressourcen für das Upgrade-System** und für die **Freischaltung der Waffenvariante**. **[ENTWURF, Auslegung]** Recycelt wird, was man nicht mehr braucht, vor allem ein Bauplan eines **bereits gebauten** ARCs (so bringt auch ein doppelter Fang etwas, Ziel „Fangen nie Selbstzweck“).
+    - *Alter Stand bis 10.12.2026: Fang = Wrack → reparieren (spielbarer ARC, mehrfach besitzbar) oder recyceln (Ressourcen + Battleframe-Bauplan); Umbau/Rückbau des Battleframes mit Bauplan. Entfällt.*
+- **Waffenvarianten [FEST, 11.12.2026, Nutzer]:** werden mit **Ressourcen** (u. a. aus dem Recyceln) **freigeschaltet**, kein Bauplan und kein Umbau mehr. **[ENTWURF]** Danach wählt man zwischen Signaturwaffe und Variante frei außerhalb des Kampfes.
+  - **[OFFEN]** Kosten; ob wilde Rudel mit Waffenvariante auftreten.
 - **Ressourcen [FEST]:**
   - **Rudel-Beute:** Die Ressourcen, die ein wildes Rudel gesammelt hat, droppen nach einem **gewonnenen** Kampf.
   - **Schrott-Stapel** liegen in den Arealen und können aufgesammelt werden.
@@ -181,7 +178,16 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 ### 4.1 Battleframe – VERWORFEN (10.12.2026)
 
 **Neu [FEST, 10.12.2026, Nutzer]:** Es gibt **keine Battleframes** mehr. **Jeder ARC bekommt die Werte, die zu ihm passen** (Integrität, Aufteilung Leben/Schild, Rüstung, Recovery, Tempo, Power; Werte im Excel). Das **Material ist immer das der Fraktion** (Factory 10 = Legierung/Stahl, Solaris = Holz/Pflanze; Ferronova und Iskaria **[OFFEN]**). **Individuelle Anpassungen** (standfester ↔ zerbrechlicher, mehr Wirkung) kommen über das **Upgrade-System** (3.2).
-- Folgen **[OFFEN]**: Recyceln bringt keine Battleframe-Baupläne mehr (nur Ressourcen? Baupläne für Waffenvarianten?); „denselben ARC mehrfach besitzen“ (3.2, 7.3) verliert seinen Zweck; Resonanzbonus; Kampfsimulator und Galerie (Battleframe-Schalter); Code (`src/data/frames.ts`).
+- **Material und Farbe je Fraktion [FEST, 11.12.2026, Nutzer]:**
+
+| Fraktion | Material / Grundfarbe | Akzente |
+|---|---|---|
+| **Factory 10** | klassischer Fabrikstahl | schwarz-gelb gestreifte Absperrbanner u. Ä. |
+| **Solaris** | Holz/Pflanze, klassisches Chlorophyll-Grün | Blumen |
+| **Ferronova** | schwarzer Obsidian | Rot |
+| **Iskaria** | Diamantstahl, hellblau bis weiß | dunkelblauer Saphir |
+
+- Folgen (11.12.2026 geklärt): Fang und Recyceln siehe 3.2 (Bauplan, jeder ARC nur einmal); **Resonanzbonus verworfen**; die **Morpher-Idee** (Specialist) läuft über die **Waffenvariante**, die seine Spielweise ändert. **Code** (`src/data/frames.ts`, Galerie, Kampfsimulator: Battleframe-Schalter) wird erst bei der Umsetzung angepasst.
 - Der folgende Text ist der **alte Stand** und gilt nicht mehr; Grundsätze wie „Power“, „Shieldgate ist kein Grundwert“ und die Matchups der Schadensarten gelten weiter, jetzt **je ARC** statt je Typ × Battleframe.
 
 <details><summary>Alter Stand Battleframe (bis 9.12.2026)</summary>
@@ -236,7 +242,7 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 - Nachprüfen in der Simulation, sobald Waffen und echte Werte stehen (Rechnung und verworfene Alternativen: Klärungsliste, Block 12).
 
 **Verworfen, als Idee vorgemerkt:** austauschbares **Chassis** bzw. ein Ausrüstungsteil mit eigenen Werten oder einer Passive, oder ein Skill-Tree. Kann später Anpassungstiefe zurückbringen; nicht im Kern.
-**[OFFEN]** Resonanzboni (bisher Material ↔ Fraktion) brauchen eine neue Grundlage oder entfallen.
+~~Resonanzboni~~ verworfen (11.12.2026).
 
 </details>
 
@@ -585,7 +591,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 - ~~**Jeder Typ hat seine eigenen drei Battleframes**~~ **[VERWORFEN, 10.12.2026, Nutzer]** (Heavy / Balanced / Assault) mit eigenen Werten; der Schwerpunkt der Battleframes hängt von der Klasse ab (siehe 4.1). Gleicher Typ in anderen Fraktionen: nicht zwingend gleiche Werte, aber gleiche Rollen der Battleframes.
 
 **Specialist [FEST]:** ARCs, die nicht in eine klassische Rolle fallen oder eine Sonderregel haben, z. B.:
-- ~~Battleframes mit Sonderregeln~~ (**[VERWORFEN, 10.12.2026, Nutzer]**; Morpher-Idee bräuchte einen anderen Träger), bis hin zu drei völlig verschiedenen Rollen (Idee „Morpher“, Arbeitsname: Heavy mit extrem viel Integrität und Shieldgate aus der eigenen Waffenfähigkeit, Assault mit kaum Integrität, aber viel Beweglichkeit und Schaden).
+- ~~Battleframes mit Sonderregeln~~ (**[VERWORFEN, 10.12.2026, Nutzer]**; **Morpher** wechselt seine Spielweise jetzt über die **Waffenvariante**, 11.12.2026), bis hin zu drei völlig verschiedenen Rollen (Idee „Morpher“, Arbeitsname: Heavy mit extrem viel Integrität und Shieldgate aus der eigenen Waffenfähigkeit, Assault mit kaum Integrität, aber viel Beweglichkeit und Schaden).
 - **Mechaniken, die ein bestimmtes Setup brauchen**, auch wenn die Rolle eigentlich klar ist (Idee: ein ARC, der seinen eigenen Schild verbraucht, um seinen Schaden zu verstärken; ohne externen Shielder schadet er sich vor allem selbst).
 - Kontrolle und Puls-Manipulation, die in kein anderes Raster passen.
 
@@ -730,7 +736,7 @@ Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste 
 
 ### 7.3 Doppelbesetzung [FEST]
 
-- **Jeder ARC darf nur einmal im Squad sein**, auch wenn man ihn mehrfach besitzt (siehe 3.2).
+- **Jeder ARC darf nur einmal im Squad sein**; man besitzt jeden ARC ohnehin nur einmal (3.2, 11.12.2026).
 - Gibt es denselben Typ in verschiedenen Fraktionen, darf man **von jeder Fraktion einen** mitnehmen (z. B. Solaris-Ripper und Ferronova-Ripper).
 - Traits zählen nur verschiedene ARCs.
 - Die Stapelregeln (5.5) verhindern Ausreißer. Wenn die Balancing-Simulation trotzdem dominante Stacks findet, wird nachgeschärft.
@@ -814,7 +820,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Eine Operator-Fähigkeit
 
 **Umsetzung Schritt 2 [FEST, 5.12.2026]:**
-- **Hauptmenü: 6 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Einsatz-Aufgebot, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, Wracks reparieren/recyceln, Umbau), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet), **Optionen** (Einstellungen: **Kampfsimulator**, Spielstand) [FEST, 6.12.2026].
+- **Hauptmenü: 6 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Einsatz-Aufgebot, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, aus Bauplänen bauen, recyceln, Waffenvarianten freischalten, Upgrades), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet), **Optionen** (Einstellungen: **Kampfsimulator**, Spielstand) [FEST, 6.12.2026].
 - **Kampfsimulator [FEST, 6.12.2026]:** vorgefertigte Teams (1–5 ARCs; Battleframe-Wahl entfällt, 10.12.2026), Gegnerart **wildes Rudel** (Verschleiß 0–60 %, Zaun, Rebond) oder **Mutterschiff** (volle Stärke, Aufstellung blind), Arena (Sechseck, Rechteck; 9/10/12/14 Felder), Hindernisse (keine/wenige/viele). Unter **„Experimentell“** (nicht Teil des Spiels, wird nicht weiterentwickelt): Kreisarena und Begegnungsart. Ohne Belohnung, ändert den Spielstand nicht.
 - **Start:** 5 Factory-10-ARCs in Balanced (Hangar 5). Die Sternkarte zeigt Factory 10 und Solaris; spielbar ist im MVP **Solaris** mit **3 Arealen**. Dort leben Rudel aus Solaris-ARCs, die man fangen kann.
 - **Ressourcen (Platzhalter):** **Schrott** (allgemein: Stapel, Rudel-Beute, Recyceln), **Erz** (Abbau mit dem Schiff), je Fraktion eine **Fraktionsressource** (Factory 10: **Bauteile**, Solaris: **Lichtkristalle**). Kosten und Mengen sind Platzhalter (`src/meta/economy.ts`).
@@ -836,10 +842,10 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 **B. Kann nach dem Kampf-Prototyp kommen:**
 8. Restliche Elemente und Statuseffekte
 9. Specialist-Typen und frühere Mage-Typen final auswählen; offene Schwächen schärfen (Flankierer, Gravitor, Kryostat, Breaker)
-10. Traits von Ferronova und Iskaria; Resonanzboni (neue Grundlage, siehe 4.1)
+10. Traits von Ferronova und Iskaria; ~~Resonanzboni~~ verworfen (11.12.2026)
 11. Weitere Operator-Fähigkeiten
 12. Ascension-System im Detail
-13. Ökonomie: ~~Ressourcenquellen, Baupläne/Umbau, Pity, Fang, Wracks, Loot-Caches~~ entschieden (3.2); offen: Ressourcenarten, Ingame-Währung, Kosten, Inhalt der Caches, Upgrade-System (17.3), Shop
+13. Ökonomie: ~~Ressourcenquellen, Baupläne, Pity, Fang, Loot-Caches~~ entschieden (3.2; Wracks und Umbau verworfen 11.12.2026); offen: Ressourcenarten, Ingame-Währung, Kosten, Inhalt der Caches, Upgrade-System (17.3), Shop
 14. Rätsel im Terrain (als Nebenweg im Areal, 3.1)
 15. Finale Namen (Klassen mit \*, Spieltitel)
 16. Musik mit BeepBox (eigene Sitzung)

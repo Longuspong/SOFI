@@ -204,7 +204,7 @@
 
 **Waffenvariante „Knollenmörser“ [FEST, 10.12.2026, Nutzer]**
 - Puls: **Timepuls 10 s**; übrige Werte offen
-- Fähigkeit **Pulsieren:** schlägt auf den Boden; **alle Teammitglieder** erhalten **50 % Puls** und **5 s lang +50 % Power**. **[OFFEN]** Bloom selbst eingeschlossen (mit Teamgeist dann 75 %)? Ganzes Team oder Radius? +50 % Power additiv zum Power-Faktor (×1,0 → ×1,5)?
+- Fähigkeit **Pulsieren:** schlägt auf den Boden; **Verbündete im Radius 5** erhalten **50 % Puls** und **5 s lang +50 % Power**. Wirkt auf alle Verbündeten im **Radius 5 Felder**, **nicht auf Bloom selbst**; Bloom erhält nur den Teamgeist-Anteil (**25 % Puls, +25 % Power**). +50 % Power wird zum Power-Faktor **addiert** (×1,0 → ×1,5) (11.12.2026).
 
 **Stärke:** Squads mit starken Fähigkeiten (Flare, Zenith, Baobab). **Schwäche:** Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen).
 

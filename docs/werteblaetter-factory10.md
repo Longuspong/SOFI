@@ -196,7 +196,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 
 **Typ Enhancer [FEST, 10.12.2026]** – Typ-Passive **Teamgeist** (game-design 6): Buffs an andere erhält er zu 50 % auch selbst.
 - **ARC-Passive [FEST, 10.12.2026]** (bisher Typ-Passive Tempo; Name OFFEN): Aura **+Angriffstempo**, Radius 2,5 Felder, **+15 % Attackspeed** für Verbündete und sich selbst (Power). Mit Teamgeist erhält er selbst +22,5 %.
-- Verhalten: hält sich nah an den meisten Verbündeten. **[OFFEN]** Mit Nahkampfwaffen muss er an die Front; Verhalten anpassen?
+- Verhalten **[FEST, 11.12.2026, Nutzer]:** **Frontliner-Support**: kämpft mit seinen Nahkampfwaffen vorn bei der Frontlinie; seine Aura (2,5 Felder) wirkt dort auf die Frontliner und Nahkämpfer.
 - Körper: humanoid, schlank, Läufer. Typ-Aufbau: Schwungrad auf dem Rücken (einfacher Zylinder, dreht sich im Takt). Anbaupunkt: **rechte Hand** (Einhandmodul).
 
 **Battleframes – alter Stand, verworfen** (Support)
