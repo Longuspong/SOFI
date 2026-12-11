@@ -106,7 +106,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - Puls: **Attackpuls 3** [8.12.2026, vorher 5]
 - Fähigkeit **Drehangriff** [8.12.2026, ersetzt Überdrehen samt dessen Selbstschaden]: Rundumschlag um sich herum; wird stärker, je öfter er **dasselbe Ziel hintereinander** trifft. **Serie je Ziel [FEST, 8.12.2026]:** Nur **Drehangriffe** bauen die Serie auf, Normalangriffe nicht (9.12.2026). Jedes getroffene Ziel merkt sich seine eigenen Stapel; ein Zielwechsel (Anspringen) löscht sie nicht, sie verfallen erst nach einigen Sekunden ohne Treffer (Wert Platzhalter). Da der Drehangriff mehrere trifft, wächst die Serie an mehreren Zielen zugleich.
 - **Selbstschaden [FEST, 8.12.2026]:** einmal **je Anspringen** ein Anteil des aktuellen Lebens (nie tödlich; Wert Platzhalter). Gehört zum Anspringen, gilt also mit **beiden Waffen**. Treibt ihn in den Blutrausch (Typ-Passive bleibt).
-- **Sustain [ENTWURF]:** bei **Kill-Beteiligung** (game-design 5.4) erhält er Leben zurück (Wert Platzhalter).
+- **Sustain [FEST, 11.12.2026]:** bei **Kill-Beteiligung** (game-design 5.4, Regel bestätigt) erhält er Leben zurück (Wert Platzhalter).
 - **ARC-Passive Anspringen [FEST, 9.12.2026; Werte Platzhalter]:** Wird ein Gegner im Umkreis von 5 Feldern gezogen oder gestoßen, springt Kingx sofort auf ihn (Zielwechsel, Tempo ×4 bis zur Berührung, höchstens 1,2 s; nicht unter Provokation). Synergie z. B. mit Tendrils Einholen.
 - Modul: je eine Trennscheibe an den Unterarmen.
 - **Identität „Follow-up-Frontliner“ [FEST, 8.12.2026, Nutzer]:** Kingx verstärkt die Kontrolleffekte des eigenen Teams. Wird ein Gegner verschoben, springt er hinterher (Anspringen) und macht dort **entweder Schaden oder Verwundbarkeit**, nie beides voll. Die Wahl läuft über die **Waffe**:
@@ -267,7 +267,7 @@ Puls, Fähigkeitsname, Verhalten, Grundwerte und Kurzschluss-Wert entschieden (1
 - ☑ **R2** Blutrausch bleibt vorerst wie in Kap. 6; Balancing später.
 - ☑ **R6** Kingx: Schaden oder Verwundbarkeit über die Waffe (Trennschleifer ↔ Poliermaschine).
 - ☑ **R7** Kingx: Selbstschaden einmal je Anspringen; Überdrehen entfällt.
-- ☐ **R8** Kingx: Kill-Beteiligung – Vorschlag in game-design 5.4 [ENTWURF], Bestätigung offen.
+- ☑ **R8** Kingx: Kill-Beteiligung – Regel in game-design 5.4 bestätigt (11.12.2026, Nutzer): letzte 3 s getroffen/Status angelegt **oder** ≥ 25 % max. Integrität Schaden im Kampf.
 - ☑ **R9** Molok stößt mit dem Stanzschlag. **[OFFEN]** Welche ARCs außerdem Ziehen/Stoßen bekommen (mehr Quellen gewünscht).
 - ☑ **R10** Blutrausch bleibt Typ-Passive.
 - ☑ **R11** Serie je Ziel, Zielwechsel löscht sie nicht; nur Drehangriffe bauen sie auf.

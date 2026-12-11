@@ -466,7 +466,13 @@ Ergänzende Regeln:
 **Ablauf eines Treffers:**
 - Zuerst Schaden mit dem **alten Zustand**, danach die Effekte (der Korrosions-Treffer profitiert nicht von seinem eigenen Stapel).
 - **Momentaufnahme:** Alle Treffer eines Schritts sehen die Werte vom Schrittbeginn. Nur Schild und Leben werden der Reihe nach abgezogen.
-- **Kill-Beteiligung [ENTWURF, 8.12.2026]:** Für Effekte „bei Kill-Beteiligung“ (z. B. Kingx' Sustain) gilt als beteiligt, wer (a) das Ziel in den **letzten 3 s** vor seinem Tod getroffen oder ihm einen Status angelegt hat (auch Verwundbar), **oder** (b) ihm im Kampf insgesamt mindestens **25 % seiner max. Integrität** (Leben + Schild) an Schaden zugefügt hat, egal wann. Statusschaden zählt für den Besitzer. Wer den Kill hat, ist immer beteiligt. Effekte „bei Kill“ bleiben beim Kill. (Werte Platzhalter.)
+- **Kill-Beteiligung [FEST, 11.12.2026, Nutzer; vorher ENTWURF 8.12.2026; Werte Platzhalter]:** Für Effekte „bei Kill-Beteiligung“ (z. B. Kingx' Sustain) gilt als beteiligt, wer (a) das Ziel in den **letzten 3 s** vor seinem Tod getroffen oder ihm einen Status angelegt hat (auch Verwundbar), **oder** (b) ihm im Kampf insgesamt mindestens **25 % seiner max. Integrität** (Leben + Schild) an Schaden zugefügt hat, egal wann. Statusschaden zählt für den Besitzer. Wer den Kill hat, ist immer beteiligt. Effekte „bei Kill“ bleiben beim Kill. (Werte Platzhalter.)
+- **Puls-Effekte auf Gegner [FEST, 11.12.2026, Nutzer]:** Es gibt vier verschiedene Mechanismen, jeder wirkt anders:
+  - **Festhalten** (Tendril): Puls **steht 3 s still**. Ein neuer Treffer setzt die Dauer wieder auf 3 s; stapelt nicht.
+  - **Kurzschluss** (Saboto): Puls lädt **30 % langsamer**, solange die Reparaturblockade liegt.
+  - **Verwelken** (Bloom): **nimmt einmalig 50 %** des Puls weg (aufgerundet).
+  - **Puls-Störung** (Disruptor, Specialist, nicht im MVP): zieht Fortschritt ab.
+  - **Zusammenspiel:** Steht der Puls still (Festhalten), hat Kurzschluss in dieser Zeit **keine Wirkung** (Stillstand schlägt Verlangsamen); danach wirkt Kurzschluss normal weiter. Verwelken wirkt **immer sofort**, auch während Festhalten.
 - **Kill bei gleichzeitigen Treffern:** Landen im tödlichen Schritt mehrere Treffer, bekommen **alle** diese Angreifer den Kill. Die interne Reihenfolge beim Abziehen ist dann ohne Bedeutung.
 - Tötender Treffer: Effekte auf den Angreifer lösen aus, Effekte auf das tote Ziel nicht. Überschussschaden verfällt; Prozentwerte rechnen vom Rohschaden.
 - „Treffereffekte lösen doppelt aus“ (Assassinen-Variante): jeder Treffereffekt wird zweimal angewandt, und der Treffer legt doppelte Elementarbelastung an.
