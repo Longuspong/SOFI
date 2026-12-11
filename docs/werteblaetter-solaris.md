@@ -259,4 +259,4 @@ Puls, Werte, Verhalten und Modell: offen.
 - ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
 - ☑ **S15** Zenith: Waffenvariante **Brennglas**.
 - ☑ **S16** Flare: 100 Belastung nur auf dem ersten Ziel; Namen Aufladung und Erdungsstab. Overload muss für Akt 1 umgesetzt werden.
-- ☐ **S11** Distolio: ARC-Passive **Distelknospe** entschieden (11.12.2026); offen: ihre Werte und Fläche/Einzelziel. Typ-Name „Debuffer“ endgültig? Springen bei Nachwirkung alle Debuffs über?
+- ☐ **S11** Distolio: ARC-Passive **Distelknospe** entschieden (11.12.2026); offen: ihre Werte und Fläche/Einzelziel. Typ-Name „Debuffer“ endgültig? (Nachwirkung geklärt: alle von Debuffern angelegten Debuffs springen, keine anderen.)

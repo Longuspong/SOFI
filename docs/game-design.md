@@ -673,7 +673,7 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 - **Rotor, Bloom [FEST, 10.12.2026]:** Ihre bisherigen Typ-Passiven werden ihre **ARC-Passiven** (Rotor: Aura +Attackspeed; Bloom: periodische Puls-Ladung).
 - Buffed er mehrere Verbündete mit demselben Buff, erhält er die 50 % **nur einmal**, nicht je Verbündetem [FEST, 10.12.2026].
 
-**Typ Debuffer [FEST, 11.12.2026, Nutzer; Name des Typs Arbeitsname, Werte Platzhalter]** (schwächend; **Saboto**, **Distolio**) – dritter Support-Typ, Gegengewicht zu den starken Sustainern. Typ-Passive **Nachwirkung:** **Stirbt** ein Gegner, der einen Debuff dieses ARCs trägt, **springt der Debuff mit halber Restdauer** auf den nächsten Gegner über (nur beim Tod, nicht beim normalen Ablaufen).
+**Typ Debuffer [FEST, 11.12.2026, Nutzer; Name des Typs Arbeitsname, Werte Platzhalter]** (schwächend; **Saboto**, **Distolio**) – dritter Support-Typ, Gegengewicht zu den starken Sustainern. Typ-Passive **Nachwirkung:** **Stirbt** ein Gegner, der einen Debuff dieses ARCs trägt, **springt der Debuff mit halber Restdauer** auf den nächsten Gegner über (nur beim Tod, nicht beim normalen Ablaufen). **Es springen alle Debuffs, die ein Debuffer angelegt hat** (11.12.2026, Nutzer); Debuffs von ARCs anderer Typen (z. B. Verwundbar von Rotor, Reparaturblockade von Bloom) springen **nicht**.
 - **[OFFEN]** Bei mehreren Debuffs am sterbenden Ziel: springen alle über? Gilt „nächster Gegner“ vom sterbenden Ziel aus gesehen?
 - Höchstens **2 neue ARCs** (Feature-Freeze), je einer pro Fraktion, beide im Vertical Slice fangbar.
 

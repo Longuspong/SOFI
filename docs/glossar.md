@@ -126,7 +126,7 @@
 | **Enhancer** | **Enhancer** | Verstärkender Support-Typ (Tempo und Pulsar zusammengefasst). Typ-Passive Teamgeist. | FEST |
 | **Teamgeist** | **Team Spirit** | Typ-Passive der Enhancer: Buffs, die er anderen gibt, erhält er zu 50 % auch selbst (einmal, nicht je Verbündetem); gibt er sich den Buff ohnehin, stapelt sich der Anteil. | FEST (Werte Platzhalter) |
 | **Debuffer** | **Debuffer** | Schwächender Support-Typ (Saboto, Distolio). Typ-Passive Nachwirkung. Name Arbeitsname. | FEST (Name ENTWURF) |
-| **Nachwirkung** | **Aftereffect** | Typ-Passive der Debuffer: Stirbt ein Gegner mit ihrem Debuff, springt dieser mit halber Restdauer auf den nächsten Gegner. | FEST (Werte Platzhalter) |
+| **Nachwirkung** | **Aftereffect** | Typ-Passive der Debuffer: Stirbt ein Gegner mit ihrem Debuff, springt dieser mit halber Restdauer auf den nächsten Gegner. Es springen nur Debuffs, die ein Debuffer angelegt hat, diese aber alle. | FEST (Werte Platzhalter) |
 | **Verwundbar** | **Vulnerable** | +10 % erlittener Schaden je Stapel (jeder Schaden, auch Kernschmelze), additiv; stapelt bis 5 (= +50 %). | FEST (Werte Platzhalter) |
 | **Leitungsschaden** | **Leakage** | Blutung: 50 % des Rohschadens des Treffers (mit Verstärkungen, ohne Volltreffer) über 3 s, gemeinsamer Vorrat am Ziel. | FEST (Werte Platzhalter) |
 | **Instabil** | **Unstable** | Je Stapel 1 % max. HP reserviert; Stapel ≥ Leben in Prozent → Zerfall, unabhängig vom Schild. Stapel halten 5 s, dann alle 3 s einer weniger. | FEST (Werte Platzhalter) |
