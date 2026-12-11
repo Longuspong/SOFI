@@ -674,7 +674,8 @@ Jeder Typ braucht: Identität, **eine** Passive, Verhaltensmodifikator, Stärke,
 - Buffed er mehrere Verbündete mit demselben Buff, erhält er die 50 % **nur einmal**, nicht je Verbündetem [FEST, 10.12.2026].
 
 **Typ Suppressor [FEST, 11.12.2026, Nutzer; früherer Arbeitsname „Debuffer“; Werte Platzhalter]** (schwächend; **Saboto**, **Distolio**) – dritter Support-Typ, Gegengewicht zu den starken Sustainern. Typ-Passive **Nachwirkung:** **Stirbt** ein Gegner, der einen Debuff dieses ARCs trägt, **springt der Debuff mit halber Restdauer** auf den nächsten Gegner über (nur beim Tod, nicht beim normalen Ablaufen). **Es springen alle Debuffs, die ein Suppressor angelegt hat** (11.12.2026, Nutzer); Debuffs von ARCs anderer Typen (z. B. Verwundbar von Rotor, Reparaturblockade von Bloom) springen **nicht**.
-- **[OFFEN]** Bei mehreren Debuffs am sterbenden Ziel: springen alle über? Gilt „nächster Gegner“ vom sterbenden Ziel aus gesehen?
+- ~~[OFFEN] Bei mehreren Debuffs am sterbenden Ziel: springen alle über?~~ Geklärt (11.12.2026): alle von Suppressoren angelegten Debuffs springen. „Nächster Gegner“ = vom sterbenden Ziel aus gesehen.
+- **Buffs entfernen [FEST, 11.12.2026, Nutzer]** (neue Mechanik, bisher nur Distolios Mehltau): entfernt **einmalig alle zeitlich begrenzten Buffs** der getroffenen Gegner (z. B. +Power aus Pulsieren, +Lauftempo aus Funkenschirm). **Nicht** entfernt werden dauerhafte Effekte: Auren, ARC- und Typ-Passiven (z. B. Rotors Attackspeed-Aura) sowie Schild (Schild ist kein Buff).
 - Höchstens **2 neue ARCs** (Feature-Freeze), je einer pro Fraktion, beide im Vertical Slice fangbar.
 
 *Früher Sustainer:*

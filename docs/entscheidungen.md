@@ -220,3 +220,5 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Nachwirkung: Es springen **alle Debuffs, die ein Suppressor angelegt hat**, aber keine Debuffs von ARCs anderer Typen | Nutzer |
 | Typ-Name **Suppressor** (statt Arbeitsname „Debuffer“) | Gegenstück zum Enhancer, passt zu beiden Fraktionen (Nutzer) |
 | Saboto: Lockout Attackpuls 5, Störsender Timepuls 8 s mit Fähigkeit **Funkstille**, Kurzschluss −30 % Ladetempo, Grundwerte 1600/30 %/25/90/110/×1,00, Verhalten: hintere Reihe, Ziel bevorzugt der zuletzt reparierte Gegner; Modell Techniker-Bot mit Antenne | Vorschläge abgenommen (Nutzer) |
+| Distolio: Befall Attackpuls 5, Sporenwolke Timepuls 8 s mit Fähigkeit **Mehltau** (Radius 2, Buffs entfernen), Distelknospe bleibt am Boden, platzt nach 1,5 s in Radius 1; Grundwerte 1550/50 %/15/150/115/×1,00; Verhalten: hintere Reihe, Ziel bevorzugt der Gegner mit dem meisten Schild; Modell Distel-Bot mit violetten Blüten | Vorschläge abgenommen (Nutzer) |
+| Neue Mechanik **Buffs entfernen:** einmalig alle zeitlich begrenzten Buffs; Auren, Passiven und Schild bleiben | Vorschlag abgenommen (Nutzer) |

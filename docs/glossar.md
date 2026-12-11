@@ -126,7 +126,9 @@
 | **Enhancer** | **Enhancer** | Verstärkender Support-Typ (Tempo und Pulsar zusammengefasst). Typ-Passive Teamgeist. | FEST |
 | **Teamgeist** | **Team Spirit** | Typ-Passive der Enhancer: Buffs, die er anderen gibt, erhält er zu 50 % auch selbst (einmal, nicht je Verbündetem); gibt er sich den Buff ohnehin, stapelt sich der Anteil. | FEST (Werte Platzhalter) |
 | **Suppressor** | **Suppressor** | Schwächender Support-Typ (Saboto, Distolio), Gegenstück zum Enhancer. Typ-Passive Nachwirkung. Früherer Arbeitsname „Debuffer“. | FEST |
-| **Nachwirkung** | **Aftereffect** | Typ-Passive der Suppressor: Stirbt ein Gegner mit ihrem Debuff, springt dieser mit halber Restdauer auf den nächsten Gegner. Es springen nur Debuffs, die ein Suppressor angelegt hat, diese aber alle. | FEST (Werte Platzhalter) |
+| **Nachwirkung** | **Aftereffect** | Typ-Passive der Suppressoren: Stirbt ein Gegner mit ihrem Debuff, springt dieser mit halber Restdauer auf den nächsten Gegner. Es springen nur Debuffs, die ein Suppressor angelegt hat, diese aber alle. | FEST (Werte Platzhalter) |
+| **Buffs entfernen** | **Purge** | Entfernt einmalig alle zeitlich begrenzten Buffs der getroffenen Gegner. Auren, Passiven und Schild bleiben. Bisher nur Distolio (Mehltau). | FEST |
+| **Distelknospe** | **Thistle Bud** | ARC-Passive von Distolio: Läuft ein Debuff von ihm aus oder springt weiter, bleibt eine Knospe am Boden, die nach 1,5 s in Radius 1 aufplatzt (Schaden + 40 Terra-Belastung). | FEST (Werte Platzhalter) |
 | **Verwundbar** | **Vulnerable** | +10 % erlittener Schaden je Stapel (jeder Schaden, auch Kernschmelze), additiv; stapelt bis 5 (= +50 %). | FEST (Werte Platzhalter) |
 | **Leitungsschaden** | **Leakage** | Blutung: 50 % des Rohschadens des Treffers (mit Verstärkungen, ohne Volltreffer) über 3 s, gemeinsamer Vorrat am Ziel. | FEST (Werte Platzhalter) |
 | **Instabil** | **Unstable** | Je Stapel 1 % max. HP reserviert; Stapel ≥ Leben in Prozent → Zerfall, unabhängig vom Schild. Stapel halten 5 s, dann alle 3 s einer weniger. | FEST (Werte Platzhalter) |

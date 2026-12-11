@@ -14,6 +14,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 | **Flare** | Conduit | 850 | 382 | 468 | 55 % | 5 | 175 | 125 | ×1,05 |
 | **Chlora** | Sustainer | 1750 | 875 | 875 | 50 % | 15 | 150 | 115 | ×1,00 |
 | **Bloom** | Enhancer | 1700 | 765 | 935 | 55 % | 15 | 175 | 115 | ×1,00 |
+| **Distolio** | Suppressor | 1550 | 775 | 775 | 50 % | 15 | 150 | 115 | ×1,00 |
 
 > **[ENTWURF]** Die sechs Solaris-ARCs des MVP (Auswahl [FEST], Kap. 10). Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Aufbau und Regeln wie in `werteblaetter-factory10.md`. Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
@@ -36,6 +37,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 | **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (Variante: Erdungsstab, Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
 | **Chlora** | Sustainer | Support | Samenschleuder (Variante: Kapselwerfer) | kinetisch | Timepuls 5 s | Aussaat (Regeneration in der Fläche; Variante: Aufplatzen, Burst-Heilung in der Fläche) |
 | **Bloom** | Enhancer | Support | Pollenwerfer (Variante: Knollenmörser) | kinetisch | Timepuls 10 s | Verwelken (Schaden + −50 % Puls am Ziel; Variante: Pulsieren, Team +50 % Puls und +50 % Power) |
+| **Distolio** | Suppressor | Support | Saugdorn (Variante: Sporenwolke) | Energie | Attackpuls 5 (Variante Timepuls 8 s) | Befall (EMP am Einzelziel; Variante: Mehltau, Buffs entfernen in der Fläche) |
 
 **Mischung:** 4 Energie, 2 kinetisch. Solaris spielt damit gegen Rüstung (Heavy) stark, gegen hohe Schilde schwächer (Matrix 4.1). Kinetik bei Tendril und Bloom sorgt dafür, dass Schilde nicht alles abfangen.
 
@@ -227,17 +229,19 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 
 **Typ Suppressor** – Typ-Passive **Nachwirkung** (game-design 6).
 - **ARC-Passive „Distelknospe“ [FEST, 11.12.2026, Nutzer; Name ENTWURF, Werte offen]:** **Läuft einer seiner Debuffs aus oder springt er weiter** (Nachwirkung beim Tod), entsteht am Ziel eine kleine **Distelknospe**. Sie **platzt nach kurzer Zeit** auf, macht **Schaden** und legt **40 Elementarbelastung Terra** an.
-  - **[OFFEN]** Verzögerung bis zum Aufplatzen, Schaden, ob einzeln (Ziel) oder Fläche (Radius), und ob die Knospe am Ziel hängt oder am Boden liegen bleibt. Die Knospe ist ein **neues Objekt im Kampf** (verzögerte Explosion).
+  - **Details [FEST, 11.12.2026, Nutzer; Schaden Platzhalter]:** Die Knospe **bleibt am Boden** an der Stelle, wo der Debuff endete (auch wenn das Ziel tot ist), **platzt nach 1,5 s** auf und trifft alle Gegner in **Radius 1** (Schaden + 40 Terra-Belastung). Schadenshöhe: Excel (Nutzer). Die Knospe ist ein **neues Objekt im Kampf** (verzögerte Explosion).
 - Idee: Distel/Schmarotzerpflanze. Kontert **Schilde** (Trombus, Solaris allgemein). Fangbar in den Solaris-Arealen.
-- Grundwerte: offen (Richtung Solaris: eher Schild).
+- **Grundwerte [11.12.2026, Platzhalter, Nutzer abgenommen]:** Integrität 1550 (50 % Schild → 775 Leben / 775 Schild), Rüstung 15, Recovery 150, Tempo 115, Power ×1,00.
+- **Verhalten [FEST, 11.12.2026]:** hintere Reihe (Reichweite 3). Befall zielt bevorzugt auf den Gegner mit dem **meisten Schild** (Gegenstück zu Saboto, der auf Reparatur zielt).
+- **Modell [ENTWURF, 11.12.2026]:** Distel-Bot mit stacheligem Kopf und Sporensäcken auf dem Rücken, chlorophyllgrün mit **violetten Distelblüten** als Blumenakzent (Fraktionsmaterial Solaris).
 
-**Signaturwaffe „Saugdorn“** – Energie · Reichweite 3
+**Signaturwaffe „Saugdorn“** – Energie · Reichweite 3 · **Attackpuls 5**
 - Fähigkeit **Befall:** Einzelziel, **EMP** (Schild aus, keine Schildgabe).
 
-**Waffenvariante „Sporenwolke“** – Energie
-- Fähigkeit (Name offen): Fläche, Gegner verlieren **ihre Buffs**. **Neue Mechanik** („Buffs entfernen“), **[OFFEN]** genaue Regel.
+**Waffenvariante „Sporenwolke“** – Energie · **Timepuls 8 s**
+- Fähigkeit **Mehltau:** Fläche **Radius 2**, **Buffs entfernen** bei allen Gegnern darin: einmalig alle zeitlich begrenzten Buffs weg; Auren, ARC-/Typ-Passiven und Schild bleiben (Regel: game-design 6, Typ Suppressor).
 
-Puls, Werte, Verhalten und Modell: offen.
+Puls, Fähigkeitsname, Buff-Regel, Distelknospe-Details, Verhalten, Grundwerte und Modell entschieden (11.12.2026, Nutzer). Offen: Schadens- und Dauerwerte (Excel, Nutzer).
 
 ---
 
@@ -259,4 +263,4 @@ Puls, Werte, Verhalten und Modell: offen.
 - ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
 - ☑ **S15** Zenith: Waffenvariante **Brennglas**.
 - ☑ **S16** Flare: 100 Belastung nur auf dem ersten Ziel; Namen Aufladung und Erdungsstab. Overload muss für Akt 1 umgesetzt werden.
-- ☐ **S11** Distolio: ARC-Passive **Distelknospe** entschieden (11.12.2026); offen: ihre Werte und Fläche/Einzelziel. Typ-Name: **Suppressor** (entschieden). (Nachwirkung geklärt: alle von Suppressoren angelegten Debuffs springen, keine anderen.)
+- ☑ **S11** Distolio (11.12.2026 erledigt, Rest Excel): ARC-Passive **Distelknospe** entschieden (11.12.2026); offen: ihre Werte und Fläche/Einzelziel. Typ-Name: **Suppressor** (entschieden). (Nachwirkung geklärt: alle von Suppressoren angelegten Debuffs springen, keine anderen.)
