@@ -1,6 +1,19 @@
 # Werteblätter Factory 10 (MVP)
 
-> **Battleframes [VERWORFEN, 10.12.2026]:** Jeder ARC bekommt eigene, passende Werte (Excel). Die Battleframe-Tabellen unten sind alter Stand; bis zum Excel gilt die Spalte **Balanced** als vorläufiger Wert des ARCs. Material = Material der Fraktion.
+> **Battleframes [VERWORFEN, 10.12.2026]:** Jeder ARC hat eigene Grundwerte (Tabelle unten). Die Battleframe-Tabellen weiter unten sind **alter Stand und gelten nicht mehr**. Material = Material der Fraktion.
+
+## Grundwerte je ARC [FEST, 11.12.2026, Nutzer; Feinwerte im Excel]
+
+Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte liegen in der alten Spanne Heavy ↔ Assault (kein Power-Creep). Recovery folgt dem Schild-Anteil (20 % → 65, 40 % → 100, 60 % → 200, dazwischen gerundet). Rüstung wirkt nur aufs Leben.
+
+| ARC | Typ | Integrität | Leben | Schild | Schild-Anteil | Rüstung | Recovery | Tempo | Power |
+|---|---|---|---|---|---|---|---|---|---|
+| **Molok** | Bulwark | 2800 | 2240 | 560 | 20 % | 45 | 65 | 90 | ×1,00 |
+| **Kingx** | Berserker | 2200 | 1650 | 550 | 25 % | 30 | 75 | 110 | ×1,00 |
+| **Kaliber** | Sniper | 950 | 665 | 285 | 30 % | 15 | 80 | 110 | ×1,00 |
+| **Hysterio** | Lancer | 1000 | 650 | 350 | 35 % | 15 | 90 | 115 | ×1,00 |
+| **Trombus** | Sustainer | 1800 | 900 | 900 | 50 % | 20 | 150 | 110 | ×1,00 |
+| **Rotor** | Enhancer | 1900 | 1235 | 665 | 35 % | 25 | 90 | 130 | ×1,00 |
 
 > **Schadensart [FEST, 9.12.2026]:** Factory-10-ARCs bauen auf **kinetischen Schaden** (Synergie mit Moloks Lastverteilung). Bewusste Ausnahmen: **Hysterio** (Energie) und **Trombus** (Energie, damit seine Heilschüsse Schild geben; 10.12.2026).
 

@@ -211,3 +211,5 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | **Charger = Elementar-Anpassung** (am ARC, Ferronova); **Ascension** bei Iskaria; vorerst keine Upgrades direkt am ARC | Nutzer |
 | **Exploration-Areal Absturzstelle:** mit dem Story-Knoten Absturzstelle freigeschaltet; die übrigen F10-ARCs des Frachters laufen dort wild herum und sind fangbar | Molok-Kingx-Kombi u. Ä. schon in Akt 1 möglich, nicht erst bei Factory 10 (Nutzer) |
 | Exploration Absturzstelle öffnet erst nach dem Außenposten (Hinweis der Solaris); eigener Exploration-Knoten neben dem Story-Knoten; alle F10-ARCs inkl. Rotor | Nutzer |
+| **Grundwerte je ARC** (Integrität, Schild-Anteil, Rüstung, Recovery, Tempo, Power) festgelegt; F10 eher Leben/Rüstung, Solaris eher Schild; Supports etwa halb und halb; Tabellen in den Werteblättern, Excel-Blatt „ARCs je ARC“ | ersetzt die Battleframes (Nutzer) |
+| Debuffer: beides kombinieren, bestehende ARCs bekommen Blockade-Werkzeuge und es kommen höchstens 2 neue ARCs dazu (Feature-Freeze) | Sustainer sollen das Balancing nicht dominieren (Nutzer) |

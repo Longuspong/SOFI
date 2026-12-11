@@ -1,6 +1,19 @@
 # Werteblätter Solaris (MVP)
 
-> **Battleframes [VERWORFEN, 10.12.2026]:** Jeder ARC bekommt eigene, passende Werte (Excel). Die Battleframe-Tabellen unten sind alter Stand; bis zum Excel gilt die Spalte **Balanced** als vorläufiger Wert des ARCs. Material = Material der Fraktion.
+> **Battleframes [VERWORFEN, 10.12.2026]:** Jeder ARC hat eigene Grundwerte (Tabelle unten). Die Battleframe-Tabellen weiter unten sind **alter Stand und gelten nicht mehr**. Material = Material der Fraktion.
+
+## Grundwerte je ARC [FEST, 11.12.2026, Nutzer; Feinwerte im Excel]
+
+Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte liegen in der alten Spanne Heavy ↔ Assault (kein Power-Creep). Recovery folgt dem Schild-Anteil (20 % → 65, 40 % → 100, 60 % → 200, dazwischen gerundet). Rüstung wirkt nur aufs Leben.
+
+| ARC | Typ | Integrität | Leben | Schild | Schild-Anteil | Rüstung | Recovery | Tempo | Power |
+|---|---|---|---|---|---|---|---|---|---|
+| **Baobab** | Bastion | 2700 | 1350 | 1350 | 50 % | 30 | 150 | 90 | ×1,00 |
+| **Tendril** | Warden | 2300 | 1380 | 920 | 40 % | 25 | 100 | 115 | ×1,00 |
+| **Zenith** | Heliostat | 1000 | 500 | 500 | 50 % | 10 | 150 | 120 | ×1,00 |
+| **Flare** | Conduit | 850 | 382 | 468 | 55 % | 5 | 175 | 125 | ×1,05 |
+| **Chlora** | Sustainer | 1750 | 875 | 875 | 50 % | 15 | 150 | 115 | ×1,00 |
+| **Bloom** | Enhancer | 1700 | 765 | 935 | 55 % | 15 | 175 | 115 | ×1,00 |
 
 > **[ENTWURF]** Die sechs Solaris-ARCs des MVP (Auswahl [FEST], Kap. 10). Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Aufbau und Regeln wie in `werteblaetter-factory10.md`. Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.

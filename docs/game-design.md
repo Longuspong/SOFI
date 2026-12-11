@@ -182,7 +182,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 
 ### 4.1 Battleframe – VERWORFEN (10.12.2026)
 
-**Neu [FEST, 10.12.2026, Nutzer]:** Es gibt **keine Battleframes** mehr. **Jeder ARC bekommt die Werte, die zu ihm passen** (Integrität, Aufteilung Leben/Schild, Rüstung, Recovery, Tempo, Power; Werte im Excel). Das **Material ist immer das der Fraktion** (Factory 10 = Legierung/Stahl, Solaris = Holz/Pflanze; Ferronova und Iskaria **[OFFEN]**). **Individuelle Anpassungen** (standfester ↔ zerbrechlicher, mehr Wirkung) kommen über das **Upgrade-System** (3.2).
+**Neu [FEST, 10.12.2026, Nutzer]:** Es gibt **keine Battleframes** mehr. **Jeder ARC bekommt die Werte, die zu ihm passen** (Integrität, Aufteilung Leben/Schild, Rüstung, Recovery, Tempo, Power). **Grundwerte je ARC [FEST, 11.12.2026]:** Tabellen am Anfang der Werteblätter und Excel-Blatt „ARCs je ARC“. Das **Material ist immer das der Fraktion** (Factory 10 = Legierung/Stahl, Solaris = Holz/Pflanze; Ferronova und Iskaria **[OFFEN]**). **Individuelle Anpassungen** (standfester ↔ zerbrechlicher, mehr Wirkung) kommen über das **Upgrade-System** (3.2).
 - **Material und Farbe je Fraktion [FEST, 11.12.2026, Nutzer]:**
 
 | Fraktion | Material / Grundfarbe | Akzente |
