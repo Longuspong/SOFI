@@ -223,9 +223,9 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 
 ---
 
-## Distolio – Debuffer (Support) [NEU, 11.12.2026; Richtung FEST, Werte offen]
+## Distolio – Suppressor (Support) [NEU, 11.12.2026; Richtung FEST, Werte offen]
 
-**Typ Debuffer** – Typ-Passive **Nachwirkung** (game-design 6).
+**Typ Suppressor** – Typ-Passive **Nachwirkung** (game-design 6).
 - **ARC-Passive „Distelknospe“ [FEST, 11.12.2026, Nutzer; Name ENTWURF, Werte offen]:** **Läuft einer seiner Debuffs aus oder springt er weiter** (Nachwirkung beim Tod), entsteht am Ziel eine kleine **Distelknospe**. Sie **platzt nach kurzer Zeit** auf, macht **Schaden** und legt **40 Elementarbelastung Terra** an.
   - **[OFFEN]** Verzögerung bis zum Aufplatzen, Schaden, ob einzeln (Ziel) oder Fläche (Radius), und ob die Knospe am Ziel hängt oder am Boden liegen bleibt. Die Knospe ist ein **neues Objekt im Kampf** (verzögerte Explosion).
 - Idee: Distel/Schmarotzerpflanze. Kontert **Schilde** (Trombus, Solaris allgemein). Fangbar in den Solaris-Arealen.
@@ -259,4 +259,4 @@ Puls, Werte, Verhalten und Modell: offen.
 - ☑ **S14** Dornenschild: je Angreifer 50 % seines Schadens zurück (inkl. Umleitung), Blockhaltung gilt.
 - ☑ **S15** Zenith: Waffenvariante **Brennglas**.
 - ☑ **S16** Flare: 100 Belastung nur auf dem ersten Ziel; Namen Aufladung und Erdungsstab. Overload muss für Akt 1 umgesetzt werden.
-- ☐ **S11** Distolio: ARC-Passive **Distelknospe** entschieden (11.12.2026); offen: ihre Werte und Fläche/Einzelziel. Typ-Name „Debuffer“ endgültig? (Nachwirkung geklärt: alle von Debuffern angelegten Debuffs springen, keine anderen.)
+- ☐ **S11** Distolio: ARC-Passive **Distelknospe** entschieden (11.12.2026); offen: ihre Werte und Fläche/Einzelziel. Typ-Name: **Suppressor** (entschieden). (Nachwirkung geklärt: alle von Suppressoren angelegten Debuffs springen, keine anderen.)

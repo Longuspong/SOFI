@@ -237,9 +237,9 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 
 ---
 
-## Saboto – Debuffer (Support) [NEU, 11.12.2026; Richtung FEST, Werte offen]
+## Saboto – Suppressor (Support) [NEU, 11.12.2026; Richtung FEST, Werte offen]
 
-**Typ Debuffer** – Typ-Passive **Nachwirkung** (game-design 6): stirbt ein Gegner mit seinem Debuff, springt der Debuff mit halber Restdauer auf den nächsten Gegner (alle von Debuffern angelegten Debuffs, keine von anderen Typen).
+**Typ Suppressor** – Typ-Passive **Nachwirkung** (game-design 6): stirbt ein Gegner mit seinem Debuff, springt der Debuff mit halber Restdauer auf den nächsten Gegner (alle von Suppressoren angelegten Debuffs, keine von anderen Typen).
 - **ARC-Passive „Kurzschluss“:** Gegner mit Reparaturblockade laden ihren Puls langsamer (Wert offen).
 - Idee: Saboteur aus der Fabrik. Kontert **Reparatur** (Leben). Fangbar im Exploration-Areal Absturzstelle.
 - Grundwerte: offen (Richtung Factory 10: eher Leben/Rüstung).

@@ -212,9 +212,10 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | **Exploration-Areal Absturzstelle:** mit dem Story-Knoten Absturzstelle freigeschaltet; die übrigen F10-ARCs des Frachters laufen dort wild herum und sind fangbar | Molok-Kingx-Kombi u. Ä. schon in Akt 1 möglich, nicht erst bei Factory 10 (Nutzer) |
 | Exploration Absturzstelle öffnet erst nach dem Außenposten (Hinweis der Solaris); eigener Exploration-Knoten neben dem Story-Knoten; alle F10-ARCs inkl. Rotor | Nutzer |
 | **Grundwerte je ARC** (Integrität, Schild-Anteil, Rüstung, Recovery, Tempo, Power) festgelegt; F10 eher Leben/Rüstung, Solaris eher Schild; Supports etwa halb und halb; Tabellen in den Werteblättern, Excel-Blatt „ARCs je ARC“ | ersetzt die Battleframes (Nutzer) |
-| Debuffer: beides kombinieren, bestehende ARCs bekommen Blockade-Werkzeuge und es kommen höchstens 2 neue ARCs dazu (Feature-Freeze) | Sustainer sollen das Balancing nicht dominieren (Nutzer) |
+| Debuffer (jetzt Suppressor): beides kombinieren, bestehende ARCs bekommen Blockade-Werkzeuge und es kommen höchstens 2 neue ARCs dazu (Feature-Freeze) | Sustainer sollen das Balancing nicht dominieren (Nutzer) |
 | Bloom: Verwelken legt zusätzlich 4 s Reparaturblockade an | Debuff-Werkzeug ohne neuen ARC (Nutzer) |
 | Neuer Support-Typ **Debuffer** (Arbeitsname), Typ-Passive **Nachwirkung** (Debuff springt nur beim **Tod** des Ziels mit halber Restdauer weiter) | Nutzer |
 | Zwei neue ARCs: **Saboto** (F10; Sperrnieter/Lockout, Störsender) und **Distolio** (Solaris; Saugdorn/Befall, Sporenwolke); Factory 10 und Solaris je 7 ARCs | höchstens 2 neue ARCs wegen Feature-Freeze (Nutzer) |
 | Distolio: ARC-Passive **Distelknospe** (läuft ein Debuff aus oder springt weiter, platzt kurz danach eine Knospe: Schaden + 40 Terra-Belastung) | Dornen-Richtung, Synergie mit Nachwirkung und Flare/Terra (Nutzer) |
-| Nachwirkung: Es springen **alle Debuffs, die ein Debuffer angelegt hat**, aber keine Debuffs von ARCs anderer Typen | Nutzer |
+| Nachwirkung: Es springen **alle Debuffs, die ein Suppressor angelegt hat**, aber keine Debuffs von ARCs anderer Typen | Nutzer |
+| Typ-Name **Suppressor** (statt Arbeitsname „Debuffer“) | Gegenstück zum Enhancer, passt zu beiden Fraktionen (Nutzer) |
