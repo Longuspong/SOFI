@@ -102,9 +102,12 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
     - Nach einem Kampf gegen ein wildes Rudel kann ein **Bauplan für einen ARC droppen, den man noch nicht gebaut hat**. Fangchance und Pity wie oben. Setzt man den **Rebond-Impuls** günstig ein, steigt die Chance auf den Bauplan **genau des abgeschalteten ARCs** (×3).
     - **Bauen:** Mit dem Bauplan (und Ressourcen, **[OFFEN]** Kosten) baut man den ARC. Erst dann ist er **einsetzbar und upgradebar**.
     - **Jeden ARC gibt es nur einmal** im Besitz (nicht nur im Squad). Mehrfach besitzen hat keinen Sinn mehr (Battleframes und Builds je Exemplar entfallen).
-    - **Recyceln:** bringt **Ressourcen für das Upgrade-System** und für die **Freischaltung der Waffenvariante**. **[ENTWURF, Auslegung]** Recycelt wird, was man nicht mehr braucht, vor allem ein Bauplan eines **bereits gebauten** ARCs (so bringt auch ein doppelter Fang etwas, Ziel „Fangen nie Selbstzweck“).
+    - **Recyceln [FEST, 11.12.2026, Nutzer]:** Fängt man einen ARC, den man **schon gebaut** hat, wird sein Bauplan **direkt beim Fang in einer Animation in die passenden Ressourcen aufgeteilt** (kein Item, keine Wahl). Die Ressourcen dienen dem **Upgrade-System** und der **Freischaltung der Waffenvariante**. So bringt auch ein doppelter Fang etwas (Ziel „Fangen nie Selbstzweck“).
     - *Alter Stand bis 10.12.2026: Fang = Wrack → reparieren (spielbarer ARC, mehrfach besitzbar) oder recyceln (Ressourcen + Battleframe-Bauplan); Umbau/Rückbau des Battleframes mit Bauplan. Entfällt.*
-- **Waffenvarianten [FEST, 11.12.2026, Nutzer]:** werden mit **Ressourcen** (u. a. aus dem Recyceln) **freigeschaltet**, kein Bauplan und kein Umbau mehr. **[ENTWURF]** Danach wählt man zwischen Signaturwaffe und Variante frei außerhalb des Kampfes.
+- **Waffenvarianten [FEST, 11.12.2026, Nutzer]:** werden mit **Ressourcen** (u. a. aus dem Recyceln) **freigeschaltet**, kein Bauplan und kein Umbau mehr. Danach wählt man **frei** zwischen Signaturwaffe und Variante (außerhalb des Kampfes) [FEST, 11.12.2026].
+  - **Upgrades gehören zur Waffe:** Jede Waffe behält ihre eigenen Upgrades beim Wechsel.
+  - **Charger gehören zum ARC:** Der genutzte **Charger** sitzt direkt am ARC und bleibt beim Waffenwechsel. **[OFFEN]** Was ein Charger ist.
+- **Freischaltung im Story-Verlauf [FEST, 11.12.2026, Nutzer]:** Akt 1 **Fangen** (inkl. Bauen aus Bauplänen), Akt 2 (Factory 10) **Waffen-Upgrades**, Akt 3 **Charger** (story.md).
   - **[OFFEN]** Kosten; ob wilde Rudel mit Waffenvariante auftreten.
 - **Ressourcen [FEST]:**
   - **Rudel-Beute:** Die Ressourcen, die ein wildes Rudel gesammelt hat, droppen nach einem **gewonnenen** Kampf.

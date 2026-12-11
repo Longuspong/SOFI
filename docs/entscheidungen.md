@@ -205,3 +205,6 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Material und Farbe je Fraktion: F10 Fabrikstahl + schwarz-gelbe Absperrbanner; Solaris Chlorophyll-Grün + Blumen; Ferronova schwarzer Obsidian + Rot; Iskaria Diamantstahl hellblau–weiß + dunkelblauer Saphir | Nutzer |
 | Resonanzbonus verworfen; Morpher (Specialist) wechselt die Spielweise über die Waffenvariante | Nutzer |
 | Code-Anpassungen erst, wenn alles konzeptionell besprochen ist; dann Schritt für Schritt | Nutzer |
+| Doppelter Fang: Bauplan wird direkt beim Fang in einer Animation in Ressourcen aufgeteilt | kein Item-Ballast, jeder Fang bringt etwas (Nutzer) |
+| Waffen frei wechselbar; Upgrades bleiben an der Waffe, der Charger sitzt am ARC | Nutzer |
+| Story-Freischaltung: Akt 1 Fangen (inkl. Bauen), Akt 2 Waffen-Upgrades, Akt 3 Charger | löst Konflikt K5 (Nutzer) |

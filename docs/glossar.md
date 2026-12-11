@@ -16,9 +16,11 @@
 | **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
 | **Wrack** | **Wreck** | Verworfen (11.12.2026): Ergebnis eines Fangs ist jetzt ein Bauplan. | VERWORFEN |
 | **Fangchance** | **Catch Chance** | Chance je Kampf gegen ein wildes Rudel, einen Bauplan zu erhalten: 6 %, +2 Prozentpunkte je Kampf ohne Fang (Pity), ×3 für abgeschaltete ARCs (Bauplan genau dieses ARCs). | FEST |
-| **Bauplan** | **Blueprint** | Ergebnis eines Fangs: Bauplan eines ARCs, den man noch nicht gebaut hat. Mit Ressourcen wird daraus der ARC gebaut. Ein Bauplan eines bereits gebauten ARCs wird recycelt (Auslegung). | FEST |
+| **Bauplan** | **Blueprint** | Ergebnis eines Fangs: Bauplan eines ARCs, den man noch nicht gebaut hat. Mit Ressourcen wird daraus der ARC gebaut. Ein Bauplan eines bereits gebauten ARCs wird direkt beim Fang in Ressourcen aufgeteilt. | FEST |
 | **Bauen** | **Build** | Aus Bauplan + Ressourcen einen ARC herstellen; erst danach ist er einsetzbar und upgradebar. Jeden ARC besitzt man nur einmal. | FEST |
-| **Recyceln** | **Recycle** | Liefert Ressourcen für das Upgrade-System und die Freischaltung der Waffenvariante. | FEST |
+| **Recyceln** | **Recycle** | Der Bauplan eines bereits gebauten ARCs wird direkt beim Fang (Animation) in Ressourcen aufgeteilt; sie dienen dem Upgrade-System und der Freischaltung der Waffenvariante. | FEST |
+| **Waffen-Upgrade** | **Weapon Upgrade** | Upgrade, das an einer Waffe sitzt und beim Waffenwechsel an ihr bleibt. Freigeschaltet in Akt 2 (Factory 10). | FEST (Details OFFEN) |
+| **Charger** | **Charger** | Wird direkt am ARC genutzt (nicht an der Waffe) und bleibt beim Waffenwechsel. Freigeschaltet in Akt 3. Was er genau ist: OFFEN. | ENTWURF |
 | **Umbau** | **Rebuild** | Verworfen (11.12.2026). Waffenvarianten werden mit Ressourcen freigeschaltet; Battleframes entfallen. | VERWORFEN |
 | **Pity-System** | **Pity** | Steigende Fangchance je Kampf ohne Fang (+2 Prozentpunkte), zurück auf den Startwert nach einem Fang. | FEST |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten ARCs. | OFFEN |
