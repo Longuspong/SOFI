@@ -19,8 +19,8 @@ import { TERRAIN, rng, noise2 } from '../areal3d/areal.js';
 /* Knoten in Story-Reihenfolge. kind: story (nummeriert), place (Ort ohne Kampf) */
 export const STORY_NODES = [
   { id: 'freighter', kind: 'story', n: '1', name: 'Freighter', x: -17, z: 49, sky: 15, text: 'Tutorial an Bord, Kampf gegen das Schiffssystem. Bruchlandung.' },
-  { id: 'crash', kind: 'story', n: '2', name: 'Crash Site', x: -10, z: 36, text: 'Funkkontakt, Weg durch wilde Rudel zum Außenposten.' },
-  { id: 'outpost', kind: 'place', name: 'Outpost', x: 9, z: 23, text: 'Fangen freigeschaltet, Schiff repariert: ab hier freier Flug und Exploration.' },
+  { id: 'crash', kind: 'story', n: '2', name: 'Crash Site', x: -10, z: 36, text: 'Funkkontakt, Weg durch wilde Rudel zum Außenposten. Nach dem Außenposten öffnet daneben die Exploration Absturzstelle.' },
+  { id: 'outpost', kind: 'place', name: 'Outpost', x: 9, z: 23, text: 'Fangen freigeschaltet, Schiff repariert: ab hier freier Flug und Exploration. Die Solaris schicken zurück zur Absturzstelle.' },
   { id: 'alpha7', kind: 'story', n: '3', name: 'Alpha Seven', x: -5, z: 12, text: 'Angriff auf den Außenposten, Kämpfe hintereinander, Gegenangriff. Der Söldnerträger zieht ab.' },
   { id: 'road', kind: 'story', n: '4', name: 'Road', x: 7, z: -3, text: 'Weg nach Hegrakolios. Ruinen-Eingang angedeutet, Schiffskampf gegen den Harpunier.' },
   { id: 'hegra', kind: 'place', name: 'Hegrakolios', x: -3, z: -20, text: 'Rahrion, Dialog. Die Wurzelarche liegt über der Stadt.' },
@@ -34,8 +34,9 @@ const ROUTES = [
   ['freighter', 'crash', 'fall'], ['crash', 'outpost'], ['outpost', 'alpha7'], ['alpha7', 'road'], ['road', 'hegra'],
   ['hegra', 'lab'], ['hegra', 'radar'], ['hegra', 'trail'], ['trail', 'cave'],
 ];
-/* Exploration-Zugänge (die drei Areale), offen ab dem Außenposten */
+/* Exploration-Zugänge, offen ab dem Außenposten. f10: Absturzstelle (übrige F10-ARCs des Frachters), Nebenknoten der Story-Absturzstelle */
 const EXPLORE = [
+  { key: 'absturzstelle', name: 'Crash Site', x: -24, z: 31, f10: true, link: 'crash' },
   { key: 'lichtung', name: 'Lichtung', x: 25, z: 30 },
   { key: 'wurzelhain', name: 'Wurzelhain', x: -25, z: -8 },
   { key: 'sonnenfeld', name: 'Sonnenfeld', x: 24, z: -46 },
@@ -240,7 +241,19 @@ export function buildStoryMap(o = {}) {
       const y = H(e.x, e.z), open = cur >= 2;
       sp.add(torus(1.5, 1.9, .3, open ? PAL.sol : S.stoneLight, { n: 12 }), M([e.x, y + .15, e.z]));
       sp.add(prism({ r: .12, h: 2.6, n: 6, col: S.solFrame }), M([e.x, y + 1.3, e.z]));
-      sp.add(leaf(1.3, .7, .05, open ? S.leaf : S.stoneLight, { rib: false }), M([e.x, y + 2.3, e.z], [0, 0, -1.3]));
+      if (e.f10) {
+        // F10-Kiste statt Blatt: hier laufen die Factory-10-ARCs des Frachters
+        sp.add(block({ w: 1.3, h: 1, d: 1, col: open ? S.oldF10 : S.stoneLight, c: .1 }), M([e.x, y + 2.9, e.z], [0, .5, .25]));
+        sp.add(block({ w: 1.36, h: .18, d: 1.06, col: S.f10Dark, c: 0 }), M([e.x, y + 2.9, e.z], [0, .5, .25]));
+      } else sp.add(leaf(1.3, .7, .05, open ? S.leaf : S.stoneLight, { rib: false }), M([e.x, y + 2.3, e.z], [0, 0, -1.3]));
+      if (e.link) {
+        // kurzer Nebenweg zum Story-Knoten: gestrichelt, solange offen
+        const A = NODE[e.link];
+        for (let i = 0; i < 16; i += 2) {
+          const p = k => { const u = .12 + k / 16 * .76, x = A.x + (e.x - A.x) * u, z = A.z + (e.z - A.z) * u; return [x, H(x, z) + .25, z]; };
+          dashed.push(...p(i), ...p(i + 1));
+        }
+      }
       for (let i = 0; i < 16; i += 2) { const a = i / 16 * Math.PI * 2, b = (i + 1) / 16 * Math.PI * 2; dashed.push(e.x + Math.cos(a) * 2.6, y + .1, e.z + Math.sin(a) * 2.6, e.x + Math.cos(b) * 2.6, y + .1, e.z + Math.sin(b) * 2.6); }
     }
     // Wege
