@@ -92,7 +92,7 @@ function mountAreal(canvas, opt = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setClearColor(new THREE.Color('#fdf8ef'));
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 12, 500);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 12, 1400);
   let st = { section: opt.section ?? null, seed: opt.seed ?? 7, areal: opt.areal ?? 'lichtung', lod: opt.lod ?? 0, yaw: opt.yaw ?? .6, pitch: opt.pitch ?? .9, zoom: opt.zoom ?? 1, focus: opt.focus ?? 'all', auto: opt.auto ?? false };
   let A = null, P = null, f = new THREE.Vector3(), fT = new THREE.Vector3(), dist = 100;
   function rebuild() {
@@ -105,8 +105,8 @@ function mountAreal(canvas, opt = {}) {
   function aim() {
     if (st.section) { fT.set(0, P.coreType ? 3 : .5, 0); dist = P.coreType ? 54 : 46; return; }
     if (st.focus === 'entry') { fT.set(P.entry.x, 2, P.entry.z); dist = 34; }
-    else if (st.focus === 'core') { const c = P.center(3); fT.set(c.x, 4, c.z); dist = 42; }
-    else { fT.set(0, -2, 0); dist = 172; }
+    else if (st.focus === 'core') { const c = P.center(3); fT.set(c.x, 6, c.z); dist = 64; }
+    else { fT.set(0, -2, 0); dist = P.RAD * 4.1; }
   }
   rebuild();
   let drag = null;

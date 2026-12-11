@@ -71,7 +71,7 @@ export function buildStoryMap(o = {}) {
 
   // Modelle zuerst (sie setzen die Detailstufe selbst)
   const ships = [];
-  const addShip = (id, state, x, z, y, s, yaw) => { const sh = buildShip(SHIPS[id], { lod: 1, state }); sh.root.scale.setScalar(s); sh.root.position.set(x, y, z); sh.root.rotation.y = yaw; ships.push(sh); return sh; };
+  const addShip = (id, state, x, z, y, s, yaw) => { const sh = buildShip(SHIPS[id], { lod: 1, state }); sh.root.scale.setScalar(s * .7); sh.root.position.set(x, y, z); sh.root.rotation.y = yaw; ships.push(sh); return sh; };
   const kielSky = addShip('kiel', 'docked', NODE.freighter.x, NODE.freighter.z, 0, .75, .5);
   const kielCrash = addShip('kiel', 'damaged', NODE.crash.x - 3, NODE.crash.z + 1, 0, .6, -.6);
   addShip('lichtsegler', undefined, NODE.outpost.x + 5, NODE.outpost.z - 1, 0, .55, 2.2);
@@ -86,14 +86,16 @@ export function buildStoryMap(o = {}) {
   const soups = { ground: new Soup(), rocks: new Soup(), flora: new Soup(), props: new Soup(), glow: new Soup() };
   const up = V(0, 1, 0);
 
-  /* --- Boden --- */
+  /* --- Boden: Gebietsfarbe über die Nachbarschaft gemittelt, damit die Grenzen weich verlaufen --- */
+  const BL = 3.2, OFF = [[0, 0, 2], [BL, 0, 1], [-BL, 0, 1], [0, BL, 1], [0, -BL, 1], [BL * .7, BL * .7, .7], [-BL * .7, -BL * .7, .7], [BL * .7, -BL * .7, .7], [-BL * .7, BL * .7, .7]];
+  const soft = (x, z) => { const c = new THREE.Color(0, 0, 0); let w = 0; for (const [dx, dz, wt] of OFF) { const r = region(x + dx, z + dz); c.r += r.r * wt; c.g += r.g * wt; c.b += r.b * wt; w += wt; } return c.multiplyScalar(1 / w); };
   const cell = D ? 1.25 : 2;
   for (let x = -40; x < 40; x += cell) for (let z = -66; z < 62; z += cell) {
     const x1 = x + cell, z1 = z + cell;
     for (const tri of [[[x, z], [x1, z], [x1, z1]], [[x, z], [x1, z1], [x, z1]]]) {
       const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cz = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
       if (!inside(cx, cz)) continue;
-      soups.ground.add({ outline: false, polys: [{ pts: tri.map(([px, pz]) => V(px, H(px, pz), pz)), col: region(cx, cz), emit: 0, line: false, dir: up }] });
+      soups.ground.add({ outline: false, polys: [{ pts: tri.map(([px, pz]) => V(px, H(px, pz), pz)), col: soft(cx, cz), emit: 0, line: false, dir: up }] });
     }
   }
   /* --- Klippenrand: Umriss abtasten --- */
@@ -140,7 +142,7 @@ export function buildStoryMap(o = {}) {
     if (!inside(px, pz) || Math.abs(px) > outline(pz) - 2) continue;
     if (STORY_NODES.some(n => Math.hypot(n.x - px, n.z - pz) < 5.5) || EXPLORE.some(e => Math.hypot(e.x - px, e.z - pz) < 4)) continue;
     if (Math.abs(px - pathX(pz)) < 2.2) continue;
-    const c = region(px, pz), u = R();
+    const c = region(px + (R() - .5) * 6, pz + (R() - .5) * 6), u = R();
     if (c === TERRAIN.moss) { if (u < .16) tree(px, pz, .9); else if (u < .2) boulder(px, pz, .5, .8); }
     else if (c === TERRAIN.scrap) { if (u < .25) scrap(px, pz, .8); }
     else if (c === TERRAIN.grass) { if (u < .22) tree(px, pz, 1); }
