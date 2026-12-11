@@ -230,7 +230,13 @@ export function buildAreal(P, o = {}) {
   const rimLines = []; for (let i = 0; i < NR; i++) { const [ax, az] = rim[i], [bx, bz] = rim[(i + 1) % NR]; rimLines.push(ax, H(ax, az) + .02, az, bx, H(bx, bz) + .02, bz); }
 
   /* --- Bergringe: gefaste Felsblöcke, Pässe mit Leuchtpfeilern --- */
-  const boulder = (s, x, z, r, h, col = TERRAIN.rock) => s.add(block({ w: r * 2, h, d: r * (1.3 + R() * .5), tw: .45 + R() * .3, td: .4 + R() * .35, ox: (R() - .5) * r * .5, oz: (R() - .5) * r * .5, col, c: D ? .14 : 0 }), M([x, H(x, z) + h * .4, z], [(R() - .5) * .3, R() * 6, (R() - .5) * .3]));
+  // Fels am tiefsten Punkt seiner Grundfläche verankern und nach unten verlängern: kein Schweben am Hang
+  const boulder = (s, x, z, r, h, col = TERRAIN.rock) => {
+    const d = r * (1.3 + R() * .5), y0 = H(x, z); let lo = y0;
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lo = Math.min(lo, H(x + Math.cos(a) * r * 1.05, z + Math.sin(a) * Math.max(r, d / 2) * 1.05)); }
+    const hh = h * .9 + (y0 - lo) + h * .25;
+    s.add(block({ w: r * 2, h: hh, d, tw: .45 + R() * .3, td: .4 + R() * .35, ox: (R() - .5) * r * .5, oz: (R() - .5) * r * .5, col, c: D ? .14 : 0 }), M([x, lo - h * .25 + hh / 2, z], [(R() - .5) * .3, R() * 6, (R() - .5) * .3]));
+  };
   for (let k = 1; k <= 3; k++) {
     const len = 2 * Math.PI * P.radii[k] * P.RAD, n = Math.floor(len / ((D ? 3.0 : 3.8) * K * .75));
     for (let i = 0; i < n; i++) {
@@ -240,10 +246,10 @@ export function buildAreal(P, o = {}) {
       if (D && R() < .5) { const q = P.at(k, a + .01, 1 + (R() < .5 ? -1 : 1) * .045); boulder(soups.rocks, q.x, q.z, (.5 + R() * .4) * K * .7, (1 + R()) * K * .7, TERRAIN.cliff); }
     }
     for (const pa of P.passes[k - 1]) for (const sd of [-1, 1]) {
-      const w = P.passW(k) + .02, p = P.at(k, pa + sd * w, 1), y = H(p.x, p.z), ps = 1.5;
-      soups.props.add(prism({ r: .45 * ps, r2: .35 * ps, h: 3.2 * ps, n: 6, col: S.stone, c: .06 }), M([p.x, y + 1.6 * ps, p.z]));
-      soups.props.add(torus(.36 * ps, .52 * ps, .2 * ps, S.solFrame, { n: 6 }), M([p.x, y + 2.6 * ps, p.z]));
-      soups.glow.add(glow(prism({ r: .3 * ps, r2: 0, h: .7 * ps, n: 6, col: PAL.light })), M([p.x, y + 3.55 * ps, p.z]));
+      const w = P.passW(k) + .02, p = P.at(k, pa + sd * w, 1), ps = 1.5, y = H(p.x, p.z) - .5 * ps;
+      soups.props.add(prism({ r: .45 * ps, r2: .35 * ps, h: 3.7 * ps, n: 6, col: S.stone, c: .06 }), M([p.x, y + 1.85 * ps, p.z]));
+      soups.props.add(torus(.36 * ps, .52 * ps, .2 * ps, S.solFrame, { n: 6 }), M([p.x, y + 3.1 * ps, p.z]));
+      soups.glow.add(glow(prism({ r: .3 * ps, r2: 0, h: .7 * ps, n: 6, col: PAL.light })), M([p.x, y + 4.05 * ps, p.z]));
     }
   }
 

@@ -112,7 +112,13 @@ export function buildStoryMap(o = {}) {
   }
 
   /* --- Helfer --- */
-  const boulder = (x, z, r, h, col = TERRAIN.rock) => soups.rocks.add(block({ w: r * 2, h, d: r * (1.3 + R() * .5), tw: .45 + R() * .3, td: .4 + R() * .35, col, c: D ? .14 : 0 }), M([x, H(x, z) + h * .4, z], [(R() - .5) * .3, R() * 6, (R() - .5) * .3]));
+  // Fels am tiefsten Punkt seiner Grundfläche verankern und nach unten verlängern: kein Schweben am Hang
+  const boulder = (x, z, r, h, col = TERRAIN.rock) => {
+    const d = r * (1.3 + R() * .5), y0 = H(x, z); let lo = y0;
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lo = Math.min(lo, H(x + Math.cos(a) * r * 1.05, z + Math.sin(a) * Math.max(r, d / 2) * 1.05)); }
+    const hh = h * .9 + (y0 - lo) + h * .25;
+    soups.rocks.add(block({ w: r * 2, h: hh, d, tw: .45 + R() * .3, td: .4 + R() * .35, col, c: D ? .14 : 0 }), M([x, lo - h * .25 + hh / 2, z], [(R() - .5) * .3, R() * 6, (R() - .5) * .3]));
+  };
   const tree = (x, z, s) => {
     const y = H(x, z), hh = (1.2 + R() * 1.4) * s;
     soups.flora.add(prism({ r: .16 * s, r2: .1 * s, h: hh, n: 6, col: S.woodDark }), M([x, y + hh / 2, z]));
