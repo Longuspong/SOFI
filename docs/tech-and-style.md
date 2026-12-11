@@ -167,7 +167,7 @@ Stand Bedienung im Kampf: Aufstellung per Ziehen und Ablegen auf dem Hexraster (
 - Spielstand in `localStorage` (Schlüssel `arc-autobattler-save-v1`), Meta-Zufall deterministisch über Spielstand-Seed + Zähler.
 
 Annahmen Schritt 2 (Platzhalter):
-- **Start-Squad:** Molok, Kingx, Kaliber, Hysterio, Trombus (Balanced). Rotor ist im MVP nicht erhältlich (nur Solaris wird gefangen). *(Überholt 11.12.2026: Factory-10-ARCs sind im Exploration-Areal Absturzstelle fangbar, story.md 7b; ob Rotor dabei ist: OFFEN.)*
+- **Start-Squad:** Molok, Kingx, Kaliber, Hysterio, Trombus (Balanced). Rotor ist im MVP nicht erhältlich (nur Solaris wird gefangen). *(Überholt 11.12.2026: Factory-10-ARCs sind im Exploration-Areal Absturzstelle fangbar, story.md 7b; Rotor eingeschlossen.)*
 - **Kosten:** Reparatur 30 Schrott + 10 Erz + 10 Fraktionsressource; Umbau 20 Schrott + 20 Erz + 15 Fraktionsressource; Recyceln 16 Schrott + 6 Fraktionsressource (+ Bauplan) bzw. ×1,5 nur Ressourcen; Bauplan recyceln 5 Schrott.
 - **Funde:** Rudel-Beute je ARC 4 Schrott + 2 Fraktionsressource; 15 % Chance auf einen normalen Cache je Sieg; Schrott-Stapel 10–20, Erz 12–20.
 - **Caches:** Normal 3 Gegenstände (60/30/9/1 % gewöhnlich/ungewöhnlich/selten/sehr selten), Groß 6 (55/32/11/2 %), Deluxe 1 sehr selten + 5 (mind. ungewöhnlich). Gewöhnlich = Schrott, ungewöhnlich = Erz, selten = Fraktionsressource, sehr selten = Bauplan der Fraktion.
