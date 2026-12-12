@@ -33,6 +33,13 @@ export interface ArcRigContext {
 
 export interface ArcRigInput {
   walk: boolean;
+  /** Tempo über Grund (Felder/s), steuert den Schritt-Takt. Ohne Angabe: fester Takt. */
+  speed?: number;
+  /** Laufrichtung relativ zur Blickrichtung: vor (+1) / zurück (−1) und seitlich (−1 … +1). */
+  moveFwd?: number;
+  moveSide?: number;
+  /** Beim Gehen weiter zielen (Fernkampf, der beim Zurückweichen schießt). */
+  aimWhileWalking?: boolean;
   target: ArcProxy | null;
   targets: ArcProxy[];
   /** Pulsstand 0 … def.pulse.max */

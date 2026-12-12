@@ -77,8 +77,17 @@ export interface BattleSetup {
   meltdownStartMs?: number;
   /** Arena (Form, Hindernisse, Zaun, Begegnungsart). Standard: längliche Arena 7 × 14, frontal. */
   arena?: ArenaDef;
+  /**
+   * KI [Prototyp 12.12.2026, nur Simulator]: 'classic' = Zielregeln je Typ, Stehenbleiben in Reichweite (bisher).
+   * 'natural' = eine Zielregel für alle (nächster Gegner, Ziel wird gehalten), Notwehr, Fernkämpfer kiten.
+   */
+  ai?: AiMode;
+  /** Nur Simulator: Schaden skalieren (‰, 1000 = normal), um kürzere Kämpfe anzusehen. */
+  damagePm?: number;
   sides: [Placement[], Placement[]];
 }
+
+export type AiMode = 'classic' | 'natural';
 
 /** Gebrochen (Rüstung 0) nach Verschieben gegen den Zaun oder auf einen anderen ARC, Dauer in ms (PH). */
 export const BROKEN_MS = 4000;
@@ -152,6 +161,8 @@ export interface Unit {
   bindPartnerId: number | null;
   /** Waffenmerkmal pounce: Sprung auf einen verschobenen Gegner (Ziel und Ende). */
   pounce: { targetId: number; untilMs: number } | null;
+  /** Natürliche KI: läuft gerade auf ihr Ziel zu und hört erst ein Stück innerhalb der Reichweite auf (Hysterese). */
+  closing: boolean;
   // Auswertung
   repairDone: number;
   shieldGiven: number;
@@ -215,6 +226,8 @@ export interface Battle {
   inputs: OperatorInput[];
   meltdownStartMs: number;
   arena: ArenaDef;
+  ai: AiMode;
+  damagePm: number;
 }
 
 // ---------- Hilfen ----------
@@ -390,6 +403,7 @@ export function createBattle(setup: BattleSetup): Battle {
         heatStartMs: 0,
         bindPartnerId: null,
         pounce: null,
+        closing: false,
         repairDone: 0,
         shieldGiven: 0,
         damageDealt: 0,
@@ -425,6 +439,8 @@ export function createBattle(setup: BattleSetup): Battle {
     inputs: [...(setup.inputs ?? [])].sort((p, q) => p.ms - q.ms),
     meltdownStartMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
     arena,
+    ai: setup.ai ?? 'classic',
+    damagePm: setup.damagePm ?? 1000,
   };
 }
 
@@ -479,7 +495,7 @@ function chooseTarget(b: Battle, u: Unit): number | null {
     if (!e.alive || e.side === u.side) continue;
     // Typ-Regel zuerst, dann Grundregel: nächster, niedrigstes Leben in %, feste Reihenfolge
     const key = [
-      ...targetPriority(b, tg, e),
+      ...(b.ai === 'natural' ? [] : targetPriority(b, tg, e)),
       Math.trunc(edgeDist(u, e)),
       hpPm(e),
       e.id, // feste Reihenfolge nach Aufstellungsplatz
@@ -585,6 +601,12 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
   for (const u of b.units) {
     if (u.alive && !byId(b, u.targetId)) u.targetId = chooseTarget(b, u);
   }
+  if (b.ai === 'natural' && now % RETARGET_EVERY_MS === 0) {
+    const next = b.units.map((u) => (u.alive ? naturalRetarget(b, u) : null));
+    b.units.forEach((u, i) => {
+      if (next[i] !== null && next[i] !== undefined) u.targetId = next[i]!;
+    });
+  }
   const moves: { u: Unit; dx: number; dy: number }[] = [];
   for (const u of b.units) {
     if (!u.alive || u.windup || u.channel || now < u.abilityAnimUntilMs) continue;
@@ -685,6 +707,95 @@ function onDisplaced(b: Battle, moved: Unit, now: number): void {
   }
 }
 
+// ---------- Natürliche KI [Prototyp 12.12.2026, nur Simulator] ----------
+
+/** Zielprüfung alle 0,5 s: wirkt wie eine kurze Reaktionszeit und hält Zielwechsel lesbar (PH). */
+const RETARGET_EVERY_MS = 500;
+/** Nahkampfnähe: so nah (Kante zu Kante) muss ein angreifender Nahkämpfer sein, um Notwehr bzw. Kiten auszulösen (PH). */
+const PRESS_DIST = 1200;
+/** Kiten mit 75 % Tempo: Nahkämpfer holen auf, aber der Fernkämpfer gewinnt Schüsse (PH). */
+const KITE_SPEED_PM = 750;
+
+/**
+ * Neues Ziel oder null (Ziel bleibt). Gleiche Regel für alle ARCs:
+ * 1. Notwehr: Greift mich ein Nahkämpfer aus Nahkampfnähe an und mein Ziel greift nicht mich an, wehre ich mich.
+ *    (Zwei Frontliner im Duell bleiben also beieinander.)
+ * 2. Mein Ziel ist außer Reichweite, ein anderer Gegner aber in Reichweite: den nehme ich.
+ * Provokation und Sprünge haben Vorrang und werden nicht unterbrochen.
+ */
+function naturalRetarget(b: Battle, u: Unit): number | null {
+  if (u.taunt || u.pounce || u.windup || u.channel) return null;
+  const t = byId(b, u.targetId);
+  if (!t || t.targetId !== u.id) {
+    let att: Unit | null = null;
+    let attD = PRESS_DIST + 1;
+    for (const e of b.units) {
+      if (!e.alive || e.side === u.side || e.targetId !== u.id || e.def.weapon.delivery !== 'melee') continue;
+      const d = edgeDist(u, e);
+      if (d < attD || (d === attD && att !== null && e.id < att.id)) {
+        att = e;
+        attD = d;
+      }
+    }
+    if (att && att.id !== u.targetId) return att.id;
+  }
+  if (t && !inReach(b, u, t)) {
+    let best: Unit | null = null;
+    let bestD = Infinity;
+    for (const e of b.units) {
+      if (!e.alive || e.side === u.side || e.id === t.id || !inReach(b, u, e)) continue;
+      const d = edgeDist(u, e);
+      if (d < bestD) {
+        best = e;
+        bestD = d;
+      }
+    }
+    if (best) return best.id;
+  }
+  return null;
+}
+
+/**
+ * Fernkämpfer und Supports weichen zurück, wenn ein Nahkämpfer sie angreift und auf Nahkampfnähe heran ist.
+ * Am Zaun gleiten sie seitlich weg (die Seite, die weiter vom Angreifer wegführt). Sonst null: stehen bleiben.
+ */
+function kiteGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; speedPm: number } | null {
+  let th: Unit | null = null;
+  let thD = PRESS_DIST + 1;
+  for (const e of b.units) {
+    if (!e.alive || e.side === u.side || e.targetId !== u.id || e.def.weapon.delivery !== 'melee') continue;
+    const d = edgeDist(u, e);
+    if (d < thD || (d === thD && th !== null && e.id < th.id)) {
+      th = e;
+      thD = d;
+    }
+  }
+  if (!th) return null;
+  const cd = Math.max(1, dist(u.x, u.y, th.x, th.y));
+  const ax = (u.x - th.x) / cd;
+  const ay = (u.y - th.y) / cd;
+  const candidates = [
+    { x: ax, y: ay },
+    { x: ax * 0.3 - ay, y: ay * 0.3 + ax },
+    { x: ax * 0.3 + ay, y: ay * 0.3 - ax },
+  ];
+  let best: { x: number; y: number } | null = null;
+  let bestScore = -Infinity;
+  for (const c of candidates) {
+    const g = contain(b.arena, u.x + Math.trunc(c.x * 1200), u.y + Math.trunc(c.y * 1200), u.radius);
+    const moved = dist(u.x, u.y, g.x, g.y);
+    if (moved < 300) continue;
+    // Abstand zum Angreifer danach; der gerade Rückzug gewinnt bei Gleichstand
+    const score = dist(g.x, g.y, th.x, th.y) + (c === candidates[0] ? 200 : 0);
+    if (score > bestScore) {
+      bestScore = score;
+      best = g;
+    }
+  }
+  if (!best) return null;
+  return { x: best.x, y: best.y, stopAt: 0, speedPm: KITE_SPEED_PM };
+}
+
 function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; speedPm?: number } | null {
   if (u.pounce) {
     const pt = byId(b, u.pounce.targetId);
@@ -695,8 +806,15 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
   const t = byId(b, u.targetId);
   const range = u.def.weapon.range;
   const inRange = t !== null && inReach(b, u, t);
-  const chase = t ? { x: t.x, y: t.y, stopAt: range - 100 + u.radius + t.radius } : null;
+  // Natürliche KI: nicht an der Reichweitengrenze stehen bleiben, sondern ein Stück hineingehen.
+  // Sonst läuft das Ziel ein paar Zentimeter weg, der ARC macht einen Mini-Schritt, setzt neu an usw. (Hysterese, PH)
+  const into = b.ai === 'natural' ? Math.max(100, Math.min(700, Math.trunc(range * 0.3))) : 100;
+  const chase = t ? { x: t.x, y: t.y, stopAt: range - into + u.radius + t.radius } : null;
   const mv = u.def.type.movement;
+  if (b.ai === 'natural' && u.def.weapon.delivery !== 'melee') {
+    const k = kiteGoal(b, u);
+    if (k) return k;
+  }
   if (mv.kind === 'behindFront' || mv.kind === 'nearAllies') {
     if (inRange) return null;
     const allies = b.units.filter(
@@ -715,7 +833,7 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
     if (dist(u.x, u.y, ax, ay) > 600) return { x: ax, y: ay, stopAt: 300 };
     return chase;
   }
-  if (mv.kind === 'maxRange' && t !== null) {
+  if (mv.kind === 'maxRange' && t !== null && b.ai !== 'natural') {
     // Weicht nur bei Gefahr zurück: ein Gegner, der diesen ARC angreift, ist auf Nahkampfnähe heran.
     // Nicht weiter, als das eigene Ziel in Reichweite bleibt (lässt sich nicht beliebig zurückdrängen).
     const threat = nearestThreat(b, u);
@@ -726,6 +844,12 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
       const gy = g.y;
       if (dist(u.x, u.y, gx, gy) > 50) return { x: gx, y: gy, stopAt: 0, speedPm: RETREAT_SPEED_PM };
     }
+  }
+  if (b.ai === 'natural' && chase && t) {
+    // Einmal losgelaufen, geht der ARC bis ein Stück in die Reichweite hinein, statt an der Grenze zu zappeln.
+    if (!inRange) u.closing = true;
+    else if (dist(u.x, u.y, t.x, t.y) <= chase.stopAt + 20) u.closing = false;
+    return u.closing ? chase : null;
   }
   if (inRange) return null;
   return chase;
@@ -1258,6 +1382,7 @@ function applyHits(b: Battle, now: number, hits: Hit[]): Map<number, number> {
     if (!d) return;
     // 1. Rohschaden in Milli: Schaden × Power(‰) × (1 + Verstärkungen)
     let raw = Math.trunc((h.damage * h.attacker.stats.power * (1000 + boosts[i]!)) / 1000);
+    if (b.damagePm !== 1000) raw = Math.trunc((raw * b.damagePm) / 1000);
     // Schutzwall: Anteil geht auf die Bastion (umgeleiteter Schaden ist kein Treffer, 5.5)
     const wall = shieldWallFor(b, t);
     if (wall) {
@@ -1356,7 +1481,7 @@ function stagger(b: Battle, now: number, t: Unit): void {
 // ---------- Stati, Kernschmelze ----------
 
 function statusDamage(b: Battle, now: number, t: Unit, amountMilli: number, src: Unit | null, kind: StatusDamageKind, pierce = false): void {
-  let rest = amountMilli;
+  let rest = b.damagePm === 1000 ? amountMilli : Math.trunc((amountMilli * b.damagePm) / 1000);
   const s = pierce ? 0 : Math.min(t.sp, rest);
   t.sp -= s;
   rest -= s;
