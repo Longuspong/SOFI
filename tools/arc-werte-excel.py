@@ -436,7 +436,7 @@ WEAPONS = [
     wpn(waffe="Dornenpeitsche", arc="Tendril", rolle="Variante", art="kinetisch", zustellung="Schlag (Peitsche)", form="Einzelziel",
         reichweite=2, as_=50, schaden=20, puls="Attackpuls", pulswert=4,
         faeh="Dornenpeitsche (Name offen)", wirkung="Trifft alle Gegner in 3 Feldern und legt Verwundbar an; kein Ziehen, keine Provokation.",
-        f_schaden=20, f_treffer=3, team=120, kontrolle=2, sperr=1.3,
+        f_schaden=30, f_treffer=3, team=120, kontrolle=2, sperr=1.3,
         notiz="Ø 3 Gegner, je 1 Verwundbar-Stapel ≈ 40 Mehrschaden. Normalangriff wie Rankenhaken angenommen.",
         V={"as_", "schaden", "f_schaden", "f_treffer", "team"}),
     # ---- Zenith
@@ -469,8 +469,8 @@ WEAPONS = [
     wpn(waffe="Samenschleuder", arc="Chlora", rolle="Signaturwaffe", art="kinetisch", zustellung="Blütenwaffe", form="Einzelziel",
         reichweite=2, as_=100, schaden=30, puls="Timepuls", pulswert=5,
         faeh="Aussaat", wirkung="Samen keimen im Umkreis und geben Regeneration in der Fläche (Leben über Zeit); viel Reparatur insgesamt.",
-        team=240, f_treffer=1, sperr=1.0,
-        notiz="Übrige Werte offen (Nutzer). Vorschlag: 20 Leben/s × 4 s je Verbündeten, Radius 2, Ø 3 Verbündete (12.12.2026: von 25 gesenkt). Simulator: Regeneration je s = Team-Wirkung ÷ 12.",
+        team=300, f_treffer=1, sperr=1.0,
+        notiz="Übrige Werte offen (Nutzer). Vorschlag: 25 Leben/s × 4 s je Verbündeten, Radius 2, Ø 3 Verbündete. Simulator: Regeneration je s = Team-Wirkung ÷ 12.",
         V={"as_", "schaden", "team"}),
     wpn(waffe="Kapselwerfer", arc="Chlora", rolle="Variante", art="kinetisch", zustellung="Blütenwaffe (Kapsel)", form="Einzelziel",
         reichweite=2, as_=100, schaden=30, puls="Timepuls", pulswert=5,
@@ -480,7 +480,7 @@ WEAPONS = [
         V={"as_", "schaden", "team"}),
     # ---- Bloom
     wpn(waffe="Pollenwerfer", arc="Bloom", rolle="Signaturwaffe", art="kinetisch", zustellung="Bolzen (Bogen)", form="Einzelziel",
-        reichweite=3, as_=100, schaden=25, puls="Timepuls", pulswert=10,
+        reichweite=3, as_=120, schaden=25, puls="Timepuls", pulswert=10,
         faeh="Verwelken", wirkung="Schaden an einem Gegner, nimmt ihm 50 % seines Pulses (aufgerundet) und legt 4 s Reparaturblockade an.",
         f_schaden=60, team=120, kontrolle=5, sperr=0.8,
         notiz="Schaden offen (Vorschlag 60). Team-Wirkung = verhinderte Reparatur durch die Blockade.",
@@ -493,7 +493,7 @@ WEAPONS = [
         V={"as_", "schaden", "ziele", "team"}),
     # ---- Distolio
     wpn(waffe="Saugdorn", arc="Distolio", rolle="Signaturwaffe", art="Energie", zustellung="Bolzen (Dorn)", form="Einzelziel",
-        reichweite=3, as_=80, schaden=30, puls="Attackpuls", pulswert=5,
+        reichweite=3, as_=100, schaden=30, puls="Attackpuls", pulswert=5,
         faeh="Befall", wirkung="Einzelziel: EMP (Abzug 50 % der max. SP oder 50, dann 7 s Schild aus: keine Regeneration, keine Schildgabe).",
         f_schaden=30, team=200, kontrolle=3, sperr=0.6,
         notiz="Team-Wirkung: erster EMP ca. 350 SP Abzug am Ziel mit dem meisten Schild, danach vor allem verhinderte Schildgabe/Regeneration (am leeren Schild zieht ein neuer EMP kaum ab) → Ø ca. 200. Schadenswerte offen.",
@@ -927,7 +927,7 @@ lines = [
     ("Neue Werte übernehmen", "Gib die Datei zurück; Claude überträgt nur deine Änderungen in Werteblätter und Spieldaten (Code ist noch alter Stand)."),
     ("Kampfwert lesen", "100 = durchschnittliche ARC-Waffen-Kombination. Vergleiche vor allem innerhalb der Klasse; „prüfen“ heißt: mehr als ±15 % vom Klassenmittel."),
     ("Grenzen", "Der Kampfwert ist eine Schätzung mit festen Annahmen (Ø Ziele, Auslastung der Passiven, Team-Wirkung von Buffs). Synergien zwischen ARCs (z. B. Molok + Kingx) erfasst er nur grob; die echte Prüfung macht der Kampfsimulator."),
-    ("Änderungen 12.12.2026", "Schadensfaktor 1,2 → 1,8 (flache Schadenswerte +50 %; Passiven unverändert). Überperformer leicht gesenkt: Pollenwerfer Attackspeed 120 → 100; Dornenpeitsche-Fähigkeit 30 → 20 Schaden; Aussaat 25 → 20 Leben/s; Saugdorn Attackspeed 100 → 80. Begründung und Simulationsergebnisse: docs/messungen.md."),
+    ("Änderungen 12.12.2026", "Einzige Änderung gegenüber 11.12.2026: Schadensfaktor 1,2 → 1,8 (flache Schadenswerte +50 %). Alle anderen Werte wie im Excel vom 11.12.2026. Simulationsergebnisse: docs/messungen.md."),
     ("Hinweis", "Laut CLAUDE.md sind es 18 ARCs; in den Werteblättern stehen 14 (7 Factory 10, 7 Solaris inkl. Saboto und Distolio). Das Excel enthält diese 14."),
 ]
 r = 3

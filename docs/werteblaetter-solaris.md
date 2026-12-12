@@ -211,7 +211,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 | Rüstung | 30 | 20 | 5 |
 
 **Signaturwaffe „Pollenwerfer“** [bleibt, 10.12.2026]
-- kinetisch · Bolzen · Reichweite 3 · Attackspeed 100 (12.12.2026, vorher 120: Überperformer) · 25 Schaden (= 25/s)
+- kinetisch · Bolzen · Reichweite 3 · Attackspeed 120 · 25 Schaden (= 30/s)
 - Puls: **Timepuls 10 s** (vorher Attackpuls 6)
 - Fähigkeit **Verwelken [FEST, 10.12.2026, Nutzer]:** Schaden an **einem einzelnen Gegner** und nimmt ihm **50 % seines Pulses** (bei Attackpuls: Segmente, **aufgerundet**; bei Timepuls/Combatpuls: 50 % des Fortschritts). Ersetzt Erblühen. **Legt zusätzlich 4 s Reparaturblockade an** [FEST, 11.12.2026, Nutzer].
 - Modul: kurzer Werfer mit Kapselmagazin.
