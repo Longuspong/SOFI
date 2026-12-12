@@ -204,7 +204,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 | **Ferronova** | schwarzer Obsidian | Rot |
 | **Iskaria** | Diamantstahl, hellblau bis weiß | dunkelblauer Saphir |
 
-- Folgen (11.12.2026 geklärt): Fang und Recyceln siehe 3.2 (Bauplan, jeder ARC nur einmal); **Resonanzbonus verworfen**; die **Morpher-Idee** (Specialist) läuft über die **Waffenvariante**, die seine Spielweise ändert. **Code** (`src/data/frames.ts`, Galerie, Kampfsimulator: Battleframe-Schalter) wird erst bei der Umsetzung angepasst.
+- Folgen (11.12.2026 geklärt): Fang und Recyceln siehe 3.2 (Bauplan, jeder ARC nur einmal); **Resonanzbonus verworfen**; die **Morpher-Idee** (Specialist) läuft über die **Waffenvariante**, die seine Spielweise ändert. **Code** umgestellt (12.12.2026): keine Battleframes mehr, Galerie ohne Schalter, Kampfsimulator mit Schalter **Waffe** (Signatur/Variante).
 - Der folgende Text ist der **alte Stand** und gilt nicht mehr; Grundsätze wie „Power“, „Shieldgate ist kein Grundwert“ und die Matchups der Schadensarten gelten weiter, jetzt **je ARC** statt je Typ × Battleframe.
 
 <details><summary>Alter Stand Battleframe (bis 9.12.2026)</summary>

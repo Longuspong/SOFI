@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { reportRender } from './debug-stats';
 import { rendererFor } from './gl';
 import { hex } from '../design/palette';
-import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, pulseFractionPm, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { DEPLOY_CELLS, RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
 import { OUTLINE_REF_PX } from './terrain-view';
@@ -406,7 +406,7 @@ export class ArenaView {
     for (const u of b.units) {
       const def = ARC_MODELS[u.def.id];
       if (!def) throw new Error(`Kein Modell für ${u.def.id}`);
-      const rig = new ArcRig(def, u.frame, { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE });
+      const rig = new ArcRig(def, 'balanced', { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE });
       rig.setTeamColor(TEAM_COLORS[u.side]);
       rig.facing = u.side === 0 ? Math.PI : 0; // Modelle schauen entlang +z; eigene Seite blickt nach −z (zum Gegner)
       const bars = new UnitBars(u, u.side);
@@ -491,11 +491,8 @@ export class ArenaView {
 
   /** Zustand eines ARCs aus der Simulation für sein Modell (Puls, Zustände am Modell). */
   private rigInput(b: Battle, u: Unit, v: UnitView, walk: boolean): ArcRigInput {
-    const w = u.def.weapon;
     const max = v.rig.def.pulse.max;
-    const p = w.pulse;
-    const pulse =
-      p.kind === 'attack' ? (u.pulseCount / p.n) * max : p.kind === 'time' ? ((p.ms - Math.max(0, u.pulseTimerMs)) / p.ms) * max : (u.pulseCharge / p.trigger) * max;
+    const pulse = (pulseFractionPm(u) / 1000) * max;
     const t = u.targetId === null ? null : b.units[u.targetId];
     const target = t && t.alive ? this.units.get(t.id)!.asEnemy : null;
     const targets: ArcProxy[] = target ? [target] : [];
@@ -512,7 +509,8 @@ export class ArenaView {
     if (pas.kind === 'hardening') states.hard = u.hardeningPm / 10;
     if (pas.kind === 'bloodrush') states.life = Math.max(10, Math.round((u.hp / 1000 / u.maxHp) * 100));
     if (pas.kind === 'firstShotPerfect') states.lock = u.targetId !== null && u.lastShotTargetId !== u.targetId;
-    if (pas.kind === 'attackSpeedAura') states.aura = true;
+    const ap = u.def.arcPassive;
+    if (ap.kind === 'attackSpeedAura') states.aura = true;
     if (pas.kind === 'heatUp')
       states.heat = u.heatTargetId !== null && u.heatTargetId === u.targetId ? Math.min(pas.maxPm, pas.perSecondPm * Math.trunc((b.ms - u.heatStartMs) / 1000)) / 10 : 0;
     if (pas.kind === 'binding') {
@@ -520,15 +518,11 @@ export class ArenaView {
       states.partner = !!pt && pt.alive;
       v.rig.X.partner = pt && pt.alive ? this.units.get(pt.id)!.asAlly : null;
     }
-    // Periodische Passiven: Fortschritt bis zur nächsten Gabe am Modell (Tank, Fächer, Kelch)
-    if ('intervalMs' in pas) {
-      const k = (pas.intervalMs - u.periodicTimerMs) / pas.intervalMs;
-      if (pas.kind === 'periodicShield') v.rig.X.tank = k * 5;
-      if (pas.kind === 'periodicRepair') v.rig.X.rep = k * 4;
-      if (pas.kind === 'pulseCharge') {
-        v.rig.X.chg = k * 6;
-        if (u.periodicTimerMs > v.prevPeriodic + TICK_MS && v.abilityMs !== b.ms) v.rig.def.bloom?.(v.rig.X);
-      }
+    // Periodische ARC-Passive (Bloom): Fortschritt bis zur nächsten Puls-Ladung am Modell (Kelch)
+    if (ap.kind === 'pulseCharge') {
+      const k = (ap.intervalMs - u.periodicTimerMs) / ap.intervalMs;
+      v.rig.X.chg = k * 6;
+      if (u.periodicTimerMs > v.prevPeriodic + TICK_MS && v.abilityMs !== b.ms) v.rig.def.bloom?.(v.rig.X);
       v.prevPeriodic = u.periodicTimerMs;
     }
     return { walk, target, targets, pulse: Math.max(0, Math.min(max, pulse)), ready: u.abilityReady, states };
@@ -609,7 +603,7 @@ export class ArenaView {
         input.speed = moving ? spd : 0.5;
         input.moveFwd = moving ? moveFwd : 0;
         input.moveSide = moving ? moveSide : d > 0 ? 0.6 : -0.6;
-        input.aimWhileWalking = u.def.weapon.delivery !== 'melee';
+        input.aimWhileWalking = u.weapon.delivery !== 'melee';
         rig.update(dt, input);
         // Leisten: Leben + Schild, darunter Puls
         v.bars.group.position.set(0, v.barY, 0);

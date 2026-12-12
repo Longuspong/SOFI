@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { deserialize, loadSave, newGame, serialize, toggleSquadMember, START_ARCS, blueprintKey } from '../src/meta/state';
-import { addCache, applyFight, canRecycleWithBlueprint, openCache, rebuild, recycleWreck, repairWreck, gain } from '../src/meta/economy';
+import { deserialize, loadSave, newGame, serialize, toggleSquadMember, START_ARCS } from '../src/meta/state';
+import { addCache, applyFight, buildArc, openCache, receiveBlueprint, setWeapon, unlockVariant, gain } from '../src/meta/economy';
 import { AREALS, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, FIGHT_MAX, REVIER } from '../src/meta/world';
 import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../src/meta/mission';
 import { arcById } from '../src/data/index';
 
 describe('Spielstand', () => {
-  it('Neues Spiel: 5 Factory-10-ARCs in Balanced, Squad voll aufgestellt', () => {
+  it('Neues Spiel: 5 Factory-10-ARCs mit Signaturwaffe, Squad voll aufgestellt', () => {
     const s = newGame(1);
     expect(s.arcs.length).toBe(START_ARCS.length);
-    expect(s.arcs.every((a) => a.frame === 'balanced' && arcById(a.arcId).faction === 'factory10')).toBe(true);
+    expect(s.arcs.every((a) => a.weapon === 'signature' && !a.variantUnlocked && arcById(a.arcId).faction === 'factory10')).toBe(true);
     expect(s.squads[0]!.formation.length).toBe(5);
     const cells = new Set(s.squads[0]!.formation.map((f) => `${f.col},${f.row}`));
     expect(cells.size).toBe(5);
@@ -34,7 +34,7 @@ describe('Spielstand', () => {
       { uid: 5, col: 2, row: 2 },
     ];
     const back = deserialize(JSON.stringify(old))!;
-    expect(back.version).toBe(2);
+    expect(back.version).toBe(3);
     const f = back.squads[0]!.formation;
     expect(f.map((x) => x.uid).sort()).toEqual([1, 2, 3, 4, 5]);
     for (const x of f) expect(x.col).toBeLessThan(x.row % 2 ? 4 : 5);
@@ -42,50 +42,75 @@ describe('Spielstand', () => {
     expect(f.find((x) => x.uid === 2)).toMatchObject({ col: 2, row: 0 });
   });
 
-  it('Squad: Hangar-Grenze und jeder ARC nur einmal', () => {
+  it('Migration 2 → 3: Battleframes und Wracks entfallen, jeder ARC nur einmal', () => {
+    const old: any = JSON.parse(serialize(newGame(3)));
+    old.version = 2;
+    old.arcs = [
+      { uid: 1, arcId: 'f10-molok', frame: 'balanced' },
+      { uid: 2, arcId: 'f10-molok', frame: 'heavy' },
+      { uid: 3, arcId: 'f10-kingx', frame: 'assault' },
+    ];
+    old.squads[0].formation = [{ uid: 1, col: 0, row: 0 }, { uid: 2, col: 1, row: 0 }, { uid: 3, col: 2, row: 0 }];
+    old.mission = { arealId: 'sol-1', hp: { 1: 500, 2: 300 }, down: [2], ship: null };
+    old.wrecks = [{ uid: 9, arcId: 'sol-chlora', frame: 'heavy' }, { uid: 10, arcId: 'f10-kingx', frame: 'heavy' }];
+    old.blueprints = { 'sol-bloom:assault': 2, 'f10-molok:heavy': 1 };
+    const s = deserialize(JSON.stringify(old))!;
+    expect(s.version).toBe(3);
+    expect(s.arcs).toEqual([
+      { uid: 1, arcId: 'f10-molok', weapon: 'signature', variantUnlocked: false },
+      { uid: 3, arcId: 'f10-kingx', weapon: 'signature', variantUnlocked: false },
+    ]);
+    expect(s.squads[0]!.formation.map((f) => f.uid)).toEqual([1, 3]);
+    expect(s.mission!.hp).toEqual({ 1: 500 });
+    expect(s.mission!.down).toEqual([]);
+    expect([...s.blueprints].sort()).toEqual(['sol-bloom', 'sol-chlora']);
+    expect('wrecks' in s).toBe(false);
+  });
+
+  it('Squad: Hangar-Grenze', () => {
     const s = newGame(1);
     const sq = s.squads[0]!;
-    s.arcs.push({ uid: 99, arcId: 'f10-molok', frame: 'heavy' });
+    s.arcs.push({ uid: 99, arcId: 'sol-chlora', weapon: 'signature', variantUnlocked: false });
     expect(toggleSquadMember(s, sq, 99)).toMatch(/Hangar/);
-    toggleSquadMember(s, sq, sq.formation[0]!.uid); // entfernt den ersten (Molok)
+    toggleSquadMember(s, sq, sq.formation[0]!.uid);
     expect(toggleSquadMember(s, sq, 99)).toBeNull();
-    const other = s.arcs.find((a) => a.arcId === 'f10-kingx')!;
-    expect(sq.formation.some((f) => f.uid === other.uid)).toBe(true);
   });
 });
 
 describe('Ökonomie', () => {
-  it('Wrack reparieren kostet Ressourcen und gibt einen ARC', () => {
+  it('Bauplan: neu ins Lager, doppelt oder schon gebaut wird direkt recycelt', () => {
     const s = newGame(1);
-    s.wrecks.push({ uid: 50, arcId: 'sol-chlora', frame: 'assault' });
-    expect(repairWreck(s, 50)).toBe('Nicht genug Ressourcen');
+    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', kind: 'blueprint' });
+    expect(s.blueprints).toEqual(['sol-chlora']);
+    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', kind: 'recycled', cost: { scrap: 16, crystals: 6 } });
+    expect(receiveBlueprint(s, 'f10-molok')).toEqual({ arcId: 'f10-molok', kind: 'recycled', cost: { scrap: 16, parts: 6 } });
+    expect(s.blueprints).toEqual(['sol-chlora']);
+    expect(s.resources).toEqual({ scrap: 32, ore: 0, parts: 6, crystals: 6 });
+  });
+
+  it('Bauen verbraucht Bauplan und Ressourcen und gibt einen einsetzbaren ARC', () => {
+    const s = newGame(1);
+    expect(buildArc(s, 'sol-chlora')).toBe('Kein Bauplan');
+    s.blueprints.push('sol-chlora');
+    expect(buildArc(s, 'sol-chlora')).toBe('Nicht genug Ressourcen');
     gain(s, { scrap: 100, ore: 100, crystals: 100 });
-    const arc = repairWreck(s, 50);
-    expect(typeof arc).toBe('object');
-    expect(s.arcs.some((a) => a.arcId === 'sol-chlora' && a.frame === 'assault')).toBe(true);
+    const arc = buildArc(s, 'sol-chlora');
+    expect(arc).toMatchObject({ arcId: 'sol-chlora', weapon: 'signature', variantUnlocked: false });
+    expect(s.blueprints).toEqual([]);
     expect(s.resources).toEqual({ scrap: 70, ore: 90, parts: 0, crystals: 90 });
   });
 
-  it('Recyceln: Bauplan nur, wenn der Battleframe fehlt; nur Ressourcen +50 %', () => {
+  it('Waffenvariante: erst freischalten, dann frei wählen', () => {
     const s = newGame(1);
-    s.wrecks.push({ uid: 50, arcId: 'f10-molok', frame: 'balanced' }, { uid: 51, arcId: 'f10-molok', frame: 'heavy' });
-    expect(canRecycleWithBlueprint(s, 'f10-molok', 'balanced')).toBe(false);
-    expect(recycleWreck(s, 50, true)).toMatch(/besitzt/);
-    expect(recycleWreck(s, 50, false)).toEqual({ scrap: 24, parts: 9 });
-    expect(recycleWreck(s, 51, true)).toEqual({ scrap: 16, parts: 6 });
-    expect(s.blueprints[blueprintKey('f10-molok', 'heavy')]).toBe(1);
-  });
-
-  it('Umbau verbraucht Bauplan und Ressourcen, der ARC bleibt derselbe', () => {
-    const s = newGame(1);
-    const molok = s.arcs.find((a) => a.arcId === 'f10-molok')!;
-    expect(rebuild(s, molok.uid, 'heavy')).toBe('Bauplan fehlt');
-    s.blueprints[blueprintKey('f10-molok', 'heavy')] = 1;
-    gain(s, { scrap: 20, ore: 20, parts: 15 });
-    expect(rebuild(s, molok.uid, 'heavy')).toBeNull();
-    expect(molok.frame).toBe('heavy');
-    expect(s.blueprints[blueprintKey('f10-molok', 'heavy')]).toBeUndefined();
+    const kingx = s.arcs.find((a) => a.arcId === 'f10-kingx')!;
+    expect(setWeapon(s, kingx.uid, 'variant')).toMatch(/nicht freigeschaltet/);
+    expect(unlockVariant(s, kingx.uid)).toBe('Nicht genug Ressourcen');
+    gain(s, { scrap: 20, parts: 8 });
+    expect(unlockVariant(s, kingx.uid)).toBeNull();
     expect(s.resources.scrap).toBe(0);
+    expect(setWeapon(s, kingx.uid, 'variant')).toBeNull();
+    expect(kingx.weapon).toBe('variant');
+    expect(setWeapon(s, kingx.uid, 'signature')).toBeNull();
   });
 
   it('Deluxe-Cache: garantiert ein sehr seltener Gegenstand, sonst mindestens ungewöhnlich', () => {
@@ -101,11 +126,11 @@ describe('Ökonomie', () => {
 
   it('Sieg gegen ein Rudel bringt Beute; Pity steigt ohne Fang', () => {
     const s = newGame(1);
-    const pack = [{ arcId: 'sol-chlora', frame: 'balanced' as const }, { arcId: 'sol-bloom', frame: 'heavy' as const }];
+    const pack = [{ arcId: 'sol-chlora' }, { arcId: 'sol-bloom' }];
     const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack, shutDown: [] });
     expect(r.loot).toEqual({ scrap: 8, crystals: 4 });
     expect(s.resources.scrap).toBe(8);
-    if (r.wrecks.length === 0) expect(s.catch.chancePm).toBe(80);
+    if (r.catches.length === 0) expect(s.catch.chancePm).toBe(80);
   });
 });
 
@@ -190,7 +215,7 @@ describe('Einsatz', () => {
 
   it('Beute skaliert mit der Zone, Kern-Rudel gibt einen großen Cache', () => {
     const s = newGame(4);
-    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack: [{ arcId: 'sol-flare', frame: 'balanced' }], shutDown: [], lootPm: 3000, bonusCache: 'large' });
+    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack: [{ arcId: 'sol-flare' }], shutDown: [], lootPm: 3000, bonusCache: 'large' });
     expect(r.loot).toEqual({ scrap: 12, crystals: 6 });
     expect(r.cache).toBe('large');
     expect(s.caches.some((c) => c.tier === 'large')).toBe(true);

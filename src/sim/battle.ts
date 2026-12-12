@@ -1,6 +1,7 @@
 // Headless-Kampfsimulation (deterministisch, fester Zeitschritt). Regeln: docs/game-design.md Kap. 5.
 // Keine Grafik, kein DOM. Ganzzahlige Rechnung; Leben/Schild intern in Milli-Punkten.
-import type { ArcClass, ArcDef, Battleframe, DamageType, ElementDef, FrameStats, PassiveDef, TargetingDef, WeaponDef } from './defs';
+// Stand 12.12.2026: Typ-Passive + ARC-Passive + zwei Waffen je ARC (5.2), Werte je ARC (Battleframes verworfen).
+import type { ArcClass, ArcDef, ArcStats, DamageType, MovementDef, TargetingDef, WeaponDef, WeaponSlot } from './defs';
 import { Rng } from './rng';
 import { contain, edgeClearance, losBlocked, RECT_ARENA, slotPos, type ArenaDef } from './arena';
 
@@ -25,11 +26,37 @@ const BURNOUT_TICK_DAMAGE = 4; // PH: "kleiner fester Wert"
 const BURNOUT_ADD_MS = 4000;
 const BURNOUT_MAX_MS = 8000;
 const BURNOUT_FIRE_BOOST_PM = 200;
-// Terra (5.4, ENTWURF 7.12.2026): Stapel, bei 3 Stapeln Beben = 8 % max. Leben direkt aufs Leben + Erschütterung
+// Terra (5.4): Stapel, bei 3 Stapeln Beben = 8 % max. Leben direkt aufs Leben + Erschütterung (½ Feld Stoß, ENTWURF 8.12.)
 const TERRA_STACKS_FOR_QUAKE = 3;
 const TERRA_STACK_MS = 4000; // PH: Standarddauer, jeder neue Stapel erneuert
 const TERRA_QUAKE_PM = 80; // 8 % des max. Lebens
 const TERRA_IMMUNE_MS = 5000;
+const TERRA_PUSH = 500; // ½ Feld vom Auslöser weg
+// Overload (5.4, ENTWURF; Werte PH): Kettenblitz, x % max. Leben je Stapel
+const OVERLOAD_PM_PER_STACK = 30; // 3 %
+const OVERLOAD_MAX_CONSUME = 5;
+const OVERLOAD_COOLDOWN_MS = 1000;
+const OVERLOAD_JUMPS = 3;
+const OVERLOAD_JUMP_RANGE = 2000;
+const OVERLOAD_CHAIN_BUILDUP = 20;
+const OVERLOAD_STACK_MS = 4000; // PH: Standarddauer
+// Nicht elementare Stati (5.4)
+const VULN_PM_PER_STACK = 100; // +10 % je Stapel [FEST, 10.12.2026]
+const VULN_MAX = 5;
+const VULN_MS = 4000;
+const CORROSION_PER_STACK = 5;
+const CORROSION_MAX = 10;
+const CORROSION_DECAY_MS = 4000;
+const LEAKAGE_SHARE_PM = 500; // 50 % des Rohschadens
+const LEAKAGE_MS = 3000;
+const LEAKAGE_TICK_MS = 500;
+const EMP_MS = 7000;
+const EMP_LOSS_PM = 500; // 50 % der max. SP …
+const EMP_LOSS_MIN = 50; // … oder 50 SP, je nachdem, was mehr ist
+// Kill-Beteiligung [FEST, 11.12.2026; Werte PH]
+const ASSIST_WINDOW_MS = 3000;
+const ASSIST_SHARE_PM = 250;
+
 /** Werte der Elementar-Stati für die Balancing-Tabelle (tools/werte-export.ts). */
 export const STATUS_WERTE = {
   buildupDecayDelayMs: BUILDUP_DECAY_DELAY_MS,
@@ -44,18 +71,34 @@ export const STATUS_WERTE = {
   terraStackMs: TERRA_STACK_MS,
   terraQuakePm: TERRA_QUAKE_PM,
   terraImmuneMs: TERRA_IMMUNE_MS,
+  terraPush: TERRA_PUSH,
+  overloadPmPerStack: OVERLOAD_PM_PER_STACK,
+  overloadMaxConsume: OVERLOAD_MAX_CONSUME,
+  overloadCooldownMs: OVERLOAD_COOLDOWN_MS,
+  overloadJumps: OVERLOAD_JUMPS,
+  overloadChainBuildup: OVERLOAD_CHAIN_BUILDUP,
+  vulnPmPerStack: VULN_PM_PER_STACK,
+  vulnMax: VULN_MAX,
+  vulnMs: VULN_MS,
+  corrosionPerStack: CORROSION_PER_STACK,
+  leakageSharePm: LEAKAGE_SHARE_PM,
+  leakageMs: LEAKAGE_MS,
+  empMs: EMP_MS,
+  assistWindowMs: ASSIST_WINDOW_MS,
+  assistSharePm: ASSIST_SHARE_PM,
 };
 // Schildregeneration (5.4): Verzögerung = 800 ÷ Recovery s, Rate = 3 % max SP × Recovery ÷ 100 je s
 const REGEN_DELAY_CONST = 800_000;
 const REGEN_RATE_PM = 30; // 3 % je s
 
 export type Side = 0 | 1;
-export type StatusDamageKind = 'burnout' | 'meltdown' | 'quake';
+export type StatusDamageKind = 'burnout' | 'meltdown' | 'quake' | 'leakage' | 'overload' | 'reflect';
 
 export interface Placement {
   arc: ArcDef;
-  frame: Battleframe;
-  /** Hexfeld der Aufstellung: Spalte 0..6 (ungerade Reihen 0..5), Reihe 0 = vorn. */
+  /** Getragene Waffe; Standard: Signaturwaffe. */
+  weapon?: WeaponSlot;
+  /** Hexfeld der Aufstellung: Spalte (ungerade Reihen eine weniger), Reihe 0 = vorn. */
   col: number;
   row: number;
   /** Leben zu Kampfbeginn in Promille des Maximums (Verschleiß, Abnutzung im Einsatz). Standard 1000. */
@@ -89,26 +132,35 @@ export interface BattleSetup {
 
 export type AiMode = 'classic' | 'natural';
 
-/** Gebrochen (Rüstung 0) nach Verschieben gegen den Zaun oder auf einen anderen ARC, Dauer in ms (PH). */
+/** Gebrochen (Rüstung 0), Dauer in ms (PH). */
 export const BROKEN_MS = 4000;
 
-type StatKey = 'attackSpeed' | 'moveSpeed' | 'shieldgate' | 'damageReduction' | 'wallShare';
+type StatKey = 'attackSpeed' | 'moveSpeed' | 'shieldgate' | 'damageReduction' | 'power';
 
+/** Zeitlich begrenzter Buff (wird von „Buffs entfernen“ getroffen; Auren und Passiven nicht). */
 interface Buff {
   key: string;
   stat: StatKey;
-  /** Promille (attackSpeed, moveSpeed, damageReduction, wallShare), Prozentpunkte bei shieldgate. */
+  /** Promille (attackSpeed, moveSpeed, damageReduction, power), Prozentpunkte bei shieldgate. */
   value: number;
   untilMs: number;
+}
+
+/** Debuff mit Besitzer (für Nachwirkung und Distelknospe). */
+export interface OwnedDebuff {
+  untilMs: number;
+  ownerId: number;
 }
 
 export interface Unit {
   id: number;
   side: Side;
   def: ArcDef;
-  frame: Battleframe;
-  stats: FrameStats;
+  weaponSlot: WeaponSlot;
+  weapon: WeaponDef;
+  stats: ArcStats;
   arcClass: ArcClass;
+  movement: MovementDef;
   radius: number;
   x: number;
   y: number;
@@ -122,14 +174,20 @@ export interface Unit {
   shutDown: boolean;
   targetId: number | null;
   attackProgress: number;
-  windup: { endMs: number; targetId: number } | null;
-  channel: { endMs: number; nextTickMs: number } | null;
-  pulseCount: number;
-  pulseTimerMs: number;
-  pulseCharge: number;
-  /** Bis hierhin (ms) läuft die Fähigkeits-Animation: kein Angriff, keine Bewegung, kein Attack- oder Combatpuls (5.3). */
+  windup: { endMs: number; targetId: number; heal: boolean } | null;
+  /** Kanalisierte Fähigkeit (Dauerschnitt, Brennfächer): Richtung wird bei Zielverlust gehalten. */
+  channel: { endMs: number; nextTickMs: number; dirX: number; dirY: number } | null;
+  /** Streufeuer: ausstehende Schüsse. */
+  burst: { ids: number[]; nextMs: number; gapMs: number } | null;
+  /** Puls-Fortschritt in Einheiten von pulseMax (Attackpuls: Segmente × 1000, Timepuls: ms, Combatpuls: Ladung × 1000). */
+  pulse: number;
+  /** Puls-Gutschrift nach dem eigenen Fähigkeits-Einsatz (Teamgeist-Anteil bei Pulsieren). */
+  pulseAfterCast: number;
+  /** Bis hierhin (ms) läuft die Fähigkeit: kein Angriff, keine Bewegung, kein Puls (5.3). */
   abilityAnimUntilMs: number;
   abilityReady: boolean;
+  /** Anzahl Fähigkeits-Einsätze (Dreiblatt). */
+  abilityCasts: number;
   nextAttackPerfect: boolean;
   lastShotTargetId: number | null;
   lastDamageMs: number;
@@ -149,18 +207,45 @@ export interface Unit {
   terraStacksUntilMs: number;
   /** Nach einem Beben: bis dahin keine Terra-Belastung und kein neues Beben. */
   quakeImmuneUntilMs: number;
-  periodicTimerMs: number;
-  /** Kann bis dahin nicht verschoben werden (Wurzeln schlagen). */
-  rootedUntilMs: number;
+  electroBuildup: number;
+  electroBuildupLastMs: number;
+  overloadStacks: number;
+  overloadUntilMs: number;
+  overloadOwnerId: number;
+  /** Frühester nächster Kettenblitz von diesem Ziel (höchstens einer je Sekunde). */
+  overloadNextMs: number;
+  /** Verwundbar: gemeinsamer Stapel; davon von Suppressoren angelegt (springen mit Nachwirkung). */
+  vuln: { stacks: number; untilMs: number; supStacks: number; supOwnerId: number } | null;
+  corrosion: { stacks: number; lastMs: number } | null;
   /** Gebrochen bis dahin: Rüstung 0. */
   brokenUntilMs: number;
+  /** Gebrochen kam von der Korrosion: verbraucht am Ende die Korrosions-Stapel. */
+  brokenFromCorrosion: boolean;
+  leakage: { poolMilli: number; untilMs: number; nextTickMs: number; ownerId: number } | null;
+  emp: OwnedDebuff | null;
+  repairLock: OwnedDebuff | null;
+  /** Festhalten (Tendril): bis dahin steht der Puls still. */
+  pulseHoldUntilMs: number;
+  periodicTimerMs: number;
+  /** Kann bis dahin nicht verschoben werden (Wurzeln schlagen, Blockhaltung). */
+  rootedUntilMs: number;
+  /** Wurzeln schlagen / Dornenschild: gespeicherter Schaden (Milli) gesamt und je Angreifer. */
+  root: { mode: 'store' | 'reflect'; sharePm: number; stored: number; byAttacker: Map<number, number> } | null;
   /** Heliostat: Ziel und Beginn des Aufheizens. */
   heatTargetId: number | null;
   heatStartMs: number;
   /** Warden: Partner der Bindung (nächster ARC bei der Aufstellung). */
   bindPartnerId: number | null;
-  /** Waffenmerkmal pounce: Sprung auf einen verschobenen Gegner (Ziel und Ende). */
+  /** Anspringen: Sprung auf einen verschobenen Gegner (Ziel und Ende). */
   pounce: { targetId: number; untilMs: number } | null;
+  /** Heckenschütze: seit wann der ARC nicht bewegt wurde. */
+  stillSinceMs: number;
+  /** Drehangriff: Serie je Ziel. */
+  series: Map<number, { stacks: number; lastMs: number }>;
+  /** Zuletzt durch Reparatur Leben erhalten (Saboto zielt darauf). */
+  lastRepairedMs: number;
+  /** Kill-Beteiligung: je Angreifer letzter Treffer/Status und Schaden gesamt (5.5). */
+  contrib: Map<number, { lastMs: number; damage: number }>;
   /** Natürliche KI: läuft gerade auf ihr Ziel zu und hört erst ein Stück innerhalb der Reichweite auf (Hysterese). */
   closing: boolean;
   // Auswertung
@@ -172,7 +257,7 @@ export interface Unit {
 }
 
 export type BattleEvent =
-  | { t: 'fire'; ms: number; attackerId: number; targetId: number; impactMs: number; perfect: boolean }
+  | { t: 'fire'; ms: number; attackerId: number; targetId: number; impactMs: number; perfect: boolean; heal?: boolean }
   | { t: 'hit'; ms: number; attackerId: number; targetId: number; shield: number; hp: number; perfect: boolean }
   | { t: 'status'; ms: number; targetId: number; amount: number; kind: StatusDamageKind }
   | { t: 'stagger'; ms: number; targetId: number }
@@ -181,11 +266,16 @@ export type BattleEvent =
   | { t: 'rebond'; ms: number; shutDownIds: number[] }
   | { t: 'redirect'; ms: number; fromId: number; toId: number; amount: number }
   | { t: 'chain'; ms: number; attackerId: number; targetIds: number[] }
+  | { t: 'bolt'; ms: number; ownerId: number; targetIds: number[] }
   | { t: 'repair'; ms: number; sourceId: number; targetId: number; amount: number }
   | { t: 'pull'; ms: number; sourceId: number; targetId: number }
+  | { t: 'push'; ms: number; sourceId: number; targetId: number }
   | { t: 'pounce'; ms: number; sourceId: number; targetId: number }
   | { t: 'broken'; ms: number; targetId: number }
-  | { t: 'shield'; ms: number; sourceId: number; targetId: number; amount: number };
+  | { t: 'shield'; ms: number; sourceId: number; targetId: number; amount: number }
+  | { t: 'purge'; ms: number; sourceId: number; targetId: number; count: number }
+  | { t: 'jump'; ms: number; fromId: number; toId: number; ownerId: number }
+  | { t: 'bud'; ms: number; ownerId: number; x: number; y: number; burst: boolean };
 
 interface Impact {
   atMs: number;
@@ -195,6 +285,23 @@ interface Impact {
   dirY: number;
   /** Anzahl Volltreffer auf diesem Angriff (je +100 %). */
   perfectCount: number;
+  /** Heilschuss (Feldversorgung): Menge in Punkten. */
+  heal?: number;
+  /** Schuss aus einer Fähigkeit (Streufeuer): lädt keinen Puls. */
+  noPulse?: boolean;
+}
+
+/** Wirkungen eines Treffers außer Schaden (werden nach dem Schaden angewandt, 5.5). */
+interface HitFx {
+  tauntMs?: number;
+  vuln?: number;
+  repairLockMs?: number;
+  leakage?: boolean;
+  emp?: boolean;
+  hold?: boolean;
+  corrosion?: number;
+  purge?: boolean;
+  pulseTakePm?: number;
 }
 
 interface Hit {
@@ -202,14 +309,41 @@ interface Hit {
   target: Unit;
   damage: number;
   damageType: DamageType;
+  /** Verstärkungen aus der Quelle (ohne Volltreffer). */
   boostPm: number;
+  /** Volltreffer-Anteil (+1000 je Volltreffer). */
+  perfectPm: number;
   penetration: number;
   shieldbreaker: number;
   fire: number;
   terra: number;
-  perfect: boolean;
+  electro: number;
   isBasic: boolean;
-  tauntMs: number;
+  fx: HitFx;
+  /** Rohschaden (Milli) mit Verstärkungen, ohne Volltreffer (für Leakage); gesetzt in applyHits. */
+  rawNoPerfect?: number;
+}
+
+/** Aussaat: Regeneration in der Fläche. */
+interface Zone {
+  ownerId: number;
+  side: Side;
+  x: number;
+  y: number;
+  radius: number;
+  untilMs: number;
+  nextTickMs: number;
+  tickMs: number;
+  amount: number;
+}
+
+/** Distelknospe: bleibt am Boden und platzt nach kurzer Zeit. */
+interface Bud {
+  ownerId: number;
+  side: Side;
+  x: number;
+  y: number;
+  atMs: number;
 }
 
 export type Outcome = 'victory' | 'defeat';
@@ -219,6 +353,8 @@ export interface Battle {
   rng: Rng;
   units: Unit[];
   impacts: Impact[];
+  zones: Zone[];
+  buds: Bud[];
   events: BattleEvent[];
   outcome: Outcome | null;
   wild: boolean;
@@ -240,16 +376,15 @@ function edgeDist(a: Unit, b: Unit): number {
   return dist(a.x, a.y, b.x, b.y) - a.radius - b.radius;
 }
 
-
 /** Hexfeld → Position in der Standard-Arena (7 × 14, frontal). */
 export function hexToPos(side: Side, col: number, row: number): { x: number; y: number } {
   return slotPos(RECT_ARENA, side, col, row);
 }
 
 /** Kann u sein Ziel jetzt angreifen? Reichweite und – für Fernkampf – freie Sichtlinie (Hindernisse). */
-function inReach(b: Battle, u: Unit, t: Unit): boolean {
-  if (edgeDist(u, t) > u.def.weapon.range) return false;
-  if (u.def.weapon.delivery === 'melee' || b.arena.obstacles.length === 0) return true;
+function inReach(b: Battle, u: Unit, t: Unit, range = u.weapon.range): boolean {
+  if (edgeDist(u, t) > range) return false;
+  if (u.weapon.delivery === 'melee' || b.arena.obstacles.length === 0) return true;
   return !losBlocked(b.arena, u.x, u.y, t.x, t.y);
 }
 
@@ -287,21 +422,42 @@ function buffSum(u: Unit, stat: StatKey): number {
 }
 
 function addBuff(u: Unit, key: string, stat: StatKey, value: number, untilMs: number): void {
-  // Erneuern (Stapelart 3): gleicher Schlüssel und gleicher Wert wird ersetzt.
+  // Erneuern (Stapelart 3): gleicher Schlüssel wird ersetzt.
   u.buffs = u.buffs.filter((b) => !(b.key === key && b.stat === stat));
   u.buffs.push({ key, stat, value, untilMs });
 }
 
-function scaledByPower(u: Unit, v: number): number {
-  return Math.trunc((v * u.stats.power) / 1000);
+/** Power inkl. Buffs (Pulsieren addiert +50 % zum Faktor, 11.12.2026). */
+export function powerOf(u: Unit): number {
+  return Math.max(0, u.stats.power + buffSum(u, 'power'));
 }
 
-export function attackSpeedOf(u: Unit): number {
+function scaledByPower(u: Unit, v: number): number {
+  return Math.trunc((v * powerOf(u)) / 1000);
+}
+
+/** Teamgeist-Anteil (Promille) eines Enhancers, sonst 0. */
+function teamSpiritPm(u: Unit): number {
+  const p = u.def.type.passive;
+  return p.kind === 'teamSpirit' ? p.selfSharePm : 0;
+}
+
+/** Heckenschütze: Stapel aus der Zeit ohne Bewegung. */
+function hedgeStacks(u: Unit, now: number): number {
+  const p = u.def.arcPassive;
+  if (p.kind !== 'hedgeSniper') return 0;
+  return Math.min(p.maxStacks, Math.trunc((now - u.stillSinceMs) / p.stackMs));
+}
+
+export function attackSpeedOf(u: Unit, now = 0): number {
   let pct = buffSum(u, 'attackSpeed') + u.auraAttackSpeedPm;
   const p = u.def.type.passive;
   if (p.kind === 'bloodrush') pct += Math.trunc((p.maxAttackSpeedPm * missingHpPm(u)) / 1000);
   pct = Math.max(pct, CAP_SLOW_PM);
-  return Math.min(CAP_ATTACK_SPEED, Math.trunc((u.def.weapon.attackSpeed * (1000 + pct)) / 1000));
+  const ap = u.def.arcPassive;
+  const flat = ap.kind === 'hedgeSniper' ? hedgeStacks(u, now) * ap.attackSpeedFlat : 0;
+  // (Grundwert + fest) × (1 + Prozent), 5.7
+  return Math.min(CAP_ATTACK_SPEED, Math.trunc(((u.weapon.attackSpeed + flat) * (1000 + pct)) / 1000));
 }
 
 function moveSpeedOf(u: Unit): number {
@@ -317,26 +473,122 @@ function hpPm(u: Unit): number {
   return Math.trunc(u.hp / u.maxHp);
 }
 
-function spPm(u: Unit): number {
-  return u.maxSp === 0 ? 1000 : Math.trunc(u.sp / u.maxSp);
+/** Integrität = Leben + Schild zusammen in Promille (10.12.2026). */
+function integrityPm(u: Unit): number {
+  return Math.min(1000, Math.trunc((u.hp + u.sp) / (u.maxHp + u.maxSp)));
 }
 
-/** Bedarf für Schildgaben (Waffenmerkmal shieldByNeed): das Schwächere aus Leben und Schild in Promille. */
-function needPm(u: Unit): number {
-  return Math.min(hpPm(u), Math.min(1000, spPm(u)));
+/** Gesamtmaß eines Pulses (Attackpuls: Segmente × 1000, Timepuls: ms, Combatpuls: Ladung × 1000). */
+export function pulseMax(w: WeaponDef): number {
+  const p = w.pulse;
+  return p.kind === 'attack' ? p.n * 1000 : p.kind === 'time' ? p.ms : p.trigger * 1000;
 }
 
-/** Ziel einer Schildgabe: ohne Merkmal das mit dem geringsten Schild in %, mit shieldByNeed das mit dem geringsten Bedarf-Wert. */
-function shieldKey(giver: Unit, al: Unit): number {
-  return giver.def.weapon.trait?.kind === 'shieldByNeed' ? needPm(al) : spPm(al);
+/** Puls-Fortschritt 0 … 1000 (für Anzeige). */
+export function pulseFractionPm(u: Unit): number {
+  if (u.abilityReady) return 1000;
+  return Math.min(1000, Math.trunc((u.pulse * 1000) / pulseMax(u.weapon)));
 }
 
-/** Menge einer Schildgabe: Power, bei shieldByNeed zusätzlich bis +maxBonusPm je nach Bedarf des Ziels. */
+/** Kurzschluss (Saboto): Gegner mit Reparaturblockade laden 30 % langsamer, solange ein Saboto der anderen Seite lebt. */
+function shortCircuitPm(b: Battle, u: Unit, now: number): number {
+  if (!u.repairLock || u.repairLock.untilMs <= now) return 0;
+  let slow = 0;
+  for (const s of b.units) {
+    const p = s.def.arcPassive;
+    if (s.alive && s.side !== u.side && p.kind === 'shortCircuit') slow = Math.max(slow, p.slowPm);
+  }
+  return slow;
+}
+
+/**
+ * Puls laden. Steht still bei Fähigkeit (Animation/Wirkdauer, 5.3) und Festhalten; Kurzschluss verlangsamt
+ * (Stillstand schlägt Verlangsamen, 5.5).
+ */
+function addPulse(b: Battle, u: Unit, amount: number, now: number): void {
+  if (!u.alive || u.abilityReady || amount <= 0) return;
+  if (now < u.abilityAnimUntilMs || u.channel || now < u.pulseHoldUntilMs) return;
+  const slow = shortCircuitPm(b, u, now);
+  const add = slow > 0 ? Math.trunc((amount * (1000 - slow)) / 1000) : amount;
+  u.pulse += add;
+  if (u.pulse >= pulseMax(u.weapon)) {
+    u.pulse = 0;
+    u.abilityReady = true;
+  }
+}
+
+/** Verwelken: nimmt einmalig einen Anteil des Pulses (Attackpuls: Segmente, aufgerundet), wirkt immer sofort. */
+function takePulse(u: Unit, sharePm: number): void {
+  const max = pulseMax(u.weapon);
+  let cur = u.abilityReady ? max : u.pulse;
+  u.abilityReady = false;
+  if (u.weapon.pulse.kind === 'attack') {
+    const seg = Math.trunc(cur / 1000);
+    cur -= Math.ceil((seg * sharePm) / 1000) * 1000;
+  } else cur -= Math.ceil((cur * sharePm) / 1000);
+  u.pulse = Math.max(0, cur);
+}
+
+/** Kill-Beteiligung: Treffer oder Status (5.5). */
+function touch(t: Unit, a: Unit, now: number, damage = 0): void {
+  if (a.side === t.side) return;
+  const c = t.contrib.get(a.id) ?? { lastMs: now, damage: 0 };
+  c.lastMs = now;
+  c.damage += damage;
+  t.contrib.set(a.id, c);
+}
+
+function repairBlocked(u: Unit, now: number): boolean {
+  return !!u.repairLock && u.repairLock.untilMs > now;
+}
+
+function empActive(u: Unit, now: number): boolean {
+  return !!u.emp && u.emp.untilMs > now;
+}
+
+/** Schildgabe (Überschuss wird Overshield bis +50 %). Blockiert durch EMP und Reparaturblockade. Liefert gegebene Punkte. */
+function giveShield(u: Unit, amount: number, now: number): number {
+  if (amount <= 0 || empActive(u, now) || repairBlocked(u, now)) return 0;
+  const cap = u.maxSp * (1000 + OVERSHIELD_PM);
+  const before = u.sp;
+  u.sp = Math.min(cap, u.sp + amount * 1000);
+  return Math.trunc((u.sp - before) / 1000);
+}
+
+/** Reparatur (Leben). Blockiert durch Reparaturblockade. Liefert reparierte Punkte. */
+function repair(u: Unit, amount: number, now: number): number {
+  if (amount <= 0 || repairBlocked(u, now) || !u.alive || u.hp <= 0) return 0;
+  const heal = Math.min(amount * 1000, u.maxHp * 1000 - u.hp);
+  u.hp += heal;
+  if (heal > 0) u.lastRepairedMs = now;
+  return Math.trunc(heal / 1000);
+}
+
+/** Omnireparatur: repariert Leben und Schild zugleich, nur bereits entstandenen Schaden (kein Overshield). */
+function omniRepair(u: Unit, amount: number, now: number): number {
+  if (amount <= 0 || repairBlocked(u, now)) return 0;
+  let rest = amount * 1000;
+  const h = Math.min(rest, u.maxHp * 1000 - u.hp);
+  u.hp += h;
+  rest -= h;
+  let s = 0;
+  if (!empActive(u, now)) {
+    s = Math.max(0, Math.min(rest, u.maxSp * 1000 - u.sp));
+    u.sp += s;
+  }
+  if (h > 0) u.lastRepairedMs = now;
+  return Math.trunc((h + s) / 1000);
+}
+
+/** Schild nach Bedarf (Trombus): unter der Schwelle linear bis +maxBonus bei 0 % Integrität. */
 function shieldAmount(giver: Unit, target: Unit, base: number): number {
   const v = scaledByPower(giver, base);
-  const tr = giver.def.weapon.trait;
-  if (tr?.kind !== 'shieldByNeed') return v;
-  return Math.trunc((v * (1000 + Math.trunc((tr.maxBonusPm * (1000 - needPm(target))) / 1000))) / 1000);
+  const p = giver.def.arcPassive;
+  if (p.kind !== 'shieldByNeed') return v;
+  const integ = integrityPm(target);
+  if (integ >= p.thresholdPm) return v;
+  const bonus = Math.trunc((p.maxBonusPm * (p.thresholdPm - integ)) / p.thresholdPm);
+  return Math.trunc((v * (1000 + bonus)) / 1000);
 }
 
 // ---------- Aufbau ----------
@@ -348,19 +600,23 @@ export function createBattle(setup: BattleSetup): Battle {
   for (const side of [0, 1] as const) {
     const n = setup.sides[side].length;
     for (const [i, p] of setup.sides[side].entries()) {
-      const stats = p.arc.frames[p.frame];
+      const stats = p.arc.stats;
       const maxSp = Math.trunc((stats.integrity * stats.spShare) / 1000);
       const maxHp = stats.integrity - maxSp;
       const raw = slotPos(arena, side, p.col, p.row, { i, n });
       const pos = contain(arena, raw.x, raw.y, p.arc.type.radius);
-      const w = p.arc.weapon;
+      const slot = p.weapon ?? 'signature';
+      const w = p.arc.weapons[slot];
+      const ap = p.arc.arcPassive;
       units.push({
         id: id++,
         side,
         def: p.arc,
-        frame: p.frame,
+        weaponSlot: slot,
+        weapon: w,
         stats,
         arcClass: p.arc.type.arcClass,
+        movement: p.arc.movement ?? p.arc.type.movement,
         radius: p.arc.type.radius,
         x: pos.x,
         y: pos.y,
@@ -374,11 +630,12 @@ export function createBattle(setup: BattleSetup): Battle {
         attackProgress: 0,
         windup: null,
         channel: null,
-        pulseCount: 0,
-        pulseTimerMs: w.pulse.kind === 'time' ? w.pulse.ms : 0,
-        pulseCharge: 0,
+        burst: null,
+        pulse: 0,
+        pulseAfterCast: 0,
         abilityAnimUntilMs: 0,
         abilityReady: false,
+        abilityCasts: 0,
         nextAttackPerfect: false,
         lastShotTargetId: null,
         lastDamageMs: -1_000_000,
@@ -396,13 +653,31 @@ export function createBattle(setup: BattleSetup): Battle {
         terraStacks: 0,
         terraStacksUntilMs: 0,
         quakeImmuneUntilMs: 0,
-        periodicTimerMs: 'intervalMs' in p.arc.type.passive ? p.arc.type.passive.intervalMs : 0,
-        rootedUntilMs: 0,
+        electroBuildup: 0,
+        electroBuildupLastMs: 0,
+        overloadStacks: 0,
+        overloadUntilMs: 0,
+        overloadOwnerId: -1,
+        overloadNextMs: 0,
+        vuln: null,
+        corrosion: null,
         brokenUntilMs: 0,
+        brokenFromCorrosion: false,
+        leakage: null,
+        emp: null,
+        repairLock: null,
+        pulseHoldUntilMs: 0,
+        periodicTimerMs: ap.kind === 'pulseCharge' ? ap.intervalMs : 0,
+        rootedUntilMs: 0,
+        root: null,
         heatTargetId: null,
         heatStartMs: 0,
         bindPartnerId: null,
         pounce: null,
+        stillSinceMs: 0,
+        series: new Map(),
+        lastRepairedMs: -1,
+        contrib: new Map(),
         closing: false,
         repairDone: 0,
         shieldGiven: 0,
@@ -433,6 +708,8 @@ export function createBattle(setup: BattleSetup): Battle {
     rng: new Rng(setup.seed),
     units,
     impacts: [],
+    zones: [],
+    buds: [],
     events: [],
     outcome: null,
     wild: setup.wild ?? false,
@@ -468,6 +745,7 @@ function applyInputs(b: Battle, now: number): void {
         u.shutDown = true;
         u.windup = null;
         u.channel = null;
+        u.burst = null;
         ids.push(u.id);
       }
     }
@@ -510,7 +788,7 @@ function chooseTarget(b: Battle, u: Unit): number | null {
 
 /** Gefährlichkeit = Waffen-Rohschaden pro 100 s (Schaden × Treffer × Attackspeed × Power). */
 function danger(u: Unit): number {
-  const w = u.def.weapon;
+  const w = u.weapon;
   return Math.trunc((w.damage * (w.hitsPerAttack ?? 1) * w.attackSpeed * u.stats.power) / 1000);
 }
 
@@ -521,7 +799,7 @@ function targetPriority(b: Battle, tg: TargetingDef, e: Unit): number[] {
     case 'classPriority':
       return [tg.order.indexOf(e.arcClass)];
     case 'dangerousMelee':
-      return [e.def.weapon.delivery === 'melee' ? 0 : 1, -danger(e)];
+      return [e.weapon.delivery === 'melee' ? 0 : 1, -danger(e)];
     case 'mostIntegrity':
       return [-(e.maxHp + e.maxSp)];
     case 'mostClustered': {
@@ -547,15 +825,18 @@ export function step(b: Battle): void {
   if (b.outcome) return;
   const now = b.ms;
   const hits: Hit[] = [];
+  displacedQueue.length = 0;
 
   applyInputs(b, now);
   expireAndAuras(b, now);
   phaseTargetsAndMove(b, now);
   phaseAttacks(b, now, hits);
+  phaseBuds(b, now, hits);
   phaseImpacts(b, now, hits);
   const hitTaken = applyHits(b, now, hits);
   applyHitEffects(b, now, hits);
   phaseStatuses(b, now, hitTaken);
+  flushDisplaced(b, now); // Verschiebungen durch Beben
   phaseSupport(b, now);
   phaseDeaths(b, now, hits);
 
@@ -581,16 +862,42 @@ function expireAndAuras(b: Battle, now: number): void {
       u.tauntImmuneUntilMs = now + CONTROL_IMMUNITY_MS;
       u.targetId = null; // Neubewertung bei Ende der Provokation
     }
+    if (u.root && now >= u.rootedUntilMs) endRoot(b, u, now);
     u.auraAttackSpeedPm = 0;
   }
-  // Auren: nur die stärkste wirkt
+  // Auren: nur die stärkste wirkt. Teamgeist: gibt der Enhancer die Aura an andere, erhält er selbst +50 % (stapelt).
   for (const src of b.units) {
-    const p = src.def.type.passive;
+    const p = src.def.arcPassive;
     if (!src.alive || p.kind !== 'attackSpeedAura') continue;
     const v = scaledByPower(src, p.valuePm);
+    let others = 0;
     for (const a of b.units) {
       if (!a.alive || a.side !== src.side) continue;
-      if (dist(a.x, a.y, src.x, src.y) <= p.radius + src.radius) a.auraAttackSpeedPm = Math.max(a.auraAttackSpeedPm, v);
+      if (dist(a.x, a.y, src.x, src.y) > p.radius + src.radius) continue;
+      a.auraAttackSpeedPm = Math.max(a.auraAttackSpeedPm, v);
+      if (a.id !== src.id) others++;
+    }
+    const ts = teamSpiritPm(src);
+    if (ts > 0 && others > 0) src.auraAttackSpeedPm = Math.max(src.auraAttackSpeedPm, v + Math.trunc((v * ts) / 1000));
+  }
+}
+
+/** Ende von Wurzeln schlagen: gespeicherten Schaden als Omnireparatur bzw. Dornenschild an die Angreifer zurück. */
+function endRoot(b: Battle, u: Unit, now: number): void {
+  const r = u.root!;
+  u.root = null;
+  if (r.mode === 'store') {
+    const amount = Math.trunc(Math.trunc((r.stored * r.sharePm) / 1000) / 1000);
+    const done = omniRepair(u, amount, now);
+    u.repairDone += done;
+    if (done > 0) b.events.push({ t: 'repair', ms: now, sourceId: u.id, targetId: u.id, amount: done });
+  } else {
+    const ids = [...r.byAttacker.keys()].sort((p, q) => p - q);
+    for (const id of ids) {
+      const a = byId(b, id);
+      if (!a) continue;
+      const back = Math.trunc((r.byAttacker.get(id)! * r.sharePm) / 1000);
+      if (back >= 1000) statusDamage(b, now, a, back, u, 'reflect');
     }
   }
 }
@@ -609,19 +916,21 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
   }
   const moves: { u: Unit; dx: number; dy: number }[] = [];
   for (const u of b.units) {
-    if (!u.alive || u.windup || u.channel || now < u.abilityAnimUntilMs) continue;
+    if (!u.alive || u.windup || u.channel || u.burst || now < u.abilityAnimUntilMs) continue;
     const goal = moveGoal(b, u);
     if (!goal) continue;
     const d = dist(u.x, u.y, goal.x, goal.y);
     const want = d - goal.stopAt;
     if (want <= 0) continue;
     const stepLen = Math.min(want, Math.trunc((moveSpeedOf(u) * TICK_MS * (goal.speedPm ?? 1000)) / 100_000));
+    if (stepLen <= 0) continue;
     const dir = steer(b, u, goal.x, goal.y, d);
     moves.push({ u, dx: Math.trunc(dir.x * stepLen), dy: Math.trunc(dir.y * stepLen) });
   }
   for (const m of moves) {
     m.u.x += m.dx;
     m.u.y += m.dy;
+    if (m.dx !== 0 || m.dy !== 0) m.u.stillSinceMs = now; // Heckenschütze: Bewegung löscht alle Stapel
   }
   resolveCollisions(b, now);
 }
@@ -684,27 +993,70 @@ function nearestThreat(b: Battle, u: Unit): Unit | null {
 const RETREAT_SPEED_PM = 500;
 
 /**
- * Ein Gegner wurde verschoben (gezogen oder gestoßen):
+ * Ein ARC wurde verschoben (gezogen, gestoßen, Erschütterung). Ausgewertet erst, wenn alle Verschiebungen
+ * des Schritts feststehen (flushDisplaced), damit keine Seite einen Reihenfolge-Vorteil hat:
+ * - Heckenschütze: Verschieben zählt als Bewegung (alle Stapel weg).
  * - Landet er am Zaun oder auf einem anderen ARC, ist er Gebrochen (Rüstung 0, BROKEN_MS).
- * - ARCs der anderen Seite mit Waffenmerkmal pounce in Reichweite springen sofort auf ihn (Kingx).
- *   Provozierte ARCs bleiben bei ihrem Provokateur.
+ * - Gegner mit der ARC-Passive Anspringen (Kingx) in Reichweite springen auf ihn.
  */
 function onDisplaced(b: Battle, moved: Unit, now: number): void {
+  moved.stillSinceMs = now;
   const atFence = b.arena.fence && edgeClearance(b.arena, moved.x, moved.y) <= moved.radius;
   const onArc = b.units.some((o) => o.alive && o.id !== moved.id && dist(o.x, o.y, moved.x, moved.y) < o.radius + moved.radius);
   if (atFence || onArc) {
-    moved.brokenUntilMs = now + BROKEN_MS; // erneuern
+    moved.brokenUntilMs = Math.max(moved.brokenUntilMs, now + BROKEN_MS); // erneuern
     b.events.push({ t: 'broken', ms: now, targetId: moved.id });
   }
+}
+
+/** In diesem Schritt verschobene ARCs; Anspringen wird erst ausgewertet, wenn alle Verschiebungen feststehen. */
+const displacedQueue: Unit[] = [];
+
+/**
+ * Danach Anspringen (Kingx): springt auf den nächsten verschobenen Gegner in Reichweite (bei Gleichstand kleinere id).
+ * Erst nach allen Verschiebungen des Schritts ausgewertet, damit keine Seite einen Reihenfolge-Vorteil hat
+ * (sonst bricht ein späterer Stoß auf Kingx einen Sprung der einen Seite ab, auf der anderen nicht).
+ * Je Sprung Selbstschaden (Anteil des aktuellen Lebens, nie tödlich). Provozierte ARCs bleiben bei ihrem Provokateur.
+ */
+function flushDisplaced(b: Battle, now: number): void {
+  if (displacedQueue.length === 0) return;
+  for (const m of displacedQueue) onDisplaced(b, m, now);
   for (const k of b.units) {
-    const tr = k.def.weapon.trait;
-    if (!k.alive || k.side === moved.side || tr?.kind !== 'pounce' || k.taunt || k.channel) continue;
-    if (edgeDist(k, moved) > tr.range) continue;
-    k.targetId = moved.id;
+    const tr = k.def.arcPassive;
+    if (!k.alive || tr.kind !== 'pounce' || k.taunt || k.channel || k.burst) continue;
+    let best: Unit | null = null;
+    let bestD = 0;
+    for (const m of displacedQueue) {
+      if (!m.alive || m.side === k.side) continue;
+      const d = edgeDist(k, m);
+      if (d > tr.range) continue;
+      if (!best || d < bestD || (d === bestD && m.id < best.id)) {
+        best = m;
+        bestD = d;
+      }
+    }
+    if (!best) continue;
+    k.targetId = best.id;
     k.windup = null;
-    k.pounce = { targetId: moved.id, untilMs: now + tr.durationMs };
-    b.events.push({ t: 'pounce', ms: now, sourceId: k.id, targetId: moved.id });
+    k.pounce = { targetId: best.id, untilMs: now + tr.durationMs };
+    const cost = Math.trunc((k.hp * tr.selfDamagePm) / 1000);
+    k.hp = Math.max(1000, k.hp - cost); // nie tödlich
+    b.events.push({ t: 'pounce', ms: now, sourceId: k.id, targetId: best.id });
   }
+  displacedQueue.length = 0;
+}
+
+/** Verschiebt t um (dx, dy), sofern es nicht verwurzelt ist; danach Zaun/Hindernis und onDisplaced. */
+function displace(b: Battle, t: Unit, dx: number, dy: number, now: number): boolean {
+  if (!t.alive || t.rootedUntilMs > now) return false;
+  t.x += dx;
+  t.y += dy;
+  confine(b, t);
+  t.windup = null; // verschoben → Neubewertung (5.6)
+  t.targetId = null;
+  t.pounce = null;
+  if (!displacedQueue.includes(t)) displacedQueue.push(t);
+  return true;
 }
 
 // ---------- Natürliche KI [Prototyp 12.12.2026, nur Simulator] ----------
@@ -724,13 +1076,13 @@ const KITE_SPEED_PM = 750;
  * Provokation und Sprünge haben Vorrang und werden nicht unterbrochen.
  */
 function naturalRetarget(b: Battle, u: Unit): number | null {
-  if (u.taunt || u.pounce || u.windup || u.channel) return null;
+  if (u.taunt || u.pounce || u.windup || u.channel || u.burst) return null;
   const t = byId(b, u.targetId);
   if (!t || t.targetId !== u.id) {
     let att: Unit | null = null;
     let attD = PRESS_DIST + 1;
     for (const e of b.units) {
-      if (!e.alive || e.side === u.side || e.targetId !== u.id || e.def.weapon.delivery !== 'melee') continue;
+      if (!e.alive || e.side === u.side || e.targetId !== u.id || e.weapon.delivery !== 'melee') continue;
       const d = edgeDist(u, e);
       if (d < attD || (d === attD && att !== null && e.id < att.id)) {
         att = e;
@@ -763,7 +1115,7 @@ function kiteGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
   let th: Unit | null = null;
   let thD = PRESS_DIST + 1;
   for (const e of b.units) {
-    if (!e.alive || e.side === u.side || e.targetId !== u.id || e.def.weapon.delivery !== 'melee') continue;
+    if (!e.alive || e.side === u.side || e.targetId !== u.id || e.weapon.delivery !== 'melee') continue;
     const d = edgeDist(u, e);
     if (d < thD || (d === thD && th !== null && e.id < th.id)) {
       th = e;
@@ -799,19 +1151,19 @@ function kiteGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
 function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; speedPm?: number } | null {
   if (u.pounce) {
     const pt = byId(b, u.pounce.targetId);
-    const tr = u.def.weapon.trait;
-    if (!pt || b.ms >= u.pounce.untilMs || u.taunt || tr?.kind !== 'pounce' || edgeDist(u, pt) <= 100) u.pounce = null;
+    const tr = u.def.arcPassive;
+    if (!pt || b.ms >= u.pounce.untilMs || u.taunt || tr.kind !== 'pounce' || edgeDist(u, pt) <= 100) u.pounce = null;
     else return { x: pt.x, y: pt.y, stopAt: u.radius + pt.radius + 50, speedPm: tr.speedPm };
   }
   const t = byId(b, u.targetId);
-  const range = u.def.weapon.range;
+  const range = u.weapon.range;
   const inRange = t !== null && inReach(b, u, t);
   // Natürliche KI: nicht an der Reichweitengrenze stehen bleiben, sondern ein Stück hineingehen.
   // Sonst läuft das Ziel ein paar Zentimeter weg, der ARC macht einen Mini-Schritt, setzt neu an usw. (Hysterese, PH)
   const into = b.ai === 'natural' ? Math.max(100, Math.min(700, Math.trunc(range * 0.3))) : 100;
   const chase = t ? { x: t.x, y: t.y, stopAt: range - into + u.radius + t.radius } : null;
-  const mv = u.def.type.movement;
-  if (b.ai === 'natural' && u.def.weapon.delivery !== 'melee') {
+  const mv = u.movement;
+  if (b.ai === 'natural' && u.weapon.delivery !== 'melee') {
     const k = kiteGoal(b, u);
     if (k) return k;
   }
@@ -859,7 +1211,7 @@ function resolveCollisions(b: Battle, now: number): void {
   // Je Durchlauf: alle Überlappungen aus denselben Positionen berechnen, dann gemeinsam auflösen
   // (unabhängig von der Reihenfolge der Paare; symmetrische Rundung).
   const alive = b.units.filter((u) => u.alive);
-  const fixed = (u: Unit) => u.def.type.movement.kind === 'holdNoYield' || u.rootedUntilMs > now;
+  const fixed = (u: Unit) => u.movement.kind === 'holdNoYield' || u.rootedUntilMs > now;
   for (let iter = 0; iter < 3; iter++) {
     const push = new Map<Unit, { x: number; y: number }>();
     const add = (u: Unit, x: number, y: number) => {
@@ -907,147 +1259,328 @@ function resolveCollisions(b: Battle, now: number): void {
 /** Effekte, die andere Einheiten verschieben oder umlenken: erst nach der Angriffsphase. */
 const deferred: (() => void)[] = [];
 
+/** Feldversorgung: Heilschuss = halber Rohschaden der Waffe × Power, ohne Verstärkungen. */
+function healShotAmount(u: Unit): number {
+  const p = u.def.type.passive;
+  if (p.kind !== 'fieldCare') return 0;
+  const w = u.weapon;
+  return Math.trunc(Math.trunc((w.damage * (w.hitsPerAttack ?? 1) * p.sharePm) / 1000) * powerOf(u) / 1000);
+}
+
+/**
+ * Feldversorgung (Sustainer): Verbündeter in Waffenreichweite, dem mindestens so viel fehlt, wie der Heilschuss bringt
+ * (kinetisch: Leben, Energie: Schild bis zum Maximum); bei mehreren die geringste Integrität in %. Sonst null.
+ */
+function healTarget(b: Battle, u: Unit, now: number): Unit | null {
+  const amount = healShotAmount(u);
+  if (amount <= 0) return null;
+  const energy = u.weapon.damageType === 'energy';
+  let best: Unit | null = null;
+  for (const al of b.units) {
+    if (!al.alive || al.side !== u.side || al.id === u.id || !inReach(b, u, al)) continue;
+    if (repairBlocked(al, now) || (energy && empActive(al, now))) continue;
+    const give = energy ? shieldAmount(u, al, amount) : amount;
+    const missing = energy ? al.maxSp * 1000 - al.sp : al.maxHp * 1000 - al.hp;
+    if (missing < give * 1000) continue;
+    if (!best || integrityPm(al) < integrityPm(best) || (integrityPm(al) === integrityPm(best) && al.id < best.id)) best = al;
+  }
+  return best;
+}
+
 function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
   deferred.length = 0;
   for (const u of b.units) {
     if (!u.alive) continue;
-    const w = u.def.weapon;
+    const w = u.weapon;
 
-    // Pulse fortschreiben (Timepuls läuft unabhängig vom Attackspeed)
-    if (w.pulse.kind === 'time' && !u.abilityReady && !u.channel) {
-      u.pulseTimerMs -= TICK_MS;
-      if (u.pulseTimerMs <= 0) u.abilityReady = true;
-    }
+    // Timepuls läuft unabhängig vom Attackspeed und erst nach dem Ende der Fähigkeit (5.3)
+    if (w.pulse.kind === 'time') addPulse(b, u, TICK_MS, now);
 
-    // Kanalisierte Fähigkeit (Dauerschnitt)
+    // Kanalisierte Fähigkeit (Dauerschnitt, Brennfächer)
     if (u.channel) {
       if (now >= u.channel.nextTickMs) {
         const t = byId(b, u.targetId);
-        if (t && w.ability.kind === 'beam') {
-          lineHits(b, u, t.x - u.x, t.y - u.y, w.range, w.ability.width, w.ability.damage, w, false, false, hits);
+        if (t) {
+          u.channel.dirX = t.x - u.x;
+          u.channel.dirY = t.y - u.y;
         }
-        u.channel.nextTickMs += w.ability.kind === 'beam' ? w.ability.tickMs : 1000;
+        const a = w.ability;
+        if (a.kind === 'beam') {
+          const range = a.toArenaEdge ? 100_000 : w.range;
+          lineHits(b, u, u.channel.dirX, u.channel.dirY, range, a.width, a.damage, false, 0, hits, cutOpenFx(u));
+          u.channel.nextTickMs += a.tickMs;
+        } else if (a.kind === 'fanBeam') {
+          coneHits(b, u, u.channel.dirX, u.channel.dirY, a.range, a.angleDeg, a.damage, false, 0, hits, cutOpenFx(u));
+          u.channel.nextTickMs += a.tickMs;
+        } else u.channel.nextTickMs += 1000;
       }
       if (now >= u.channel.endMs) u.channel = null;
+      continue;
+    }
+
+    // Streufeuer: ausstehende Schüsse (nach der Animation)
+    if (u.burst) {
+      if (now >= u.abilityAnimUntilMs && now >= u.burst.nextMs) {
+        const id = u.burst.ids.shift()!;
+        const t = byId(b, id);
+        if (t && inReach(b, u, t)) fire(b, u, t, now, { extraPerfect: t.id !== u.targetId ? 1 : 0, noPulse: true, keepTarget: true });
+        u.burst.nextMs = now + u.burst.gapMs;
+        if (u.burst.ids.length === 0) u.burst = null;
+      }
       continue;
     }
 
     // Fähigkeit auslösen, sobald kein Angriff läuft (kein Animation-Cancel, 5.3)
     if (u.abilityReady && !u.windup && tryCastAbility(b, u, now, hits)) {
       u.abilityReady = false;
-      if (w.pulse.kind === 'time') u.pulseTimerMs = w.pulse.ms;
+      u.pulse = u.pulseAfterCast;
+      u.pulseAfterCast = 0;
+      u.abilityCasts++;
       const ch = u.channel as Unit['channel']; // von tryCastAbility gesetzt (Strahl)
-      u.abilityAnimUntilMs = now + (w.ability.animMs ?? (ch ? ch.endMs - now : 0));
-      b.events.push({ t: 'ability', ms: now, unitId: u.id, kind: w.ability.kind });
-      if (u.channel) continue;
+      const a = w.ability;
+      // Gesperrt für die Animation bzw. Wirkdauer (Blockhaltung, Strahl)
+      const lock = a.kind === 'rootDown' ? a.durationMs : (a.animMs ?? (ch ? ch.endMs - now : 0));
+      u.abilityAnimUntilMs = now + lock;
+      b.events.push({ t: 'ability', ms: now, unitId: u.id, kind: a.kind });
+      if (u.channel || u.burst) continue;
     }
 
     // Während der Fähigkeits-Animation wird nicht angegriffen; ein verstärkter Angriff (Kaliber) folgt erst danach (5.3)
     if (now < u.abilityAnimUntilMs) continue;
-    // Normaler Angriff
+    // Normaler Angriff (bzw. Heilschuss)
     if (u.windup) {
       if (now >= u.windup.endMs) {
         const t = byId(b, u.windup.targetId);
+        const heal = u.windup.heal;
         u.windup = null;
-        if (t && edgeDist(u, t) <= w.range + 500) fire(b, u, t, now);
+        if (t && edgeDist(u, t) <= w.range + 500) {
+          if (heal) fireHeal(b, u, t, now);
+          else fire(b, u, t, now);
+        }
         // Ziel tot → Angriff bricht ab, Volltreffer bleibt erhalten (5.4)
       }
       continue;
     }
-    u.attackProgress = Math.min(100_000, u.attackProgress + TICK_MS * attackSpeedOf(u));
-    const t = byId(b, u.targetId);
-    if (t && u.attackProgress >= 100_000 && inReach(b, u, t)) {
+    u.attackProgress = Math.min(100_000, u.attackProgress + TICK_MS * attackSpeedOf(u, now));
+    if (u.attackProgress < 100_000) continue;
+    const ally = healTarget(b, u, now);
+    const t = ally ?? byId(b, u.targetId);
+    if (t && (ally || inReach(b, u, t))) {
       u.attackProgress -= 100_000;
-      u.windup = { endMs: now + w.windupMs, targetId: t.id };
+      u.windup = { endMs: now + w.windupMs, targetId: t.id, heal: !!ally };
       if (w.windupMs === 0) {
         u.windup = null;
-        fire(b, u, t, now);
+        if (ally) fireHeal(b, u, t, now);
+        else fire(b, u, t, now);
       }
     }
   }
   for (const f of deferred) f();
   deferred.length = 0;
+  flushDisplaced(b, now);
 }
 
-function fire(b: Battle, u: Unit, t: Unit, now: number): void {
-  const w = u.def.weapon;
-  let perfectCount = 0;
-  if (u.def.type.passive.kind === 'firstShotPerfect' && u.lastShotTargetId !== t.id) perfectCount++;
-  if (u.nextAttackPerfect) {
-    perfectCount++;
-    u.nextAttackPerfect = false;
-  }
-  u.lastShotTargetId = t.id;
-  if (u.heatTargetId !== t.id) {
-    u.heatTargetId = t.id; // Aufheizen verfällt bei Zielwechsel
-    u.heatStartMs = now;
-  }
-  let travel = 0;
+function travelMs(u: Unit, t: Unit): number {
+  const w = u.weapon;
   const d = Math.max(0, edgeDist(u, t));
-  if (w.delivery === 'laser') travel = w.buildupMs ?? 0;
-  else if (w.delivery !== 'melee' && w.projectileSpeed) travel = Math.trunc((d * 1000) / w.projectileSpeed);
-  const atMs = now + travel;
-  b.impacts.push({ atMs, attackerId: u.id, targetId: t.id, dirX: t.x - u.x, dirY: t.y - u.y, perfectCount });
+  if (w.delivery === 'laser') return w.buildupMs ?? 0;
+  if (w.delivery !== 'melee' && w.projectileSpeed) return Math.trunc((d * 1000) / w.projectileSpeed);
+  return 0;
+}
+
+function fire(b: Battle, u: Unit, t: Unit, now: number, o: { extraPerfect?: number; noPulse?: boolean; keepTarget?: boolean } = {}): void {
+  let perfectCount = o.extraPerfect ?? 0;
+  if (!o.keepTarget) {
+    if (u.def.type.passive.kind === 'firstShotPerfect' && u.lastShotTargetId !== t.id) perfectCount++;
+    if (u.nextAttackPerfect) {
+      perfectCount++;
+      u.nextAttackPerfect = false;
+    }
+    u.lastShotTargetId = t.id;
+    if (u.heatTargetId !== t.id) {
+      // Aufheizen verfällt bei Zielwechsel; Brennglas behält es, bis es entladen wird
+      if (!u.weapon.keepHeat || u.heatTargetId === null) u.heatStartMs = now;
+      u.heatTargetId = t.id;
+    }
+  }
+  const atMs = now + travelMs(u, t);
+  b.impacts.push({ atMs, attackerId: u.id, targetId: t.id, dirX: t.x - u.x, dirY: t.y - u.y, perfectCount, noPulse: o.noPulse });
   b.events.push({ t: 'fire', ms: now, attackerId: u.id, targetId: t.id, impactMs: atMs, perfect: perfectCount > 0 });
 }
 
+/** Heilschuss (Feldversorgung): fliegt wie ein Angriff, bringt nur Reparatur bzw. Schildgabe. */
+function fireHeal(b: Battle, u: Unit, t: Unit, now: number): void {
+  const atMs = now + travelMs(u, t);
+  b.impacts.push({ atMs, attackerId: u.id, targetId: t.id, dirX: t.x - u.x, dirY: t.y - u.y, perfectCount: 0, heal: healShotAmount(u) });
+  b.events.push({ t: 'fire', ms: now, attackerId: u.id, targetId: t.id, impactMs: atMs, perfect: false, heal: true });
+}
+
+/** Aufschneiden (Hysterio): jeder Tick der Fähigkeit legt Korrosion an. */
+function cutOpenFx(u: Unit): HitFx {
+  const p = u.def.arcPassive;
+  return p.kind === 'cutOpen' ? { corrosion: p.corrosionPerTick } : {};
+}
+
+/** Festhalten (Tendril): mit einer Fähigkeit getroffene Gegner sammeln keinen Puls. */
+function holdFx(u: Unit): HitFx {
+  return u.def.arcPassive.kind === 'holdFast' ? { hold: true } : {};
+}
+
+/** Gegner im Kreis um (x, y), sortiert: am nächsten am Mittelpunkt, dann feste Reihenfolge (5.4). */
+function enemiesInCircle(b: Battle, u: Unit, x: number, y: number, radius: number): Unit[] {
+  return b.units
+    .filter((e) => e.alive && e.side !== u.side && dist(x, y, e.x, e.y) <= radius + e.radius)
+    .sort((p, q) => Math.trunc(dist(x, y, p.x, p.y)) - Math.trunc(dist(x, y, q.x, q.y)) || p.id - q.id);
+}
+
+function alliesInCircle(b: Battle, u: Unit, x: number, y: number, radius: number): Unit[] {
+  return b.units.filter((a) => a.alive && a.hp > 0 && a.side === u.side && dist(x, y, a.x, a.y) <= radius + a.radius);
+}
+
+/** Ziel der Fähigkeit: aktuelles Ziel in Reichweite; Saboto/Distolio mit eigener Vorliebe. */
+function abilityTarget(b: Battle, u: Unit, now: number): Unit | null {
+  const cur = byId(b, u.targetId);
+  const pref = u.def.abilityTarget;
+  if (pref) {
+    let best: Unit | null = null;
+    for (const e of b.units) {
+      if (!e.alive || e.side === u.side || !inReach(b, u, e)) continue;
+      if (pref === 'lastRepaired') {
+        if (e.lastRepairedMs < 0) continue;
+        if (!best || e.lastRepairedMs > best.lastRepairedMs || (e.lastRepairedMs === best.lastRepairedMs && e.id < best.id)) best = e;
+      } else if (!best || e.sp > best.sp || (e.sp === best.sp && e.id < best.id)) best = e;
+    }
+    if (best) return best;
+  }
+  void now;
+  return cur && inReach(b, u, cur) ? cur : null;
+}
+
+/** Verwendet die Fähigkeit. Liefert false, wenn sie gerade nicht sinnvoll wirken kann (Puls bleibt voll). */
 function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
-  const a = u.def.weapon.ability;
-  const w = u.def.weapon;
+  const a = u.weapon.ability;
+  const w = u.weapon;
+  const mk = (t: Unit, damage: number, fx: HitFx = {}, boostPm = 0) => mkHit(u, t, damage, w.damageType, boostPm, a.element, false, fx);
   switch (a.kind) {
-    case 'slam': {
-      const targets = b.units.filter(
-        (e) => e.alive && e.side !== u.side && dist(u.x, u.y, e.x, e.y) <= a.radius + u.radius + e.radius,
-      );
-      if (targets.length === 0) return false;
-      for (const e of targets) hits.push(mkHit(u, e, a.damage, w.damageType, 0, a.element, false, false, a.tauntMs));
+    case 'punchPush': {
+      // Stanzschlag: Einzelschlag auf das Ziel und Stoß von Molok weg
+      const t = abilityTarget(b, u, now);
+      if (!t) return false;
+      hits.push(mk(t, a.damage));
+      const d = dist(u.x, u.y, t.x, t.y) || 1;
+      const dx = Math.trunc(((t.x - u.x) * a.pushDistance) / d);
+      const dy = Math.trunc(((t.y - u.y) * a.pushDistance) / d);
+      deferred.push(() => {
+        if (displace(b, t, dx, dy, now)) b.events.push({ t: 'push', ms: now, sourceId: u.id, targetId: t.id });
+      });
       return true;
     }
-    case 'overdrive': {
-      const t = byId(b, u.targetId);
-      if (!t || edgeDist(u, t) > w.range) return false;
-      addBuff(u, 'overdrive', 'attackSpeed', a.attackSpeedPm, now + a.durationMs);
-      const cost = Math.trunc((u.hp * a.hpCostPm) / 1000);
-      u.hp = Math.max(1000, u.hp - cost); // nie tödlich
+    case 'wreckingSpin': {
+      const targets = enemiesInCircle(b, u, u.x, u.y, a.radius + u.radius);
+      if (targets.length === 0) return false;
+      for (const e of targets) hits.push(mk(e, a.damage, { tauntMs: a.tauntMs }));
+      return true;
+    }
+    case 'spinAttack': {
+      const targets = enemiesInCircle(b, u, u.x, u.y, a.radius + u.radius);
+      if (targets.length === 0) return false;
+      for (const e of targets) {
+        // Serie je Ziel: nur Drehangriffe bauen sie auf; Zielwechsel löscht sie nicht, sie verfällt nach Zeit
+        const s = u.series.get(e.id);
+        const stacks = s && now - s.lastMs <= a.seriesDecayMs ? s.stacks : 0;
+        hits.push(mk(e, a.damage, {}, stacks * a.seriesPm));
+        u.series.set(e.id, { stacks: Math.min(a.seriesMax, stacks + 1), lastMs: now });
+      }
+      return true;
+    }
+    case 'spinVulnerable': {
+      const targets = enemiesInCircle(b, u, u.x, u.y, a.radius + u.radius);
+      if (targets.length === 0) return false;
+      for (const e of targets) hits.push(mk(e, a.damage, { vuln: a.vulnStacks }));
+      const done = repair(u, scaledByPower(u, a.repairPerHit * targets.length), now);
+      u.repairDone += done;
+      if (done > 0) b.events.push({ t: 'repair', ms: now, sourceId: u.id, targetId: u.id, amount: done });
       return true;
     }
     case 'nextAttackPerfect':
       u.nextAttackPerfect = true;
       return true;
-    case 'beam': {
+    case 'scatterFire': {
+      // je ein Schuss auf jedes verschiedene Ziel in Reichweite, das aktuelle zuerst
+      const cur = byId(b, u.targetId);
+      const ids = b.units
+        .filter((e) => e.alive && e.side !== u.side && inReach(b, u, e))
+        .sort((p, q) => (p.id === cur?.id ? -1 : q.id === cur?.id ? 1 : Math.trunc(edgeDist(u, p)) - Math.trunc(edgeDist(u, q)) || p.id - q.id))
+        .map((e) => e.id);
+      if (ids.length === 0) return false;
+      u.burst = { ids, nextMs: now, gapMs: a.shotGapMs };
+      return true;
+    }
+    case 'beam':
+    case 'fanBeam': {
       const t = byId(b, u.targetId);
       if (!t || edgeDist(u, t) > w.range) return false;
-      u.channel = { endMs: now + a.durationMs, nextTickMs: now };
+      u.channel = { endMs: now + a.durationMs, nextTickMs: now, dirX: t.x - u.x, dirY: t.y - u.y };
       return true;
     }
     case 'sealShield': {
+      // Abdichten: Verbündeter mit der geringsten Integrität in % (auch Trombus selbst)
       let best: Unit | null = null;
       for (const al of b.units) {
-        if (!al.alive || al.side !== u.side) continue;
-        if (!best || shieldKey(u, al) < shieldKey(u, best)) best = al;
+        if (!al.alive || al.side !== u.side || empActive(al, now) || repairBlocked(al, now)) continue;
+        if (!best || integrityPm(al) < integrityPm(best)) best = al;
       }
       if (!best) return false;
-      const amount = shieldAmount(u, best, a.amount);
-      giveShield(best, amount);
-      u.shieldGiven += amount;
-      b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount });
+      const given = giveShield(best, shieldAmount(u, best, a.amount), now);
+      u.shieldGiven += given;
+      b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount: given });
       addBuff(best, 'seal', 'shieldgate', scaledByPower(u, a.shieldgate), now + a.durationMs);
       return true;
     }
-    case 'turbo': {
-      for (const al of b.units) {
-        if (!al.alive || al.side !== u.side || dist(u.x, u.y, al.x, al.y) > a.radius + u.radius) continue;
-        addBuff(al, 'turbo', 'attackSpeed', scaledByPower(u, a.attackSpeedPm), now + a.durationMs);
-        addBuff(al, 'turbo', 'moveSpeed', scaledByPower(u, a.moveSpeedPm), now + a.durationMs);
+    case 'sparkScreen': {
+      for (const al of alliesInCircle(b, u, u.x, u.y, a.radius + u.radius)) {
+        const given = giveShield(al, shieldAmount(u, al, a.amount), now);
+        u.shieldGiven += given;
+        if (given > 0) b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: al.id, amount: given });
+        addBuff(al, 'spark', 'moveSpeed', scaledByPower(u, a.moveSpeedPm), now + a.durationMs);
       }
+      return true;
+    }
+    case 'strikeVulnerable': {
+      const t = abilityTarget(b, u, now);
+      if (!t) return false;
+      hits.push(mk(t, a.damage, { vuln: a.vulnStacks }));
+      return true;
+    }
+    case 'bladeSpin': {
+      const targets = enemiesInCircle(b, u, u.x, u.y, a.radius + u.radius);
+      if (targets.length === 0) return false;
+      for (const e of targets) hits.push(mk(e, a.damage, { leakage: true }));
+      return true;
+    }
+    case 'lockout': {
+      const t = abilityTarget(b, u, now);
+      if (!t) return false;
+      hits.push(mk(t, a.damage, { repairLockMs: a.repairLockMs, vuln: a.vulnStacks }));
+      return true;
+    }
+    case 'radioSilence': {
+      const t = abilityTarget(b, u, now);
+      if (!t) return false;
+      for (const e of enemiesInCircle(b, u, t.x, t.y, a.radius)) hits.push(mk(e, a.damage, { repairLockMs: a.repairLockMs }));
       return true;
     }
     case 'rootDown': {
       const t = byId(b, u.targetId);
       if (!t || edgeDist(u, t) > w.range + 1000) return false; // erst im Kampf
       u.rootedUntilMs = now + a.durationMs;
-      addBuff(u, 'root', 'wallShare', a.sharePm, now + a.durationMs);
-      addBuff(u, 'root', 'damageReduction', a.damageReductionPm, now + a.durationMs);
+      u.root = { mode: a.mode, sharePm: a.sharePm, stored: 0, byAttacker: new Map() };
+      u.windup = null;
+      // Provokation im Radius für die ganze Dauer der Fähigkeit
+      for (const e of enemiesInCircle(b, u, u.x, u.y, a.tauntRadius + u.radius)) {
+        applyTaunt(e, u, a.durationMs, now);
+        touch(e, u, now);
+      }
       return true;
     }
     case 'reelIn': {
@@ -1071,14 +1604,18 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
       // den Zug schon im selben Schritt (Reihenfolge-Vorteil einer Seite).
       deferred.push(() => {
         if (!target.alive) return;
-        target.x -= dx;
-        target.y -= dy;
-        target.windup = null; // verschoben → Neubewertung (5.6)
-        target.targetId = null;
+        displace(b, target, -dx, -dy, now);
         applyTaunt(target, u, a.tauntMs, now);
-        onDisplaced(b, target, now);
+        applyHold(u, target, now);
+        touch(target, u, now);
       });
       b.events.push({ t: 'pull', ms: now, sourceId: u.id, targetId: pick.id });
+      return true;
+    }
+    case 'thornWhip': {
+      const targets = enemiesInCircle(b, u, u.x, u.y, a.radius + u.radius);
+      if (targets.length === 0) return false;
+      for (const e of targets) hits.push(mk(e, a.damage, { vuln: a.vulnStacks, ...holdFx(u) }));
       return true;
     }
     case 'focalPoint': {
@@ -1090,48 +1627,152 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
       addBuff(u, 'focal', 'attackSpeed', a.attackSpeedPm, now + a.durationMs);
       return true;
     }
+    case 'sunStrike': {
+      // Sonnenschlag: verbraucht das ganze Aufheizen für einen schweren Strahl auf das Ziel mit der wenigsten Integrität
+      let t: Unit | null = null;
+      for (const e of b.units) {
+        if (!e.alive || e.side === u.side || !inReach(b, u, e)) continue;
+        if (!t || e.hp + e.sp < t.hp + t.sp || (e.hp + e.sp === t.hp + t.sp && e.id < t.id)) t = e;
+      }
+      if (!t) return false;
+      const heat = heatPm(u, null, now);
+      hits.push(mk(t, a.damage, {}, Math.trunc((heat * a.perHeatPm) / 1000)));
+      u.heatStartMs = now;
+      return true;
+    }
     case 'chain': {
       const t = byId(b, u.targetId);
       if (!t || edgeDist(u, t) > w.range) return false;
       const p = u.def.type.passive;
       let jumps = a.jumps;
       if (p.kind === 'conduction') {
-        const withStatus = b.units.filter((e) => e.alive && e.side !== u.side && (e.burnout || e.taunt || e.terraStacks > 0)).length;
+        const withStatus = b.units.filter((e) => e.alive && e.side !== u.side && hasStatus(e, now)).length;
         jumps += Math.min(p.maxExtra, withStatus * p.perStatus);
       }
-      const chain = [t];
-      let last = t;
-      for (let j = 0; j < jumps; j++) {
-        let next: Unit | null = null;
-        let nextKey: number[] | null = null;
-        for (const e of b.units) {
-          if (!e.alive || e.side === u.side || chain.includes(e) || edgeDist(last, e) > a.jumpRange) continue;
-          const key = [Math.trunc(edgeDist(last, e)), Math.trunc(edgeDist(u, e)), e.id];
-          if (!nextKey || lexLess(key, nextKey)) {
-            next = e;
-            nextKey = key;
-          }
-        }
-        if (!next) break;
-        chain.push(next);
-        last = next;
-      }
-      for (const e of chain) hits.push(mkHit(u, e, a.damage, w.damageType, 0, a.element, false, false));
+      const chain = chainFrom(b, u.side, t, jumps, a.jumpRange, u);
+      const ap = u.def.arcPassive;
+      const extra = ap.kind === 'charging' ? ap.extraBuildup : 0;
+      const el = w.element?.element ?? 'electro';
+      chain.forEach((e, i) => {
+        const h = mk(e, a.damage);
+        const load = (i === 0 ? a.firstBuildup : 0) + extra; // 100 nur auf dem ersten Ziel (S16)
+        if (el === 'fire') h.fire += load;
+        else if (el === 'terra') h.terra += load;
+        else h.electro += load;
+        hits.push(h);
+      });
       b.events.push({ t: 'chain', ms: now, attackerId: u.id, targetIds: chain.map((e) => e.id) });
       return true;
     }
-    case 'photosynthesis': {
-      const p = u.def.type.passive;
-      if (p.kind !== 'periodicRepair') return false;
-      return periodicRepair(b, u, Math.trunc((p.amount * a.multiplierPm) / 1000), now);
+    case 'sowing':
+    case 'burstHeal': {
+      // Mittelpunkt: Verbündeter mit dem geringsten Leben in % in Reichweite (sonst Chlora selbst)
+      let c: Unit = u;
+      for (const al of b.units) {
+        if (!al.alive || al.side !== u.side || edgeDist(u, al) > w.range) continue;
+        if (hpPm(al) < hpPm(c)) c = al;
+      }
+      const mult = trefoilMult(u);
+      if (a.kind === 'sowing') {
+        b.zones.push({
+          ownerId: u.id,
+          side: u.side,
+          x: c.x,
+          y: c.y,
+          radius: a.radius,
+          untilMs: now + a.durationMs,
+          nextTickMs: now + a.tickMs,
+          tickMs: a.tickMs,
+          amount: scaledByPower(u, a.amount) * mult,
+        });
+      } else {
+        for (const al of alliesInCircle(b, u, c.x, c.y, a.radius)) {
+          const done = repair(al, scaledByPower(u, a.amount) * mult, now);
+          u.repairDone += done;
+          if (done > 0) b.events.push({ t: 'repair', ms: now, sourceId: u.id, targetId: al.id, amount: done });
+        }
+      }
+      return true;
     }
-    case 'bloom': {
-      const p = u.def.type.passive;
-      if (p.kind !== 'pulseCharge') return false;
-      chargePulses(b, u, p);
+    case 'wither': {
+      const t = abilityTarget(b, u, now);
+      if (!t) return false;
+      hits.push(mk(t, a.damage, { pulseTakePm: a.pulseTakePm, repairLockMs: a.repairLockMs }));
+      return true;
+    }
+    case 'pulsate': {
+      // Verbündete im Radius (ohne Bloom): +50 % Puls und +50 % Power; Bloom nur über Teamgeist
+      let others = 0;
+      for (const al of alliesInCircle(b, u, u.x, u.y, a.radius + u.radius)) {
+        if (al.id === u.id) continue;
+        others++;
+        addPulse(b, al, Math.trunc((pulseMax(al.weapon) * scaledByPower(u, a.pulsePm)) / 1000), now);
+        addBuff(al, 'pulsate', 'power', scaledByPower(u, a.powerPm), now + a.durationMs);
+      }
+      const ts = teamSpiritPm(u);
+      if (ts > 0 && others > 0) {
+        const pulsePm = Math.trunc((scaledByPower(u, a.pulsePm) * ts) / 1000);
+        u.pulseAfterCast = Math.trunc((pulseMax(w) * pulsePm) / 1000);
+        addBuff(u, 'pulsate', 'power', Math.trunc((scaledByPower(u, a.powerPm) * ts) / 1000), now + a.durationMs);
+      }
+      return true;
+    }
+    case 'infest': {
+      const t = abilityTarget(b, u, now);
+      if (!t) return false;
+      hits.push(mk(t, a.damage, { emp: true }));
+      return true;
+    }
+    case 'mildew': {
+      const t = abilityTarget(b, u, now);
+      if (!t) return false;
+      for (const e of enemiesInCircle(b, u, t.x, t.y, a.radius)) hits.push(mk(e, a.damage, { purge: true }));
       return true;
     }
   }
+}
+
+/** Dreiblatt (Chlora): jede dritte Fähigkeit wirkt doppelt. abilityCasts zählt erst nach dem Einsatz hoch. */
+function trefoilMult(u: Unit): number {
+  const p = u.def.arcPassive;
+  return p.kind === 'trefoil' && (u.abilityCasts + 1) % p.every === 0 ? 2 : 1;
+}
+
+/** Kette nach der Regel für springenden Schaden (5.4): nächster am zuletzt Getroffenen, dann am Angreifer. */
+function chainFrom(b: Battle, sourceSide: Side, start: Unit, jumps: number, range: number, origin: { x: number; y: number }): Unit[] {
+  const chain = [start];
+  let last = start;
+  for (let j = 0; j < jumps; j++) {
+    let next: Unit | null = null;
+    let nextKey: number[] | null = null;
+    for (const e of b.units) {
+      if (!e.alive || e.side === sourceSide || chain.includes(e) || edgeDist(last, e) > range) continue;
+      const key = [Math.trunc(edgeDist(last, e)), Math.trunc(dist(origin.x, origin.y, e.x, e.y)), e.id];
+      if (!nextKey || lexLess(key, nextKey)) {
+        next = e;
+        nextKey = key;
+      }
+    }
+    if (!next) break;
+    chain.push(next);
+    last = next;
+  }
+  return chain;
+}
+
+/** Trägt der ARC einen Statuseffekt (Leitung, Conduit)? */
+function hasStatus(e: Unit, now: number): boolean {
+  return (
+    !!e.burnout ||
+    e.terraStacks > 0 ||
+    e.overloadStacks > 0 ||
+    !!e.vuln ||
+    !!e.corrosion ||
+    !!e.leakage ||
+    empActive(e, now) ||
+    repairBlocked(e, now) ||
+    e.brokenUntilMs > now
+  );
 }
 
 function applyTaunt(t: Unit, by: Unit, ms: number, now: number): void {
@@ -1141,98 +1782,51 @@ function applyTaunt(t: Unit, by: Unit, ms: number, now: number): void {
   t.windup = null;
 }
 
-/** Medic: repariert den Verbündeten mit dem niedrigsten Leben in %; Überschuss wird Schild. */
-function periodicRepair(b: Battle, u: Unit, amount: number, now: number): boolean {
-  let best: Unit | null = null;
-  for (const al of b.units) {
-    if (!al.alive || al.hp <= 0 || al.side !== u.side) continue;
-    if (!best || hpPm(al) < hpPm(best)) best = al;
-  }
-  if (!best) return false;
-  const total = scaledByPower(u, amount) * 1000;
-  const heal = Math.min(total, best.maxHp * 1000 - best.hp);
-  best.hp += heal;
-  const over = total - heal;
-  if (over > 0) giveShield(best, Math.trunc(over / 1000));
-  u.repairDone += Math.trunc(heal / 1000);
-  u.shieldGiven += Math.trunc(over / 1000);
-  b.events.push({ t: 'repair', ms: now, sourceId: u.id, targetId: best.id, amount: Math.trunc(total / 1000) });
-  return true;
+/** Festhalten: Puls steht still; ein neuer Treffer setzt die Dauer zurück, stapelt nicht. */
+function applyHold(src: Unit, t: Unit, now: number): void {
+  const p = src.def.arcPassive;
+  if (p.kind === 'holdFast') t.pulseHoldUntilMs = now + p.ms;
 }
 
-/** Pulsar: lädt die Pulse von Verbündeten im Radius (sich selbst eingeschlossen). */
-function chargePulses(b: Battle, u: Unit, p: Extract<PassiveDef, { kind: 'pulseCharge' }>): void {
-  for (const al of b.units) {
-    if (!al.alive || al.side !== u.side || dist(u.x, u.y, al.x, al.y) > p.radius + u.radius || al.abilityReady) continue;
-    const pulse = al.def.weapon.pulse;
-    if (pulse.kind === 'attack') {
-      if (b.ms < al.abilityAnimUntilMs) continue;
-      al.pulseCount += p.attack;
-      if (al.pulseCount >= pulse.n) {
-        al.pulseCount = 0;
-        al.abilityReady = true;
-      }
-    } else if (pulse.kind === 'time') {
-      al.pulseTimerMs -= p.timeMs;
-      if (al.pulseTimerMs <= 0) al.abilityReady = true;
-    } else if (b.ms >= al.abilityAnimUntilMs) {
-      al.pulseCharge += p.combat;
-      if (al.pulseCharge >= pulse.trigger) {
-        al.pulseCharge = 0;
-        al.abilityReady = true;
-      }
-    }
+/** Bloom: lädt die Pulse von Verbündeten im Radius (sich selbst eingeschlossen; Teamgeist: selbst ×1,5). */
+function chargePulses(b: Battle, u: Unit, now: number): void {
+  const p = u.def.arcPassive;
+  if (p.kind !== 'pulseCharge') return;
+  const amountFor = (al: Unit) => {
+    const pulse = al.weapon.pulse;
+    const raw = pulse.kind === 'attack' ? p.attack * 1000 : pulse.kind === 'time' ? p.timeMs : p.combat * 1000;
+    return scaledByPower(u, raw);
+  };
+  const list = alliesInCircle(b, u, u.x, u.y, p.radius + u.radius);
+  const others = list.filter((al) => al.id !== u.id).length;
+  for (const al of list) {
+    let v = amountFor(al);
+    if (al.id === u.id && others > 0) v += Math.trunc((v * teamSpiritPm(u)) / 1000);
+    addPulse(b, al, v, now);
   }
 }
 
-function giveShield(u: Unit, amount: number): void {
-  const cap = u.maxSp * (1000 + OVERSHIELD_PM);
-  u.sp = Math.min(cap, u.sp + amount * 1000);
-}
-
-function mkHit(
-  a: Unit,
-  t: Unit,
-  damage: number,
-  damageType: DamageType,
-  boostPm: number,
-  elem: ElementDef | undefined,
-  perfect: boolean,
-  isBasic: boolean,
-  tauntMs = 0,
-): Hit {
-  const w = a.def.weapon;
+function mkHit(a: Unit, t: Unit, damage: number, damageType: DamageType, boostPm: number, elem: { element: string; power: number } | undefined, isBasic: boolean, fx: HitFx = {}, perfectPm = 0): Hit {
+  const w = a.weapon;
   return {
     attacker: a,
     target: t,
     damage,
     damageType,
     boostPm,
+    perfectPm,
     penetration: isBasic ? (w.penetration ?? 0) : 0,
     shieldbreaker: isBasic ? (w.shieldbreaker ?? 0) : 0,
     fire: elem?.element === 'fire' ? elem.power : 0,
     terra: elem?.element === 'terra' ? elem.power : 0,
-    perfect,
+    electro: elem?.element === 'electro' ? elem.power : 0,
     isBasic,
-    tauntMs,
+    fx,
   };
 }
 
-/** Alle Gegner in einer Linie ab dem Angreifer (Lancer). */
-function lineHits(
-  b: Battle,
-  u: Unit,
-  dx: number,
-  dy: number,
-  range: number,
-  width: number,
-  damage: number,
-  w: WeaponDef,
-  isBasic: boolean,
-  perfect: boolean,
-  hits: Hit[],
-  perfectCount = 0,
-): number {
+/** Alle Gegner in einer Linie ab dem Angreifer (Lancer). Bündelung: +10 % je weiterem Ziel. */
+function lineHits(b: Battle, u: Unit, dx: number, dy: number, range: number, width: number, damage: number, isBasic: boolean, perfectCount: number, hits: Hit[], fx: HitFx = {}): number {
   const len = Math.sqrt(dx * dx + dy * dy) || 1;
   const reach = range + u.radius;
   const victims: { e: Unit; along: number }[] = [];
@@ -1246,14 +1840,65 @@ function lineHits(
     if (perp <= width / 2 + e.radius) victims.push({ e, along: Math.trunc(along) });
   }
   victims.sort((p, q) => p.along - q.along || p.e.id - q.e.id);
+  pushAreaHits(u, victims.map((v) => v.e), damage, isBasic, perfectCount, hits, fx);
+  return victims.length;
+}
+
+/** Alle Gegner in einem Kegel vor dem Angreifer (Plasmabrenner, Brennfächer). */
+function coneHits(b: Battle, u: Unit, dx: number, dy: number, range: number, angleDeg: number, damage: number, isBasic: boolean, perfectCount: number, hits: Hit[], fx: HitFx = {}): number {
+  const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  const cosHalf = Math.cos(((angleDeg / 2) * Math.PI) / 180);
+  const victims: { e: Unit; d: number }[] = [];
+  for (const e of b.units) {
+    if (!e.alive || e.side === u.side) continue;
+    const ed = edgeDist(u, e);
+    if (ed > range) continue;
+    const rx = e.x - u.x;
+    const ry = e.y - u.y;
+    const rl = Math.sqrt(rx * rx + ry * ry) || 1;
+    const cos = (rx * dx + ry * dy) / (rl * len);
+    // Kegel mit Rand: ein ARC zählt, wenn sein Kollisionskreis den Kegel berührt
+    const slack = Math.min(1, e.radius / rl);
+    if (cos + slack < cosHalf && ed > 0) continue;
+    victims.push({ e, d: Math.trunc(ed) });
+  }
+  victims.sort((p, q) => p.d - q.d || p.e.id - q.e.id);
+  pushAreaHits(u, victims.map((v) => v.e), damage, isBasic, perfectCount, hits, fx);
+  return victims.length;
+}
+
+function pushAreaHits(u: Unit, victims: Unit[], damage: number, isBasic: boolean, perfectCount: number, hits: Hit[], fx: HitFx): void {
   const p = u.def.type.passive;
   const focus = p.kind === 'focusing' ? Math.min(p.maxPm, p.perExtraPm * Math.max(0, victims.length - 1)) : 0;
-  for (const { e } of victims) {
-    hits.push(
-      mkHit(u, e, damage, w.damageType, focus + perfectCount * 1000, w.element, perfect, isBasic),
-    );
+  const elem = u.weapon.element; // auch Fähigkeits-Ticks (Dauerschnitt) legen die Belastung der Waffe an (Werteblatt)
+  for (const e of victims) hits.push(mkHit(u, e, damage, u.weapon.damageType, focus, elem, isBasic, { ...fx }, perfectCount * 1000));
+}
+
+/** Distelknospen platzen: Schaden + Terra-Belastung an alle Gegner im Radius. */
+function phaseBuds(b: Battle, now: number, hits: Hit[]): void {
+  if (b.buds.length === 0) return;
+  const due = b.buds.filter((x) => x.atMs <= now);
+  b.buds = b.buds.filter((x) => x.atMs > now);
+  for (const bud of due) {
+    const owner = b.units[bud.ownerId]!;
+    const p = owner.def.arcPassive;
+    if (p.kind !== 'thistleBud') continue;
+    b.events.push({ t: 'bud', ms: now, ownerId: owner.id, x: bud.x, y: bud.y, burst: true });
+    for (const e of b.units) {
+      if (!e.alive || e.side === bud.side || dist(bud.x, bud.y, e.x, e.y) > p.radius + e.radius) continue;
+      const h = mkHit(owner, e, p.damage, owner.weapon.damageType, 0, undefined, false);
+      h.terra = p.terra;
+      hits.push(h);
+    }
   }
-  return victims.length;
+}
+
+function spawnBud(b: Battle, ownerId: number, x: number, y: number, now: number): void {
+  const owner = b.units[ownerId];
+  const p = owner?.def.arcPassive;
+  if (!owner || p?.kind !== 'thistleBud') return;
+  b.buds.push({ ownerId, side: owner.side, x, y, atMs: now + p.delayMs });
+  b.events.push({ t: 'bud', ms: now, ownerId, x, y, burst: false });
 }
 
 function phaseImpacts(b: Battle, now: number, hits: Hit[]): void {
@@ -1262,42 +1907,97 @@ function phaseImpacts(b: Battle, now: number, hits: Hit[]): void {
   b.impacts = b.impacts.filter((i) => i.atMs > now);
   for (const imp of due) {
     const a = b.units[imp.attackerId]!;
-    const w = a.def.weapon;
+    const w = a.weapon;
     const pc = imp.perfectCount;
     let n = 0;
+    if (imp.heal !== undefined) {
+      // Heilschuss: kinetisch → Reparatur, Energie → Schildgabe (Überschuss Overshield)
+      const t = byId(b, imp.targetId);
+      if (!t) continue;
+      if (w.damageType === 'energy') {
+        const given = giveShield(t, shieldAmount(a, t, imp.heal), now);
+        a.shieldGiven += given;
+        if (given > 0) b.events.push({ t: 'shield', ms: now, sourceId: a.id, targetId: t.id, amount: given });
+      } else {
+        const done = repair(t, imp.heal, now);
+        a.repairDone += done;
+        if (done > 0) b.events.push({ t: 'repair', ms: now, sourceId: a.id, targetId: t.id, amount: done });
+      }
+      // zählt als Angriff (Attackpuls) bzw. eigener Treffer (Combatpuls)
+      if (w.pulse.kind === 'attack') addPulse(b, a, 1000, now);
+      else if (w.pulse.kind === 'combat') addPulse(b, a, w.pulse.perHitDealt * 1000, now);
+      continue;
+    }
     if (w.shape.kind === 'line') {
       // Einmal geschossen, trifft der Schuss – auch wenn der Schütze inzwischen zerstört ist.
-      n = lineHits(b, a, imp.dirX, imp.dirY, w.range, w.shape.width, w.damage, w, true, pc > 0, hits, pc);
+      n = lineHits(b, a, imp.dirX, imp.dirY, w.range, w.shape.width, w.damage, true, pc, hits);
+    } else if (w.shape.kind === 'cone') {
+      n = coneHits(b, a, imp.dirX, imp.dirY, w.range, w.shape.angleDeg, w.damage, true, pc, hits);
+    } else if (w.shape.kind === 'circle') {
+      // Flächenschaden um den Einschlag (Mörser explodiert auch, wenn das Ziel tot ist)
+      const t = b.units[imp.targetId]!;
+      const victims = enemiesInCircle(b, a, t.x, t.y, w.shape.radius);
+      for (const e of victims) hits.push(mkHit(a, e, w.damage, w.damageType, 0, w.element, true, {}, pc * 1000));
+      n = victims.length;
     } else {
       const t = byId(b, imp.targetId);
       if (!t) continue; // Ziel tot → verpufft
       const k = w.hitsPerAttack ?? 1;
-      for (let i = 0; i < k; i++) {
-        hits.push(mkHit(a, t, w.damage, w.damageType, pc * 1000, w.element, pc > 0, true));
-      }
+      for (let i = 0; i < k; i++) hits.push(mkHit(a, t, w.damage, w.damageType, 0, w.element, true, {}, pc * 1000));
       n = 1;
     }
     // Attackpuls zählt Angriffe, die mindestens ein Ziel treffen
-    if (n > 0 && w.pulse.kind === 'attack' && a.alive && !a.abilityReady && now >= a.abilityAnimUntilMs) {
-      a.pulseCount++;
-      if (a.pulseCount >= w.pulse.n) {
-        a.pulseCount = 0;
-        a.abilityReady = true;
-      }
-    }
+    if (n > 0 && !imp.noPulse && w.pulse.kind === 'attack') addPulse(b, a, 1000, now);
   }
 }
 
 // ---------- Schaden (5.4) ----------
+
+/** Aufheizen (Heliostat) in Promille; target null = unabhängig vom Ziel (Brennglas, Sonnenschlag). */
+function heatPm(u: Unit, target: Unit | null, now: number): number {
+  const p = u.def.type.passive;
+  if (p.kind !== 'heatUp' || u.heatTargetId === null) return 0;
+  if (target && !u.weapon.keepHeat && u.heatTargetId !== target.id) return 0;
+  return Math.min(p.maxPm, p.perSecondPm * Math.trunc((now - u.heatStartMs) / 1000));
+}
+
+function heatMax(u: Unit): number {
+  const p = u.def.type.passive;
+  return p.kind === 'heatUp' ? p.maxPm : Infinity;
+}
+
+/** Lastverteilung (Molok): Verstärkung für Molok und seinen nächsten Verbündeten (≤ range), je Verhärtungs-Stapel. */
+function loadSharingPm(b: Battle, a: Unit): number {
+  let best = 0;
+  for (const m of b.units) {
+    const lp = m.def.arcPassive;
+    const hp = m.def.type.passive;
+    if (!m.alive || m.side !== a.side || lp.kind !== 'loadSharing' || hp.kind !== 'hardening' || m.hardeningPm <= 0) continue;
+    let ok = m.id === a.id;
+    if (!ok) {
+      let near: Unit | null = null;
+      let nearD = Infinity;
+      for (const o of b.units) {
+        if (!o.alive || o.side !== m.side || o.id === m.id) continue;
+        const d = edgeDist(m, o);
+        if (d < nearD || (d === nearD && near !== null && o.id < near.id)) {
+          near = o;
+          nearD = d;
+        }
+      }
+      ok = near?.id === a.id && nearD <= lp.range;
+    }
+    if (ok) best = Math.max(best, Math.trunc((lp.maxBoostPm * m.hardeningPm) / hp.maxPm));
+  }
+  return best;
+}
 
 function damageBoostPm(b: Battle, h: Hit, now: number): number {
   let boost = h.boostPm;
   const a = h.attacker;
   const p = a.def.type.passive;
   if (p.kind === 'bloodrush') boost += Math.trunc((p.maxDamagePm * missingHpPm(a)) / 1000);
-  if (p.kind === 'heatUp' && a.heatTargetId === h.target.id) {
-    boost += Math.min(p.maxPm, p.perSecondPm * Math.trunc((now - a.heatStartMs) / 1000));
-  }
+  boost += heatPm(a, h.target, now);
   if (h.fire > 0 && h.target.burnout) boost += BURNOUT_FIRE_BOOST_PM;
   // Warden-Bindung: Partner trifft Ziele, die den Warden angreifen (nur der stärkste wirkt)
   let bind = 0;
@@ -1306,7 +2006,15 @@ function damageBoostPm(b: Battle, h: Hit, now: number): number {
     if (!w.alive || w.side !== a.side || wp.kind !== 'binding' || w.bindPartnerId !== a.id) continue;
     if (h.target.targetId === w.id) bind = Math.max(bind, scaledByPower(w, wp.boostPm));
   }
-  return boost + bind;
+  boost += bind;
+  if (h.damageType === 'kinetic') {
+    boost += loadSharingPm(b, a);
+    const ap = a.def.arcPassive;
+    if (ap.kind === 'hedgeSniper') boost += hedgeStacks(a, now) * ap.kineticPm;
+  }
+  // Verwundbar: +10 % erlittener Schaden je Stapel, additiv zu den Verstärkungen
+  if (h.target.vuln) boost += h.target.vuln.stacks * VULN_PM_PER_STACK;
+  return boost;
 }
 
 interface Defense {
@@ -1351,16 +2059,26 @@ function shieldWallFor(b: Battle, t: Unit): { wall: Unit; share: number } | null
     const p = w.def.type.passive;
     if (!w.alive || w.hp <= 0 || w.side !== t.side || w.id === t.id || p.kind !== 'shieldWall') continue;
     if (dist(w.x, w.y, t.x, t.y) > p.radius + w.radius + t.radius) continue;
-    const share = Math.max(p.sharePm, maxBuff(w, 'wallShare'));
-    if (!best || share > best.share) best = { wall: w, share };
+    if (!best || p.sharePm > best.share) best = { wall: w, share: p.sharePm };
   }
   return best;
 }
 
-function maxBuff(u: Unit, stat: StatKey): number {
-  let m = 0;
-  for (const x of u.buffs) if (x.stat === stat && x.value > m) m = x.value;
-  return m;
+/** Wurzelnetz (Baobab): während seiner Fähigkeit gehen Normalangriffe auf Verbündete im Radius auf ihn. */
+function rootNetFor(b: Battle, t: Unit, now: number): Unit | null {
+  let best: Unit | null = null;
+  for (const w of b.units) {
+    const p = w.def.arcPassive;
+    if (!w.alive || w.hp <= 0 || w.side !== t.side || w.id === t.id || p.kind !== 'rootNet' || !w.root || w.rootedUntilMs <= now) continue;
+    if (dist(w.x, w.y, t.x, t.y) > p.radius + w.radius + t.radius) continue;
+    if (!best || w.id < best.id) best = w;
+  }
+  return best;
+}
+
+function armorOf(u: Unit, now: number): number {
+  if (u.brokenUntilMs > now) return 0; // Gebrochen: Rüstung 0, Rüstungs-Buffs wirken nicht
+  return Math.max(0, u.stats.armor - (u.corrosion ? u.corrosion.stacks * CORROSION_PER_STACK : 0));
 }
 
 /** Wendet alle Treffer an (Momentaufnahme: Werte vom Schrittbeginn). Liefert Treffer je Ziel. */
@@ -1370,19 +2088,35 @@ function applyHits(b: Battle, now: number, hits: Hit[]): Map<number, number> {
   for (const u of b.units) {
     if (!u.alive) continue;
     snap.set(u.id, {
-      armor: u.brokenUntilMs > now ? 0 : u.stats.armor, // Gebrochen: Rüstung 0
+      armor: armorOf(u, now),
       shieldgate: Math.min(CAP_SHIELDGATE, buffSum(u, 'shieldgate')),
       dr: Math.min(CAP_DR_PM, u.hardeningPm + buffSum(u, 'damageReduction')),
     });
+  }
+  // Wurzelnetz: umgeleitete Normalangriffe treffen Baobab gegen seine Abwehr, als hätte man ihn direkt angegriffen
+  for (const h of hits) {
+    if (!h.isBasic) continue;
+    const net = rootNetFor(b, h.target, now);
+    if (net) {
+      b.events.push({ t: 'redirect', ms: now, fromId: h.target.id, toId: net.id, amount: 0 });
+      h.target = net;
+    }
   }
   const boosts = hits.map((h) => damageBoostPm(b, h, now));
   hits.forEach((h, i) => {
     const t = h.target;
     const d = snap.get(t.id);
-    if (!d) return;
+    if (!d || h.damage <= 0) return;
+    const pow = powerOf(h.attacker);
     // 1. Rohschaden in Milli: Schaden × Power(‰) × (1 + Verstärkungen)
-    let raw = Math.trunc((h.damage * h.attacker.stats.power * (1000 + boosts[i]!)) / 1000);
-    if (b.damagePm !== 1000) raw = Math.trunc((raw * b.damagePm) / 1000);
+    let raw = Math.trunc((h.damage * pow * (1000 + boosts[i]! + h.perfectPm)) / 1000);
+    let rawNp = Math.trunc((h.damage * pow * (1000 + boosts[i]!)) / 1000);
+    if (b.damagePm !== 1000) {
+      raw = Math.trunc((raw * b.damagePm) / 1000);
+      rawNp = Math.trunc((rawNp * b.damagePm) / 1000);
+    }
+    h.rawNoPerfect = Math.max(0, rawNp);
+    raw = Math.max(0, raw);
     // Schutzwall: Anteil geht auf die Bastion (umgeleiteter Schaden ist kein Treffer, 5.5)
     const wall = shieldWallFor(b, t);
     if (wall) {
@@ -1393,16 +2127,81 @@ function applyHits(b: Battle, now: number, hits: Hit[]): Map<number, number> {
         const r = dealRaw(wall.wall, moved, h.damageType, h.penetration, h.shieldbreaker, wd);
         wall.wall.lastDamageMs = now;
         h.attacker.damageDealt += r.sd + r.hd;
+        touch(wall.wall, h.attacker, now, r.sd + r.hd);
+        storeRoot(wall.wall, h.attacker, r.sd + r.hd);
         b.events.push({ t: 'redirect', ms: now, fromId: t.id, toId: wall.wall.id, amount: r.sd + r.hd });
       }
     }
     const { sd, hd } = dealRaw(t, raw, h.damageType, h.penetration, h.shieldbreaker, d);
     t.lastDamageMs = now;
     h.attacker.damageDealt += sd + hd;
+    touch(t, h.attacker, now, sd + hd);
+    storeRoot(t, h.attacker, sd + hd);
     taken.set(t.id, (taken.get(t.id) ?? 0) + 1);
-    b.events.push({ t: 'hit', ms: now, attackerId: h.attacker.id, targetId: t.id, shield: sd, hp: hd, perfect: h.perfect });
+    b.events.push({ t: 'hit', ms: now, attackerId: h.attacker.id, targetId: t.id, shield: sd, hp: hd, perfect: h.perfectPm > 0 });
   });
   return taken;
+}
+
+/** Wurzeln schlagen speichert erlittenen Schaden (gesamt und je Angreifer). */
+function storeRoot(t: Unit, a: Unit | null, points: number): void {
+  if (!t.root || points <= 0) return;
+  t.root.stored += points * 1000;
+  if (a && a.side !== t.side) t.root.byAttacker.set(a.id, (t.root.byAttacker.get(a.id) ?? 0) + points * 1000);
+}
+
+const isSuppressor = (u: Unit) => u.def.type.passive.kind === 'aftermath';
+
+function applyVuln(t: Unit, a: Unit, n: number, now: number, untilMs = now + VULN_MS): void {
+  const v = t.vuln ?? { stacks: 0, untilMs, supStacks: 0, supOwnerId: -1 };
+  v.stacks = Math.min(VULN_MAX, v.stacks + n);
+  v.untilMs = Math.max(v.untilMs, untilMs); // ein neuer Stapel erneuert alle
+  if (isSuppressor(a)) {
+    v.supStacks = Math.min(v.stacks, v.supStacks + n);
+    v.supOwnerId = a.id;
+  }
+  t.vuln = v;
+}
+
+function applyRepairLock(t: Unit, a: Unit, ms: number, now: number): void {
+  const until = now + ms;
+  if (!t.repairLock || t.repairLock.untilMs < until) t.repairLock = { untilMs: until, ownerId: a.id };
+}
+
+function applyEmp(b: Battle, t: Unit, a: Unit, now: number, ms = EMP_MS, drain = true): void {
+  if (drain) {
+    // Abzug ist kein Schaden (kein Verwundbar, kein Überlauf, kein Kill), setzt aber die Regenerations-Verzögerung zurück
+    const loss = Math.max(Math.trunc((t.maxSp * EMP_LOSS_PM) / 1000), EMP_LOSS_MIN) * 1000;
+    t.sp = Math.max(0, t.sp - loss);
+    t.lastDamageMs = now;
+  }
+  t.emp = { untilMs: now + ms, ownerId: a.id };
+  void b;
+}
+
+function applyCorrosion(b: Battle, t: Unit, n: number, now: number): void {
+  const c = t.corrosion ?? { stacks: 0, lastMs: now };
+  c.stacks = Math.min(CORROSION_MAX, c.stacks + n);
+  c.lastMs = now;
+  t.corrosion = c;
+  // Korrosion hat die Rüstung aufgebraucht → Gebrochen (verbraucht am Ende die Stapel)
+  if (t.brokenUntilMs <= now && t.stats.armor - c.stacks * CORROSION_PER_STACK <= 0) {
+    t.brokenUntilMs = now + BROKEN_MS;
+    t.brokenFromCorrosion = true;
+    b.events.push({ t: 'broken', ms: now, targetId: t.id });
+  }
+}
+
+function addElectro(t: Unit, owner: Unit, amount: number, now: number): void {
+  if (amount <= 0 || !t.alive) return;
+  t.electroBuildup += amount;
+  t.electroBuildupLastMs = now;
+  while (t.electroBuildup >= 100) {
+    t.electroBuildup -= 100;
+    t.overloadStacks++;
+    t.overloadUntilMs = now + OVERLOAD_STACK_MS;
+    t.overloadOwnerId = owner.id;
+  }
 }
 
 function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
@@ -1410,30 +2209,22 @@ function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
     const a = h.attacker;
     const t = h.target;
     // Combatpuls: eigener Treffer +x, erlittener Treffer +y
-    const pa = a.def.weapon.pulse;
-    if (pa.kind === 'combat' && a.alive && !a.abilityReady && now >= a.abilityAnimUntilMs) {
-      a.pulseCharge += pa.perHitDealt;
-      if (a.pulseCharge >= pa.trigger) {
-        a.pulseCharge = 0;
-        a.abilityReady = true;
-      }
-    }
+    const pa = a.weapon.pulse;
+    if (pa.kind === 'combat') addPulse(b, a, pa.perHitDealt * 1000, now);
     if (t.hp <= 0) continue; // Effekte auf das tote Ziel lösen nicht aus
-    const pt = t.def.weapon.pulse;
-    if (pt.kind === 'combat' && !t.abilityReady && now >= t.abilityAnimUntilMs) {
-      t.pulseCharge += pt.perHitTaken;
-      if (t.pulseCharge >= pt.trigger) {
-        t.pulseCharge = 0;
-        t.abilityReady = true;
-      }
-    }
+    const pt = t.weapon.pulse;
+    if (pt.kind === 'combat') addPulse(b, t, pt.perHitTaken * 1000, now);
     const tp = t.def.type.passive;
     if (tp.kind === 'hardening') {
       t.hardeningPm = Math.min(tp.maxPm, t.hardeningPm + tp.perHitPm);
       t.hardeningLastHitMs = now;
     }
-    if (h.fire > 0) {
-      t.fireBuildup += h.fire;
+    let fire = h.fire;
+    const ap = a.def.arcPassive;
+    // Glutkern (Zenith): voll aufgeheizt → doppelte Feuer-Belastung
+    if (fire > 0 && ap.kind === 'emberCore' && heatPm(a, t, now) >= heatMax(a)) fire = Math.trunc((fire * ap.multiplierPm) / 1000);
+    if (fire > 0) {
+      t.fireBuildup += fire;
       t.fireBuildupLastMs = now;
       while (t.fireBuildup >= 100) {
         t.fireBuildup -= 100;
@@ -1452,13 +2243,36 @@ function applyHitEffects(b: Battle, now: number, hits: Hit[]): void {
         if (t.terraStacks >= TERRA_STACKS_FOR_QUAKE) quake(b, now, t, a);
       }
     }
-    if (h.tauntMs > 0) applyTaunt(t, a, h.tauntMs, now);
+    addElectro(t, a, h.electro, now);
+    const fx = h.fx;
+    if (fx.tauntMs) applyTaunt(t, a, fx.tauntMs, now);
+    if (fx.vuln) applyVuln(t, a, fx.vuln, now);
+    if (fx.repairLockMs) applyRepairLock(t, a, fx.repairLockMs, now);
+    if (fx.emp) applyEmp(b, t, a, now);
+    if (fx.hold) applyHold(a, t, now);
+    if (fx.corrosion) applyCorrosion(b, t, fx.corrosion, now);
+    if (fx.pulseTakePm) takePulse(t, fx.pulseTakePm);
+    if (fx.leakage && h.rawNoPerfect) {
+      // Leakage: 50 % des Rohschadens (mit Verstärkungen, ohne Volltreffer) in einen gemeinsamen Vorrat, Dauer zurück auf 3 s
+      const add = Math.trunc((h.rawNoPerfect * LEAKAGE_SHARE_PM) / 1000);
+      const l = t.leakage ?? { poolMilli: 0, untilMs: now, nextTickMs: now + LEAKAGE_TICK_MS, ownerId: a.id };
+      l.poolMilli += add;
+      l.untilMs = now + LEAKAGE_MS;
+      l.ownerId = a.id;
+      t.leakage = l;
+    }
+    if (fx.purge && t.buffs.length > 0) {
+      // Buffs entfernen: alle zeitlich begrenzten Buffs; Auren, Passiven und Schild bleiben
+      const count = t.buffs.length;
+      t.buffs = [];
+      b.events.push({ t: 'purge', ms: now, sourceId: a.id, targetId: t.id, count });
+    }
   }
 }
 
 /**
  * Terra-Beben: 8 % des max. Lebens als Statusschaden direkt aufs Leben (am Schild vorbei), dazu
- * Erschütterung; verbraucht Stapel und Belastung, danach 5 s immun.
+ * Erschütterung (bricht alles ab und stößt ½ Feld vom Auslöser weg); verbraucht Stapel und Belastung, danach 5 s immun.
  */
 function quake(b: Battle, now: number, t: Unit, src: Unit): void {
   t.terraStacks = 0;
@@ -1466,12 +2280,15 @@ function quake(b: Battle, now: number, t: Unit, src: Unit): void {
   t.quakeImmuneUntilMs = now + TERRA_IMMUNE_MS;
   statusDamage(b, now, t, Math.trunc((t.maxHp * 1000 * TERRA_QUAKE_PM) / 1000), src, 'quake', true);
   stagger(b, now, t);
+  const d = dist(src.x, src.y, t.x, t.y);
+  if (d > 0 && t.hp > 0) displace(b, t, Math.trunc(((t.x - src.x) * TERRA_PUSH) / d), Math.trunc(((t.y - src.y) * TERRA_PUSH) / d), now);
 }
 
 /** Erschütterung: bricht alles ab, was gerade läuft – Ausholen, Strahl, Fähigkeits-Animation, Sprung. */
 function stagger(b: Battle, now: number, t: Unit): void {
   t.windup = null;
   t.channel = null;
+  t.burst = null;
   t.attackProgress = 0;
   t.pounce = null;
   if (t.abilityAnimUntilMs > now) t.abilityAnimUntilMs = now;
@@ -1482,14 +2299,20 @@ function stagger(b: Battle, now: number, t: Unit): void {
 
 function statusDamage(b: Battle, now: number, t: Unit, amountMilli: number, src: Unit | null, kind: StatusDamageKind, pierce = false): void {
   let rest = b.damagePm === 1000 ? amountMilli : Math.trunc((amountMilli * b.damagePm) / 1000);
+  if (t.vuln) rest = Math.trunc((rest * (1000 + t.vuln.stacks * VULN_PM_PER_STACK)) / 1000); // Verwundbar gilt für jeden Schaden
   const s = pierce ? 0 : Math.min(t.sp, rest);
   t.sp -= s;
   rest -= s;
   t.hp -= rest;
   t.lastDamageMs = now;
-  if (src) src.statusDamageDealt += Math.trunc(amountMilli / 1000);
-  if (src) src.damageDealt += Math.trunc(amountMilli / 1000);
-  b.events.push({ t: 'status', ms: now, targetId: t.id, amount: Math.trunc(amountMilli / 1000), kind });
+  const pts = Math.trunc((s + rest) / 1000);
+  if (src) {
+    src.statusDamageDealt += pts;
+    src.damageDealt += pts;
+    touch(t, src, now, pts);
+  }
+  storeRoot(t, null, pts);
+  b.events.push({ t: 'status', ms: now, targetId: t.id, amount: pts, kind });
 }
 
 function phaseStatuses(b: Battle, now: number, _taken: Map<number, number>): void {
@@ -1497,11 +2320,11 @@ function phaseStatuses(b: Battle, now: number, _taken: Map<number, number>): voi
     if (!u.alive) continue;
     const p = u.def.type.passive;
     if (p.kind === 'hardening' && u.hardeningPm > 0 && now - u.hardeningLastHitMs >= p.decayMs) u.hardeningPm = 0;
-    if (u.fireBuildup > 0 && now - u.fireBuildupLastMs >= BUILDUP_DECAY_DELAY_MS) {
-      u.fireBuildup = Math.max(0, u.fireBuildup - 10); // zerfällt zügig (PH)
-    }
+    if (u.fireBuildup > 0 && now - u.fireBuildupLastMs >= BUILDUP_DECAY_DELAY_MS) u.fireBuildup = Math.max(0, u.fireBuildup - 10); // zerfällt zügig (PH)
     if (u.terraBuildup > 0 && now - u.terraBuildupLastMs >= BUILDUP_DECAY_DELAY_MS) u.terraBuildup = Math.max(0, u.terraBuildup - 10);
+    if (u.electroBuildup > 0 && now - u.electroBuildupLastMs >= BUILDUP_DECAY_DELAY_MS) u.electroBuildup = Math.max(0, u.electroBuildup - 10);
     if (u.terraStacks > 0 && now >= u.terraStacksUntilMs) u.terraStacks = 0;
+    if (u.overloadStacks > 0 && now >= u.overloadUntilMs) u.overloadStacks = 0;
     if (u.burnout) {
       while (u.burnout && u.burnout.nextTickMs <= now && u.burnout.nextTickMs <= u.burnout.untilMs) {
         statusDamage(b, now, u, BURNOUT_TICK_DAMAGE * 1000, b.units[u.burnout.ownerId] ?? null, 'burnout');
@@ -1509,57 +2332,99 @@ function phaseStatuses(b: Battle, now: number, _taken: Map<number, number>): voi
       }
       if (u.burnout.untilMs <= now) u.burnout = null;
     }
+    if (u.leakage) {
+      const l = u.leakage;
+      while (l.nextTickMs <= now && l.poolMilli > 0) {
+        const left = Math.max(1, Math.trunc((l.untilMs - l.nextTickMs) / LEAKAGE_TICK_MS) + 1);
+        const amount = Math.trunc(l.poolMilli / left);
+        l.poolMilli -= amount;
+        if (amount > 0) statusDamage(b, now, u, amount, b.units[l.ownerId] ?? null, 'leakage');
+        l.nextTickMs += LEAKAGE_TICK_MS;
+      }
+      if (l.untilMs <= now || l.poolMilli <= 0) u.leakage = null;
+    }
+    // Korrosion: alle weg nach 4 s ohne neuen Stapel (nicht während Gebrochen); Gebrochen aus Korrosion verbraucht sie
+    if (u.brokenFromCorrosion && u.brokenUntilMs <= now) {
+      u.brokenFromCorrosion = false;
+      u.corrosion = null;
+    }
+    if (u.corrosion && u.brokenUntilMs <= now && now - u.corrosion.lastMs >= CORROSION_DECAY_MS) u.corrosion = null;
+    // Ablaufende Debuffs: Distelknospe, wenn sie Distolio gehören
+    if (u.vuln && u.vuln.untilMs <= now) {
+      if (u.vuln.supStacks > 0) spawnBud(b, u.vuln.supOwnerId, u.x, u.y, now);
+      u.vuln = null;
+    }
+    if (u.emp && u.emp.untilMs <= now) {
+      spawnBud(b, u.emp.ownerId, u.x, u.y, now);
+      u.emp = null;
+    }
+    if (u.repairLock && u.repairLock.untilMs <= now) {
+      spawnBud(b, u.repairLock.ownerId, u.x, u.y, now);
+      u.repairLock = null;
+    }
     if (now >= b.meltdownStartMs) {
       // PH-Kurve: 1 %/s ab Beginn, +0,2 %-Punkte je Sekunde
       const ratePm = 10 + 2 * Math.trunc((now - b.meltdownStartMs) / 1000);
-      const hpLoss = Math.trunc((u.maxHp * ratePm * TICK_MS) / 1000);
-      const spLoss = Math.trunc((u.maxSp * ratePm * TICK_MS) / 1000);
+      const vm = u.vuln ? 1000 + u.vuln.stacks * VULN_PM_PER_STACK : 1000;
+      const hpLoss = Math.trunc((Math.trunc((u.maxHp * ratePm * TICK_MS) / 1000) * vm) / 1000);
+      const spLoss = Math.trunc((Math.trunc((u.maxSp * ratePm * TICK_MS) / 1000) * vm) / 1000);
       u.sp = Math.max(0, u.sp - spLoss);
       u.hp -= hpLoss;
       u.lastDamageMs = now;
       if (hpLoss > 0) b.events.push({ t: 'status', ms: now, targetId: u.id, amount: Math.trunc(hpLoss / 1000), kind: 'meltdown' });
     }
   }
+  // Overload: Kettenblitz verbraucht bis zu 5 Stapel; je Ziel höchstens ein Blitz pro Sekunde.
+  // Die Ketten-Belastung legt erst nach allen Blitzen dieses Schritts an: Folge-Blitze starten im nächsten Schritt.
+  const sources = b.units.filter((u) => u.alive && u.hp > 0 && u.overloadStacks > 0 && now >= u.overloadNextMs);
+  const loads: { t: Unit; owner: Unit }[] = [];
+  for (const src of sources) {
+    const owner = b.units[src.overloadOwnerId];
+    if (!owner) continue;
+    const n = Math.min(OVERLOAD_MAX_CONSUME, src.overloadStacks);
+    src.overloadStacks -= n;
+    src.overloadNextMs = now + OVERLOAD_COOLDOWN_MS;
+    const chain = chainFrom(b, owner.side, src, OVERLOAD_JUMPS, OVERLOAD_JUMP_RANGE, src);
+    for (const e of chain) {
+      if (!e.alive || e.hp <= 0) continue;
+      statusDamage(b, now, e, Math.trunc((e.maxHp * 1000 * n * OVERLOAD_PM_PER_STACK) / 1000), owner, 'overload');
+      if (e.id !== src.id) loads.push({ t: e, owner }); // außer beim ARC, von dem der Blitz ausgeht
+    }
+    b.events.push({ t: 'bolt', ms: now, ownerId: owner.id, targetIds: chain.map((e) => e.id) });
+  }
+  for (const l of loads) if (l.t.hp > 0) addElectro(l.t, l.owner, OVERLOAD_CHAIN_BUILDUP, now);
 }
 
 // ---------- Reparatur und Schild ----------
 
 function phaseSupport(b: Battle, now: number): void {
+  // Aussaat: Regeneration in der Fläche
+  for (const z of b.zones) {
+    while (z.nextTickMs <= now && z.nextTickMs <= z.untilMs) {
+      const owner = b.units[z.ownerId]!;
+      for (const al of b.units) {
+        if (!al.alive || al.hp <= 0 || al.side !== z.side || dist(z.x, z.y, al.x, al.y) > z.radius + al.radius) continue;
+        const done = repair(al, z.amount, now);
+        owner.repairDone += done;
+        if (done > 0) b.events.push({ t: 'repair', ms: now, sourceId: owner.id, targetId: al.id, amount: done });
+      }
+      z.nextTickMs += z.tickMs;
+    }
+  }
+  b.zones = b.zones.filter((z) => z.untilMs > now);
   for (const u of b.units) {
     if (!u.alive || u.hp <= 0) continue;
-    const p = u.def.type.passive;
-    if (p.kind === 'periodicShield') {
+    const ap = u.def.arcPassive;
+    if (ap.kind === 'pulseCharge') {
       u.periodicTimerMs -= TICK_MS;
       if (u.periodicTimerMs <= 0) {
-        u.periodicTimerMs += p.intervalMs;
-        let best: Unit | null = null;
-        for (const prefFront of [true, false]) {
-          for (const al of b.units) {
-            if (!al.alive || al.hp <= 0 || al.side !== u.side) continue;
-            if (prefFront && al.arcClass !== 'frontliner') continue;
-            if (!best || shieldKey(u, al) < shieldKey(u, best)) best = al;
-          }
-          if (best) break;
-        }
-        if (best) {
-          const amount = shieldAmount(u, best, p.amount);
-          giveShield(best, amount);
-          u.shieldGiven += amount;
-          b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: best.id, amount });
-        }
+        u.periodicTimerMs += ap.intervalMs;
+        chargePulses(b, u, now);
       }
     }
-    if (p.kind === 'periodicRepair' || p.kind === 'pulseCharge') {
-      u.periodicTimerMs -= TICK_MS;
-      if (u.periodicTimerMs <= 0) {
-        u.periodicTimerMs += p.intervalMs;
-        if (p.kind === 'periodicRepair') periodicRepair(b, u, p.amount, now);
-        else chargePulses(b, u, p);
-      }
-    }
-    // Schildregeneration (Overshield regeneriert nicht)
+    // Schildregeneration (Overshield regeneriert nicht; EMP: keine Regeneration)
     const rec = u.stats.recovery;
-    if (u.sp < u.maxSp * 1000 && now - u.lastDamageMs >= Math.trunc(REGEN_DELAY_CONST / rec)) {
+    if (u.sp < u.maxSp * 1000 && !empActive(u, now) && now - u.lastDamageMs >= Math.trunc(REGEN_DELAY_CONST / rec)) {
       const perTick = Math.trunc((u.maxSp * REGEN_RATE_PM * rec * TICK_MS) / 100_000); // Milli je Schritt
       u.sp = Math.min(u.maxSp * 1000, u.sp + perTick);
     }
@@ -1573,10 +2438,60 @@ function phaseDeaths(b: Battle, now: number, hits: Hit[]): void {
     u.hp = 0;
     u.windup = null;
     u.channel = null;
+    u.burst = null;
     b.events.push({ t: 'death', ms: now, unitId: u.id });
     // Alle Angreifer, die im tödlichen Schritt trafen, bekommen den Kill
     const killers = new Set<number>();
     for (const h of hits) if (h.target.id === u.id) killers.add(h.attacker.id);
     for (const k of killers) b.units[k]!.kills++;
+    // Kill-Beteiligung (5.5): letzte 3 s getroffen/Status angelegt oder ≥ 25 % max. Integrität Schaden; Killer immer
+    const need = Math.trunc(((u.maxHp + u.maxSp) * ASSIST_SHARE_PM) / 1000);
+    const ids = new Set<number>(killers);
+    for (const [id, c] of u.contrib) if (now - c.lastMs <= ASSIST_WINDOW_MS || c.damage >= need) ids.add(id);
+    for (const id of [...ids].sort((p, q) => p - q)) {
+      const k = b.units[id]!;
+      const amount = k.weapon.killAssistRepair;
+      if (!k.alive || k.hp <= 0 || !amount) continue;
+      const done = repair(k, scaledByPower(k, amount), now);
+      k.repairDone += done;
+      if (done > 0) b.events.push({ t: 'repair', ms: now, sourceId: k.id, targetId: k.id, amount: done });
+    }
+    aftermath(b, u, now);
+  }
+}
+
+/**
+ * Nachwirkung (Suppressor): Stirbt ein Gegner mit Debuffs von Suppressoren, springen alle diese Debuffs mit halber
+ * Restdauer auf den nächsten Gegner (vom sterbenden Ziel aus). Distelknospe: Distolio-Debuffs hinterlassen eine Knospe.
+ */
+function aftermath(b: Battle, u: Unit, now: number): void {
+  const jumps: { kind: 'lock' | 'emp' | 'vuln'; ownerId: number; untilMs: number; stacks: number }[] = [];
+  if (u.repairLock && u.repairLock.untilMs > now && isSuppressor(b.units[u.repairLock.ownerId]!))
+    jumps.push({ kind: 'lock', ownerId: u.repairLock.ownerId, untilMs: u.repairLock.untilMs, stacks: 0 });
+  if (u.emp && u.emp.untilMs > now && isSuppressor(b.units[u.emp.ownerId]!)) jumps.push({ kind: 'emp', ownerId: u.emp.ownerId, untilMs: u.emp.untilMs, stacks: 0 });
+  if (u.vuln && u.vuln.supStacks > 0 && u.vuln.untilMs > now) jumps.push({ kind: 'vuln', ownerId: u.vuln.supOwnerId, untilMs: u.vuln.untilMs, stacks: u.vuln.supStacks });
+  if (jumps.length === 0) return;
+  let next: Unit | null = null;
+  let nextD = Infinity;
+  for (const o of b.units) {
+    if (!o.alive || o.hp <= 0 || o.side !== u.side || o.id === u.id) continue;
+    const d = dist(u.x, u.y, o.x, o.y);
+    if (d < nextD || (d === nextD && next !== null && o.id < next.id)) {
+      next = o;
+      nextD = d;
+    }
+  }
+  for (const j of jumps) {
+    const owner = b.units[j.ownerId]!;
+    const p = owner.def.type.passive;
+    spawnBud(b, j.ownerId, u.x, u.y, now);
+    if (!next || p.kind !== 'aftermath') continue;
+    const ms = Math.trunc(((j.untilMs - now) * p.remainingPm) / 1000);
+    if (ms <= 0) continue;
+    if (j.kind === 'lock') applyRepairLock(next, owner, ms, now);
+    else if (j.kind === 'emp') applyEmp(b, next, owner, now, ms, false);
+    else applyVuln(next, owner, j.stacks, now, now + ms);
+    touch(next, owner, now);
+    b.events.push({ t: 'jump', ms: now, fromId: u.id, toId: next.id, ownerId: owner.id });
   }
 }

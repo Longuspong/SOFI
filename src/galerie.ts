@@ -1,16 +1,17 @@
 // ARC-Galerie (Review C5): alle Modelle aus dem Spiel-Code (`src/render/arcs`), keine eigene Kopie.
-// Aufruf: /galerie.html. Schalter: Battleframe, Detailstufe (Hangar = LOD0, Kampf = LOD1),
+// Aufruf: /galerie.html. Schalter: Detailstufe (Hangar = LOD0, Kampf = LOD1),
 // Drehen, Angriff, Fähigkeit. Zum Prüfen von Look und Animationen, nicht Teil des Spiels.
 import * as THREE from 'three';
 import { hex } from './design/palette';
-import type { Battleframe } from './sim/defs';
+import type { Battleframe } from './render/arcs/index';
 import { ARC_MODELS, ArcRig, buildArcModel, createFX, makeProxy, outlineMat, U, type ArcProxy } from './render/arcs/index.js';
 
-const ORDER = ['f10-molok', 'f10-kingx', 'f10-kaliber', 'f10-hysterio', 'f10-trombus', 'f10-rotor', 'sol-zenith', 'sol-baobab', 'sol-tendril', 'sol-flare', 'sol-chlora', 'sol-bloom'];
+const ORDER = ['f10-molok', 'f10-kingx', 'f10-kaliber', 'f10-hysterio', 'f10-trombus', 'f10-rotor', 'f10-saboto', 'sol-zenith', 'sol-baobab', 'sol-tendril', 'sol-flare', 'sol-chlora', 'sol-bloom', 'sol-distolio'];
 const COLS = 3;
 const GAP_X = 2.6;
 const GAP_Z = 3.6;
 
+/** Battleframes verworfen (10.12.2026): Modelle immer in der mittleren Bauform. */
 const opts = { frame: 'balanced' as Battleframe, lod: 1 as 0 | 1, spin: true };
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -132,10 +133,6 @@ function seg(group: string, values: [string, string][], current: () => string, s
   const sync = () => box.querySelectorAll('button').forEach((b) => b.classList.toggle('primary', b.dataset.v === current()));
   sync();
 }
-seg('g-frame', [['heavy', 'Heavy'], ['balanced', 'Balanced'], ['assault', 'Assault']], () => opts.frame, (v) => {
-  opts.frame = v as Battleframe;
-  build();
-});
 seg('g-lod', [['0', 'Hangar'], ['1', 'Kampf']], () => String(opts.lod), (v) => {
   opts.lod = Number(v) as 0 | 1;
   build();

@@ -29,7 +29,7 @@ import {
 import { TerrainView } from '../render/terrain-view';
 import { openBattle, type RosterArc } from './battle-screen';
 import { $, closeModal, h, openModal, toast } from './dom';
-import { CLASS_NAMES, costText, FRAME_NAMES } from './labels';
+import { CLASS_NAMES, costText } from './labels';
 import { resourceBar } from './menus';
 import { game, save } from './store';
 
@@ -130,7 +130,7 @@ function shipMenu(): void {
       h(
         'div',
         { class: 'grow' },
-        h('div', { class: 'title' }, `${def.name} · ${FRAME_NAMES[a.frame]}`),
+        h('div', { class: 'title' }, `${def.name} · ${def.weapons[a.weapon].name}`),
         h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), down ? ' ausgefallen' : ` Leben ${Math.round(pm / 10)} %`),
         down ? null : h('i', { class: 'hpbar wide' }, h('i', { style: `width:${pm / 10}%` })),
       ),
@@ -252,7 +252,7 @@ function collect(n: TerrainNode): void {
 
 function packPlacements(n: PackNode): Placement[] {
   const hpPm = 1000 - n.wear * 10;
-  return autoFormation(n.members.map((mb) => ({ arc: arcById(mb.arcId), frame: mb.frame }))).map((p) => ({ ...p, hpPm }));
+  return autoFormation(n.members.map((mb) => ({ arc: arcById(mb.arcId) }))).map((p) => ({ ...p, hpPm }));
 }
 
 /** Arena gegen wilde Rudel: Kreis oder Sechseck mit Elektrozaun des Mutterschiffs (3.3, ENTWURF). */
@@ -277,7 +277,7 @@ function fight(n: PackNode): void {
   const roster: RosterArc[] = ready(s).map((uid) => {
     const a = ownedArc(s, uid)!;
     const f = slotOf(uid);
-    return { key: uid, arc: arcById(a.arcId), frame: a.frame, hpPm: hpPmOf(s, uid), col: f.col, row: f.row };
+    return { key: uid, arc: arcById(a.arcId), weapon: a.weapon, hpPm: hpPmOf(s, uid), col: f.col, row: f.row };
   });
   active = false;
   $('terrain').hidden = true;
@@ -320,7 +320,7 @@ function fight(n: PackNode): void {
         mineUnits.map((u, i) => ({ uid: keys[i]!, alive: u.alive, hpPm: Math.trunc((Math.max(0, u.hp) * 1000) / (u.maxHp * 1000)) })),
       );
       const packRefs = n.members.map((m) => ({ ...m }));
-      const shutDown = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id, frame: u.frame }));
+      const shutDown = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id }));
       const rewards = applyFight(s, {
         won,
         usedRebond,
@@ -383,9 +383,13 @@ function showResult(
   if (won) {
     lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Rudel-Beute'), h('div', { class: 'sub' }, costText(r.loot)))));
     if (r.cache) lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `Loot-Cache (${r.cache === 'large' ? 'Groß' : 'Normal'})`), h('div', { class: 'sub' }, 'Öffnen im Lager'))));
-    for (const w of r.wrecks)
-      lines.push(h('div', { class: 'card selected' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `Wrack gefangen: ${arcById(w.arcId).name} · ${FRAME_NAMES[w.frame]}`), h('div', { class: 'sub' }, 'In der Sammlung reparieren oder recyceln'))));
-    if (!r.wrecks.length) lines.push(h('p', { class: 'muted' }, `Kein Fang (Chance war ${(r.chanceBeforePm / 10).toFixed(0)} %${shut ? ' ×3 je abgeschaltetem ARC' : ''}). Nächste Chance: ${(s.catch.chancePm / 10).toFixed(0)} %.`));
+    for (const c of r.catches)
+      lines.push(
+        h('div', { class: 'card selected' }, h('div', { class: 'grow' },
+          h('div', { class: 'title' }, c.kind === 'blueprint' ? `Bauplan gefangen: ${arcById(c.arcId).name}` : `Bauplan recycelt: ${arcById(c.arcId).name}`),
+          h('div', { class: 'sub' }, c.kind === 'blueprint' ? 'In der Sammlung bauen' : `Schon vorhanden – aufgeteilt in ${costText(c.cost)}`))),
+      );
+    if (!r.catches.length) lines.push(h('p', { class: 'muted' }, `Kein Fang (Chance war ${(r.chanceBeforePm / 10).toFixed(0)} %${shut ? ' ×3 je abgeschaltetem ARC' : ''}). Nächste Chance: ${(s.catch.chancePm / 10).toFixed(0)} %.`));
   } else lines.push(h('p', {}, 'Das Rudel bleibt und versperrt den Weg. Kehre zum Hangar zurück und komm mit reparierten ARCs oder Verstärkung wieder.'));
   if (s.catch.rebondCooldown > 0) lines.push(h('p', { class: 'muted' }, `Rebond-Impuls lädt: noch ${s.catch.rebondCooldown} Kämpfe.`));
   if (o.freed) lines.push(h('p', {}, `Kern befreit – das Areal gehört dir!${o.unlocked ? ` Neues Areal: ${o.unlocked.name}.` : ''}${o.hangarUp ? ` Hangar +1 (jetzt ${s.hangar} Plätze).` : ''}`));

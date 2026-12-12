@@ -11,8 +11,10 @@ import tendril from './defs/tendril.js';
 import flare from './defs/flare.js';
 import chlora from './defs/chlora.js';
 import bloom from './defs/bloom.js';
+import saboto from './defs/saboto.js';
+import distolio from './defs/distolio.js';
 
-export const ARC_MODELS = Object.fromEntries([molok, kingx, kaliber, hysterio, trombus, rotor, zenith, baobab, tendril, flare, chlora, bloom].map((d) => [d.id, d]));
+export const ARC_MODELS = Object.fromEntries([molok, kingx, kaliber, hysterio, trombus, rotor, saboto, zenith, baobab, tendril, flare, chlora, bloom, distolio].map((d) => [d.id, d]));
 export { ArcRig, makeProxy, buildStaticArc } from './runtime.js';
 export { createFX } from './fx.js';
 export { U, outlineMat, PAL, buildArcModel } from './kit.js';

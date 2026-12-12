@@ -1,6 +1,6 @@
 import { createBattle, step } from '../src/sim/battle';
 import { buildSimFight, type SimConfig } from '../src/ui/simulator';
-const base: SimConfig = { mine: 'f10', mineCount: 3, mineFrame: 'balanced', enemy: 'sol', enemyCount: 3, enemyFrame: 'balanced', wild: true, wearPct: 30, shape: 'hex', size: 13, obstacles: 0, encounter: 'frontal', ai: 'natural', damagePm: 1000 };
+const base: SimConfig = { mine: 'f10', mineCount: 3, mineWeapon: 'signature', enemy: 'sol', enemyCount: 3, enemyWeapon: 'signature', wild: true, wearPct: 30, shape: 'hex', size: 13, obstacles: 0, encounter: 'frontal', ai: 'natural', damagePm: 1000 };
 const pairs: [string, string][] = [['f10', 'sol'], ['f10', 'tanks'], ['f10-range', 'dps'], ['mix', 'support'], ['sol', 'f10']];
 for (const [mine, enemy] of pairs) for (const ai of ['classic', 'natural'] as const) for (const dmg of [1000, 2000]) {
   const f = buildSimFight({ ...base, mine, enemy, ai, damagePm: dmg });

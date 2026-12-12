@@ -1,4 +1,4 @@
-// ARC-Modelle: jeder ARC hat ein Referenzmodell, das sich in allen Battleframes baut und das Budget hält.
+// ARC-Modelle: jeder ARC hat ein Referenzmodell, das sich in allen Bauformen des Baukastens baut und das Budget hält.
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { ARC_MODELS, buildArcModel, buildStaticArc } from '../src/render/arcs/index.js';

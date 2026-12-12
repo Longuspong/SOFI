@@ -1,6 +1,6 @@
 // Spielstand (Meta-Game, game-design 3.2 und 10): rein, serialisierbar, ohne DOM.
 // Gespeichert wird im Browser (kein Backend, tech-and-style 5).
-import type { Battleframe, Faction } from '../sim/defs';
+import type { Faction, WeaponSlot } from '../sim/defs';
 import { Rng } from '../sim/rng';
 import { colsFromCenter, rowCells } from '../sim/arena';
 import { arcById } from '../data/index';
@@ -20,15 +20,14 @@ export const FACTION_RESOURCE: Record<Faction, ResourceKey> = { factory10: 'part
 export type Resources = Record<ResourceKey, number>;
 export type CacheTier = 'normal' | 'large' | 'deluxe';
 
+/** Gebauter ARC (3.2): jeden ARC besitzt man nur einmal. */
 export interface OwnedArc {
   uid: number;
   arcId: string;
-  frame: Battleframe;
-}
-export interface Wreck {
-  uid: number;
-  arcId: string;
-  frame: Battleframe;
+  /** Gewählte Waffe (außerhalb des Kampfes frei wählbar, sobald die Variante freigeschaltet ist). */
+  weapon: WeaponSlot;
+  /** Waffenvariante mit Ressourcen freigeschaltet (3.2). */
+  variantUnlocked: boolean;
 }
 export interface LootCache {
   uid: number;
@@ -69,15 +68,14 @@ export interface Mission {
 }
 
 export interface GameState {
-  version: 2;
+  version: 3;
   /** Grund-Seed des Spielstands; jeder Meta-Zufall nutzt seed + nonce. */
   seed: number;
   nonce: number;
   nextUid: number;
   arcs: OwnedArc[];
-  wrecks: Wreck[];
-  /** Baupläne gestapelt je ARC × Battleframe ("arcId:frame" → Anzahl). */
-  blueprints: Record<string, number>;
+  /** Baupläne noch nicht gebauter ARCs (arcId, je ARC höchstens einer). */
+  blueprints: string[];
   resources: Resources;
   caches: LootCache[];
   squads: Squad[];
@@ -94,26 +92,19 @@ export interface GameState {
   storyRead: number;
 }
 
-export const START_ARCS: { arcId: string; frame: Battleframe }[] = [
-  { arcId: 'f10-molok', frame: 'balanced' },
-  { arcId: 'f10-kingx', frame: 'balanced' },
-  { arcId: 'f10-kaliber', frame: 'balanced' },
-  { arcId: 'f10-hysterio', frame: 'balanced' },
-  { arcId: 'f10-trombus', frame: 'balanced' },
-];
+export const START_ARCS: string[] = ['f10-molok', 'f10-kingx', 'f10-kaliber', 'f10-hysterio', 'f10-trombus'];
 export const START_HANGAR = 5;
 export const MAX_HANGAR = 10;
 export const SQUAD_SLOTS = 3;
 
 export function newGame(seed: number): GameState {
   const s: GameState = {
-    version: 2,
+    version: 3,
     seed: seed >>> 0,
     nonce: 0,
     nextUid: 1,
     arcs: [],
-    wrecks: [],
-    blueprints: {},
+    blueprints: [],
     resources: { scrap: 0, ore: 0, parts: 0, crystals: 0 },
     caches: [],
     squads: [],
@@ -126,7 +117,7 @@ export function newGame(seed: number): GameState {
     areals: {},
     storyRead: 0,
   };
-  for (const a of START_ARCS) s.arcs.push({ uid: s.nextUid++, ...a });
+  for (const arcId of START_ARCS) s.arcs.push({ uid: s.nextUid++, arcId, weapon: 'signature', variantUnlocked: false });
   const uids = s.arcs.map((a) => a.uid);
   for (let i = 0; i < SQUAD_SLOTS; i++) s.squads.push({ name: `Squad ${String.fromCharCode(65 + i)}`, formation: autoSlots(s, uids) });
   return s;
@@ -143,7 +134,8 @@ export function newUid(s: GameState): number {
 
 export const ownedArc = (s: GameState, uid: number): OwnedArc | undefined => s.arcs.find((a) => a.uid === uid);
 
-export const blueprintKey = (arcId: string, frame: Battleframe): string => `${arcId}:${frame}`;
+/** ARC schon gebaut? (jeden ARC nur einmal, 3.2) */
+export const isBuilt = (s: GameState, arcId: string): boolean => s.arcs.some((a) => a.arcId === arcId);
 
 /** Automatische Aufstellung (3.3) für eine Liste eigener ARCs. */
 export function autoSlots(s: GameState, uids: number[]): FormationSlot[] {
@@ -202,7 +194,7 @@ export function serialize(s: GameState): string {
 }
 
 /** Aktuelle Version des Spielstand-Formats. Bei jeder Änderung am Format: erhöhen und eine Migration ergänzen. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /**
  * Migrationen: MIGRATIONS[v] macht aus einem Stand der Version v einen der Version v + 1.
@@ -229,6 +221,30 @@ export const MIGRATIONS: Record<number, (s: any) => any> = {
       sq.formation = out;
     }
     return { ...s, version: 2 };
+  },
+  // 12.12.2026: Battleframes, Wracks und Mehrfachbesitz verworfen (3.2). Je ARC bleibt der erste
+  // Eintrag (gewählte Waffe: Signatur); Doppelte verlassen Squads und Einsatz. Wracks und Baupläne
+  // noch nicht gebauter ARCs werden zu Bauplänen, alle anderen verfallen.
+  2: (s) => {
+    if (!Array.isArray(s.arcs)) throw new Error('Spielstand ohne ARCs');
+    const arcs: { uid: number; arcId: string }[] = s.arcs;
+    const keep = new Map<string, number>();
+    for (const a of arcs) if (!keep.has(a.arcId)) keep.set(a.arcId, a.uid);
+    const kept = new Set(keep.values());
+    const out = { ...s, version: 3 };
+    out.arcs = arcs.filter((a) => kept.has(a.uid)).map((a) => ({ uid: a.uid, arcId: a.arcId, weapon: 'signature', variantUnlocked: false }));
+    for (const sq of out.squads ?? []) sq.formation = (sq.formation ?? []).filter((f: { uid: number }) => kept.has(f.uid));
+    if (out.mission) {
+      const hp: Record<number, number> = {};
+      for (const [k, v] of Object.entries(out.mission.hp ?? {})) if (kept.has(Number(k))) hp[Number(k)] = v as number;
+      out.mission = { ...out.mission, hp, down: (out.mission.down ?? []).filter((u: number) => kept.has(u)) };
+    }
+    const bps = new Set<string>();
+    for (const w of s.wrecks ?? []) bps.add(w.arcId);
+    for (const k of Object.keys(s.blueprints ?? {})) bps.add(k.split(':')[0]!);
+    out.blueprints = [...bps].filter((id) => !keep.has(id));
+    delete out.wrecks;
+    return out;
   },
 };
 

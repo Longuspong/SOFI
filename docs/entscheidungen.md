@@ -238,3 +238,38 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Akt-Karte Solaria von unten (Absturz) nach oben (Höhle), Exploration-Zugänge seitlich, offen ab dem Außenposten | Lage der Zugänge vom Nutzer bestätigt |
 | Alle Namen (Schiffe, Abschnitte, Orte) sind **Arbeitstitel**; Spieltexte englisch | Nutzer |
 | Der Spielcode nutzt vorerst weiter die alten Areal-Karten und Modelle; die neuen liegen als Generatoren und Viewer bereit | Umsetzung im Spiel später (Nutzer) |
+
+## 12.12.2026 – Umsetzung im Code: neuer ARC-Aufbau, Bauplan statt Wrack
+
+Auftrag des Nutzers: „Setze bitte alles neue erstmal um. Anpassungen nehme ich dann später vor. Balancing und Upgrade-System kommen auch danach erst.“ Der Code entspricht jetzt dem Konzeptstand vom 11.12.2026. **Alle Zahlen, die die Werteblätter offen lassen, sind Platzhalter (PH)** und im Code mit „PH“ markiert; das Balancing macht der Nutzer (Excel, siehe unten).
+
+**Umgesetzt**
+
+| Bereich | Stand im Code |
+|---|---|
+| ARC-Aufbau | Typ-Passive + ARC-Passive + Signaturwaffe und Waffenvariante mit je eigener Fähigkeit (`src/sim/defs.ts`, `src/data/factory10.ts`, `src/data/solaris.ts`); Grundwerte je ARC (`stats`), **Battleframes entfernt** |
+| ARCs | alle 14 (je Fraktion 7), inkl. **Saboto** und **Distolio**; Typen Sustainer, Enhancer, Suppressor |
+| Mechaniken | Feldversorgung, Teamgeist, Nachwirkung; Verwundbar stapelt; Korrosion → Gebrochen; Leakage; EMP; Reparaturblockade; Overload; Erschütterung (½ Feld Stoß); Buffs entfernen; Festhalten; Kurzschluss; Verwelken; Kill-Beteiligung; Wurzelnetz; Distelknospe; Aussaat-Flächen; einheitliches Puls-Modell |
+| Meta | Fang liefert **Bauplan**; **Bauen** (Sammlung); jeden ARC nur einmal; doppelter Bauplan wird **direkt recycelt** (Ressourcen); Waffenvariante mit Ressourcen **freischalten**, danach frei wählen (Sammlung → Details) |
+| Spielstand | Version 3; Migration: je ARC bleibt der erste Eintrag (Signaturwaffe), Doppelte verlassen Squads/Einsatz, Wracks und Baupläne noch nicht gebauter ARCs werden zu Bauplänen, der Rest verfällt |
+| Werkzeuge | Kampfsimulator: Schalter **Waffe** (Signatur/Variante/Gemischt) statt Battleframe; Galerie ohne Battleframe-Schalter; `npm run balance` prüft Waffen statt Battleframes; Excel neu aufgebaut (`docs/balancing/arc-werte-2026-12-12.xlsx`: ein Blatt je ARC-Grundwerte, Typ- und ARC-Passive, beide Waffen, beide Fähigkeiten mit allen Parametern) |
+| Modelle | Saboto und Distolio haben **Platzhalter-Modelle** (Körper von Trombus bzw. Chlora), eigene Modelle aus dem Designsystem folgen |
+
+**Auslegungen bei der Umsetzung** (wo die Docs nichts sagen; jederzeit änderbar, bitte prüfen)
+
+| Auslegung | Grund |
+|---|---|
+| Heilschüsse (Feldversorgung) gehen nie auf den Sustainer selbst; Ziel: Verbündeter in Waffenreichweite, dem mindestens die Heilmenge fehlt, bei mehreren der mit der geringsten Integrität in %; sonst normaler Angriff | „Feldversorgung“ = andere versorgen; kein Verschwenden |
+| Phasenschweißer greift normal mit kleiner Fläche an (Radius 1 Feld) | Werteblatt: „Flächen-Schildwaffe“ |
+| Funkenschirm schließt Trombus selbst ein | Werteblatt fragt „Trombus selbst eingeschlossen?“; einfacher lesbar |
+| Dornenschild-Rückschaden zählt als Statusschaden („reflect“), nicht als Treffer | löst so keine Treffereffekte aus (keine Endlosschleifen) |
+| Treffer der Distelknospe zählen als Treffer | sie ist ein Angriff mit Schaden + Terra |
+| Streufeuer-Schüsse laden keinen Puls | sonst lädt die Fähigkeit sich selbst nach |
+| Kurzschluss wirkt auf jede Reparaturblockade am Ziel, solange ein gegnerischer Saboto lebt | Blockaden von Bloom und Saboto wirken zusammen |
+| Flares Normalangriffe tragen keine Elementarbelastung (nur die Fähigkeit) | Werteblatt nennt nur die Fähigkeit |
+| Wilde Rudel tragen immer die Signaturwaffe | game-design 3.2: „ob wilde Rudel mit Waffenvariante auftreten“ ist [OFFEN] |
+| Normaler Fangwurf zieht zufällig aus dem Rudel; ist der ARC schon gebaut oder sein Bauplan schon da, wird er direkt recycelt | jeder Fang bringt etwas (3.2) |
+| Kosten PH: Bauen 30 Schrott + 10 Erz + 10 Fraktionsressource; Recyceln bringt 16 Schrott + 6 Fraktionsressource; Variante freischalten 20 Schrott + 8 Fraktionsressource | Kosten [OFFEN]; Variante „früh und günstig“ (Glossar) |
+| Verschieben (Stoß, Zug, Erschütterung) wird erst ausgewertet, wenn alle Verschiebungen eines Kampfschritts feststehen: dann Gebrochen und Anspringen (auf den nächsten verschobenen Gegner in Reichweite) | sonst hätte eine Seite einen Reihenfolge-Vorteil (Spiegelkampf-Test) |
+
+**Befunde der Balance-Prüfung** (`npm run balance -- --quick`, nur zur Info, nichts geändert): Kaliber 78 % Siegquote (Ø DPS 46 %), Flare 17 %; Molok dominiert Kingx und Tendril; Bloom-Variante (Knollenmörser) dominiert die Signaturwaffe. Erdungsstab (Terra) erreicht allein kaum ein Beben (1 Stapel je Fähigkeit, Stapel halten 4 s). Das sind Werte-Fragen für den Excel-Durchgang.

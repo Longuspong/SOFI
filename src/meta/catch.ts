@@ -1,6 +1,5 @@
 // Fang nach einem Kampf gegen ein wildes Rudel (game-design 3.2, Klärungsliste 17.7/17.8).
 // Rein und deterministisch: Zufall nur über den übergebenen Seed-RNG.
-import type { Battleframe } from '../sim/defs';
 import type { Rng } from '../sim/rng';
 
 export const CATCH_BASE_PM = 60; // 6 %
@@ -14,9 +13,9 @@ export interface CatchState {
   rebondCooldown: number;
 }
 
-export interface WreckRef {
+/** Ein ARC eines Rudels (Fang liefert seinen Bauplan, 3.2). */
+export interface ArcRef {
   arcId: string;
-  frame: Battleframe;
 }
 
 export interface FightReport {
@@ -24,9 +23,9 @@ export interface FightReport {
   won: boolean;
   usedRebond: boolean;
   /** Abgeschaltete ARCs des Rudels. */
-  shutDown: WreckRef[];
+  shutDown: ArcRef[];
   /** Alle ARCs des Rudels (für den normalen Wurf). */
-  pack: WreckRef[];
+  pack: ArcRef[];
 }
 
 export function initialCatchState(): CatchState {
@@ -37,19 +36,22 @@ export function rebondReady(s: CatchState): boolean {
   return s.rebondCooldown === 0;
 }
 
-/** Wertet einen Kampf aus. Liefert den neuen Zustand und die erhaltenen Wracks. */
-export function resolveCatch(s: CatchState, r: FightReport, rng: Rng): { state: CatchState; wrecks: WreckRef[] } {
+/**
+ * Wertet einen Kampf aus. Liefert den neuen Zustand und die gefangenen ARCs (je einer ein Bauplan).
+ * Ob daraus ein Bauplan wird oder er (schon gebaut) direkt recycelt wird, entscheidet economy.ts.
+ */
+export function resolveCatch(s: CatchState, r: FightReport, rng: Rng): { state: CatchState; caught: ArcRef[] } {
   let cooldown = Math.max(0, s.rebondCooldown - 1);
   if (r.usedRebond) cooldown = REBOND_COOLDOWN_FIGHTS;
-  if (!r.wild || !r.won) return { state: { chancePm: s.chancePm, rebondCooldown: cooldown }, wrecks: [] };
+  if (!r.wild || !r.won) return { state: { chancePm: s.chancePm, rebondCooldown: cooldown }, caught: [] };
 
-  const wrecks: WreckRef[] = [];
+  const caught: ArcRef[] = [];
   if (r.shutDown.length > 0) {
     const chance = Math.min(1000, s.chancePm * REBOND_MULTIPLIER);
-    for (const w of r.shutDown) if (rng.int(1000) < chance) wrecks.push(w);
+    for (const w of r.shutDown) if (rng.int(1000) < chance) caught.push(w);
   } else if (r.pack.length > 0 && rng.int(1000) < s.chancePm) {
-    wrecks.push(r.pack[rng.int(r.pack.length)]!);
+    caught.push(r.pack[rng.int(r.pack.length)]!);
   }
-  const chancePm = wrecks.length > 0 ? CATCH_BASE_PM : Math.min(1000, s.chancePm + CATCH_PITY_STEP_PM);
-  return { state: { chancePm, rebondCooldown: cooldown }, wrecks };
+  const chancePm = caught.length > 0 ? CATCH_BASE_PM : Math.min(1000, s.chancePm + CATCH_PITY_STEP_PM);
+  return { state: { chancePm, rebondCooldown: cooldown }, caught };
 }

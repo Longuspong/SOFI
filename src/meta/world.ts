@@ -1,6 +1,6 @@
 // Welt des MVP: Sternkarte, Fraktionen, Areale und prozedurale Terrains (game-design 3.1, 10).
 // Rein und deterministisch (Seed). Positionen im Terrain in Welt-Einheiten (keine Simulation).
-import type { Battleframe, Faction } from '../sim/defs';
+import type { Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
 import { arcById } from '../data/index';
 import type { GameState } from './state';
@@ -102,9 +102,9 @@ export const arealsOf = (f: Faction): ArealDef[] => AREALS.filter((a) => a.facti
 export const TERRAIN_W = 56;
 export const TERRAIN_H = 112;
 
+/** ARC eines wilden Rudels. Wilde ARCs tragen ihre Signaturwaffe ([OFFEN] ob auch Varianten, 3.2). */
 export interface PackMember {
   arcId: string;
-  frame: Battleframe;
 }
 interface NodeBase {
   id: string;
@@ -155,8 +155,6 @@ export function arealSeed(s: GameState, def: ArealDef): number {
   return (h + Math.imul(run, 0x9e3779b1)) >>> 0;
 }
 
-const FRAMES: Battleframe[] = ['heavy', 'balanced', 'assault'];
-
 function sampleSize(rng: Rng, ws: number[]): number {
   const total = ws.reduce((a, b) => a + b, 0);
   let r = rng.int(total);
@@ -176,7 +174,7 @@ export function packSize(rng: Rng, def: ArealDef, zone: Zone): number {
   return zone === 0 ? Math.min(a, b) : Math.max(a, b);
 }
 
-/** Rudel: Monotyp oder gemischt aus zwei bis drei Typen, je nach Größe; Battleframes gemischt (3.1). */
+/** Rudel: Monotyp oder gemischt aus zwei bis drei Typen, je nach Größe (3.1). */
 export function rollPack(rng: Rng, def: ArealDef, zone: Zone): PackMember[] {
   const size = Math.min(FIGHT_MAX, packSize(rng, def, zone));
   const maxTypes = size <= 2 ? 1 : size <= 3 ? 2 : 3;
@@ -185,7 +183,7 @@ export function rollPack(rng: Rng, def: ArealDef, zone: Zone): PackMember[] {
   const chosen: string[] = [];
   while (chosen.length < types && pool.length) chosen.push(pool.splice(rng.int(pool.length), 1)[0]!);
   const out: PackMember[] = [];
-  for (let i = 0; i < size; i++) out.push({ arcId: chosen[i % chosen.length]!, frame: FRAMES[rng.int(3)]! });
+  for (let i = 0; i < size; i++) out.push({ arcId: chosen[i % chosen.length]! });
   // Frontliner zuerst (für die Aufstellung nach gesundem Menschenverstand)
   const order = { frontliner: 0, support: 1, specialist: 1, dps: 2 } as const;
   return out.sort((a, b) => order[arcById(a.arcId).type.arcClass] - order[arcById(b.arcId).type.arcClass]);

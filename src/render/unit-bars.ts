@@ -7,7 +7,7 @@
 // Nur Darstellung; die Werte kommen aus der Simulation. Die Gruppe dreht sich immer zur Kamera.
 import * as THREE from 'three';
 import { hex } from '../design/palette';
-import type { Unit } from '../sim/battle';
+import { pulseFractionPm, type Unit } from '../sim/battle';
 
 /** Leben je Strich in der HP-Leiste (Wunsch des Nutzers: 250). */
 export const HP_PER_TICK = 250;
@@ -210,7 +210,7 @@ export class UnitBars {
     side: number,
   ) {
     const g = this.group;
-    const p = u.def.weapon.pulse;
+    const p = u.weapon.pulse;
     const total = Math.max(1, u.maxHp + u.maxSp);
     const hpW = Math.max(0.12, ((W - SPLIT) * u.maxHp) / total);
     const spW = W - SPLIT - hpW;
@@ -353,7 +353,7 @@ export class UnitBars {
       }
     });
     // Puls
-    const p = u.def.weapon.pulse;
+    const p = u.weapon.pulse;
     if (this.wasReady && !u.abilityReady) this.glowUntil = wallMs + 450;
     this.wasReady = u.abilityReady;
     const ready = u.abilityReady || wallMs < this.glowUntil;
@@ -365,13 +365,12 @@ export class UnitBars {
     }
     if (p.kind === 'attack') {
       this.pulse.visible = false;
-      this.segs.forEach((s, i) => (s.visible = ready || i < u.pulseCount));
+      this.segs.forEach((s, i) => (s.visible = ready || i < Math.trunc(u.pulse / 1000)));
       return;
     }
     let f: number;
     if (ready) f = 1;
-    else if (p.kind === 'time') f = Math.max(0, Math.min(1, 1 - u.pulseTimerMs / p.ms));
-    else f = Math.max(0, Math.min(1, u.pulseCharge / p.trigger));
+    else f = pulseFractionPm(u) / 1000;
     this.pulse.visible = f > 0.001;
     this.pulse.scale.set(Math.max(0.0001, W * f), PH, 1);
     this.pulse.position.x = p.kind === 'time' ? W / 2 - W * f : -W / 2;
