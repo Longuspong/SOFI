@@ -20,6 +20,15 @@ Budget (Tech-Doc 6): unter 100 Zeichenaufrufe, Dreiecke im Kampf unter 200 k.
 
 Werkzeuge: `npm run balance`, `npm run deaths` (Tech-Doc 4). Siegquoten sind Anteile gewonnener Szenarien innerhalb der eigenen Klasse.
 
+### 12.12.2026 – Konzept-Simulator, Schadensniveau +100 %
+Neuer, vereinfachter **Konzept-Simulator** (`python3 tools/konzept_test.py <excel> [faktor] [teams]`): rechnet nach dem Konzeptstand (alle 28 Waffen mit ihren Fähigkeiten, Typ- und ARC-Passiven), Werte aus dem Excel. Vereinfacht: freie Fläche 9 × 10 Felder, Angriffe schlagen sofort ein (kein Vorlauf, keine Flugzeit), kein Ausweichen. Er rechnet deshalb **schneller als der Spiel-Code** (5.12.2026: Spiel 5 gegen 5 Median 59–61 s, Konzept-Simulator mit Faktor 1,2 Ø 49 s). Zahlen sind für **Vergleiche** gedacht, nicht als absolute Kampfdauer.
+- Testreihen: (1) DPS gegen DPS 1 gegen 1, (2) 10 feste Teams jeder gegen jeden (beide Seiten, 3 Seeds, 270 Kämpfe), (3) 400 Zufallsteams (1–2 Frontliner, 1–2 DPS, 1–2 Supports, zufällige Waffe; 2400 Kämpfe).
+- **Kampfdauer:** Faktor 1,2 → 2,4: DPS-Duell 12,5 → 7,7 s (Maßstab ca. 20 s), feste Teams 53,6 → 30,6 s, Zufallsteams 48,6 → 26,4 s; Kernschmelze 0–2 %.
+- **Siegquote Zufallsteams nach Anpassung (Faktor 2,4):** Kaliber 81 % · Bloom 58 % · Rotor 57 % · Molok 55 % · Baobab 50 % · Tendril 48 % · Chlora 48 % · Zenith 47 % · Kingx 46 % · Distolio 45 % · Saboto 43 % · Hysterio 41 % · Trombus 39 % · Flare 38 %. Schwächste Waffen: Erdungsstab 32 %, Plasmabrenner 34 %, Photonenpistole 38 %.
+- **Feste Teams:** „Gemischt Fern“ (Tendril, Kaliber, Flare/Erdungsstab, Trombus, Bloom) 98 %, „Suppressor-Squad“ 87 %, „F10 Standard“ 81 % – alle mit Kaliber. Ohne Kaliber: „Glaskanonen“ 67 %, „Heiler-Burg“ und „Doppel-Frontline“ 6 %.
+- **Kaliber strukturell:** Seine Siegquote bleibt bei 72–85 %, auch mit Heckenschütze ganz aus, Reichweite 5, Zielwahl „nächster Gegner“ oder **−50 % Waffenschaden**. Ursache: Er steht hinten, schießt von Beginn an (Reichweite 7 deckt fast die ganze Arena), wird von niemandem gezielt angegriffen (Zielwahl „nächster Gegner“) und nimmt zuerst die Supports heraus. → Rückfrage an den Nutzer (Identität/Konter), nicht über Zahlen lösbar.
+- Heilung: Trombus heilt mit der Feldversorgung fast nur noch (Schild fehlt fast immer ≥ 15) und macht kaum Schaden; Sustainer verlieren durch den höheren Schaden relativ an Wirkung (Heilung skaliert nicht mit dem Faktor).
+
 ### 7.12.2026 – ARCs in voller Größe
 Kollision ×1,5, Aufstellungsfelder 1,5 Felder, Wirkradien ab Körperrand des Verursachers (3840 Kämpfe):
 - Kampfdauer Median 75 → 80 s, Kernschmelze beendet 9 → 11 % (neuer Befund, Grenze 10 %).

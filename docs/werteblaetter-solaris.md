@@ -18,7 +18,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 
 > **[ENTWURF]** Die sechs Solaris-ARCs des MVP (Auswahl [FEST], Kap. 10). Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Aufbau und Regeln wie in `werteblaetter-factory10.md`. Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
-> **Schadensfaktor [FEST, 5.12.2026]:** Alle Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden in der Simulation einheitlich mit **×1,2** gerechnet (`DAMAGE_SCALE_PM` in `src/data/frames.ts`).
+> **Schadensfaktor [FEST, 12.12.2026, Nutzer; vorher ×1,2 seit 5.12.2026]:** Alle Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden einheitlich mit **×2,4** gerechnet (Schadensniveau +100 %). Reparatur, Schildgabe (auch Heilschüsse der Feldversorgung) und Statusschaden bleiben unverändert. Der Spiel-Code (`DAMAGE_SCALE_PM` in `src/data/frames.ts`) steht noch auf ×1,2 und wird mit der Umsetzung angepasst.
 
 ## Optik Solaris [ENTWURF]
 
@@ -211,7 +211,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 | Rüstung | 30 | 20 | 5 |
 
 **Signaturwaffe „Pollenwerfer“** [bleibt, 10.12.2026]
-- kinetisch · Bolzen · Reichweite 3 · Attackspeed 120 · 25 Schaden (= 30/s)
+- kinetisch · Bolzen · Reichweite 3 · Attackspeed 100 (12.12.2026, vorher 120: Überperformer) · 25 Schaden (= 25/s)
 - Puls: **Timepuls 10 s** (vorher Attackpuls 6)
 - Fähigkeit **Verwelken [FEST, 10.12.2026, Nutzer]:** Schaden an **einem einzelnen Gegner** und nimmt ihm **50 % seines Pulses** (bei Attackpuls: Segmente, **aufgerundet**; bei Timepuls/Combatpuls: 50 % des Fortschritts). Ersetzt Erblühen. **Legt zusätzlich 4 s Reparaturblockade an** [FEST, 11.12.2026, Nutzer].
 - Modul: kurzer Werfer mit Kapselmagazin.

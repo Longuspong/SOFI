@@ -238,3 +238,14 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Akt-Karte Solaria von unten (Absturz) nach oben (Höhle), Exploration-Zugänge seitlich, offen ab dem Außenposten | Lage der Zugänge vom Nutzer bestätigt |
 | Alle Namen (Schiffe, Abschnitte, Orte) sind **Arbeitstitel**; Spieltexte englisch | Nutzer |
 | Der Spielcode nutzt vorerst weiter die alten Areal-Karten und Modelle; die neuen liegen als Generatoren und Viewer bereit | Umsetzung im Spiel später (Nutzer) |
+
+## 12.12.2026 – Schadensniveau +100 %, Überperformer, Konzept-Simulator
+
+| Entscheidung | Begründung |
+|---|---|
+| **Schadensfaktor ×2,4** statt ×1,2 für alle Waffen und Fähigkeiten (Schadensniveau +100 %); Reparatur, Schildgabe, Heilschüsse und Statusschaden bleiben | Wunsch Nutzer |
+| Kaliber: Heckenschütze **+5 Attackspeed** je Stapel (vorher +10) | Überperformer in Kampfwert und Simulation |
+| Bloom: Pollenwerfer **Attackspeed 100** (vorher 120) | Überperformer |
+| Claude-Vorschläge (noch nicht abgenommen) gesenkt: Dornenpeitsche-Fähigkeit 30 → 20 Schaden, Aussaat 25 → 20 Leben/s, Saugdorn Attackspeed 100 → 80 | Überperformer |
+| Neuer **Konzept-Simulator** (`tools/konzept_sim.py`, Testreihen `tools/konzept_test.py`) rechnet nach dem Konzeptstand mit den Werten aus dem Excel; der Spiel-Simulator bleibt alter Stand | Spiel-Code wird erst nach Abschluss der Konzeption umgestellt (Nutzer) |
+| Excel `docs/balancing/arc-werte-2026-12-12.xlsx` ist der neue Stand (Generator `tools/arc-werte-excel.py`) | – |
