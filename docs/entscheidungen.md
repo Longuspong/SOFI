@@ -239,13 +239,10 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Alle Namen (Schiffe, Abschnitte, Orte) sind **Arbeitstitel**; Spieltexte englisch | Nutzer |
 | Der Spielcode nutzt vorerst weiter die alten Areal-Karten und Modelle; die neuen liegen als Generatoren und Viewer bereit | Umsetzung im Spiel später (Nutzer) |
 
-## 12.12.2026 – Schadensniveau +100 %, Überperformer, Konzept-Simulator
+## 12.12.2026 – Werte bleiben, Konzept-Simulator
 
 | Entscheidung | Begründung |
 |---|---|
-| ~~Schadensfaktor ×2,4~~ → **Schadensfaktor ×1,8** statt ×1,2: nur flache Schadenswerte der Waffen und Fähigkeiten (+50 %); Passiven, Reparatur, Schildgabe, Heilschüsse und Statusschaden bleiben | ×2,4 machte die Kämpfe zu kurz (DPS-Duell 7,7 s); Nutzer: „ungefähr 0,5“ |
-| ~~Kaliber: Heckenschütze +5 Attackspeed je Stapel~~ zurückgenommen, bleibt **+10** | Passiven werden nicht angepasst (Nutzer); Kaliber dominiert ohnehin strukturell |
-| ~~Bloom: Pollenwerfer Attackspeed 100~~ zurückgenommen, bleibt **120** | Nutzer: nur +50 % Schaden auf die ursprüngliche Liste, sonst nichts ändern |
-| ~~Claude-Vorschläge gesenkt (Dornenpeitsche, Aussaat, Saugdorn)~~ zurückgenommen | wie oben |
-| Neuer **Konzept-Simulator** (`tools/konzept_sim.py`, Testreihen `tools/konzept_test.py`) rechnet nach dem Konzeptstand mit den Werten aus dem Excel; der Spiel-Simulator bleibt alter Stand | Spiel-Code wird erst nach Abschluss der Konzeption umgestellt (Nutzer) |
-| Excel `docs/balancing/arc-werte-2026-12-12.xlsx` ist der neue Stand (Generator `tools/arc-werte-excel.py`): gegenüber 11.12.2026 **nur Schadensfaktor ×1,8** | Nutzer |
+| **Alle Werte bleiben auf dem Stand vom 11.12.2026** (Excel `docs/balancing/arc-werte-2026-12-11.xlsx`, Schadensfaktor ×1,2). Getestete Änderungen (Faktor ×2,4 bzw. ×1,8, Heckenschütze, Pollenwerfer, Vorschläge) sind zurückgenommen | Werte erst anpassen, wenn alles im Code umgesetzt ist und im Spiel (mit Bild) getestet werden kann (Nutzer) |
+| Ziel für später: **5 gegen 5 dauert ca. 60–90 s** | Nutzer |
+| Neuer **Konzept-Simulator** (`tools/konzept_sim.py`, Testreihen `tools/konzept_test.py`) bleibt als Werkzeug; er ist vereinfacht und ersetzt nicht den Test im Spiel | Ergebnisse siehe messungen.md 12.12.2026 |

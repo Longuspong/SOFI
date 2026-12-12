@@ -76,12 +76,12 @@ gw["A2"] = "Gelbe Zellen dürfen frei geändert werden; alle Kampfwerte rechnen 
 gw["A2"].font = Font(name=FONT, italic=True, size=10)
 params = [
     # (Zeile, Name, Wert, Format, Erklärung)
-    (4, "Schadensfaktor (Werteblatt → Spiel)", 1.8, "0.00", "12.12.2026 (Nutzer): Schadensniveau +50 %, Faktor ×1,8 statt ×1,2 (5.12.2026; zwischenzeitlich ×2,4 getestet). Gilt für Waffen und Fähigkeiten, nicht für Reparatur/Schildgabe und Statusschaden."),
+    (4, "Schadensfaktor (Werteblatt → Spiel)", 1.2, "0.00", "FEST 5.12.2026: alle Schadenszahlen ×1,2 (DAMAGE_SCALE_PM)."),
     (5, "Anteil kinetischer Schaden, den ein ARC einsteckt", 0.5, "0%", "Annahme für die effektive Integrität: 50 % kinetisch / 50 % Energie."),
     (6, "Referenz-Kampfdauer (s)", 60, "0", "Wie lange ein ARC im Schnitt im Kampf ist; zählt Selbst-Erhalt aus Fähigkeiten hoch."),
     (7, "Wirksame Schild-Regenerationszeit je Kampf (s)", 15, "0", "Sekunden, in denen der Schild im Schnitt tatsächlich regeneriert (ohne Treffer nach der Verzögerung)."),
     (8, "Feldversorgung: Anteil Angriffe als Heilschuss", 0.4, "0%", "Sustainer (Trombus, Chlora): so viele Angriffe gehen im Schnitt an Verbündete statt an Gegner."),
-    (9, "Feldversorgung: Heilung je Rohschaden", 0.5, "0%", "FEST: halber Rohschaden (Werteblatt × Power, ohne Verstärkungen und ohne Schadensfaktor; Photonenpistole 30 → 15)."),
+    (9, "Feldversorgung: Heilung je Rohschaden", 0.5, "0%", "FEST: halber Rohschaden (Werteblatt × Power, ohne Verstärkungen und ohne ×1,2; Photonenpistole 30 → 15)."),
     (10, "Toleranz Abweichung vom Klassenmittel", 0.15, "0%", "Ab dieser Abweichung markiert das Blatt Kampfwert die Zeile mit „prüfen“."),
     (11, "Rüstungs- und Shieldgate-Deckel", 50, "0", "FEST: Rüstung und Shieldgate höchstens 50 (%)."),
 ]
@@ -385,7 +385,7 @@ WEAPONS = [
         reichweite=3, as_=80, schaden=30, puls="Timepuls", pulswert=10,
         faeh="Funkenschirm", wirkung="Kleiner Schild auf alle Verbündeten um ihn herum und 4 s mehr Lauftempo.",
         team=260, f_treffer=1, sperr=1.2,
-        notiz="Offen: Schildmenge, Radius, Tempo-Bonus, Trombus selbst? Vorschlag: 80 Schild je Verbündeten, Radius 2,5, Ø 3 Verbündete, +20 % Tempo (≈ 20 Wert). Simulator: Schild je Verbündeten = (Team-Wirkung − 20) ÷ 3.",
+        notiz="Offen: Schildmenge, Radius, Tempo-Bonus, Trombus selbst? Vorschlag: 80 Schild je Verbündeten, Radius 2,5, Ø 3 Verbündete, +20 % Tempo (≈ 20 Wert).",
         V={"as_", "schaden", "team", "puls", "pulswert"}),
     # ---- Rotor
     wpn(waffe="Schwungrad", arc="Rotor", rolle="Signaturwaffe", art="kinetisch", zustellung="Schlag (Nahkampf)", form="Einzelziel",
@@ -470,13 +470,13 @@ WEAPONS = [
         reichweite=2, as_=100, schaden=30, puls="Timepuls", pulswert=5,
         faeh="Aussaat", wirkung="Samen keimen im Umkreis und geben Regeneration in der Fläche (Leben über Zeit); viel Reparatur insgesamt.",
         team=300, f_treffer=1, sperr=1.0,
-        notiz="Übrige Werte offen (Nutzer). Vorschlag: 25 Leben/s × 4 s je Verbündeten, Radius 2, Ø 3 Verbündete. Simulator: Regeneration je s = Team-Wirkung ÷ 12.",
+        notiz="Übrige Werte offen (Nutzer). Vorschlag: 25 Leben/s × 4 s je Verbündeten, Radius 2, Ø 3 Verbündete.",
         V={"as_", "schaden", "team"}),
     wpn(waffe="Kapselwerfer", arc="Chlora", rolle="Variante", art="kinetisch", zustellung="Blütenwaffe (Kapsel)", form="Einzelziel",
         reichweite=2, as_=100, schaden=30, puls="Timepuls", pulswert=5,
         faeh="Aufplatzen", wirkung="Samenkapsel platzt: Burst-Heilung in der Fläche, sofort; insgesamt etwas weniger als die Regeneration.",
         team=200, sperr=1.0,
-        notiz="Vorschlag: 80 sofort je Verbündeten, Radius 1,5, Ø 2,5 Verbündete. Simulator: Heilung je Verbündeten = Team-Wirkung ÷ 2,5.",
+        notiz="Vorschlag: 80 sofort je Verbündeten, Radius 1,5, Ø 2,5 Verbündete.",
         V={"as_", "schaden", "team"}),
     # ---- Bloom
     wpn(waffe="Pollenwerfer", arc="Bloom", rolle="Signaturwaffe", art="kinetisch", zustellung="Bolzen (Bogen)", form="Einzelziel",
@@ -589,7 +589,7 @@ ww.auto_filter.ref = f"A2:{L(len(wcols))}{2 + NUM_W}"
 r = 3 + NUM_W + 1
 for t in [
     "Gelb = abgenommener Wert (Werteblatt). Orange = Vorschlag von Claude, weil das Werteblatt hier noch keinen Wert hat; bitte prüfen und überschreiben (Liste: Blatt „Offene Werte“).",
-    "Schaden im Spiel = Werteblatt-Schaden × Schadensfaktor 1,8 (bis 11.12.2026: 1,2) × Power. Attackspeed 100 = 1 Angriff je Sekunde (Obergrenze 300).",
+    "Schaden im Spiel = Werteblatt-Schaden × Schadensfaktor 1,2 × Power. Attackspeed 100 = 1 Angriff je Sekunde (Obergrenze 300).",
     "Fähigkeit ca. alle: Attackpuls = N ÷ Angriffe/s + Sperrzeit · Timepuls = Intervall + max(Sperrzeit, Wirkdauer) (Timepuls läuft erst nach der Fähigkeit) · Combatpuls = z ÷ (x × eigene Treffer/s + y × erlittene Treffer/s) + Sperrzeit. Ohne Auren, Puls-Ladung und Blutrausch.",
     "Normalangriff Schaden/s rechnet die Sperrzeit der Fähigkeit heraus (in der Zeit greift der ARC nicht an).",
     "Fähigkeit: Schaden je Treffer = Mehrschaden gegenüber einem Normalangriff, wo die Fähigkeit nur verstärkt (Präzisionsschuss, Brennpunkt).",
@@ -852,7 +852,7 @@ r = 4 + len(STATUS) + 1
 ws.cell(row=r, column=1, value="Kampfregeln, die den Wert eines ARCs bestimmen").font = F_GR
 r += 1
 RULES = [
-    ("Schadensfaktor", "Alle Werteblatt-Schadenszahlen × 1,8 im Spiel (12.12.2026, vorher × 1,2). Reparatur, Schildgabe und Statusschaden bleiben."),
+    ("Schadensfaktor", "Alle Werteblatt-Schadenszahlen × 1,2 im Spiel."),
     ("Wirkungsmatrix", "Kinetisch: Schild ×0,8, Leben × (1 − Rüstung). Energie: Schild × (1 − Shieldgate), Leben ×0,8. Status: ×1,0. Kipp-Schwelle 20 %: über 20 Rüstung ist Energie gegen Leben stärker."),
     ("Durchdringung", "Zieht Prozentpunkte von der Rüstung ab; nur schwere, langsame Waffen (Kaliber)."),
     ("Schadensformel", "Rohschaden = Waffenschaden × Power × (1 + Summe der Verstärkungen) → Schadensreduktion → Schild → Leben. Verstärkungen addieren sich in einem Topf, kein Deckel."),
@@ -906,7 +906,7 @@ for t in ["Namen: Rotors ARC-Passive, Blooms ARC-Passive (Puls-Ladung), Abrissbi
 
 # ---------------------------------------------------------------- Lesehilfe
 wl = wb.create_sheet("Lesehilfe", 0)
-wl["A1"] = "ARC-Werte – Überblick und Kampfwert (Stand 12.12.2026)"
+wl["A1"] = "ARC-Werte – Überblick und Kampfwert (Stand 11.12.2026)"
 wl["A1"].font = F_TI
 lines = [
     ("Blätter", None),
@@ -927,7 +927,6 @@ lines = [
     ("Neue Werte übernehmen", "Gib die Datei zurück; Claude überträgt nur deine Änderungen in Werteblätter und Spieldaten (Code ist noch alter Stand)."),
     ("Kampfwert lesen", "100 = durchschnittliche ARC-Waffen-Kombination. Vergleiche vor allem innerhalb der Klasse; „prüfen“ heißt: mehr als ±15 % vom Klassenmittel."),
     ("Grenzen", "Der Kampfwert ist eine Schätzung mit festen Annahmen (Ø Ziele, Auslastung der Passiven, Team-Wirkung von Buffs). Synergien zwischen ARCs (z. B. Molok + Kingx) erfasst er nur grob; die echte Prüfung macht der Kampfsimulator."),
-    ("Änderungen 12.12.2026", "Einzige Änderung gegenüber 11.12.2026: Schadensfaktor 1,2 → 1,8 (flache Schadenswerte +50 %). Alle anderen Werte wie im Excel vom 11.12.2026. Simulationsergebnisse: docs/messungen.md."),
     ("Hinweis", "Laut CLAUDE.md sind es 18 ARCs; in den Werteblättern stehen 14 (7 Factory 10, 7 Solaris inkl. Saboto und Distolio). Das Excel enthält diese 14."),
 ]
 r = 3
