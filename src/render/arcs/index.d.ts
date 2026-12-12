@@ -1,6 +1,7 @@
 // Typisierte Schnittstelle des ARC-Modellbaukastens (Umsetzung in JavaScript, nah am Designsystem).
 import type * as THREE from 'three';
-import type { Battleframe } from '../../sim/defs';
+/** Darstellungs-Bauform der Modelle (Battleframes im Spiel verworfen, 10.12.2026; im Kampf immer 'balanced'). */
+export type Battleframe = 'heavy' | 'balanced' | 'assault';
 
 export interface ArcModelDef {
   id: string;

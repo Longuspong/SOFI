@@ -68,7 +68,7 @@ describe('Verschleiß und wildes Verhalten', () => {
   it('Verschleiß: Rudel startet mit weniger Leben, Schild voll', () => {
     const b = createBattle({ seed: 1, wild: true, sides: [team(FACTORY10.slice(0, 1)), team(SOLARIS.slice(0, 1), 700)] });
     const e = b.units[1]!;
-    expect(e.hp).toBe(Math.trunc(e.maxHp * 1000 * 0.7));
+    expect(e.hp).toBe(Math.trunc((e.maxHp * 1000 * 700) / 1000));
     expect(e.sp).toBe(e.maxSp * 1000);
   });
 

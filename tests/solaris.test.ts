@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { BROKEN_MS, createBattle, runToEnd, step, type Battle, type BattleEvent, type Placement, type Unit } from '../src/sim/battle';
 import { BAOBAB, BLOOM, CHLORA, FLARE, TENDRIL, ZENITH } from '../src/data/solaris';
 import { HYSTERIO, KALIBER, KINGX, MOLOK, ROTOR, TROMBUS } from '../src/data/factory10';
-import type { ArcDef, Battleframe } from '../src/sim/defs';
+import type { ArcDef, WeaponSlot } from '../src/sim/defs';
 import { RECT_ARENA } from '../src/sim/arena';
 
-const at = (arc: ArcDef, frame: Battleframe = 'balanced', col = 3, row = 0): Placement => ({ arc, frame, col, row });
+const at = (arc: ArcDef, col = 3, row = 0, weapon: WeaponSlot = 'signature'): Placement => ({ arc, weapon, col, row });
 type Ev<T extends BattleEvent['t']> = Extract<BattleEvent, { t: T }>;
 const evs = <T extends BattleEvent['t']>(b: Battle, t: T) => b.events.filter((e): e is Ev<T> => e.t === t);
 function runUntil(b: Battle, pred: () => boolean, maxMs = 90_000): void {
@@ -14,7 +14,7 @@ function runUntil(b: Battle, pred: () => boolean, maxMs = 90_000): void {
 
 describe('Solaris-Mechaniken', () => {
   it('Bastion-Schutzwall: 25 % des Schadens an Verbündeten im Radius gehen auf Baobab', () => {
-    const b = createBattle({ seed: 1, sides: [[at(BAOBAB, 'balanced', 3, 1), at(CHLORA, 'balanced', 3, 2)], [at(KALIBER)]] });
+    const b = createBattle({ seed: 1, sides: [[at(BAOBAB, 3, 1), at(CHLORA, 3, 2)], [at(KALIBER)]] });
     // Kaliber zielt auf Supports → trifft Chlora; Baobab steht im Radius
     runUntil(b, () => evs(b, 'redirect').length > 0);
     const r = evs(b, 'redirect')[0]!;
@@ -25,7 +25,7 @@ describe('Solaris-Mechaniken', () => {
 
   it('Heliostat heizt auf demselben Ziel auf (+5 %/s, max. +40 %)', () => {
     // Ziel ohne Schadensreduktion oder Schildgabe (Kingx); Energie auf Leben ×0,8
-    const b = createBattle({ seed: 1, sides: [[at(ZENITH)], [at(KINGX, 'heavy')]] });
+    const b = createBattle({ seed: 1, sides: [[at(ZENITH)], [at(KINGX)]] });
     runUntil(b, () => b.ms >= 14_000);
     const hits = evs(b, 'hit').filter((h) => h.attackerId === 0);
     expect(hits[0]!.shield).toBe(30); // erster Treffer: Schild ×1,0, nicht aufgeheizt
@@ -35,7 +35,7 @@ describe('Solaris-Mechaniken', () => {
   });
 
   it('Warden-Einholen zieht den gefährlichsten Nahkämpfer heran und provoziert ihn', () => {
-    const b = createBattle({ seed: 1, sides: [[at(TENDRIL)], [at(MOLOK, 'heavy', 2, 0), at(KINGX, 'heavy', 4, 0)]] });
+    const b = createBattle({ seed: 1, sides: [[at(TENDRIL)], [at(MOLOK, 2, 0), at(KINGX, 4, 0)]] });
     runUntil(b, () => evs(b, 'pull').length > 0);
     const pull = evs(b, 'pull')[0]!;
     expect(b.units[pull.targetId]!.def.id).toBe('f10-kingx'); // höherer Rohschaden pro Zeit
@@ -47,30 +47,36 @@ describe('Solaris-Mechaniken', () => {
     const b = createBattle({
       seed: 1,
       // drei Nahkämpfer laufen gemeinsam auf Flare zu und stehen dicht
-      sides: [[at(FLARE)], [at(MOLOK, 'heavy', 2, 0), at(KINGX, 'heavy', 3, 0), at(BAOBAB, 'heavy', 4, 0)]],
+      sides: [[at(FLARE)], [at(MOLOK, 2, 0), at(KINGX, 3, 0), at(BAOBAB, 4, 0)]],
     });
     runUntil(b, () => evs(b, 'chain').length > 0);
     expect(evs(b, 'chain')[0]!.targetIds.length).toBe(3); // Startziel + 2 Sprünge
   });
 
-  it('Medic repariert periodisch; Photosynthese repariert ×1,5', () => {
-    const b = createBattle({ seed: 1, sides: [[at(CHLORA, 'balanced', 3, 1), at(BAOBAB)], [at(KINGX), at(HYSTERIO, 'balanced', 3, 2)]] });
-    runUntil(b, () => evs(b, 'repair').some((r) => r.amount === 90));
-    const amounts = new Set(evs(b, 'repair').map((r) => r.amount));
-    expect(amounts.has(60)).toBe(true);
-    expect(amounts.has(90)).toBe(true);
+  it('Feldversorgung (Sustainer): Chlora repariert einen verletzten Verbündeten mit Heilschüssen (50 % Rohschaden)', () => {
+    const b = createBattle({ seed: 1, sides: [[at(CHLORA, 3, 1), at(BAOBAB, 3, 0)], [at(MOLOK)]] });
+    const baobab = b.units[1]!;
+    baobab.hp = Math.trunc(baobab.maxHp * 1000 * 0.5);
+    runUntil(b, () => evs(b, 'repair').some((r) => r.sourceId === 0 && r.targetId === 1));
+    const r = evs(b, 'repair').find((e) => e.sourceId === 0 && e.targetId === 1)!;
+    const w = CHLORA.weapons.signature;
+    expect(evs(b, 'fire').some((f) => f.attackerId === 0 && f.heal === true)).toBe(true);
+    expect(r.amount).toBe(Math.trunc((w.damage * 500) / 1000)); // Power 1,0
   });
 
-  it('Pulsar lädt Pulse von Verbündeten im Radius', () => {
-    const b = createBattle({ seed: 1, sides: [[at(BLOOM, 'balanced', 3, 1), at(ZENITH, 'balanced', 3, 2)], [at(MOLOK, 'heavy')]] });
-    runUntil(b, () => b.ms >= 6_000);
-    // Zenith: Timepuls 10 s, nach 6 s Puls-Ladung −1 s → Timer ≤ 3 s
-    expect(b.units[1]!.pulseTimerMs).toBeLessThanOrEqual(3_000);
+  it('Pulsladung (Bloom) lädt Pulse von Verbündeten im Radius: Zenith wirkt früher', () => {
+    const firstCast = (withBloom: boolean) => {
+      const mine = withBloom ? [at(ZENITH, 3, 2), at(BLOOM, 3, 1)] : [at(ZENITH, 3, 2), at(CHLORA, 3, 1)];
+      const b = createBattle({ seed: 1, sides: [mine, [at(MOLOK)]] });
+      runUntil(b, () => evs(b, 'ability').some((e) => e.unitId === 0));
+      return evs(b, 'ability').find((e) => e.unitId === 0)!.ms;
+    };
+    expect(firstCast(true)).toBeLessThan(firstCast(false));
   });
 
   it('Solaris gegen Factory 10 läuft deterministisch zu Ende', () => {
-    const sol = [at(BAOBAB, 'balanced', 2, 0), at(TENDRIL, 'balanced', 4, 0), at(CHLORA, 'balanced', 2, 1), at(BLOOM, 'balanced', 3, 1), at(ZENITH, 'balanced', 2, 2), at(FLARE, 'balanced', 4, 2)];
-    const f10 = [at(MOLOK, 'balanced', 2, 0), at(KINGX, 'balanced', 4, 0), at(TROMBUS, 'balanced', 2, 1), at(ROTOR, 'balanced', 3, 1), at(KALIBER, 'balanced', 2, 2), at(HYSTERIO, 'balanced', 4, 2)];
+    const sol = [at(BAOBAB, 2, 0), at(TENDRIL, 4, 0), at(CHLORA, 2, 1), at(BLOOM, 3, 1), at(ZENITH, 2, 2), at(FLARE, 4, 2)];
+    const f10 = [at(MOLOK, 2, 0), at(KINGX, 4, 0), at(TROMBUS, 2, 1), at(ROTOR, 3, 1), at(KALIBER, 2, 2), at(HYSTERIO, 4, 2)];
     const a = createBattle({ seed: 5, sides: [sol, f10] });
     const c = createBattle({ seed: 5, sides: [sol, f10] });
     runToEnd(a);
@@ -83,7 +89,7 @@ describe('Solaris-Mechaniken', () => {
 describe('Waffenmerkmale (ENTWURF)', () => {
   it('Kingx springt auf einen von Tendril herangezogenen Gegner', () => {
     // Tendril zieht den gefährlichsten Nahkämpfer der Gegenseite (Molok), Kingx steht weiter hinten
-    const b = createBattle({ seed: 1, sides: [[at(TENDRIL, 'balanced', 3, 0), at(KINGX, 'balanced', 1, 2)], [at(MOLOK, 'heavy', 3, 0)]] });
+    const b = createBattle({ seed: 1, sides: [[at(TENDRIL, 3, 0), at(KINGX, 1, 2)], [at(MOLOK, 3, 0)]] });
     runUntil(b, () => evs(b, 'pull').length > 0);
     const pull = evs(b, 'pull')[0]!;
     // Kingx steht 3,5 Felder vom gezogenen Gegner entfernt (in Sprungweite 5)
@@ -109,7 +115,7 @@ describe('Waffenmerkmale (ENTWURF)', () => {
   it('Gebrochen: an den Zaun gezogen → Rüstung 0 für 4 s', () => {
     // Rechteck mit Zaun; Tendril und Molok am linken Rand, Tendril zieht Molok entlang des Zauns
     const arena = { ...RECT_ARENA, fence: true };
-    const b = createBattle({ seed: 1, arena, sides: [[at(TENDRIL)], [at(MOLOK, 'heavy')]] });
+    const b = createBattle({ seed: 1, arena, sides: [[at(TENDRIL)], [at(MOLOK)]] });
     const t = b.units[0]!;
     const m = b.units[1]!;
     t.x = 600;
@@ -125,7 +131,7 @@ describe('Waffenmerkmale (ENTWURF)', () => {
 
   it('Gebrochen: auf einen anderen ARC gezogen', () => {
     // Blocker: ein zweiter Molok (weicht nicht aus) steht immer genau auf Tendrils Landepunkt
-    const b = createBattle({ seed: 1, sides: [[at(TENDRIL, 'balanced', 3, 0), at(MOLOK, 'heavy', 1, 2)], [at(MOLOK, 'heavy', 3, 0)]] });
+    const b = createBattle({ seed: 1, sides: [[at(TENDRIL, 3, 0), at(MOLOK, 1, 2)], [at(MOLOK, 3, 0)]] });
     const [t, blk, m] = b.units as [Unit, Unit, Unit];
     while (!b.outcome && evs(b, 'pull').length === 0 && b.ms < 60_000) {
       const d = Math.hypot(m.x - t.x, m.y - t.y);
@@ -138,31 +144,29 @@ describe('Waffenmerkmale (ENTWURF)', () => {
   });
 
   it('Ziehen ohne Hindernis bricht nicht', () => {
-    const b = createBattle({ seed: 1, sides: [[at(TENDRIL)], [at(MOLOK, 'heavy')]] });
+    const b = createBattle({ seed: 1, sides: [[at(TENDRIL)], [at(MOLOK)]] });
     runUntil(b, () => evs(b, 'pull').length > 0);
     step(b);
     expect(evs(b, 'broken').length).toBe(0);
   });
 
   it('Kingx springt nicht ohne Verschieben', () => {
-    const b = createBattle({ seed: 1, sides: [[at(KINGX)], [at(MOLOK, 'heavy')]] });
+    const b = createBattle({ seed: 1, sides: [[at(KINGX)], [at(MOLOK)]] });
     runToEnd(b);
     expect(evs(b, 'pounce').length).toBe(0);
   });
 
-  it('Trombus: Schild an das Ziel mit der geringsten Integrität (Leben oder Schild), mehr bei mehr Bedarf', () => {
-    const b = createBattle({ seed: 1, sides: [[at(TROMBUS, 'balanced', 3, 2), at(MOLOK, 'balanced', 2, 0), at(KALIBER, 'balanced', 4, 2)], [at(MOLOK, 'heavy')]] });
+  it('Trombus-Abdichten: Schild an den Verbündeten mit der geringsten Integrität, mehr bei < 50 % (Schild nach Bedarf)', () => {
+    const b = createBattle({ seed: 1, sides: [[at(TROMBUS, 3, 2), at(MOLOK, 2, 0), at(KALIBER, 4, 2)], [at(MOLOK)]] });
     // Molok mit vollem Schild, aber nur 20 % Leben: hat den größten Bedarf
     const molok = b.units[1]!;
     molok.hp = Math.trunc(molok.maxHp * 1000 * 0.2);
-    runUntil(b, () => evs(b, 'shield').length > 0);
-    const sh = evs(b, 'shield')[0]!;
-    expect(sh.sourceId).toBe(0);
+    runUntil(b, () => evs(b, 'ability').some((e) => e.unitId === 0));
+    const cast = evs(b, 'ability').find((e) => e.unitId === 0)!;
+    const sh = evs(b, 'shield').find((e) => e.sourceId === 0 && e.ms === cast.ms)!;
     expect(sh.targetId).toBe(1);
-    // Grundmenge 180 (Power 1,0) bzw. periodische Gabe: Bonus bis +50 % bei 0 % Integrität → hier > Grundmenge
-    const t = TROMBUS.type.passive;
-    const base = sh.amount;
-    const plain = t.kind === 'periodicShield' ? t.amount : 180;
-    expect(base).toBeGreaterThan(plain);
+    const ab = TROMBUS.weapons.signature.ability;
+    const base = ab.kind === 'sealShield' ? ab.amount : 0;
+    expect(sh.amount).toBeGreaterThan(base);
   });
 });

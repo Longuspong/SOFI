@@ -317,7 +317,7 @@ export class TerrainView {
       order.forEach((mi, i) => {
         const m = n.members[mi]!;
         const def = arcById(m.arcId);
-        const model = buildStaticArc(ARC_MODELS[def.id]!, m.frame, new THREE.Color(hex('team-enemy')));
+        const model = buildStaticArc(ARC_MODELS[def.id]!, 'balanced', new THREE.Color(hex('team-enemy')));
         let ox: number;
         let oz: number;
         if (n.role === 'roam') {

@@ -1,22 +1,22 @@
 // Kampfsimulator (Tab Einstellungen): Teams, Arena, Begegnungsart und Gegnerart frei wählbar.
 // Zum Ausprobieren von Kampfformen [ENTWURF]; keine Belohnung, kein Einfluss auf den Spielstand.
 import type { AiMode, Placement } from '../sim/battle';
-import type { Battleframe } from '../sim/defs';
+import type { WeaponSlot } from '../sim/defs';
 import { autoFormation } from '../sim/formation';
 import { RECT_ARENA, roundArena, withObstacles, type ArenaDef, type ArenaShape, type Encounter } from '../sim/arena';
 import { arcById } from '../data/index';
 import { presetById, TEAM_PRESETS } from '../data/presets';
 import { h } from './dom';
-import { FRAME_NAMES } from './labels';
 
-export type FramePick = Battleframe | 'mixed';
+/** Waffe der Teams: Signatur, Variante oder abwechselnd (Battleframe-Schalter verworfen, 10.12.2026). */
+export type WeaponPick = WeaponSlot | 'mixed';
 export interface SimConfig {
   mine: string;
   mineCount: number;
-  mineFrame: FramePick;
+  mineWeapon: WeaponPick;
   enemy: string;
   enemyCount: number;
-  enemyFrame: FramePick;
+  enemyWeapon: WeaponPick;
   /** Wildes Rudel (Verschleiß, Zaun, Rebond) oder Mutterschiff (volle Stärke, Aufstellung blind). */
   wild: boolean;
   wearPct: number;
@@ -30,14 +30,14 @@ export interface SimConfig {
   damagePm: number;
 }
 
-const KEY = 'arc-sim-config-v4';
+const KEY = 'arc-sim-config-v5';
 const DEFAULTS: SimConfig = {
   mine: 'f10',
   mineCount: 3,
-  mineFrame: 'balanced',
+  mineWeapon: 'signature',
   enemy: 'sol',
   enemyCount: 3,
-  enemyFrame: 'mixed',
+  enemyWeapon: 'signature',
   wild: true,
   wearPct: 30,
   shape: 'hex',
@@ -79,12 +79,11 @@ const ENCOUNTER_INFO: Record<Encounter, string> = {
   gemenge: 'Beide Seiten abwechselnd in Tortenstücken – sofort Nahkontakt.',
 };
 const SHAPE_NAMES: Record<ArenaShape, string> = { rect: 'Rechteck', circle: 'Kreis', hex: 'Sechseck' };
-const FRAMES: FramePick[] = ['balanced', 'heavy', 'assault', 'mixed'];
-const FRAME_ORDER: Battleframe[] = ['heavy', 'balanced', 'assault'];
+const WEAPONS: [WeaponPick, string][] = [['signature', 'Signatur'], ['variant', 'Variante'], ['mixed', 'Gemischt']];
 
-function team(presetId: string, count: number, frame: FramePick, wearPm: number): Placement[] {
+function team(presetId: string, count: number, weapon: WeaponPick, wearPm: number): Placement[] {
   const ids = presetById(presetId).arcs.slice(0, Math.max(1, Math.min(5, count)));
-  const list = ids.map((id, i) => ({ arc: arcById(id), frame: frame === 'mixed' ? FRAME_ORDER[i % 3]! : frame }));
+  const list = ids.map((id, i) => ({ arc: arcById(id), weapon: weapon === 'mixed' ? (i % 2 ? 'variant' : 'signature') as WeaponSlot : weapon }));
   return autoFormation(list).map((p) => ({ ...p, hpPm: 1000 - wearPm }));
 }
 
@@ -107,8 +106,8 @@ export interface SimFight {
 export function buildSimFight(c: SimConfig = cfg): SimFight {
   const seed = (Date.now() & 0xffff) >>> 0;
   return {
-    mine: team(c.mine, c.mineCount, c.mineFrame, 0),
-    enemy: team(c.enemy, c.enemyCount, c.enemyFrame, c.wild ? c.wearPct * 10 : 0),
+    mine: team(c.mine, c.mineCount, c.mineWeapon, 0),
+    enemy: team(c.enemy, c.enemyCount, c.enemyWeapon, c.wild ? c.wearPct * 10 : 0),
     wild: c.wild,
     blind: !c.wild,
     arena: simArena(c, seed),
@@ -135,7 +134,7 @@ function seg<T extends string | number | boolean>(label: string, options: [T, st
   );
 }
 
-function teamBlock(title: string, preset: string, count: number, frame: FramePick, set: (p: Partial<SimConfig>) => void, rerender: () => void): HTMLElement {
+function teamBlock(title: string, preset: string, count: number, weapon: WeaponPick, set: (p: Partial<SimConfig>) => void, rerender: () => void): HTMLElement {
   const sel = h('select', { onchange: (e: Event) => (set({ [title === 'Du' ? 'mine' : 'enemy']: (e.target as HTMLSelectElement).value }), store(), rerender()) });
   for (const p of TEAM_PRESETS) {
     const o = h('option', { value: p.id }, p.name);
@@ -144,7 +143,10 @@ function teamBlock(title: string, preset: string, count: number, frame: FramePic
   }
   const names = presetById(preset)
     .arcs.slice(0, count)
-    .map((id) => arcById(id).name)
+    .map((id, i) => {
+      const slot: WeaponSlot = weapon === 'mixed' ? (i % 2 ? 'variant' : 'signature') : weapon;
+      return `${arcById(id).name} (${arcById(id).weapons[slot].name})`;
+    })
     .join(', ');
   const key = title === 'Du' ? 'mine' : 'enemy';
   return h(
@@ -154,7 +156,7 @@ function teamBlock(title: string, preset: string, count: number, frame: FramePic
       h('div', { class: 'title' }, title),
       sel,
       seg('Anzahl', [1, 2, 3, 4, 5].map((n) => [n, String(n)] as [number, string]), count, (v) => set({ [`${key}Count`]: v }), rerender),
-      seg('Battleframe', FRAMES.map((f) => [f, f === 'mixed' ? 'Gemischt' : FRAME_NAMES[f]] as [FramePick, string]), frame, (v) => set({ [`${key}Frame`]: v }), rerender),
+      seg('Waffe', WEAPONS, weapon, (v) => set({ [`${key}Weapon`]: v }), rerender),
       h('div', { class: 'sub' }, names),
     ),
   );
@@ -167,8 +169,8 @@ export function simulatorView(start: (f: SimFight) => void, rerender: () => void
   const set = (p: Partial<SimConfig>) => (cfg = { ...cfg, ...p });
   const out: Node[] = [
     h('p', { class: 'muted' }, 'Testkämpfe ohne Belohnung. Alles hier ist zum Ausprobieren und ändert deinen Spielstand nicht.'),
-    teamBlock('Du', c.mine, c.mineCount, c.mineFrame, set, rerender),
-    teamBlock('Gegner', c.enemy, c.enemyCount, c.enemyFrame, set, rerender),
+    teamBlock('Du', c.mine, c.mineCount, c.mineWeapon, set, rerender),
+    teamBlock('Gegner', c.enemy, c.enemyCount, c.enemyWeapon, set, rerender),
     seg('KI (Prototyp)', [['natural', 'Natürlich'], ['classic', 'Alt']] as [AiMode, string][], c.ai, (v) => set({ ai: v }), rerender),
     h(
       'p',

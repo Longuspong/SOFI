@@ -1,17 +1,17 @@
 // Analyse: Wer stirbt wann? Ohne Kernschmelze.  npm run deaths [-- --n=600 --size=6 --no-support]
-// Zufällige Squads (6 aus den 12 MVP-ARCs, zufällige Battleframes, automatisch aufgestellt) gegeneinander.
+// Zufällige Squads (6 aus den MVP-ARCs, zufällige Waffe, automatisch aufgestellt) gegeneinander.
 import { createBattle, step } from '../src/sim/battle';
 import { autoFormation } from '../src/sim/formation';
 import { Rng } from '../src/sim/rng';
 import { ALL_ARCS } from '../src/data/index';
-import type { ArcClass, Battleframe } from '../src/sim/defs';
+import type { ArcClass, WeaponSlot } from '../src/sim/defs';
 
 const N = Number(process.argv.find((a) => a.startsWith('--n='))?.split('=')[1] ?? 600);
 const LIMIT_MS = 600_000;
 const NO_SUPPORT = process.argv.includes('--no-support');
 const POOL = NO_SUPPORT ? ALL_ARCS.filter((a) => a.type.arcClass !== 'support') : ALL_ARCS;
 const SIZE = Number(process.argv.find((a) => a.startsWith('--size='))?.split('=')[1] ?? 6);
-const FRAMES: Battleframe[] = ['heavy', 'balanced', 'assault'];
+const SLOTS: WeaponSlot[] = ['signature', 'variant'];
 const CLASSES: ArcClass[] = ['frontliner', 'dps', 'support'];
 const rng = new Rng(4242);
 const pick = <T>(xs: T[], n: number): T[] => {
@@ -20,7 +20,7 @@ const pick = <T>(xs: T[], n: number): T[] => {
   while (out.length < n) out.push(pool.splice(rng.int(pool.length), 1)[0]!);
   return out;
 };
-const squad = () => autoFormation(pick(POOL, SIZE).map((arc) => ({ arc, frame: FRAMES[rng.int(3)]! })));
+const squad = () => autoFormation(pick(POOL, SIZE).map((arc) => ({ arc, weapon: SLOTS[rng.int(2)]! })));
 
 const med = (xs: number[]) => {
   if (!xs.length) return NaN;

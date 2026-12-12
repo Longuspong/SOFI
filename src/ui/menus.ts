@@ -1,10 +1,9 @@
 // Hauptmenü mit 5 Tabs (game-design 10): Karte, Squad, Sammlung, Lager, Schiff.
-import type { Battleframe, Faction } from '../sim/defs';
+import type { Faction, WeaponDef, WeaponSlot } from '../sim/defs';
 import { arcById, ALL_ARCS } from '../data/index';
 import { REBOND_COOLDOWN_FIGHTS } from '../meta/catch';
 import {
   autoSlots,
-  blueprintKey,
   ownedArc,
   RESOURCE_KEYS,
   RESOURCE_NAMES,
@@ -14,18 +13,14 @@ import {
 } from '../meta/state';
 import {
   CACHE_NAMES,
+  buildArc,
+  buildCost,
   canAfford,
-  canRecycleWithBlueprint,
   openCache,
   RARITY_NAMES,
-  rebuild,
-  rebuildCost,
-  recycleBlueprint,
-  recycleWreck,
-  recycleYield,
-  repairCost,
-  repairWreck,
-  BLUEPRINT_RECYCLE,
+  setWeapon,
+  unlockVariant,
+  variantUnlockCost,
 } from '../meta/economy';
 import { arealSeed, arealsOf, coreId, FACTIONS, FIGHT_MAX, generateAreal, packSizeInfo, type ArealDef } from '../meta/world';
 
@@ -37,7 +32,7 @@ function sizeText(a: ArealDef): string {
 import { endMission } from '../meta/mission';
 import { $, closeModal, h, openModal, toast } from './dom';
 import { formationSvg, type CellUnit } from './formation';
-import { ABILITY_NAMES, CLASS_NAMES, costText, FRAME_NAMES, PASSIVE_NAMES } from './labels';
+import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES, SLOT_NAMES } from './labels';
 import { simulatorView, type SimFight } from './simulator';
 import { exportSave, game, importSave, resetGame, save } from './store';
 
@@ -54,8 +49,6 @@ export const hooks = {
   enterAreal: (_def: ArealDef) => {},
   simFight: (_f: SimFight) => {},
 };
-
-const FRAMES: Battleframe[] = ['heavy', 'balanced', 'assault'];
 
 export function showMenu(t: Tab = tab): void {
   tab = t;
@@ -284,7 +277,7 @@ function squadTab(s: GameState): Node[] {
       h('button', { class: i === s.activeSquad ? 'active' : '', onclick: () => ((s.activeSquad = i), (pickedUid = null), save(), render()) }, q.name),
     ),
   );
-  const owned = [...s.arcs].sort((a, b) => a.arcId.localeCompare(b.arcId) || a.frame.localeCompare(b.frame));
+  const owned = [...s.arcs].sort((a, b) => a.arcId.localeCompare(b.arcId));
   return [
     seg,
     h('p', { class: 'muted' }, `Einsatz-Aufgebot: ${sq.formation.length}/${s.hangar} Hangar-Plätze fliegen mit. Im Kampf stehen höchstens ${FIGHT_MAX} – so viele, wie das Rudel groß ist. Formation wird je Squad gespeichert.`),
@@ -302,7 +295,7 @@ function squadTab(s: GameState): Node[] {
       { class: 'list' },
       ...owned.map((a) => {
         const inSquad = sq.formation.some((f) => f.uid === a.uid);
-        const el = card(`${arcLabel(a.arcId)} · ${FRAME_NAMES[a.frame]}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', {
+        const el = card(`${arcLabel(a.arcId)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', {
           class: inSquad ? 'small' : 'small primary',
           onclick: () => {
             const err = toggleSquadMember(s, sq, a.uid);
@@ -320,89 +313,88 @@ function squadTab(s: GameState): Node[] {
 
 // ---------- Sammlung ----------
 
+const weaponOf = (a: OwnedArc): WeaponDef => arcById(a.arcId).weapons[a.weapon];
+
+function weaponText(w: WeaponDef): string {
+  return `${w.name} · ${w.damageType === 'kinetic' ? 'kinetisch' : 'Energie'} · Reichweite ${w.range / 1000} · Attackspeed ${w.attackSpeed} · ${w.damage} Schaden · Fähigkeit ${abilityName(w)}`;
+}
+
 function arcDetail(s: GameState, a: OwnedArc): void {
   const def = arcById(a.arcId);
-  const w = def.weapon;
-  const st = def.frames[a.frame];
+  const st = def.stats;
   const rows: Node[] = [
-    h('h3', {}, `${def.name} · ${FRAME_NAMES[a.frame]}`),
+    h('h3', {}, def.name),
     h('div', {}, clsChip(a.arcId), ' ', `${def.type.name} · ${def.faction === 'factory10' ? 'Factory 10' : 'Solaris'}`),
     h('p', {}, `Integrität ${st.integrity} · Tempo ${st.speed} · Rüstung ${st.armor} · Power ${(st.power / 10).toFixed(0)} % · Recovery ${st.recovery}`),
-    h('p', {}, `Passive: ${PASSIVE_NAMES[def.type.passive.kind]}`),
-    h('p', {}, `Waffe: ${w.name} · ${w.damageType === 'kinetic' ? 'kinetisch' : 'Energie'} · Reichweite ${w.range / 1000} · Attackspeed ${w.attackSpeed} · ${w.damage} Schaden · Fähigkeit ${ABILITY_NAMES[w.ability.kind]}`),
-    h('h2', {}, 'Umbau'),
+    h('p', {}, `Typ-Passive: ${PASSIVE_NAMES[def.type.passive.kind]} · ARC-Passive: ${ARC_PASSIVE_NAMES[def.arcPassive.kind]}`),
+    h('h2', {}, 'Waffe'),
   ];
-  const cost = rebuildCost(a.arcId);
-  for (const f of FRAMES) {
-    if (f === a.frame) continue;
-    const n = s.blueprints[blueprintKey(a.arcId, f)] ?? 0;
-    rows.push(
-      card(
-        `→ ${FRAME_NAMES[f]}`,
-        n ? `Bauplan ×${n} · Kosten ${costText(cost)}` : 'Bauplan fehlt',
-        h('button', {
-          class: 'small',
-          disabled: !n || !canAfford(s, cost),
-          onclick: () => {
-            const err = rebuild(s, a.uid, f);
-            if (err) toast(err);
-            else {
-              toast(`${def.name} umgebaut: ${FRAME_NAMES[f]}`);
-              save();
-              closeModal();
-              render();
-            }
-          },
-        }, 'Umbauen'),
-      ),
-    );
+  const slots: WeaponSlot[] = ['signature', 'variant'];
+  for (const slot of slots) {
+    const w = def.weapons[slot];
+    const locked = slot === 'variant' && !a.variantUnlocked;
+    const chosen = a.weapon === slot;
+    let btn: HTMLElement;
+    if (locked) {
+      const cost = variantUnlockCost(a.arcId);
+      btn = h('button', {
+        class: 'small primary',
+        disabled: !canAfford(s, cost),
+        onclick: () => {
+          const err = unlockVariant(s, a.uid);
+          if (err) return toast(err);
+          toast(`${w.name} freigeschaltet`);
+          save();
+          closeModal();
+          arcDetail(s, a);
+        },
+      }, 'Freischalten');
+    } else {
+      btn = h('button', {
+        class: chosen ? 'small' : 'small primary',
+        disabled: chosen,
+        onclick: () => {
+          const err = setWeapon(s, a.uid, slot);
+          if (err) return toast(err);
+          save();
+          closeModal();
+          render();
+          arcDetail(s, a);
+        },
+      }, chosen ? 'Gewählt' : 'Wählen');
+    }
+    const sub = locked ? `${weaponText(w)} · Freischalten: ${costText(variantUnlockCost(a.arcId))}` : weaponText(w);
+    const el = card(`${SLOT_NAMES[slot]}: ${w.name}`, sub, btn);
+    if (chosen) el.classList.add('selected');
+    if (locked) el.classList.add('locked');
+    rows.push(el);
   }
   rows.push(h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Schließen')));
   openModal(...rows);
 }
 
-function recycleDialog(s: GameState, uid: number): void {
-  const w = s.wrecks.find((x) => x.uid === uid)!;
-  const withBp = canRecycleWithBlueprint(s, w.arcId, w.frame);
-  const doIt = (bp: boolean) => {
-    const r = recycleWreck(s, uid, bp);
-    if (typeof r === 'string') toast(r);
-    else toast(`Recycelt: ${costText(r)}${bp ? ' + Bauplan' : ''}`);
-    save();
-    closeModal();
-    render();
-  };
-  openModal(
-    h('h3', {}, `${arcLabel(w.arcId)} · ${FRAME_NAMES[w.frame]} recyceln`),
-    card('Bauplan + Ressourcen', withBp ? `Bauplan ${arcLabel(w.arcId)} ${FRAME_NAMES[w.frame]} + ${costText(recycleYield(w.arcId, false))}` : 'Diesen Battleframe besitzt du schon', h('button', { class: 'small', disabled: !withBp, onclick: () => doIt(true) }, 'Wählen')),
-    card('Nur Ressourcen (+50 %)', costText(recycleYield(w.arcId, true)), h('button', { class: 'small', onclick: () => doIt(false) }, 'Wählen')),
-    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Abbrechen')),
-  );
-}
-
 function collectionTab(s: GameState): Node[] {
   const out: Node[] = [];
-  out.push(h('h2', {}, `Wracks (${s.wrecks.length})`));
-  if (!s.wrecks.length) out.push(h('p', { class: 'muted' }, 'Noch keine Wracks. Gewinne Kämpfe gegen wilde Rudel – mit dem Rebond-Impuls steigt die Fangchance.'));
+  out.push(h('h2', {}, `Baupläne (${s.blueprints.length})`));
+  if (!s.blueprints.length) out.push(h('p', { class: 'muted' }, 'Noch keine Baupläne. Gewinne Kämpfe gegen wilde Rudel – mit dem Rebond-Impuls steigt die Chance auf den Bauplan des abgeschalteten ARCs. Den Bauplan eines ARCs, den du schon hast, teilt der Fang direkt in Ressourcen auf.'));
   out.push(
     h(
       'div',
       { class: 'list' },
-      ...s.wrecks.map((w) => {
-        const cost = repairCost(w.arcId);
-        return card(`Wrack: ${arcLabel(w.arcId)} · ${FRAME_NAMES[w.frame]}`, h('span', {}, clsChip(w.arcId), ` Reparatur: ${costText(cost)}`),
+      ...s.blueprints.map((arcId) => {
+        const cost = buildCost(arcId);
+        return card(`Bauplan: ${arcLabel(arcId)}`, h('span', {}, clsChip(arcId), ` Bauen: ${costText(cost)}`),
           h('button', {
             class: 'small primary',
             disabled: !canAfford(s, cost),
             onclick: () => {
-              const r = repairWreck(s, w.uid);
+              const r = buildArc(s, arcId);
               if (typeof r === 'string') toast(r);
-              else toast(`${arcLabel(r.arcId)} repariert – jetzt in der Sammlung`);
+              else toast(`${arcLabel(r.arcId)} gebaut – jetzt einsetzbar`);
               save();
               render();
             },
-          }, 'Reparieren'),
-          h('button', { class: 'small', onclick: () => recycleDialog(s, w.uid) }, 'Recyceln'));
+          }, 'Bauen'));
       }),
     ),
   );
@@ -414,10 +406,10 @@ function collectionTab(s: GameState): Node[] {
       { class: 'list' },
       ...[...s.arcs]
         .sort((a, b) => a.arcId.localeCompare(b.arcId))
-        .map((a) => card(`${arcLabel(a.arcId)} · ${FRAME_NAMES[a.frame]}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', { class: 'small', onclick: () => arcDetail(s, a) }, 'Details'))),
+        .map((a) => card(`${arcLabel(a.arcId)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', { class: 'small', onclick: () => arcDetail(s, a) }, 'Details'))),
     ),
   );
-  const missing = ALL_ARCS.filter((a) => !ownedIds.has(a.id));
+  const missing = ALL_ARCS.filter((a) => !ownedIds.has(a.id) && !s.blueprints.includes(a.id));
   if (missing.length) {
     out.push(h('h2', {}, 'Noch nicht gefunden'));
     out.push(h('div', { class: 'list' }, ...missing.map((a) => {
@@ -446,31 +438,16 @@ function storageTab(s: GameState): Node[] {
           if (typeof r === 'string') return toast(r);
           openModal(
             h('h3', {}, `${CACHE_NAMES[c.tier]}-Cache geöffnet`),
-            h('div', { class: 'list' }, ...r.map((x) => card(x.kind === 'resources' ? costText(x.cost) : `Bauplan: ${arcLabel(x.arcId)} · ${FRAME_NAMES[x.frame]}`, RARITY_NAMES[x.rarity]))),
+            h('div', { class: 'list' }, ...r.map((x) => card(x.kind === 'resources' ? costText(x.cost) : x.result?.kind === 'recycled' ? `Bauplan ${arcLabel(x.arcId)} recycelt: ${costText(x.result.cost)}` : `Bauplan: ${arcLabel(x.arcId)}`, RARITY_NAMES[x.rarity]))),
             h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), render()) }, 'Einlagern')),
           );
         },
       }, 'Öffnen')),
     )),
   );
-  const bps = Object.entries(s.blueprints);
-  out.push(h('h2', {}, `Baupläne (${bps.reduce((a, [, n]) => a + n, 0)})`));
-  if (!bps.length) out.push(h('p', { class: 'muted' }, 'Baupläne bekommst du beim Recyceln von Wracks oder aus Caches. Mit Bauplan + Ressourcen baust du einen ARC in der Sammlung um.'));
-  out.push(
-    h('div', { class: 'list' }, ...bps.map(([k, n]) => {
-      const [arcId, frame] = k.split(':') as [string, Battleframe];
-      return card(`${arcLabel(arcId)} · ${FRAME_NAMES[frame]} ×${n}`, `Recyceln: ${costText(BLUEPRINT_RECYCLE)}`, h('button', {
-        class: 'small',
-        onclick: () => {
-          const err = recycleBlueprint(s, k);
-          if (err) toast(err);
-          save();
-          render();
-        },
-      }, 'Recyceln'));
-    })),
-  );
-  out.push(h('p', { class: 'muted' }, 'Shop (Wracks und Baupläne verkaufen) folgt später.'));
+  out.push(h('h2', {}, `Baupläne (${s.blueprints.length})`));
+  out.push(h('p', { class: 'muted' }, s.blueprints.length ? `${s.blueprints.map(arcLabel).join(', ')} – bauen in der Sammlung.` : 'Baupläne bekommst du beim Fang oder aus Caches.'));
+  out.push(h('p', { class: 'muted' }, 'Shop folgt später.'));
   return out;
 }
 

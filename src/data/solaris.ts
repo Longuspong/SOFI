@@ -1,7 +1,8 @@
-// Solaris-ARCs des MVP. Werte aus docs/werteblaetter-solaris.md ([ENTWURF], Platzhalter).
-// Nicht im Werteblatt festgelegte Zahlen sind Umsetzungs-Platzhalter ("PH").
-import type { ArcDef, TypeDef } from '../sim/defs';
-import { dmg, frames } from './frames';
+// Solaris-ARCs des MVP. Werte aus docs/werteblaetter-solaris.md.
+// Grundwerte je ARC [FEST, 11.12.2026]. Offene Waffen- und Fähigkeitswerte sind Umsetzungs-Platzhalter ("PH").
+import { stats, type ArcDef, type TypeDef } from '../sim/defs';
+import { dmg } from './frames';
+import { ENHANCER, SUPPRESSOR, SUSTAINER } from './factory10';
 
 // ---------- Typen ----------
 
@@ -45,26 +46,6 @@ export const CONDUIT: TypeDef = {
   movement: { kind: 'maxRange' },
 };
 
-export const MEDIC: TypeDef = {
-  id: 'medic',
-  name: 'Medic',
-  arcClass: 'support',
-  radius: 510,
-  passive: { kind: 'periodicRepair', intervalMs: 4000, amount: 60 },
-  targeting: { kind: 'nearest' },
-  movement: { kind: 'behindFront' },
-};
-
-export const PULSAR: TypeDef = {
-  id: 'pulsar',
-  name: 'Pulsar',
-  arcClass: 'support',
-  radius: 540,
-  passive: { kind: 'pulseCharge', intervalMs: 6000, radius: 3000, attack: 1, timeMs: 1000, combat: 10 },
-  targeting: { kind: 'nearest' },
-  movement: { kind: 'nearAllies' },
-};
-
 // ---------- ARCs ----------
 
 export const BAOBAB: ArcDef = {
@@ -72,19 +53,37 @@ export const BAOBAB: ArcDef = {
   name: 'Baobab',
   faction: 'solaris',
   type: BASTION,
-  frames: frames([3000, 85, 45, 1000], [2500, 100, 35, 1000], [2100, 120, 20, 1000]),
-  weapon: {
-    id: 'schildstoss',
-    name: 'Schildstoß',
-    damageType: 'energy',
-    delivery: 'melee',
-    range: 1000,
-    attackSpeed: 40,
-    damage: dmg(25),
-    windupMs: 300, // PH
-    shape: { kind: 'single' },
-    pulse: { kind: 'time', ms: 9000 },
-    ability: { kind: 'rootDown', durationMs: 4000, sharePm: 500, damageReductionPm: 250, animMs: 400 },
+  stats: stats(2700, 50, 30, 150, 90),
+  arcPassive: { kind: 'rootNet', radius: 3000 }, // Wurzelnetz: während der Fähigkeit Normalangriffe auf Verbündete umleiten
+  weapons: {
+    signature: {
+      id: 'blattschild',
+      name: 'Blattschild',
+      damageType: 'energy',
+      delivery: 'melee',
+      range: 1000,
+      attackSpeed: 40,
+      damage: dmg(25),
+      windupMs: 300, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'time', ms: 10000 },
+      // Wurzeln schlagen [FEST, 9.12.2026]: Provokation 1,5, Blockhaltung, 50 % speichern → Omnireparatur (Dauer PH)
+      ability: { kind: 'rootDown', durationMs: 4000, tauntRadius: 1500, mode: 'store', sharePm: 500, animMs: 400 },
+    },
+    variant: {
+      id: 'dornenschild',
+      name: 'Dornenschild',
+      damageType: 'energy',
+      delivery: 'melee',
+      range: 1000,
+      attackSpeed: 40, // PH
+      damage: dmg(25), // PH
+      windupMs: 300, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'time', ms: 10000 }, // PH
+      // Dornenschild: jeder Angreifer bekommt 50 % seines Schadens zurück
+      ability: { kind: 'rootDown', durationMs: 4000, tauntRadius: 1500, mode: 'reflect', sharePm: 500, animMs: 400 },
+    },
   },
 };
 
@@ -93,19 +92,36 @@ export const TENDRIL: ArcDef = {
   name: 'Tendril',
   faction: 'solaris',
   type: WARDEN,
-  frames: frames([2800, 95, 40, 1000], [2400, 110, 30, 1000], [2000, 130, 15, 1000]),
-  weapon: {
-    id: 'rankenhaken',
-    name: 'Rankenhaken',
-    damageType: 'kinetic',
-    delivery: 'melee',
-    range: 2000,
-    attackSpeed: 50,
-    damage: dmg(20),
-    windupMs: 250, // PH
-    shape: { kind: 'single' },
-    pulse: { kind: 'attack', n: 4 },
-    ability: { kind: 'reelIn', pullDistance: 3000, tauntMs: 3000, animMs: 1300 },
+  stats: stats(2300, 40, 25, 100, 115),
+  arcPassive: { kind: 'holdFast', ms: 3000 }, // Festhalten: mit der Fähigkeit getroffene Gegner sammeln 3 s keinen Puls
+  weapons: {
+    signature: {
+      id: 'rankenhaken',
+      name: 'Rankenhaken',
+      damageType: 'kinetic',
+      delivery: 'melee',
+      range: 2000,
+      attackSpeed: 50,
+      damage: dmg(20),
+      windupMs: 250, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'attack', n: 4 },
+      ability: { kind: 'reelIn', pullDistance: 3000, tauntMs: 3000, animMs: 1300 },
+    },
+    variant: {
+      id: 'dornenpeitsche',
+      name: 'Dornenpeitsche',
+      damageType: 'kinetic',
+      delivery: 'melee',
+      range: 2000,
+      attackSpeed: 50, // PH
+      damage: dmg(20), // PH
+      windupMs: 250, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'attack', n: 4 }, // PH
+      // alle Gegner in 3 Feldern, Verwundbar, kein Ziehen, keine Provokation (Schaden PH)
+      ability: { kind: 'thornWhip', radius: 3000, damage: dmg(25), vulnStacks: 1, animMs: 1300 },
+    },
   },
 };
 
@@ -114,20 +130,39 @@ export const ZENITH: ArcDef = {
   name: 'Zenith',
   faction: 'solaris',
   type: HELIOSTAT,
-  frames: frames([1250, 110, 25, 850], [1000, 120, 10, 1000], [800, 130, 5, 1200]),
-  weapon: {
-    id: 'sonnenstrahl',
-    name: 'Sonnenstrahl',
-    damageType: 'energy',
-    delivery: 'beam',
-    range: 5000,
-    attackSpeed: 150,
-    damage: dmg(25),
-    windupMs: 0,
-    shape: { kind: 'single' },
-    element: { element: 'fire', power: 15 },
-    pulse: { kind: 'time', ms: 10000 },
-    ability: { kind: 'focalPoint', durationMs: 3000, attackSpeedPm: 500, animMs: 550 },
+  stats: stats(1000, 50, 10, 150, 120),
+  arcPassive: { kind: 'emberCore', multiplierPm: 2000 }, // Glutkern: voll aufgeheizt doppelte Feuer-Belastung
+  weapons: {
+    signature: {
+      id: 'sonnenstrahl',
+      name: 'Sonnenstrahl',
+      damageType: 'energy',
+      delivery: 'beam',
+      range: 5000,
+      attackSpeed: 150,
+      damage: dmg(25),
+      windupMs: 0,
+      shape: { kind: 'single' },
+      element: { element: 'fire', power: 15 },
+      pulse: { kind: 'time', ms: 10000 },
+      ability: { kind: 'focalPoint', durationMs: 3000, attackSpeedPm: 500, animMs: 550 },
+    },
+    variant: {
+      id: 'brennglas',
+      name: 'Brennglas',
+      damageType: 'energy',
+      delivery: 'beam',
+      range: 5000,
+      attackSpeed: 50, // PH: langsamer, schwerer Normalangriff
+      damage: dmg(70), // PH
+      windupMs: 0,
+      shape: { kind: 'single' },
+      element: { element: 'fire', power: 15 }, // PH
+      pulse: { kind: 'time', ms: 10000 }, // PH
+      keepHeat: true,
+      // Sonnenschlag: verbraucht das Aufheizen; +40 % Aufheizen × 5 = +200 % → ×3 (PH)
+      ability: { kind: 'sunStrike', damage: dmg(80), perHeatPm: 5000, animMs: 550 },
+    },
   },
 };
 
@@ -136,20 +171,39 @@ export const FLARE: ArcDef = {
   name: 'Flare',
   faction: 'solaris',
   type: CONDUIT,
-  frames: frames([1150, 110, 20, 900], [900, 120, 10, 1050], [700, 130, 0, 1300]),
-  weapon: {
-    id: 'lichtbogenwerfer',
-    name: 'Lichtbogenwerfer',
-    damageType: 'energy',
-    delivery: 'bolt',
-    range: 5000,
-    attackSpeed: 60,
-    damage: dmg(30),
-    windupMs: 150, // PH
-    projectileSpeed: 14000, // PH
-    shape: { kind: 'single' },
-    pulse: { kind: 'time', ms: 7000 },
-    ability: { kind: 'chain', damage: dmg(80), jumps: 2, jumpRange: 2000, animMs: 1000 },
+  stats: stats(850, 55, 5, 175, 125, 1050),
+  arcPassive: { kind: 'charging', extraBuildup: 40 }, // Aufladung: +40 Belastung je Fähigkeitstreffer
+  weapons: {
+    signature: {
+      id: 'lichtbogenwerfer',
+      name: 'Lichtbogenwerfer',
+      damageType: 'energy',
+      delivery: 'bolt',
+      range: 5000,
+      attackSpeed: 60,
+      damage: dmg(30),
+      windupMs: 150, // PH
+      projectileSpeed: 14000, // PH
+      shape: { kind: 'single' },
+      element: { element: 'electro', power: 0 }, // Normalangriff ohne Belastung (Werteblatt nennt nur die Fähigkeit)
+      pulse: { kind: 'attack', n: 4 },
+      ability: { kind: 'chain', damage: dmg(80), jumps: 2, jumpRange: 2000, firstBuildup: 100, animMs: 1000 },
+    },
+    variant: {
+      id: 'erdungsstab',
+      name: 'Erdungsstab',
+      damageType: 'energy',
+      delivery: 'bolt',
+      range: 5000,
+      attackSpeed: 60,
+      damage: dmg(30),
+      windupMs: 150, // PH
+      projectileSpeed: 14000, // PH
+      shape: { kind: 'single' },
+      element: { element: 'terra', power: 0 },
+      pulse: { kind: 'attack', n: 4 },
+      ability: { kind: 'chain', damage: dmg(80), jumps: 2, jumpRange: 2000, firstBuildup: 100, animMs: 1000 },
+    },
   },
 };
 
@@ -157,21 +211,40 @@ export const CHLORA: ArcDef = {
   id: 'sol-chlora',
   name: 'Chlora',
   faction: 'solaris',
-  type: MEDIC,
-  frames: frames([2100, 110, 30, 900], [1750, 120, 20, 1000], [1500, 130, 5, 1200]),
-  weapon: {
-    id: 'photonenpistole',
-    name: 'Photonenpistole',
-    damageType: 'energy',
-    delivery: 'bolt',
-    range: 3000, // Richtwert Support 3 (6.12.2026)
-    attackSpeed: 100,
-    damage: dmg(30),
-    windupMs: 150, // PH
-    projectileSpeed: 14000, // PH
-    shape: { kind: 'single' },
-    pulse: { kind: 'attack', n: 5 },
-    ability: { kind: 'photosynthesis', multiplierPm: 1500, animMs: 1000 },
+  type: SUSTAINER,
+  stats: stats(1750, 50, 15, 150, 115),
+  arcPassive: { kind: 'trefoil', every: 3 }, // Dreiblatt: jede dritte Fähigkeit wirkt doppelt
+  weapons: {
+    signature: {
+      id: 'samenschleuder',
+      name: 'Samenschleuder',
+      damageType: 'kinetic',
+      delivery: 'bolt',
+      range: 2000,
+      attackSpeed: 100, // PH
+      damage: dmg(25), // PH
+      windupMs: 150, // PH
+      projectileSpeed: 12000, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'time', ms: 5000 },
+      // Aussaat: Regeneration in der Fläche, viel Reparatur über Zeit (Werte PH: 8 × 20 = 160 je Verbündetem)
+      ability: { kind: 'sowing', radius: 2000, durationMs: 4000, tickMs: 500, amount: 20, animMs: 1000 },
+    },
+    variant: {
+      id: 'kapselwerfer',
+      name: 'Kapselwerfer',
+      damageType: 'kinetic',
+      delivery: 'mortar',
+      range: 2000,
+      attackSpeed: 100, // PH
+      damage: dmg(25), // PH
+      windupMs: 150, // PH
+      projectileSpeed: 9000, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'time', ms: 5000 },
+      // Aufplatzen: Burst-Heilung in der Fläche, etwas weniger als die Regeneration (PH)
+      ability: { kind: 'burstHeal', radius: 2000, amount: 130, animMs: 1000 },
+    },
   },
 };
 
@@ -179,22 +252,82 @@ export const BLOOM: ArcDef = {
   id: 'sol-bloom',
   name: 'Bloom',
   faction: 'solaris',
-  type: PULSAR,
-  frames: frames([2100, 110, 30, 900], [1750, 120, 20, 1000], [1500, 130, 5, 1200]),
-  weapon: {
-    id: 'pollenwerfer',
-    name: 'Pollenwerfer',
-    damageType: 'kinetic',
-    delivery: 'bolt',
-    range: 3000, // Richtwert Support 3 (6.12.2026)
-    attackSpeed: 120,
-    damage: dmg(25),
-    windupMs: 150, // PH
-    projectileSpeed: 12000, // PH
-    shape: { kind: 'single' },
-    pulse: { kind: 'attack', n: 6 },
-    ability: { kind: 'bloom', animMs: 800 },
+  type: ENHANCER,
+  stats: stats(1700, 55, 15, 175, 115),
+  arcPassive: { kind: 'pulseCharge', intervalMs: 6000, radius: 3000, attack: 1, timeMs: 1000, combat: 10 },
+  weapons: {
+    signature: {
+      id: 'pollenwerfer',
+      name: 'Pollenwerfer',
+      damageType: 'kinetic',
+      delivery: 'bolt',
+      range: 3000, // Richtwert Support 3 (6.12.2026)
+      attackSpeed: 120,
+      damage: dmg(25),
+      windupMs: 150, // PH
+      projectileSpeed: 12000, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'time', ms: 10000 },
+      // Verwelken [FEST, 10./11.12.2026]: Schaden (PH) + 50 % Puls weg + 4 s Reparaturblockade
+      ability: { kind: 'wither', damage: dmg(40), pulseTakePm: 500, repairLockMs: 4000, animMs: 800 },
+    },
+    variant: {
+      id: 'knollenmoerser',
+      name: 'Knollenmörser',
+      damageType: 'kinetic',
+      delivery: 'mortar',
+      range: 3000, // PH
+      attackSpeed: 60, // PH
+      damage: dmg(35), // PH
+      windupMs: 200, // PH
+      projectileSpeed: 7000, // PH
+      shape: { kind: 'circle', radius: 1000 }, // PH
+      pulse: { kind: 'time', ms: 10000 },
+      // Pulsieren [FEST, 11.12.2026]: Verbündete im Radius 5 (ohne Bloom) +50 % Puls und 5 s +50 % Power
+      ability: { kind: 'pulsate', radius: 5000, pulsePm: 500, powerPm: 500, durationMs: 5000, animMs: 800 },
+    },
   },
 };
 
-export const SOLARIS: ArcDef[] = [BAOBAB, TENDRIL, ZENITH, FLARE, CHLORA, BLOOM];
+export const DISTOLIO: ArcDef = {
+  id: 'sol-distolio',
+  name: 'Distolio',
+  faction: 'solaris',
+  type: SUPPRESSOR,
+  stats: stats(1550, 50, 15, 150, 115),
+  // Distelknospe [FEST, 11.12.2026]: bleibt am Boden, platzt nach 1,5 s, Radius 1, Schaden (PH) + 40 Terra
+  arcPassive: { kind: 'thistleBud', delayMs: 1500, radius: 1000, damage: dmg(40), terra: 40 },
+  abilityTarget: 'mostShield',
+  weapons: {
+    signature: {
+      id: 'saugdorn',
+      name: 'Saugdorn',
+      damageType: 'energy',
+      delivery: 'bolt',
+      range: 3000,
+      attackSpeed: 100, // PH
+      damage: dmg(25), // PH
+      windupMs: 150, // PH
+      projectileSpeed: 12000, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'attack', n: 5 },
+      ability: { kind: 'infest', damage: dmg(30), animMs: 600 }, // Befall: EMP am Einzelziel (Schaden PH)
+    },
+    variant: {
+      id: 'sporenwolke',
+      name: 'Sporenwolke',
+      damageType: 'energy',
+      delivery: 'bolt',
+      range: 3000,
+      attackSpeed: 100, // PH
+      damage: dmg(25), // PH
+      windupMs: 150, // PH
+      projectileSpeed: 12000, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'time', ms: 8000 },
+      ability: { kind: 'mildew', radius: 2000, damage: dmg(15), animMs: 600 }, // Mehltau: Buffs entfernen (Schaden PH)
+    },
+  },
+};
+
+export const SOLARIS: ArcDef[] = [BAOBAB, TENDRIL, ZENITH, FLARE, CHLORA, BLOOM, DISTOLIO];

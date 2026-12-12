@@ -4,8 +4,8 @@ import { contain, DEPLOY_CELLS, RECT_ARENA, slotPos, type ArenaDef } from '../si
 import { autoFormation } from '../sim/formation';
 import { ArenaView } from '../render/arena-view';
 import { $, h, toast } from './dom';
-import type { ArcDef, Battleframe } from '../sim/defs';
-import { ABILITY_NAMES, CLASS_NAMES, FRAME_NAMES, PASSIVE_NAMES } from './labels';
+import type { ArcDef, WeaponSlot } from '../sim/defs';
+import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, PASSIVE_NAMES } from './labels';
 
 export interface BattleEnd {
   battle: Battle;
@@ -18,7 +18,7 @@ export interface BattleEnd {
 export interface RosterArc {
   key: number;
   arc: ArcDef;
-  frame: Battleframe;
+  weapon?: WeaponSlot;
   hpPm: number;
   /** bevorzugtes Feld (aus der Squad-Formation) */
   col: number;
@@ -154,7 +154,7 @@ function addToField(key: number, cell: { col: number; row: number } | null): boo
   if (cell) {
     const occ = mine.findIndex((m) => m.col === cell.col && m.row === cell.row);
     if (occ >= 0) {
-      mine.splice(occ, 1, { arc: ra.arc, frame: ra.frame, col: cell.col, row: cell.row, hpPm: ra.hpPm });
+      mine.splice(occ, 1, { arc: ra.arc, weapon: ra.weapon, col: cell.col, row: cell.row, hpPm: ra.hpPm });
       keys.splice(occ, 1, key);
       return true;
     }
@@ -168,13 +168,13 @@ function addToField(key: number, cell: { col: number; row: number } | null): boo
       return false;
     }
     const m = mine[sel]!;
-    mine.splice(sel, 1, { arc: ra.arc, frame: ra.frame, col: m.col, row: m.row, hpPm: ra.hpPm });
+    mine.splice(sel, 1, { arc: ra.arc, weapon: ra.weapon, col: m.col, row: m.row, hpPm: ra.hpPm });
     keys.splice(sel, 1, key);
     return true;
   }
   const want = cell ?? { col: ra.col, row: ra.row };
   const c = free(want) && CELLS.some((x) => x.col === want.col && x.row === want.row) ? want : CELLS.find(free)!;
-  mine.push({ arc: ra.arc, frame: ra.frame, col: c.col, row: c.row, hpPm: ra.hpPm });
+  mine.push({ arc: ra.arc, weapon: ra.weapon, col: c.col, row: c.row, hpPm: ra.hpPm });
   keys.push(key);
   return true;
 }
@@ -323,7 +323,7 @@ function setupInput(): void {
   $('b-auto').addEventListener('click', () => {
     if (mode !== 'deploy') return;
     // Abnutzung (hpPm) bleibt erhalten; Reihenfolge und Schlüssel ändern sich nicht
-    mine = autoFormation(mine.map(({ arc, frame }) => ({ arc, frame }))).map((p, i) => ({ ...p, hpPm: mine[i]!.hpPm }));
+    mine = autoFormation(mine.map(({ arc, weapon }) => ({ arc, weapon }))).map((p, i) => ({ ...p, hpPm: mine[i]!.hpPm }));
     rebuild();
   });
   $('b-rebond').addEventListener('click', () => {
@@ -374,24 +374,24 @@ function renderInfo(u: Unit | undefined): void {
   }
   setFlag(box, 'hidden', false);
   const d = u.def;
-  const w = d.weapon;
+  const w = u.weapon;
   const hp = Math.max(0, Math.ceil(u.hp / 1000));
   const sp = Math.max(0, Math.ceil(u.sp / 1000));
   const pulse = w.pulse;
   const pulseText =
-    u.abilityReady ? 'bereit' : pulse.kind === 'attack' ? `Attackpuls ${pulse.n}` : pulse.kind === 'time' ? `Timepuls ${pulse.ms / 1000} s` : `Combatpuls ${u.pulseCharge}/${pulse.trigger}`;
+    u.abilityReady ? 'bereit' : pulse.kind === 'attack' ? `Attackpuls ${pulse.n}` : pulse.kind === 'time' ? `Timepuls ${pulse.ms / 1000} s` : `Combatpuls ${Math.trunc(u.pulse / 1000)}/${pulse.trigger}`;
   const state = u.alive ? '' : u.shutDown ? ' · abgeschaltet' : ' · zerstört';
-  const key = `${u.id}|${hp}|${sp}|${u.maxHp}|${u.maxSp}|${pulseText}|${state}|${u.frame}`;
+  const key = `${u.id}|${hp}|${sp}|${u.maxHp}|${u.maxSp}|${pulseText}|${state}|${u.weaponSlot}`;
   if (key === infoKey) return;
   infoKey = key;
   box.replaceChildren(
-    h('h3', {}, `${d.name} `, h('span', { class: `chip cls-${d.type.arcClass}` }, CLASS_NAMES[d.type.arcClass]), ' ', h('span', { class: 'chip' }, FRAME_NAMES[u.frame]), u.side === 1 ? ' · Gegner' : ''),
-    h('div', { class: 'muted' }, `${d.type.name} · Passive: ${PASSIVE_NAMES[d.type.passive.kind]}`),
+    h('h3', {}, `${d.name} `, h('span', { class: `chip cls-${d.type.arcClass}` }, CLASS_NAMES[d.type.arcClass]), ' ', h('span', { class: 'chip' }, w.name), u.side === 1 ? ' · Gegner' : ''),
+    h('div', { class: 'muted' }, `${d.type.name} · ${PASSIVE_NAMES[d.type.passive.kind]} · ${ARC_PASSIVE_NAMES[d.arcPassive.kind]}`),
     h('div', {}, `Leben ${hp}/${u.maxHp} · Schild ${sp}/${u.maxSp}${state}`),
     h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.sp / 1000, u.maxSp)}%;background:var(--shield)` })),
     h('div', { class: 'bar' }, h('i', { style: `width:${pct(u.hp / 1000, u.maxHp)}%;background:${u.side ? 'var(--team-enemy)' : 'var(--team-player)'}` })),
     h('div', {}, `${w.name} · ${w.damageType === 'kinetic' ? 'kinetisch' : 'Energie'} · Reichweite ${w.range / 1000} · Attackspeed ${w.attackSpeed} · ${w.damage} Schaden`),
-    h('div', {}, `Fähigkeit ${ABILITY_NAMES[w.ability.kind]} – ${pulseText}`),
+    h('div', {}, `Fähigkeit ${abilityName(w)} – ${pulseText}`),
   );
 }
 
