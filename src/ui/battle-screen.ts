@@ -1,5 +1,5 @@
 // Kampf-Screen: Aufstellung (Ziehen und Ablegen, Antippen = Details), Landung (Show), Kampf im festen Takt.
-import { canRebond, createBattle, step, TICK_MS, triggerRebond, type Battle, type Placement, type Unit } from '../sim/battle';
+import { canRebond, createBattle, step, TICK_MS, triggerRebond, type AiMode, type Battle, type Placement, type Unit } from '../sim/battle';
 import { contain, DEPLOY_CELLS, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { autoFormation } from '../sim/formation';
 import { ArenaView } from '../render/arena-view';
@@ -35,6 +35,9 @@ export interface BattleRequest {
   arena?: ArenaDef;
   /** Gegnerische Aufstellung verborgen (Mutterschiff, 3.3). */
   blind?: boolean;
+  /** Nur Simulator: KI-Prototyp und Schadensfaktor (siehe BattleSetup). */
+  ai?: AiMode;
+  damagePm?: number;
   /** Aufgebot: Kämpfer werden in der Aufstellung gewählt (unten die Leiste). mine wird dann aus fielded gebaut. */
   roster?: RosterArc[];
   fielded?: number[];
@@ -71,7 +74,7 @@ let endShownAt = 0;
 const canvas = () => $<HTMLCanvasElement>('view');
 
 function rebuild(): void {
-  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, sides: [mine, req!.enemy] });
+  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, ai: req!.ai, damagePm: req!.damagePm, sides: [mine, req!.enemy] });
   view!.setBattle(battle);
   view!.select(selected);
 }

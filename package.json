@@ -11,6 +11,7 @@
     "test": "vitest run",
     "sim": "vite-node tools/sim-cli.ts",
     "balance": "vite-node tools/balance.ts",
+    "ki": "vite-node tools/ki-vergleich.ts",
     "deaths": "vite-node tools/deaths.ts",
     "tokens": "vite-node tools/tokens-css.ts",
     "shots": "node tools/screenshots.cjs",

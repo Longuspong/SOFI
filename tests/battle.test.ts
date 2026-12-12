@@ -234,3 +234,29 @@ describe('Terra (5.4, ENTWURF 7.12.2026)', () => {
     expect(st.ms - cast).toBeLessThanOrEqual(100);
   });
 });
+
+describe('KI-Prototyp „natürlich“ (Simulator, 12.12.2026)', () => {
+  it('ist deterministisch', () => {
+    const run = () => {
+      const b = createBattle({ seed: 3, ai: 'natural', sides: [fullSquad('balanced'), fullSquad('balanced')] });
+      runToEnd(b);
+      return [b.outcome, b.ms, b.units.map((u) => [u.x, u.y, u.hp])];
+    };
+    expect(run()).toEqual(run());
+  });
+
+  it('Fernkämpfer weicht vor einem angreifenden Nahkämpfer zurück und wehrt sich', () => {
+    const b = createBattle({ seed: 1, ai: 'natural', sides: [[at(KALIBER, 'balanced', 3, 0)], [at(KINGX, 'balanced', 3, 0)]] });
+    const k = b.units[0]!;
+    const startY = k.y;
+    runUntil(b, () => b.ms >= 8000 || !k.alive);
+    expect(Math.abs(k.y - startY)).toBeGreaterThan(500); // ist zurückgewichen
+    expect(k.targetId).toBe(b.units[1]!.id);
+  });
+
+  it('zwei Frontliner im Duell bleiben beieinander, auch wenn ein Fernkämpfer näher käme', () => {
+    const b = createBattle({ seed: 1, ai: 'natural', sides: [[at(MOLOK, 'balanced', 3, 0)], [at(MOLOK, 'balanced', 3, 0), at(KALIBER, 'balanced', 3, 2)]] });
+    runUntil(b, () => b.ms >= 6000);
+    expect(b.units[0]!.targetId).toBe(b.units[1]!.id);
+  });
+});

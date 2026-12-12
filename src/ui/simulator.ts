@@ -1,6 +1,6 @@
 // Kampfsimulator (Tab Einstellungen): Teams, Arena, Begegnungsart und Gegnerart frei wählbar.
 // Zum Ausprobieren von Kampfformen [ENTWURF]; keine Belohnung, kein Einfluss auf den Spielstand.
-import type { Placement } from '../sim/battle';
+import type { AiMode, Placement } from '../sim/battle';
 import type { Battleframe } from '../sim/defs';
 import { autoFormation } from '../sim/formation';
 import { RECT_ARENA, roundArena, withObstacles, type ArenaDef, type ArenaShape, type Encounter } from '../sim/arena';
@@ -24,15 +24,19 @@ export interface SimConfig {
   size: number;
   obstacles: number;
   encounter: Encounter;
+  /** KI-Prototyp (12.12.2026): alt = Zielregeln je Typ; natürlich = eine Regel für alle, Notwehr, Kiten. */
+  ai: AiMode;
+  /** Schadensfaktor in ‰ (nur Simulator), um kürzere Kämpfe anzusehen. */
+  damagePm: number;
 }
 
-const KEY = 'arc-sim-config-v3';
+const KEY = 'arc-sim-config-v4';
 const DEFAULTS: SimConfig = {
   mine: 'f10',
-  mineCount: 5,
+  mineCount: 3,
   mineFrame: 'balanced',
   enemy: 'sol',
-  enemyCount: 5,
+  enemyCount: 3,
   enemyFrame: 'mixed',
   wild: true,
   wearPct: 30,
@@ -40,6 +44,8 @@ const DEFAULTS: SimConfig = {
   size: 13,
   obstacles: 0,
   encounter: 'frontal',
+  ai: 'natural',
+  damagePm: 1000,
 };
 
 let cfg: SimConfig = load();
@@ -94,6 +100,8 @@ export interface SimFight {
   blind: boolean;
   arena: ArenaDef;
   title: string;
+  ai: AiMode;
+  damagePm: number;
 }
 
 export function buildSimFight(c: SimConfig = cfg): SimFight {
@@ -104,7 +112,9 @@ export function buildSimFight(c: SimConfig = cfg): SimFight {
     wild: c.wild,
     blind: !c.wild,
     arena: simArena(c, seed),
-    title: `Simulator · ${c.wild ? 'Wildes Rudel' : 'Mutterschiff'} · ${ENCOUNTER_NAMES[c.encounter]}`,
+    title: `Simulator · ${c.wild ? 'Wildes Rudel' : 'Mutterschiff'} · KI ${c.ai === 'natural' ? 'natürlich' : 'alt'}`,
+    ai: c.ai,
+    damagePm: c.damagePm,
   };
 }
 
@@ -159,6 +169,15 @@ export function simulatorView(start: (f: SimFight) => void, rerender: () => void
     h('p', { class: 'muted' }, 'Testkämpfe ohne Belohnung. Alles hier ist zum Ausprobieren und ändert deinen Spielstand nicht.'),
     teamBlock('Du', c.mine, c.mineCount, c.mineFrame, set, rerender),
     teamBlock('Gegner', c.enemy, c.enemyCount, c.enemyFrame, set, rerender),
+    seg('KI (Prototyp)', [['natural', 'Natürlich'], ['classic', 'Alt']] as [AiMode, string][], c.ai, (v) => set({ ai: v }), rerender),
+    h(
+      'p',
+      { class: 'muted' },
+      c.ai === 'natural'
+        ? 'Natürlich: Alle nehmen den nächsten Gegner und bleiben dran. Wehren sich, wenn ein Nahkämpfer sie angreift. Fernkämpfer und Supports weichen vor Nahkämpfern zurück.'
+        : 'Alt: Zielregel je Typ, in Reichweite stehen bleiben.',
+    ),
+    seg('Schaden', [[1000, '×1'], [2000, '×2'], [3000, '×3']] as [number, string][], c.damagePm, (v) => set({ damagePm: v }), rerender),
     seg('Gegnerart', [[true, 'Wildes Rudel'], [false, 'Mutterschiff']], c.wild, (v) => set({ wild: v }), rerender),
   ];
   if (c.wild) {
