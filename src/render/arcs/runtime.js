@@ -168,7 +168,14 @@ export class ArcRig {
     this.target = input.target;
     this.targets = input.targets;
     st.walk = input.walk;
-    st.auto = !!input.target && !input.walk;
+    st.auto = !!input.target && (!input.walk || !!input.aimWhileWalking);
+    // Gangart weich ein- und ausblenden; Schritt-Takt folgt dem Tempo, rückwärts laufen die Beine rückwärts
+    this.walkK = (this.walkK ?? 0) + ((input.walk ? 1 : 0) - (this.walkK ?? 0)) * (1 - Math.exp(-dt * 10));
+    const fwd = input.moveFwd ?? 1, side = input.moveSide ?? 0;
+    this.mvF = (this.mvF ?? 1) + (fwd - (this.mvF ?? 1)) * (1 - Math.exp(-dt * 8));
+    this.mvS = (this.mvS ?? 0) + (side - (this.mvS ?? 0)) * (1 - Math.exp(-dt * 8));
+    const rate = input.speed === undefined ? 1 : clamp(input.speed / .9, .45, 1.8);
+    this.wph = (this.wph ?? 0) + dt * 5.4 * rate * (this.walkK > .02 ? 1 : 0);
     st.ready = input.ready;
     if (st.ab < 0) st.pulse = input.pulse;
     Object.assign(st, input.states);
@@ -181,12 +188,18 @@ export class ArcRig {
     // Grundpose
     const br = Math.sin(T * 2.2);
     const P = { hipY: S.hips.base.p.y + br * .005, hip: [0, 0, 0], torso: [br * .01, 0, 0], head: [Math.sin(T * .6) * .03, Math.sin(T * .4) * .25, 0], leg: { L: [0, 0, 0], R: [0, 0, 0] }, legZ: { L: 0, R: 0 }, arm: { L: [0, 0, 0], R: [0, 0, 0] }, fore: { L: 0, R: 0 }, aimK: (st.auto || st.ab >= 0) && st.module ? 1 : 0 };
-    if (st.walk) {
-      const ph = T * 5.4, k = def.stride ?? 1;
-      P.leg.L[0] = Math.sin(ph) * .4 * k; P.leg.R[0] = -P.leg.L[0];
+    if (this.walkK > .02) {
+      const wk = this.walkK, ph = this.wph, k = (def.stride ?? 1) * wk;
+      // Vorwärts-/Rückwärtsanteil schwingt die Beine nach vorn bzw. hinten, der Seitenanteil spreizt sie (Seitschritt)
+      const f = clamp(this.mvF, -1, 1), sd = clamp(this.mvS, -1, 1), fa = Math.max(.25, Math.abs(f));
+      P.leg.L[0] = Math.sin(ph) * .4 * k * fa * (f < 0 ? -1 : 1); P.leg.R[0] = -P.leg.L[0];
       P.leg.L[1] = Math.max(0, -Math.cos(ph)) * .65 * k; P.leg.R[1] = Math.max(0, Math.cos(ph)) * .65 * k;
-      P.hipY += Math.abs(Math.sin(ph)) * .03 - .018; P.torso[0] += .04; P.torso[1] = Math.sin(ph) * .05;
-      P.arm.L[0] = -P.leg.L[0] * .5; P.arm.R[0] = P.leg.L[0] * .5;
+      P.legZ.L = Math.sin(ph) * .22 * k * sd; P.legZ.R = -P.legZ.L;
+      P.hipY += (Math.abs(Math.sin(ph)) * .03 - .018) * wk;
+      P.torso[0] += .06 * wk * f; // in Laufrichtung lehnen (rückwärts: leicht zurück)
+      P.torso[2] = (P.torso[2] ?? 0) - .05 * wk * sd;
+      P.torso[1] = Math.sin(ph) * .05 * wk;
+      if (!st.auto) { P.arm.L[0] = -P.leg.L[0] * .5; P.arm.R[0] = P.leg.L[0] * .5; }
     }
     def.pose?.(P, X, dt);
     S.hips.obj.position.y = P.hipY; setRot(S.hips, ...P.hip);

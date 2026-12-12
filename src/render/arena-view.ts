@@ -46,6 +46,10 @@ interface UnitView {
   abilityMs: number;
   /** Kingx-Sprung (Waffenmerkmal pounce): Beginn in Wandzeit, für den Sprungbogen. */
   pounceWall: number;
+  /** Geglättete Geschwindigkeit (Felder/s) für die Gangart; walking mit Hysterese, damit sie nicht flackert. */
+  vx: number;
+  vy: number;
+  walking: boolean;
 }
 
 export class ArenaView {
@@ -412,7 +416,7 @@ export class ArenaView {
       rig.attach(this.scene);
       const asEnemy: ArcProxy = { ...rig.proxy, kind: 'enemy' };
       const asAlly: ArcProxy = { ...rig.proxy, kind: 'ally' };
-      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1, pounceWall: -1 });
+      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1, pounceWall: -1, vx: 0, vy: 0, walking: false });
     }
   }
 
@@ -572,18 +576,41 @@ export class ArenaView {
         }
         // Blickrichtung: zum Ziel, sonst in Laufrichtung; sanft drehen
         const t = b.units[u.targetId ?? -1];
-        const moving = Math.hypot(u.x - v.prevX, u.y - v.prevY) > 1;
+        // Geschwindigkeit des letzten Schritts (Milli-Felder/ms = Felder/s), weich geglättet
+        const kv = 1 - Math.exp(-dt * 12);
+        const still = b.outcome !== null; // nach Kampfende keine Schritte mehr
+        v.vx += ((still ? 0 : (u.x - v.prevX) / TICK_MS) - v.vx) * kv;
+        v.vy += ((still ? 0 : (u.y - v.prevY) / TICK_MS) - v.vy) * kv;
+        const spd = Math.hypot(v.vx, v.vy);
+        // Hysterese: erst ab 0,3 Feldern/s gehen, erst unter 0,1 wieder stehen (kein Flackern zwischen Gehen und Zielen)
+        if (spd > 0.3) v.walking = true;
+        else if (spd < 0.1) v.walking = false;
+        const moving = v.walking;
         let want = rig.facing;
         if (t && t.alive) want = Math.atan2(t.x - u.x, -(t.y - u.y));
-        else if (moving) want = Math.atan2(u.x - v.prevX, -(u.y - v.prevY));
+        else if (moving) want = Math.atan2(v.vx, -v.vy);
         let d = want - rig.facing;
         d = Math.atan2(Math.sin(d), Math.cos(d));
-        rig.facing += d * (1 - Math.exp(-dt * 10));
+        rig.facing += d * (1 - Math.exp(-dt * 6));
+        // Laufrichtung relativ zur Blickrichtung (Blick entlang (sin f, cos f) in Welt-x/z; Sim-y = −z)
+        const fx = Math.sin(rig.facing);
+        const fz = Math.cos(rig.facing);
+        const mx = spd > 1e-3 ? v.vx / spd : 0;
+        const mz = spd > 1e-3 ? -v.vy / spd : 0;
+        const moveFwd = mx * fx + mz * fz;
+        const moveSide = mx * fz - mz * fx;
+        // Drehen auf der Stelle: bei großer Drehung kurz trippeln, damit sich der Körper nicht wie ein Brett dreht
+        const turning = !moving && Math.abs(d) > 0.5;
         // Rebond-Ziel: wilder ARC unter der Schwelle → Ring blinkt gelb (Lesbarkeit)
         const low = (u.hp + u.sp) * 1000 <= (u.maxHp + u.maxSp) * 1000 * REBOND_THRESHOLD_PM;
         const mark = u.side === 1 && canRebond(b) && low && Math.floor(wallMs / 250) % 2 === 0;
         rig.setTeamColor(mark ? MARK_COLOR : TEAM_COLORS[u.side]);
-        rig.update(dt, this.rigInput(b, u, v, moving && lift === 0));
+        const input = this.rigInput(b, u, v, (moving || turning) && lift === 0);
+        input.speed = moving ? spd : 0.5;
+        input.moveFwd = moving ? moveFwd : 0;
+        input.moveSide = moving ? moveSide : d > 0 ? 0.6 : -0.6;
+        input.aimWhileWalking = u.def.weapon.delivery !== 'melee';
+        rig.update(dt, input);
         // Leisten: Leben + Schild, darunter Puls
         v.bars.group.position.set(0, v.barY, 0);
         v.bars.update(this.camera, wallMs, this.battle?.ms ?? 0);

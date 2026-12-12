@@ -112,7 +112,7 @@ export function buildSimFight(c: SimConfig = cfg): SimFight {
     wild: c.wild,
     blind: !c.wild,
     arena: simArena(c, seed),
-    title: `Simulator · ${c.wild ? 'Wildes Rudel' : 'Mutterschiff'} · KI ${c.ai === 'natural' ? 'natürlich' : 'alt'}`,
+    title: `Sim · KI ${c.ai === 'natural' ? 'natürlich' : 'alt'}`,
     ai: c.ai,
     damagePm: c.damagePm,
   };

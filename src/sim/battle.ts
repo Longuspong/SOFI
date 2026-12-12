@@ -161,6 +161,8 @@ export interface Unit {
   bindPartnerId: number | null;
   /** Waffenmerkmal pounce: Sprung auf einen verschobenen Gegner (Ziel und Ende). */
   pounce: { targetId: number; untilMs: number } | null;
+  /** Natürliche KI: läuft gerade auf ihr Ziel zu und hört erst ein Stück innerhalb der Reichweite auf (Hysterese). */
+  closing: boolean;
   // Auswertung
   repairDone: number;
   shieldGiven: number;
@@ -401,6 +403,7 @@ export function createBattle(setup: BattleSetup): Battle {
         heatStartMs: 0,
         bindPartnerId: null,
         pounce: null,
+        closing: false,
         repairDone: 0,
         shieldGiven: 0,
         damageDealt: 0,
@@ -803,7 +806,10 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
   const t = byId(b, u.targetId);
   const range = u.def.weapon.range;
   const inRange = t !== null && inReach(b, u, t);
-  const chase = t ? { x: t.x, y: t.y, stopAt: range - 100 + u.radius + t.radius } : null;
+  // Natürliche KI: nicht an der Reichweitengrenze stehen bleiben, sondern ein Stück hineingehen.
+  // Sonst läuft das Ziel ein paar Zentimeter weg, der ARC macht einen Mini-Schritt, setzt neu an usw. (Hysterese, PH)
+  const into = b.ai === 'natural' ? Math.max(100, Math.min(700, Math.trunc(range * 0.3))) : 100;
+  const chase = t ? { x: t.x, y: t.y, stopAt: range - into + u.radius + t.radius } : null;
   const mv = u.def.type.movement;
   if (b.ai === 'natural' && u.def.weapon.delivery !== 'melee') {
     const k = kiteGoal(b, u);
@@ -838,6 +844,12 @@ function moveGoal(b: Battle, u: Unit): { x: number; y: number; stopAt: number; s
       const gy = g.y;
       if (dist(u.x, u.y, gx, gy) > 50) return { x: gx, y: gy, stopAt: 0, speedPm: RETREAT_SPEED_PM };
     }
+  }
+  if (b.ai === 'natural' && chase && t) {
+    // Einmal losgelaufen, geht der ARC bis ein Stück in die Reichweite hinein, statt an der Grenze zu zappeln.
+    if (!inRange) u.closing = true;
+    else if (dist(u.x, u.y, t.x, t.y) <= chase.stopAt + 20) u.closing = false;
+    return u.closing ? chase : null;
   }
   if (inRange) return null;
   return chase;
