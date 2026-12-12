@@ -20,7 +20,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 
 > **[ENTWURF]** Die sechs Factory-10-ARCs des MVP. Alle Zahlen sind Platzhalter, ausgerichtet an den Klassen-Schablonen (`game-design.md` 6); die Simulation legt sie fest.
 > Attackspeed = Angriffe pro 100 s · Tempo 100 = 1 Feld/s · Schaden = Rohschaden · Treffer möglichst ≥ 20 Schaden.
-> **Schadensfaktor [FEST, 12.12.2026, Nutzer; vorher ×1,2 seit 5.12.2026]:** Alle Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden einheitlich mit **×2,4** gerechnet (Schadensniveau +100 %). Reparatur, Schildgabe (auch Heilschüsse der Feldversorgung) und Statusschaden bleiben unverändert. Der Spiel-Code (`DAMAGE_SCALE_PM` in `src/data/frames.ts`) steht noch auf ×1,2 und wird mit der Umsetzung angepasst.
+> **Schadensfaktor [FEST, 12.12.2026, Nutzer; vorher ×1,2 seit 5.12.2026, ×2,4 kurz getestet]:** Alle flachen Schadenszahlen in diesem Blatt (Waffen und Fähigkeiten) werden einheitlich mit **×1,8** gerechnet (Schadensniveau +50 %). Passiven (Prozentwerte) bleiben unverändert. Reparatur, Schildgabe (auch Heilschüsse der Feldversorgung) und Statusschaden bleiben unverändert. Der Spiel-Code (`DAMAGE_SCALE_PM` in `src/data/frames.ts`) steht noch auf ×1,2 und wird mit der Umsetzung angepasst.
 
 ## Aufbau eines Werteblatts
 
@@ -142,7 +142,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - Fähigkeit **Präzisionsschuss:** Der nächste normale Angriff ist ein Volltreffer. Zusammen mit der Passive: zweiter Volltreffer auf dasselbe Ziel bzw. doppelter Volltreffer (+200 %) beim ersten Schuss auf ein neues Ziel.
 - Modul: langes Gewehr, ein Schuss, Mündungsfeuer und Knall.
 - **Waffenvariante „Repetiergewehr“ [FEST, 9.12.2026, Nutzer; ersetzt den Blaster]:** kinetisch, **mehr Attackspeed** (weniger Schaden je Schuss). Puls: **Attackpuls 6**. Fähigkeit **Streufeuer**: je **ein Schuss schnell hintereinander auf jedes verschiedene Ziel in Reichweite**; die Zielerfassung macht jeden Schuss auf ein anderes als das aktuelle Ziel zum **Volltreffer**, danach bleibt das Ziel unverändert. Belohnt eine Aufstellung, die viele Gegner in Reichweite bringt.
-- **ARC-Passive „Heckenschütze“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Je **2 s ohne Bewegung** ein Stapel, **max. 3**. Je Stapel **+10 % kinetischer Schaden** und **+5 Attackspeed** (fest; 12.12.2026, vorher +10: Kaliber Überperformer). Jede Bewegung, auch **Verschieben durch Gegner**, löscht **alle** Stapel.
+- **ARC-Passive „Heckenschütze“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Je **2 s ohne Bewegung** ein Stapel, **max. 3**. Je Stapel **+10 % kinetischer Schaden** und **+10 Attackspeed** (fest). Jede Bewegung, auch **Verschieben durch Gegner**, löscht **alle** Stapel.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen (ohne Stützbein, 6.12.2026), Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Repetiergewehr kommt später als eigenes Modul an denselben Anbaupunkt.
 
 **Stärke:** schaltet Supports aus. **Schwäche:** langsam; Schilde schlucken den Volltreffer; Dives.

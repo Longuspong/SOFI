@@ -243,8 +243,8 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 
 | Entscheidung | Begründung |
 |---|---|
-| **Schadensfaktor ×2,4** statt ×1,2 für alle Waffen und Fähigkeiten (Schadensniveau +100 %); Reparatur, Schildgabe, Heilschüsse und Statusschaden bleiben | Wunsch Nutzer |
-| Kaliber: Heckenschütze **+5 Attackspeed** je Stapel (vorher +10) | Überperformer in Kampfwert und Simulation |
+| ~~Schadensfaktor ×2,4~~ → **Schadensfaktor ×1,8** statt ×1,2: nur flache Schadenswerte der Waffen und Fähigkeiten (+50 %); Passiven, Reparatur, Schildgabe, Heilschüsse und Statusschaden bleiben | ×2,4 machte die Kämpfe zu kurz (DPS-Duell 7,7 s); Nutzer: „ungefähr 0,5“ |
+| ~~Kaliber: Heckenschütze +5 Attackspeed je Stapel~~ zurückgenommen, bleibt **+10** | Passiven werden nicht angepasst (Nutzer); Kaliber dominiert ohnehin strukturell |
 | Bloom: Pollenwerfer **Attackspeed 100** (vorher 120) | Überperformer |
 | Claude-Vorschläge (noch nicht abgenommen) gesenkt: Dornenpeitsche-Fähigkeit 30 → 20 Schaden, Aussaat 25 → 20 Leben/s, Saugdorn Attackspeed 100 → 80 | Überperformer |
 | Neuer **Konzept-Simulator** (`tools/konzept_sim.py`, Testreihen `tools/konzept_test.py`) rechnet nach dem Konzeptstand mit den Werten aus dem Excel; der Spiel-Simulator bleibt alter Stand | Spiel-Code wird erst nach Abschluss der Konzeption umgestellt (Nutzer) |

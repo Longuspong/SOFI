@@ -19,7 +19,7 @@ ARENA_W, ARENA_H = 9.0, 10.0
 MELTDOWN_START = 120.0
 TIME_LIMIT = 300.0
 MELEE_SLACK = 0.45      # Reichweite + halber Körper
-HECK_AS = 5             # Heckenschütze: Attackspeed (fest) je Stapel (12.12.2026; vorher 10)
+HECK_AS = 10            # Heckenschütze: Attackspeed (fest) je Stapel
 
 
 # ------------------------------------------------------------------ Daten laden
