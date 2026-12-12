@@ -239,10 +239,10 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Alle Namen (Schiffe, Abschnitte, Orte) sind **Arbeitstitel**; Spieltexte englisch | Nutzer |
 | Der Spielcode nutzt vorerst weiter die alten Areal-Karten und Modelle; die neuen liegen als Generatoren und Viewer bereit | Umsetzung im Spiel später (Nutzer) |
 
-## 12.12.2026 – Werte bleiben, Konzept-Simulator
+## 12.12.2026 – Werte bleiben
 
 | Entscheidung | Begründung |
 |---|---|
 | **Alle Werte bleiben auf dem Stand vom 11.12.2026** (Excel `docs/balancing/arc-werte-2026-12-11.xlsx`, Schadensfaktor ×1,2). Getestete Änderungen (Faktor ×2,4 bzw. ×1,8, Heckenschütze, Pollenwerfer, Vorschläge) sind zurückgenommen | Werte erst anpassen, wenn alles im Code umgesetzt ist und im Spiel (mit Bild) getestet werden kann (Nutzer) |
 | Ziel für später: **5 gegen 5 dauert ca. 60–90 s** | Nutzer |
-| Neuer **Konzept-Simulator** (`tools/konzept_sim.py`, Testreihen `tools/konzept_test.py`) bleibt als Werkzeug; er ist vereinfacht und ersetzt nicht den Test im Spiel | Ergebnisse siehe messungen.md 12.12.2026 |
+| Der zum Testen gebaute **Konzept-Simulator** ist **wieder entfernt** (nicht im Repo) | Nicht nötig, der Test im Spiel zählt (Nutzer); Ergebnisse nur dokumentiert in messungen.md 12.12.2026 |
