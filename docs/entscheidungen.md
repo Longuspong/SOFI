@@ -397,3 +397,16 @@ Nutzer: Der aktuelle Spielstart ist nicht erfüllend; Akt 1 soll fertig werden. 
 | Code: Waffenwahl/Freischalten entfernt, Spielstand **v5** (ARCs nur noch uid + arcId), Baobab/Bloom-Waffen getauscht | Umsetzung |
 | **Rudelkampf:** Arena 16 Felder, eigene ARCs **überall** setzbar, nichts vorplatziert, gesetzt = fest; Rudel mal verteilt, mal in einer Ecke, mal rundum. **Freies Setzen** mit Platzreservierung (entschieden 13.12.2026) | „wo setze ich wen?“ |
 | **Schiffskampf:** eigene Arena folgt; keine Seiten, vermutlich abwechselnd setzen | Nutzer |
+
+## 13.12.2026 – Drohnen (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| Rudel-Normalfall **1 ARC + Drohnen**; 2 ARCs erst später / tiefer im Ring | Lesbarkeit, Steigerung |
+| Vier Drohnen-Arten: Nahkampf, Fernkampf, Schützer, Reparatur (Solaris: Schild, F10: Hülle) | Rollen füllen, Fraktion lesbar |
+| Normalangriff + Timepuls-Sonderaktion (schwerer Angriff, Eigenschild/kurzer Stun, Reparaturschub); kein Trait, keine Passive | einfach lesbar, trotzdem Rhythmus |
+| Optik zusammengebastelt, fraktionsgebunden, als Drohne erkennbar | Lore: wilde ARCs basteln aus Schrott |
+| Fester Kern + gewürfelte Plätze je ARC | Abwechslung bei gleicher Stufe |
+| Werte ≈ 50 % Integrität / 50 % Schaden eines ARCs, Schützer ≈ 70 % Integrität (PH) | Rudel müssen fordern; Einsatz hat Reparatur-Naniten für 1× volle Integrität und 20–30 Kämpfe |
+| **Kein Verschleiß** für Drohnen | Lore |
+| Drohnen normale Gegner (Anspringen, Kill-Beteiligung, Nachwirkung), nicht fangbar, droppen Schrott | Nutzer |

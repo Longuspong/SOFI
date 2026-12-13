@@ -171,7 +171,7 @@
 | **Akt** | **Act** | Story-Kapitel; jeder Akt schaltet genau eine neue Mechanik frei (story.md 1). | FEST |
 | **Solaria** | Solaria | Gebiet der Fraktion Solaris, Schauplatz von Akt 1. | ENTWURF |
 | **Urbauplan** | – | Verworfen 7.12.2026 (Idee: der Spieler als Original-ARC). Vorgemerkt in ideen.md. | VERWORFEN |
-| **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Einsatzweise offen (story.md K7). | ENTWURF |
+| **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Nutzer 13.12.2026: **Reparatur-Naniten** für einmal die volle Integrität des Aufgebots je Einsatz. Einsatzweise offen (story.md K7). | ENTWURF |
 | **Alpha-ARC** | **Alpha** | ARC in einem wilden Rudel mit voller Integrität, ggf. angepasst oder aufgestiegen; das Rudel agiert um ihn herum. Verhältnis zum **Anführer** offen (story.md K9). | ENTWURF |
 | **Rogue** | **Rogue** | Piraten und Söldner mit eigenen, geflickten Mutterschiffen; fangen wilde ARCs mit Netzen. Gegner in Schiffskämpfen. | ENTWURF |
 | **Syndikat** | **Syndicate** | Elite aus verschiedenen Fraktionen, die wilde ARCs für sich nutzt; nicht der Urheber der Verwilderung. | ENTWURF |
