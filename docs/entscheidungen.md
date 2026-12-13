@@ -238,3 +238,15 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Akt-Karte Solaria von unten (Absturz) nach oben (Höhle), Exploration-Zugänge seitlich, offen ab dem Außenposten | Lage der Zugänge vom Nutzer bestätigt |
 | Alle Namen (Schiffe, Abschnitte, Orte) sind **Arbeitstitel**; Spieltexte englisch | Nutzer |
 | Der Spielcode nutzt vorerst weiter die alten Areal-Karten und Modelle; die neuen liegen als Generatoren und Viewer bereit | Umsetzung im Spiel später (Nutzer) |
+
+## 12./13.12.2026 – Richtung: Grundgedanken statt Gesetze, KI, Drohnen, Skilltree
+
+| Entscheidung | Begründung |
+|---|---|
+| Leitwerte und [FEST]-Punkte sind **Richtung, kein Gesetz**. Vorschläge dürfen ihnen widersprechen; Claude weist höchstens darauf hin. | Nutzer will sich nicht von eigenen Probiergedanken einschränken lassen |
+| **Power-Creep** heißt: eine frühe Einheit wird später durch eine bessere ersetzt. Investition und Grind in einen ARC (auch Zahlenwachstum) sind kein Power-Creep. | Nutzer; ersetzt die strenge Lesart von „Asymmetrie statt Level“ |
+| **Squad je Einsatz**: Man nimmt ein Aufgebot in ein Areal/eine Mission mit, weil man weiß, was dort wartet; nicht Kampf für Kampf. | Tamer-Gefühl liegt beim Packen (Nutzer) |
+| **Eine KI für alle ARCs**: ein ARC wird nicht wegen seines Verhaltens eingesetzt. Nächstes Ziel, Ziel halten, Notwehr, Fernkämpfer kiten vor Nahkämpfern; Frontliner im Duell bleiben dran; kein Vorbeilaufen an Tanks, Zielwechsel zur Backline nur über Fähigkeiten. Wo ein ARC trifft, entscheidet die **Aufstellung**. | Natürliches Verhalten statt „geht immer zum schwächsten Ziel“ (Nutzer); Prototyp im Simulator (`docs/ideen.md`) |
+| **Konzept aufgenommen, Umsetzung ab Akt 2**: wilde ARCs mit **Drohnen**, Fang per **Kapsel**, **Skilltree statt Waffenvarianten** (Details `docs/ideen.md`) | Nutzer, 13.12.2026 |
+| Ohne Waffenvarianten fällt die Vorgabe „sichtbare Waffe am Modell“ als Lesbarkeitsträger weg: **Modelle dürfen animalischer oder abstrakter werden** (bisher game-design 2: immer Roboterform mit sichtbarer Waffe, keine Tierformen). Gelesen wird der ARC, nicht die Waffe. | mehr optische Unterscheidung (Nutzer) |
+| Mit Drohnen evtl. **weniger verschiedene ARCs**, damit es nicht zu viel wird | Lesbarkeit, Dichte von Akt 1 (Nutzer, Richtung) |

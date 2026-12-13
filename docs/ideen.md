@@ -9,9 +9,9 @@
   - Erster Befund (3 gegen 3, Sechseck 13): Mit der natürlichen KI bewegen sich die ARCs mehr. Solange aber kein Nahkämpfer die Backline erreicht, bleibt es ein Standbild, und Kämpfe mit Tank + Fernkampf + Support dauern bei ×1 etwa 70 s. Bewegung entsteht erst durch Fähigkeiten, die Nahkämpfer an die Backline bringen, und durch kürzere Kämpfe.
   - Darstellung (gilt für alle Kämpfe, 12.12.2026): Gehen und Zielen flackern nicht mehr (Hysterese über das geglättete Tempo); der Schritt-Takt folgt dem Tempo; rückwärts laufen die Beine rückwärts, seitlich gibt es Seitschritte; Fernkämpfer zielen beim Zurückweichen weiter; der Körper lehnt in die Laufrichtung und dreht sich etwas langsamer.
 
-## Wilde Rudel mit Drohnen, Fang per Kapsel, Skilltree statt Waffenvarianten [Idee des Nutzers, 12./13.12.2026]
+## Wilde Rudel mit Drohnen, Fang per Kapsel, Skilltree statt Waffenvarianten [Konzept aufgenommen 13.12.2026, Umsetzung ab Akt 2]
 
-Noch nicht entschieden, nur festgehalten. Würde bei Annahme mehrere [FEST]-Punkte ersetzen (Waffenvarianten, Akt 2 „Waffen-Upgrades“, Rudel-Zusammensetzung, Rebond-Impuls).
+Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt wird es erst mit Akt 2. Ersetzt dann mehrere bisherige [FEST]-Punkte (Waffenvarianten, Akt 2 „Waffen-Upgrades“, Rudel-Zusammensetzung, Rebond-Impuls, Körperform mit sichtbarer Waffe).
 
 - **Drohnen:** Wilde ARCs haben **Drohnen als Begleiter**. Drohnen sind kleinere Einheiten mit weniger Integrität und Schaden als ein ARC und füllen die **Rollen, die dem ARC fehlen** (z. B. DPS-ARC + Nahkampf-Drohnen; Tank-ARC + Support- und DPS-Drohne). Folge: Kämpfe gegen wilde Rudel sind nicht mehr symmetrisch, **Mutterschiff-Kämpfe** (ARCs gegen ARCs) werden etwas Besonderes, das Fangziel ist eindeutig.
   - Vorschläge (Claude, offen): Drohnen aus Schrott gebaut (Lore: wilde ARCs sammeln Ressourcen), droppen Schrott; Spieler hat keine Drohnen; Anzahl/Art der Drohnen als Schwierigkeitsregler je Areal; Nahkampf-Drohnen bringen Bewegung in den Kampf (Befund KI-Prototyp).
@@ -22,4 +22,10 @@ Noch nicht entschieden, nur festgehalten. Würde bei Annahme mehrere [FEST]-Punk
   - **Energiekerne** liegen in der **Mitte der Explorations-Areale**. Ressourcen sind damit theoretisch unbegrenzt, aber man muss spielen, um besser zu werden. Grind/Investition ist gewollt (kein Power-Creep im Sinne des Nutzers: Power-Creep = frühe Einheit wird später durch eine bessere ersetzt).
   - **Keynode ändern:** nur durch **Zurücksetzen des ARCs**, danach derselbe Einsatz erneut.
   - **Lesbarkeit:** Die Keynode gegnerischer ARCs lässt sich vor dem Kampf durch **Antippen** sehen.
-- **Offen:** Woher kommen Upgrade-Chips? Was bringen Upgrade 1–4 (feste Werte oder kleine Wahl)? Endet der Kampf, wenn der ARC gefangen ist und die eigenen ARCs danach gegen die Drohnen verlieren – bleibt der Fang? Wie viele Drohnen je Rudel (Lesbarkeit bei 3 ARCs gegen 1 ARC + Drohnen)?
+- **Geklärt 13.12.2026 (Nutzer):**
+  - **Fang ist sicher**, sobald die Kapsel gestartet ist, auch wenn man danach gegen die Drohnen verliert.
+  - **Upgrade-Chips werden gelootet.**
+  - **Upgrade 1–4 sind kleine Entscheidungen** (je zwei Optionen): mal nur zwischen Zahlen (z. B. Kingx Knoten 1: mehr Integrität ↔ mehr Schaden), mal echte Passiv- oder Regeländerungen. Alle Optionen ungefähr gleich viel wert. **Richtung (kein Gesetz):** jeder ARC hat eine Keynode und eine kleine Regeländerung.
+  - Ohne Waffenvarianten muss ein ARC keine „Waffe“ im herkömmlichen Sinn tragen: Modelle dürfen **animalischer oder abstrakter** werden, für mehr optische Unterscheidung.
+  - Mit Drohnen evtl. **weniger verschiedene ARCs**.
+- **Offen:** Wie viele Drohnen je Rudel (Lesbarkeit bei 3 ARCs gegen 1 ARC + Drohnen)? Wie viele ARCs für Akt 1? Was passiert in Akt 1 mit den zweiten Waffen (bis Akt 2 nur Signaturwaffe?)
