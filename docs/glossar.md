@@ -42,6 +42,8 @@
 | **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene ARCs möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Sein Revier sperrt den Weg nicht; wer es berührt, muss kämpfen (7.12.2026). | FEST |
 | **Verschleiß** | **Wear** | Wilde ARCs starten mit weniger Leben (in %, Schild voll). Am Rand eines Areals hoch, im Kern 0. Wird vor dem Kampf angezeigt. | FEST (Werte PH) |
 | **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
+| **Energiekern** | **Energy Core** | Energiequelle im Kern jedes Areals; lockt die ARCs an. In etwas versteckt (Baumkrone, Wrack …); erreichbar nur über die Kern-Herausforderung. | ENTWURF |
+| **Kern-Herausforderung** | **Core Challenge** | Aufgabe vor dem Energiekern, je Kern unterschiedlich: Rätsel, Wellenkampf, Schiffskampf oder Taktik-Kampf (Kern-Rudel). Bestanden = Areal befreit. | ENTWURF |
 | **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |
 | **Zone** | **Zone** | Ring im runden Areal: Rand, Mitte, Tiefe, Kern (von außen nach innen). Tiefer = frischere, größere Rudel, mehr Beute. | FEST (Werte PH) |
 | **Abschnitt** | **Sector** | Stück eines Rings im Exploration-Areal mit eigenem Gelände (z. B. Lichtung, Flussaue, Felsgarten); nie zwei gleiche nebeneinander. | FEST (Namen Arbeitstitel) |

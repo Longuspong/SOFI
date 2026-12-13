@@ -80,6 +80,14 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
   - Die bisherigen Nebenwege **Flusstasche** und **Seitental** sind ebenfalls Abschnitte.
   - Vorrat je Areal: Lichtung viel Lichtung und Flussaue, Wurzelhain viel Wurzelgeflecht, Sonnenfeld viel Sonnenfeld.
 - **Kern-Typ je Areal [FEST, 11.12.2026]:** immer mit Lichtsäule und Kern-Rudel. Lichtung: **Baumkrone** (Riesenbaum im Krater), Sonnenfeld: **Kristallsenke** (Kristallbecken), Wurzelhain: **Wrackfeld** (altes F10-Mutterschiff halb im Boden; Hinweis auf frühere Besucher).
+- **Energiekern und Kern-Herausforderung [ENTWURF, 13.12.2026, Nutzer]:** Im Kern jedes Areals liegt ein **Energiekern**. Er **lockt die ARCs an** (Lore: darum leben wilde Rudel auf der Insel, und je näher am Kern, desto frischer und stärker). Der Energiekern ist **in etwas versteckt**, und wer an ihn heran will, besteht eine **eigene Herausforderung** statt immer nur des Kern-Rudels:
+  - **Baumkrone:** ein **Leitungs-Rätsel** (Rohre/Leitungen verbinden) in **Cyber-Baum-Optik**.
+  - **Wrackfeld:** **Wellenkampf** um den Kern: mehrere Wellen aus **Drohnen** und ARCs.
+  - Weitere Formen: **Schiffskampf** (gegnerisches Mutterschiff, Aufstellung blind), **Wellenrudel**, **Taktik-Kampf** (heutiges Kern-Rudel, volle Stärke).
+  - In den **prozeduralen Explorationen** ist die Herausforderung **jedes Mal eine andere**.
+  - Sieg = **Areal befreit** (Belohnungen wie beim Kern-Rudel).
+  - **Im Spiel vorerst:** überall das **Kern-Rudel** (Taktik-Kampf) mit Lichtsäule.
+  - **[OFFEN]** Hängt die Herausforderung am **Kern-Typ** (Baum → Rätsel, Wrack → Wellen) oder wird sie in Explorationen **unabhängig vom Kern-Typ** gewürfelt? Was ist eine Drohne (eigene Einheit, schwacher ARC)? Wie viele Wellen, Pause/Reparatur dazwischen? Regeln des Leitungs-Rätsels (Raster, Drehen von Stücken, Zeitlimit)? Welche Formen gehören in den Vertical Slice (Feature-Freeze)? Kern der Absturzstelle (Frachterwrack?).
 - **Freie Plätze [FEST, 11.12.2026]:** Jedes Areal hat freie Plätze für **Events, besondere Strukturen, Freundschaftskämpfe, Rogue-Kämpfe und Rätsel**. Diese kommen nach dem Slice; im Slice bleiben die Plätze leer oder tragen einen normalen Fund.
 - **Natürliche Barrieren** lenken den Weg: **Bergringe** um den Kern mit wenigen **Pässen**, **Flüsse** (für das Schiff nicht passierbar **[ENTWURF]**), Felswände. Wer tiefer will, muss durch einen Pass.
 - **Rudel haben ein Revier** (Radius ≈ 3 Felder), sperren den Weg aber nicht **[FEST, 7.12.2026]**: Man kann **überall hin tippen**, wo das Schiff fliegen kann, und sich mit Tempo **zwischen Rudeln durchschlängeln**. Aufgehalten wird man nur durch **Kontakt** (siehe Sichtweite). Steht ein Rudel **Rücken an Rücken in einer Engstelle** (z. B. zwischen Fluss und Bergwand oder in einem Pass), kommt man nicht ohne Kontakt vorbei: **woanders hinfliegen oder kämpfen**. Andere Rudel **streifen** als lockere Gruppe umher.
