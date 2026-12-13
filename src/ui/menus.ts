@@ -34,6 +34,7 @@ import { $, closeModal, h, openModal, toast } from './dom';
 import { formationSvg, type CellUnit } from './formation';
 import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES, SLOT_NAMES } from './labels';
 import { simulatorView, type SimFight } from './simulator';
+import { KIEL_STATE, shipSnapshot } from '../render/ship-preview';
 import { exportSave, game, importSave, resetGame, save } from './store';
 
 export type Tab = 'map' | 'squad' | 'collection' | 'storage' | 'ship' | 'settings';
@@ -455,7 +456,11 @@ function storageTab(s: GameState): Node[] {
 
 function shipTab(s: GameState): Node[] {
   const cd = s.catch.rebondCooldown;
+  const w = Math.min(380, window.innerWidth - 32);
+  const img = shipSnapshot('kiel', KIEL_STATE, w, Math.round(w * 0.62));
   return [
+    h('div', { class: 'ship-preview' }, img ?? h('p', { class: 'muted' }, 'Vorschau nicht verfügbar')),
+    h('p', { class: 'muted' }, 'Kiel (Arbeitstitel) – Prototyp-Träger für Monarcs, nach der Bruchlandung im Außenposten mit Solaris-Teilen geflickt.'),
     h('h2', {}, 'Operator-Fähigkeit'),
     card('Rebond-Impuls', cd === 0 ? 'Bereit. Wilde ARCs unter 30 % Integrität werden abgeschaltet statt zerstört (Fangchance ×3).' : `Lädt: noch ${cd} von ${REBOND_COOLDOWN_FIGHTS} Kämpfen`),
     card('Fangchance', `${(s.catch.chancePm / 10).toFixed(0)} % je gewonnenem Kampf gegen ein Rudel (+2 Prozentpunkte je Kampf ohne Fang)`),

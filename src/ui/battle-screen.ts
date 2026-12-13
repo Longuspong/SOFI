@@ -35,6 +35,8 @@ export interface BattleRequest {
   arena?: ArenaDef;
   /** Gegnerische Aufstellung verborgen (Mutterschiff, 3.3). */
   blind?: boolean;
+  /** Mutterschiff des Gegners (Modell-ID, src/render/ships); ohne Angabe bei Nicht-Rudeln der Harpunier. */
+  enemyShip?: string;
   /** Nur Simulator: KI-Prototyp und Schadensfaktor (siehe BattleSetup). */
   ai?: AiMode;
   damagePm?: number;
@@ -99,6 +101,8 @@ export function openBattle(r: BattleRequest): void {
   acc = 0;
   $('battle').hidden = false;
   view.hideEnemy = !!r.blind;
+  // Kampf gegen ein Mutterschiff: in Akt 1 nur der Harpunier (Rogue, game-design 4.2)
+  view.setEnemyShip(r.wild ? null : (r.enemyShip ?? 'harpunier'));
   view.resize();
   view.setDeployGrid(true);
   rebuild();

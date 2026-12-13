@@ -8,6 +8,8 @@ import { hex } from '../design/palette';
 import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SIGHT, TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
 import { arcById } from '../data/index';
 import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
+import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
+import { KIEL_STATE } from './ship-preview';
 
 const PALETTE: Record<TerrainKind, [number, number, number]> = {
   meadow: [0x3f6b3a, 0x6f9a4a, 0xb9c27a],
@@ -55,12 +57,48 @@ interface NodeView {
   leaderY: number;
 }
 
+/** Mutterschiff im Terrain: Modell (Kartenstufe) + Seitenring auf dem Boden (game-design 4.2). */
+interface ShipView {
+  model: ShipModel;
+  /** dreht das Modell (Bug zeigt im Modell nach +z) */
+  obj: THREE.Group;
+  ring: THREE.Group;
+}
+/** Maßstab der Schiffe im Terrain (Modell-Einheiten → Welt-Einheiten). */
+const SHIP_SCALE = 0.38;
+
+function shipView(id: string, state?: string): ShipView {
+  const model = buildShip(SHIPS[id]!, { lod: 1, state });
+  model.root.remove(model.ring);
+  const obj = new THREE.Group();
+  obj.add(model.root);
+  obj.scale.setScalar(SHIP_SCALE);
+  const ring = model.ring;
+  ring.scale.setScalar(SHIP_SCALE);
+  return { model, obj, ring };
+}
+
+/** Kulisse (game-design 4.2): Samenschoter kreuzt, Schrottkutter zieht vorbei; keine Wechselwirkung. */
+interface Cruiser {
+  view: ShipView;
+  /** Bahn: Ellipse um (cx, cz), Radien rx/rz, Umlaufzeit in s, Phase, Flughöhe über Grund */
+  cx: number;
+  cz: number;
+  rx: number;
+  rz: number;
+  period: number;
+  phase: number;
+  alt: number;
+  dir: 1 | -1;
+}
+
 export class TerrainView {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
   private world = new THREE.Group();
   private nodes: NodeView[] = [];
-  private ship: THREE.Group;
+  private ship: ShipView;
+  private cruisers: Cruiser[] = [];
   private bufSize = new THREE.Vector2();
   private shipPos = new THREE.Vector2();
   private route: { x: number; z: number }[] = [];
@@ -92,8 +130,8 @@ export class TerrainView {
     sun.position.set(-10, 20, 8);
     this.scene.add(sun);
     this.scene.add(this.world);
-    this.ship = this.buildShip();
-    this.scene.add(this.ship);
+    this.ship = shipView('kiel', KIEL_STATE);
+    this.scene.add(this.ship.obj, this.ship.ring);
     this.marker = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.7, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }));
     this.marker.rotation.x = -Math.PI / 2;
     this.marker.visible = false;
@@ -113,26 +151,34 @@ export class TerrainView {
     this.resize();
   }
 
-  private buildShip(): THREE.Group {
-    const g = new THREE.Group();
-    const hull = withHull(new THREE.Mesh(new THREE.ConeGeometry(0.7, 2.0, 6), toon(hex('frame-balanced'))));
-    hull.rotation.x = -Math.PI / 2;
-    g.add(hull);
-    for (const s of [-1, 1]) {
-      const wing = withHull(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.7), toon(hex('team-player'))));
-      wing.position.set(s * 0.85, -0.1, 0.3);
-      g.add(wing);
+  /** Kulissen-Schiffe je Areal (deterministisch aus dem Seed): Samenschoter immer, Schrottkutter in etwa jedem zweiten. */
+  private buildCruisers(map: ArealMap): void {
+    for (const c of this.cruisers) this.scene.remove(c.view.obj, c.view.ring);
+    this.cruisers = [];
+    const add = (id: string, k: number, dir: 1 | -1) => {
+      const view = shipView(id);
+      this.scene.add(view.obj, view.ring);
+      const r = (map.seed >>> (k * 3)) & 7;
+      this.cruisers.push({ view, cx: TERRAIN_W / 2, cz: TERRAIN_H * (0.35 + 0.1 * k), rx: TERRAIN_W * 0.32, rz: TERRAIN_H * (0.3 - 0.05 * k), period: 110 + r * 6, phase: r / 8, alt: 7 + k * 1.5, dir });
+    };
+    add('samenschoter', 0, 1);
+    if (map.seed & 1) add('schrottkutter', 1, -1);
+  }
+
+  private updateCruisers(dt: number): void {
+    for (const c of this.cruisers) {
+      const a = (this.time / c.period + c.phase) * Math.PI * 2 * c.dir;
+      const x = c.cx + Math.cos(a) * c.rx;
+      const z = c.cz + Math.sin(a) * c.rz;
+      const gy = this.height(x, z);
+      c.view.obj.position.set(x, gy + c.alt, z);
+      // Flugrichtung = Ableitung der Bahn; Bug (+z) in Flugrichtung
+      const vx = -Math.sin(a) * c.rx * c.dir;
+      const vz = Math.cos(a) * c.rz * c.dir;
+      c.view.obj.rotation.y = Math.atan2(vx, vz);
+      c.view.ring.position.set(x, gy + 0.06, z);
+      c.view.model.update(this.time, dt);
     }
-    const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.2, 8), new THREE.MeshBasicMaterial({ color: hex('shield') }));
-    glow.rotation.x = Math.PI / 2;
-    glow.position.z = 1.0;
-    g.add(glow);
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 16), new THREE.MeshBasicMaterial({ color: hex('ink'), transparent: true, opacity: 0.22 }));
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.name = 'shadow';
-    this.scene.add(shadow);
-    g.userData.shadow = shadow;
-    return g;
   }
 
   resize(): void {
@@ -153,6 +199,7 @@ export class TerrainView {
     this.map = map;
     this.buildGround(map);
     this.buildBarriers(map);
+    this.buildCruisers(map);
     for (const n of map.nodes) {
       if (hidden.has(n.id)) continue;
       this.nodes.push(this.buildNode(n));
@@ -439,7 +486,7 @@ export class TerrainView {
       if (d > 0.01) {
         this.shipPos.x += (dx / d) * stepLen;
         this.shipPos.y += (dz / d) * stepLen;
-        this.ship.rotation.y = Math.atan2(-dx, -dz);
+        this.ship.obj.rotation.y = Math.atan2(dx, dz); // Bug (+z) in Flugrichtung
       }
       if (d - stepLen < 0.05) {
         this.route.shift();
@@ -455,9 +502,10 @@ export class TerrainView {
     const gz = this.shipPos.y;
     const gy = this.height(gx, gz);
     const shipY = gy + 3 + Math.sin(wallMs / 500) * 0.15;
-    this.ship.position.set(gx, shipY, gz);
-    const shadow = this.ship.userData.shadow as THREE.Mesh;
-    shadow.position.set(gx, gy + 0.05, gz);
+    this.ship.obj.position.set(gx, shipY - (SHIPS.kiel!.hover ?? 1.4) * SHIP_SCALE, gz);
+    this.ship.ring.position.set(gx, gy + 0.06, gz);
+    this.ship.model.update(this.time, dtMs / 1000);
+    this.updateCruisers(dtMs / 1000);
     // Traktorstrahl / Bergbaulaser: Ressourcen in Reichweite einsammeln
     this.beam.visible = false;
     this.laser.visible = false;

@@ -7,6 +7,7 @@ import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, pulseFractionPm, type Battle, 
 import { DEPLOY_CELLS, RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
 import { OUTLINE_REF_PX } from './terrain-view';
+import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
 import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
 
 const S = 1 / 1000; // Milli-Felder → Welt-Einheiten (1 Feld = 1)
@@ -80,6 +81,8 @@ export class ArenaView {
   static readonly LANDING_MS = 1500;
   private selected: number | null = null;
   private selRing: THREE.Mesh;
+  /** Gegnerisches Mutterschiff hinter der Gegnerseite (Kampf gegen ein Mutterschiff, game-design 4.2). */
+  private enemyShip: ShipModel | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.scene.background = new THREE.Color(hex('ground'));
@@ -172,6 +175,7 @@ export class ArenaView {
       this.arenaGroup.add(rock);
     });
     this.buildDeployGrid(a);
+    this.placeEnemyShip();
     this.resize();
   }
 
@@ -188,6 +192,30 @@ export class ArenaView {
       hx.position.set(p.x * S, 0.012, -p.y * S);
       this.deployGrid.add(hx);
     }
+  }
+
+  /** Mutterschiff des Gegners (null = keins, z. B. wildes Rudel). Schwebt hinter dem gegnerischen Arenarand, Bug zum Spieler. */
+  setEnemyShip(id: string | null): void {
+    if (this.enemyShip) {
+      this.scene.remove(this.enemyShip.root);
+      this.enemyShip.root.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+      this.enemyShip = null;
+    }
+    const def = id ? SHIPS[id] : undefined;
+    if (!def) return;
+    const m = buildShip(def, { lod: 1 });
+    m.root.scale.setScalar(0.55);
+    this.scene.add(m.root);
+    this.enemyShip = m;
+    this.placeEnemyShip();
+  }
+
+  private placeEnemyShip(): void {
+    const m = this.enemyShip;
+    if (!m) return;
+    const a = this.arena;
+    const k = m.root.scale.x;
+    m.root.position.set((a.w * S) / 2, 0, -(a.h * S) - m.radius * k - 0.8);
   }
 
   setDeployGrid(visible: boolean): void {
@@ -535,6 +563,7 @@ export class ArenaView {
     const dt = realDt * this.animSpeed;
     this.lastWallMs = wallMs;
     U.uTime.value += dt;
+    this.enemyShip?.update(U.uTime.value, dt);
     if (b) {
       this.follow(b, realDt);
       this.consumeEvents();

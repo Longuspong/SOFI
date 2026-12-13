@@ -273,3 +273,14 @@ Auftrag des Nutzers: „Setze bitte alles neue erstmal um. Anpassungen nehme ich
 | Verschieben (Stoß, Zug, Erschütterung) wird erst ausgewertet, wenn alle Verschiebungen eines Kampfschritts feststehen: dann Gebrochen und Anspringen (auf den nächsten verschobenen Gegner in Reichweite) | sonst hätte eine Seite einen Reihenfolge-Vorteil (Spiegelkampf-Test) |
 
 **Befunde der Balance-Prüfung** (`npm run balance -- --quick`, nur zur Info, nichts geändert): Kaliber 78 % Siegquote (Ø DPS 46 %), Flare 17 %; Molok dominiert Kingx und Tendril; Bloom-Variante (Knollenmörser) dominiert die Signaturwaffe. Erdungsstab (Terra) erreicht allein kaum ein Beben (1 Stapel je Fähigkeit, Stapel halten 4 s). Das sind Werte-Fragen für den Excel-Durchgang.
+
+## 13.12.2026 – Mutterschiffe im Spiel
+
+| Entscheidung | Begründung |
+|---|---|
+| Terrain: das Schiff des Spielers ist jetzt das **Kiel**-Modell (Kartenstufe), Seitenring auf dem Boden statt Schatten | Modelle aus dem Design-Canvas ins Spiel (Nutzer: „setze beides um, zuerst die Mutterschiffe“) |
+| Kiel im Spiel im Zustand **geflickt** (nach dem Außenposten); die Zustände angedockt/Bruchlandung kommen mit den Story-Szenen | das Spiel spielt zurzeit im freien Flug nach dem Außenposten |
+| Kulisse im Terrain: **Samenschoter** kreuzt in jedem Areal, **Schrottkutter** in etwa jedem zweiten (aus dem Seed); keine Wechselwirkung | game-design 4.2: Samenschoter kreuzt in Exploration-Arealen, Schrottkutter im Slice nur Kulisse |
+| Schiff-Tab: Standbild des Kiel (Hangar-Detailstufe), gerendert über den gemeinsamen Renderer, kein zweiter Grafikkontext | Review B7 |
+| Kampf gegen ein Mutterschiff (Simulator „Mutterschiff“): der **Harpunier** schwebt hinter der Gegnerseite | einziger Schiffskampf in Akt 1 |
+| Lichtsegler, Wurzelarche und Söldnerträger erscheinen noch nirgends im Spiel | gehören zu Story-Orten (Außenposten, Hegrakolios), die es im Spiel noch nicht gibt |
