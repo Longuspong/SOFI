@@ -307,3 +307,15 @@ Die runden Insel-Areale (game-design 3.1, 11.12.2026) ersetzen im Spiel das Rech
 | **Spielstand v4:** besiegte Rudel und eingesammelte Funde je Areal werden zurückgesetzt (gehörten zum alten Gelände); befreite Kerne, Durchläufe und ein laufender Einsatz bleiben, das Schiff startet am Einstieg | Knoten-IDs passen nicht mehr zum neuen Gelände |
 | Nebenbei behoben: Terrain-Kamera mit Nahebene 8 statt 0,1, sonst scheinen die Kantenlinien des Baukastens durch Felsen; Inselboden am Rand auf die Klippe gezogen (glatter Rand auch bei Stufe 1) | Darstellung |
 | Insel-Vorschau (Design-Canvas): Beispiel-Rudel ohne Battleframes, Distolio im Vorrat | Battleframes verworfen (10.12.2026) |
+
+## 13.12.2026 – Begegnungen mit wilden Rudeln als Daten
+
+Nutzer: Begegnungen sollen später anpassbar sein, z. B. „Rotor findet man immer in der Nähe von Schrotthaufen, weil er Motoren liebt“, oder „an der Absturzstelle hauptsächlich F10-ARCs“.
+
+| Entscheidung | Begründung |
+|---|---|
+| **Begegnungstabelle je Areal** in `src/data/encounters.ts` (Feld `encounters` am Areal): **Grundgewichte** je ARC plus **Ortsregeln** | Inhalte ohne Code ändern |
+| Eine Regel hat `where` (Zonen, Abschnitte, Rolle Wächter/Streifer/Kern, **Nähe** zu Schrott, Erz, Cache, freiem Platz, Fluss, Pass, Kern, Einstieg mit Abstand), `weights` je ARC und `mode`: `add` (häufiger, Standard) oder `replace` (dort nur diese ARCs); passende Regeln wirken nacheinander | deckt beide Beispiele ab: Rotor bei Schrott (`near scrap`), Absturzstelle F10 (Grundgewichte des Areals) |
+| Jede Regel trägt eine **Begründung in der Welt** (`note`) | „Alles muss unmissverständlich dokumentiert sein“ |
+| Rudel bekommen ihre ARCs erst, wenn alle Funde liegen; Ziehung der Typen gewichtet ohne Zurücklegen, sonst wie bisher (1–3 Typen, etwa ein Drittel Monotyp, Größe aus dem Profil) | Regeln „in der Nähe von …“ brauchen die Umgebung |
+| Stand: die drei Solaris-Areale mit ihren bisherigen Vorräten (alle Gewicht 1), **noch keine Regeln** | welche ARCs wo leben, ist Inhalt [ENTWURF] und wird vom Nutzer festgelegt |

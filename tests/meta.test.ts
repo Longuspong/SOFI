@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { deserialize, loadSave, newGame, serialize, toggleSquadMember, SAVE_VERSION, START_ARCS } from '../src/meta/state';
 import { addCache, applyFight, buildArc, openCache, receiveBlueprint, setWeapon, unlockVariant, gain } from '../src/meta/economy';
-import { AREALS, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, CONTACT_REACH, FIGHT_MAX, REVIER } from '../src/meta/world';
+import { AREALS, arealPool, encounterWeights, placeOf, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, CONTACT_REACH, FIGHT_MAX, REVIER, type ArealDef } from '../src/meta/world';
 import { angDist, planIsland, ISLAND_LAYOUTS, PASS_OFFSET } from '../src/meta/island';
 import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../src/meta/mission';
 import { arcById } from '../src/data/index';
@@ -152,7 +152,7 @@ describe('Welt', () => {
         if (p.zone === 3) expect(p.members.length).toBe(def.coreSize);
         else expect(def.sizeWeights[p.members.length - 1]).toBeGreaterThan(0);
         expect(p.members.length).toBeLessThanOrEqual(FIGHT_MAX);
-        expect(p.members.every((m) => def.pool.includes(m.arcId))).toBe(true);
+        expect(p.members.every((m) => arealPool(def).includes(m.arcId))).toBe(true);
         expect(new Set(p.members.map((m) => m.arcId)).size).toBeLessThanOrEqual(3);
         expect(p.wear).toBe(p.zone === 3 ? 0 : def.wear[p.zone]);
       }
@@ -160,6 +160,39 @@ describe('Welt', () => {
       expect(def.wear[0]).toBeGreaterThan(def.wear[1]);
       expect(def.wear[1]).toBeGreaterThan(def.wear[2]);
     }
+  });
+
+  it('Begegnungsregeln: ARCs je Ort (Abschnitt, Nähe zu Funden, Rolle) aus der Tabelle', () => {
+    const base = AREALS[0]!;
+    // „Rotor liebt Motoren“: in der Nähe von Schrott nur Rotor; Wächter nur Baobab
+    const def: ArealDef = {
+      ...base,
+      encounters: {
+        base: { 'sol-tendril': 1, 'sol-flare': 1 },
+        rules: [
+          { id: 'rotor-schrott', note: 'Rotor liebt Motoren', where: { near: [{ kind: 'scrap', within: 15 }] }, weights: { 'f10-rotor': 1 }, mode: 'replace' },
+          { id: 'waechter', note: 'Test', where: { roles: ['guard'] }, weights: { 'sol-baobab': 1 }, mode: 'replace' },
+        ],
+      },
+    };
+    let nearScrap = 0;
+    for (const seed of [3, 4, 5, 6]) {
+      const m = generateAreal(def, seed);
+      for (const n of m.nodes) {
+        if (n.kind !== 'pack') continue;
+        const at = placeOf(m.plan, m.nodes, m.start, n);
+        const ids = new Set(n.members.map((x) => x.arcId));
+        if (n.role === 'guard') expect([...ids]).toEqual(['sol-baobab']);
+        else if (at.dist('scrap') <= 15) {
+          nearScrap++;
+          expect([...ids]).toEqual(['f10-rotor']);
+        } else expect([...ids].every((id) => id === 'sol-tendril' || id === 'sol-flare')).toBe(true);
+      }
+    }
+    expect(nearScrap).toBeGreaterThan(0);
+    // 'add' macht einen ARC an seinem Ort häufiger, ohne die anderen zu verdrängen
+    const w = encounterWeights({ base: { a: 1, b: 1 }, rules: [{ id: 'x', note: '', where: { zones: [0] }, weights: { b: 4, c: 2 } }] }, { zone: 0, role: 'roam', section: 'L', dist: () => Infinity });
+    expect([...w]).toEqual([['a', 1], ['b', 5], ['c', 2]]);
   });
 
   it('Insel: Pässe 3 / 2 / 1 versetzt, Abschnitte nie doppelt nebeneinander, Einstieg am Rand', () => {

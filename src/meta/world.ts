@@ -4,6 +4,7 @@ import type { Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
 import { arcById } from '../data/index';
 import type { GameState } from './state';
+import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, type NearKind } from '../data/encounters';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
 
 export interface FactionInfo {
@@ -39,8 +40,8 @@ export interface ArealDef {
   terrain: TerrainKind;
   /** Insel-Bauplan: Abschnitte und Kern-Typ (game-design 3.1, 11.12.2026). */
   layout: IslandLayoutKey;
-  /** Das Terrain bestimmt, welche Rudel vorkommen (3.1). */
-  pool: string[];
+  /** Welche ARCs wo vorkommen (3.1): Grundgewichte und Ortsregeln, gepflegt in src/data/encounters.ts. */
+  encounters: EncounterTable;
   /**
    * Vorkommen der Rudelgrößen 1–5 (Gewichte) [ENTWURF, 6.12.2026]: jedes Areal hat sein eigenes Profil
    * (z. B. Duell-Areal mit vielen Einzelgängern). Am Rand eher die kleineren, in der Tiefe eher die größeren.
@@ -62,7 +63,7 @@ export const AREALS: ArealDef[] = [
     name: 'Lichtung',
     terrain: 'meadow',
     layout: 'lichtung',
-    pool: ['sol-tendril', 'sol-chlora', 'sol-bloom', 'sol-flare'],
+    encounters: ENCOUNTERS['sol-1']!,
     sizeWeights: [4, 4, 2, 0, 0],
     coreSize: 3,
     wear: [50, 35, 20],
@@ -73,7 +74,7 @@ export const AREALS: ArealDef[] = [
     name: 'Wurzelhain',
     terrain: 'grove',
     layout: 'wurzelhain',
-    pool: ['sol-baobab', 'sol-tendril', 'sol-chlora', 'sol-zenith'],
+    encounters: ENCOUNTERS['sol-2']!,
     sizeWeights: [0, 3, 4, 2, 0],
     coreSize: 4,
     wear: [40, 25, 10],
@@ -84,7 +85,7 @@ export const AREALS: ArealDef[] = [
     name: 'Sonnenfeld',
     terrain: 'dunes',
     layout: 'sonnenfeld',
-    pool: ['sol-baobab', 'sol-tendril', 'sol-zenith', 'sol-flare', 'sol-chlora', 'sol-bloom'],
+    encounters: ENCOUNTERS['sol-3']!,
     sizeWeights: [0, 0, 2, 4, 3],
     coreSize: 5,
     wear: [30, 15, 5],
@@ -176,14 +177,52 @@ export function packSize(rng: Rng, def: ArealDef, zone: Zone): number {
   return zone === 0 ? Math.min(a, b) : Math.max(a, b);
 }
 
-/** Rudel: Monotyp oder gemischt aus zwei bis drei Typen, je nach Größe (3.1). */
-export function rollPack(rng: Rng, def: ArealDef, zone: Zone): PackMember[] {
-  const size = Math.min(FIGHT_MAX, packSize(rng, def, zone));
+/** Alle ARCs, die in einem Areal vorkommen können (für Anzeige und Tests). */
+export const arealPool = (def: ArealDef): string[] => encounterPool(def.encounters);
+
+/** Ort eines Rudels, gegen den die Regeln der Begegnungstabelle geprüft werden. */
+export interface EncounterPlace {
+  zone: Zone;
+  role: PackRole;
+  section: SectionKey | 'K' | null;
+  /** Abstand zum nächsten Ort dieser Art (Infinity, wenn es keinen gibt). */
+  dist(kind: NearKind): number;
+}
+
+export function whereMatches(w: EncounterWhere, at: EncounterPlace): boolean {
+  if (w.zones && !w.zones.includes(at.zone)) return false;
+  if (w.roles && !w.roles.includes(at.role)) return false;
+  if (w.sections && !(at.section && at.section !== 'K' && w.sections.includes(at.section))) return false;
+  if (w.near && !w.near.some((n) => at.dist(n.kind) <= n.within)) return false;
+  return true;
+}
+
+/** Gewichte je ARC an einem Ort: Grundgewichte, dann alle passenden Regeln (siehe src/data/encounters.ts). */
+export function encounterWeights(t: EncounterTable, at: EncounterPlace): Map<string, number> {
+  let w = new Map(Object.entries(t.base));
+  for (const r of t.rules) {
+    if (!whereMatches(r.where, at)) continue;
+    if (r.mode === 'replace') w = new Map(Object.entries(r.weights));
+    else for (const [id, x] of Object.entries(r.weights)) w.set(id, (w.get(id) ?? 0) + x);
+  }
+  for (const [id, x] of w) if (!(x > 0)) w.delete(id);
+  return w;
+}
+
+/** Rudel: Monotyp oder gemischt aus zwei bis drei Typen, je nach Größe (3.1); Typen gewichtet nach Ort. */
+export function rollPack(rng: Rng, def: ArealDef, at: EncounterPlace): PackMember[] {
+  const size = Math.min(FIGHT_MAX, packSize(rng, def, at.zone));
   const maxTypes = size <= 2 ? 1 : size <= 3 ? 2 : 3;
   const types = rng.int(3) === 0 ? 1 : 1 + rng.int(maxTypes); // ca. ein Drittel Monotyp
-  const pool = [...def.pool];
+  // Gewichtet ziehen ohne Zurücklegen (Gewichte in Tausendsteln, damit der Zufall ganzzahlig bleibt)
+  const pool = [...encounterWeights(def.encounters, at)].map(([id, x]) => [id, Math.max(1, Math.round(x * 1000))] as const);
   const chosen: string[] = [];
-  while (chosen.length < types && pool.length) chosen.push(pool.splice(rng.int(pool.length), 1)[0]!);
+  while (chosen.length < types && pool.length) {
+    let r = rng.int(pool.reduce((a, [, x]) => a + x, 0));
+    const k = pool.findIndex(([, x]) => (r -= x) < 0);
+    chosen.push(pool.splice(k, 1)[0]![0]);
+  }
+  if (!chosen.length) throw new Error(`Areal ${def.id}: keine ARCs für diesen Ort (Begegnungstabelle prüfen)`);
   const out: PackMember[] = [];
   for (let i = 0; i < size; i++) out.push({ arcId: chosen[i % chosen.length]! });
   // Frontliner zuerst (für die Aufstellung nach gesundem Menschenverstand)
@@ -234,9 +273,10 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
   const start = { x: plan.entry.x, z: plan.entry.z };
   const nodes: TerrainNode[] = [];
   let nid = 0;
+  // Rudel bekommen ihre ARCs erst, wenn alle Funde liegen (Regeln wie „bei Schrott“ brauchen die Umgebung)
   const pack = (x: number, z: number, role: PackRole, heading: number, zone: Zone) => {
     const wear = zone === 3 ? 0 : def.wear[zone]!;
-    nodes.push({ id: `p${nid++}`, x, z, zone, kind: 'pack', members: rollPack(rng, def, zone), wear, alpha: role === 'core', role, heading });
+    nodes.push({ id: `p${nid++}`, x, z, zone, kind: 'pack', members: [], wear, alpha: role === 'core', role, heading });
   };
   const resource = (x: number, z: number, zone: Zone, o: { big?: boolean; slot?: boolean } = {}) => {
     const mul = ZONE_LOOT_PM[zone] / 1000;
@@ -300,7 +340,39 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
     const q = free(3, 4.5);
     if (q) resource(q.x, q.z, 3);
   }
+  for (const n of nodes) if (n.kind === 'pack') n.members = rollPack(rng, def, placeOf(plan, nodes, start, n));
   return { def, seed, plan, nodes, start };
+}
+
+/** Ort eines Rudels für die Begegnungsregeln: Zone, Rolle, Abschnitt und Abstände zu Funden, Fluss, Pässen, Kern, Einstieg. */
+export function placeOf(plan: IslandPlan, nodes: TerrainNode[], start: { x: number; z: number }, n: Extract<TerrainNode, { kind: 'pack' }>): EncounterPlace {
+  const d = (x: number, z: number) => Math.hypot(x - n.x, z - n.z);
+  const passes = plan.passes.flatMap((list, i) => list.map((a) => plan.at(i + 1, a, 1)));
+  const riverDist = () => {
+    let m = Infinity;
+    for (let i = 0; i + 1 < plan.river.length; i++) {
+      const a = plan.river[i]!;
+      const b = plan.river[i + 1]!;
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const t = Math.max(0, Math.min(1, ((n.x - a.x) * dx + (n.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      m = Math.min(m, d(a.x + dx * t, a.z + dz * t));
+    }
+    return m;
+  };
+  return {
+    zone: n.zone,
+    role: n.role,
+    section: plan.sectionAt(n.x, n.z),
+    dist: (kind) => {
+      if (kind === 'river') return riverDist();
+      if (kind === 'pass') return Math.min(...passes.map((p) => d(p.x, p.z)));
+      if (kind === 'core') return d(plan.center(3).x, plan.center(3).z);
+      if (kind === 'entry') return d(start.x, start.z);
+      const list = nodes.filter((o) => (kind === 'slot' ? o.slot : o.kind === kind));
+      return list.length ? Math.min(...list.map((o) => d(o.x, o.z))) : Infinity;
+    },
+  };
 }
 
 // ---------- Freier Flug: Hindernisse und Wegsuche ----------
