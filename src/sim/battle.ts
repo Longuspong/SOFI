@@ -175,7 +175,7 @@ export interface Unit {
   hp: number;
   sp: number;
   alive: boolean;
-  /** Vom Rebond-Impuls abgeschaltet (gilt als ausgeschaltet, kann gefangen werden). */
+  /** Vom Rebond-Impuls in eine Kapsel gepackt (Kapsel-Fang: gefangen, vom Feld). */
   shutDown: boolean;
   targetId: number | null;
   attackProgress: number;
@@ -733,9 +733,19 @@ export function createBattle(setup: BattleSetup): Battle {
   };
 }
 
-/** Kann der Rebond-Impuls in diesem Kampf noch ausgelöst werden? */
-export function canRebond(b: Battle): boolean {
+/** Wilder ARC (keine Drohne) unter der Rebond-Schwelle: kann in eine Kapsel gepackt werden. */
+export function catchable(u: Unit): boolean {
+  return u.alive && u.side === 1 && !u.def.drone && (u.hp + u.sp) * 1000 <= (u.maxHp + u.maxSp) * 1000 * REBOND_THRESHOLD_PM;
+}
+
+/** Ist der Rebond-Impuls in diesem Kampf noch verfügbar (unabhängig vom Ziel)? */
+export function rebondAvailable(b: Battle): boolean {
   return b.wild && !b.outcome && !b.inputs.some((i) => i.kind === 'rebond');
+}
+
+/** Kann der Rebond-Impuls jetzt ausgelöst werden? Nur mit mindestens einem ARC unter der Schwelle (Kapsel-Fang). */
+export function canRebond(b: Battle): boolean {
+  return rebondAvailable(b) && b.units.some(catchable);
 }
 
 /** Operator löst den Rebond-Impuls aus; wirkt zu Beginn des nächsten Schritts. */
@@ -750,9 +760,8 @@ function applyInputs(b: Battle, now: number): void {
     if (inp.ms !== now || inp.kind !== 'rebond' || !b.wild) continue;
     const ids: number[] = [];
     for (const u of b.units) {
-      if (!u.alive || u.side !== 1 || u.def.drone) continue; // Drohnen sind nicht fangbar
-      const integrity = (u.maxHp + u.maxSp) * 1000;
-      if ((u.hp + u.sp) * 1000 <= integrity * REBOND_THRESHOLD_PM) {
+      // Kapsel-Fang: wilde ARCs unter der Schwelle (Drohnen sind nicht fangbar)
+      if (catchable(u)) {
         u.alive = false;
         u.shutDown = true;
         u.windup = null;

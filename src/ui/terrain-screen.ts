@@ -320,14 +320,15 @@ function fight(n: PackNode): void {
         mineUnits.map((u, i) => ({ uid: keys[i]!, alive: u.alive, hpPm: Math.trunc((Math.max(0, u.hp) * 1000) / (u.maxHp * 1000)) })),
       );
       const packRefs = n.members.map((m) => ({ ...m }));
-      const shutDown = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id }));
+      // Kapsel-Fang: per Rebond-Impuls eingepackte ARCs (sicher, auch bei Niederlage)
+      const captured = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id }));
       const rewards = applyFight(s, {
         won,
         usedRebond,
         faction: map!.def.faction,
         pack: packRefs,
         drones: n.drones.length,
-        shutDown,
+        captured,
         lootPm: ZONE_LOOT_PM[n.zone],
         bonusCache: n.alpha ? 'large' : undefined,
       });
@@ -364,12 +365,12 @@ function fight(n: PackNode): void {
         endMission(s);
         save();
         leaveTerrain();
-        showResult(won, battle.ms, rewards, shutDown.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: true });
+        showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: true });
         return;
       }
       showTerrain();
       if (!won) retreat(n); // verloren: das Schiff zieht sich aus der Sichtweite zurück
-      showResult(won, battle.ms, rewards, shutDown.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: false }, () => {
+      showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: false }, () => {
         if (repair) showNanites(repair);
       });
     },
@@ -385,17 +386,18 @@ function showResult(
   after?: () => void,
 ): void {
   const s = game();
-  const lines: Node[] = [h('h3', {}, won ? 'Sieg' : 'Niederlage'), h('p', { class: 'muted' }, `Kampfdauer ${(ms / 1000).toFixed(0)} s${shut ? ` · ${shut} ARCs abgeschaltet` : ''}`)];
+  const lines: Node[] = [h('h3', {}, won ? 'Sieg' : 'Niederlage'), h('p', { class: 'muted' }, `Kampfdauer ${(ms / 1000).toFixed(0)} s${shut ? ` · ${shut} ${shut === 1 ? 'ARC' : 'ARCs'} in der Kapsel` : ''}`)];
+  // Kapsel-Fang: sicher, sobald die Kapsel gestartet ist (auch bei Niederlage)
+  for (const c of r.catches)
+    lines.push(
+      h('div', { class: 'card selected' }, h('div', { class: 'grow' },
+        h('div', { class: 'title' }, c.kind === 'blueprint' ? `Bauplan gefangen: ${arcById(c.arcId).name}` : `Bauplan recycelt: ${arcById(c.arcId).name}`),
+        h('div', { class: 'sub' }, c.kind === 'blueprint' ? 'In der Sammlung bauen' : `Schon vorhanden – aufgeteilt in ${costText(c.cost)}`))),
+    );
   if (won) {
     lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Rudel-Beute'), h('div', { class: 'sub' }, costText(r.loot)))));
     if (r.cache) lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `Loot-Cache (${r.cache === 'large' ? 'Groß' : 'Normal'})`), h('div', { class: 'sub' }, 'Öffnen im Lager'))));
-    for (const c of r.catches)
-      lines.push(
-        h('div', { class: 'card selected' }, h('div', { class: 'grow' },
-          h('div', { class: 'title' }, c.kind === 'blueprint' ? `Bauplan gefangen: ${arcById(c.arcId).name}` : `Bauplan recycelt: ${arcById(c.arcId).name}`),
-          h('div', { class: 'sub' }, c.kind === 'blueprint' ? 'In der Sammlung bauen' : `Schon vorhanden – aufgeteilt in ${costText(c.cost)}`))),
-      );
-    if (!r.catches.length) lines.push(h('p', { class: 'muted' }, `Kein Fang (Chance war ${(r.chanceBeforePm / 10).toFixed(0)} %${shut ? ' ×3 je abgeschaltetem ARC' : ''}). Nächste Chance: ${(s.catch.chancePm / 10).toFixed(0)} %.`));
+    if (!r.catches.length) lines.push(h('p', { class: 'muted' }, 'Kein Fang: Fangen geht nur per Rebond-Impuls, wenn ein wilder ARC unter 30 % Integrität ist.'));
   } else lines.push(h('p', {}, 'Das Rudel bleibt und versperrt den Weg. Kehre zum Hangar zurück und komm mit reparierten ARCs oder Verstärkung wieder.'));
   if (s.catch.rebondCooldown > 0) lines.push(h('p', { class: 'muted' }, `Rebond-Impuls lädt: noch ${s.catch.rebondCooldown} Kämpfe.`));
   if (o.freed) lines.push(h('p', {}, `Kern befreit – das Areal gehört dir!${o.unlocked ? ` Neues Areal: ${o.unlocked.name}.` : ''}${o.hangarUp ? ` Hangar +1 (jetzt ${s.hangar} Plätze).` : ''}`));

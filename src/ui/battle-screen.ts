@@ -1,5 +1,5 @@
 // Kampf-Screen: Aufstellung (Ziehen und Ablegen, Antippen = Details), Landung (Show), Kampf im festen Takt.
-import { canRebond, createBattle, step, TICK_MS, triggerRebond, type AiMode, type Battle, type Placement, type Unit } from '../sim/battle';
+import { canRebond, rebondAvailable, createBattle, step, TICK_MS, triggerRebond, type AiMode, type Battle, type Placement, type Unit } from '../sim/battle';
 import { contain, DEPLOY_CELLS, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { autoFormation } from '../sim/formation';
 import { canPlaceAt, ENEMY_KEEP_OUT } from '../meta/pack-fight';
@@ -110,6 +110,7 @@ export function openBattle(r: BattleRequest): void {
   acc = 0;
   $('battle').hidden = false;
   view.hideEnemy = !!r.blind;
+  view.rebondArmed = r.wild && r.rebondReady;
   // Kampf gegen ein Mutterschiff: in Akt 1 nur der Harpunier (Rogue, game-design 4.2)
   view.setEnemyShip(r.wild ? null : (r.enemyShip ?? 'harpunier'));
   view.freeDeploy = !!r.free;
@@ -479,8 +480,10 @@ export function battleTick(now: number, dt: number): void {
   setText('clock', `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= battle.meltdownStartMs ? ' · Kernschmelze' : ''}`);
   const rb = $<HTMLButtonElement>('b-rebond');
   setFlag(rb, 'hidden', !req.wild || (mode !== 'fight' && mode !== 'landing'));
-  setFlag(rb, 'disabled', mode !== 'fight' || !req.rebondReady || !canRebond(battle));
-  setText('b-rebond', req.rebondReady ? 'Rebond' : 'Rebond (lädt)');
+  const canCatch = mode === 'fight' && req.rebondReady && canRebond(battle);
+  setFlag(rb, 'disabled', !canCatch);
+  rb.classList.toggle('catch-ready', canCatch);
+  setText('b-rebond', req.rebondReady ? (rebondAvailable(battle) ? 'Kapsel' : 'Kapsel gestartet') : 'Kapsel (lädt)');
   setFlag($('b-start'), 'hidden', mode !== 'deploy');
   setFlag($('b-auto'), 'hidden', mode !== 'deploy' || !!req.free);
   setFlag($('b-leave'), 'hidden', mode !== 'deploy' || !!req.locked);

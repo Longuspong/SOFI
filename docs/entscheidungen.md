@@ -436,3 +436,17 @@ Vom Nutzer freigegebenes Paket. Alle Zahlen sind Platzhalter (PH), das Balancing
 | **Platzhalter-Modelle** der Drohnen: Körper bestehender ARCs derselben Fraktion, in der Arena auf 62 % verkleinert (F10: Kingx, Kaliber, Molok, Trombus; Solaris: Tendril, Zenith, Baobab, Chlora). Eigene Modelle in einer Claude-Design-Sitzung (Nutzer) | `src/render/arcs/defs/drones.js`, `ArcDef.modelScale` |
 | **Verschleiß-Grenzen (Nutzer):** höchstens **30 %**, am **Kern mindestens 5 %**. Umgesetzt für alle Areale gleich: Rand 30 %, Mitte 20 %, Tiefe 10 %, Kern 5 % (Zwischenstufen PH; bisher Rand bis 50 %, Kern 0 %) | `WEAR` in `src/meta/world.ts` |
 | **Hinweis:** Das Squad-Aufstellungsraster gilt nur noch für Schiffskämpfe und das Tutorial | Balancing durch den Nutzer |
+
+## 13.12.2026 – Kapsel-Fang im Spiel (Nutzer)
+
+Reihenfolge der Akt-1-Module (Vorschlag Claude, Nutzer startet mit Kapsel-Fang): Kapsel-Fang → Wellenrudel → Energiekern/Caches → Trait-Stufen + fraktionsfreie ARCs → Schiffskampf → Leitungs-Rätsel → Tutorial.
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Fang ist sicher**, sobald die Kapsel startet (auch bei Niederlage gegen die Drohnen) | Nutzer; `resolveCatch` in `src/meta/catch.ts` |
+| **Kein Zufallsfang mehr** ohne Kapsel; Fangchance und Pity entfallen | Nutzer: Fangen nur per Kapsel, klar und lesbar |
+| **Abklingzeit 7 Kämpfe** (bisher 10); ein **Schiffskampf zählt doppelt**; in Schiffskämpfen **kein Fang** | Nutzer; `REBOND_COOLDOWN_FIGHTS`, `SHIP_FIGHT_WEIGHT` |
+| Rebond-Impuls nur auslösbar, wenn mindestens ein wilder ARC **unter 30 %** ist (sonst würde er verschwendet) | Auslegung Claude; `canRebond` / `catchable` |
+| Lesbarkeit: **gelbe Marke bei 30 %** an der Leiste wilder ARCs (pulsiert, sobald fangbar), fangbare ARCs blinken gelb, Knopf heißt **„Kapsel“** und pulsiert | Wunsch „Schwelle lesbarer“ (ideen.md) |
+| **Kapsel-Animation** (Platzhalter): Kapsel schließt sich um den ARC, ruckelt, fliegt mit Flamme nach oben weg | `spawnCapsule` in `arena-view.ts` |
+| Alte Spielstände: Fangchance wird verworfen, Abklingzeit auf höchstens 7 gekürzt | `loadSave` |

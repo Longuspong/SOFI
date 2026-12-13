@@ -152,9 +152,12 @@ export interface FightOutcome {
   usedRebond: boolean;
   faction: Faction;
   pack: ArcRef[];
+  /** Schiffskampf (zählt doppelt für die Abklingzeit des Rebond-Impulses, kein Fang). */
+  ship?: boolean;
   /** Zahl der Drohnen im Rudel: jede bringt Schrott, etwa ein Drittel der Beute eines ARCs (13.12.2026, PH). */
   drones?: number;
-  shutDown: ArcRef[];
+  /** In Kapseln gepackte ARCs (Kapsel-Fang: sicher, auch bei Niederlage). */
+  captured: ArcRef[];
   /** Beute-Faktor der Zone (Promille, Standard 1000). */
   lootPm?: number;
   /** Garantierter Cache bei Sieg (Kern-Rudel). */
@@ -165,14 +168,12 @@ export interface FightRewards {
   /** Gefangene Baupläne (neu oder direkt recycelt). */
   catches: BlueprintResult[];
   cache: CacheTier | null;
-  chanceBeforePm: number;
 }
 
 export function applyFight(s: GameState, f: FightOutcome): FightRewards {
   s.fights++;
   const rng = metaRng(s);
-  const chanceBeforePm = s.catch.chancePm;
-  const { state, caught } = resolveCatch(s.catch, { wild: true, won: f.won, usedRebond: f.usedRebond, shutDown: f.shutDown, pack: f.pack }, rng);
+  const { state, caught } = resolveCatch(s.catch, { wild: !f.ship, ship: f.ship, usedRebond: f.usedRebond, captured: f.captured });
   s.catch = state;
   const catches = caught.map((c) => receiveBlueprint(s, c.arcId));
   let loot: Cost = {};
@@ -191,5 +192,5 @@ export function applyFight(s: GameState, f: FightOutcome): FightRewards {
       addCache(s, f.faction, cache);
     }
   }
-  return { loot, catches, cache, chanceBeforePm };
+  return { loot, catches, cache };
 }

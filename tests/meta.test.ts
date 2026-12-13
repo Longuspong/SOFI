@@ -113,13 +113,13 @@ describe('Ökonomie', () => {
     expect(s.caches.length).toBe(0);
   });
 
-  it('Sieg gegen ein Rudel bringt Beute; Pity steigt ohne Fang', () => {
+  it('Sieg gegen ein Rudel bringt Beute; ohne Kapsel kein Fang', () => {
     const s = newGame(1);
     const pack = [{ arcId: 'sol-chlora' }, { arcId: 'sol-bloom' }];
-    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack, shutDown: [] });
+    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack, captured: [] });
     expect(r.loot).toEqual({ scrap: 8, crystals: 4 });
     expect(s.resources.scrap).toBe(8);
-    if (r.catches.length === 0) expect(s.catch.chancePm).toBe(80);
+    expect(r.catches).toHaveLength(0); // Kapsel-Fang: ohne Kapsel kein Fang
   });
 });
 
@@ -283,7 +283,7 @@ describe('Einsatz', () => {
 
   it('Beute skaliert mit der Zone, Kern-Rudel gibt einen großen Cache', () => {
     const s = newGame(4);
-    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack: [{ arcId: 'sol-flare' }], shutDown: [], lootPm: 3000, bonusCache: 'large' });
+    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack: [{ arcId: 'sol-flare' }], captured: [], lootPm: 3000, bonusCache: 'large' });
     expect(r.loot).toEqual({ scrap: 12, crystals: 6 });
     expect(r.cache).toBe('large');
     expect(s.caches.some((c) => c.tier === 'large')).toBe(true);

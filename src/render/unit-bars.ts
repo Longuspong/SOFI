@@ -7,7 +7,7 @@
 // Nur Darstellung; die Werte kommen aus der Simulation. Die Gruppe dreht sich immer zur Kamera.
 import * as THREE from 'three';
 import { hex } from '../design/palette';
-import { pulseFractionPm, type Unit } from '../sim/battle';
+import { catchable, pulseFractionPm, REBOND_THRESHOLD_PM, type Unit } from '../sim/battle';
 
 /** Leben je Strich in der HP-Leiste (Wunsch des Nutzers: 250). */
 export const HP_PER_TICK = 250;
@@ -204,10 +204,13 @@ export class UnitBars {
   private glowUntil = 0;
   /** „!“ nach Verschieben (Heranziehen, Rückstoß) bis zu dieser Wandzeit. */
   private ccUntil = 0;
+  /** Kapsel-Fang: Marke bei 30 % der Integrität (nur wilde ARCs). */
+  private catchMark: THREE.Mesh<THREE.BufferGeometry, Mat> | null = null;
 
   constructor(
     private readonly u: Unit,
     side: number,
+    catchMark = false,
   ) {
     const g = this.group;
     const p = u.weapon.pulse;
@@ -297,6 +300,15 @@ export class UnitBars {
       }
     }
 
+    // --- Kapsel-Fang: gelbe Marke bei 30 % der Integrität (Leben + Schild), über die Leiste hinaus
+    if (catchMark) {
+      const m = mesh(PLANE_C, COL.ready, 26);
+      m.position.set(x0 + ((W - SPLIT) * REBOND_THRESHOLD_PM) / 1000, 0, 0);
+      m.scale.set(0.035, H + 0.12, 1);
+      g.add(m);
+      this.catchMark = m;
+    }
+
     // --- Zustands-Symbole: oben auf der HP-Leiste, links beginnend
     for (let i = 0; i < 4; i++) {
       const m = new THREE.Mesh(PLANE_C, new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false }));
@@ -337,6 +349,12 @@ export class UnitBars {
         q.m.visible = f > 0.001;
         if (q.m.visible) q.place(f);
       }
+    }
+    // Kapsel-Fang: Marke pulsiert, sobald der ARC fangbar ist
+    if (this.catchMark) {
+      const can = catchable(u);
+      const k = can ? 1.35 + 0.35 * Math.sin(wallMs / 80) : 1;
+      this.catchMark.scale.set(0.035 * k, (H + 0.12) * k, 1);
     }
     // Zustände
     const st: THREE.Texture[] = [];

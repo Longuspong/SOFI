@@ -4,7 +4,7 @@ import type { Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
 import { colsFromCenter, rowCells } from '../sim/arena';
 import { arcById } from '../data/index';
-import { initialCatchState, type CatchState } from './catch';
+import { initialCatchState, REBOND_COOLDOWN_FIGHTS, type CatchState } from './catch';
 
 export type ResourceKey = 'scrap' | 'ore' | 'parts' | 'crystals';
 export const RESOURCE_KEYS: ResourceKey[] = ['scrap', 'ore', 'parts', 'crystals'];
@@ -288,6 +288,8 @@ export function loadSave(json: string, migrations = MIGRATIONS, target = SAVE_VE
   if (!Array.isArray(s.arcs)) return { ok: false, reason: 'unreadable' };
   s.mission ??= null; // ältere Stände der Version 1
   if (s.mission && !('ship' in s.mission)) s.mission = null;
+  // Kapsel-Fang (13.12.2026): keine Fangchance mehr, Abklingzeit höchstens 7 Kämpfe
+  s.catch = { rebondCooldown: Math.max(0, Math.min(REBOND_COOLDOWN_FIGHTS, Number(s.catch?.rebondCooldown) || 0)) };
   return { ok: true, state: s as GameState, migratedFrom: from === target ? null : from };
 }
 

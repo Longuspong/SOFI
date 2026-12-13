@@ -177,3 +177,6 @@ h2:first-child { margin-top: 0; }
 .nanites .nbar i { display: block; height: 100%; background: var(--team-player); transition: width 1.4s ease-out; }
 .nanites .pool { font-size: 11px; line-height: 13px; letter-spacing: .3px; text-transform: uppercase; }
 .nanites .pool .nbar i { background: var(--shield); }
+/* Kapsel-Fang: Knopf pulsiert, sobald ein wilder ARC unter 30 % ist */
+button.rebond.catch-ready { animation: catch-pulse .6s ease-in-out infinite alternate; }
+@keyframes catch-pulse { from { transform: scale(1); } to { transform: scale(1.08); } }

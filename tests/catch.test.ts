@@ -1,40 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { initialCatchState, resolveCatch, type FightReport } from '../src/meta/catch';
-import { Rng } from '../src/sim/rng';
+import { initialCatchState, resolveCatch, REBOND_COOLDOWN_FIGHTS, type CatchState } from '../src/meta/catch';
 import { createBattle, runToEnd, step, triggerRebond, canRebond } from '../src/sim/battle';
 import { KALIBER, MOLOK } from '../src/data/factory10';
 
-const pack = [{ arcId: 'f10-molok' }];
-const lostNothing: FightReport = { wild: true, won: true, usedRebond: false, shutDown: [], pack };
+const molok = { arcId: 'f10-molok' };
 
-describe('Fangchance und Pity (17.7)', () => {
-  it('steigt je Kampf ohne Fang um 2 Prozentpunkte und fällt nach Fang zurück', () => {
-    const never = { int: () => 999 } as unknown as Rng; // Wurf scheitert immer
-    let s = initialCatchState();
-    for (let i = 0; i < 3; i++) s = resolveCatch(s, lostNothing, never).state;
-    expect(s.chancePm).toBe(120);
-    const always = { int: () => 0 } as unknown as Rng;
-    const r = resolveCatch(s, lostNothing, always);
-    expect(r.caught).toHaveLength(1);
-    expect(r.state.chancePm).toBe(60);
+describe('Kapsel-Fang (13.12.2026)', () => {
+  it('Fang ist sicher, sobald die Kapsel gestartet ist, auch bei Niederlage; Abklingzeit 7 Kämpfe', () => {
+    const r = resolveCatch(initialCatchState(), { wild: true, usedRebond: true, captured: [molok] });
+    expect(r.caught).toEqual([molok]);
+    expect(r.state.rebondCooldown).toBe(REBOND_COOLDOWN_FIGHTS);
+    expect(REBOND_COOLDOWN_FIGHTS).toBe(7);
   });
 
-  it('Rebond verdreifacht die Chance je abgeschaltetem ARC und startet 10 Kämpfe Abklingzeit', () => {
-    const s = { chancePm: 280, rebondCooldown: 0 };
-    const at = (v: number) => ({ int: () => v }) as unknown as Rng;
-    const report: FightReport = { ...lostNothing, usedRebond: true, shutDown: [pack[0]!, pack[0]!] };
-    expect(resolveCatch(s, report, at(839)).caught).toHaveLength(2); // 84 %
-    const miss = resolveCatch(s, report, at(840));
-    expect(miss.caught).toHaveLength(0);
-    expect(miss.state.rebondCooldown).toBe(10);
-    expect(miss.state.chancePm).toBe(300);
-  });
-
-  it('verlorene Kämpfe bringen nichts und ändern die Chance nicht', () => {
-    const s = initialCatchState();
-    const r = resolveCatch(s, { ...lostNothing, won: false }, new Rng(1));
+  it('ohne Kapsel kein Fang', () => {
+    const r = resolveCatch(initialCatchState(), { wild: true, usedRebond: false, captured: [] });
     expect(r.caught).toHaveLength(0);
-    expect(r.state.chancePm).toBe(60);
+  });
+
+  it('Abklingzeit: Rudelkampf −1, Schiffskampf −2; im Schiffskampf kein Fang', () => {
+    let s: CatchState = { rebondCooldown: 7 };
+    s = resolveCatch(s, { wild: true, usedRebond: false, captured: [] }).state;
+    expect(s.rebondCooldown).toBe(6);
+    const ship = resolveCatch(s, { wild: false, ship: true, usedRebond: true, captured: [molok] });
+    expect(ship.state.rebondCooldown).toBe(4);
+    expect(ship.caught).toHaveLength(0);
   });
 });
 
@@ -45,12 +35,15 @@ describe('Rebond-Impuls im Kampf', () => {
       wild: true,
       sides: [[{ arc: KALIBER, col: 3, row: 0 }], [{ arc: MOLOK, col: 3, row: 0 }]],
     });
-    const molok = b.units[1]!;
-    while (!b.outcome && (molok.hp + molok.sp) * 1000 > (molok.maxHp + molok.maxSp) * 1000 * 300) step(b);
+    const wild = b.units[1]!;
+    // über der Schwelle: Impuls nicht auslösbar (kein Ziel)
+    expect(canRebond(b)).toBe(false);
+    expect(triggerRebond(b)).toBe(false);
+    while (!b.outcome && (wild.hp + wild.sp) * 1000 > (wild.maxHp + wild.maxSp) * 1000 * 300) step(b);
     expect(triggerRebond(b)).toBe(true);
     expect(canRebond(b)).toBe(false);
     step(b);
-    expect(molok.shutDown).toBe(true);
+    expect(wild.shutDown).toBe(true);
     expect(b.outcome).toBe('victory');
   });
 
@@ -63,5 +56,28 @@ describe('Rebond-Impuls im Kampf', () => {
     runToEnd(a);
     runToEnd(c);
     expect(JSON.stringify(a.events)).toBe(JSON.stringify(c.events));
+  });
+});
+
+describe('Kapsel-Fang im Kampf mit Drohnen', () => {
+  it('Drohnen kommen nicht in die Kapsel; danach müssen sie besiegt werden', async () => {
+    const { makeDrone } = await import('../src/data/drones');
+    const b = createBattle({
+      seed: 4,
+      wild: true,
+      sides: [
+        [{ arc: KALIBER, col: 2, row: 0 }, { arc: MOLOK, col: 3, row: 0 }],
+        [{ arc: MOLOK, col: 3, row: 0, wearPm: 300 }, { arc: makeDrone('guard', 'factory10', MOLOK, 300), col: 1, row: 0 }],
+      ],
+    });
+    const wild = b.units[2]!;
+    const drone = b.units[3]!;
+    while (!b.outcome && !canRebond(b)) step(b);
+    if (b.outcome) return; // Drohne schon tot oder Kampf vorbei: nichts zu prüfen
+    triggerRebond(b);
+    step(b);
+    expect(wild.shutDown).toBe(true);
+    expect(drone.shutDown).toBe(false);
+    if (drone.alive) expect(b.outcome).toBeNull();
   });
 });
