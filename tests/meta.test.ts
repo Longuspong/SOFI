@@ -148,11 +148,15 @@ describe('Welt', () => {
         expect(p.members.length + p.drones.length).toBeLessThanOrEqual(FIGHT_MAX + 2);
         expect(p.members.every((m) => arealPool(def).includes(m.arcId))).toBe(true);
         expect(new Set(p.members.map((m) => m.arcId)).size).toBeLessThanOrEqual(3);
-        expect(p.wear).toBe(p.zone === 3 ? 0 : def.wear[p.zone]);
+        expect(p.wear).toBe(def.wear[p.zone]);
       }
       // Tiefer = frischer: Verschleiß sinkt von Zone zu Zone
       expect(def.wear[0]).toBeGreaterThan(def.wear[1]);
       expect(def.wear[1]).toBeGreaterThan(def.wear[2]);
+      expect(def.wear[2]).toBeGreaterThan(def.wear[3]);
+      // Nutzer 13.12.2026: höchstens 30 %, am Kern mindestens 5 %
+      expect(Math.max(...def.wear)).toBeLessThanOrEqual(30);
+      expect(def.wear[3]).toBeGreaterThanOrEqual(5);
     }
   });
 

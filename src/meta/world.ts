@@ -52,14 +52,19 @@ export interface ArealDef {
    * und Chance (‰) auf einen zweiten ARC (2-ARC-Rudel eher später im Spiel bzw. tief im Ring). PH.
    */
   pack: { drones: [[number, number], [number, number], [number, number], [number, number]]; twoArcPm: [number, number, number, number] };
-  /** Verschleiß wilder ARCs je Zone in % (−x % maximale Integrität und Schaden, 13.12.2026; Kern immer 0). */
-  wear: [number, number, number];
+  /**
+   * Verschleiß wilder ARCs je Zone in % (Rand, Mitte, Tiefe, Kern): −x % maximale Integrität und Schaden.
+   * Nutzer 13.12.2026: höchstens 30 %, am Kern mindestens 5 %. Zwischenstufen PH.
+   */
+  wear: [number, number, number, number];
 }
 
 /** Höchstens so viele ARCs je Seite in einem Kampf [ENTWURF: 5, Schiffskampf]. */
 export const FIGHT_MAX = 5;
 /** Rudelkampf: höchstens so viele eigene ARCs (13.12.2026: 3 gegen Rudel). */
 export const PACK_SQUAD = 3;
+/** Verschleiß je Zone (PH, Nutzer 13.12.2026: max. 30 %, Kern min. 5 %). */
+const WEAR: ArealDef['wear'] = [30, 20, 10, 5];
 /** Standard-Rudelprofil (PH): Rand 3, Mitte 3–4, Tiefe 4–5, Kern 5 Drohnen. */
 const PACK_DRONES: ArealDef['pack']['drones'] = [[3, 3], [3, 4], [4, 5], [5, 5]];
 
@@ -73,7 +78,7 @@ export const AREALS: ArealDef[] = [
     unlock: 'chain',
     encounters: ENCOUNTERS['sol-1']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
-    wear: [50, 35, 20],
+    wear: WEAR,
   },
   {
     id: 'sol-2',
@@ -84,7 +89,7 @@ export const AREALS: ArealDef[] = [
     unlock: 'chain',
     encounters: ENCOUNTERS['sol-2']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 500] },
-    wear: [40, 25, 10],
+    wear: WEAR,
   },
   {
     id: 'sol-3',
@@ -95,7 +100,7 @@ export const AREALS: ArealDef[] = [
     unlock: 'chain',
     encounters: ENCOUNTERS['sol-3']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 200, 1000] },
-    wear: [30, 15, 5],
+    wear: WEAR,
   },
   {
     // Exploration Absturzstelle (story.md 7b): F10-ARCs des Frachters, fangbar ab dem Außenposten.
@@ -108,7 +113,7 @@ export const AREALS: ArealDef[] = [
     unlock: 'outpost',
     encounters: ENCOUNTERS['f10-crash']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
-    wear: [50, 35, 20],
+    wear: WEAR,
   },
 ];
 
@@ -295,7 +300,7 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
   let nid = 0;
   // Rudel bekommen ihre ARCs erst, wenn alle Funde liegen (Regeln wie „bei Schrott“ brauchen die Umgebung)
   const pack = (x: number, z: number, role: PackRole, heading: number, zone: Zone) => {
-    const wear = zone === 3 ? 0 : def.wear[zone]!;
+    const wear = def.wear[zone];
     nodes.push({ id: `p${nid++}`, x, z, zone, kind: 'pack', members: [], drones: [], formation: 'spread', wear, alpha: role === 'core', role, heading });
   };
   const resource = (x: number, z: number, zone: Zone, o: { big?: boolean; slot?: boolean } = {}) => {
