@@ -425,7 +425,8 @@ Vom Nutzer freigegebenes Paket. Alle Zahlen sind Platzhalter (PH), das Balancing
 | **Verschleiß neu:** `wearPm` senkt maximale Integrität **und** Schaden (höchstens 90 %); gilt auch im Simulator | ersetzt „startet mit weniger Leben“ |
 | **Rudel = 1 ARC + Drohnen.** Zweiter ARC nur mit Chance je Zone und Areal: Lichtung nie, Wurzelhain im Kern 50 %, Sonnenfeld in der Tiefe 20 % / im Kern immer, Absturzstelle nie. Drohnen je Zone: Rand 3, Mitte 3–4, Tiefe 4–5, Kern 5 | `ArealDef.pack` in `src/meta/world.ts` (ersetzt Größenprofil und Kern-Größe) |
 | **2-ARC-Rudel (Vorschlag Claude, umgesetzt):** **jeder ARC bringt seinen festen Drohnen-Kern mit** (Standard Nahkampf + Schützer), die Werte kommen jeweils von **seinem** ARC; die gewürfelten Plätze werden auf beide verteilt. Bei 2 ARCs also mindestens 4 Drohnen | `rollDrones`; eigener Kern je ARC über `DRONE_CORE` in `src/data/drones.ts` |
-| Gewürfelte Plätze: abwechselnd Fernkampf / Reparatur (Reihenfolge gewürfelt), danach Nahkampf | `rollDrones` |
+| **Feste Drohnen-Kerne je ARC** (Vorschlag Claude, vom Nutzer angenommen 13.12.2026): Drohnen füllen die Rollen, die dem ARC fehlen. Molok, Kingx, Tendril, Baobab: Fernkampf + Reparatur. Kaliber, Hysterio, Zenith, Flare: Nahkampf + Schützer. Trombus, Chlora: Nahkampf + Schützer. Rotor, Bloom: Nahkampf + Fernkampf. Saboto, Distolio: Schützer + Fernkampf | `DRONE_CORE` in `src/data/drones.ts` |
+| Gewürfelte Plätze: die Arten, die im Kern des ARCs **fehlen**, in gewürfelter Reihenfolge (bei 2 ARCs abwechselnd verteilt) | `rollDrones` |
 | Beute: je Drohne **2 Schrott** (≈ ⅓ eines ARCs) | `PACK_LOOT_PER_DRONE` |
 | **Arena 16** (Sechseck, 16 Felder zwischen den flachen Kanten), **3 eigene ARCs** gegen das Rudel | `src/meta/pack-fight.ts` |
 | **Rudel-Aufstellungen:** quer übers Feld verteilt / zusammen in einer Ecke / rundherum am Rand (je Rudel fest gewürfelt) | `packPlacements` |

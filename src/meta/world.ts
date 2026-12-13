@@ -2,7 +2,7 @@
 // Rein und deterministisch (Seed). Positionen im Terrain in Welt-Einheiten (keine Simulation).
 import type { DroneKind, Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
-import { droneCore } from '../data/drones';
+import { droneCore, droneExtras } from '../data/drones';
 import type { GameState } from './state';
 import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, type NearKind } from '../data/encounters';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
@@ -240,8 +240,8 @@ export function rollPack(rng: Rng, def: ArealDef, at: EncounterPlace): PackMembe
 }
 
 /**
- * Drohnen eines Rudels: jeder ARC bringt seinen festen Kern mit (Standard Nahkampf + Schützer), die übrigen
- * Plätze bis zur Zahl der Zone werden gewürfelt (mal Fernkampf, mal Reparatur), verteilt auf die ARCs.
+ * Drohnen eines Rudels: jeder ARC bringt seinen festen Kern mit (DRONE_CORE in src/data/drones.ts), die übrigen
+ * Plätze bis zur Zahl der Zone werden aus den Arten gewürfelt, die seinem Kern fehlen, verteilt auf die ARCs.
  */
 export function rollDrones(rng: Rng, def: ArealDef, zone: Zone, members: PackMember[]): PackDrone[] {
   const [lo, hi] = def.pack.drones[zone];
@@ -250,8 +250,16 @@ export function rollDrones(rng: Rng, def: ArealDef, zone: Zone, members: PackMem
   members.forEach((m, lead) => {
     for (const kind of droneCore(m.arcId)) out.push({ kind, lead });
   });
-  const extra: DroneKind[] = rng.int(2) === 0 ? ['ranged', 'repair', 'melee'] : ['repair', 'ranged', 'melee'];
-  for (let i = 0; out.length < want; i++) out.push({ kind: extra[i % extra.length]!, lead: i % members.length });
+  // Gewürfelte Plätze: Arten, die im Kern des jeweiligen ARCs fehlen, in gewürfelter Reihenfolge
+  const extras = members.map((m) => {
+    const e = droneExtras(m.arcId);
+    return rng.int(2) === 0 ? e : [...e].reverse();
+  });
+  for (let i = 0; out.length < want; i++) {
+    const lead = i % members.length;
+    const e = extras[lead]!;
+    out.push({ kind: e[Math.floor(i / members.length) % e.length]!, lead });
+  }
   return out;
 }
 

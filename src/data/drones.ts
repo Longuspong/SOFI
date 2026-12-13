@@ -106,11 +106,34 @@ export function makeDrone(kind: DroneKind, faction: Faction, base: ArcDef, wearP
 }
 
 /**
- * Fester Drohnen-Kern je ARC (13.12.2026: „immer ein Nahkämpfer und ein Schützer“). Einzelne ARCs können hier
- * einen eigenen Kern bekommen (z. B. 'f10-kaliber': ['melee', 'guard']); fehlt ein Eintrag, gilt DEFAULT_CORE.
+ * Fester Drohnen-Kern je ARC (Nutzer 13.12.2026, Vorschlag angenommen): die Drohnen füllen die Rollen, die dem
+ * ARC fehlen. Fehlt ein Eintrag (neuer ARC), gilt DEFAULT_CORE.
  */
 export const DEFAULT_CORE: readonly DroneKind[] = ['melee', 'guard'];
-export const DRONE_CORE: Record<string, readonly DroneKind[]> = {};
+export const DRONE_CORE: Record<string, readonly DroneKind[]> = {
+  // Frontliner tanken selbst: ihnen fehlen Schaden aus der Distanz und Heilung
+  'f10-molok': ['ranged', 'repair'],
+  'f10-kingx': ['ranged', 'repair'],
+  'sol-tendril': ['ranged', 'repair'],
+  'sol-baobab': ['ranged', 'repair'],
+  // DPS brauchen Schutz vorn
+  'f10-kaliber': ['melee', 'guard'],
+  'f10-hysterio': ['melee', 'guard'],
+  'sol-zenith': ['melee', 'guard'],
+  'sol-flare': ['melee', 'guard'],
+  // Sustainer heilen selbst: ihnen fehlen Front und Schaden
+  'f10-trombus': ['melee', 'guard'],
+  'sol-chlora': ['melee', 'guard'],
+  // Enhancer verstärken: sie brauchen Schadensträger
+  'f10-rotor': ['melee', 'ranged'],
+  'sol-bloom': ['melee', 'ranged'],
+  // Suppressoren schwächen aus der Mitte: Deckung und Druck
+  'f10-saboto': ['guard', 'ranged'],
+  'sol-distolio': ['guard', 'ranged'],
+};
+const ALL_KINDS: readonly DroneKind[] = ['melee', 'ranged', 'guard', 'repair'];
+/** Arten, die im Kern eines ARCs fehlen (für die gewürfelten Plätze). */
+export const droneExtras = (arcId: string): DroneKind[] => ALL_KINDS.filter((k) => !droneCore(arcId).includes(k));
 export const droneCore = (arcId: string): readonly DroneKind[] => DRONE_CORE[arcId] ?? DEFAULT_CORE;
 
 /** ID (und Modell-ID) einer Drohne: Art und Fraktion. */

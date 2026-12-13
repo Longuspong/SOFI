@@ -23,6 +23,7 @@ Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt 
   - **Zusammensetzung:** je ARC ein **fester Kern** (z. B. Kaliber immer Nahkampf + Schützer) plus **variable Plätze**, die aus einer Liste gewürfelt werden (mal Fernkampf, mal Reparatur) → Abwechslung auch bei 5 Begegnungen derselben Stufe. Anzahl nach Zone/Stufe.
   - **Werte [geändert 13.12.2026, Nutzer]:** Drohne = **35 % des ARCs, den sie begleitet** (nach dessen Verschleiß: je frischer der ARC, desto stärker die Drohnen); **Schützer** mehr Integrität, weniger Schaden (PH, Balancing Nutzer). Bisher war „≈ 50 % eines ARCs“ angedacht.
   - **2-ARC-Rudel:** jeder ARC bringt seinen eigenen festen Kern mit, die Drohnen richten sich nach ihrem ARC.
+  - **Feste Kerne [angenommen 13.12.2026]:** Frontliner (Molok, Kingx, Tendril, Baobab) Fernkampf + Reparatur; DPS (Kaliber, Hysterio, Zenith, Flare) und Sustainer (Trombus, Chlora) Nahkampf + Schützer; Enhancer (Rotor, Bloom) Nahkampf + Fernkampf; Suppressoren (Saboto, Distolio) Schützer + Fernkampf. Gewürfelt werden die fehlenden Arten.
   - **Im Spiel seit 13.12.2026** (Rudelkampf neu, Details `entscheidungen.md`).
   - **Kein Verschleiß** bei Drohnen (Lore: frisch gebastelt); Verschleiß trifft nur den Rudel-ARC.
   - **Im Kampf** normale Gegner: lösen Anspringen aus, zählen für Kill-Beteiligung und Nachwirkung; **nicht fangbar**.

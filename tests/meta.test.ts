@@ -4,7 +4,8 @@ import { addCache, applyFight, buildArc, openCache, receiveBlueprint, gain } fro
 import { AREALS, arealPool, encounterWeights, placeOf, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, CONTACT_REACH, FIGHT_MAX, REVIER, type ArealDef } from '../src/meta/world';
 import { angDist, planIsland, ISLAND_LAYOUTS, PASS_OFFSET } from '../src/meta/island';
 import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../src/meta/mission';
-import { arcById } from '../src/data/index';
+import { arcById, ALL_ARCS } from '../src/data/index';
+import { droneCore, DRONE_CORE } from '../src/data/drones';
 
 describe('Spielstand', () => {
   it('Neues Spiel: 5 Factory-10-ARCs mit Signaturwaffe, Squad voll aufgestellt', () => {
@@ -122,6 +123,15 @@ describe('Ökonomie', () => {
   });
 });
 
+describe('Drohnen-Kerne', () => {
+  it('jeder ARC hat einen eigenen festen Kern aus zwei Arten', () => {
+    for (const a of ALL_ARCS) {
+      expect(DRONE_CORE[a.id], a.id).toBeDefined();
+      expect(new Set(DRONE_CORE[a.id]).size, a.id).toBe(2);
+    }
+  });
+});
+
 describe('Welt', () => {
   it('Areale sind deterministisch und Rudel nutzen den Pool des Terrains', () => {
     const s = newGame(5);
@@ -141,9 +151,8 @@ describe('Welt', () => {
         const [lo, hi] = def.pack.drones[p.zone];
         expect(p.drones.length).toBeGreaterThanOrEqual(Math.max(lo, 2 * p.members.length));
         expect(p.drones.length).toBeLessThanOrEqual(Math.max(hi, 2 * p.members.length));
-        p.members.forEach((_, i) => {
-          expect(p.drones.some((d) => d.lead === i && d.kind === 'melee')).toBe(true);
-          expect(p.drones.some((d) => d.lead === i && d.kind === 'guard')).toBe(true);
+        p.members.forEach((m, i) => {
+          for (const k of droneCore(m.arcId)) expect(p.drones.some((d) => d.lead === i && d.kind === k)).toBe(true);
         });
         expect(p.members.length + p.drones.length).toBeLessThanOrEqual(FIGHT_MAX + 2);
         expect(p.members.every((m) => arealPool(def).includes(m.arcId))).toBe(true);
