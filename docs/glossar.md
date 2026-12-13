@@ -43,8 +43,8 @@
 | **Verschleiß** | **Wear** | Wilde ARCs starten mit weniger Leben (in %, Schild voll). Am Rand eines Areals hoch, im Kern 0. Wird vor dem Kampf angezeigt. | FEST (Werte PH) |
 | **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
 | **Energiekern** | **Energy Core** | Energiequelle im Kern jedes Areals; lockt die ARCs an. In etwas versteckt (Baumkrone, Wrack …); erreichbar nur über die Kern-Herausforderung. | ENTWURF |
-| **Wellenrudel** | **Wave Pack** | Kern-Herausforderung: mehrere Wellen aus Drohnen und ARCs hintereinander (z. B. am Frachterwrack der Absturzstelle). | ENTWURF |
-| **Upgrade-Chip** | **Upgrade Chip** | Belohnung aus Loot-Caches (u. a. beim erneuten Spielen von Story-Arealen); Verwendung kommt mit dem Upgrade-System. | ENTWURF |
+| **Wellenrudel** | **Wave Pack** | Kern-Herausforderung: drei Wellen aus Drohnen und ARCs direkt hintereinander, jede von einer anderen Seite, auf dem echten Terrain (z. B. am Frachterwrack der Absturzstelle). | FEST |
+| **Upgrade-Chip** | **Upgrade Chip** | Belohnung für das Upgrade-System. Akt 1: selten aus Loot-Caches; ab Akt 2 regelmäßig aus Caches, selten von Rudeln, öfter aus Schiffskämpfen. | FEST |
 | **Kern-Herausforderung** | **Core Challenge** | Aufgabe vor dem Energiekern, je Kern unterschiedlich: Rätsel, Wellenkampf, Schiffskampf oder Taktik-Kampf (Kern-Rudel). Bestanden = Areal befreit. | ENTWURF |
 | **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |
 | **Zone** | **Zone** | Ring im runden Areal: Rand, Mitte, Tiefe, Kern (von außen nach innen). Tiefer = frischere, größere Rudel, mehr Beute. | FEST (Werte PH) |

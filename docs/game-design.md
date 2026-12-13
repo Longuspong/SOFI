@@ -83,14 +83,16 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - **Energiekern und Kern-Herausforderung [ENTWURF, 13.12.2026, Nutzer]:** Im Kern jedes Areals liegt ein **Energiekern**. Er **lockt die ARCs an** (Lore: darum leben wilde Rudel auf der Insel, und je näher am Kern, desto frischer und stärker). Der Energiekern ist **in etwas versteckt**, und wer an ihn heran will, besteht eine **eigene Herausforderung** statt immer nur des Kern-Rudels:
   - **Baumkrone:** ein **Leitungs-Rätsel** (Rohre/Leitungen verbinden) in **Cyber-Baum-Optik**.
   - **Wrackfeld:** **Wellenkampf** um den Kern: mehrere Wellen aus **Drohnen** und ARCs.
+  - **Wellenkampf [FEST, 13.12.2026, Nutzer]:** **drei Wellen**, die **direkt hintereinander** von **jeweils einer anderen Seite** ins Schlachtfeld kommen. Gekämpft wird **auf dem echten Terrain** des Areals, nicht im abgesperrten Sechseck.
   - Weitere Formen: **Schiffskampf** (gegnerisches Mutterschiff, Aufstellung blind), **Wellenrudel**, **Taktik-Kampf** (heutiges Kern-Rudel, volle Stärke).
   - **Absturzstelle [FEST, 13.12.2026]:** Kern ist das **Frachterwrack**. Fliegt man es an, kommt das **Wellenrudel** (Wellenkampf).
-  - In den **prozeduralen Explorationen** ist die Herausforderung **jedes Mal eine andere**.
+  - In den **prozeduralen Explorationen** ist die Herausforderung **jedes Mal eine andere**. **Platzhalter für Akt 1 [FEST, 13.12.2026]:** ein normaler Kampf **ARCs + Drohnen** am Kern; die Vielfalt poliert der Nutzer später.
   - **Story-Areale [FEST, 13.12.2026]:** Jeder Story-Abschnitt hat **einen Energiekern**. Spielt man ein Story-Areal **erneut**, gibt es keinen Energiekern mehr, sondern **Loot-Caches**; die geben höchstens **Upgrade-Chips** und Ressourcen.
+  - **Upgrade-Chips [FEST, 13.12.2026]:** In Akt 1 droppen sie **selten aus Caches**. Ab Akt 2 droppen sie **regelmäßig**: aus Caches, **selten** von Rudeln, **öfter** aus Schiffskämpfen.
   - Sieg = **Areal befreit** (Belohnungen wie beim Kern-Rudel).
   - **Umfang [FEST, 13.12.2026]:** alle drei neuen Formen (Leitungs-Rätsel, Wellenkampf, Schiffskampf) kommen in Akt 1, trotz großem Aufwand (Nutzer).
   - **Im Spiel vorerst:** überall das **Kern-Rudel** (Taktik-Kampf) mit Lichtsäule.
-  - **[OFFEN]** Hängt die Herausforderung in Explorationen am **Kern-Typ** oder wird sie unabhängig davon gewürfelt? Drohnen-Design (Akt 1; Konzept in `ideen.md`)? Wie viele Wellen, was passiert zwischen den Wellen? Regeln des Leitungs-Rätsels? Was sind Upgrade-Chips (kommt mit dem Upgrade-System)?
+  - **[OFFEN]** Drohnen-Design (Akt 1; Konzept in `ideen.md`). Regeln des Leitungs-Rätsels.
 - **Freie Plätze [FEST, 11.12.2026]:** Jedes Areal hat freie Plätze für **Events, besondere Strukturen, Freundschaftskämpfe, Rogue-Kämpfe und Rätsel**. Diese kommen nach dem Slice; im Slice bleiben die Plätze leer oder tragen einen normalen Fund.
 - **Natürliche Barrieren** lenken den Weg: **Bergringe** um den Kern mit wenigen **Pässen**, **Flüsse** (für das Schiff nicht passierbar **[ENTWURF]**), Felswände. Wer tiefer will, muss durch einen Pass.
 - **Rudel haben ein Revier** (Radius ≈ 3 Felder), sperren den Weg aber nicht **[FEST, 7.12.2026]**: Man kann **überall hin tippen**, wo das Schiff fliegen kann, und sich mit Tempo **zwischen Rudeln durchschlängeln**. Aufgehalten wird man nur durch **Kontakt** (siehe Sichtweite). Steht ein Rudel **Rücken an Rücken in einer Engstelle** (z. B. zwischen Fluss und Bergwand oder in einem Pass), kommt man nicht ohne Kontakt vorbei: **woanders hinfliegen oder kämpfen**. Andere Rudel **streifen** als lockere Gruppe umher.
