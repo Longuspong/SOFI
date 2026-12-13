@@ -395,5 +395,5 @@ Nutzer: Der aktuelle Spielstart ist nicht erfüllend; Akt 1 soll fertig werden. 
 | **Dauerschnitt** (Hysterio): Länge **16 Felder** statt „bis zum Arenarand“ | echtes Terrain hat keinen Rand |
 | Verworfene Waffen bleiben im Werteblatt und im Code (`weapons.variant`) als **Material für Keynodes** | Nutzer: steht bei den Keynodes zur Debatte |
 | Code: Waffenwahl/Freischalten entfernt, Spielstand **v5** (ARCs nur noch uid + arcId), Baobab/Bloom-Waffen getauscht | Umsetzung |
-| **Rudelkampf:** Arena 16 Felder, eigene ARCs **überall** setzbar, nichts vorplatziert, gesetzt = fest; Rudel mal verteilt, mal in einer Ecke, mal rundum. Raster über die ganze Arena **oder** freies Setzen mit Platzreservierung: offen | „wo setze ich wen?“ |
+| **Rudelkampf:** Arena 16 Felder, eigene ARCs **überall** setzbar, nichts vorplatziert, gesetzt = fest; Rudel mal verteilt, mal in einer Ecke, mal rundum. **Freies Setzen** mit Platzreservierung (entschieden 13.12.2026) | „wo setze ich wen?“ |
 | **Schiffskampf:** eigene Arena folgt; keine Seiten, vermutlich abwechselnd setzen | Nutzer |

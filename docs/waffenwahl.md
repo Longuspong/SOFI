@@ -19,7 +19,7 @@
 | Bloom | Knollenmörser |
 | Distolio | Saugdorn |
 
-Im Code (13.12.2026): die feste Waffe ist `weapons.signature` (bei Baobab und Bloom getauscht), `weapons.variant` ist die verworfene Waffe (nur Simulator-Vergleich und Keynode-Material). Waffenwahl und Freischalten im Hangar entfallen (Spielstand v5). Offen: Bloom-Modell trägt noch den Pollenwerfer; Rotor und Chlora haben noch veraltete Modell-Waffen.
+Im Code (13.12.2026): die feste Waffe ist `weapons.signature` (bei Baobab und Bloom getauscht), `weapons.variant` ist die verworfene Waffe (nur Simulator-Vergleich und Keynode-Material). Waffenwahl und Freischalten im Hangar entfallen (Spielstand v5). Modelle: Bloom trägt noch den Pollenwerfer, Rotor und Chlora haben veraltete Modell-Waffen. **Macht der Nutzer selbst in einer Claude-Design-Sitzung**, sobald es spielerisch klappt (13.12.2026).
 
 ---
 
