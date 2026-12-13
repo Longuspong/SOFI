@@ -229,7 +229,7 @@ Widersprüche und Lücken zwischen Story und game-design.md / Glossar / MVP. Bis
 
 ### 7b. Akt-Karte, Story-Areale und Exploration [FEST: Prinzip, 7.12.2026 · Liste der Story-Areale ENTWURF]
 
-- **Story-Areale:** Orte, an oder in denen Missionen stattfinden, sind **eigene Areale** mit linearen Wegen, z. B. „Absturzstelle“, „Schlachtfeld – Outpost Alpha Seven“. Sie werden **linear** freigeschaltet.
+- **Story-Areale:** Orte, an oder in denen Missionen stattfinden, sind **eigene Areale** mit linearen Wegen, z. B. „Absturzstelle“, „Schlachtfeld – Outpost Alpha Seven“. Sie werden **linear** freigeschaltet. **Jeder Story-Abschnitt hat einen Energiekern** (game-design 3.1, 13.12.2026); erneutes Spielen gibt statt des Energiekerns Loot-Caches (höchstens Upgrade-Chips und Ressourcen).
 - **Keine eigenen Areale (vorerst):** Außenposten und Hauptstadt Hegrakolios sind Orte für Dialoge und Menüs.
 - **Exploration-Areale:** Die drei bestehenden Areale (Lichtung, Wurzelhain, Sonnenfeld) bleiben als **optionale Exploration** (prozedural, frei erkundbar, Fang, Ressourcen).
 - **Exploration Absturzstelle [FEST: Prinzip, 11.12.2026, Nutzer]:** Mit dem Story-Knoten **Absturzstelle** wird dort ein **Exploration-Areal** freigeschaltet. Darin laufen die **übrigen Factory-10-ARCs des Frachtschiffs** als wilde Rudel herum; man kann sie dort **fangen**, nicht erst auf dem Factory-10-Planeten in Akt 2.

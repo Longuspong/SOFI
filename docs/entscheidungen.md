@@ -333,3 +333,16 @@ Nutzer: Begegnungen sollen später anpassbar sein, z. B. „Rotor findet man imm
 | Begegnungen Absturzstelle [PH]: alle sieben F10-ARCs (Gewicht 3, Rotor 1), dazu Tendril und Chlora (Gewicht 1) = „hauptsächlich F10“; **Rotor liebt Motoren**: +12 in bis 14 Einheiten um Schrott, +4 in der Schrottsenke. Gemessen über 100 Inseln: Rotor in 91 % der Inseln, etwa 2 Rotor-Rudel je Insel | Beispiele des Nutzers (13.12.2026) |
 | **Ortsregeln sind Neigungen, keine Gesetze** (Nutzer, 13.12.2026): Rotor steht *häufiger* bei Schrott, darf aber überall vorkommen; nicht jeder Schrotthaufen hat einen Rotor. Darum Modus `add` (Gewicht erhöhen) statt fester Platzierung; `replace` nur, wo ein Ort wirklich nur bestimmte ARCs haben soll | Überraschung beim Erkunden bleibt, Orte haben trotzdem Charakter |
 | Die Absturzstelle zählt nicht zur Kette der Solaris-Areale (Kern befreien schaltet dort nichts frei; +1 Hangar beim ersten Befreien gilt auch hier) | eigener Nebenknoten an der Absturzstelle |
+
+## 13.12.2026 – Akt 1 komplett und erfüllend (Nutzer)
+
+Nutzer: Der aktuelle Spielstart ist nicht erfüllend; Akt 1 soll fertig werden. Game Design ist eine Richtung, Änderungen des Nutzers gelten, auch gegen [FEST].
+
+| Entscheidung | Begründung |
+|---|---|
+| **Feature-Freeze aufgehoben für Akt 1:** alles, was Akt 1 braucht, wird gebaut, auch drei neue Module (Leitungs-Rätsel, Wellenkampf, Schiffskampf als Kern-Herausforderung); Akt-2-und-später-Inhalte warten | Akt 1 soll erfüllend sein (Nutzer: „ja, es ist viel Aufwand, ich will es trotzdem“) |
+| **Energiekern** im Kern jedes Areals lockt die ARCs an; davor eine **Kern-Herausforderung** je Kern (Baumkrone: Leitungs-Rätsel in Cyber-Baum-Optik; Wrack: Wellenkampf mit Drohnen und ARCs; dazu Schiffskampf, Wellenrudel, Taktik-Kampf); in Explorationen jedes Mal eine andere | individuelle Herausforderung statt immer Kern-Rudel |
+| Absturzstelle: Kern = **Frachterwrack**, beim Anflug kommt das **Wellenrudel** | Nutzer |
+| Jeder **Story-Abschnitt** hat einen Energiekern; erneutes Spielen gibt **Loot-Caches** (höchstens Upgrade-Chips und Ressourcen) | Wiederspielwert ohne doppelten Kern |
+| **ARCs nicht an eine Fraktion gebunden** [ENTWURF]: z. B. Molok in Pflanzenoptik mit Solaris-Trait; Fraktion = Optik und Trait | mehr Squad-Taktik |
+| **Trait-Stufen** [ENTWURF]: ab 2 Mitgliedern, mehr bei 3, Maximum bei 5 | Taktik bei der Aufstellung für Schiffskämpfe |
