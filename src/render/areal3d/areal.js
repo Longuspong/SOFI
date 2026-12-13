@@ -111,11 +111,29 @@ function heightFn(P, seed) {
   };
 }
 
+/** Soups je Kachel und Art; add() ordnet ein Teil nach seiner Lage (Matrix bzw. erster Punkt) einer Kachel zu. */
+class TiledSoups {
+  constructor(size) { this.size = size; this.tiles = new Map(); }
+  soup(kind, x, z) {
+    const key = `${Math.floor(x / this.size) || 0},${Math.floor(z / this.size) || 0}`;
+    let t = this.tiles.get(key); if (!t) this.tiles.set(key, t = {});
+    return t[kind] ??= new Soup();
+  }
+  kind(kind) {
+    return { add: (shape, m = new THREE.Matrix4()) => {
+      let x = m.elements[12], z = m.elements[14];
+      if (!x && !z) { const p = shape.polys[0].pts[0]; x = p.x; z = p.z; }
+      this.soup(kind, x, z).add(shape, m);
+    } };
+  }
+  get tris() { let n = 0; for (const t of this.tiles.values()) for (const s of Object.values(t)) n += s.tris; return n; }
+}
+
 /** Höhe des Geländes an (x, z) für einen Plan (Spiel: Schiff, Rudel, Funde stehen darauf). */
 export function arealHeight(P) { return heightFn(P, P.seed); }
 
 /**
- * Baut die Insel. o: { lod, content = true (Beispiel-Rudel und -Funde aus dem Plan zeichnen),
+ * Baut die Insel. o: { lod, tile (Kachelgröße für Ausblenden außerhalb des Bildes), content = true (Beispiel-Rudel und -Funde aus dem Plan zeichnen),
  * ship = true (Kiel am Einstieg), clear = [] (weitere Punkte, an denen kein Bewuchs stehen soll) }.
  * Liefert { root, ground (für Antippen), height, pillar (Lichtsäule), tris, update }.
  */
@@ -139,7 +157,11 @@ export function buildAreal(P, o = {}) {
   setDetail(D); setMaterialMap(new Map([[S.wood, 2], [S.woodDark, 2], [TERRAIN.cliffDark, 1]]));
   const toon = makeToonMaterial({ gloss: 0, phase: 0 }), toonGloss = makeToonMaterial({ gloss: .6, phase: 0 });
   const H = heightFn(P, P.seed), R = rng(P.seed * 31 + 7);
-  const soups = { ground: new Soup(), rocks: new Soup(), flora: new Soup(), props: new Soup(), water: new Soup(), glow: new Soup() };
+  // Kacheln (o.tile Welt-Einheiten): jede Kachel wird für sich gezeichnet, die Kamera blendet Kacheln außerhalb
+  // des Bildes aus. So bleibt die volle Detailstufe bezahlbar. Ohne o.tile: eine Kachel (Vorschau).
+  const tiled = new TiledSoups(o.tile ?? Infinity);
+  const solid = tiled.kind('solid'), props = tiled.kind('props');
+  const soups = { ground: tiled.kind('ground'), rocks: solid, flora: solid, props, water: solid, glow: solid };
   const up = V(0, 1, 0);
 
   /* --- Boden: Dreiecksraster, Farbe je Abschnitt, flach schattiert --- */
@@ -293,8 +315,19 @@ export function buildAreal(P, o = {}) {
   pillar.position.set(cpos.x, H(cpos.x, cpos.z) + 15, cpos.z); if (P.coreType) root.add(pillar);
 
   /* --- Alles zusammensetzen --- */
-  const add = (soup, mat, shadow = false) => { const g = new THREE.Group(); finalize(soup, g, { mat, shadow }); root.add(g); return g; };
-  const ground = add(soups.ground, toon); add(soups.rocks, toon); add(soups.flora, toon); add(soups.props, toonGloss); add(soups.water, toon); add(soups.glow, toon);
+  const ground = new THREE.Group();
+  const mats = { ground: toon, solid: toon, props: toonGloss };
+  for (const [key, kinds] of tiled.tiles) {
+    const tile = new THREE.Group(); tile.name = `kachel ${key}`;
+    for (const [kind, soup] of Object.entries(kinds)) {
+      const g = new THREE.Group(); finalize(soup, g, { mat: mats[kind], shadow: false });
+      // Kantenlinien je Kachel mitausblenden (finalize schaltet das für bewegte Modelle ab)
+      g.traverse(c => { if (c.isMesh) { c.geometry.computeBoundingSphere(); c.frustumCulled = true; } });
+      (kind === 'ground' ? ground : tile).add(g);
+    }
+    root.add(tile);
+  }
+  root.add(ground);
   const lg = new THREE.Mesh(lineGeometry(lines), lineMaterial(PAL.ink, 2)); lg.frustumCulled = false; root.add(lg);
   setMaterialMap(null); setDetail(true);
   for (const a of arcs) { a.m.position.set(a.x, H(a.x, a.z), a.z); a.m.scale.setScalar(a.s); a.m.rotation.y = a.yaw; root.add(a.m); }
@@ -306,6 +339,6 @@ export function buildAreal(P, o = {}) {
     const sy = H(P.entry.x, P.entry.z);
     ship.root.scale.setScalar(.55); ship.root.position.set(P.entry.x, sy, P.entry.z); ship.root.rotation.y = Math.atan2(-P.entry.x, -P.entry.z); root.add(ship.root);
   }
-  const tris = Object.values(soups).reduce((n, s) => n + s.tris, 0);
+  const tris = tiled.tris;
   return { root, ground, height: H, pillar, tris, update: (t, dt) => { ship && ship.update(t, dt); pillar.material.opacity = .22 + .08 * Math.sin(t * 2); } };
 }

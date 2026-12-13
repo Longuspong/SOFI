@@ -59,8 +59,13 @@ interface ShipView {
 }
 /** Maßstab der Schiffe im Terrain (Modell-Einheiten → Welt-Einheiten; Kiel damit gut 5 lang, wie in der Insel-Vorschau). */
 const SHIP_SCALE = 0.55;
-/** Detailstufe der Insel im Spiel: 1 (etwa 25 000 Dreiecke; Stufe 0 hätte etwa 150 000). */
-const ISLAND_LOD = 1;
+/**
+ * Insel im Spiel in voller Detailstufe (0, etwa 150 000 Dreiecke). Bezahlbar, weil sie einmal je Areal gebaut
+ * und behalten wird und in Kacheln von ISLAND_TILE Einheiten liegt: gezeichnet wird nur, was im Bild ist
+ * (etwa ein Fünftel bis ein Drittel der Insel).
+ */
+const ISLAND_LOD = 0;
+const ISLAND_TILE = 25;
 /** Kamera über dem Schiff (Höhe, Abstand nach hinten); für die große Insel höher als im alten Rechteck (34 / 16). */
 const CAM_H = 42;
 const CAM_BACK = 20;
@@ -104,6 +109,7 @@ export class TerrainView {
   private arriveAt: TerrainNode | null = null;
   private map: ArealMap | null = null;
   private island: ArealModel | null = null;
+  private islandKey = '';
   private raycaster = new THREE.Raycaster();
   private marker: THREE.Mesh;
   private beam: THREE.Mesh;
@@ -197,6 +203,15 @@ export class TerrainView {
   }
 
   setMap(map: ArealMap, hidden: Set<string>, ship: { x: number; z: number }): void {
+    // Die Insel bleibt gebaut, solange es dasselbe Areal ist (einmal festlegen, dann nur noch zeichnen)
+    const key = `${map.def.id}:${map.seed}`;
+    if (this.island) this.world.remove(this.island.root);
+    if (this.island && this.islandKey !== key) {
+      this.island.root.traverse((o) => {
+        if (o instanceof THREE.Mesh) o.geometry.dispose();
+      });
+      this.island = null;
+    }
     this.world.traverse((o) => {
       if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose();
     });
@@ -243,10 +258,18 @@ export class TerrainView {
   /** Insel aus dem Plan (ohne Rudel und Funde: die sind eigene Knoten); freie Plätze als gestrichelte Kreise. */
   private buildIsland(map: ArealMap, hidden: Set<string>): void {
     const core = map.nodes.find((n) => n.kind === 'pack' && n.alpha);
+    if (this.island) {
+      this.island.pillar.visible = !!core && !hidden.has(core.id);
+      this.world.add(this.island.root);
+      return;
+    }
+    const t0 = performance.now();
     const island = buildAreal(
       { ...map.plan, packs: [], finds: [], slots: map.nodes.filter((n) => n.slot), corePos: core ? { x: core.x, z: core.z } : undefined },
-      { lod: ISLAND_LOD, content: false, ship: false, clear: [...map.nodes, map.start] },
+      { lod: ISLAND_LOD, tile: ISLAND_TILE, content: false, ship: false, clear: [...map.nodes, map.start] },
     );
+    this.islandKey = `${map.def.id}:${map.seed}`;
+    if (import.meta.env.DEV) console.info(`Insel gebaut: ${island.tris} Dreiecke in ${Math.round(performance.now() - t0)} ms`);
     island.ground.name = 'ground';
     island.pillar.visible = !!core && !hidden.has(core.id);
     this.island = island;
@@ -285,6 +308,13 @@ export class TerrainView {
         const m = n.members[mi]!;
         const def = arcById(m.arcId);
         const model = buildStaticArc(ARC_MODELS[def.id]!, 'balanced', new THREE.Color(hex('team-enemy')));
+        // Starre Modelle: auch die Kantenlinien außerhalb des Bildes ausblenden (sonst zeichnet jedes Rudel immer mit)
+        model.traverse((o) => {
+          if (o instanceof THREE.Mesh) {
+            o.geometry.computeBoundingSphere();
+            o.frustumCulled = true;
+          }
+        });
         let ox: number;
         let oz: number;
         if (n.role === 'roam') {

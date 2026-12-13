@@ -20,7 +20,7 @@ export interface ArealModel {
   tris: number;
   update(t: number, dt: number): void;
 }
-export function buildAreal(P: ArealRenderPlan, o?: { lod?: 0 | 1; content?: boolean; ship?: boolean; clear?: XZ[] }): ArealModel;
+export function buildAreal(P: ArealRenderPlan, o?: { lod?: 0 | 1; tile?: number; content?: boolean; ship?: boolean; clear?: XZ[] }): ArealModel;
 export function arealHeight(P: IslandPlan): (x: number, z: number) => number;
 export function planAreal(seed: number, arealKey?: string): ArealRenderPlan;
 export const TERRAIN: Record<string, THREE.Color>;
