@@ -1,13 +1,13 @@
 // Anti-Power-Creep-Prüfung (game-design Kap. 8), headless:  npm run balance [-- --quick] [-- --strict]
 // - Dominanzprüfung: Kein ARC darf einen anderen seiner Klasse in allen Szenarien schlagen oder gleichziehen.
-//   Ebenso für die drei Battleframes eines ARCs.
+//   Ebenso für die beiden Waffen eines ARCs (Signaturwaffe ↔ Variante).
 // - Ausreißerprüfung: Siegquote nicht zu weit vom Durchschnitt.
 // - Statusschaden-Prüfung: Anteil am Gesamtschaden wird überwacht.
 import { createBattle, runToEnd, type Placement } from '../src/sim/battle';
 import { autoFormation } from '../src/sim/formation';
 import { Rng } from '../src/sim/rng';
 import { ALL_ARCS } from '../src/data/index';
-import type { ArcClass, ArcDef, Battleframe } from '../src/sim/defs';
+import type { ArcClass, ArcDef, WeaponSlot } from '../src/sim/defs';
 
 const args = new Set(process.argv.slice(2));
 const QUICK = args.has('--quick');
@@ -21,7 +21,7 @@ const N_BASE = QUICK ? 3 : 8;
 const OUTLIER_PP = 15; // Prozentpunkte Abstand zur durchschnittlichen Siegquote
 const STATUS_SHARE_MAX = 40; // % Statusschaden am Gesamtschaden
 const MELTDOWN_SHARE_MAX = 10; // % Kämpfe, die erst die Kernschmelze beendet (PH)
-const FRAMES: Battleframe[] = ['heavy', 'balanced', 'assault'];
+const SLOTS: WeaponSlot[] = ['signature', 'variant'];
 
 const rng = new Rng(20261205);
 const pick = <T>(xs: T[], n: number): T[] => {
@@ -30,10 +30,10 @@ const pick = <T>(xs: T[], n: number): T[] => {
   while (out.length < n && pool.length) out.push(pool.splice(rng.int(pool.length), 1)[0]!);
   return out;
 };
-const randFrame = () => FRAMES[rng.int(3)]!;
+const randSlot = () => SLOTS[rng.int(2)]!;
 
 const enemies: Placement[][] = Array.from({ length: N_ENEMY }, () =>
-  autoFormation(pick(ALL_ARCS, SQUAD).map((arc) => ({ arc, frame: randFrame() }))),
+  autoFormation(pick(ALL_ARCS, SQUAD).map((arc) => ({ arc, weapon: randSlot() }))),
 );
 
 interface Result {
@@ -43,7 +43,7 @@ interface Result {
   status: number;
 }
 
-function fight(squad: { arc: ArcDef; frame: Battleframe }[], enemy: Placement[], tracked: string): Result {
+function fight(squad: { arc: ArcDef; weapon: WeaponSlot }[], enemy: Placement[], tracked: string): Result {
   const b = createBattle({ seed: 1, sides: [autoFormation(squad), enemy], meltdownStartMs: MELT });
   runToEnd(b);
   durations.push(b.ms);
@@ -90,17 +90,17 @@ function dominance(label: string, scores: Map<string, number[]>): void {
 const t0 = performance.now();
 let fights = 0;
 
-// 1) ARCs einer Klasse im selben Platz (Balanced)
+// 1) ARCs einer Klasse im selben Platz (Signaturwaffe)
 for (const cls of CLASSES) {
   const cands = ALL_ARCS.filter((a) => a.type.arcClass === cls);
   const others = ALL_ARCS.filter((a) => a.type.arcClass !== cls);
-  const bases = Array.from({ length: N_BASE }, () => pick(others, SQUAD - 1).map((arc) => ({ arc, frame: randFrame() })));
+  const bases = Array.from({ length: N_BASE }, () => pick(others, SQUAD - 1).map((arc) => ({ arc, weapon: randSlot() })));
   const scores = new Map<string, number[]>();
   for (const c of cands) {
     const list: number[] = [];
     for (const base of bases) {
       for (const enemy of enemies) {
-        const r = fight([{ arc: c, frame: 'balanced' }, ...base], enemy, c.id);
+        const r = fight([{ arc: c, weapon: 'signature' }, ...base], enemy, c.id);
         fights++;
         list.push(r.score);
         note(c.name, cls, r);
@@ -111,21 +111,21 @@ for (const cls of CLASSES) {
   dominance(cls, scores);
 }
 
-// 2) Battleframes desselben ARCs
-const frameRates = new Map<string, number[]>();
+// 2) Waffen desselben ARCs
+const weaponRates = new Map<string, number[]>();
 for (const arc of ALL_ARCS) {
   const others = ALL_ARCS.filter((a) => a.id !== arc.id);
   const bases = Array.from({ length: Math.max(2, N_BASE / 2) }, () =>
-    pick(others, SQUAD - 1).map((a) => ({ arc: a, frame: randFrame() })),
+    pick(others, SQUAD - 1).map((a) => ({ arc: a, weapon: randSlot() })),
   );
   const scores = new Map<string, number[]>();
   const rates: number[] = [];
-  for (const f of FRAMES) {
+  for (const f of SLOTS) {
     const list: number[] = [];
     let wins = 0;
     for (const base of bases) {
       for (const enemy of enemies) {
-        const r = fight([{ arc, frame: f }, ...base], enemy, arc.id);
+        const r = fight([{ arc, weapon: f }, ...base], enemy, arc.id);
         fights++;
         list.push(r.score);
         wins += r.won ? 1 : 0;
@@ -134,8 +134,8 @@ for (const arc of ALL_ARCS) {
     scores.set(`${arc.name}-${f}`, list);
     rates.push(Math.round((wins * 100) / list.length));
   }
-  frameRates.set(arc.name, rates);
-  dominance(`Battleframes ${arc.name}`, scores);
+  weaponRates.set(arc.name, rates);
+  dominance(`Waffen ${arc.name}`, scores);
 }
 
 // 3) Ausreißer (gegen den Durchschnitt der eigenen Klasse, da gleiche Szenarien) und Statusschaden
@@ -154,11 +154,11 @@ const q = (f: number) => (durations[Math.floor(f * (durations.length - 1))]! / 1
 const meltShare = Math.round((meltdownEnds * 100) / durations.length);
 console.log(`\n${fights} Kämpfe in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 console.log(`Kampfdauer: Median ${q(0.5)} s · 10 % ${q(0.1)} s · 90 % ${q(0.9)} s · durch Kernschmelze beendet: ${meltShare} %\n`);
-console.log('ARC        Klasse      Siegquote  Abw. Klasse  Status-Anteil   Battleframes H/B/A (Siegquote %)');
+console.log('ARC        Klasse      Siegquote  Abw. Klasse  Status-Anteil   Waffen Signatur/Variante (Siegquote %)');
 for (const r of rows.sort((p, q) => p.cls.localeCompare(q.cls) || q.rate - p.rate)) {
   const mean = classMean(r.cls);
   const dev = r.rate - mean;
-  const fr = frameRates.get(r.name)!.join(' / ');
+  const fr = weaponRates.get(r.name)!.join(' / ');
   console.log(`${r.name.padEnd(10)} ${r.cls.padEnd(11)} ${String(r.rate).padStart(5)} %  ${((dev >= 0 ? '+' : '') + dev.toFixed(0)).padStart(6)}      ${String(r.statusShare).padStart(5)} %       ${fr}`);
   if (Math.abs(dev) > OUTLIER_PP) problems.push(`Ausreißer: ${r.name} Siegquote ${r.rate} % (Ø ${r.cls} ${mean.toFixed(0)} %)`);
   if (r.statusShare > STATUS_SHARE_MAX) problems.push(`Statusschaden: ${r.name} ${r.statusShare} % des Schadens`);

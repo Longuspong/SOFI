@@ -239,6 +239,114 @@ Spezifikation (game-design.md, tech-and-style.md, Werteblätter, glossar.md, sto
 | Alle Namen (Schiffe, Abschnitte, Orte) sind **Arbeitstitel**; Spieltexte englisch | Nutzer |
 | Der Spielcode nutzt vorerst weiter die alten Areal-Karten und Modelle; die neuen liegen als Generatoren und Viewer bereit | Umsetzung im Spiel später (Nutzer) |
 
+## 12.12.2026 – Umsetzung im Code: neuer ARC-Aufbau, Bauplan statt Wrack
+
+Auftrag des Nutzers: „Setze bitte alles neue erstmal um. Anpassungen nehme ich dann später vor. Balancing und Upgrade-System kommen auch danach erst.“ Der Code entspricht jetzt dem Konzeptstand vom 11.12.2026. **Alle Zahlen, die die Werteblätter offen lassen, sind Platzhalter (PH)** und im Code mit „PH“ markiert; das Balancing macht der Nutzer (Excel, siehe unten).
+
+**Umgesetzt**
+
+| Bereich | Stand im Code |
+|---|---|
+| ARC-Aufbau | Typ-Passive + ARC-Passive + Signaturwaffe und Waffenvariante mit je eigener Fähigkeit (`src/sim/defs.ts`, `src/data/factory10.ts`, `src/data/solaris.ts`); Grundwerte je ARC (`stats`), **Battleframes entfernt** |
+| ARCs | alle 14 (je Fraktion 7), inkl. **Saboto** und **Distolio**; Typen Sustainer, Enhancer, Suppressor |
+| Mechaniken | Feldversorgung, Teamgeist, Nachwirkung; Verwundbar stapelt; Korrosion → Gebrochen; Leakage; EMP; Reparaturblockade; Overload; Erschütterung (½ Feld Stoß); Buffs entfernen; Festhalten; Kurzschluss; Verwelken; Kill-Beteiligung; Wurzelnetz; Distelknospe; Aussaat-Flächen; einheitliches Puls-Modell |
+| Meta | Fang liefert **Bauplan**; **Bauen** (Sammlung); jeden ARC nur einmal; doppelter Bauplan wird **direkt recycelt** (Ressourcen); Waffenvariante mit Ressourcen **freischalten**, danach frei wählen (Sammlung → Details) |
+| Spielstand | Version 3; Migration: je ARC bleibt der erste Eintrag (Signaturwaffe), Doppelte verlassen Squads/Einsatz, Wracks und Baupläne noch nicht gebauter ARCs werden zu Bauplänen, der Rest verfällt |
+| Werkzeuge | Kampfsimulator: Schalter **Waffe** (Signatur/Variante/Gemischt) statt Battleframe; Galerie ohne Battleframe-Schalter; `npm run balance` prüft Waffen statt Battleframes; Excel neu aufgebaut (`docs/balancing/arc-werte-2026-12-12.xlsx`: ein Blatt je ARC-Grundwerte, Typ- und ARC-Passive, beide Waffen, beide Fähigkeiten mit allen Parametern) |
+| Modelle | Saboto und Distolio haben **Platzhalter-Modelle** (Körper von Trombus bzw. Chlora), eigene Modelle aus dem Designsystem folgen |
+
+**Auslegungen bei der Umsetzung** (wo die Docs nichts sagen; jederzeit änderbar, bitte prüfen)
+
+| Auslegung | Grund |
+|---|---|
+| Heilschüsse (Feldversorgung) gehen nie auf den Sustainer selbst; Ziel: Verbündeter in Waffenreichweite, dem mindestens die Heilmenge fehlt, bei mehreren der mit der geringsten Integrität in %; sonst normaler Angriff | „Feldversorgung“ = andere versorgen; kein Verschwenden |
+| Phasenschweißer greift normal mit kleiner Fläche an (Radius 1 Feld) | Werteblatt: „Flächen-Schildwaffe“ |
+| Funkenschirm schließt Trombus selbst ein | Werteblatt fragt „Trombus selbst eingeschlossen?“; einfacher lesbar |
+| Dornenschild-Rückschaden zählt als Statusschaden („reflect“), nicht als Treffer | löst so keine Treffereffekte aus (keine Endlosschleifen) |
+| Treffer der Distelknospe zählen als Treffer | sie ist ein Angriff mit Schaden + Terra |
+| Streufeuer-Schüsse laden keinen Puls | sonst lädt die Fähigkeit sich selbst nach |
+| Kurzschluss wirkt auf jede Reparaturblockade am Ziel, solange ein gegnerischer Saboto lebt | Blockaden von Bloom und Saboto wirken zusammen |
+| Flares Normalangriffe tragen keine Elementarbelastung (nur die Fähigkeit) | Werteblatt nennt nur die Fähigkeit |
+| Wilde Rudel tragen immer die Signaturwaffe | game-design 3.2: „ob wilde Rudel mit Waffenvariante auftreten“ ist [OFFEN] |
+| Normaler Fangwurf zieht zufällig aus dem Rudel; ist der ARC schon gebaut oder sein Bauplan schon da, wird er direkt recycelt | jeder Fang bringt etwas (3.2) |
+| Kosten PH: Bauen 30 Schrott + 10 Erz + 10 Fraktionsressource; Recyceln bringt 16 Schrott + 6 Fraktionsressource; Variante freischalten 20 Schrott + 8 Fraktionsressource | Kosten [OFFEN]; Variante „früh und günstig“ (Glossar) |
+| Verschieben (Stoß, Zug, Erschütterung) wird erst ausgewertet, wenn alle Verschiebungen eines Kampfschritts feststehen: dann Gebrochen und Anspringen (auf den nächsten verschobenen Gegner in Reichweite) | sonst hätte eine Seite einen Reihenfolge-Vorteil (Spiegelkampf-Test) |
+
+**Befunde der Balance-Prüfung** (`npm run balance -- --quick`, nur zur Info, nichts geändert): Kaliber 78 % Siegquote (Ø DPS 46 %), Flare 17 %; Molok dominiert Kingx und Tendril; Bloom-Variante (Knollenmörser) dominiert die Signaturwaffe. Erdungsstab (Terra) erreicht allein kaum ein Beben (1 Stapel je Fähigkeit, Stapel halten 4 s). Das sind Werte-Fragen für den Excel-Durchgang.
+
+## 13.12.2026 – Mutterschiffe im Spiel
+
+| Entscheidung | Begründung |
+|---|---|
+| Terrain: das Schiff des Spielers ist jetzt das **Kiel**-Modell (Kartenstufe), Seitenring auf dem Boden statt Schatten | Modelle aus dem Design-Canvas ins Spiel (Nutzer: „setze beides um, zuerst die Mutterschiffe“) |
+| Kiel im Spiel im Zustand **geflickt** (nach dem Außenposten); die Zustände angedockt/Bruchlandung kommen mit den Story-Szenen | das Spiel spielt zurzeit im freien Flug nach dem Außenposten |
+| Kulisse im Terrain: **Samenschoter** kreuzt in jedem Areal, **Schrottkutter** in etwa jedem zweiten (aus dem Seed); keine Wechselwirkung | game-design 4.2: Samenschoter kreuzt in Exploration-Arealen, Schrottkutter im Slice nur Kulisse |
+| Schiff-Tab: Standbild des Kiel (Hangar-Detailstufe), gerendert über den gemeinsamen Renderer, kein zweiter Grafikkontext | Review B7 |
+| Kampf gegen ein Mutterschiff (Simulator „Mutterschiff“): der **Harpunier** schwebt hinter der Gegnerseite | einziger Schiffskampf in Akt 1 |
+| Lichtsegler, Wurzelarche und Söldnerträger erscheinen noch nirgends im Spiel | gehören zu Story-Orten (Außenposten, Hegrakolios), die es im Spiel noch nicht gibt |
+
+## 13.12.2026 – Insel-Areale im Spiel
+
+Die runden Insel-Areale (game-design 3.1, 11.12.2026) ersetzen im Spiel das Rechteck 56 × 112. Alle Zahlen sind Platzhalter (PH).
+
+| Entscheidung | Begründung |
+|---|---|
+| Der **Plan der Insel** (Umriss, Bergringe, Pässe 3 / 2 / 1, Abschnitte, Fluss, Einstieg, Kern-Typ) liegt jetzt in `src/meta/island.ts`, rein aus dem Seed; Darstellung (`src/render/areal3d/areal.js`) und Spiel (`src/meta/world.ts`) nutzen denselben Plan | eine Quelle für Bild und Wegsuche; Meta bleibt ohne Darstellung |
+| Areal ↔ Insel-Bauplan: Lichtung → Kern **Baumkrone**, Wurzelhain → **Wrackfeld**, Sonnenfeld → **Kristallsenke** (Feld `layout` am Areal) | game-design 3.1 |
+| Inselradius 100 Welt-Einheiten; das Kiel ist im Terrain gut 5 lang (Maßstab 0,55 wie in der Insel-Vorschau, vorher 0,38) | „Insel groß gegen Schiff und ARCs“ |
+| **Pässe überall gleich breit: 12 Einheiten** (als Winkel je Ring verschieden; vorher in der Vorschau außen ~20 breit) | ein Wächter-Rudel deckt den Pass mit Sicht und Leine (5 + 2,2) ganz ab: „ohne Kontakt kommt man nicht vorbei“ |
+| Pässe benachbarter Ringe mindestens 0,4 rad versetzt; ein Pass des ersten Rings rückt aus dem Fluss | „nie übereinander“, Spirale; ein Pass im Fluss wäre gesperrt |
+| Unpassierbar: Klippenrand (3 Einheiten Saum), Bergringe außerhalb der Pässe (halbe Dicke 5,5), der Fluss (halbe Breite 2,7), das Kernstück (Radius 5) | game-design 3.1: Bergringe, Fluss [ENTWURF] nicht passierbar |
+| Belegung je Areal: in jedem Pass ein **Wächter** (6), **umherstreifende** Rudel 4 / 3 / 3 (Rand / Mitte / Tiefe), **Kern-Rudel** zwischen Kern-Pass und Kernstück = 17 Rudel; Wächter zählen zur äußeren Zone des Rings | Pass-Wächter wie bisher; Zahl der Streifer aus der Insel-Vorschau |
+| Funde: je Zone 4 (in Mitte und Tiefe der erste ein großer Cache) + **ein freier Platz** mit normalem Fund (gestrichelter Kreis), im Kern 2 | game-design 3.1: freie Plätze im Slice leer oder mit normalem Fund |
+| **Abschnitte** bestimmen bisher Bild (Boden, Bewuchs) und die **Art der Funde** (Schrottsenke viel Schrott, Felsgarten viel Erz, Wurzelgeflecht/Sonnenfeld mehr Caches) | Bausteine wie Wurzelwände als Gassen, Fluss je Flussaue und die Nebenwege Flusstasche/Seitental sind **noch nicht** als Hindernisse umgesetzt (nur Deko); bitte entscheiden, ob das für den Slice nötig ist |
+| Schiff fliegt **12** statt 9 Einheiten/s | die Insel ist rund fünfmal so groß wie das Rechteck |
+| Kamera höher (42 / 20 statt 34 / 16) und je Areal vom Einstieg zur Inselmitte gedreht (Inneres oben im Bild) | Überblick auf der großen Insel; Einstieg kann an jedem Winkel liegen |
+| ~~Insel im Spiel in Detailstufe 1~~ → **volle Detailstufe 0** (Nutzer: „sonst sieht man die coolen Modelle nicht“): die Insel wird **einmal je Areal gebaut und behalten** (auch über Kämpfe hinweg) und liegt in **Kacheln von 25 Einheiten**; gezeichnet wird nur, was im Bild ist. Auch die Kantenlinien der Rudel-ARCs werden außerhalb des Bildes ausgeblendet. Gemessen (Hochformat, Einstieg): etwa 100 000 Dreiecke und 130 Zeichenaufrufe im Bild statt etwa 300 000 für die ganze Insel; Bau beim Betreten etwa 1 s | Ziel Nothing Phone 2a ≥ 30 fps; auf dem Gerät mit `?debug` prüfen |
+| Lichtsäule des Kerns steht über dem Kern-Rudel und erlischt, wenn es besiegt ist (ersetzt den alten Leuchtstab) | game-design 3.1 |
+| **Spielstand v4:** besiegte Rudel und eingesammelte Funde je Areal werden zurückgesetzt (gehörten zum alten Gelände); befreite Kerne, Durchläufe und ein laufender Einsatz bleiben, das Schiff startet am Einstieg | Knoten-IDs passen nicht mehr zum neuen Gelände |
+| Nebenbei behoben: Terrain-Kamera mit Nahebene 8 statt 0,1, sonst scheinen die Kantenlinien des Baukastens durch Felsen; Inselboden am Rand auf die Klippe gezogen (glatter Rand auch bei Stufe 1) | Darstellung |
+| Insel-Vorschau (Design-Canvas): Beispiel-Rudel ohne Battleframes, Distolio im Vorrat | Battleframes verworfen (10.12.2026) |
+
+## 13.12.2026 – Begegnungen mit wilden Rudeln als Daten
+
+Nutzer: Begegnungen sollen später anpassbar sein, z. B. „Rotor findet man immer in der Nähe von Schrotthaufen, weil er Motoren liebt“, oder „an der Absturzstelle hauptsächlich F10-ARCs“.
+
+| Entscheidung | Begründung |
+|---|---|
+| **Begegnungstabelle je Areal** in `src/data/encounters.ts` (Feld `encounters` am Areal): **Grundgewichte** je ARC plus **Ortsregeln** | Inhalte ohne Code ändern |
+| Eine Regel hat `where` (Zonen, Abschnitte, Rolle Wächter/Streifer/Kern, **Nähe** zu Schrott, Erz, Cache, freiem Platz, Fluss, Pass, Kern, Einstieg mit Abstand), `weights` je ARC und `mode`: `add` (häufiger, Standard) oder `replace` (dort nur diese ARCs); passende Regeln wirken nacheinander | deckt beide Beispiele ab: Rotor bei Schrott (`near scrap`), Absturzstelle F10 (Grundgewichte des Areals) |
+| Jede Regel trägt eine **Begründung in der Welt** (`note`) | „Alles muss unmissverständlich dokumentiert sein“ |
+| Rudel bekommen ihre ARCs erst, wenn alle Funde liegen; Ziehung der Typen gewichtet ohne Zurücklegen, sonst wie bisher (1–3 Typen, etwa ein Drittel Monotyp, Größe aus dem Profil) | Regeln „in der Nähe von …“ brauchen die Umgebung |
+| Stand: die drei Solaris-Areale mit ihren bisherigen Vorräten (alle Gewicht 1), **noch keine Regeln** | welche ARCs wo leben, ist Inhalt [ENTWURF] und wird vom Nutzer festgelegt |
+
+## 13.12.2026 – Akt-Karte im Spiel, Exploration Absturzstelle
+
+| Entscheidung | Begründung |
+|---|---|
+| Sternkarte → Solaris öffnet jetzt die **Akt-Karte Solaria** (3D, volle Detailstufe, Ziehen verschiebt, Knoten antippen); die bisherige Areal-Liste der Fraktion entfällt. Der Knopf **„Areale“** zeigt alle Exploration-Areale als Liste | story.md 7b (Akt-Karte, angenommen 7.12.2026); Liste für schnellen Zugriff |
+| Antippen eines **Exploration-Zugangs**: Areal-Karte mit Stand, Rudelgrößen, vorkommenden ARCs und Einsatz/Fortsetzen; Antippen eines **Story-Knotens**: Name, Beschreibung, Stand | Exploration ist spielbar, Story-Missionen gibt es noch nicht |
+| **Story-Stand vorerst fest „Außenposten erreicht“** (`STORY_PROGRESS` in `src/meta/act.ts`, PH), nicht im Spielstand | das Spiel spielt im freien Flug nach dem Außenposten (Schiff repariert, Fangen frei); kommt mit den Story-Missionen in den Spielstand |
+| Aus einem Areal zurück geht es auf die **Akt-Karte** (dort lag der Zugang) | kürzester Weg zum nächsten Areal |
+| Exploration-Zugang zeigt **gesperrt / offen / befreit** (befreit: leuchtender Ring) | Fortschritt auf der Karte ablesbar |
+| **Exploration Absturzstelle** (`f10-crash`) im Spiel: offen ab dem Außenposten (`unlock: 'outpost'`), Fraktion Factory 10 (Beute, Caches), Insel-Bauplan `absturzstelle` mit viel Schrottsenke, Kern vorerst **Wrackfeld**; Größen 1–3 (Kern 3), Verschleiß wie Lichtung [alles PH] | story.md 7b [FEST: Prinzip]: übrige F10-ARCs des Frachters, alle inkl. Rotor, fangbar |
+| Begegnungen Absturzstelle [PH]: alle sieben F10-ARCs (Gewicht 3, Rotor 1), dazu Tendril und Chlora (Gewicht 1) = „hauptsächlich F10“; **Rotor liebt Motoren**: +12 in bis 14 Einheiten um Schrott, +4 in der Schrottsenke. Gemessen über 100 Inseln: Rotor in 91 % der Inseln, etwa 2 Rotor-Rudel je Insel | Beispiele des Nutzers (13.12.2026) |
+| **Ortsregeln sind Neigungen, keine Gesetze** (Nutzer, 13.12.2026): Rotor steht *häufiger* bei Schrott, darf aber überall vorkommen; nicht jeder Schrotthaufen hat einen Rotor. Darum Modus `add` (Gewicht erhöhen) statt fester Platzierung; `replace` nur, wo ein Ort wirklich nur bestimmte ARCs haben soll | Überraschung beim Erkunden bleibt, Orte haben trotzdem Charakter |
+| Die Absturzstelle zählt nicht zur Kette der Solaris-Areale (Kern befreien schaltet dort nichts frei; +1 Hangar beim ersten Befreien gilt auch hier) | eigener Nebenknoten an der Absturzstelle |
+
+## 13.12.2026 – Akt 1 komplett und erfüllend (Nutzer)
+
+Nutzer: Der aktuelle Spielstart ist nicht erfüllend; Akt 1 soll fertig werden. Game Design ist eine Richtung, Änderungen des Nutzers gelten, auch gegen [FEST].
+
+| Entscheidung | Begründung |
+|---|---|
+| **Feature-Freeze aufgehoben für Akt 1:** alles, was Akt 1 braucht, wird gebaut, auch drei neue Module (Leitungs-Rätsel, Wellenkampf, Schiffskampf als Kern-Herausforderung); Akt-2-und-später-Inhalte warten | Akt 1 soll erfüllend sein (Nutzer: „ja, es ist viel Aufwand, ich will es trotzdem“) |
+| **Energiekern** im Kern jedes Areals lockt die ARCs an; davor eine **Kern-Herausforderung** je Kern (Baumkrone: Leitungs-Rätsel in Cyber-Baum-Optik; Wrack: Wellenkampf mit Drohnen und ARCs; dazu Schiffskampf, Wellenrudel, Taktik-Kampf); in Explorationen jedes Mal eine andere | individuelle Herausforderung statt immer Kern-Rudel |
+| Absturzstelle: Kern = **Frachterwrack**, beim Anflug kommt das **Wellenrudel** | Nutzer |
+| Jeder **Story-Abschnitt** hat einen Energiekern; erneutes Spielen gibt **Loot-Caches** (höchstens Upgrade-Chips und Ressourcen) | Wiederspielwert ohne doppelten Kern |
+| **ARCs nicht an eine Fraktion gebunden** [ENTWURF]: z. B. Molok in Pflanzenoptik mit Solaris-Trait; Fraktion = Optik und Trait | mehr Squad-Taktik |
+| **Trait-Stufen** [ENTWURF]: ab 2 Mitgliedern, mehr bei 3, Maximum bei 5 | Taktik bei der Aufstellung für Schiffskämpfe |
+
 ## 12./13.12.2026 – Richtung: Grundgedanken statt Gesetze, KI, Drohnen, Skilltree
 
 | Entscheidung | Begründung |

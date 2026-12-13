@@ -1,17 +1,25 @@
-// MVP: Hauptmenü (5 Tabs) → Sternkarte → Areal → Terrain → Kampf gegen wilde Rudel.
+// MVP: Hauptmenü (5 Tabs) → Sternkarte → Akt-Karte → Areal (Insel) → Kampf gegen wilde Rudel.
 import { battleTick, openBattle } from './ui/battle-screen';
 import { hideMenu, hooks, initTabs, render, showMenu } from './ui/menus';
 import { enterAreal, initTerrain, terrainTick } from './ui/terrain-screen';
+import { actMapTick, closeActMap, initActMap, openActMap } from './ui/actmap-screen';
 import { loadNotice, save } from './ui/store';
 import { toast } from './ui/dom';
 import { debugFrame } from './render/debug-stats';
 import { initServiceWorker } from './ui/update';
 
 initTabs();
-initTerrain(() => showMenu('map'));
+// Aus dem Areal zurück auf die Akt-Karte (dort lag der Zugang)
+initTerrain(() => openActMap());
+initActMap(() => showMenu('map'));
 
+hooks.openActMap = () => {
+  hideMenu();
+  openActMap();
+};
 hooks.enterAreal = (def) => {
   hideMenu();
+  closeActMap();
   enterAreal(def);
 };
 hooks.simFight = (f) => {
@@ -37,6 +45,7 @@ function frame(now: number): void {
   last = now;
   battleTick(now, dt);
   terrainTick(now, dt);
+  actMapTick(now, dt);
   debugFrame(now, dt);
   requestAnimationFrame(frame);
 }

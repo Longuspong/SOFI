@@ -1,21 +1,16 @@
-// Terrain eines Areals (game-design 3.1): prozedurales Low-Poly-Gelände, das Schiff fliegt frei und tief darüber.
-// Bergkämme und Flüsse versperren den Weg; Ressourcen in der Nähe holt der Traktorstrahl bzw. der Bergbaulaser.
-// Nur Darstellung; Inhalte und Wegsuche kommen aus src/meta/world.ts.
+// Terrain eines Areals (game-design 3.1): runde, schwebende Insel (Baukasten src/render/areal3d/areal.js),
+// das Schiff fliegt frei und tief darüber. Bergringe und der Fluss versperren den Weg; Ressourcen in der Nähe
+// holt der Traktorstrahl bzw. der Bergbaulaser. Nur Darstellung; Inhalte und Wegsuche kommen aus src/meta/world.ts.
 import * as THREE from 'three';
 import { reportRender } from './debug-stats';
 import { rendererFor } from './gl';
 import { hex } from '../design/palette';
-import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SIGHT, TERRAIN_H, TERRAIN_W, terrainHeight, type ArealMap, type TerrainKind, type TerrainNode } from '../meta/world';
+import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SHIP_SPEED, SIGHT, type ArealMap, type TerrainNode } from '../meta/world';
+import { buildAreal, type ArealModel } from './areal3d/areal.js';
 import { arcById } from '../data/index';
 import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
-
-const PALETTE: Record<TerrainKind, [number, number, number]> = {
-  meadow: [0x3f6b3a, 0x6f9a4a, 0xb9c27a],
-  grove: [0x2c4a33, 0x4f6e3c, 0x8a8f55],
-  dunes: [0x9a7a45, 0xc9a35c, 0xf0d48a],
-};
-const ROCK: Record<TerrainKind, number> = { meadow: 0x8a8576, grove: 0x6f6a5c, dunes: 0xb08a5a };
-const WATER = 0x3f8fc4;
+import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
+import { KIEL_STATE } from './ship-preview';
 
 const outline = new THREE.MeshBasicMaterial({ color: hex('ink'), side: THREE.BackSide });
 const toon = (color: number) => new THREE.MeshToonMaterial({ color });
@@ -55,17 +50,66 @@ interface NodeView {
   leaderY: number;
 }
 
+/** Mutterschiff im Terrain: Modell (Kartenstufe) + Seitenring auf dem Boden (game-design 4.2). */
+interface ShipView {
+  model: ShipModel;
+  /** dreht das Modell (Bug zeigt im Modell nach +z) */
+  obj: THREE.Group;
+  ring: THREE.Group;
+}
+/** Maßstab der Schiffe im Terrain (Modell-Einheiten → Welt-Einheiten; Kiel damit gut 5 lang, wie in der Insel-Vorschau). */
+const SHIP_SCALE = 0.55;
+/**
+ * Insel im Spiel in voller Detailstufe (0, etwa 150 000 Dreiecke). Bezahlbar, weil sie einmal je Areal gebaut
+ * und behalten wird und in Kacheln von ISLAND_TILE Einheiten liegt: gezeichnet wird nur, was im Bild ist
+ * (etwa ein Fünftel bis ein Drittel der Insel).
+ */
+const ISLAND_LOD = 0;
+const ISLAND_TILE = 25;
+/** Kamera über dem Schiff (Höhe, Abstand nach hinten); für die große Insel höher als im alten Rechteck (34 / 16). */
+const CAM_H = 42;
+const CAM_BACK = 20;
+
+function shipView(id: string, state?: string): ShipView {
+  const model = buildShip(SHIPS[id]!, { lod: 1, state });
+  model.root.remove(model.ring);
+  const obj = new THREE.Group();
+  obj.add(model.root);
+  obj.scale.setScalar(SHIP_SCALE);
+  const ring = model.ring;
+  ring.scale.setScalar(SHIP_SCALE);
+  return { model, obj, ring };
+}
+
+/** Kulisse (game-design 4.2): Samenschoter kreuzt, Schrottkutter zieht vorbei; keine Wechselwirkung. */
+interface Cruiser {
+  view: ShipView;
+  /** Bahn: Ellipse um (cx, cz), Radien rx/rz, Umlaufzeit in s, Phase, Flughöhe über Grund */
+  cx: number;
+  cz: number;
+  rx: number;
+  rz: number;
+  period: number;
+  phase: number;
+  alt: number;
+  dir: 1 | -1;
+}
+
 export class TerrainView {
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+  // Nahebene weit vorn (wie Arena): genaue Tiefe, sonst scheinen die Kantenlinien des Baukastens durch Felsen und Bäume
+  readonly camera = new THREE.PerspectiveCamera(50, 1, 8, 260);
   private world = new THREE.Group();
   private nodes: NodeView[] = [];
-  private ship: THREE.Group;
+  private ship: ShipView;
+  private cruisers: Cruiser[] = [];
   private bufSize = new THREE.Vector2();
   private shipPos = new THREE.Vector2();
   private route: { x: number; z: number }[] = [];
   private arriveAt: TerrainNode | null = null;
   private map: ArealMap | null = null;
+  private island: ArealModel | null = null;
+  private islandKey = '';
   private raycaster = new THREE.Raycaster();
   private marker: THREE.Mesh;
   private beam: THREE.Mesh;
@@ -82,18 +126,20 @@ export class TerrainView {
   paused = false;
   /** Rudel ignorieren das Schiff bis zu dieser Zeit (s), z. B. beim Abdrehen. */
   private ignoreUntil = new Map<string, number>();
-  private camX = TERRAIN_W / 2;
+  private camX = 0;
+  /** Blickrichtung der Kamera am Boden (Einheitsvektor): vom Einstieg zur Inselmitte, damit das Innere oben im Bild liegt. */
+  private camDir = { x: 0, z: -1 };
 
   constructor(private canvas: HTMLCanvasElement) {
     this.scene.background = new THREE.Color(0x9fc4e0);
-    this.scene.fog = new THREE.Fog(0x9fc4e0, 45, 95);
+    this.scene.fog = new THREE.Fog(0x9fc4e0, 70, 150);
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x445544, 1.3));
     const sun = new THREE.DirectionalLight(0xffffff, 1.5);
     sun.position.set(-10, 20, 8);
     this.scene.add(sun);
     this.scene.add(this.world);
-    this.ship = this.buildShip();
-    this.scene.add(this.ship);
+    this.ship = shipView('kiel', KIEL_STATE);
+    this.scene.add(this.ship.obj, this.ship.ring);
     this.marker = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.7, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }));
     this.marker.rotation.x = -Math.PI / 2;
     this.marker.visible = false;
@@ -113,26 +159,35 @@ export class TerrainView {
     this.resize();
   }
 
-  private buildShip(): THREE.Group {
-    const g = new THREE.Group();
-    const hull = withHull(new THREE.Mesh(new THREE.ConeGeometry(0.7, 2.0, 6), toon(hex('frame-balanced'))));
-    hull.rotation.x = -Math.PI / 2;
-    g.add(hull);
-    for (const s of [-1, 1]) {
-      const wing = withHull(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.7), toon(hex('team-player'))));
-      wing.position.set(s * 0.85, -0.1, 0.3);
-      g.add(wing);
+  /** Kulissen-Schiffe je Areal (deterministisch aus dem Seed): Samenschoter immer, Schrottkutter in etwa jedem zweiten. */
+  private buildCruisers(map: ArealMap): void {
+    for (const c of this.cruisers) this.scene.remove(c.view.obj, c.view.ring);
+    this.cruisers = [];
+    const add = (id: string, k: number, dir: 1 | -1) => {
+      const view = shipView(id);
+      this.scene.add(view.obj, view.ring);
+      const r = (map.seed >>> (k * 3)) & 7;
+      const R = map.plan.RAD;
+      this.cruisers.push({ view, cx: 0, cz: 0, rx: R * (0.62 - 0.18 * k), rz: R * (0.5 - 0.12 * k), period: 150 + r * 8, phase: r / 8, alt: 8 + k * 1.5, dir });
+    };
+    add('samenschoter', 0, 1);
+    if (map.seed & 1) add('schrottkutter', 1, -1);
+  }
+
+  private updateCruisers(dt: number): void {
+    for (const c of this.cruisers) {
+      const a = (this.time / c.period + c.phase) * Math.PI * 2 * c.dir;
+      const x = c.cx + Math.cos(a) * c.rx;
+      const z = c.cz + Math.sin(a) * c.rz;
+      const gy = Math.max(0, this.height(x, z));
+      c.view.obj.position.set(x, gy + c.alt, z);
+      // Flugrichtung = Ableitung der Bahn; Bug (+z) in Flugrichtung
+      const vx = -Math.sin(a) * c.rx * c.dir;
+      const vz = Math.cos(a) * c.rz * c.dir;
+      c.view.obj.rotation.y = Math.atan2(vx, vz);
+      c.view.ring.position.set(x, gy + 0.06, z);
+      c.view.model.update(this.time, dt);
     }
-    const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.2, 8), new THREE.MeshBasicMaterial({ color: hex('shield') }));
-    glow.rotation.x = Math.PI / 2;
-    glow.position.z = 1.0;
-    g.add(glow);
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 16), new THREE.MeshBasicMaterial({ color: hex('ink'), transparent: true, opacity: 0.22 }));
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.name = 'shadow';
-    this.scene.add(shadow);
-    g.userData.shadow = shadow;
-    return g;
   }
 
   resize(): void {
@@ -144,22 +199,37 @@ export class TerrainView {
   }
 
   height(x: number, z: number): number {
-    return this.map ? terrainHeight(this.map.seed, x, z) : 0;
+    return this.island ? this.island.height(x, z) : 0;
   }
 
   setMap(map: ArealMap, hidden: Set<string>, ship: { x: number; z: number }): void {
+    // Die Insel bleibt gebaut, solange es dasselbe Areal ist (einmal festlegen, dann nur noch zeichnen)
+    const key = `${map.def.id}:${map.seed}`;
+    if (this.island) this.world.remove(this.island.root);
+    if (this.island && this.islandKey !== key) {
+      this.island.root.traverse((o) => {
+        if (o instanceof THREE.Mesh) o.geometry.dispose();
+      });
+      this.island = null;
+    }
+    this.world.traverse((o) => {
+      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose();
+    });
     this.world.clear();
     this.nodes = [];
     this.map = map;
-    this.buildGround(map);
-    this.buildBarriers(map);
+    this.buildIsland(map, hidden);
+    this.buildCruisers(map);
     for (const n of map.nodes) {
       if (hidden.has(n.id)) continue;
       this.nodes.push(this.buildNode(n));
     }
     this.shipPos.set(ship.x, ship.z);
-    this.camZ = Math.min(ship.z, TERRAIN_H - 15);
+    this.camZ = ship.z;
     this.camX = ship.x;
+    const dl = Math.hypot(map.start.x, map.start.z) || 1;
+    this.camDir = { x: -map.start.x / dl, z: -map.start.z / dl };
+    this.ship.obj.rotation.y = Math.atan2(this.camDir.x, this.camDir.z); // Bug zur Inselmitte
     this.ignoreUntil.clear();
     this.route = [];
     this.arriveAt = null;
@@ -169,8 +239,11 @@ export class TerrainView {
   removeNode(id: string): void {
     const i = this.nodes.findIndex((v) => v.node.id === id);
     if (i < 0) return;
-    this.world.remove(this.nodes[i]!.obj);
-    if (this.nodes[i]!.ring) this.world.remove(this.nodes[i]!.ring!);
+    const v = this.nodes[i]!;
+    this.world.remove(v.obj);
+    if (v.ring) this.world.remove(v.ring);
+    // Kern-Rudel besiegt: Lichtsäule aus
+    if (v.node.kind === 'pack' && v.node.alpha && this.island) this.island.pillar.visible = false;
     this.nodes.splice(i, 1);
   }
 
@@ -182,108 +255,25 @@ export class TerrainView {
     return this.route.length > 0;
   }
 
-  private buildGround(map: ArealMap): void {
-    const nx = TERRAIN_W;
-    const nz = TERRAIN_H;
-    const geo = new THREE.PlaneGeometry(TERRAIN_W + 20, TERRAIN_H + 20, nx, nz).toNonIndexed();
-    geo.rotateX(-Math.PI / 2);
-    geo.translate(TERRAIN_W / 2, 0, TERRAIN_H / 2);
-    const pos = geo.attributes.position!;
-    const colors: number[] = [];
-    const [lo, mid, hi] = PALETTE[map.def.terrain].map((c) => new THREE.Color(c));
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const inside = x >= 0 && x <= TERRAIN_W && z >= 0 && z <= TERRAIN_H;
-      const h = inside ? terrainHeight(map.seed, x, z) : 3 + terrainHeight(map.seed, x, z);
-      pos.setY(i, h);
+  /** Insel aus dem Plan (ohne Rudel und Funde: die sind eigene Knoten); freie Plätze als gestrichelte Kreise. */
+  private buildIsland(map: ArealMap, hidden: Set<string>): void {
+    const core = map.nodes.find((n) => n.kind === 'pack' && n.alpha);
+    if (this.island) {
+      this.island.pillar.visible = !!core && !hidden.has(core.id);
+      this.world.add(this.island.root);
+      return;
     }
-    // Farbe je Dreieck nach mittlerer Höhe (Flat Shading, keine Texturen)
-    for (let i = 0; i < pos.count; i += 3) {
-      const h = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
-      const c = h < 0.8 ? lo! : h < 1.6 ? mid! : hi!;
-      for (let k = 0; k < 3; k++) colors.push(c.r, c.g, c.b);
-    }
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ vertexColors: true }));
-    mesh.name = 'ground';
-    this.world.add(mesh);
-  }
-
-  /** Bergkämme als Felsreihen (instanziert, mit Umriss), Flüsse als Wasserband. */
-  private buildBarriers(map: ArealMap): void {
-    const rocks: { x: number; z: number; r: number; h: number; yaw: number }[] = [];
-    let k = 0;
-    const jitter = () => {
-      k = (k * 1103515245 + 12345 + map.seed) >>> 0;
-      return (k % 1000) / 1000;
-    };
-    for (const b of map.barriers) {
-      if (b.kind === 'ridge') {
-        for (let i = 0; i + 1 < b.pts.length; i++) {
-          const p = b.pts[i]!;
-          const q = b.pts[i + 1]!;
-          const len = Math.hypot(q.x - p.x, q.z - p.z);
-          const n = Math.max(1, Math.round(len / 0.9));
-          for (let j = 0; j < n; j++) {
-            const t = j / n;
-            rocks.push({ x: p.x + (q.x - p.x) * t + (jitter() - 0.5) * 0.6, z: p.z + (q.z - p.z) * t + (jitter() - 0.5) * 0.6, r: b.w * (0.5 + jitter() * 0.25), h: 2.5 + jitter() * 3, yaw: jitter() * 6 });
-          }
-        }
-      } else {
-        // Wasserband entlang des Linienzugs
-        const verts: number[] = [];
-        for (let i = 0; i + 1 < b.pts.length; i++) {
-          const p = b.pts[i]!;
-          const q = b.pts[i + 1]!;
-          const dx = q.x - p.x;
-          const dz = q.z - p.z;
-          const l = Math.hypot(dx, dz) || 1;
-          const nx = (-dz / l) * (b.w / 2);
-          const nz = (dx / l) * (b.w / 2);
-          const yp = this.height(p.x, p.z) + 0.08;
-          const yq = this.height(q.x, q.z) + 0.08;
-          verts.push(p.x + nx, yp, p.z + nz, p.x - nx, yp, p.z - nz, q.x + nx, yq, q.z + nz);
-          verts.push(p.x - nx, yp, p.z - nz, q.x - nx, yq, q.z - nz, q.x + nx, yq, q.z + nz);
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-        geo.computeVertexNormals();
-        this.world.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: WATER, side: THREE.DoubleSide })));
-        // Uferkanten
-        for (const side of [-1, 1]) {
-          const pts = b.pts.map((p, i) => {
-            const q = b.pts[Math.min(i + 1, b.pts.length - 1)]!;
-            const o = b.pts[Math.max(i - 1, 0)]!;
-            const dx = q.x - o.x;
-            const dz = q.z - o.z;
-            const l = Math.hypot(dx, dz) || 1;
-            const x = p.x + (-dz / l) * (b.w / 2) * side;
-            const z = p.z + (dx / l) * (b.w / 2) * side;
-            return new THREE.Vector3(x, this.height(x, z) + 0.12, z);
-          });
-          this.world.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 3, 0.09, 4, false), new THREE.MeshToonMaterial({ color: 0xd9cfa8 })));
-        }
-      }
-    }
-    if (!rocks.length) return;
-    const geo = new THREE.DodecahedronGeometry(1, 0);
-    geo.translate(0, 0.35, 0);
-    const body = new THREE.InstancedMesh(geo, new THREE.MeshToonMaterial({ color: ROCK[map.def.terrain] }), rocks.length);
-    const hull = new THREE.InstancedMesh(geo, outline, rocks.length);
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const e = new THREE.Euler();
-    rocks.forEach((r, i) => {
-      const y = this.height(r.x, r.z) - 0.4;
-      q.setFromEuler(e.set(0, r.yaw, 0));
-      m.compose(new THREE.Vector3(r.x, y, r.z), q, new THREE.Vector3(r.r, r.h, r.r));
-      body.setMatrixAt(i, m);
-      m.compose(new THREE.Vector3(r.x, y, r.z), q, new THREE.Vector3(r.r * 1.06, r.h * 1.03, r.r * 1.06));
-      hull.setMatrixAt(i, m);
-    });
-    this.world.add(body, hull);
+    const t0 = performance.now();
+    const island = buildAreal(
+      { ...map.plan, packs: [], finds: [], slots: map.nodes.filter((n) => n.slot), corePos: core ? { x: core.x, z: core.z } : undefined },
+      { lod: ISLAND_LOD, tile: ISLAND_TILE, content: false, ship: false, clear: [...map.nodes, map.start] },
+    );
+    this.islandKey = `${map.def.id}:${map.seed}`;
+    if (import.meta.env.DEV) console.info(`Insel gebaut: ${island.tris} Dreiecke in ${Math.round(performance.now() - t0)} ms`);
+    island.ground.name = 'ground';
+    island.pillar.visible = !!core && !hidden.has(core.id);
+    this.island = island;
+    this.world.add(island.root);
   }
 
   /** Warnzeichen: Ausrufezeichen in Gegnerfarbe mit Umriss. */
@@ -317,7 +307,14 @@ export class TerrainView {
       order.forEach((mi, i) => {
         const m = n.members[mi]!;
         const def = arcById(m.arcId);
-        const model = buildStaticArc(ARC_MODELS[def.id]!, m.frame, new THREE.Color(hex('team-enemy')));
+        const model = buildStaticArc(ARC_MODELS[def.id]!, 'balanced', new THREE.Color(hex('team-enemy')));
+        // Starre Modelle: auch die Kantenlinien außerhalb des Bildes ausblenden (sonst zeichnet jedes Rudel immer mit)
+        model.traverse((o) => {
+          if (o instanceof THREE.Mesh) {
+            o.geometry.computeBoundingSphere();
+            o.frustumCulled = true;
+          }
+        });
         let ox: number;
         let oz: number;
         if (n.role === 'roam') {
@@ -352,11 +349,6 @@ export class TerrainView {
       ring.position.set(n.x, this.height(n.x, n.z) + 0.15, n.z);
       this.world.add(ring);
       lY = leaderY;
-      if (n.alpha) {
-        const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 6, 6), new THREE.MeshBasicMaterial({ color: hex('team-enemy'), transparent: true, opacity: 0.6 }));
-        beacon.position.y = 3;
-        g.add(beacon);
-      }
     } else if (n.kind === 'scrap') {
       for (let i = 0; i < 5; i++) {
         const b = withHull(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.5), toon(i % 2 ? 0x7a6a58 : 0x5c6670)));
@@ -390,7 +382,7 @@ export class TerrainView {
     this.raycaster.setFromCamera(ndc, this.camera);
     const ground = this.world.getObjectByName('ground');
     if (!ground) return null;
-    const hit = this.raycaster.intersectObject(ground, false)[0];
+    const hit = this.raycaster.intersectObject(ground, true)[0];
     if (!hit) return null;
     let node: TerrainNode | null = null;
     let best = Infinity;
@@ -435,11 +427,11 @@ export class TerrainView {
       const dx = t.x - this.shipPos.x;
       const dz = t.z - this.shipPos.y;
       const d = Math.hypot(dx, dz);
-      const stepLen = Math.min(d, 9 * dt);
+      const stepLen = Math.min(d, SHIP_SPEED * dt);
       if (d > 0.01) {
         this.shipPos.x += (dx / d) * stepLen;
         this.shipPos.y += (dz / d) * stepLen;
-        this.ship.rotation.y = Math.atan2(-dx, -dz);
+        this.ship.obj.rotation.y = Math.atan2(dx, dz); // Bug (+z) in Flugrichtung
       }
       if (d - stepLen < 0.05) {
         this.route.shift();
@@ -455,9 +447,11 @@ export class TerrainView {
     const gz = this.shipPos.y;
     const gy = this.height(gx, gz);
     const shipY = gy + 3 + Math.sin(wallMs / 500) * 0.15;
-    this.ship.position.set(gx, shipY, gz);
-    const shadow = this.ship.userData.shadow as THREE.Mesh;
-    shadow.position.set(gx, gy + 0.05, gz);
+    this.ship.obj.position.set(gx, shipY - (SHIPS.kiel!.hover ?? 1.4) * SHIP_SCALE, gz);
+    this.ship.ring.position.set(gx, gy + 0.06, gz);
+    this.ship.model.update(this.time, dtMs / 1000);
+    this.updateCruisers(dtMs / 1000);
+    this.island?.update(this.time, dtMs / 1000);
     // Traktorstrahl / Bergbaulaser: Ressourcen in Reichweite einsammeln
     this.beam.visible = false;
     this.laser.visible = false;
@@ -554,23 +548,20 @@ export class TerrainView {
         this.onContact?.(n);
       }
     }
-    // Kamera folgt dem Schiff (Hochformat, schräg von hinten oben)
-    // nicht über den unteren Kartenrand hinausschauen
-    this.camZ += (Math.min(gz, TERRAIN_H - 15) - this.camZ) * Math.min(1, dt * 3);
+    // Kamera folgt dem Schiff (Hochformat, schräg von hinten oben); die Insel schwebt, am Rand sieht man den Himmel
+    this.camZ += (gz - this.camZ) * Math.min(1, dt * 3);
     const fit = Math.max(1, 0.6 / this.camera.aspect);
-    // seitlich mitführen, aber nicht über den Kartenrand hinaus
-    const halfView = Math.min(TERRAIN_W / 2, 17 * fit * this.camera.aspect + 6);
-    const wantX = Math.max(halfView, Math.min(TERRAIN_W - halfView, gx));
-    this.camX += (wantX - this.camX) * Math.min(1, dt * 3);
+    this.camX += (gx - this.camX) * Math.min(1, dt * 3);
     const cx = this.camX;
-    this.camera.position.set(cx, 34 * fit, this.camZ + 16 * fit);
-    this.camera.lookAt(cx, 0, this.camZ - 6);
+    const { x: fx, z: fz } = this.camDir;
+    this.camera.position.set(cx - fx * CAM_BACK * fit, CAM_H * fit, this.camZ - fz * CAM_BACK * fit);
+    this.camera.lookAt(cx + fx * 6, 0, this.camZ + fz * 6);
     const renderer = rendererFor(this.canvas, window.innerWidth, window.innerHeight); // gemeinsame Leitung (B7)
     if (!renderer) return; // Grafikkontext fehlt gerade (A4)
     renderer.getDrawingBufferSize(this.bufSize);
     U.uRes.value.copy(this.bufSize); // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten
     // Umriss mit der Bildgröße der Modelle skalieren (sonst laufen kleine Modelle schwarz zu)
-    const distCam = Math.hypot(34 * fit, 22 * fit);
+    const distCam = Math.hypot(CAM_H * fit, (CAM_BACK + 6) * fit);
     const pxPerUnit = window.innerHeight / (2 * distCam * Math.tan((this.camera.fov * Math.PI) / 360));
     const k = Math.min(1, Math.max(0.3, (pxPerUnit * 1.1) / OUTLINE_REF_PX));
     outlineMat.uniforms.uW.value = 1.3 * k * renderer.getPixelRatio();

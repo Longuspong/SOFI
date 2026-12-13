@@ -162,3 +162,7 @@ h2:first-child { margin-top: 0; }
 .wear > span { position: relative; display: block; padding: 0 8px; font: 700 12px/22px var(--font-display); color: var(--surface); text-shadow: 0 1px 0 var(--ink); }
 .wear-high > i { background: #9a6a3a; }
 .wear-mid > i { background: #c98a3a; }
+
+/* Standbild des Mutterschiffs im Schiff-Tab */
+.ship-preview { display: flex; justify-content: center; margin: 4px 0 8px; }
+.ship-preview canvas { border: var(--stroke-ui) solid var(--ink); display: block; }

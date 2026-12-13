@@ -68,7 +68,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 
 **Areale im freien Flug [FEST: Prinzip, 6.12.2026 · Zahlen PH]:**
 - Das Schiff fliegt **frei**: Ziel antippen, das Schiff sucht selbst den Weg. Es gibt kein Wegpunkt-Netz.
-- **Form und Größe [FEST, 11.12.2026; Zahlen PH]:** Ein Areal ist eine **runde, schwebende Insel** (ersetzt das Rechteck 56 × 112 mit Zonen von unten nach oben). Die Insel ist groß gegen Schiff und ARCs (Radius im Modell 100 Einheiten; das Mutterschiff ist etwa 10 lang). **Einstieg** irgendwo am **äußeren Ring** (beliebiger Winkel, dort parkt das Schiff). **Bergringe** trennen die Zonen; **Pässe: 3 / 2 / 1** (Rand → Mitte 3, Mitte → Tiefe 2, Tiefe → Kern 1). Die Pässe zweier Ringe liegen nie übereinander, der Weg nach innen läuft als Spirale; Pass-Säulen leuchten gelb.
+- **Form und Größe [FEST, 11.12.2026; Zahlen PH]:** Ein Areal ist eine **runde, schwebende Insel** (ersetzt das Rechteck 56 × 112 mit Zonen von unten nach oben). **Im Spiel seit 13.12.2026** (Plan `src/meta/island.ts`; Umsetzungsdetails und Zahlen in `entscheidungen.md`, 13.12.2026): Pässe 12 Einheiten breit, je Pass ein Wächter, Streifer 4 / 3 / 3, Abschnitte bestimmen vorerst Bild und Fundart. Die Insel ist groß gegen Schiff und ARCs (Radius im Modell 100 Einheiten; das Mutterschiff ist etwa 10 lang). **Einstieg** irgendwo am **äußeren Ring** (beliebiger Winkel, dort parkt das Schiff). **Bergringe** trennen die Zonen; **Pässe: 3 / 2 / 1** (Rand → Mitte 3, Mitte → Tiefe 2, Tiefe → Kern 1). Die Pässe zweier Ringe liegen nie übereinander, der Weg nach innen läuft als Spirale; Pass-Säulen leuchten gelb.
 - **Kein Areal wie das andere [FEST, 11.12.2026]:** alles aus einem Seed gewürfelt: Umriss (Ringe mit Rauschen, Kern aus der Mitte versetzt), Einstiegswinkel, Lage der Pässe, ein Fluss vom Rand nach innen und die Abfolge der **Abschnitte** (siehe unten). Übergänge sind **weich**: Farben, Abschnittsgrenzen, Zonenstufen und Bergringe gehen ineinander über; Berge sind spitze, unregelmäßige Gipfel, die im Boden stehen.
 - **Abschnitte [FEST, 11.12.2026; Namen Arbeitstitel]:** Jeder Ring ist in Stücke geteilt (7–9 außen, 5–6 Mitte, 3–4 Tiefe), jedes Stück zieht einen Abschnitt aus dem Vorrat des Areals; **nie zwei gleiche nebeneinander**. Abschnitte bestehen nur aus vorhandenen Bausteinen (Kämme, Flüsse, Felsen, Rudel, Funde), es kommt kein neues System dazu:
   - **Lichtung** (Rand, Mitte): offen, kaum Barrieren, zwei streifende Rudel, verstreute Funde. Lernen und Ausweichen.
@@ -79,7 +79,18 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
   - **Sonnenfeld** (Mitte, Tiefe): Leuchtflächen und Lichtkristalle, offen, aber größere Rudel.
   - Die bisherigen Nebenwege **Flusstasche** und **Seitental** sind ebenfalls Abschnitte.
   - Vorrat je Areal: Lichtung viel Lichtung und Flussaue, Wurzelhain viel Wurzelgeflecht, Sonnenfeld viel Sonnenfeld.
-- **Kern-Typ je Areal [FEST, 11.12.2026]:** immer mit Lichtsäule und Kern-Rudel. Lichtung: **Baumkrone** (Riesenbaum im Krater), Sonnenfeld: **Kristallsenke** (Kristallbecken), Wurzelhain: **Wrackfeld** (altes F10-Mutterschiff halb im Boden; Hinweis auf frühere Besucher).
+- **Kern-Typ je Areal [FEST, 11.12.2026; geändert 13.12.2026]:** immer mit Lichtsäule und einer **Kern-Herausforderung** (siehe unten; bisher immer das Kern-Rudel). Lichtung: **Baumkrone** (Riesenbaum im Krater), Sonnenfeld: **Kristallsenke** (Kristallbecken), Wurzelhain: **Wrackfeld** (altes F10-Mutterschiff halb im Boden; Hinweis auf frühere Besucher).
+- **Energiekern und Kern-Herausforderung [ENTWURF, 13.12.2026, Nutzer]:** Im Kern jedes Areals liegt ein **Energiekern**. Er **lockt die ARCs an** (Lore: darum leben wilde Rudel auf der Insel, und je näher am Kern, desto frischer und stärker). Der Energiekern ist **in etwas versteckt**, und wer an ihn heran will, besteht eine **eigene Herausforderung** statt immer nur des Kern-Rudels:
+  - **Baumkrone:** ein **Leitungs-Rätsel** (Rohre/Leitungen verbinden) in **Cyber-Baum-Optik**.
+  - **Wrackfeld:** **Wellenkampf** um den Kern: mehrere Wellen aus **Drohnen** und ARCs.
+  - Weitere Formen: **Schiffskampf** (gegnerisches Mutterschiff, Aufstellung blind), **Wellenrudel**, **Taktik-Kampf** (heutiges Kern-Rudel, volle Stärke).
+  - **Absturzstelle [FEST, 13.12.2026]:** Kern ist das **Frachterwrack**. Fliegt man es an, kommt das **Wellenrudel** (Wellenkampf).
+  - In den **prozeduralen Explorationen** ist die Herausforderung **jedes Mal eine andere**.
+  - **Story-Areale [FEST, 13.12.2026]:** Jeder Story-Abschnitt hat **einen Energiekern**. Spielt man ein Story-Areal **erneut**, gibt es keinen Energiekern mehr, sondern **Loot-Caches**; die geben höchstens **Upgrade-Chips** und Ressourcen.
+  - Sieg = **Areal befreit** (Belohnungen wie beim Kern-Rudel).
+  - **Umfang [FEST, 13.12.2026]:** alle drei neuen Formen (Leitungs-Rätsel, Wellenkampf, Schiffskampf) kommen in Akt 1, trotz großem Aufwand (Nutzer).
+  - **Im Spiel vorerst:** überall das **Kern-Rudel** (Taktik-Kampf) mit Lichtsäule.
+  - **[OFFEN]** Hängt die Herausforderung in Explorationen am **Kern-Typ** oder wird sie unabhängig davon gewürfelt? Was ist eine Drohne? Wie viele Wellen, was passiert zwischen den Wellen? Regeln des Leitungs-Rätsels? Was sind Upgrade-Chips (kommt mit dem Upgrade-System)?
 - **Freie Plätze [FEST, 11.12.2026]:** Jedes Areal hat freie Plätze für **Events, besondere Strukturen, Freundschaftskämpfe, Rogue-Kämpfe und Rätsel**. Diese kommen nach dem Slice; im Slice bleiben die Plätze leer oder tragen einen normalen Fund.
 - **Natürliche Barrieren** lenken den Weg: **Bergringe** um den Kern mit wenigen **Pässen**, **Flüsse** (für das Schiff nicht passierbar **[ENTWURF]**), Felswände. Wer tiefer will, muss durch einen Pass.
 - **Rudel haben ein Revier** (Radius ≈ 3 Felder), sperren den Weg aber nicht **[FEST, 7.12.2026]**: Man kann **überall hin tippen**, wo das Schiff fliegen kann, und sich mit Tempo **zwischen Rudeln durchschlängeln**. Aufgehalten wird man nur durch **Kontakt** (siehe Sichtweite). Steht ein Rudel **Rücken an Rücken in einer Engstelle** (z. B. zwischen Fluss und Bergwand oder in einem Pass), kommt man nicht ohne Kontakt vorbei: **woanders hinfliegen oder kämpfen**. Andere Rudel **streifen** als lockere Gruppe umher.
@@ -186,6 +197,9 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
 
+**ARCs nicht an eine Fraktion gebunden [ENTWURF, 13.12.2026, Nutzer]:** Ein ARC kann in **mehreren Fraktionen** vorkommen, z. B. ein **Molok in Pflanzenoptik mit Solaris-Trait**. Die Fraktion bestimmt dann **Optik (Material/Farbe) und Trait** des Exemplars; Identität (Typ-Passive, ARC-Passive, Waffen) bleibt die des ARCs. Ersetzt die feste Zuordnung „ein ARC = Fraktion × Typ“. Hintergrund: Traits wirken in Stufen (7.2), damit Squads für Schiffskämpfe gezielt Fraktionen bündeln können.
+- **[OFFEN]** Bleiben Waffen und Schadensart gleich (Solaris-Molok weiterhin kinetisch)? Besitzt man jede Fraktionsfassung eines ARCs einmal (eigener Bauplan), und dürfen zwei Fassungen desselben ARCs zusammen in den Squad? Welche Fassungen gibt es in Akt 1 und wo findet man sie?
+
 **Designregeln:**
 - Die Identität eines ARCs funktioniert **unabhängig** von seiner Fraktion.
 - Nicht jede Fraktion hat jeden Typ. Fehlende Typen sind Teil der Fraktionsidentität.
@@ -204,7 +218,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 | **Ferronova** | schwarzer Obsidian | Rot |
 | **Iskaria** | Diamantstahl, hellblau bis weiß | dunkelblauer Saphir |
 
-- Folgen (11.12.2026 geklärt): Fang und Recyceln siehe 3.2 (Bauplan, jeder ARC nur einmal); **Resonanzbonus verworfen**; die **Morpher-Idee** (Specialist) läuft über die **Waffenvariante**, die seine Spielweise ändert. **Code** (`src/data/frames.ts`, Galerie, Kampfsimulator: Battleframe-Schalter) wird erst bei der Umsetzung angepasst.
+- Folgen (11.12.2026 geklärt): Fang und Recyceln siehe 3.2 (Bauplan, jeder ARC nur einmal); **Resonanzbonus verworfen**; die **Morpher-Idee** (Specialist) läuft über die **Waffenvariante**, die seine Spielweise ändert. **Code** umgestellt (12.12.2026): keine Battleframes mehr, Galerie ohne Schalter, Kampfsimulator mit Schalter **Waffe** (Signatur/Variante).
 - Der folgende Text ist der **alte Stand** und gilt nicht mehr; Grundsätze wie „Power“, „Shieldgate ist kein Grundwert“ und die Matchups der Schadensarten gelten weiter, jetzt **je ARC** statt je Typ × Battleframe.
 
 <details><summary>Alter Stand Battleframe (bis 9.12.2026)</summary>
@@ -269,7 +283,7 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 - Die Operator-Fähigkeit ist der **einzige mechanische Skill** im Kampf: reines Timing.
 - **Hangar-Plätze = Einsatz-Aufgebot [FEST, 6.12.2026]:** wächst **5 → 6 → … → 10** und bestimmt, wie viele ARCs man in einen Einsatz mitnimmt (Ausdauer), **nicht** die Kampfgröße. **Im Kampf höchstens 5 je Seite**; 10v10 ist vorerst verworfen (zu viel auf dem Handy). Zuwachs: +1 je erstmals befreitem Areal-Kern **[ENTWURF]**.
 - **MVP-Fähigkeit [FEST]:** Rebond-Impuls (3.2), Abklingzeit 10 Kämpfe.
-- **Modell [FEST, 11.12.2026; Name „Kiel“ Arbeitstitel]:** Prototyp-Träger für Monarcs, als Fracht im F10-Frachter; kantige, fliegende Werkstatt. Module: Rebond-Antenne (LED blau = bereit), Hangar (fünf Tore aktiv, fünf verriegelt für den Ausbau), Zaunwerfer, Traktorstrahl, Triebwerke mit Schwebepolster. Zustände im Akt 1: **angedockt** (Frachter) → **beschädigt** (Absturz) → **repariert** (mit Solaris-Teilen geflickt). Die Reise ist am Rumpf ablesbar.
+- **Modell [FEST, 11.12.2026; Name „Kiel“ Arbeitstitel]:** Prototyp-Träger für Monarcs, als Fracht im F10-Frachter; kantige, fliegende Werkstatt. Module: Rebond-Antenne (LED blau = bereit), Hangar (fünf Tore aktiv, fünf verriegelt für den Ausbau), Zaunwerfer, Traktorstrahl, Triebwerke mit Schwebepolster. Zustände im Akt 1: **angedockt** (Frachter) → **beschädigt** (Absturz) → **repariert** (mit Solaris-Teilen geflickt). Die Reise ist am Rumpf ablesbar. Im Spiel (13.12.2026): Terrain, Schiff-Tab; Zustand vorerst immer „repariert“.
 - **Fremde Mutterschiffe in Akt 1 [FEST, 11.12.2026; Namen Arbeitstitel]:** Ein Ring unter dem Schiff zeigt die Seite (verbündet gestrichelt Ink, Gegner Orange), nie die Rumpffarbe.
   - **Solaris (verbündet, gewachsen statt gebaut):** **Samenschoter** (Späher, kreuzt in Exploration-Arealen; im Slice nur Funkgruß, später Freundschaftskämpfe), **Lichtsegler** (Verteidiger über Outpost Alpha Seven, Kulisse und Funkpartner), **Wurzelarche** (Rahrions Flaggschiff über Hegrakolios, Ort für Dialoge, im Slice nicht anfliegbar).
   - **Rogue (Piraten und Söldner, Flickwerk aus Beute):** **Schrottkutter** (im Slice nur Kulisse, später Rogue-Kämpfe in der Exploration), **Harpunier** (der **Schiffskampf** auf dem Weg nach Hegrakolios, 5 gegen 5, Aufstellung blind), **Söldnerträger** (zieht sich nach dem Angriff auf den Außenposten zurück; nur gesehen, nie bekämpft: erster Hinweis auf das **Syndikat**). Rogues fangen wilde ARCs mit Netzen statt mit dem Rebond-Impuls.
@@ -755,6 +769,7 @@ Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste 
 
 - Fraktions-Traits **verändern Verhalten**, nicht nur Werte.
 - Sie **skalieren mit der Anzahl** der Fraktionsmitglieder, **mit Obergrenze** (z. B. 5). So funktionieren sie bei 5v5 wie bei 10v10, und gemischte Squads (3-3-4, 5-5) bleiben konkurrenzfähig.
+- **Stufen [ENTWURF, 13.12.2026, Nutzer]:** Ein Trait wirkt **ab 2** Mitgliedern, **stärker bei 3**, **maximal bei 5** (keine Wirkung bei 1). Zweck: Taktik bei der Aufstellung für Schiffskämpfe. **[OFFEN]** Werte je Stufe; was mit 4 Mitgliedern gilt (wie 3); wie F10-*Adapter* (½ Mitglied) und *Serienfertigung* (bisher je ARC) in die Stufen passen.
 - Alle Traits im Squad sind gleichzeitig aktiv.
 - Für Traits zählen nur **verschiedene** ARCs (jeder ARC ist ohnehin nur einmal im Squad, siehe 7.3).
 
@@ -835,7 +850,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 
 ## 10. MVP
 
-**Vertical Slice [FEST, 6.12.2026]:** nächstes Ziel ist Akt 1 komplett spielbar, vom Tutorial bis zum Ende von Solaria (story.md 7), auf dem Nothing Phone 2a mit ≥ 30 fps. Bis dahin keine neuen Systeme außer denen, die Akt 1 braucht (Ideen: `ideen.md`, Entscheidungen: `entscheidungen.md`).
+**Vertical Slice [FEST, 6.12.2026]:** nächstes Ziel ist Akt 1 komplett spielbar, vom Tutorial bis zum Ende von Solaria (story.md 7), auf dem Nothing Phone 2a mit ≥ 30 fps. Bis dahin keine neuen Systeme außer denen, die Akt 1 braucht (Ideen: `ideen.md`, Entscheidungen: `entscheidungen.md`). **Geändert 13.12.2026:** Akt 1 soll komplett und erfüllend sein; alles, was Akt 1 braucht, wird gebaut, auch neue Module (Kern-Herausforderungen). Nur Akt-2-und-später-Inhalte warten.
 - **Kampfformen im Spiel [FEST, 6.12.2026]:** Hindernisse kommen ins Spiel (Flucht wilder ARCs ist verworfen, 7.12.2026); Begegnungsarten und Kreisarena bleiben „Experimentell“ im Simulator.
 - **Kampftempo [FEST, 7.12.2026]:** gewähltes Tempo (1×/2×) wird gemerkt. Kein „Ergebnis sofort“ (das Zuschauen ist der Kern). Kampfdauer und Schaden stellt der Nutzer beim Balancing-Durchgang aller ARCs selbst ein; bis dahin ändert Claude keine Balancing-Werte.
 

@@ -28,11 +28,18 @@ const SCENES = {
   squad: async (p) => {
     await p.click('button[data-tab="squad"]');
   },
+  aktkarte: async (p, step) => {
+    await p.click('button[data-tab="map"]');
+    await clickText(p, step, /Akt-Karte/);
+    await step(2500); // Schiff fliegt zur Fraktion, dann Akt-Karte
+  },
   areal: async (p, step) => {
     await p.click('button[data-tab="map"]');
-    await clickText(p, step, /Areale/);
-    await step(2500); // Schiff fliegt zur Fraktion
-    await clickText(p, step, /Erkunden|Betreten|Starten|Einsatz|Fliegen/);
+    await clickText(p, step, /Akt-Karte/);
+    await step(2500); // Schiff fliegt zur Fraktion, dann Akt-Karte
+    await p.click('#a-list');
+    await step(300);
+    await clickText(p, step, /Einsatz/, '#modal button');
     await step(2000);
   },
   aufstellung: async (p, step) => {
@@ -53,11 +60,11 @@ async function openSim(p, step) {
   await step(500);
 }
 
-async function clickText(p, step, re) {
-  const labels = await p.$$eval('#m-body button', (bs) => bs.map((b) => b.textContent));
+async function clickText(p, step, re, sel = '#m-body button') {
+  const labels = await p.$$eval(sel, (bs) => bs.map((b) => b.textContent));
   const i = labels.findIndex((t) => re.test(t ?? ''));
   if (i < 0) throw new Error(`Kein Button ${re} (gefunden: ${labels.join(' | ')})`);
-  await (await p.$$('#m-body button'))[i].click();
+  await (await p.$$(sel))[i].click();
   await step(300);
 }
 

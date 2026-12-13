@@ -59,3 +59,10 @@ export function rendererFor(host: HTMLCanvasElement, w: number, h: number): THRE
 }
 
 const tmp = new THREE.Vector2();
+
+/** Der gemeinsame Renderer ohne Umhängen der Zeichenfläche (für Standbilder in Render-Ziele). */
+export function sharedRenderer(): THREE.WebGLRenderer | null {
+  if (renderer && lostSince !== null) return null;
+  renderer ??= create();
+  return renderer;
+}

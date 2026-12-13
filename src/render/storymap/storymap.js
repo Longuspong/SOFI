@@ -216,7 +216,8 @@ export function buildStoryMap(o = {}) {
   const marks = new THREE.Group(); root.add(marks);
   let cur = 0, pulse = [];
   const nodeY = n => (n.sky ? H(n.x, n.z) + n.sky - 2.2 : H(n.x, n.z));
-  function buildMarks(progress) {
+  /** progress = Index des aktuellen Story-Knotens; state[key] = 'open' | 'locked' | 'freed' je Exploration-Zugang (sonst offen ab Außenposten) */
+  function buildMarks(progress, state = null) {
     cur = progress;
     marks.children.slice().forEach(c => { marks.remove(c); c.traverse(o => o.geometry && o.geometry.dispose()); });
     pulse = [];
@@ -238,7 +239,8 @@ export function buildStoryMap(o = {}) {
     }
     // Exploration-Zugänge: offen ab dem Außenposten (Index 2)
     for (const e of EXPLORE) {
-      const y = H(e.x, e.z), open = cur >= 2;
+      const y = H(e.x, e.z), open = state?.[e.key] ? state[e.key] !== 'locked' : cur >= 2, freed = state?.[e.key] === 'freed';
+      if (freed) sg.add(glow(torus(1.0, 1.25, .12, PAL.ready, { n: 12 })), M([e.x, y + .35, e.z]));
       sp.add(torus(1.5, 1.9, .3, open ? PAL.sol : S.stoneLight, { n: 12 }), M([e.x, y + .15, e.z]));
       sp.add(prism({ r: .12, h: 2.6, n: 6, col: S.solFrame }), M([e.x, y + 1.3, e.z]));
       if (e.f10) {
@@ -275,11 +277,13 @@ export function buildStoryMap(o = {}) {
     for (const [L, col, w] of [[solid, PAL.ink, 5], [dashed, PAL.ink, 3], [fall, PAL.enemy, 4]]) { if (!L.length) continue; const m = new THREE.Mesh(lineGeometry(L), lineMaterial(col, w)); m.frustumCulled = false; marks.add(m); }
     setDetail(true);
   }
-  buildMarks(o.progress ?? 0);
+  buildMarks(o.progress ?? 0, o.explore ?? null);
 
   return {
     root, tris, nodes: STORY_NODES, explore: EXPLORE,
     nodePos: id => { const n = NODE[id]; return n ? new THREE.Vector3(n.x, nodeY(n) + 1, n.z) : null; },
+    explorePos: key => { const e = EXPLORE.find(x => x.key === key); return e ? new THREE.Vector3(e.x, H(e.x, e.z) + 1, e.z) : null; },
+    height: H,
     setProgress: buildMarks,
     update: (t, dt) => { ships.forEach(s => s.update(t, dt)); pulse.forEach(g => (g.material.opacity = .16 + .1 * Math.sin(t * 3))); },
   };
