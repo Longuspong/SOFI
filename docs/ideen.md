@@ -9,7 +9,7 @@
   - Erster Befund (3 gegen 3, Sechseck 13): Mit der natürlichen KI bewegen sich die ARCs mehr. Solange aber kein Nahkämpfer die Backline erreicht, bleibt es ein Standbild, und Kämpfe mit Tank + Fernkampf + Support dauern bei ×1 etwa 70 s. Bewegung entsteht erst durch Fähigkeiten, die Nahkämpfer an die Backline bringen, und durch kürzere Kämpfe.
   - Darstellung (gilt für alle Kämpfe, 12.12.2026): Gehen und Zielen flackern nicht mehr (Hysterese über das geglättete Tempo); der Schritt-Takt folgt dem Tempo; rückwärts laufen die Beine rückwärts, seitlich gibt es Seitschritte; Fernkämpfer zielen beim Zurückweichen weiter; der Körper lehnt in die Laufrichtung und dreht sich etwas langsamer.
 
-## Wilde Rudel mit Drohnen, Fang per Kapsel, Skilltree statt Waffenvarianten [Konzept aufgenommen 13.12.2026, Umsetzung ab Akt 2]
+## Wilde Rudel mit Drohnen, Fang per Kapsel, Skilltree statt Waffenvarianten [Konzept aufgenommen 13.12.2026; **Drohnen schon in Akt 1**, Kapsel-Fang und Skilltree ab Akt 2]
 
 Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt wird es erst mit Akt 2. Ersetzt dann mehrere bisherige [FEST]-Punkte (Waffenvarianten, Akt 2 „Waffen-Upgrades“, Rudel-Zusammensetzung, Rebond-Impuls, Körperform mit sichtbarer Waffe).
 
