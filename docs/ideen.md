@@ -28,4 +28,4 @@ Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt 
   - **Upgrade 1–4 sind kleine Entscheidungen** (je zwei Optionen): mal nur zwischen Zahlen (z. B. Kingx Knoten 1: mehr Integrität ↔ mehr Schaden), mal echte Passiv- oder Regeländerungen. Alle Optionen ungefähr gleich viel wert. **Richtung (kein Gesetz):** jeder ARC hat eine Keynode und eine kleine Regeländerung.
   - Ohne Waffenvarianten muss ein ARC keine „Waffe“ im herkömmlichen Sinn tragen: Modelle dürfen **animalischer oder abstrakter** werden, für mehr optische Unterscheidung.
   - Mit Drohnen evtl. **weniger verschiedene ARCs**.
-- **Offen:** Wie viele Drohnen je Rudel (Lesbarkeit bei 3 ARCs gegen 1 ARC + Drohnen)? Wie viele ARCs für Akt 1? Was passiert in Akt 1 mit den zweiten Waffen (bis Akt 2 nur Signaturwaffe?)
+- **Offen:** Wie viele Drohnen je Rudel (Lesbarkeit bei 3 ARCs gegen 1 ARC + Drohnen)? Wie viele ARCs für Akt 1? Zweite Waffen: geklärt 13.12.2026 – je ARC bleibt die passendere Waffe, die andere fliegt raus (`entscheidungen.md`).
