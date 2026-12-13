@@ -372,3 +372,16 @@ Nutzer: Der aktuelle Spielstart ist nicht erfüllend; Akt 1 soll fertig werden. 
 | **Wellenkampf:** drei Wellen, direkt hintereinander, jede von einer anderen Seite, **auf dem echten Terrain** (kein Sechseck-Zaun) | Nutzer |
 | **Exploration-Kerne, Platzhalter:** normaler Kampf ARCs + Drohnen; Vielfalt später | erst Tutorial + Akt 1 als Konzept fertig und umgesetzt |
 | **Upgrade-Chips:** Akt 1 selten aus Caches; ab Akt 2 regelmäßig aus Caches, selten von Rudeln, öfter aus Schiffskämpfen | Nutzer |
+
+## 13.12.2026 – Verschleiß, ARC-Auswahl, Traits, Kampfformen, Rätsel (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| **Verschleiß** = −x % maximale Integrität **und** −x % Schaden (x je Mission / Nähe zum Energiekern), statt „startet vorbeschädigt“ | „vorbeschädigt“ lässt sich schlecht lesen |
+| Pflicht-ARCs Factory 10: **Molok, Kingx** (Wahl Frontliner), **Kaliber, Hysterio** (Wahl DPS), **Trombus, Rotor** (Wahl Support) = mindestens 6 mit Herkunft F10 | Tutorial-Wahl (story.md K1) |
+| **Solaris-Molok** bestätigt: gleiche Waffe, Pflanzen-/Holzoptik, Solaris-Trait | ARCs nicht an eine Fraktion gebunden |
+| **Trait-Stufen** 2 / 3 / 5 fest | Taktik in Schiffskämpfen |
+| Rudelkampf 3 gegen (1–2 ARCs + 3–5 Drohnen verschiedener Art); Schiffskampf voraussichtlich 5 gegen 5 symmetrisch | Drohnen-Konzept |
+| **Leitungs-Rätsel:** Sechseck- oder Quadratraster, Kacheln drehen oder fehlendes Stück einsetzen, bis Strom bzw. Kühlflüssigkeit fließt | Nutzer |
+| **Eine Waffe je ARC:** Vorschlag mit Pro/Contra in `docs/waffenwahl.md`, wartet auf Zustimmung | Waffe kommt erst nach Zustimmung fest an den ARC |
+| **Nächstes Modul:** Drohnen | Nutzer |

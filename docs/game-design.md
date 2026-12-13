@@ -62,7 +62,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - **Stützpunkte:** können eingenommen werden. Kämpfe dort sind **symmetrisch** (gleiche Squad-Größe).
 
 **Asymmetrie statt Level [FEST, 6.12.2026]:** ARCs haben (vorerst) kein Zahlenwachstum. Damit Kämpfe gegen wilde Rudel keine Spiegelmatches sind, ist die Asymmetrie in der Lore begründet:
-- **Wilde Rudel** haben **keine Verbindung zu einem Mutterschiff**: **keine Operator-Fähigkeit**, **keine Fraktions-Traits** und **Verschleiß** (sie starten mit weniger Leben; der Schild ist voll). Der Verschleiß wird vor dem Kampf **lesbar** angezeigt (Balken und Prozent auf der Rudel-Karte).
+- **Wilde Rudel** haben **keine Verbindung zu einem Mutterschiff**: **keine Operator-Fähigkeit**, **keine Fraktions-Traits** und **Verschleiß**. **Verschleiß [FEST, 13.12.2026, Nutzer; ersetzt „startet mit weniger Leben“]:** **−x % maximale Integrität und −x % Schaden**, x hängt von der Mission bzw. der Nähe zum Energiekern ab (je näher, desto weniger). Kein „vorbeschädigt“, weil sich das schlecht lesen lässt. *(Code noch auf altem Stand: startet mit weniger Leben.)* Der Verschleiß wird vor dem Kampf **lesbar** angezeigt (Balken und Prozent auf der Rudel-Karte).
 - **Mutterschiffe und Stützpunkte** sind die echten, **symmetrischen Herausforderungen**: volle Stärke, Traits, eigene Operator-Fähigkeit, Aufstellung blind. **[OFFEN]** Umsetzung im Areal (noch nicht im Spiel, nur im Simulator).
 - Ein **Upgrade-System** bleibt Ziel (3.2), vor allem als Seitwärtsschritte (z. B. mit den Elementen). **[OFFEN]** Form.
 
@@ -82,6 +82,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - **Kern-Typ je Areal [FEST, 11.12.2026; geändert 13.12.2026]:** immer mit Lichtsäule und einer **Kern-Herausforderung** (siehe unten; bisher immer das Kern-Rudel). Lichtung: **Baumkrone** (Riesenbaum im Krater), Sonnenfeld: **Kristallsenke** (Kristallbecken), Wurzelhain: **Wrackfeld** (altes F10-Mutterschiff halb im Boden; Hinweis auf frühere Besucher).
 - **Energiekern und Kern-Herausforderung [ENTWURF, 13.12.2026, Nutzer]:** Im Kern jedes Areals liegt ein **Energiekern**. Er **lockt die ARCs an** (Lore: darum leben wilde Rudel auf der Insel, und je näher am Kern, desto frischer und stärker). Der Energiekern ist **in etwas versteckt**, und wer an ihn heran will, besteht eine **eigene Herausforderung** statt immer nur des Kern-Rudels:
   - **Baumkrone:** ein **Leitungs-Rätsel** (Rohre/Leitungen verbinden) in **Cyber-Baum-Optik**.
+  - **Leitungs-Rätsel [FEST: Prinzip, 13.12.2026, Nutzer]:** Raster aus **Sechsecken** oder **Quadraten**; man **dreht Kacheln** oder **setzt ein fehlendes Stück ein**, bis eine **Stromleitung** Strom leitet oder die **Kühlflüssigkeit** wieder durchläuft (bekanntes Leitungs-Puzzle-Prinzip, eigene Optik). Details (Größe, Zeitlimit, Scheitern) mit dem Modul Rätsel.
   - **Wrackfeld:** **Wellenkampf** um den Kern: mehrere Wellen aus **Drohnen** und ARCs.
   - **Wellenkampf [FEST, 13.12.2026, Nutzer]:** **drei Wellen**, die **direkt hintereinander** von **jeweils einer anderen Seite** ins Schlachtfeld kommen. Gekämpft wird **auf dem echten Terrain** des Areals, nicht im abgesperrten Sechseck.
   - Weitere Formen: **Schiffskampf** (gegnerisches Mutterschiff, Aufstellung blind), **Wellenrudel**, **Taktik-Kampf** (heutiges Kern-Rudel, volle Stärke).
@@ -199,8 +200,8 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
 
-**ARCs nicht an eine Fraktion gebunden [ENTWURF, 13.12.2026, Nutzer]:** Ein ARC kann in **mehreren Fraktionen** vorkommen, z. B. ein **Molok in Pflanzenoptik mit Solaris-Trait**. Die Fraktion bestimmt dann **Optik (Material/Farbe) und Trait** des Exemplars; Identität (Typ-Passive, ARC-Passive, Waffen) bleibt die des ARCs. Ersetzt die feste Zuordnung „ein ARC = Fraktion × Typ“. Hintergrund: Traits wirken in Stufen (7.2), damit Squads für Schiffskämpfe gezielt Fraktionen bündeln können.
-- **[OFFEN]** Bleiben Waffen und Schadensart gleich (Solaris-Molok weiterhin kinetisch)? Besitzt man jede Fraktionsfassung eines ARCs einmal (eigener Bauplan), und dürfen zwei Fassungen desselben ARCs zusammen in den Squad? Welche Fassungen gibt es in Akt 1 und wo findet man sie?
+**ARCs nicht an eine Fraktion gebunden [FEST, 13.12.2026, Nutzer]:** Beispiel bestätigt: Die Solaris können **Molok** bauen, **mit derselben Waffe**, aber in **Pflanzen-/Holzoptik** und mit **Solaris-Trait**. Ein ARC kann in **mehreren Fraktionen** vorkommen, z. B. ein **Molok in Pflanzenoptik mit Solaris-Trait**. Die Fraktion bestimmt dann **Optik (Material/Farbe) und Trait** des Exemplars; Identität (Typ-Passive, ARC-Passive, Waffen) bleibt die des ARCs. Ersetzt die feste Zuordnung „ein ARC = Fraktion × Typ“. Hintergrund: Traits wirken in Stufen (7.2), damit Squads für Schiffskämpfe gezielt Fraktionen bündeln können.
+- **[OFFEN]** (Waffe bleibt gleich, geklärt 13.12.2026.) Besitzt man jede Fraktionsfassung eines ARCs einmal (eigener Bauplan), und dürfen zwei Fassungen desselben ARCs zusammen in den Squad? Welche Fassungen gibt es in Akt 1 und wo findet man sie?
 
 **Designregeln:**
 - Die Identität eines ARCs funktioniert **unabhängig** von seiner Fraktion.
@@ -771,7 +772,8 @@ Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste 
 
 - Fraktions-Traits **verändern Verhalten**, nicht nur Werte.
 - Sie **skalieren mit der Anzahl** der Fraktionsmitglieder, **mit Obergrenze** (z. B. 5). So funktionieren sie bei 5v5 wie bei 10v10, und gemischte Squads (3-3-4, 5-5) bleiben konkurrenzfähig.
-- **Stufen [ENTWURF, 13.12.2026, Nutzer]:** Ein Trait wirkt **ab 2** Mitgliedern, **stärker bei 3**, **maximal bei 5** (keine Wirkung bei 1). Zweck: Taktik bei der Aufstellung für Schiffskämpfe. **[OFFEN]** Werte je Stufe; was mit 4 Mitgliedern gilt (wie 3); wie F10-*Adapter* (½ Mitglied) und *Serienfertigung* (bisher je ARC) in die Stufen passen.
+- **Stufen [FEST, 13.12.2026, Nutzer]:** Ein Trait wirkt **ab 2** Mitgliedern, **stärker bei 3**, nächste und höchste Stufe **ab 5** (keine Wirkung bei 1).
+- **Kampfformen dahinter [FEST, 13.12.2026, Nutzer]:** **Rudelkampf** = **3 eigene ARCs** gegen ein Rudel aus **1–2 ARCs und 3–5 Drohnen** (Drohnen verschiedener Art); **Schiffskampf** voraussichtlich **5 gegen 5**, symmetrisch ARCs gegen ARCs. *(Ersetzt „Kampfgröße = Rudelgröße“; Details mit dem Modul Drohnen.)* Zweck: Taktik bei der Aufstellung für Schiffskämpfe. **[OFFEN]** Werte je Stufe; was mit 4 Mitgliedern gilt (wie 3); wie F10-*Adapter* (½ Mitglied) und *Serienfertigung* (bisher je ARC) in die Stufen passen.
 - Alle Traits im Squad sind gleichzeitig aktiv.
 - Für Traits zählen nur **verschiedene** ARCs (jeder ARC ist ohnehin nur einmal im Squad, siehe 7.3).
 

@@ -216,7 +216,7 @@ Widersprüche und Lücken zwischen Story und game-design.md / Glossar / MVP. Bis
 ### Stand nach der Klärung (7.12.2026)
 
 **Geklärt:**
-- **K1 – Start:** Im Tutorial wählt der Spieler **je Rolle einen von zwei** Factory-10-ARCs: Frontliner **Molok oder Kingx**, DPS **Kaliber oder Hysterio**, Support **Trombus oder Rotor**. Gegen den jeweils anderen kämpft er (mit Verschleiß, sodass der Kampf immer gewonnen wird; nicht ganz lorekonform, bewusst so). Kingx ist Berserker, kein Tank im engeren Sinn, aber Frontliner.
+- **K1 – Start:** Im Tutorial wählt der Spieler **je Rolle einen von zwei** Factory-10-ARCs: Frontliner **Molok oder Kingx**, DPS **Kaliber oder Hysterio**, Support **Trombus oder Rotor**. **Bestätigt 13.12.2026 (Nutzer):** diese **sechs Factory-10-ARCs** sind Pflicht (mindestens 6 mit Herkunft F10). Gegen den jeweils anderen kämpft er (mit Verschleiß, sodass der Kampf immer gewonnen wird; nicht ganz lorekonform, bewusst so). Kingx ist Berserker, kein Tank im engeren Sinn, aber Frontliner.
 - **K2 – Elemente:** Elemente gibt es schon vor Akt 3 an einzelnen Waffen und Fähigkeiten (Burnout bei Hysterio und Zenith bleibt). Bei der Überarbeitung der Fähigkeiten (Aufstellung relevant machen) bekommen weitere Fähigkeiten Element-Stati, z. B. Verlangsamungen werden zu **Frost**. Ferronova schaltet die **Elementar-Anpassung** frei (Waffen und Element modifizieren).
 - **K3 – Name:** Es bleibt bei **Ferronova**.
 - **K4:** Der Spieler gehört zu keiner Fraktion; die Reise beginnt auf einem Frachter von Factory 10.
