@@ -284,3 +284,26 @@ Auftrag des Nutzers: „Setze bitte alles neue erstmal um. Anpassungen nehme ich
 | Schiff-Tab: Standbild des Kiel (Hangar-Detailstufe), gerendert über den gemeinsamen Renderer, kein zweiter Grafikkontext | Review B7 |
 | Kampf gegen ein Mutterschiff (Simulator „Mutterschiff“): der **Harpunier** schwebt hinter der Gegnerseite | einziger Schiffskampf in Akt 1 |
 | Lichtsegler, Wurzelarche und Söldnerträger erscheinen noch nirgends im Spiel | gehören zu Story-Orten (Außenposten, Hegrakolios), die es im Spiel noch nicht gibt |
+
+## 13.12.2026 – Insel-Areale im Spiel
+
+Die runden Insel-Areale (game-design 3.1, 11.12.2026) ersetzen im Spiel das Rechteck 56 × 112. Alle Zahlen sind Platzhalter (PH).
+
+| Entscheidung | Begründung |
+|---|---|
+| Der **Plan der Insel** (Umriss, Bergringe, Pässe 3 / 2 / 1, Abschnitte, Fluss, Einstieg, Kern-Typ) liegt jetzt in `src/meta/island.ts`, rein aus dem Seed; Darstellung (`src/render/areal3d/areal.js`) und Spiel (`src/meta/world.ts`) nutzen denselben Plan | eine Quelle für Bild und Wegsuche; Meta bleibt ohne Darstellung |
+| Areal ↔ Insel-Bauplan: Lichtung → Kern **Baumkrone**, Wurzelhain → **Wrackfeld**, Sonnenfeld → **Kristallsenke** (Feld `layout` am Areal) | game-design 3.1 |
+| Inselradius 100 Welt-Einheiten; das Kiel ist im Terrain gut 5 lang (Maßstab 0,55 wie in der Insel-Vorschau, vorher 0,38) | „Insel groß gegen Schiff und ARCs“ |
+| **Pässe überall gleich breit: 12 Einheiten** (als Winkel je Ring verschieden; vorher in der Vorschau außen ~20 breit) | ein Wächter-Rudel deckt den Pass mit Sicht und Leine (5 + 2,2) ganz ab: „ohne Kontakt kommt man nicht vorbei“ |
+| Pässe benachbarter Ringe mindestens 0,4 rad versetzt; ein Pass des ersten Rings rückt aus dem Fluss | „nie übereinander“, Spirale; ein Pass im Fluss wäre gesperrt |
+| Unpassierbar: Klippenrand (3 Einheiten Saum), Bergringe außerhalb der Pässe (halbe Dicke 5,5), der Fluss (halbe Breite 2,7), das Kernstück (Radius 5) | game-design 3.1: Bergringe, Fluss [ENTWURF] nicht passierbar |
+| Belegung je Areal: in jedem Pass ein **Wächter** (6), **umherstreifende** Rudel 4 / 3 / 3 (Rand / Mitte / Tiefe), **Kern-Rudel** zwischen Kern-Pass und Kernstück = 17 Rudel; Wächter zählen zur äußeren Zone des Rings | Pass-Wächter wie bisher; Zahl der Streifer aus der Insel-Vorschau |
+| Funde: je Zone 4 (in Mitte und Tiefe der erste ein großer Cache) + **ein freier Platz** mit normalem Fund (gestrichelter Kreis), im Kern 2 | game-design 3.1: freie Plätze im Slice leer oder mit normalem Fund |
+| **Abschnitte** bestimmen bisher Bild (Boden, Bewuchs) und die **Art der Funde** (Schrottsenke viel Schrott, Felsgarten viel Erz, Wurzelgeflecht/Sonnenfeld mehr Caches) | Bausteine wie Wurzelwände als Gassen, Fluss je Flussaue und die Nebenwege Flusstasche/Seitental sind **noch nicht** als Hindernisse umgesetzt (nur Deko); bitte entscheiden, ob das für den Slice nötig ist |
+| Schiff fliegt **12** statt 9 Einheiten/s | die Insel ist rund fünfmal so groß wie das Rechteck |
+| Kamera höher (42 / 20 statt 34 / 16) und je Areal vom Einstieg zur Inselmitte gedreht (Inneres oben im Bild) | Überblick auf der großen Insel; Einstieg kann an jedem Winkel liegen |
+| Insel im Spiel in Detailstufe 1 (etwa 25 000 Dreiecke; Stufe 0 etwa 150 000) | Ziel Nothing Phone 2a ≥ 30 fps |
+| Lichtsäule des Kerns steht über dem Kern-Rudel und erlischt, wenn es besiegt ist (ersetzt den alten Leuchtstab) | game-design 3.1 |
+| **Spielstand v4:** besiegte Rudel und eingesammelte Funde je Areal werden zurückgesetzt (gehörten zum alten Gelände); befreite Kerne, Durchläufe und ein laufender Einsatz bleiben, das Schiff startet am Einstieg | Knoten-IDs passen nicht mehr zum neuen Gelände |
+| Nebenbei behoben: Terrain-Kamera mit Nahebene 8 statt 0,1, sonst scheinen die Kantenlinien des Baukastens durch Felsen; Inselboden am Rand auf die Klippe gezogen (glatter Rand auch bei Stufe 1) | Darstellung |
+| Insel-Vorschau (Design-Canvas): Beispiel-Rudel ohne Battleframes, Distolio im Vorrat | Battleframes verworfen (10.12.2026) |

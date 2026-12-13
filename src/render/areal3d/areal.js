@@ -1,6 +1,9 @@
 /* ============================================================
-   Runde Exploration-Areale in 3D [ENTWURF, 11.12.2026]
-   Vorschau für Design und Abnahme: eine schwebende Insel, außen leicht, innen schwer.
+   Runde Exploration-Areale in 3D [FEST, 11.12.2026; im Spiel seit 13.12.2026]
+   Eine schwebende Insel, außen leicht, innen schwer. Der Plan (Ringe, Pässe, Abschnitte, Fluss,
+   Einstieg) kommt aus src/meta/island.ts; hier nur die Darstellung. Das Spiel (terrain-view) baut
+   die Insel ohne Rudel und Funde (die zeichnet es selbst); planAreal liefert für die Vorschau
+   Beispiel-Rudel und -Funde dazu.
    Zonen als Ringe (Rand → Mitte → Tiefe → Kern), getrennt durch Bergringe mit Pässen
    (3 / 2 / 1, gegeneinander versetzt). Jedes Ringstück zieht einen Abschnitt.
    Alles aus dem Bauteil-Kit der ARCs: Flat Shading, Toon, Umriss, keine Texturen.
@@ -16,6 +19,7 @@ import { buildStaticArc } from '../arcs/runtime.js';
 import { buildShip } from '../ships/shipkit.js';
 import { SHIPS } from '../ships/index.js';
 import { SHIP_COL as S } from '../ships/shipkit.js';
+import { rng, noise2, angDist, planIsland, ISLAND_LAYOUTS, SECTION_NAMES, PASS_HALF } from '../../meta/island';
 
 const C = (h) => new THREE.Color(h);
 /* Terrain-Töne Solaria (Vorschlag, noch keine Tokens) */
@@ -24,91 +28,29 @@ export const TERRAIN = {
   bark: C('#a8865e'), water: C('#9fd2d4'), glowfield: C('#f6ecc0'), scrap: C('#d8d1c3'), cliff: C('#b0a284'), cliffDark: C('#8a7d62'),
 };
 /* Abschnitte: Bodenfarbe und was darauf wächst */
-export const SECTIONS = {
-  L: { name: 'Lichtung', ground: TERRAIN.moss },
-  F: { name: 'Flussaue', ground: TERRAIN.grass },
-  X: { name: 'Schrottsenke', ground: TERRAIN.scrap },
-  R: { name: 'Felsgarten', ground: TERRAIN.rock },
-  W: { name: 'Wurzelgeflecht', ground: TERRAIN.grove },
-  S: { name: 'Sonnenfeld', ground: TERRAIN.glowfield },
-};
-/* Gewichte je Areal (die drei bestehenden Areale bleiben, nur rund) */
-export const AREALE = {
-  lichtung: { name: 'Lichtung', pools: [['L', 'L', 'F', 'X', 'R', 'L', 'F'], ['L', 'F', 'R', 'W', 'S'], ['W', 'S', 'R']], sizes: [[1, 1], [1, 2], [2, 3], 3], core: 'baumkrone' },
-  wurzelhain: { name: 'Wurzelhain', pools: [['L', 'F', 'X', 'R', 'W'], ['W', 'W', 'R', 'F', 'S'], ['W', 'W', 'S', 'R']], sizes: [[1, 2], [2, 3], [3, 4], 4], core: 'wrackfeld' },
-  sonnenfeld: { name: 'Sonnenfeld', pools: [['L', 'S', 'X', 'R', 'F'], ['S', 'S', 'R', 'W'], ['S', 'S', 'W', 'R']], sizes: [[2, 3], [3, 4], [4, 5], 5], core: 'kristallsenke' },
-};
-const SOL_ARCS = ['sol-baobab', 'sol-tendril', 'sol-flare', 'sol-chlora', 'sol-bloom', 'sol-zenith'];
-const FRAMES = ['heavy', 'balanced', 'assault'];
+const GROUND = { L: TERRAIN.moss, F: TERRAIN.grass, X: TERRAIN.scrap, R: TERRAIN.rock, W: TERRAIN.grove, S: TERRAIN.glowfield };
+export const SECTIONS = Object.fromEntries(Object.entries(SECTION_NAMES).map(([k, name]) => [k, { name, ground: GROUND[k] }]));
+/* Areale der Vorschau: Plan aus island.ts, dazu Rudelgrößen je Zone (nur Vorschau) */
+const PREVIEW_SIZES = { lichtung: [[1, 1], [1, 2], [2, 3], 3], wurzelhain: [[1, 2], [2, 3], [3, 4], 4], sonnenfeld: [[2, 3], [3, 4], [4, 5], 5] };
+export const AREALE = Object.fromEntries(Object.entries(ISLAND_LAYOUTS).map(([k, v]) => [k, { ...v, sizes: PREVIEW_SIZES[k] }]));
+const SOL_ARCS = ['sol-baobab', 'sol-tendril', 'sol-flare', 'sol-chlora', 'sol-bloom', 'sol-zenith', 'sol-distolio'];
+export { rng, noise2 };
 
-export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-export function noise2(seed) {
-  const R = rng(seed), P = [...Array(256).keys()].map(() => R());
-  const h = (x, z) => P[((x * 73856093) ^ (z * 19349663)) & 255];
-  const sm = t => t * t * (3 - 2 * t);
-  return (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), fx = sm(x - xi), fz = sm(z - zi);
-    const a = h(xi, zi), b = h(xi + 1, zi), c = h(xi, zi + 1), d = h(xi + 1, zi + 1);
-    return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz; };
-}
-const angDist = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-
-/** Plan des Areals (rein aus dem Seed): Ringe, Pässe, Abschnitte, Fluss, Rudel, Funde */
+/** Vorschau-Plan: Insel aus island.ts plus Beispiel-Rudel, -Funde und freie Plätze (nur für den Betrachter) */
 export function planAreal(seed, arealKey = 'lichtung') {
-  const A = AREALE[arealKey], R = rng(seed * 7919 + 13);
-  // Maßstab: Schiff und ARCs bleiben gleich groß, die Insel ist groß dagegen (K = Vergrößerung gegenüber dem ersten Entwurf)
-  const RAD = 100, K = RAD / 42, radii = [1, .72, .47, .22];
-  const sn = noise2(seed * 13 + 5);
-  const wob = [0, 1, 2, 3].map(() => { const ph = [R() * 6.3, R() * 6.3, R() * 6.3], am = [.03 + R() * .04, .02 + R() * .02, .01 + R() * .02]; return a => 1 + am[0] * Math.sin(2 * a + ph[0]) + am[1] * Math.sin(3 * a + ph[1]) + am[2] * Math.sin(5 * a + ph[2]); });
-  const core = { x: (R() - .5) * .2 * RAD, z: (R() - .5) * .2 * RAD };
-  /** Radius von Ring k unter Winkel a (um den versetzten Mittelpunkt, nach innen gezogen) */
-  const ringR = (k, a) => radii[k] * RAD * wob[k](a);
-  const center = k => ({ x: core.x * (1 - radii[k]), z: core.z * (1 - radii[k]) });
-  const polar = (x, z, k) => { const c = center(k); return { a: Math.atan2(z - c.z, x - c.x), r: Math.hypot(x - c.x, z - c.z) }; };
-  const zoneOf = (x, z) => { for (let k = 3; k >= 1; k--) { const p = polar(x, z, k); if (p.r < ringR(k, p.a)) return k; } const p = polar(x, z, 0); return p.r < ringR(0, p.a) ? 0 : -1; };
-  const at = (k, a, f) => { const c = center(k), r = ringR(k, a) * f; return { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r }; };
-  // Pässe: 3 / 2 / 1, gegeneinander versetzt
-  const passes = []; let base = R() * Math.PI * 2;
-  for (let k = 1; k <= 3; k++) {
-    const n = 4 - k, off = k % 2 ? 0 : Math.PI / n;
-    passes.push([...Array(n).keys()].map(i => base + off + i * Math.PI * 2 / n + (R() - .5) * .5));
-    base += Math.PI / 2 + R();
-  }
-  const passW = k => (k === 3 ? .26 : .14);
-  const inPass = (k, a) => passes[k - 1].some(p => angDist(a, p) < passW(k));
-  // Abschnitte je Ring (nie zwei gleiche nebeneinander)
-  const sectors = [];
-  const nsec = [7 + Math.floor(R() * 3), 5 + Math.floor(R() * 2), 3 + Math.floor(R() * 2)], rot = R() * 6.3;
-  for (let z = 0; z < 3; z++) {
-    const pool = A.pools[z], list = []; let last = null;
-    for (let i = 0; i < nsec[z]; i++) {
-      // nie zwei gleiche Abschnitte nebeneinander, auch nicht über den Ringschluss
-      const ok = pool.filter(t => t !== last && !(i === nsec[z] - 1 && t === list[0]));
-      const t = (ok.length ? ok : pool)[Math.floor(R() * (ok.length || pool.length))];
-      list.push(t); last = t;
-    }
-    sectors.push({ n: nsec[z], rot: rot * (z + 1), list });
-  }
-  const sectionAt = (x, z) => {
-    const k = zoneOf(x, z); if (k < 0) return null; if (k === 3) return 'K';
-    // Grenzen geschwungen statt gerade: Winkel mit Rauschen verschoben
-    const p = polar(x, z, k), s = sectors[k], w = (sn(x * .035, z * .035) - .5) * (Math.PI * 2 / s.n) * .8, u = (((p.a - s.rot + w) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-    return s.list[Math.floor(u / (Math.PI * 2) * s.n) % s.n];
-  };
-  // Einstieg am Rand und Fluss vom Rand nach innen
-  const entryA = R() * Math.PI * 2, entry = at(0, entryA, .93);
-  const riverA = entryA + Math.PI * (.6 + R() * .8);
-  const river = []; for (let i = 0; i <= 14; i++) { const u = i / 14, a = riverA + Math.sin(u * 4) * .18 * (1 - u) + u * .45; river.push(at(0, a, 1.02 - u * .36)); }
-  // Rudel, Funde und freie Plätze
+  const G = planIsland(seed, arealKey), A = AREALE[arealKey], R = rng(seed * 7919 + 14), K = G.K, entry = G.entry;
+  const { ringR, at, zoneOf } = G;
   const packs = [], finds = [], slots = [];
   const place = (k, tries = 30) => { for (let i = 0; i < tries; i++) { const a = R() * Math.PI * 2, rOut = ringR(k, a), rIn = k < 3 ? ringR(k + 1, a) : 0; const f = (rIn + 3 * K + R() * Math.max(1, rOut - rIn - 6 * K)) / rOut; const p = at(k, a, f); if (zoneOf(p.x, p.z) === k && Math.hypot(p.x - entry.x, p.z - entry.z) > 7 * K && [...packs, ...finds, ...slots].every(o => Math.hypot(o.x - p.x, o.z - p.z) > 4 * K)) return p; } return null; };
   const npk = [4, 3, 3];
   for (let k = 0; k < 3; k++) for (let i = 0; i < npk[k]; i++) { const p = place(k); if (!p) continue; const [lo, hi] = A.sizes[k]; packs.push({ ...p, zone: k, size: lo + Math.floor(R() * (hi - lo + 1)), arcs: [], seed: Math.floor(R() * 1e6), roam: R() < .5 }); }
-  packs.push({ ...center(3), x: center(3).x + 3.5, zone: 3, size: A.sizes[3], core: true, seed: Math.floor(R() * 1e6) });
-  for (const p of packs) { const r = rng(p.seed); const mono = r() < .4, first = SOL_ARCS[Math.floor(r() * SOL_ARCS.length)]; p.arcs = [...Array(p.size).keys()].map(() => ({ id: mono ? first : SOL_ARCS[Math.floor(r() * SOL_ARCS.length)], frame: FRAMES[Math.floor(r() * 3)] })); }
+  const cp = at(3, G.passes[2][0], .55);
+  packs.push({ ...cp, zone: 3, size: A.sizes[3], core: true, seed: Math.floor(R() * 1e6) });
+  for (const p of packs) { const r = rng(p.seed); const mono = r() < .4, first = SOL_ARCS[Math.floor(r() * SOL_ARCS.length)]; p.arcs = [...Array(p.size).keys()].map(() => ({ id: mono ? first : SOL_ARCS[Math.floor(r() * SOL_ARCS.length)] })); }
   const kinds = ['scrap', 'ore', 'cache'];
   for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) { const p = place(k); if (p) finds.push({ ...p, zone: k, kind: kinds[(i + k) % 3], big: k > 0 && i === 0 }); }
   for (let k = 0; k < 3; k++) { const p = place(k); if (p) slots.push({ ...p, zone: k }); }
-  return { seed, areal: arealKey, A, RAD, K, radii, passW, ringR, center, polar, zoneOf, at, passes, inPass, sectors, sectionAt, entry, entryA, river, packs, finds, slots, coreType: A.core };
+  return { ...G, areal: arealKey, A, packs, finds, slots, corePos: cp };
 }
 
 /* Probe-Inseln für die Abschnitt-Tafel: ein Abschnitt oder ein Kern als kleine Insel,
@@ -140,7 +82,7 @@ export function planSection(key, seed = 3) {
     packs.push({ x: -2.5, z: 4.5, zone: 1, size: pr.size, roam: !!pr.roam, seed: seed * 7 + 2 });
     pr.finds.forEach((kind, i) => { const a = 2.4 + i * 1.5; finds.push({ x: Math.cos(a) * 7, z: Math.sin(a) * 7 - 1, zone: 1, kind, big: i === 0 && kind === 'cache' }); });
   }
-  for (const p of packs) { const r = rng(p.seed); const first = SOL_ARCS[Math.floor(r() * SOL_ARCS.length)]; p.arcs = [...Array(p.size).keys()].map((i) => ({ id: i && r() < .5 ? SOL_ARCS[Math.floor(r() * SOL_ARCS.length)] : first, frame: FRAMES[Math.floor(r() * 3)] })); }
+  for (const p of packs) { const r = rng(p.seed); const first = SOL_ARCS[Math.floor(r() * SOL_ARCS.length)]; p.arcs = [...Array(p.size).keys()].map((i) => ({ id: i && r() < .5 ? SOL_ARCS[Math.floor(r() * SOL_ARCS.length)] : first })); }
   return {
     seed, areal: null, A: null, RAD, K: 1, radii, passW: () => 0, ringR, center, polar, zoneOf, at,
     passes: [[], [], []], inPass: () => true, sectors: [], sectionAt: (x, z) => (zoneOf(x, z) < 0 ? null : pr.core && Math.hypot(x, z) > 6.5 ? 'L' : sec),
@@ -169,22 +111,29 @@ function heightFn(P, seed) {
   };
 }
 
-/** Baut die Insel. o: { lod } */
+/** Höhe des Geländes an (x, z) für einen Plan (Spiel: Schiff, Rudel, Funde stehen darauf). */
+export function arealHeight(P) { return heightFn(P, P.seed); }
+
+/**
+ * Baut die Insel. o: { lod, content = true (Beispiel-Rudel und -Funde aus dem Plan zeichnen),
+ * ship = true (Kiel am Einstieg), clear = [] (weitere Punkte, an denen kein Bewuchs stehen soll) }.
+ * Liefert { root, ground (für Antippen), height, pillar (Lichtsäule), tris, update }.
+ */
 export function buildAreal(P, o = {}) {
-  const D = (o.lod ?? 0) === 0, K = P.K;
+  const D = (o.lod ?? 0) === 0, K = P.K, content = o.content ?? true;
   const root = new THREE.Group();
   // ARC-Modelle zuerst bauen (sie setzen die Detailstufe selbst)
   const arcs = [];
-  for (const p of P.packs) {
+  for (const p of content ? P.packs : []) {
     const r = rng(p.seed);
     p.arcs.forEach((a, i) => {
-      const m = buildStaticArc(ARC_MODELS[a.id], a.frame, new THREE.Color(PAL.enemy));
+      const m = buildStaticArc(ARC_MODELS[a.id], 'balanced', new THREE.Color(PAL.enemy));
       const lead = i === 0, ang = i * 2.39996 + r(), rad = lead ? 0 : (p.roam ? .9 + Math.sqrt(i) * 1.0 : 1.4);
       const ox = p.roam || lead ? Math.cos(ang) * rad : (i - (p.arcs.length - 1) / 2) * 1.4, oz = p.roam || lead ? Math.sin(ang) * rad : 0;
       arcs.push({ m, x: p.x + ox, z: p.z + oz, s: (lead ? 1.3 : 1) * (p.core ? 1.2 : 1), yaw: r() * 6.3 });
     });
   }
-  const ship = P.entry ? buildShip(SHIPS.kiel, { lod: 1 }) : null;
+  const ship = P.entry && (o.ship ?? true) ? buildShip(SHIPS.kiel, { lod: 1 }) : null;
   // Wrackfeld: ein altes F10-Mutterschiff, halb versunken (Modell der Kiel im Zustand Bruchlandung)
   const wreck = P.coreType === 'wrackfeld' ? buildShip(SHIPS.kiel, { lod: D ? 0 : 1, state: 'damaged' }) : null;
   setDetail(D); setMaterialMap(new Map([[S.wood, 2], [S.woodDark, 2], [TERRAIN.cliffDark, 1]]));
@@ -196,7 +145,8 @@ export function buildAreal(P, o = {}) {
   /* --- Boden: Dreiecksraster, Farbe je Abschnitt, flach schattiert --- */
   const cell = (D ? 1.1 : 1.8) * Math.sqrt(K), N = Math.ceil(P.RAD * 1.12 / cell);
   const inside = (x, z) => P.zoneOf(x, z) >= 0;
-  const vtx = (x, z) => V(x, H(x, z), z);
+  // Punkte außerhalb der Klippe auf den Rand ziehen: glatter Inselrand auch bei grobem Raster
+  const vtx = (x, z) => { const p = P.polar(x, z, 0), rr = P.ringR(0, p.a); if (p.r > rr) { const c = P.center(0); x = c.x + Math.cos(p.a) * rr; z = c.z + Math.sin(p.a) * rr; } return V(x, H(x, z), z); };
   // Bodenfarbe: Abschnitt, zum Bergring hin weich in Fels; dann über die Nachbarschaft gemittelt (weiche Übergänge)
   const tmpC = new THREE.Color();
   const colAt0 = (x, z, out) => {
@@ -215,8 +165,10 @@ export function buildAreal(P, o = {}) {
     const x0 = i * cell, z0 = j * cell, x1 = x0 + cell, z1 = z0 + cell;
     for (const tri of [[[x0, z0], [x1, z0], [x1, z1]], [[x0, z0], [x1, z1], [x0, z1]]]) {
       const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cz = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
-      if (!inside(cx, cz)) continue;
-      soups.ground.add({ outline: false, polys: [{ pts: tri.map(([x, z]) => vtx(x, z)), col: colAt(cx, cz), emit: 0, line: false, dir: up }] });
+      if (!inside(cx, cz) && !tri.some(([x, z]) => inside(x, z))) continue;
+      const pts = tri.map(([x, z]) => vtx(x, z));
+      if (pts[1].clone().sub(pts[0]).cross(pts[2].clone().sub(pts[0])).length() < 1e-4) continue; // ganz auf den Rand gezogen
+      soups.ground.add({ outline: false, polys: [{ pts, col: colAt(cx, cz), emit: 0, line: false, dir: up }] });
     }
   }
   /* --- Klippenrand: die Insel schwebt; Steinschürze mit Umrisslinie --- */
@@ -250,7 +202,9 @@ export function buildAreal(P, o = {}) {
   for (let k = 1; k <= 3; k++) {
     const len = 2 * Math.PI * P.radii[k] * P.RAD, n = Math.floor(len / ((D ? 3.0 : 3.8) * K * .75));
     for (let i = 0; i < n; i++) {
-      const a = i / n * Math.PI * 2 + R() * .02; if (P.inPass(k, a)) continue;
+      const a = i / n * Math.PI * 2 + R() * .02;
+      // Pass frei halten: Gipfel samt Fuß (bis ~5 Einheiten) nicht in die Passbreite ragen lassen
+      if (P.passes[k - 1].some(q => angDist(a, q) * P.radii[k] * P.RAD < PASS_HALF + 4.5)) continue;
       const p = P.at(k, a, 1 + (R() - .5) * .05);
       peak(soups.rocks, p.x, p.z, (1.7 + R() * .9) * K * .8, (1.8 + R() * 2.0) * K * .85, R() < .3 ? TERRAIN.cliff : TERRAIN.rock);
       if (D && R() < .5) { const q = P.at(k, a + .01, 1 + (R() < .5 ? -1 : 1) * .045); boulder(soups.rocks, q.x, q.z, (.5 + R() * .4) * K * .7, (1 + R()) * K * .7, TERRAIN.cliff); }
@@ -284,6 +238,7 @@ export function buildAreal(P, o = {}) {
   const rootWall = (x, z, a) => { const pts = []; for (let i = 0; i <= 5; i++) { const u = i / 5 - .5, px = x + Math.cos(a) * u * 6, pz = z + Math.sin(a) * u * 6; pts.push([px, H(px, pz) + 1.1 * Math.sin((u + .5) * Math.PI) + .2, pz]); } cable(soups.flora, pts, .45, S.woodDark); cable(soups.flora, pts.map(([px, py, pz], i) => [px + Math.sin(i) * .4, py * .7, pz + .5]), .28, S.solFrame); };
   const glowPlate = (x, z, s) => { const y = H(x, z); soups.glow.add(glow(prism({ r: 1.1 * s, h: .12, n: 6, col: PAL.light })), M([x, y + .1, z])); soups.props.add(torus(1.1 * s, 1.3 * s, .18, S.ivory, { n: 6 }), M([x, y + .1, z])); };
 
+  const keepClear = [...P.packs, ...P.finds, ...P.slots, ...(o.clear ?? [])];
   const step = (D ? 2.2 : 3.4) * Math.sqrt(K) * .9, grove = noise2(P.seed * 5 + 3);
   for (let x = -P.RAD; x < P.RAD; x += step) for (let z = -P.RAD; z < P.RAD; z += step) {
     const px = x + (R() - .5) * step * .9, pz = z + (R() - .5) * step * .9;
@@ -294,7 +249,7 @@ export function buildAreal(P, o = {}) {
     if (s === 'K') { const c = P.center(3); if (!P.coreType || Math.hypot(px - c.x, pz - c.z) < 9) continue; s = { baumkrone: 'L', kristallsenke: 'S', wrackfeld: 'W' }[P.coreType]; }
     if (P.entry && Math.hypot(px - P.entry.x, pz - P.entry.z) < 5 * K * .8) continue;
     let ridge = false; for (let r = 1; r <= 3; r++) { if (!P.radii[r]) continue; const p = P.polar(px, pz, r); if (Math.abs(p.r - P.ringR(r, p.a)) < 2.6 * K * .9 && !P.inPass(r, p.a)) ridge = true; }
-    if (ridge || [...P.packs, ...P.finds, ...P.slots].some(o => Math.hypot(o.x - px, o.z - pz) < 3 * Math.sqrt(K))) continue;
+    if (ridge || keepClear.some(o => Math.hypot(o.x - px, o.z - pz) < 3 * Math.sqrt(K))) continue;
     if (P.river.some(q => Math.hypot(q.x - px, q.z - pz) < 2.4 * K * .8)) continue;
     // Haine: Dichte schwankt weich über die Fläche
     const g = grove(px * .05, pz * .05), u = R() / (.45 + 1.1 * g);
@@ -308,7 +263,7 @@ export function buildAreal(P, o = {}) {
 
   /* --- Funde: Schrott, Erz, Caches; freie Plätze (später) --- */
   const lines = [...rimLines];
-  for (const f of P.finds) {
+  for (const f of content ? P.finds : []) {
     const y = H(f.x, f.z), s = f.big ? 1.4 : 1;
     if (f.kind === 'scrap') scrapPile(f.x, f.z, s);
     else if (f.kind === 'ore') { crystal(f.x, f.z, C('#a9b7d0'), s); boulder(soups.rocks, f.x + .8, f.z, .6, .9, TERRAIN.cliffDark); }
@@ -334,11 +289,12 @@ export function buildAreal(P, o = {}) {
     for (let k = 0; k < 6; k++) tree(cc.x + Math.cos(k) * 5, cc.z + Math.sin(k) * 5, 1.1);
   }
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 30, 8, 1, true), new THREE.MeshBasicMaterial({ color: PAL.ready, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide }));
-  pillar.position.set(cc.x + 3.5, cy + 15, cc.z); if (P.coreType) root.add(pillar);
+  const cpos = P.corePos ?? { x: cc.x + 3.5, z: cc.z };
+  pillar.position.set(cpos.x, H(cpos.x, cpos.z) + 15, cpos.z); if (P.coreType) root.add(pillar);
 
   /* --- Alles zusammensetzen --- */
   const add = (soup, mat, shadow = false) => { const g = new THREE.Group(); finalize(soup, g, { mat, shadow }); root.add(g); return g; };
-  add(soups.ground, toon); add(soups.rocks, toon); add(soups.flora, toon); add(soups.props, toonGloss); add(soups.water, toon); add(soups.glow, toon);
+  const ground = add(soups.ground, toon); add(soups.rocks, toon); add(soups.flora, toon); add(soups.props, toonGloss); add(soups.water, toon); add(soups.glow, toon);
   const lg = new THREE.Mesh(lineGeometry(lines), lineMaterial(PAL.ink, 2)); lg.frustumCulled = false; root.add(lg);
   setMaterialMap(null); setDetail(true);
   for (const a of arcs) { a.m.position.set(a.x, H(a.x, a.z), a.z); a.m.scale.setScalar(a.s); a.m.rotation.y = a.yaw; root.add(a.m); }
@@ -351,5 +307,5 @@ export function buildAreal(P, o = {}) {
     ship.root.scale.setScalar(.55); ship.root.position.set(P.entry.x, sy, P.entry.z); ship.root.rotation.y = Math.atan2(-P.entry.x, -P.entry.z); root.add(ship.root);
   }
   const tris = Object.values(soups).reduce((n, s) => n + s.tris, 0);
-  return { root, tris, update: (t, dt) => { ship && ship.update(t, dt); pillar.material.opacity = .22 + .08 * Math.sin(t * 2); } };
+  return { root, ground, height: H, pillar, tris, update: (t, dt) => { ship && ship.update(t, dt); pillar.material.opacity = .22 + .08 * Math.sin(t * 2); } };
 }

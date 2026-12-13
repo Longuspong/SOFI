@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { deserialize, loadSave, newGame, serialize, toggleSquadMember, START_ARCS } from '../src/meta/state';
+import { deserialize, loadSave, newGame, serialize, toggleSquadMember, SAVE_VERSION, START_ARCS } from '../src/meta/state';
 import { addCache, applyFight, buildArc, openCache, receiveBlueprint, setWeapon, unlockVariant, gain } from '../src/meta/economy';
-import { AREALS, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, FIGHT_MAX, REVIER } from '../src/meta/world';
+import { AREALS, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, CONTACT_REACH, FIGHT_MAX, REVIER } from '../src/meta/world';
+import { angDist, planIsland, ISLAND_LAYOUTS, PASS_OFFSET } from '../src/meta/island';
 import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../src/meta/mission';
 import { arcById } from '../src/data/index';
 
@@ -34,7 +35,7 @@ describe('Spielstand', () => {
       { uid: 5, col: 2, row: 2 },
     ];
     const back = deserialize(JSON.stringify(old))!;
-    expect(back.version).toBe(3);
+    expect(back.version).toBe(SAVE_VERSION);
     const f = back.squads[0]!.formation;
     expect(f.map((x) => x.uid).sort()).toEqual([1, 2, 3, 4, 5]);
     for (const x of f) expect(x.col).toBeLessThan(x.row % 2 ? 4 : 5);
@@ -55,7 +56,7 @@ describe('Spielstand', () => {
     old.wrecks = [{ uid: 9, arcId: 'sol-chlora', frame: 'heavy' }, { uid: 10, arcId: 'f10-kingx', frame: 'heavy' }];
     old.blueprints = { 'sol-bloom:assault': 2, 'f10-molok:heavy': 1 };
     const s = deserialize(JSON.stringify(old))!;
-    expect(s.version).toBe(3);
+    expect(s.version).toBe(SAVE_VERSION);
     expect(s.arcs).toEqual([
       { uid: 1, arcId: 'f10-molok', weapon: 'signature', variantUnlocked: false },
       { uid: 3, arcId: 'f10-kingx', weapon: 'signature', variantUnlocked: false },
@@ -140,9 +141,11 @@ describe('Welt', () => {
     for (const def of AREALS) {
       const a = generateAreal(def, arealSeed(s, def));
       const b = generateAreal(def, arealSeed(s, def));
-      expect(a).toEqual(b);
+      // Plan enthält Funktionen: Daten vergleichen
+      expect({ ...a, plan: null }).toEqual({ ...b, plan: null });
+      expect([a.plan.passes, a.plan.sectors, a.plan.river, a.plan.entry]).toEqual([b.plan.passes, b.plan.sectors, b.plan.river, b.plan.entry]);
       const packs = a.nodes.filter((n) => n.kind === 'pack');
-      expect(packs.length).toBeGreaterThanOrEqual(12); // Pässe 2+3+1, Engstelle, Seitental, streifende, Kern
+      expect(packs.length).toBe(17); // Pässe 3+2+1, streifende 4+3+3, Kern
       for (const p of packs) {
         if (p.kind !== 'pack') continue;
         // Größe aus dem Profil des Areals (Gewicht > 0) bzw. Kern-Größe
@@ -159,8 +162,27 @@ describe('Welt', () => {
     }
   });
 
-  it('Freier Flug: Kämme trennen die Zonen, Rudel bewachen Pässe und Engstellen', () => {
-    for (const seed of [1, 9, 23]) {
+  it('Insel: Pässe 3 / 2 / 1 versetzt, Abschnitte nie doppelt nebeneinander, Einstieg am Rand', () => {
+    for (const seed of [1, 9, 23, 77]) {
+      for (const key of Object.keys(ISLAND_LAYOUTS) as (keyof typeof ISLAND_LAYOUTS)[]) {
+        const P = planIsland(seed, key);
+        expect(P.passes.map((l) => l.length)).toEqual([3, 2, 1]);
+        // Pässe zweier Ringe liegen nie übereinander
+        for (let k = 0; k < 2; k++) for (const a of P.passes[k]!) for (const b of P.passes[k + 1]!) expect(angDist(a, b)).toBeGreaterThanOrEqual(PASS_OFFSET - 1e-9);
+        P.sectors.forEach((sec, z) => {
+          expect(sec.n).toBeGreaterThanOrEqual([7, 5, 3][z]!);
+          expect(sec.n).toBeLessThanOrEqual([9, 6, 4][z]!);
+          for (let i = 0; i < sec.n; i++) expect(sec.list[i]).not.toBe(sec.list[(i + 1) % sec.n]);
+          expect(sec.list.every((t) => ISLAND_LAYOUTS[key].pools[z]!.includes(t))).toBe(true);
+        });
+        expect(P.zoneOf(P.entry.x, P.entry.z)).toBe(0);
+        expect(P.coreType).toBe(ISLAND_LAYOUTS[key].core);
+      }
+    }
+  });
+
+  it('Freier Flug: Bergringe trennen die Zonen, Wächter halten die Pässe', () => {
+    for (const seed of [1, 9]) {
       const s = newGame(seed);
       for (const def of AREALS) {
         const m = generateAreal(def, arealSeed(s, def));
@@ -168,19 +190,25 @@ describe('Welt', () => {
         expect(blockedAt(m, m.start.x, m.start.z)).toBe(false);
         const all = new Set(m.nodes.filter((n) => n.kind === 'pack').map((n) => n.id));
         const core = m.nodes.find((n) => n.id === coreId(m))!;
-        // Ohne Kontakt mit einem Rudel kommt man nicht an den Kern heran (Pässe bewacht) …
-        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3, packs: 'block' })).toBeNull();
+        expect(core.zone).toBe(3);
+        // Ohne Kontakt mit einem Rudel kommt man nicht an den Kern heran (Pässe bewacht; Sperrradius = Leine + Kontakt) …
+        expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3, packs: 'block', blockR: CONTACT_REACH })).toBeNull();
         // … fliegen darf man aber hin (Reviere sperren nicht, 7.12.2026)
         expect(findPath(m, nav, m.start, core, new Set(), { reach: REVIER + 1.3 })).not.toBeNull();
         // Mit allen Rudeln besiegt ist jede Ressource erreichbar (Traktorstrahl-Reichweite)
         for (const n of m.nodes) {
-          if (n.kind === 'pack') continue;
+          if (n.kind === 'pack') {
+            expect(blockedAt(m, n.x, n.z, 0)).toBe(false);
+            continue;
+          }
           expect(blockedAt(m, n.x, n.z, 0)).toBe(false);
+          expect(m.plan.zoneOf(n.x, n.z)).toBe(n.zone);
           expect(findPath(m, nav, m.start, n, all, { reach: 4 })).not.toBeNull();
         }
-        // Jeder Wächter steht frei (nicht im Fels) und ist ohne andere Siege erreichbar oder liegt hinter einem anderen Rudel
         const guards = m.nodes.filter((n) => n.kind === 'pack' && n.role === 'guard');
-        expect(guards.length).toBe(8); // 2 + 3 + 1 Pässe, Engstelle am Fluss, Seitental
+        expect(guards.length).toBe(6); // 3 + 2 + 1 Pässe
+        // Je Zone ein freier Platz (im Slice mit normalem Fund)
+        expect(m.nodes.filter((n) => n.slot).map((n) => n.zone).sort()).toEqual([0, 1, 2]);
         // Erste Zone: mindestens ein Rudel direkt erreichbar
         expect(m.nodes.some((n) => n.kind === 'pack' && n.zone === 0 && findPath(m, nav, m.start, n, new Set(), { reach: REVIER + 1.3, packs: 'block' }))).toBe(true);
       }
@@ -229,6 +257,16 @@ describe('Einsatz', () => {
 });
 
 describe('Spielstand: Versionen und Migration (A1)', () => {
+  it('Migration 3 → 4: Insel-Areale; Fortschritt im alten Gelände zurück, Kerne bleiben befreit', () => {
+    const old: any = JSON.parse(serialize(newGame(4)));
+    old.version = 3;
+    old.areals = { 'sol-1': { run: 2, cleared: ['p0', 'p3'], collected: ['r9'], freed: true } };
+    old.mission = { arealId: 'sol-1', hp: { 1: 500 }, down: [], ship: { x: 28, z: 100 } };
+    const s = deserialize(JSON.stringify(old))!;
+    expect(s.version).toBe(SAVE_VERSION);
+    expect(s.areals['sol-1']).toEqual({ run: 2, cleared: [], collected: [], freed: true });
+    expect(s.mission).toEqual({ arealId: 'sol-1', hp: { 1: 500 }, down: [], ship: null });
+  });
   it('migriert einen alten Stand Schritt für Schritt', () => {
     const s = newGame(7);
     const old = JSON.stringify({ ...s, version: 1 });

@@ -68,7 +68,7 @@ export interface Mission {
 }
 
 export interface GameState {
-  version: 3;
+  version: 4;
   /** Grund-Seed des Spielstands; jeder Meta-Zufall nutzt seed + nonce. */
   seed: number;
   nonce: number;
@@ -99,7 +99,7 @@ export const SQUAD_SLOTS = 3;
 
 export function newGame(seed: number): GameState {
   const s: GameState = {
-    version: 3,
+    version: 4,
     seed: seed >>> 0,
     nonce: 0,
     nextUid: 1,
@@ -194,7 +194,7 @@ export function serialize(s: GameState): string {
 }
 
 /** Aktuelle Version des Spielstand-Formats. Bei jeder Änderung am Format: erhöhen und eine Migration ergänzen. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /**
  * Migrationen: MIGRATIONS[v] macht aus einem Stand der Version v einen der Version v + 1.
@@ -245,6 +245,14 @@ export const MIGRATIONS: Record<number, (s: any) => any> = {
     out.blueprints = [...bps].filter((id) => !keep.has(id));
     delete out.wrecks;
     return out;
+  },
+  // 13.12.2026: Areale sind runde Inseln (game-design 3.1). Besiegte Rudel und eingesammelte Funde
+  // gehören zum alten Rechteck-Gelände und werden zurückgesetzt; befreite Kerne und Durchläufe bleiben.
+  // Ein laufender Einsatz bleibt (Leben, Ausfälle), das Schiff startet wieder am Einstieg.
+  3: (s) => {
+    const areals: Record<string, any> = {};
+    for (const [id, p] of Object.entries<any>(s.areals ?? {})) areals[id] = { ...p, cleared: [], collected: [] };
+    return { ...s, version: 4, areals, mission: s.mission ? { ...s.mission, ship: null } : null };
   },
 };
 

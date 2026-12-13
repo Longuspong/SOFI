@@ -76,7 +76,9 @@ export function enterAreal(def: ArealDef): void {
   progress(s, def);
   map = generateAreal(def, arealSeed(s, def));
   nav = buildNav(map);
-  view.setMap(map, done(s), s.mission!.ship ?? map.start);
+  // Gespeicherte Position nicht mehr flugfähig (z. B. Areal neu erzeugt): zurück zum Einstieg
+  const at = s.mission!.ship;
+  view.setMap(map, done(s), at && !blockedAt(map, at.x, at.z) ? at : map.start);
   save();
   showTerrain();
 }
