@@ -132,7 +132,7 @@ function shipMenu(): void {
       h(
         'div',
         { class: 'grow' },
-        h('div', { class: 'title' }, `${def.name} · ${def.weapons[a.weapon].name}`),
+        h('div', { class: 'title' }, `${def.name} · ${def.weapons.signature.name}`),
         h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), down ? ' ausgefallen' : ` Leben ${Math.round(pm / 10)} %`),
         down ? null : h('i', { class: 'hpbar wide' }, h('i', { style: `width:${pm / 10}%` })),
       ),
@@ -279,7 +279,7 @@ function fight(n: PackNode): void {
   const roster: RosterArc[] = ready(s).map((uid) => {
     const a = ownedArc(s, uid)!;
     const f = slotOf(uid);
-    return { key: uid, arc: arcById(a.arcId), weapon: a.weapon, hpPm: hpPmOf(s, uid), col: f.col, row: f.row };
+    return { key: uid, arc: arcById(a.arcId), hpPm: hpPmOf(s, uid), col: f.col, row: f.row };
   });
   active = false;
   $('terrain').hidden = true;

@@ -56,21 +56,8 @@ export const BAOBAB: ArcDef = {
   stats: stats(2700, 50, 30, 150, 90),
   arcPassive: { kind: 'rootNet', radius: 3000 }, // Wurzelnetz: während der Fähigkeit Normalangriffe auf Verbündete umleiten
   weapons: {
+    // Feste Waffe (Waffenwahl 13.12.2026): die bisherige Variante; die verworfene Waffe bleibt als Keynode-Material
     signature: {
-      id: 'blattschild',
-      name: 'Blattschild',
-      damageType: 'energy',
-      delivery: 'melee',
-      range: 1000,
-      attackSpeed: 40,
-      damage: dmg(25),
-      windupMs: 300, // PH
-      shape: { kind: 'single' },
-      pulse: { kind: 'time', ms: 10000 },
-      // Wurzeln schlagen [FEST, 9.12.2026]: Provokation 1,5, Blockhaltung, 50 % speichern → Omnireparatur (Dauer PH)
-      ability: { kind: 'rootDown', durationMs: 4000, tauntRadius: 1500, mode: 'store', sharePm: 500, animMs: 400 },
-    },
-    variant: {
       id: 'dornenschild',
       name: 'Dornenschild',
       damageType: 'energy',
@@ -83,6 +70,20 @@ export const BAOBAB: ArcDef = {
       pulse: { kind: 'time', ms: 10000 }, // PH
       // Dornenschild: jeder Angreifer bekommt 50 % seines Schadens zurück
       ability: { kind: 'rootDown', durationMs: 4000, tauntRadius: 1500, mode: 'reflect', sharePm: 500, animMs: 400 },
+    },
+    variant: {
+      id: 'blattschild',
+      name: 'Blattschild',
+      damageType: 'energy',
+      delivery: 'melee',
+      range: 1000,
+      attackSpeed: 40,
+      damage: dmg(25),
+      windupMs: 300, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'time', ms: 10000 },
+      // Wurzeln schlagen [FEST, 9.12.2026]: Provokation 1,5, Blockhaltung, 50 % speichern → Omnireparatur (Dauer PH)
+      ability: { kind: 'rootDown', durationMs: 4000, tauntRadius: 1500, mode: 'store', sharePm: 500, animMs: 400 },
     },
   },
 };
@@ -256,22 +257,8 @@ export const BLOOM: ArcDef = {
   stats: stats(1700, 55, 15, 175, 115),
   arcPassive: { kind: 'pulseCharge', intervalMs: 6000, radius: 3000, attack: 1, timeMs: 1000, combat: 10 },
   weapons: {
+    // Feste Waffe (Waffenwahl 13.12.2026): die bisherige Variante; die verworfene Waffe bleibt als Keynode-Material
     signature: {
-      id: 'pollenwerfer',
-      name: 'Pollenwerfer',
-      damageType: 'kinetic',
-      delivery: 'bolt',
-      range: 3000, // Richtwert Support 3 (6.12.2026)
-      attackSpeed: 120,
-      damage: dmg(25),
-      windupMs: 150, // PH
-      projectileSpeed: 12000, // PH
-      shape: { kind: 'single' },
-      pulse: { kind: 'time', ms: 10000 },
-      // Verwelken [FEST, 10./11.12.2026]: Schaden (PH) + 50 % Puls weg + 4 s Reparaturblockade
-      ability: { kind: 'wither', damage: dmg(40), pulseTakePm: 500, repairLockMs: 4000, animMs: 800 },
-    },
-    variant: {
       id: 'knollenmoerser',
       name: 'Knollenmörser',
       damageType: 'kinetic',
@@ -285,6 +272,21 @@ export const BLOOM: ArcDef = {
       pulse: { kind: 'time', ms: 10000 },
       // Pulsieren [FEST, 11.12.2026]: Verbündete im Radius 5 (ohne Bloom) +50 % Puls und 5 s +50 % Power
       ability: { kind: 'pulsate', radius: 5000, pulsePm: 500, powerPm: 500, durationMs: 5000, animMs: 800 },
+    },
+    variant: {
+      id: 'pollenwerfer',
+      name: 'Pollenwerfer',
+      damageType: 'kinetic',
+      delivery: 'bolt',
+      range: 3000, // Richtwert Support 3 (6.12.2026)
+      attackSpeed: 120,
+      damage: dmg(25),
+      windupMs: 150, // PH
+      projectileSpeed: 12000, // PH
+      shape: { kind: 'single' },
+      pulse: { kind: 'time', ms: 10000 },
+      // Verwelken [FEST, 10./11.12.2026]: Schaden (PH) + 50 % Puls weg + 4 s Reparaturblockade
+      ability: { kind: 'wither', damage: dmg(40), pulseTakePm: 500, repairLockMs: 4000, animMs: 800 },
     },
   },
 };

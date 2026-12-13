@@ -15,7 +15,11 @@ export interface ElementDef {
   power: number;
 }
 
-/** Welche der beiden Waffen ein ARC trägt (frei wählbar außerhalb des Kampfes, 3.2). */
+/**
+ * Waffe eines ARCs. Seit der Waffenwahl (13.12.2026, docs/waffenwahl.md) trägt jeder ARC fest seine
+ * 'signature'. 'variant' ist die verworfene Waffe: nicht mehr im Spiel, bleibt nur als Material für die
+ * Keynodes des Skilltrees (Akt 2) und für Tests/Werkzeuge.
+ */
 export type WeaponSlot = 'signature' | 'variant';
 
 /** Zustellart (Angriffsprofil). */
@@ -48,7 +52,7 @@ export type AbilityDef = { animMs?: number; element?: ElementDef } & (
   | { kind: 'nextAttackPerfect' } // Präzisionsschuss
   | { kind: 'scatterFire'; shotGapMs: number } // Streufeuer: je ein Schuss auf jedes Ziel in Reichweite
   // Hysterio
-  | { kind: 'beam'; durationMs: number; tickMs: number; damage: number; width: number; toArenaEdge: boolean } // Dauerschnitt
+  | { kind: 'beam'; durationMs: number; tickMs: number; damage: number; width: number; length: number } // Dauerschnitt (Länge in Milli-Feldern)
   | { kind: 'fanBeam'; durationMs: number; tickMs: number; damage: number; range: number; angleDeg: number } // Brennfächer
   // Trombus
   | { kind: 'sealShield'; amount: number; shieldgate: number; durationMs: number } // Abdichten

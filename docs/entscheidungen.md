@@ -385,3 +385,15 @@ Nutzer: Der aktuelle Spielstart ist nicht erfüllend; Akt 1 soll fertig werden. 
 | **Leitungs-Rätsel:** Sechseck- oder Quadratraster, Kacheln drehen oder fehlendes Stück einsetzen, bis Strom bzw. Kühlflüssigkeit fließt | Nutzer |
 | **Eine Waffe je ARC:** Vorschlag mit Pro/Contra in `docs/waffenwahl.md`, wartet auf Zustimmung | Waffe kommt erst nach Zustimmung fest an den ARC |
 | **Nächstes Modul:** Drohnen | Nutzer |
+
+## 13.12.2026 – Waffenwahl fest, Arena 16, freies Setzen (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| **Eine feste Waffe je ARC** nach `docs/waffenwahl.md`; alle Empfehlungen angenommen außer **Molok: Stanzhammer** | Zurückdrängen = „bedrängender Molok“ (Nutzer) |
+| Flare ohne Terra ist kein Verlust | wird anders geregelt (Nutzer) |
+| **Dauerschnitt** (Hysterio): Länge **16 Felder** statt „bis zum Arenarand“ | echtes Terrain hat keinen Rand |
+| Verworfene Waffen bleiben im Werteblatt und im Code (`weapons.variant`) als **Material für Keynodes** | Nutzer: steht bei den Keynodes zur Debatte |
+| Code: Waffenwahl/Freischalten entfernt, Spielstand **v5** (ARCs nur noch uid + arcId), Baobab/Bloom-Waffen getauscht | Umsetzung |
+| **Rudelkampf:** Arena 16 Felder, eigene ARCs **überall** setzbar, nichts vorplatziert, gesetzt = fest; Rudel mal verteilt, mal in einer Ecke, mal rundum. Raster über die ganze Arena **oder** freies Setzen mit Platzreservierung: offen | „wo setze ich wen?“ |
+| **Schiffskampf:** eigene Arena folgt; keine Seiten, vermutlich abwechselnd setzen | Nutzer |

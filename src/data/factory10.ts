@@ -225,7 +225,7 @@ export const HYSTERIO: ArcDef = {
       element: { element: 'fire', power: 25 },
       pulse: { kind: 'time', ms: 8000 },
       // Dauerschnitt [FEST, 9.12.2026]: durch alle Gegner bis zum Arenarand
-      ability: { kind: 'beam', durationMs: 3000, tickMs: 500, damage: dmg(40), width: 400, toArenaEdge: true },
+      ability: { kind: 'beam', durationMs: 3000, tickMs: 500, damage: dmg(40), width: 400, length: 16000 }, // Länge 16 Felder (13.12.2026, ersetzt „bis zum Arenarand“)
     },
     variant: {
       id: 'plasmabrenner',

@@ -1306,7 +1306,7 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
         }
         const a = w.ability;
         if (a.kind === 'beam') {
-          const range = a.toArenaEdge ? 100_000 : w.range;
+          const range = a.length;
           lineHits(b, u, u.channel.dirX, u.channel.dirY, range, a.width, a.damage, false, 0, hits, cutOpenFx(u));
           u.channel.nextTickMs += a.tickMs;
         } else if (a.kind === 'fanBeam') {

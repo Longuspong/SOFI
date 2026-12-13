@@ -31,13 +31,13 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 
 | Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
 |---|---|---|---|---|---|---|
-| **Baobab** | Bastion | Frontliner | Blattschild (Variante: Dornenschild) | Energie | Timepuls 10 s | Wurzeln schlagen (Provokation, Blockhaltung, 50 % Schaden speichern → Omnireparatur; Variante: gespeicherten Schaden zurückwerfen) |
-| **Tendril** | Warden | Frontliner | Rankenhaken (Variante: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
-| **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (Variante: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
-| **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (Variante: Erdungsstab, Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
-| **Chlora** | Sustainer | Support | Samenschleuder (Variante: Kapselwerfer) | kinetisch | Timepuls 5 s | Aussaat (Regeneration in der Fläche; Variante: Aufplatzen, Burst-Heilung in der Fläche) |
-| **Bloom** | Enhancer | Support | Pollenwerfer (Variante: Knollenmörser) | kinetisch | Timepuls 10 s | Verwelken (Schaden + −50 % Puls am Ziel; Variante: Pulsieren, Team +50 % Puls und +50 % Power) |
-| **Distolio** | Suppressor | Support | Saugdorn (Variante: Sporenwolke) | Energie | Attackpuls 5 (Variante Timepuls 8 s) | Befall (EMP am Einzelziel; Variante: Mehltau, Buffs entfernen in der Fläche) |
+| **Baobab** | Bastion | Frontliner | Dornenschild (verworfen: Blattschild) | Energie | Timepuls 10 s | Wurzeln schlagen (Provokation, Blockhaltung, 50 % Schaden speichern → Omnireparatur; Variante: gespeicherten Schaden zurückwerfen) |
+| **Tendril** | Warden | Frontliner | Rankenhaken (verworfen: Dornenpeitsche) | kinetisch | Attackpuls 4 | Einholen (Pull + Provokation; Variante: Verwundbar in 3 Feldern) |
+| **Zenith** | Heliostat | DPS | Sonnenstrahl (Feuer) (verworfen: Brennglas) | Energie | Timepuls 10 s | Brennpunkt (sofort voll aufgeheizt; Variante: Sonnenschlag entlädt das Aufheizen) |
+| **Flare** | Conduit | DPS | Lichtbogenwerfer (Elektro) (verworfen: Erdungsstab, Terra) | Energie | Attackpuls 4 | Sonnenkette (springender Blitz, Elektro; Variante: Terra) |
+| **Chlora** | Sustainer | Support | Samenschleuder (verworfen: Kapselwerfer) | kinetisch | Timepuls 5 s | Aussaat (Regeneration in der Fläche; Variante: Aufplatzen, Burst-Heilung in der Fläche) |
+| **Bloom** | Enhancer | Support | Knollenmörser (verworfen: Pollenwerfer) | kinetisch | Timepuls 10 s | Verwelken (Schaden + −50 % Puls am Ziel; Variante: Pulsieren, Team +50 % Puls und +50 % Power) |
+| **Distolio** | Suppressor | Support | Saugdorn (verworfen: Sporenwolke) | Energie | Attackpuls 5 (Variante Timepuls 8 s) | Befall (EMP am Einzelziel; Variante: Mehltau, Buffs entfernen in der Fläche) |
 
 **Mischung:** 4 Energie, 2 kinetisch. Solaris spielt damit gegen Rüstung (Heavy) stark, gegen hohe Schilde schwächer (Matrix 4.1). Kinetik bei Tendril und Bloom sorgt dafür, dass Schilde nicht alles abfangen.
 
@@ -60,11 +60,11 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 
 **ARC-Passive „Wurzelnetz“ [FEST, 9.12.2026, Nutzer]:** **Während seiner Waffenfähigkeit** (Wurzeln schlagen bzw. Dornenschild) werden alle **normalen Angriffe** auf Verbündete im Radius **3 Felder** auf Baobab **umgeleitet**. Sie treffen ihn gegen **seine** Abwehr (Rüstung, Schild), als hätte man ihn direkt angegriffen.
 
-**Signaturwaffe „Blattschild“** (bis 9.12.2026 „Schildstoß“)
+**Signaturwaffe „Dornenschild“** (feste Waffe, Waffenwahl 13.12.2026; Werte wie beim verworfenen Blattschild, bis 9.12.2026 „Schildstoß“)
 - Energie · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
 - Puls: **Timepuls 10 s** [9.12.2026, vorher 9 s]; läuft wie bei allen ARCs erst **nach dem Ende der Fähigkeit** wieder an (5.2).
-- Fähigkeit **Wurzeln schlagen [FEST, 9.12.2026]:** **provoziert Gegner im Radius 1,5** für die ganze Dauer der Fähigkeit; Baobab geht in **Blockhaltung**: kann **nicht gezogen oder gestoßen** werden und **greift nicht an**. Er **speichert 50 %** des Schadens, den er währenddessen erleidet, und repariert sich nach Ablauf um diesen Wert als **Omnireparatur**. Die alten Effekte (Schutzwall 50 %, 25 % Schadensreduktion) entfallen. Dauer Platzhalter (bisher 4 s).
-- **Waffenvariante „Dornenschild“ [FEST, 9.12.2026]:** Fähigkeit ebenfalls mit **Provokation im Radius 1,5**; gleiche **Blockhaltung**; **jeder Angreifer** bekommt am Ende **50 % des Schadens zurück, den er Baobab zugefügt hat**, umgeleitete Angriffe eingeschlossen. Keine Selbstreparatur.
+- *Verworfene Waffe „Blattschild“* – Fähigkeit **Wurzeln schlagen [FEST, 9.12.2026]:** **provoziert Gegner im Radius 1,5** für die ganze Dauer der Fähigkeit; Baobab geht in **Blockhaltung**: kann **nicht gezogen oder gestoßen** werden und **greift nicht an**. Er **speichert 50 %** des Schadens, den er währenddessen erleidet, und repariert sich nach Ablauf um diesen Wert als **Omnireparatur**. Die alten Effekte (Schutzwall 50 %, 25 % Schadensreduktion) entfallen. Dauer Platzhalter (bisher 4 s).
+- **Dornenschild (feste Waffe) [FEST, 9.12.2026]:** Fähigkeit ebenfalls mit **Provokation im Radius 1,5**; gleiche **Blockhaltung**; **jeder Angreifer** bekommt am Ende **50 % des Schadens zurück, den er Baobab zugefügt hat**, umgeleitete Angriffe eingeschlossen. Keine Selbstreparatur.
 - Modul: Schildplatte mit Emitter am Arm; beim Schlag blitzt die Platte auf.
 - Rolle: **der ultimative Backline-Schützer** (Nutzer).
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Baobab“, Gruppe ARC-Modelle) – sehr breit, Stammrumpf mit Rindenplatten, Wurzelfüße, Blätterkrone als Schulterschirm; Blattschild am linken Arm (Timepuls als 9 Randsegmente); Schutzwall als Linien zu den Verbündeten; Wurzeln schlagen mit Wurzeln, gesenkter Krone und Schildhülle.
@@ -93,7 +93,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - Puls: **Attackpuls 4**
 - Fähigkeit **Einholen:** zieht den gefährlichsten gegnerischen Nahkämpfer (sonst den gefährlichsten Gegner, z. B. einen Fernkämpfer aus der Backline) bis zu 3 Felder zu sich heran (Pull) und **provoziert ihn 3 s**. Er greift den Warden an → Bindung greift für den Partner.
 - Modul: lange Ranke mit Hakenspitze am Arm.
-- **Waffenvariante „Dornenpeitsche“ [FEST, 9.12.2026, Nutzer]:** Fähigkeit trifft **alle Gegner in 3 Feldern** und legt **Verwundbar** an; kein Ziehen, **keine Provokation**. Passt zum Tentakel-Look. Wahl: **Heranholen und Binden** (Rankenhaken) **oder Flächen-Markieren** (Dornenpeitsche).
+- **Verworfene Waffe „Dornenpeitsche“ [FEST, 9.12.2026, Nutzer]:** Fähigkeit trifft **alle Gegner in 3 Feldern** und legt **Verwundbar** an; kein Ziehen, **keine Provokation**. Passt zum Tentakel-Look. Wahl: **Heranholen und Binden** (Rankenhaken) **oder Flächen-Markieren** (Dornenpeitsche).
 - **ARC-Passive Festhalten [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Gegner, den Tendril mit einer **Fähigkeit** trifft (Einholen oder Dornenpeitsche), sammelt **3 s lang keinen Puls** (Attack- und Combatpuls zählen nicht, Timepuls steht still). Antwort auf Fernkampf- und Fähigkeiten-Squads. Abgrenzung zum Disruptor (Puls-Störung zieht Fortschritt ab; Festhalten hält ihn nur an) **geklärt** (S9, 11.12.2026): reicht. Zusammenspiel mit Kurzschluss und Verwelken: game-design 5.4 „Puls-Effekte auf Gegner“. Mit der Dornenpeitsche (alle Gegner in 3 Feldern, ca. 37 % Stillstand bei Fähigkeit alle ~8 s) **bleibt es bei 3 s**; im Kampfsimulator gegen Fähigkeiten-Squads prüfen. Fallback, falls zu stark: halbe Dauer (1,5 s) mit der Dornenpeitsche (Entscheidung Nutzer).
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Tendril“) – schlank, lang, gebogene Haltung, Rankenbündel im Köcher am Rücken; Rankenhaken am rechten Arm fliegt an der Ranke zum Ziel; Einholen zieht den hinteren Gegner heran und zeigt die Provokation als Marke; Bindung als Linie zum Partner.
 
@@ -123,7 +123,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - Fähigkeit **Brennpunkt:** sofort voll aufgeheizt (+40 %) und 3 s lang +50 % Attackspeed (≈ 79/s in diesem Fenster).
 - Modul: Linsenkanone mit großer Sammellinse vorn.
 - **ARC-Passive „Glutkern“ [FEST, 9.12.2026, Nutzer]:** Solange Zenith **voll aufgeheizt** ist (+40 %), legen seine Treffer **doppelte Feuer-Belastung** an (Synergie mit Flare).
-- **Waffenvariante „Brennglas“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** langsamer, schwerer Normalangriff; das Aufheizen bleibt beim **Zielwechsel erhalten**, bis es entladen wird. Fähigkeit **Sonnenschlag:** verbraucht das ganze Aufheizen für einen schweren Strahl (z. B. bis ca. ×3 bei +40 %) auf das Ziel mit der **wenigsten Integrität** in Reichweite; danach Aufheizen 0. Lädt am Tank auf, entlädt auf die Backline; mit Glutkern meist sofort Burnout.
+- **Verworfene Waffe „Brennglas“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** langsamer, schwerer Normalangriff; das Aufheizen bleibt beim **Zielwechsel erhalten**, bis es entladen wird. Fähigkeit **Sonnenschlag:** verbraucht das ganze Aufheizen für einen schweren Strahl (z. B. bis ca. ×3 bei +40 %) auf das Ziel mit der **wenigsten Integrität** in Reichweite; danach Aufheizen 0. Lädt am Tank auf, entlädt auf die Backline; mit Glutkern meist sofort Burnout.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Zenith“) – Kollektorscheibe mit 8 Spiegelblättern, je 5 % Aufheizen glüht ein Blatt mehr (hell → Gelb → Feuerrot), Spulen, Linse und Brustkern glühen mit; Timepuls als 10 Bogensegmente auf dem Scheibenrand; Brennpunkt bündelt die Blätter und feuert 3 s einen dicken Strahl. Beide Arme greifen per IK an die Kanone.
 
 **Stärke:** Frontliner und lange Duelle; Feuer liefert Status für Flare. **Schwäche:** erzwungener Zielwechsel (Provokation, Bastion, sterbende Ziele); Rüstung wirkt bei Energie nur über die Matrix.
@@ -153,7 +153,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - Fähigkeit **Sonnenkette:** Blitz mit 80 Schaden, springt 2-mal (+1 je Gegner mit Statuseffekt, max. +3), Sprungweite 2 Felder, jedes Ziel nur einmal.
 - Modul: Emitter mit Spule; Blitze sichtbar als Linie zwischen den Zielen.
 - **ARC-Passive „Aufladung“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Treffer seiner **Fähigkeit** legt **zusätzlich 40 Elementarbelastung** an (Element der Waffe). Die Kette frisst sich so Stück für Stück durch die Reihen und löst Status aus; jeder neue Status verlängert über die Leitung die nächste Kette.
-- **Waffenvariante „Erdungsstab“ [FEST, 9.12.2026, Nutzer]:** wie der Lichtbogenwerfer, aber **Element Terra**: die Fähigkeit legt dem **ersten** Ziel **100 Terra-Belastung** an (= 1 Terra-Stapel), **Attackpuls 4**. Damit trägt **Flare Terra** (offene Frage aus game-design 5.4 beantwortet). Mit der geplanten Erschütterung (½ Feld Stoß) eine Quelle für Kingx' Anspringen.
+- **Verworfene Waffe „Erdungsstab“ [FEST, 9.12.2026, Nutzer]:** wie der Lichtbogenwerfer, aber **Element Terra**: die Fähigkeit legt dem **ersten** Ziel **100 Terra-Belastung** an (= 1 Terra-Stapel), **Attackpuls 4**. Damit trägt **Flare Terra** (offene Frage aus game-design 5.4 beantwortet). Mit der geplanten Erschütterung (½ Feld Stoß) eine Quelle für Kingx' Anspringen.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Flare“) – leicht, Spulenkranz auf den Schultern lädt sichtbar mit dem Timepuls; Lichtbogenwerfer als Einhandmodul (7 Spulen-Segmente); Sonnenkette springt als Blitzlinie, Regler „Gegner mit Status“ verlängert die Kette.
 
 **Stärke:** viele Gegner, mit Zeniths Feuer zusammen. **Schwäche:** wenige starke Einheiten, Bulwark; ohne Status nur kurze Ketten.
@@ -184,7 +184,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - kinetisch · Reichweite 2 · übrige Werte offen (Nutzer)
 - Fähigkeit **Aussaat:** Samen landen im Umkreis, keimen und geben **Regeneration in der Fläche**, Leben über Zeit für Verbündete im Umkreis; **viel Reparatur** insgesamt.
 
-**Waffenvariante „Kapselwerfer“** [Name FEST, 10.12.2026]
+**Verworfene Waffe „Kapselwerfer“** [Name FEST, 10.12.2026]
 - kinetisch · Reichweite 2
 - Fähigkeit **Aufplatzen:** eine Samenkapsel schlägt ein und platzt; **Burst-Heilung in der Fläche**, sofort; insgesamt **etwas weniger** als die Regeneration (relativ).
 
@@ -210,16 +210,17 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 | Tempo | 110 | 120 | 130 |
 | Rüstung | 30 | 20 | 5 |
 
-**Signaturwaffe „Pollenwerfer“** [bleibt, 10.12.2026]
-- kinetisch · Bolzen · Reichweite 3 · Attackspeed 120 · 25 Schaden (= 30/s)
+**Signaturwaffe „Knollenmörser“** (feste Waffe, Waffenwahl 13.12.2026) [FEST, 10.12.2026, Nutzer]
+- kinetisch · Mörser · Reichweite 3 · Attackspeed 60 · 35 Schaden (Werte Platzhalter aus dem Code)
+- Puls: **Timepuls 10 s**
+- Fähigkeit **Pulsieren:** schlägt auf den Boden; **Verbündete im Radius 5** erhalten **50 % Puls** und **5 s lang +50 % Power**. Wirkt auf alle Verbündeten im **Radius 5 Felder**, **nicht auf Bloom selbst**; Bloom erhält nur den Teamgeist-Anteil (**25 % Puls, +25 % Power**). +50 % Power wird zum Power-Faktor **addiert** (×1,0 → ×1,5) (11.12.2026).
+
+**Verworfene Waffe „Pollenwerfer“** (Waffenwahl 13.12.2026)
+- Werte: kinetisch, Bolzen, Reichweite 3 · Attackspeed 120 · 25 Schaden (= 30/s)
 - Puls: **Timepuls 10 s** (vorher Attackpuls 6)
 - Fähigkeit **Verwelken [FEST, 10.12.2026, Nutzer]:** Schaden an **einem einzelnen Gegner** und nimmt ihm **50 % seines Pulses** (bei Attackpuls: Segmente, **aufgerundet**; bei Timepuls/Combatpuls: 50 % des Fortschritts). Ersetzt Erblühen. **Legt zusätzlich 4 s Reparaturblockade an** [FEST, 11.12.2026, Nutzer].
 - Modul: kurzer Werfer mit Kapselmagazin.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Bloom“) – rundlich, Blütenkelch auf dem Rücken öffnet sich über die 6 s; Pollenwerfer mit Kapselmagazin schießt im Bogen; Puls-Ladung als Welle im Radius 3 (Bodenring).
-
-**Waffenvariante „Knollenmörser“ [FEST, 10.12.2026, Nutzer]**
-- Puls: **Timepuls 10 s**; übrige Werte offen
-- Fähigkeit **Pulsieren:** schlägt auf den Boden; **Verbündete im Radius 5** erhalten **50 % Puls** und **5 s lang +50 % Power**. Wirkt auf alle Verbündeten im **Radius 5 Felder**, **nicht auf Bloom selbst**; Bloom erhält nur den Teamgeist-Anteil (**25 % Puls, +25 % Power**). +50 % Power wird zum Power-Faktor **addiert** (×1,0 → ×1,5) (11.12.2026).
 
 **Stärke:** Squads mit starken Fähigkeiten (Flare, Zenith, Baobab). **Schwäche:** Disruptor, Squads mit wenigen Fähigkeiten, Flächenschaden (Squad muss dicht stehen).
 
@@ -238,7 +239,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 **Signaturwaffe „Saugdorn“** – Energie · Reichweite 3 · **Attackpuls 5**
 - Fähigkeit **Befall:** Einzelziel, **EMP** (Schild aus, keine Schildgabe).
 
-**Waffenvariante „Sporenwolke“** – Energie · **Timepuls 8 s**
+**Verworfene Waffe „Sporenwolke“** – Energie · **Timepuls 8 s**
 - Fähigkeit **Mehltau:** Fläche **Radius 2**, **Buffs entfernen** bei allen Gegnern darin: einmalig alle zeitlich begrenzten Buffs weg; Auren, ARC-/Typ-Passiven und Schild bleiben (Regel: game-design 6, Typ Suppressor).
 
 Puls, Fähigkeitsname, Buff-Regel, Distelknospe-Details, Verhalten, Grundwerte und Modell entschieden (11.12.2026, Nutzer). Offen: Schadens- und Dauerwerte (Excel, Nutzer).

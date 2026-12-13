@@ -79,7 +79,7 @@ const ENCOUNTER_INFO: Record<Encounter, string> = {
   gemenge: 'Beide Seiten abwechselnd in Tortenstücken – sofort Nahkontakt.',
 };
 const SHAPE_NAMES: Record<ArenaShape, string> = { rect: 'Rechteck', circle: 'Kreis', hex: 'Sechseck' };
-const WEAPONS: [WeaponPick, string][] = [['signature', 'Signatur'], ['variant', 'Variante'], ['mixed', 'Gemischt']];
+const WEAPONS: [WeaponPick, string][] = [['signature', 'Feste Waffe'], ['variant', 'Verworfene (Vergleich)'], ['mixed', 'Gemischt']];
 
 function team(presetId: string, count: number, weapon: WeaponPick, wearPm: number): Placement[] {
   const ids = presetById(presetId).arcs.slice(0, Math.max(1, Math.min(5, count)));

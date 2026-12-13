@@ -1,4 +1,29 @@
-# Waffenwahl: eine Waffe je ARC [VORSCHLAG, 13.12.2026, wartet auf Zustimmung des Nutzers]
+# Waffenwahl: eine Waffe je ARC [FEST, 13.12.2026, Nutzer]
+
+**Entschieden:** alle Empfehlungen angenommen **außer Molok: Molok behält den Stanzhammer** („das Zurückdrängen ist genau das, was ich unter einem bedrängenden Molok verstehe“). Flare ohne Terra ist kein Verlust (wird anders geregelt). Hysterios **Dauerschnitt: Länge 16 Felder** (Arena 16). Die Fähigkeiten der verworfenen Waffen stehen für die **Keynodes** zur Debatte.
+
+| ARC | feste Waffe |
+|---|---|
+| Molok | **Stanzhammer** |
+| Kingx | Trennschleifer |
+| Kaliber | Bolzengewehr |
+| Hysterio | Schneidlaser (Dauerschnitt 16 Felder) |
+| Trombus | Photonenpistole |
+| Rotor | Schwungrad |
+| Saboto | Sperrnieter |
+| Baobab | Dornenschild |
+| Tendril | Rankenhaken |
+| Zenith | Sonnenstrahl |
+| Flare | Lichtbogenwerfer |
+| Chlora | Samenschleuder |
+| Bloom | Knollenmörser |
+| Distolio | Saugdorn |
+
+Im Code (13.12.2026): die feste Waffe ist `weapons.signature` (bei Baobab und Bloom getauscht), `weapons.variant` ist die verworfene Waffe (nur Simulator-Vergleich und Keynode-Material). Waffenwahl und Freischalten im Hangar entfallen (Spielstand v5). Offen: Bloom-Modell trägt noch den Pollenwerfer; Rotor und Chlora haben noch veraltete Modell-Waffen.
+
+---
+
+*Ursprünglicher Vorschlag mit Pro und Contra:*
 
 Hintergrund: Jeder ARC behält **eine** Waffe, die andere fliegt raus (`entscheidungen.md`, 12./13.12.2026; Skilltree statt Waffenvarianten ab Akt 2). Nach Zustimmung des Nutzers kommt die Waffe **fest an den ARC** (Werteblätter, Code).
 
@@ -15,7 +40,7 @@ Was wegfällt, kann später als **Keynode** im Skilltree zurückkommen (Upgrade 
 
 | ARC | Waffe A | Waffe B | Empfehlung |
 |---|---|---|---|
-| **Molok** | **Stanzhammer**: Einzelschlag + Stoß 1–1,5 Felder | **Abrissbirne**: Schaden rundum + Provokation | **Abrissbirne** |
+| **Molok** | **Stanzhammer**: Einzelschlag + Stoß 1–1,5 Felder | **Abrissbirne**: Schaden rundum + Provokation | Abrissbirne → **Nutzer: Stanzhammer** |
 | **Kingx** | **Trennschleifer**: Drehangriff (Serie je Ziel), Selbstschaden, Sustain über Kill-Beteiligung | **Poliermaschine**: Rundumschlag mit Verwundbar, wenig Schaden, Reparatur je getroffenem Gegner | **Trennschleifer** |
 | **Kaliber** | **Bolzengewehr**: schwerer Einzelschuss, Präzisionsschuss (Volltreffer), Durchdringung | **Repetiergewehr**: schneller, Streufeuer auf jedes Ziel in Reichweite (je ein Volltreffer) | **Bolzengewehr** |
 | **Hysterio** | **Schneidlaser**: Linie Reichweite 5, Dauerschnitt durch alle | **Plasmabrenner**: Kegel Reichweite 3, Brennfächer | **Schneidlaser** |
