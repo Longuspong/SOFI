@@ -48,7 +48,8 @@ export interface EncounterTable {
 }
 
 /**
- * Tabellen je Areal-ID. Stand 13.12.2026: die bisherigen Vorräte (alle Gewicht 1), noch ohne Regeln.
+ * Tabellen je Areal-ID. Stand 13.12.2026: die Solaris-Areale mit den bisherigen Vorräten (alle Gewicht 1), noch ohne
+ * Regeln; die Absturzstelle mit F10-ARCs und den Rotor-Regeln als Beispiel.
  * Regeln und Gewichte sind Inhalte [ENTWURF]: bitte hier pflegen und in docs/entscheidungen.md begründen.
  */
 export const ENCOUNTERS: Record<string, EncounterTable> = {
@@ -63,6 +64,19 @@ export const ENCOUNTERS: Record<string, EncounterTable> = {
   'sol-3': {
     base: { 'sol-baobab': 1, 'sol-tendril': 1, 'sol-zenith': 1, 'sol-flare': 1, 'sol-chlora': 1, 'sol-bloom': 1 },
     rules: [],
+  },
+  // Exploration Absturzstelle (story.md 7b, 11.12.2026): die übrigen Factory-10-ARCs des Frachters laufen hier wild
+  // herum, alle F10-ARCs inkl. Rotor. Gewichte und Regeln [PH, 13.12.2026], Beispiele des Nutzers.
+  'f10-crash': {
+    base: {
+      'f10-molok': 3, 'f10-kingx': 3, 'f10-kaliber': 3, 'f10-hysterio': 3, 'f10-trombus': 3, 'f10-rotor': 1, 'f10-saboto': 3,
+      // „hauptsächlich F10“: wenige Solaris aus der Umgebung
+      'sol-tendril': 1, 'sol-chlora': 1,
+    },
+    rules: [
+      { id: 'rotor-schrott', note: 'Rotor liebt Motoren: man findet ihn fast immer bei Schrotthaufen', where: { near: [{ kind: 'scrap', within: 14 }] }, weights: { 'f10-rotor': 12 } },
+      { id: 'rotor-schrottsenke', note: 'Rotor liebt Motoren: in der Schrottsenke liegen die meisten Trümmer', where: { sections: ['X'] }, weights: { 'f10-rotor': 4 } },
+    ],
   },
 };
 

@@ -22,7 +22,8 @@ import {
   unlockVariant,
   variantUnlockCost,
 } from '../meta/economy';
-import { arealSeed, arealsOf, coreId, FACTIONS, FIGHT_MAX, generateAreal, packSizeInfo, type ArealDef } from '../meta/world';
+import { arealPool, arealSeed, coreId, FACTIONS, FIGHT_MAX, generateAreal, packSizeInfo, type ArealDef } from '../meta/world';
+import { arealOpen, lockedReason } from '../meta/act';
 
 /** Rudelgrößen eines Areals, damit man das Einsatz-Aufgebot darauf abstimmen kann. */
 function sizeText(a: ArealDef): string {
@@ -39,8 +40,7 @@ import { exportSave, game, importSave, resetGame, save } from './store';
 
 export type Tab = 'map' | 'squad' | 'collection' | 'storage' | 'ship' | 'settings';
 let tab: Tab = 'map';
-let mapView: 'stars' | 'faction' | 'story' = 'stars';
-let faction: Faction = 'solaris';
+let mapView: 'stars' | 'story' = 'stars';
 let shipAt: Faction = 'factory10';
 let pickedUid: number | null = null;
 let lastTab: Tab | null = null;
@@ -49,6 +49,8 @@ let lastTab: Tab | null = null;
 export const hooks = {
   enterAreal: (_def: ArealDef) => {},
   simFight: (_f: SimFight) => {},
+  /** Akt-Karte eines Planeten öffnen (bisher nur Solaria, Akt 1). */
+  openActMap: () => {},
 };
 
 export function showMenu(t: Tab = tab): void {
@@ -111,7 +113,6 @@ const clsChip = (arcId: string) => {
 
 function mapTab(s: GameState): Node[] {
   if (mapView === 'story') return storyView(s);
-  if (mapView === 'faction') return arealMenu(s);
   const map = h('div', { id: 'starmap' });
   let seed = 7;
   for (let i = 0; i < 60; i++) {
@@ -141,16 +142,12 @@ function mapTab(s: GameState): Node[] {
               toast(`${f.name}: ${f.note}`);
               return;
             }
-            faction = f.id;
-            window.setTimeout(() => {
-              mapView = 'faction';
-              render();
-            }, 1250);
+            window.setTimeout(() => hooks.openActMap(), 1250);
           },
         },
         h('span', { class: 'planet', style: `background:${color}` }),
         h('b', {}, f.name),
-        h('span', { class: 'muted', style: 'font-size:12px' }, f.playable ? 'Areale' : 'gesperrt'),
+        h('span', { class: 'muted', style: 'font-size:12px' }, f.playable ? 'Akt-Karte' : 'gesperrt'),
       ),
     );
   }
@@ -167,47 +164,43 @@ function card(title: string, sub: string | Node, ...right: Node[]): HTMLElement 
   return h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, title), h('div', { class: 'sub' }, sub)), ...right);
 }
 
-function arealMenu(s: GameState): Node[] {
-  const info = FACTIONS.find((f) => f.id === faction)!;
-  const unlocked = s.unlocked[faction] ?? 0;
-  const list = arealsOf(faction).map((a, i) => {
-    const p = s.areals[a.id];
-    const open = i < unlocked;
-    const m = generateAreal(a, arealSeed(s, a));
-    const packIds = m.nodes.filter((n) => n.kind === 'pack').map((n) => n.id);
-    const cleared = packIds.filter((id) => p?.cleared.includes(id)).length;
-    const done = !!p?.cleared.includes(coreId(m));
-    const inMission = s.mission?.arealId === a.id;
-    const right: Node[] = [];
-    if (open) right.push(h('button', { class: 'primary', onclick: () => hooks.enterAreal(a) }, inMission ? 'Fortsetzen' : 'Einsatz'));
-    if (open && done)
-      right.push(
-        h('button', {
-          class: 'small',
-          onclick: () => {
-            s.areals[a.id] = { run: (p?.run ?? 0) + 1, cleared: [], collected: [], freed: p?.freed };
-            if (s.mission?.arealId === a.id) endMission(s);
-            save();
-            toast(`${a.name}: neues Terrain erkundet`);
-            render();
-          },
-        }, 'Neu erkunden'),
-      );
-    const el = card(
-      `${i + 1}. ${a.name}`,
-      open
-        ? `Rudel besiegt ${cleared}/${packIds.length} · ${sizeText(a)}${done ? ' · Kern befreit' : ''}${inMission ? ' · Einsatz läuft' : ''}`
-        : 'gesperrt – Kern des vorherigen Areals befreien',
-      ...right,
+/**
+ * Karte eines Exploration-Areals (Akt-Karte): Stand, Rudelgrößen, Einsatz bzw. Fortsetzen, Neu erkunden.
+ * refresh: nach „Neu erkunden“ die Ansicht neu aufbauen.
+ */
+export function arealCard(s: GameState, a: ArealDef, refresh: () => void): HTMLElement {
+  const p = s.areals[a.id];
+  const open = arealOpen(s, a);
+  const m = generateAreal(a, arealSeed(s, a));
+  const packIds = m.nodes.filter((n) => n.kind === 'pack').map((n) => n.id);
+  const cleared = packIds.filter((id) => p?.cleared.includes(id)).length;
+  const done = !!p?.cleared.includes(coreId(m));
+  const inMission = s.mission?.arealId === a.id;
+  const right: Node[] = [];
+  if (open) right.push(h('button', { class: 'primary', onclick: () => (closeModal(), hooks.enterAreal(a)) }, inMission ? 'Fortsetzen' : 'Einsatz'));
+  if (open && done)
+    right.push(
+      h('button', {
+        class: 'small',
+        onclick: () => {
+          s.areals[a.id] = { run: (p?.run ?? 0) + 1, cleared: [], collected: [], freed: p?.freed };
+          if (s.mission?.arealId === a.id) endMission(s);
+          save();
+          toast(`${a.name}: neues Terrain erkundet`);
+          refresh();
+        },
+      }, 'Neu erkunden'),
     );
-    if (!open) el.classList.add('locked');
-    return el;
-  });
-  return [
-    h('div', { class: 'row' }, h('button', { onclick: () => ((mapView = 'stars'), render()) }, '← Sternkarte'), h('h2', { style: 'margin:0' }, info.name)),
-    h('p', { class: 'muted' }, info.note),
-    h('div', { class: 'list' }, ...list),
-  ];
+  const pool = arealPool(a).map((id) => arcById(id).name).join(', ');
+  const el = card(
+    a.name,
+    open
+      ? `Rudel besiegt ${cleared}/${packIds.length} · ${sizeText(a)}${p?.freed ? ' · Kern befreit' : ''}${inMission ? ' · Einsatz läuft' : ''} · ARCs: ${pool}`
+      : lockedReason(a),
+    ...right,
+  );
+  if (!open) el.classList.add('locked');
+  return el;
 }
 
 // Story-Menü: Inhalt ist Platzhalter (Story noch nicht geschrieben).

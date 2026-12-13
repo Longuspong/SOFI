@@ -48,13 +48,15 @@ export const SECTION_NAMES: Record<SectionKey, string> = {
   S: 'Sonnenfeld',
 };
 export type CoreType = 'baumkrone' | 'wrackfeld' | 'kristallsenke';
-export type IslandLayoutKey = 'lichtung' | 'wurzelhain' | 'sonnenfeld';
+export type IslandLayoutKey = 'lichtung' | 'wurzelhain' | 'sonnenfeld' | 'absturzstelle';
 
 /** Vorrat der Abschnitte je Ring (Rand, Mitte, Tiefe) und Kern-Typ je Areal (3.1). */
 export const ISLAND_LAYOUTS: Record<IslandLayoutKey, { name: string; pools: SectionKey[][]; core: CoreType }> = {
   lichtung: { name: 'Lichtung', pools: [['L', 'L', 'F', 'X', 'R', 'L', 'F'], ['L', 'F', 'R', 'W', 'S'], ['W', 'S', 'R']], core: 'baumkrone' },
   wurzelhain: { name: 'Wurzelhain', pools: [['L', 'F', 'X', 'R', 'W'], ['W', 'W', 'R', 'F', 'S'], ['W', 'W', 'S', 'R']], core: 'wrackfeld' },
   sonnenfeld: { name: 'Sonnenfeld', pools: [['L', 'S', 'X', 'R', 'F'], ['S', 'S', 'R', 'W'], ['S', 'S', 'W', 'R']], core: 'kristallsenke' },
+  // Absturzstelle (story.md 7b): viel Schrottsenke (Trümmer des Frachters); Kern vorerst Wrackfeld [PH, 13.12.2026]
+  absturzstelle: { name: 'Absturzstelle', pools: [['X', 'X', 'L', 'R', 'F'], ['X', 'R', 'L', 'W'], ['X', 'R', 'W']], core: 'wrackfeld' },
 };
 
 /** Inselradius (Welt-Einheiten, PH). Das Mutterschiff ist im Terrain etwa 10 lang. */

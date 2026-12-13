@@ -31,7 +31,7 @@ export const TERRAIN = {
 const GROUND = { L: TERRAIN.moss, F: TERRAIN.grass, X: TERRAIN.scrap, R: TERRAIN.rock, W: TERRAIN.grove, S: TERRAIN.glowfield };
 export const SECTIONS = Object.fromEntries(Object.entries(SECTION_NAMES).map(([k, name]) => [k, { name, ground: GROUND[k] }]));
 /* Areale der Vorschau: Plan aus island.ts, dazu Rudelgrößen je Zone (nur Vorschau) */
-const PREVIEW_SIZES = { lichtung: [[1, 1], [1, 2], [2, 3], 3], wurzelhain: [[1, 2], [2, 3], [3, 4], 4], sonnenfeld: [[2, 3], [3, 4], [4, 5], 5] };
+const PREVIEW_SIZES = { lichtung: [[1, 1], [1, 2], [2, 3], 3], wurzelhain: [[1, 2], [2, 3], [3, 4], 4], sonnenfeld: [[2, 3], [3, 4], [4, 5], 5], absturzstelle: [[1, 2], [1, 2], [2, 3], 3] };
 export const AREALE = Object.fromEntries(Object.entries(ISLAND_LAYOUTS).map(([k, v]) => [k, { ...v, sizes: PREVIEW_SIZES[k] }]));
 const SOL_ARCS = ['sol-baobab', 'sol-tendril', 'sol-flare', 'sol-chlora', 'sol-bloom', 'sol-zenith', 'sol-distolio'];
 export { rng, noise2 };

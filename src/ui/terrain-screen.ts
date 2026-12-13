@@ -348,7 +348,7 @@ function fight(n: PackNode): void {
             s.hangar++;
             hangarUp = true;
           }
-          const list = arealsOf(def.faction);
+          const list = arealsOf(def.faction).filter((a) => a.unlock === 'chain');
           const idx = list.indexOf(def);
           const cur = s.unlocked[def.faction] ?? 1;
           if (idx + 1 < list.length && cur < idx + 2) {

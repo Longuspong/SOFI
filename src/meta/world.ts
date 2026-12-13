@@ -40,6 +40,11 @@ export interface ArealDef {
   terrain: TerrainKind;
   /** Insel-Bauplan: Abschnitte und Kern-Typ (game-design 3.1, 11.12.2026). */
   layout: IslandLayoutKey;
+  /**
+   * Freischaltung: 'chain' = nach dem Kern des vorherigen Areals derselben Fraktion,
+   * 'outpost' = sobald die Story den Außenposten erreicht hat (Exploration Absturzstelle, story.md 7b).
+   */
+  unlock: 'chain' | 'outpost';
   /** Welche ARCs wo vorkommen (3.1): Grundgewichte und Ortsregeln, gepflegt in src/data/encounters.ts. */
   encounters: EncounterTable;
   /**
@@ -63,6 +68,7 @@ export const AREALS: ArealDef[] = [
     name: 'Lichtung',
     terrain: 'meadow',
     layout: 'lichtung',
+    unlock: 'chain',
     encounters: ENCOUNTERS['sol-1']!,
     sizeWeights: [4, 4, 2, 0, 0],
     coreSize: 3,
@@ -74,6 +80,7 @@ export const AREALS: ArealDef[] = [
     name: 'Wurzelhain',
     terrain: 'grove',
     layout: 'wurzelhain',
+    unlock: 'chain',
     encounters: ENCOUNTERS['sol-2']!,
     sizeWeights: [0, 3, 4, 2, 0],
     coreSize: 4,
@@ -85,10 +92,25 @@ export const AREALS: ArealDef[] = [
     name: 'Sonnenfeld',
     terrain: 'dunes',
     layout: 'sonnenfeld',
+    unlock: 'chain',
     encounters: ENCOUNTERS['sol-3']!,
     sizeWeights: [0, 0, 2, 4, 3],
     coreSize: 5,
     wear: [30, 15, 5],
+  },
+  {
+    // Exploration Absturzstelle (story.md 7b): F10-ARCs des Frachters, fangbar ab dem Außenposten.
+    // Fraktion Factory 10: Beute und Caches wie bei F10. Größen, Verschleiß und Kern [PH, 13.12.2026].
+    id: 'f10-crash',
+    faction: 'factory10',
+    name: 'Absturzstelle',
+    terrain: 'meadow',
+    layout: 'absturzstelle',
+    unlock: 'outpost',
+    encounters: ENCOUNTERS['f10-crash']!,
+    sizeWeights: [4, 4, 2, 0, 0],
+    coreSize: 3,
+    wear: [50, 35, 20],
   },
 ];
 

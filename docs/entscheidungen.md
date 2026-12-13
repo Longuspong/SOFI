@@ -319,3 +319,16 @@ Nutzer: Begegnungen sollen später anpassbar sein, z. B. „Rotor findet man imm
 | Jede Regel trägt eine **Begründung in der Welt** (`note`) | „Alles muss unmissverständlich dokumentiert sein“ |
 | Rudel bekommen ihre ARCs erst, wenn alle Funde liegen; Ziehung der Typen gewichtet ohne Zurücklegen, sonst wie bisher (1–3 Typen, etwa ein Drittel Monotyp, Größe aus dem Profil) | Regeln „in der Nähe von …“ brauchen die Umgebung |
 | Stand: die drei Solaris-Areale mit ihren bisherigen Vorräten (alle Gewicht 1), **noch keine Regeln** | welche ARCs wo leben, ist Inhalt [ENTWURF] und wird vom Nutzer festgelegt |
+
+## 13.12.2026 – Akt-Karte im Spiel, Exploration Absturzstelle
+
+| Entscheidung | Begründung |
+|---|---|
+| Sternkarte → Solaris öffnet jetzt die **Akt-Karte Solaria** (3D, volle Detailstufe, Ziehen verschiebt, Knoten antippen); die bisherige Areal-Liste der Fraktion entfällt. Der Knopf **„Areale“** zeigt alle Exploration-Areale als Liste | story.md 7b (Akt-Karte, angenommen 7.12.2026); Liste für schnellen Zugriff |
+| Antippen eines **Exploration-Zugangs**: Areal-Karte mit Stand, Rudelgrößen, vorkommenden ARCs und Einsatz/Fortsetzen; Antippen eines **Story-Knotens**: Name, Beschreibung, Stand | Exploration ist spielbar, Story-Missionen gibt es noch nicht |
+| **Story-Stand vorerst fest „Außenposten erreicht“** (`STORY_PROGRESS` in `src/meta/act.ts`, PH), nicht im Spielstand | das Spiel spielt im freien Flug nach dem Außenposten (Schiff repariert, Fangen frei); kommt mit den Story-Missionen in den Spielstand |
+| Aus einem Areal zurück geht es auf die **Akt-Karte** (dort lag der Zugang) | kürzester Weg zum nächsten Areal |
+| Exploration-Zugang zeigt **gesperrt / offen / befreit** (befreit: leuchtender Ring) | Fortschritt auf der Karte ablesbar |
+| **Exploration Absturzstelle** (`f10-crash`) im Spiel: offen ab dem Außenposten (`unlock: 'outpost'`), Fraktion Factory 10 (Beute, Caches), Insel-Bauplan `absturzstelle` mit viel Schrottsenke, Kern vorerst **Wrackfeld**; Größen 1–3 (Kern 3), Verschleiß wie Lichtung [alles PH] | story.md 7b [FEST: Prinzip]: übrige F10-ARCs des Frachters, alle inkl. Rotor, fangbar |
+| Begegnungen Absturzstelle [PH]: alle sieben F10-ARCs (Gewicht 3, Rotor 1), dazu Tendril und Chlora (Gewicht 1) = „hauptsächlich F10“; **Rotor liebt Motoren**: +12 in bis 14 Einheiten um Schrott, +4 in der Schrottsenke. Gemessen über 100 Inseln: Rotor in 91 % der Inseln, etwa 2 Rotor-Rudel je Insel | Beispiele des Nutzers (13.12.2026) |
+| Die Absturzstelle zählt nicht zur Kette der Solaris-Areale (Kern befreien schaltet dort nichts frei; +1 Hangar beim ersten Befreien gilt auch hier) | eigener Nebenknoten an der Absturzstelle |
