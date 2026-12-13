@@ -93,7 +93,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
   - Sieg = **Areal befreit** (Belohnungen wie beim Kern-Rudel).
   - **Umfang [FEST, 13.12.2026]:** alle drei neuen Formen (Leitungs-Rätsel, Wellenkampf, Schiffskampf) kommen in Akt 1, trotz großem Aufwand (Nutzer).
   - **Im Spiel vorerst:** überall das **Kern-Rudel** (Taktik-Kampf) mit Lichtsäule.
-  - **[OFFEN]** Drohnen-Design (Akt 1; Konzept in `ideen.md`). Regeln des Leitungs-Rätsels.
+  - Drohnen: Konzept in `ideen.md`, im Spiel seit 13.12.2026 (Platzhalter-Modelle; Rudel = 1 ARC + Drohnen, 35 % des begleitenden ARCs). **[OFFEN]** Regeln des Leitungs-Rätsels.
 - **Freie Plätze [FEST, 11.12.2026]:** Jedes Areal hat freie Plätze für **Events, besondere Strukturen, Freundschaftskämpfe, Rogue-Kämpfe und Rätsel**. Diese kommen nach dem Slice; im Slice bleiben die Plätze leer oder tragen einen normalen Fund.
 - **Natürliche Barrieren** lenken den Weg: **Bergringe** um den Kern mit wenigen **Pässen**, **Flüsse** (für das Schiff nicht passierbar **[ENTWURF]**), Felswände. Wer tiefer will, muss durch einen Pass.
 - **Rudel haben ein Revier** (Radius ≈ 3 Felder), sperren den Weg aber nicht **[FEST, 7.12.2026]**: Man kann **überall hin tippen**, wo das Schiff fliegen kann, und sich mit Tempo **zwischen Rudeln durchschlängeln**. Aufgehalten wird man nur durch **Kontakt** (siehe Sichtweite). Steht ein Rudel **Rücken an Rücken in einer Engstelle** (z. B. zwischen Fluss und Bergwand oder in einem Pass), kommt man nicht ohne Kontakt vorbei: **woanders hinfliegen oder kämpfen**. Andere Rudel **streifen** als lockere Gruppe umher.

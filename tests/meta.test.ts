@@ -135,10 +135,17 @@ describe('Welt', () => {
       expect(packs.length).toBe(17); // Pässe 3+2+1, streifende 4+3+3, Kern
       for (const p of packs) {
         if (p.kind !== 'pack') continue;
-        // Größe aus dem Profil des Areals (Gewicht > 0) bzw. Kern-Größe
-        if (p.zone === 3) expect(p.members.length).toBe(def.coreSize);
-        else expect(def.sizeWeights[p.members.length - 1]).toBeGreaterThan(0);
-        expect(p.members.length).toBeLessThanOrEqual(FIGHT_MAX);
+        // 1 ARC (2 nur mit Chance des Areals) + Drohnen nach Zone; jeder ARC hat seinen Kern (Nahkampf + Schützer)
+        expect(p.members.length).toBeGreaterThanOrEqual(1);
+        expect(p.members.length).toBeLessThanOrEqual(def.pack.twoArcPm[p.zone] > 0 ? 2 : 1);
+        const [lo, hi] = def.pack.drones[p.zone];
+        expect(p.drones.length).toBeGreaterThanOrEqual(Math.max(lo, 2 * p.members.length));
+        expect(p.drones.length).toBeLessThanOrEqual(Math.max(hi, 2 * p.members.length));
+        p.members.forEach((_, i) => {
+          expect(p.drones.some((d) => d.lead === i && d.kind === 'melee')).toBe(true);
+          expect(p.drones.some((d) => d.lead === i && d.kind === 'guard')).toBe(true);
+        });
+        expect(p.members.length + p.drones.length).toBeLessThanOrEqual(FIGHT_MAX + 2);
         expect(p.members.every((m) => arealPool(def).includes(m.arcId))).toBe(true);
         expect(new Set(p.members.map((m) => m.arcId)).size).toBeLessThanOrEqual(3);
         expect(p.wear).toBe(p.zone === 3 ? 0 : def.wear[p.zone]);

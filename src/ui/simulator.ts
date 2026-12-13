@@ -84,7 +84,7 @@ const WEAPONS: [WeaponPick, string][] = [['signature', 'Feste Waffe'], ['variant
 function team(presetId: string, count: number, weapon: WeaponPick, wearPm: number): Placement[] {
   const ids = presetById(presetId).arcs.slice(0, Math.max(1, Math.min(5, count)));
   const list = ids.map((id, i) => ({ arc: arcById(id), weapon: weapon === 'mixed' ? (i % 2 ? 'variant' : 'signature') as WeaponSlot : weapon }));
-  return autoFormation(list).map((p) => ({ ...p, hpPm: 1000 - wearPm }));
+  return autoFormation(list).map((p) => ({ ...p, wearPm })); // Verschleiß: −x % Integrität und Schaden (13.12.2026)
 }
 
 export function simArena(c: SimConfig, seed: number): ArenaDef {

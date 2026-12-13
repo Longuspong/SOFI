@@ -262,6 +262,9 @@ export class ArenaView {
     this.selected = id;
   }
 
+  /** Freies Setzen (Rudelkämpfe, 13.12.2026): in der Aufstellung die ganze Arena im Bild. */
+  freeDeploy = false;
+
   /** Nach direktem Verschieben (Aufstellung): keine Interpolation vom alten Ort. */
   syncPositions(): void {
     this.beforeStep();
@@ -272,7 +275,7 @@ export class ArenaView {
     const ch = window.innerHeight;
     if (cw === 0 || ch === 0) return;
     this.camera.aspect = cw / ch;
-    this.cam = this.fit(this.deployPts());
+    this.cam = this.fit(this.freeDeploy ? this.arenaPts() : this.deployPts());
     this.applyCam(this.cam);
   }
 
@@ -412,7 +415,9 @@ export class ArenaView {
 
   /** Kamera weich nachführen: Aufstellung = beide Aufstellungsbereiche, Kampf = Bereich der lebenden ARCs. */
   private follow(b: Battle, realDt: number): void {
-    const goal = this.fit(this.deployGrid.visible || this.landingStart !== null ? this.deployPts() : this.unitPts(b));
+    const goal = this.fit(
+      this.freeDeploy ? this.arenaPts() : this.deployGrid.visible || this.landingStart !== null ? this.deployPts() : this.unitPts(b),
+    );
     const cur = this.cam ?? goal;
     const k = 1 - Math.exp(-realDt * CAM_FOLLOW);
     this.cam = {
@@ -434,7 +439,7 @@ export class ArenaView {
     for (const u of b.units) {
       const def = ARC_MODELS[u.def.id];
       if (!def) throw new Error(`Kein Modell für ${u.def.id}`);
-      const rig = new ArcRig(def, 'balanced', { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE });
+      const rig = new ArcRig(def, 'balanced', { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE * (u.def.modelScale ?? 1) });
       rig.setTeamColor(TEAM_COLORS[u.side]);
       rig.facing = u.side === 0 ? Math.PI : 0; // Modelle schauen entlang +z; eigene Seite blickt nach −z (zum Gegner)
       const bars = new UnitBars(u, u.side);

@@ -2,6 +2,7 @@
 import { canRebond, createBattle, step, TICK_MS, triggerRebond, type AiMode, type Battle, type Placement, type Unit } from '../sim/battle';
 import { contain, DEPLOY_CELLS, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { autoFormation } from '../sim/formation';
+import { canPlaceAt, ENEMY_KEEP_OUT } from '../meta/pack-fight';
 import { ArenaView } from '../render/arena-view';
 import { $, h, toast } from './dom';
 import type { ArcDef, WeaponSlot } from '../sim/defs';
@@ -45,6 +46,11 @@ export interface BattleRequest {
   fielded?: number[];
   /** höchstens so viele eigene ARCs auf dem Feld */
   fieldMax?: number;
+  /**
+   * Freies Setzen (Rudelkämpfe, 13.12.2026): eigene ARCs überall in der Arena setzen, mit reserviertem Platz und
+   * Abstand zu Gegnern; nichts ist vorplatziert und ein gesetzter ARC bleibt stehen (nicht umkehrbar).
+   */
+  free?: boolean;
   /** Kein Zurück aus der Aufstellung (vom Rudel gestellt). */
   locked?: boolean;
   onFormation?: (mine: Placement[], keys: number[]) => void;
@@ -72,6 +78,8 @@ let speed = (() => {
 let acc = 0;
 let selected: number | null = null;
 let endShownAt = 0;
+/** Freies Setzen: angetippter ARC der Leiste, der beim nächsten Tippen aufs Feld gesetzt wird. */
+let armed: number | null = null;
 
 const canvas = () => $<HTMLCanvasElement>('view');
 
@@ -98,16 +106,18 @@ export function openBattle(r: BattleRequest): void {
   }
   mode = 'deploy';
   selected = null;
+  armed = null;
   acc = 0;
   $('battle').hidden = false;
   view.hideEnemy = !!r.blind;
   // Kampf gegen ein Mutterschiff: in Akt 1 nur der Harpunier (Rogue, game-design 4.2)
   view.setEnemyShip(r.wild ? null : (r.enemyShip ?? 'harpunier'));
+  view.freeDeploy = !!r.free;
   view.resize();
-  view.setDeployGrid(true);
+  view.setDeployGrid(!r.free);
   rebuild();
   renderBench();
-  $('result').textContent = `${r.title} · Aufstellung: ARCs ziehen`;
+  $('result').textContent = r.free ? `${r.title} · ARCs frei setzen (endgültig)` : `${r.title} · Aufstellung: ARCs ziehen`;
   $('unit-info').hidden = true;
 }
 
@@ -121,6 +131,7 @@ function startFight(): void {
   $('bench').hidden = true;
   rebuild();
   mode = 'landing';
+  view!.freeDeploy = false;
   view!.setDeployGrid(false);
   view!.startLanding(performance.now());
   $('result').textContent = 'Landung … (antippen zum Überspringen)';
@@ -183,6 +194,27 @@ function addToField(key: number, cell: { col: number; row: number } | null): boo
   return true;
 }
 
+/** Freies Setzen: ARC aus dem Aufgebot an (x, y) stellen, wenn dort Platz ist. Nicht umkehrbar. */
+function placeFree(key: number, x: number, y: number): boolean {
+  const ra = req?.roster?.find((r) => r.key === key);
+  if (!ra || keys.includes(key)) return false;
+  const max = req?.fieldMax ?? 3;
+  if (mine.length >= max) {
+    toast(`Feld voll (${max})`);
+    return false;
+  }
+  const r = ra.arc.type.radius;
+  if (!canPlaceAt(battle.arena, battle.units, Math.trunc(x), Math.trunc(y), r)) {
+    const nearEnemy = battle.units.some((u) => u.side === 1 && Math.hypot(u.x - x, u.y - y) < ENEMY_KEEP_OUT);
+    toast(nearEnemy ? 'Zu nah am Gegner' : 'Kein Platz hier');
+    return false;
+  }
+  mine.push({ arc: ra.arc, weapon: ra.weapon, col: 0, row: 0, x: Math.trunc(x), y: Math.trunc(y), hpPm: ra.hpPm });
+  keys.push(key);
+  armed = null;
+  return true;
+}
+
 function removeFromField(i: number): void {
   mine.splice(i, 1);
   keys.splice(i, 1);
@@ -200,15 +232,16 @@ function renderBench(): void {
   bench.hidden = false;
   const max = r.fieldMax ?? 5;
   const off = r.roster.filter((x) => !keys.includes(x.key));
+  const hint = !off.length || mine.length >= max ? '' : r.free ? (armed !== null ? ' · jetzt aufs Feld tippen' : ' · antippen, dann aufs Feld tippen (endgültig)') : ' · antippen oder aufs Feld ziehen';
   bench.replaceChildren(
-    h('div', { class: 'bench-title' }, `Auf dem Feld ${mine.length}/${max}`, off.length ? ' · antippen oder aufs Feld ziehen' : ''),
+    h('div', { class: 'bench-title' }, `Auf dem Feld ${mine.length}/${max}`, hint),
     h(
       'div',
       { class: 'bench-row' },
       ...off.map((x) =>
         h(
           'button',
-          { class: 'bench-arc', 'data-key': String(x.key) },
+          { class: `bench-arc${armed === x.key ? ' armed' : ''}`, 'data-key': String(x.key) },
           h('span', {}, x.arc.name),
           h('i', { class: 'hpbar' }, h('i', { style: `width:${x.hpPm / 10}%` })),
         ),
@@ -234,7 +267,17 @@ function setupBench(): void {
     drag = null;
     if (!d || mode !== 'deploy') return;
     let ok = false;
-    if (!d.moved) ok = addToField(d.key, null);
+    if (req?.free) {
+      if (!d.moved) {
+        armed = armed === d.key ? null : d.key;
+        renderBench();
+        return;
+      }
+      if (!bench.contains(document.elementFromPoint(e.clientX, e.clientY))) {
+        const p = view!.pickGround(e.clientX, e.clientY);
+        if (p) ok = placeFree(d.key, p.x, p.y);
+      }
+    } else if (!d.moved) ok = addToField(d.key, null);
     else if (!bench.contains(document.elementFromPoint(e.clientX, e.clientY))) {
       const p = view!.pickGround(e.clientX, e.clientY);
       if (p) ok = addToField(d.key, nearestCell(p.x, p.y));
@@ -259,7 +302,7 @@ function setupInput(): void {
       view!.skipLanding();
       return;
     }
-    if (mode !== 'deploy') return;
+    if (mode !== 'deploy' || req?.free) return; // freies Setzen: gesetzte ARCs bleiben stehen
     const p = view!.pickGround(e.clientX, e.clientY);
     if (!p) return;
     let best = -1;
@@ -292,6 +335,14 @@ function setupInput(): void {
     downAt = null;
     if (wasTap) {
       dragIdx = -1;
+      if (mode === 'deploy' && req?.free && armed !== null) {
+        const p = view!.pickGround(e.clientX, e.clientY);
+        if (p && placeFree(armed, p.x, p.y)) {
+          rebuild();
+          renderBench();
+        }
+        return;
+      }
       if (mode !== 'landing') {
         selected = view!.pickUnit(e.clientX, e.clientY);
         if (mode === 'deploy' && req?.blind && selected !== null && battle.units[selected]?.side === 1) selected = null;
@@ -431,7 +482,7 @@ export function battleTick(now: number, dt: number): void {
   setFlag(rb, 'disabled', mode !== 'fight' || !req.rebondReady || !canRebond(battle));
   setText('b-rebond', req.rebondReady ? 'Rebond' : 'Rebond (lädt)');
   setFlag($('b-start'), 'hidden', mode !== 'deploy');
-  setFlag($('b-auto'), 'hidden', mode !== 'deploy');
+  setFlag($('b-auto'), 'hidden', mode !== 'deploy' || !!req.free);
   setFlag($('b-leave'), 'hidden', mode !== 'deploy' || !!req.locked);
   setText('b-leave', 'Zurück');
   renderInfo(selected === null ? undefined : battle.units[selected]);

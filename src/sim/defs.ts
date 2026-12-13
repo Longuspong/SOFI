@@ -82,6 +82,9 @@ export type AbilityDef = { animMs?: number; element?: ElementDef } & (
   // Distolio
   | { kind: 'infest'; damage: number } // Befall: EMP am Einzelziel
   | { kind: 'mildew'; radius: number; damage: number } // Mehltau: Buffs entfernen in der Fläche
+  // Drohnen (13.12.2026): Sonderaktion per Timepuls
+  | { kind: 'stunStrike'; damage: number; stunMs: number } // Schützer F10: Schlag mit kurzem Stun
+  | { kind: 'selfShield'; amount: number } // Schützer Solaris: kleiner Eigenschild
 );
 
 /** Typ-Passiven (immer passiv; gelten für den Typ in allen Fraktionen). */
@@ -96,7 +99,8 @@ export type PassiveDef =
   | { kind: 'conduction'; perStatus: number; maxExtra: number } // Conduit: Leitung
   | { kind: 'fieldCare'; sharePm: number } // Sustainer: Feldversorgung
   | { kind: 'teamSpirit'; selfSharePm: number } // Enhancer: Teamgeist
-  | { kind: 'aftermath'; remainingPm: number }; // Suppressor: Nachwirkung
+  | { kind: 'aftermath'; remainingPm: number } // Suppressor: Nachwirkung
+  | { kind: 'none' }; // Drohnen: keine Passive
 
 /** ARC-Passiven [FEST, 9.12.2026]: zweite Passive, nur dieser ARC, mit jeder Waffe. */
 export type ArcPassiveDef =
@@ -113,7 +117,8 @@ export type ArcPassiveDef =
   | { kind: 'charging'; extraBuildup: number } // Flare: Aufladung
   | { kind: 'trefoil'; every: number } // Chlora: Dreiblatt
   | { kind: 'pulseCharge'; intervalMs: number; radius: number; attack: number; timeMs: number; combat: number } // Bloom
-  | { kind: 'thistleBud'; delayMs: number; radius: number; damage: number; terra: number }; // Distolio: Distelknospe
+  | { kind: 'thistleBud'; delayMs: number; radius: number; damage: number; terra: number } // Distolio: Distelknospe
+  | { kind: 'none' }; // Drohnen: keine ARC-Passive
 
 export type TargetingDef =
   | { kind: 'nearest' }
@@ -194,7 +199,14 @@ export interface ArcDef {
   movement?: MovementDef;
   /** Abweichende Zielwahl der Fähigkeit (Saboto: zuletzt reparierter Gegner, Distolio: meister Schild). */
   abilityTarget?: 'lastRepaired' | 'mostShield';
+  /** Drohne (13.12.2026): Art; nicht fangbar, kein Rebond, eigenes (Platzhalter-)Modell. */
+  drone?: DroneKind;
+  /** Kleinere Darstellung im Kampf (Drohnen). */
+  modelScale?: number;
 }
+
+/** Drohnen-Arten (13.12.2026, ideen.md): Nahkampf, Fernkampf, Schützer, Reparatur. */
+export type DroneKind = 'melee' | 'ranged' | 'guard' | 'repair';
 
 /** Werte eines ARCs aus der Tabelle „Grundwerte je ARC“: Integrität, Schild-Anteil (%), Rüstung, Recovery, Tempo, Power (‰). */
 export function stats(integrity: number, spPct: number, armor: number, recovery: number, speed: number, power = 1000): ArcStats {

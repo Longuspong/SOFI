@@ -6,6 +6,8 @@ export const CLASS_NAMES: Record<ArcClass, string> = { frontliner: 'Frontliner',
 export const SLOT_NAMES: Record<WeaponSlot, string> = { signature: 'Signaturwaffe', variant: 'Variante' };
 export const ABILITY_NAMES: Record<AbilityDef['kind'], string> = {
   punchPush: 'Stanzschlag',
+  stunStrike: 'Betäubungsschlag',
+  selfShield: 'Eigenschild',
   wreckingSpin: 'Rundumschwung',
   spinAttack: 'Drehangriff',
   spinVulnerable: 'Rundumschlag',
@@ -39,6 +41,7 @@ export function abilityName(w: WeaponDef): string {
   return ABILITY_NAMES[a.kind];
 }
 export const PASSIVE_NAMES: Record<PassiveDef['kind'], string> = {
+  none: '–',
   hardening: 'Verhärtung',
   bloodrush: 'Blutrausch',
   firstShotPerfect: 'Zielerfassung',
@@ -52,6 +55,7 @@ export const PASSIVE_NAMES: Record<PassiveDef['kind'], string> = {
   aftermath: 'Nachwirkung',
 };
 export const ARC_PASSIVE_NAMES: Record<ArcPassiveDef['kind'], string> = {
+  none: '–',
   loadSharing: 'Lastverteilung',
   pounce: 'Anspringen',
   hedgeSniper: 'Heckenschütze',

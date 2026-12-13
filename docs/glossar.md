@@ -40,7 +40,8 @@
 | **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen. Stufen Normal, Groß, Deluxe. Fund im Areal, Drop von Rudeln, garantiert nach Sieg gegen ein Schiff. Geöffnet im Lager der Basis. | FEST |
 | **Lager** | **Storage** | Bereich der Basis; hier werden Loot-Caches geöffnet. | FEST |
 | **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene ARCs möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Sein Revier sperrt den Weg nicht; wer es berührt, muss kämpfen (7.12.2026). | FEST |
-| **Verschleiß** | **Wear** | Wilde ARCs starten mit weniger Leben (in %, Schild voll). Am Rand eines Areals hoch, im Kern 0. Wird vor dem Kampf angezeigt. | FEST (Werte PH) |
+| **Verschleiß** | **Wear** | Wilde ARCs haben **−x % maximale Integrität und −x % Schaden** (13.12.2026; bisher: „starten mit weniger Leben“). x hängt von der Mission bzw. der Nähe zum Energiekern ab: am Rand hoch, im Kern 0. Drohnen haben keinen eigenen Verschleiß. | FEST (Werte PH) |
+| **Drohne** | **Drone** | Kleinere Begleit-Einheit eines wilden ARCs (Nahkampf, Fernkampf, Schützer, Reparatur), zusammengebastelt und fraktionsgebunden, nicht fangbar. Werte = 35 % des begleitenden ARCs. Rudel = 1 ARC + Drohnen. | FEST (Werte PH) |
 | **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
 | **Energiekern** | **Energy Core** | Energiequelle im Kern jedes Areals; lockt die ARCs an. In etwas versteckt (Baumkrone, Wrack …); erreichbar nur über die Kern-Herausforderung. | ENTWURF |
 | **Wellenrudel** | **Wave Pack** | Kern-Herausforderung: drei Wellen aus Drohnen und ARCs direkt hintereinander, jede von einer anderen Seite, auf dem echten Terrain (z. B. am Frachterwrack der Absturzstelle). | FEST |
@@ -171,7 +172,7 @@
 | **Akt** | **Act** | Story-Kapitel; jeder Akt schaltet genau eine neue Mechanik frei (story.md 1). | FEST |
 | **Solaria** | Solaria | Gebiet der Fraktion Solaris, Schauplatz von Akt 1. | ENTWURF |
 | **Urbauplan** | – | Verworfen 7.12.2026 (Idee: der Spieler als Original-ARC). Vorgemerkt in ideen.md. | VERWORFEN |
-| **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Nutzer 13.12.2026: **Reparatur-Naniten** für einmal die volle Integrität des Aufgebots je Einsatz. Einsatzweise offen (story.md K7). | ENTWURF |
+| **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Nutzer 13.12.2026: **Reparatur-Naniten**: Vorrat für einmal die volle Integrität des Aufgebots je Einsatz; reparieren **nach jedem Kampf automatisch** verletzte ARCs, bis der Vorrat leer ist (ausgefallene ARCs erst im Hangar). | ENTWURF |
 | **Alpha-ARC** | **Alpha** | ARC in einem wilden Rudel mit voller Integrität, ggf. angepasst oder aufgestiegen; das Rudel agiert um ihn herum. Verhältnis zum **Anführer** offen (story.md K9). | ENTWURF |
 | **Rogue** | **Rogue** | Piraten und Söldner mit eigenen, geflickten Mutterschiffen; fangen wilde ARCs mit Netzen. Gegner in Schiffskämpfen. | ENTWURF |
 | **Syndikat** | **Syndicate** | Elite aus verschiedenen Fraktionen, die wilde ARCs für sich nutzt; nicht der Urheber der Verwilderung. | ENTWURF |

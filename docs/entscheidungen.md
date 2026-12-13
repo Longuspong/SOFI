@@ -410,3 +410,27 @@ Nutzer: Der aktuelle Spielstart ist nicht erfüllend; Akt 1 soll fertig werden. 
 | Werte ≈ 50 % Integrität / 50 % Schaden eines ARCs, Schützer ≈ 70 % Integrität (PH) | Rudel müssen fordern; Einsatz hat Reparatur-Naniten für 1× volle Integrität und 20–30 Kämpfe |
 | **Kein Verschleiß** für Drohnen | Lore |
 | Drohnen normale Gegner (Anspringen, Kill-Beteiligung, Nachwirkung), nicht fangbar, droppen Schrott | Nutzer |
+| **Geändert: Werte = 35 % des ARCs, den sie begleiten** (nach dessen Verschleiß; ersetzt „≈ 50 %“). Schützer mehr Integrität, weniger Schaden | je frischer der ARC, desto stärker seine Drohnen (Nutzer) |
+
+## 13.12.2026 – Rudelkampf neu im Spiel (Umsetzung)
+
+Vom Nutzer freigegebenes Paket. Alle Zahlen sind Platzhalter (PH), das Balancing macht der Nutzer.
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| **Drohnen als Einheiten:** vier Arten, je Fraktion; Integrität und Schaden pro Sekunde = **35 %** des begleitenden ARCs **nach seinem Verschleiß**. Faktoren je Art (Integrität / Schaden): Nahkampf 100/100 %, Fernkampf 85/100 %, Schützer 140/60 %, Reparatur 90/50 % | `src/data/drones.ts` (`makeDrone`) |
+| Sonderaktion per **Timepuls 8 s**: Nahkampf/Fernkampf schwerer Angriff (3× Schaden); Schützer Solaris **Eigenschild** (15 % Integrität), F10 **Betäubungsschlag** (2× Schaden, 1 s Stun); Reparatur Solaris **Schild-Flicken** (30 %), F10 **Hüllen-Reparatur** in der Fläche (25 %) | neue Fähigkeiten `stunStrike`, `selfShield` in der Simulation |
+| **Betäubt** (Stun): kein Angriff, keine Bewegung, kein Puls | `Unit.stunUntilMs` |
+| **Rebond** schaltet keine Drohnen ab (nicht fangbar) | `battle.ts` |
+| **Verschleiß neu:** `wearPm` senkt maximale Integrität **und** Schaden (höchstens 90 %); gilt auch im Simulator | ersetzt „startet mit weniger Leben“ |
+| **Rudel = 1 ARC + Drohnen.** Zweiter ARC nur mit Chance je Zone und Areal: Lichtung nie, Wurzelhain im Kern 50 %, Sonnenfeld in der Tiefe 20 % / im Kern immer, Absturzstelle nie. Drohnen je Zone: Rand 3, Mitte 3–4, Tiefe 4–5, Kern 5 | `ArealDef.pack` in `src/meta/world.ts` (ersetzt Größenprofil und Kern-Größe) |
+| **2-ARC-Rudel (Vorschlag Claude, umgesetzt):** **jeder ARC bringt seinen festen Drohnen-Kern mit** (Standard Nahkampf + Schützer), die Werte kommen jeweils von **seinem** ARC; die gewürfelten Plätze werden auf beide verteilt. Bei 2 ARCs also mindestens 4 Drohnen | `rollDrones`; eigener Kern je ARC über `DRONE_CORE` in `src/data/drones.ts` |
+| Gewürfelte Plätze: abwechselnd Fernkampf / Reparatur (Reihenfolge gewürfelt), danach Nahkampf | `rollDrones` |
+| Beute: je Drohne **2 Schrott** (≈ ⅓ eines ARCs) | `PACK_LOOT_PER_DRONE` |
+| **Arena 16** (Sechseck, 16 Felder zwischen den flachen Kanten), **3 eigene ARCs** gegen das Rudel | `src/meta/pack-fight.ts` |
+| **Rudel-Aufstellungen:** quer übers Feld verteilt / zusammen in einer Ecke / rundherum am Rand (je Rudel fest gewürfelt) | `packPlacements` |
+| **Freies Setzen:** nichts vorplatziert; ARC auf der Leiste antippen, dann aufs Feld tippen (oder ziehen). Reservierter Platz: Kollisionskreis + 0,15 Felder; **mindestens 3 Felder Abstand zu Gegnern**; nicht auf Hindernissen. Gesetzt = endgültig (kein Verschieben, kein Zurücknehmen). Kamera zeigt beim Setzen die ganze Arena | `battle-screen.ts` (`free`), `canPlaceAt` |
+| **Reparatur-Naniten:** Vorrat je Einsatz = Summe der Integrität des Aufgebots (einmal voll). **Nach jedem Kampf** reparieren sie automatisch die verletzten, einsatzbereiten ARCs (in Aufgebots-Reihenfolge), bis der Vorrat leer ist. Ausgefallene ARCs repariert weiter erst der Hangar. Der Schild lädt ohnehin voll | `repairWithNanites` in `src/meta/mission.ts`; ältere Spielstände bekommen den Vorrat beim ersten Zugriff voll |
+| **Anzeige** nach dem Kampf oben rechts: Kopf des ARCs, daneben seine Integritätsleiste (füllt sich), darunter die Leiste des Naniten-Vorrats (leert sich); blendet nach ca. 4 s aus. Restvorrat auch im Schiff-Menü | `showNanites` in `terrain-screen.ts`, Kopfbild `src/render/arc-portrait.ts` |
+| **Platzhalter-Modelle** der Drohnen: Körper bestehender ARCs derselben Fraktion, in der Arena auf 62 % verkleinert (F10: Kingx, Kaliber, Molok, Trombus; Solaris: Tendril, Zenith, Baobab, Chlora). Eigene Modelle in einer Claude-Design-Sitzung (Nutzer) | `src/render/arcs/defs/drones.js`, `ArcDef.modelScale` |
+| **Offen / Hinweise:** Die Verschleiß-Werte der Areale (z. B. Rand 50 %) stammen noch aus der alten Bedeutung; mit „−x % Integrität und Schaden“ wirken sie stärker (auch auf die Drohnen). Das Squad-Aufstellungsraster gilt nur noch für Schiffskämpfe und das Tutorial | Balancing durch den Nutzer |

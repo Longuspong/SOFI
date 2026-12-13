@@ -62,6 +62,12 @@ export interface Mission {
   down: number[];
   /** Position des Schiffs im Terrain (Welt-Einheiten). */
   ship: { x: number; z: number } | null;
+  /**
+   * Reparatur-Naniten (13.12.2026): Vorrat an Integrität für den ganzen Einsatz; reparieren nach jedem Kampf
+   * automatisch verletzte ARCs, bis der Vorrat leer ist. Fehlt in älteren Ständen → beim ersten Zugriff voll.
+   */
+  nanites?: number;
+  nanitesMax?: number;
 }
 
 export interface GameState {

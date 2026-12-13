@@ -142,6 +142,7 @@ h2:first-child { margin-top: 0; }
 .bench-arc { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 6px 10px; font-size: 13px; touch-action: none; }
 .bench-arc .hpbar { display: block; height: 4px; background: var(--surface-sunk); }
 .bench-arc .hpbar i { display: block; height: 100%; background: var(--team-player); }
+.bench-arc.armed { outline: 2px solid var(--team-player); outline-offset: 1px; }
 
 /* Kampfsimulator (Einstellungen) */
 .sim-row { margin: 8px 0; }
@@ -166,3 +167,13 @@ h2:first-child { margin-top: 0; }
 /* Standbild des Mutterschiffs im Schiff-Tab */
 .ship-preview { display: flex; justify-content: center; margin: 4px 0 8px; }
 .ship-preview canvas { border: var(--stroke-ui) solid var(--ink); display: block; }
+
+/* Naniten-Anzeige nach dem Kampf (13.12.2026): Kopf des ARCs, Integritätsleiste, darunter der Vorrat */
+.nanites { position: absolute; top: calc(var(--safe-top) + 40px); right: var(--space-4); width: 168px; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--hud-plate); outline: var(--stroke-ui) solid var(--ink); transition: opacity .4s; }
+.nanites.fade { opacity: 0; }
+.nanites .row { display: flex; align-items: center; gap: 8px; }
+.nanites .head { width: 34px; height: 34px; flex: none; outline: 1px solid var(--ink); background: var(--surface-sunk); display: grid; place-items: center; font: 700 14px/1 var(--font-display); }
+.nanites .nbar { flex: 1; height: 8px; background: var(--surface-sunk); outline: 1px solid var(--ink); }
+.nanites .nbar i { display: block; height: 100%; background: var(--team-player); transition: width 1.4s ease-out; }
+.nanites .pool { font-size: 11px; line-height: 13px; letter-spacing: .3px; text-transform: uppercase; }
+.nanites .pool .nbar i { background: var(--shield); }

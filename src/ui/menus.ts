@@ -19,13 +19,13 @@ import {
   openCache,
   RARITY_NAMES,
 } from '../meta/economy';
-import { arealPool, arealSeed, coreId, FACTIONS, FIGHT_MAX, generateAreal, packSizeInfo, type ArealDef } from '../meta/world';
+import { arealPool, arealSeed, coreId, FACTIONS, PACK_SQUAD, generateAreal, packSizeInfo, type ArealDef } from '../meta/world';
 import { arealOpen, lockedReason } from '../meta/act';
 
 /** Rudelgrößen eines Areals, damit man das Einsatz-Aufgebot darauf abstimmen kann. */
 function sizeText(a: ArealDef): string {
   const i = packSizeInfo(a);
-  return `Rudel ${i.min}–${i.max} ARCs, meist ${i.typical}`;
+  return `Rudel: ${i.arcsMax > 1 ? '1–2 ARCs' : '1 ARC'} + ${i.dronesMin}–${i.dronesMax} Drohnen`;
 }
 import { endMission } from '../meta/mission';
 import { $, closeModal, h, openModal, toast } from './dom';
@@ -271,7 +271,7 @@ function squadTab(s: GameState): Node[] {
   const owned = [...s.arcs].sort((a, b) => a.arcId.localeCompare(b.arcId));
   return [
     seg,
-    h('p', { class: 'muted' }, `Einsatz-Aufgebot: ${sq.formation.length}/${s.hangar} Hangar-Plätze fliegen mit. Im Kampf stehen höchstens ${FIGHT_MAX} – so viele, wie das Rudel groß ist. Formation wird je Squad gespeichert.`),
+    h('p', { class: 'muted' }, `Einsatz-Aufgebot: ${sq.formation.length}/${s.hangar} Hangar-Plätze fliegen mit. Gegen Rudel stehen höchstens ${PACK_SQUAD} im Kampf, frei gesetzt. Formation wird je Squad gespeichert.`),
     h('h2', {}, 'Aufstellung'),
     h('p', { class: 'muted' }, 'Oben = vorn (Richtung Gegner). ARC antippen, dann Zielfeld antippen.'),
     svg,

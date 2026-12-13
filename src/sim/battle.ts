@@ -101,8 +101,13 @@ export interface Placement {
   /** Hexfeld der Aufstellung: Spalte (ungerade Reihen eine weniger), Reihe 0 = vorn. */
   col: number;
   row: number;
-  /** Leben zu Kampfbeginn in Promille des Maximums (Verschleiß, Abnutzung im Einsatz). Standard 1000. */
+  /** Leben zu Kampfbeginn in Promille des Maximums (Abnutzung im Einsatz). Standard 1000. */
   hpPm?: number;
+  /** Verschleiß (13.12.2026): −x ‰ maximale Integrität und −x ‰ Schaden. Standard 0. */
+  wearPm?: number;
+  /** Freie Position (Milli-Felder), ersetzt col/row (freies Setzen, Rudel-Aufstellungen). */
+  x?: number;
+  y?: number;
 }
 
 export type OperatorInput = { ms: number; kind: 'rebond' };
@@ -238,6 +243,10 @@ export interface Unit {
   bindPartnerId: number | null;
   /** Anspringen: Sprung auf einen verschobenen Gegner (Ziel und Ende). */
   pounce: { targetId: number; untilMs: number } | null;
+  /** Stun (Drohnen-Schützer): bis dahin keine Bewegung, kein Angriff, kein Puls. */
+  stunUntilMs: number;
+  /** Schaden in Promille (Verschleiß). */
+  dmgPm: number;
   /** Heckenschütze: seit wann der ARC nicht bewegt wurde. */
   stillSinceMs: number;
   /** Drehangriff: Serie je Ziel. */
@@ -507,7 +516,7 @@ function shortCircuitPm(b: Battle, u: Unit, now: number): number {
  */
 function addPulse(b: Battle, u: Unit, amount: number, now: number): void {
   if (!u.alive || u.abilityReady || amount <= 0) return;
-  if (now < u.abilityAnimUntilMs || u.channel || now < u.pulseHoldUntilMs) return;
+  if (now < u.abilityAnimUntilMs || u.channel || now < u.pulseHoldUntilMs || now < u.stunUntilMs) return;
   const slow = shortCircuitPm(b, u, now);
   const add = slow > 0 ? Math.trunc((amount * (1000 - slow)) / 1000) : amount;
   u.pulse += add;
@@ -600,10 +609,11 @@ export function createBattle(setup: BattleSetup): Battle {
   for (const side of [0, 1] as const) {
     const n = setup.sides[side].length;
     for (const [i, p] of setup.sides[side].entries()) {
-      const stats = p.arc.stats;
+      const wear = Math.max(0, Math.min(900, p.wearPm ?? 0));
+      const stats = wear ? { ...p.arc.stats, integrity: Math.trunc((p.arc.stats.integrity * (1000 - wear)) / 1000) } : p.arc.stats;
       const maxSp = Math.trunc((stats.integrity * stats.spShare) / 1000);
       const maxHp = stats.integrity - maxSp;
-      const raw = slotPos(arena, side, p.col, p.row, { i, n });
+      const raw = p.x !== undefined && p.y !== undefined ? { x: p.x, y: p.y } : slotPos(arena, side, p.col, p.row, { i, n });
       const pos = contain(arena, raw.x, raw.y, p.arc.type.radius);
       const slot = p.weapon ?? 'signature';
       const w = p.arc.weapons[slot];
@@ -674,6 +684,8 @@ export function createBattle(setup: BattleSetup): Battle {
         heatStartMs: 0,
         bindPartnerId: null,
         pounce: null,
+        stunUntilMs: 0,
+        dmgPm: 1000 - wear,
         stillSinceMs: 0,
         series: new Map(),
         lastRepairedMs: -1,
@@ -738,7 +750,7 @@ function applyInputs(b: Battle, now: number): void {
     if (inp.ms !== now || inp.kind !== 'rebond' || !b.wild) continue;
     const ids: number[] = [];
     for (const u of b.units) {
-      if (!u.alive || u.side !== 1) continue;
+      if (!u.alive || u.side !== 1 || u.def.drone) continue; // Drohnen sind nicht fangbar
       const integrity = (u.maxHp + u.maxSp) * 1000;
       if ((u.hp + u.sp) * 1000 <= integrity * REBOND_THRESHOLD_PM) {
         u.alive = false;
@@ -916,7 +928,7 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
   }
   const moves: { u: Unit; dx: number; dy: number }[] = [];
   for (const u of b.units) {
-    if (!u.alive || u.windup || u.channel || u.burst || now < u.abilityAnimUntilMs) continue;
+    if (!u.alive || u.windup || u.channel || u.burst || now < u.abilityAnimUntilMs || now < u.stunUntilMs) continue;
     const goal = moveGoal(b, u);
     if (!goal) continue;
     const d = dist(u.x, u.y, goal.x, goal.y);
@@ -1292,6 +1304,7 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
   for (const u of b.units) {
     if (!u.alive) continue;
     const w = u.weapon;
+    if (now < u.stunUntilMs) continue; // Stun: kein Angriff, kein Puls
 
     // Timepuls läuft unabhängig vom Attackspeed und erst nach dem Ende der Fähigkeit (5.3)
     if (w.pulse.kind === 'time') addPulse(b, u, TICK_MS, now);
@@ -1544,6 +1557,23 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
         if (given > 0) b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: al.id, amount: given });
         addBuff(al, 'spark', 'moveSpeed', scaledByPower(u, a.moveSpeedPm), now + a.durationMs);
       }
+      return true;
+    }
+    case 'stunStrike': {
+      const t = abilityTarget(b, u, now);
+      if (!t) return false;
+      hits.push(mk(t, a.damage));
+      deferred.push(() => {
+        if (!t.alive) return;
+        stagger(b, now, t);
+        t.stunUntilMs = Math.max(t.stunUntilMs, now + a.stunMs);
+      });
+      return true;
+    }
+    case 'selfShield': {
+      const given = giveShield(u, a.amount, now);
+      u.shieldGiven += given;
+      b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: u.id, amount: given });
       return true;
     }
     case 'strikeVulnerable': {
@@ -2109,8 +2139,9 @@ function applyHits(b: Battle, now: number, hits: Hit[]): Map<number, number> {
     if (!d || h.damage <= 0) return;
     const pow = powerOf(h.attacker);
     // 1. Rohschaden in Milli: Schaden × Power(‰) × (1 + Verstärkungen)
-    let raw = Math.trunc((h.damage * pow * (1000 + boosts[i]! + h.perfectPm)) / 1000);
-    let rawNp = Math.trunc((h.damage * pow * (1000 + boosts[i]!)) / 1000);
+    const dm = h.attacker.dmgPm;
+    let raw = Math.trunc((Math.trunc((h.damage * dm) / 1000) * pow * (1000 + boosts[i]! + h.perfectPm)) / 1000);
+    let rawNp = Math.trunc((Math.trunc((h.damage * dm) / 1000) * pow * (1000 + boosts[i]!)) / 1000);
     if (b.damagePm !== 1000) {
       raw = Math.trunc((raw * b.damagePm) / 1000);
       rawNp = Math.trunc((rawNp * b.damagePm) / 1000);
