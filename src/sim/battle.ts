@@ -114,6 +114,18 @@ export type OperatorInput = { ms: number; kind: 'rebond' };
 
 /** Rebond-Impuls (3.2): Schwelle der Integrität in Promille (Platzhalter, Doc: 20–30 %). */
 export const REBOND_THRESHOLD_PM = 300;
+/**
+ * Kapsel-Fang (Nutzer 14.12.2026): Gesamtchance P = Grund + Anteil fehlendes Leben unter der Schwelle (L: 0 bei 30 %,
+ * 1 bei 0 % Integrität) + Anteil Kampfstatus (K: eigene verbleibende Integrität / beider Seiten). PH-Werte in ‰.
+ */
+export const CAPSULE_BASE_PM = 200;
+export const CAPSULE_LIFE_PM = 500;
+export const CAPSULE_STATUS_PM = 300;
+/** Drei Ruckler, je dieser Abstand (ms); jeder würfelt die Kubikwurzel von P, damit P ehrlich bleibt. */
+export const CAPSULE_SHAKES = 3;
+export const CAPSULE_SHAKE_MS = 600;
+/** Nach dem Aufplatzen: kurze Erholung/Befreiung, dann kämpft der ARC weiter (PH). */
+export const CAPSULE_RECOVER_MS = 700;
 
 export interface BattleSetup {
   seed: number;
@@ -175,8 +187,10 @@ export interface Unit {
   hp: number;
   sp: number;
   alive: boolean;
-  /** Vom Rebond-Impuls in eine Kapsel gepackt (Kapsel-Fang: gefangen, vom Feld). */
+  /** Kapsel-Fang gelungen: die Kapsel ist mit dem ARC vom Feld geflogen (gefangen). */
   shutDown: boolean;
+  /** Steckt gerade in einer Fangkapsel (vom Feld genommen, bis zum Ergebnis). */
+  capsule: { resolveMs: number; success: boolean } | null;
   targetId: number | null;
   attackProgress: number;
   windup: { endMs: number; targetId: number; heal: boolean } | null;
@@ -273,6 +287,9 @@ export type BattleEvent =
   | { t: 'ability'; ms: number; unitId: number; kind: string }
   | { t: 'death'; ms: number; unitId: number }
   | { t: 'rebond'; ms: number; shutDownIds: number[] }
+  /** Kapsel um einen ARC: shakes = bestandene Ruckler; success = fliegt weg, sonst platzt sie bei resolveMs auf. */
+  | { t: 'capsule'; ms: number; unitId: number; chancePm: number; shakes: number; success: boolean; resolveMs: number }
+  | { t: 'capsuleEnd'; ms: number; unitId: number; success: boolean }
   | { t: 'redirect'; ms: number; fromId: number; toId: number; amount: number }
   | { t: 'chain'; ms: number; attackerId: number; targetIds: number[] }
   | { t: 'bolt'; ms: number; ownerId: number; targetIds: number[] }
@@ -636,6 +653,7 @@ export function createBattle(setup: BattleSetup): Battle {
         sp: maxSp * 1000,
         alive: true,
         shutDown: false,
+        capsule: null,
         targetId: null,
         attackProgress: 0,
         windup: null,
@@ -743,6 +761,26 @@ export function rebondAvailable(b: Battle): boolean {
   return b.wild && !b.outcome && !b.inputs.some((i) => i.kind === 'rebond');
 }
 
+/**
+ * Gesamtchance des Kapsel-Fangs für einen wilden ARC (‰): je weniger Integrität unter der Schwelle und je besser
+ * der Kampfstatus (eigene verbleibende Integrität im Verhältnis zu beiden Seiten, Drohnen eingerechnet), desto höher.
+ */
+export function catchChancePm(b: Battle, u: Unit): number {
+  const integ = (x: Unit) => Math.max(0, x.hp) + Math.max(0, x.sp);
+  const maxI = (u.maxHp + u.maxSp) * 1000;
+  const pm = Math.min(1000, Math.trunc((integ(u) * 1000) / Math.max(1, maxI)));
+  const life = Math.max(0, Math.min(1000, Math.trunc(((REBOND_THRESHOLD_PM - pm) * 1000) / REBOND_THRESHOLD_PM)));
+  let own = 0;
+  let all = 0;
+  for (const x of b.units) {
+    if (!x.alive) continue;
+    all += integ(x);
+    if (x.side === 0) own += integ(x);
+  }
+  const status = all > 0 ? Math.trunc((own * 1000) / all) : 0;
+  return Math.min(1000, CAPSULE_BASE_PM + Math.trunc((CAPSULE_LIFE_PM * life) / 1000) + Math.trunc((CAPSULE_STATUS_PM * status) / 1000));
+}
+
 /** Kann der Rebond-Impuls jetzt ausgelöst werden? Nur mit mindestens einem ARC unter der Schwelle (Kapsel-Fang). */
 export function canRebond(b: Battle): boolean {
   return rebondAvailable(b) && b.units.some(catchable);
@@ -759,18 +797,42 @@ function applyInputs(b: Battle, now: number): void {
   for (const inp of b.inputs) {
     if (inp.ms !== now || inp.kind !== 'rebond' || !b.wild) continue;
     const ids: number[] = [];
-    for (const u of b.units) {
-      // Kapsel-Fang: wilde ARCs unter der Schwelle (Drohnen sind nicht fangbar)
-      if (catchable(u)) {
-        u.alive = false;
-        u.shutDown = true;
-        u.windup = null;
-        u.channel = null;
-        u.burst = null;
-        ids.push(u.id);
-      }
+    // Chancen vor dem Einpacken bestimmen (Kampfstatus mit allen Einheiten)
+    const targets = b.units.filter(catchable).map((u) => ({ u, chancePm: catchChancePm(b, u) }));
+    for (const { u, chancePm } of targets) {
+      // Kapsel-Fang: drei Ruckler, jeder mit der Kubikwurzel der Gesamtchance (Drohnen sind nicht fangbar)
+      const perShake = Math.round(Math.cbrt(chancePm / 1000) * 1000);
+      let shakes = 0;
+      while (shakes < CAPSULE_SHAKES && b.rng.int(1000) < perShake) shakes++;
+      const success = shakes === CAPSULE_SHAKES;
+      const resolveMs = now + CAPSULE_SHAKE_MS * (success ? CAPSULE_SHAKES : shakes + 1);
+      u.alive = false; // in der Kapsel: vom Feld genommen
+      u.capsule = { resolveMs, success };
+      u.windup = null;
+      u.channel = null;
+      u.burst = null;
+      ids.push(u.id);
+      b.events.push({ t: 'capsule', ms: now, unitId: u.id, chancePm, shakes, success, resolveMs });
     }
     b.events.push({ t: 'rebond', ms: now, shutDownIds: ids });
+  }
+  resolveCapsules(b, now, false);
+}
+
+/** Kapseln auflösen: gelungen → gefangen (vom Feld); misslungen → ARC kommt nach kurzer Erholung zurück. */
+function resolveCapsules(b: Battle, now: number, force: boolean): void {
+  for (const u of b.units) {
+    const c = u.capsule;
+    if (!c || (!force && now < c.resolveMs)) continue;
+    u.capsule = null;
+    if (c.success) u.shutDown = true;
+    else {
+      u.alive = true;
+      u.stunUntilMs = Math.max(u.stunUntilMs, now + CAPSULE_RECOVER_MS);
+      u.targetId = null;
+      u.attackProgress = 0;
+    }
+    b.events.push({ t: 'capsuleEnd', ms: now, unitId: u.id, success: c.success });
   }
 }
 
@@ -863,10 +925,13 @@ export function step(b: Battle): void {
 
   b.ms += TICK_MS;
   const alive0 = b.units.some((u) => u.alive && u.side === 0);
-  const alive1 = b.units.some((u) => u.alive && u.side === 1);
+  // ARC in einer ruckelnden Kapsel zählt noch (er kann aufplatzen und weiterkämpfen)
+  const alive1 = b.units.some((u) => (u.alive || u.capsule) && u.side === 1);
   if (!alive1 && alive0) b.outcome = 'victory';
   else if (!alive0) b.outcome = 'defeat'; // Gleichstand zählt gegen den Spieler
   else if (b.ms >= b.meltdownStartMs + TIME_LIMIT_AFTER_MELTDOWN_MS) b.outcome = 'defeat';
+  // Kampf vorbei, Kapsel ruckelt noch: Ergebnis steht schon fest (Würfe beim Auslösen)
+  if (b.outcome) resolveCapsules(b, b.ms, true);
 }
 
 export function runToEnd(b: Battle): Outcome {

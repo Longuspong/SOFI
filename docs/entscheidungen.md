@@ -450,3 +450,17 @@ Reihenfolge der Akt-1-Module (Vorschlag Claude, Nutzer startet mit Kapsel-Fang):
 | Lesbarkeit: **gelbe Marke bei 30 %** an der Leiste wilder ARCs (pulsiert, sobald fangbar), fangbare ARCs blinken gelb, Knopf heißt **„Kapsel“** und pulsiert | Wunsch „Schwelle lesbarer“ (ideen.md) |
 | **Kapsel-Animation** (Platzhalter): Kapsel schließt sich um den ARC, ruckelt, fliegt mit Flamme nach oben weg | `spawnCapsule` in `arena-view.ts` |
 | Alte Spielstände: Fangchance wird verworfen, Abklingzeit auf höchstens 7 gekürzt | `loadSave` |
+
+## 14.12.2026 – Kapsel-Fang mit Ruckeln (Nutzer)
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Geändert:** Kapsel ist **kein sicherer Fang** mehr: sie **ruckelt dreimal**, jeder Ruckler ist ein Wurf; alle bestanden → Kapsel fliegt weg (gefangen), sonst platzt sie auf | Nutzer: das Ruckeln soll wirklich etwas tun |
+| **Fangchance** aus **fehlendem Leben** (bei 30 % Integrität wenig, bei 10 % viel) und **Kampfstatus** (wie wahrscheinlich man gewinnt). Formel (Vorschlag Claude, angenommen): P = 20 % + 50 % × L + 30 % × K; L = (30 % − Integrität) / 30 %, K = eigene verbleibende Integrität / beider Seiten inkl. Drohnen | `catchChancePm` in `battle.ts`; Werte PH (`CAPSULE_*_PM`) |
+| Jeder Ruckler würfelt **∛P**, damit die angezeigte Chance die echte Gesamtchance ist | Vorschlag Claude, angenommen |
+| **Chance am Knopf** („Kapsel 62 %“, bestes Ziel) | Lesbarkeit; Vorschlag angenommen |
+| **Einmal je Kampf** werfen; **Abklingzeit 7 Kämpfe nur nach gelungenem Fang** | Nutzer: gegen Frust, trotzdem begrenzt |
+| Aufgeplatzt: ARC kämpft nach **kurzer Befreiung** (0,7 s betäubt, PH) mit seinem restlichen Leben weiter | Nutzer |
+| Mehrere ARCs unter 30 %: je eine eigene Kapsel, jede würfelt einzeln | Vorschlag angenommen |
+| Zeitablauf (PH): Kapsel schließt sich in 0,3 s, Ruckler alle 0,6 s; Ergebnis nach dem entscheidenden Ruckler. Während des Ruckelns ist der ARC vom Feld; ein ruckelnder ARC zählt für das Kampfende noch als Gegner | `CAPSULE_SHAKE_MS`, `resolveCapsules` |
+| Ergebnisanzeige nennt aufgeplatzte Kapseln mit Chance („Impuls bleibt geladen“) | `terrain-screen.ts` |

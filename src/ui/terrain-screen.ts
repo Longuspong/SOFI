@@ -358,6 +358,10 @@ function fight(n: PackNode): void {
         }
       }
       const wiped = ready(s).length === 0;
+      // aufgeplatzte Kapseln für die Ergebnisanzeige
+      lastBurst = battle.events
+        .filter((e): e is Extract<typeof e, { t: 'capsule' }> => e.t === 'capsule' && !e.success)
+        .map((e) => ({ name: battle.units[e.unitId]!.def.name, chancePm: e.chancePm }));
       // Naniten reparieren nach jedem Kampf automatisch die verletzten ARCs (13.12.2026)
       const repair = wiped ? null : repairWithNanites(s);
       save();
@@ -365,7 +369,7 @@ function fight(n: PackNode): void {
         endMission(s);
         save();
         leaveTerrain();
-        showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: true });
+      showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: true });
         return;
       }
       showTerrain();
@@ -397,8 +401,9 @@ function showResult(
   if (won) {
     lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Rudel-Beute'), h('div', { class: 'sub' }, costText(r.loot)))));
     if (r.cache) lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `Loot-Cache (${r.cache === 'large' ? 'Groß' : 'Normal'})`), h('div', { class: 'sub' }, 'Öffnen im Lager'))));
-    if (!r.catches.length) lines.push(h('p', { class: 'muted' }, 'Kein Fang: Fangen geht nur per Rebond-Impuls, wenn ein wilder ARC unter 30 % Integrität ist.'));
+    if (!r.catches.length && !lastBurst.length) lines.push(h('p', { class: 'muted' }, 'Kein Fang: Fangen geht nur per Kapsel (Rebond-Impuls), wenn ein wilder ARC unter 30 % Integrität ist.'));
   } else lines.push(h('p', {}, 'Das Rudel bleibt und versperrt den Weg. Kehre zum Hangar zurück und komm mit reparierten ARCs oder Verstärkung wieder.'));
+  for (const f of lastBurst) lines.push(h('p', {}, `Kapsel aufgeplatzt: ${f.name} (Chance war ${Math.round(f.chancePm / 10)} %). Der Rebond-Impuls bleibt geladen.`));
   if (s.catch.rebondCooldown > 0) lines.push(h('p', { class: 'muted' }, `Rebond-Impuls lädt: noch ${s.catch.rebondCooldown} Kämpfe.`));
   if (o.freed) lines.push(h('p', {}, `Kern befreit – das Areal gehört dir!${o.unlocked ? ` Neues Areal: ${o.unlocked.name}.` : ''}${o.hangarUp ? ` Hangar +1 (jetzt ${s.hangar} Plätze).` : ''}`));
   if (o.wiped) lines.push(h('p', {}, 'Alle ARCs ausgefallen – das Schiff kehrt zum Hangar zurück. Dort wird alles repariert.'));
@@ -406,6 +411,8 @@ function showResult(
   openModal(...lines);
 }
 
+/** Im letzten Kampf aufgeplatzte Kapseln (für die Ergebnisanzeige). */
+let lastBurst: { name: string; chancePm: number }[] = [];
 let nanitesTimer = 0;
 /** Oben rechts: Kopf jedes reparierten ARCs mit seiner Integritätsleiste, darunter der sich leerende Naniten-Vorrat. */
 export function showNanites(r: NaniteRepair): void {

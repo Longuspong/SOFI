@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { reportRender } from './debug-stats';
 import { rendererFor } from './gl';
 import { hex } from '../design/palette';
-import { TICK_MS, catchable, rebondAvailable, pulseFractionPm, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { CAPSULE_SHAKE_MS, TICK_MS, catchable, rebondAvailable, pulseFractionPm, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { DEPLOY_CELLS, RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
 import { OUTLINE_REF_PX } from './terrain-view';
@@ -77,7 +77,7 @@ export class ArenaView {
   /** Rebond-Impuls geladen (Kapsel-Fang): fangbare wilde ARCs blinken. */
   rebondArmed = false;
   /** Fliegende Fangkapseln (Kapsel-Fang, 13.12.2026). */
-  private capsules: { obj: THREE.Group; flame: THREE.Mesh; startWall: number }[] = [];
+  private capsules: { obj: THREE.Group; flame: THREE.Mesh; start: number; resolve: number; success: boolean; unitId: number }[] = [];
   private raycaster = new THREE.Raycaster();
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   /** Landung (3.3): nur Show; Startzeit in Wanduhr-ms, null = keine Landung aktiv. */
@@ -433,8 +433,11 @@ export class ArenaView {
     this.applyCam(this.cam);
   }
 
-  /** Fangkapsel (Platzhalter-Modell): schließt sich um den ARC, ruckelt kurz und fliegt mit Raketenantrieb davon. */
-  private spawnCapsule(x: number, y: number): void {
+  /**
+   * Fangkapsel (Platzhalter-Modell), läuft in Simulationszeit: schließt sich um den ARC, ruckelt (je Ruckler ein
+   * Wurf); gelungen → fliegt mit Raketenantrieb davon, misslungen → platzt beim entscheidenden Ruckler auf.
+   */
+  private spawnCapsule(x: number, y: number, start: number, resolve: number, success: boolean, unitId: number): void {
     const g = new THREE.Group();
     const shell = new THREE.MeshLambertMaterial({ color: hex('boost'), flatShading: true });
     const dark = new THREE.MeshLambertMaterial({ color: hex('ink'), flatShading: true });
@@ -460,33 +463,48 @@ export class ArenaView {
     g.position.set(x * S, 0, -y * S);
     g.scale.setScalar(0.001);
     this.scene.add(g);
-    this.capsules.push({ obj: g, flame, startWall: this.lastWallMs ?? 0 });
+    this.capsules.push({ obj: g, flame, start, resolve, success, unitId });
   }
 
-  private updateCapsules(wallMs: number): void {
-    const sp = Math.max(0.5, this.animSpeed);
+  private updateCapsules(simMs: number): void {
     this.capsules = this.capsules.filter((c) => {
-      const t = (wallMs - c.startWall) * sp;
-      if (t > 2600) {
+      const t = simMs - c.start;
+      const after = simMs - c.resolve;
+      const done = c.success ? after > 1600 : after > 350;
+      if (done) {
         this.scene.remove(c.obj);
         c.obj.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
         return false;
       }
       const close = Math.min(1, t / 300);
-      c.obj.scale.setScalar(0.001 + close * (1 - 0.001));
-      const shake = t > 300 && t < 800 ? Math.sin(t / 25) * 0.05 : 0;
-      c.obj.rotation.z = shake;
-      const k = Math.max(0, (t - 800) / 1800);
-      c.obj.position.y = 16 * k * k;
-      c.flame.visible = t > 650;
-      c.flame.scale.set(1, 0.8 + 0.4 * Math.abs(Math.sin(t / 40)) + k, 1);
+      // Ruckler: kurz vor jedem Wurfzeitpunkt (alle CAPSULE_SHAKE_MS) kippt die Kapsel hin und her
+      const phase = t % CAPSULE_SHAKE_MS;
+      const shaking = after < 0 && t > 300 && phase > CAPSULE_SHAKE_MS - 260;
+      c.obj.rotation.z = shaking ? Math.sin(((phase - (CAPSULE_SHAKE_MS - 260)) / 260) * Math.PI * 3) * 0.22 : 0;
+      if (after >= 0 && c.success) {
+        // gefangen: zünden und wegfliegen
+        const k = after / 1600;
+        c.obj.position.y = 16 * k * k;
+        c.flame.visible = true;
+        c.flame.scale.set(1, 0.8 + 0.4 * Math.abs(Math.sin(t / 40)) + k, 1);
+        c.obj.scale.setScalar(1);
+      } else if (after >= 0) {
+        // aufgeplatzt: aufblähen und verschwinden
+        const k = after / 350;
+        c.obj.scale.setScalar(1 + k * 0.6);
+        c.obj.position.y = k * 0.4;
+        c.obj.visible = Math.floor(after / 60) % 2 === 0;
+      } else c.obj.scale.setScalar(0.001 + close * (1 - 0.001));
       return true;
     });
   }
 
+  private outcomeWall: number | null = null;
+
   setBattle(b: Battle): void {
     for (const c of this.capsules) this.scene.remove(c.obj);
     this.capsules = [];
+    this.outcomeWall = null;
     for (const v of this.units.values()) v.rig.detach();
     this.units.clear();
     this.eventCursor = 0;
@@ -568,10 +586,15 @@ export class ArenaView {
           v.rig.X.repTarget = t.asAlly;
           if (!byAbility(i, e.sourceId, e.ms)) v.rig.def.repair?.(v.rig.X, 1);
         }
-      } else if (e.t === 'rebond') {
-        for (const id of e.shutDownIds) {
-          const u = this.battle?.units[id];
-          if (u) this.spawnCapsule(u.x, u.y);
+      } else if (e.t === 'capsule') {
+        const u = this.battle?.units[e.unitId];
+        if (u) this.spawnCapsule(u.x, u.y, e.ms, e.resolveMs, e.success, e.unitId);
+      } else if (e.t === 'capsuleEnd' && !e.success) {
+        // aufgeplatzt: kurze Befreiung, „!“ über der Leiste
+        const v = this.units.get(e.unitId);
+        if (v) {
+          v.bars.control(this.lastWallMs ?? 0, 700);
+          v.rig.hitFlash = 1;
         }
       } else if (e.t === 'shield') {
         const v = this.units.get(e.sourceId);
@@ -704,7 +727,9 @@ export class ArenaView {
         v.bars.group.position.set(0, v.barY, 0);
         v.bars.update(this.camera, wallMs, this.battle?.ms ?? 0);
       }
-      this.updateCapsules(wallMs);
+      // Nach Kampfende läuft die Simulationszeit nicht weiter: Kapseln in Wanduhrzeit fortsetzen
+      if (b.outcome && this.outcomeWall === null) this.outcomeWall = wallMs;
+      this.updateCapsules(b.ms + (this.outcomeWall === null ? 0 : (wallMs - this.outcomeWall) * this.animSpeed));
       this.fx.end(dt);
     }
     // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten (Kampfstufe)

@@ -15,8 +15,8 @@
 | **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines ARCs (abhängig von Fraktion und Typ). | FEST |
 | **Waffenvariante** | **Weapon Variant** | Verworfen (13.12.2026): jeder ARC trägt **eine feste Waffe** (`waffenwahl.md`). Die verworfene Waffe bleibt im Werteblatt als Material für Keynodes. | VERWORFEN |
 | **Wrack** | **Wreck** | Verworfen (11.12.2026): Ergebnis eines Fangs ist jetzt ein Bauplan. | VERWORFEN |
-| **Fangchance** | **Catch Chance** | *Entfällt (13.12.2026):* Fangen geht nur noch per **Kapsel-Fang** und ist dann sicher. Bisher: 6 % + Pity, ×3 für abgeschaltete ARCs. | VERWORFEN |
-| **Kapsel-Fang** | **Capsule Catch** | Fang per Rebond-Impuls: Jeder wilde ARC unter 30 % Integrität kommt in eine Kapsel, die vom Feld fliegt. Sicherer Fang (Bauplan), auch bei Niederlage; Drohnen müssen danach besiegt werden. | FEST |
+| **Fangchance** | **Catch Chance** | Chance des Kapsel-Fangs (14.12.2026): 20 % + 50 % × fehlendes Leben unter 30 % + 30 % × Kampfstatus; am Knopf angezeigt. Bisher: 6 % + Pity je Kampf. | FEST (Werte PH) |
+| **Kapsel-Fang** | **Capsule Catch** | Fang per Rebond-Impuls (einmal je Kampf): Jeder wilde ARC unter 30 % Integrität kommt in eine Kapsel, die dreimal ruckelt (je ein Wurf). Gelingt es, fliegt sie weg (Bauplan, auch bei Niederlage); sonst platzt sie auf und der ARC kämpft weiter. Chance aus fehlendem Leben und Kampfstatus. | FEST (Werte PH) |
 | **Bauplan** | **Blueprint** | Ergebnis eines Fangs: Bauplan eines ARCs, den man noch nicht gebaut hat. Mit Ressourcen wird daraus der ARC gebaut. Ein Bauplan eines bereits gebauten ARCs wird direkt beim Fang in Ressourcen aufgeteilt. | FEST |
 | **Bauen** | **Build** | Aus Bauplan + Ressourcen einen ARC herstellen; erst danach ist er einsetzbar und upgradebar. Jeden ARC besitzt man nur einmal. | FEST |
 | **Recyceln** | **Recycle** | Der Bauplan eines bereits gebauten ARCs wird direkt beim Fang (Animation) in Ressourcen aufgeteilt; sie dienen dem Upgrade-System (Freischaltung der Waffenvariante entfällt, 13.12.2026). | FEST |
@@ -91,8 +91,8 @@
 | **Schild nach Bedarf** | **Shield by Need** | ARC-Passive von Trombus: Seine Schildgaben werden stärker, wenn die Integrität des Ziels unter 50 % liegt. | FEST (Werte Platzhalter) |
 | **Dreiblatt** | **Trefoil** | ARC-Passive von Chlora: Jeder dritte Einsatz ihrer Fähigkeit wirkt doppelt. | FEST (Begriff ENTWURF) |
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
-| **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: nur auslösbar, wenn ein wilder ARC unter 30 % Integrität ist; packt alle solchen ARCs in Kapseln (Kapsel-Fang). Abklingzeit 7 Kämpfe, ein Schiffskampf zählt doppelt; kein Fang in Schiffskämpfen. | FEST (Werte Platzhalter) |
-| **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs nach dem Rebond-Impuls: in der Kapsel, gilt im Kampf als ausgeschaltet und ist sicher gefangen. | FEST |
+| **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: einmal je Kampf, nur wenn ein wilder ARC unter 30 % Integrität ist; packt alle solchen ARCs in Kapseln (Kapsel-Fang). Abklingzeit 7 Kämpfe nur nach gelungenem Fang, ein Schiffskampf zählt doppelt; kein Fang in Schiffskämpfen. | FEST (Werte Platzhalter) |
+| **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs, dessen Kapsel weggeflogen ist: gilt im Kampf als ausgeschaltet und ist gefangen. | FEST |
 | **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener ARCs der Fraktion, mit Obergrenze. | FEST |
 | **Betäubung** | **Stun** | Ziel handelt nicht; alle Pulse pausieren. Danach 5 s Immunität gegen Betäubung. | FEST (Dauer offen) |
 | **Provokation** | **Taunt** | Ziel muss den Provokateur angreifen. | ENTWURF |

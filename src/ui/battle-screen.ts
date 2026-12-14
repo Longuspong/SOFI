@@ -1,5 +1,5 @@
 // Kampf-Screen: Aufstellung (Ziehen und Ablegen, Antippen = Details), Landung (Show), Kampf im festen Takt.
-import { canRebond, rebondAvailable, createBattle, step, TICK_MS, triggerRebond, type AiMode, type Battle, type Placement, type Unit } from '../sim/battle';
+import { canRebond, catchable, catchChancePm, rebondAvailable, createBattle, step, TICK_MS, triggerRebond, type AiMode, type Battle, type Placement, type Unit } from '../sim/battle';
 import { contain, DEPLOY_CELLS, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { autoFormation } from '../sim/formation';
 import { canPlaceAt, ENEMY_KEEP_OUT } from '../meta/pack-fight';
@@ -483,7 +483,10 @@ export function battleTick(now: number, dt: number): void {
   const canCatch = mode === 'fight' && req.rebondReady && canRebond(battle);
   setFlag(rb, 'disabled', !canCatch);
   rb.classList.toggle('catch-ready', canCatch);
-  setText('b-rebond', req.rebondReady ? (rebondAvailable(battle) ? 'Kapsel' : 'Kapsel gestartet') : 'Kapsel (lädt)');
+  // Chance des besten Ziels am Knopf (Lesbarkeit, 14.12.2026)
+  let best = -1;
+  if (canCatch) for (const u of battle.units) if (catchable(u)) best = Math.max(best, catchChancePm(battle, u));
+  setText('b-rebond', !req.rebondReady ? 'Kapsel (lädt)' : !rebondAvailable(battle) ? 'Kapsel geworfen' : best >= 0 ? `Kapsel ${Math.round(best / 10)} %` : 'Kapsel');
   setFlag($('b-start'), 'hidden', mode !== 'deploy');
   setFlag($('b-auto'), 'hidden', mode !== 'deploy' || !!req.free);
   setFlag($('b-leave'), 'hidden', mode !== 'deploy' || !!req.locked);
