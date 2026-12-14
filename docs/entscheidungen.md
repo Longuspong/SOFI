@@ -253,7 +253,7 @@ Auftrag des Nutzers: „Setze bitte alles neue erstmal um. Anpassungen nehme ich
 | Meta | Fang liefert **Bauplan**; **Bauen** (Sammlung); jeden ARC nur einmal; doppelter Bauplan wird **direkt recycelt** (Ressourcen); Waffenvariante mit Ressourcen **freischalten**, danach frei wählen (Sammlung → Details) |
 | Spielstand | Version 3; Migration: je ARC bleibt der erste Eintrag (Signaturwaffe), Doppelte verlassen Squads/Einsatz, Wracks und Baupläne noch nicht gebauter ARCs werden zu Bauplänen, der Rest verfällt |
 | Werkzeuge | Kampfsimulator: Schalter **Waffe** (Signatur/Variante/Gemischt) statt Battleframe; Galerie ohne Battleframe-Schalter; `npm run balance` prüft Waffen statt Battleframes; Excel neu aufgebaut (`docs/balancing/arc-werte-2026-12-12.xlsx`: ein Blatt je ARC-Grundwerte, Typ- und ARC-Passive, beide Waffen, beide Fähigkeiten mit allen Parametern) |
-| Modelle | Saboto und Distolio haben **Platzhalter-Modelle** (Körper von Trombus bzw. Chlora), eigene Modelle aus dem Designsystem folgen |
+| Modelle | Saboto und Distolio haben **Platzhalter-Modelle** (Körper von Trombus bzw. Chlora), eigene Modelle aus dem Designsystem folgen (erledigt 14.12.2026, siehe unten) |
 
 **Auslegungen bei der Umsetzung** (wo die Docs nichts sagen; jederzeit änderbar, bitte prüfen)
 
@@ -589,4 +589,12 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 |---|---|
 | In Kampfgröße (≈ 30–45 px) sind die mittelgroßen ARCs je Fraktion schwer zu unterscheiden. Lösung: je ARC ein **Erkennungsteil**, also ein vorhandenes Teil deutlich vergrößert | Nutzer: „Erkennungsteil reicht“ |
 | **Keine eigenen Leuchtfarben je ARC** (Kennlicht) | Nutzer: „die Leuchten sind too much“ |
-| Vorschlag (Vorschau im Design-Canvas, Runde 6, noch nicht im Spiel): Kingx Trennschleifer ×1,8; Trombus großer gelber Schirm auf hohem Mast statt kleiner Projektorschale; Kaliber Bolzengewehr länger ×1,9 / dicker ×1,35; Hysterio Laserkopf ×2,1; Rotor Schwungrad ×1,6; Flare Spulenkranz ×1,35; Chlora Blattfächer ×1,7; Bloom Blütenkelch ×1,7. Molok, Baobab, Tendril, Zenith bleiben. Saboto und Distolio brauchen zuerst eigene Modelle | Entwurf Claude, Abnahme durch den Nutzer offen |
+| Vorschlag (Vorschau im Design-Canvas, Runde 6, noch nicht im Spiel): Kingx Trennschleifer ×1,8; Trombus großer gelber Schirm auf hohem Mast statt kleiner Projektorschale; Kaliber Bolzengewehr länger ×1,9 / dicker ×1,35; Hysterio Laserkopf ×2,1; Rotor Schwungrad ×1,6; Flare Spulenkranz ×1,35; Chlora Blattfächer ×1,7; Bloom Blütenkelch ×1,7. Molok, Baobab, Tendril, Zenith bleiben. Saboto und Distolio brauchen zuerst eigene Modelle | Entwurf Claude, vom Nutzer abgenommen („Passt“), **im Spiel** (nur Kampfstufe): `def.slim.scale` bzw. `def.slim.build` (Trombus) |
+
+## 14.12.2026 – Eigene Modelle für Saboto und Distolio (Nutzer, im Spiel)
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| **Saboto** (F10): schlanker Fabrik-Techniker, Kappe mit gelbem Schirm, Werkzeuggürtel, Absperrband-Schärpe (Gelb/Tinte) quer über die Brust; **Erkennungsteil: hoher Störsender-Mast** auf dem Rücken (drei Querstreben, blinkende rote Spitze). Waffe **Sperrnieter** mit Schloss-Magazin; Lockout = große Sperrniete, roter Ring am Ziel | `defs/saboto.js`; Modell-Entwurf aus Werteblatt (Techniker-Bot, Antenne, Absperrband), Ausführung Claude |
+| **Distolio** (Solaris): schlanker Distel-Bot, Dornen an den Flanken, drei Sporensäcke auf dem Rücken (leuchten mit dem Puls); **Erkennungsteil: großer Distelkopf** (stachelige grüne Kugel, violetter Blütenschopf). Waffe **Saugdorn** (langer Dorn, violette Saugkammer); Befall = violetter Blitz, Welle und Hülle am Ziel | `defs/distolio.js`; Distelviolett `#8f5bc4` als Modellfarbe (kein Token im Designsystem) |
+| Beide sind keine Platzhalter mehr; große Detailstufe (Hangar) und schlanke Kampfstufe aus demselben Modell | Vorschau Design-Canvas Runde 7 |

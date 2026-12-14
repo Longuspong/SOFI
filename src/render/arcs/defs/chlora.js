@@ -36,6 +36,7 @@ export default {
   id: 'sol-chlora',
   name: 'Chlora', code: 'SOL-05', faction: 'sol', type: 'Medic', klass: 'Support', weapon: 'photonenpistole', v2: true, size: [.9, .9, .9],
   abilityName: 'Photosynthese',
+  slim: { scale: { fan: 1.7 } }, // Erkennungsteil Kampf (14.12.2026): Blattfächer
   pulse: { kind: 'attack', max: 5, start: 1 },
   targets: [{ kind: 'enemy', x: .5, z: 3.0 }, { kind: 'ally', x: -1.2, z: 1.5 }, { kind: 'ally', x: 1.1, z: 1.0 }],
   view: { at: [0, .75, .9], span: 4.2 }, live: true,

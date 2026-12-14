@@ -68,6 +68,8 @@ export class ArcRig {
     this.root = new THREE.Group(); // Ort der Einheit (dreht nicht)
     this.world = new THREE.Group(); // Teile in Weltkoordinaten (Kolben, freie Effekte)
     this.Z = buildArcModel(def, frameKey, o.lod ?? 1, { slim: !!o.slim });
+    // Erkennungsteil der Kampfstufe (14.12.2026, Nutzer): ein vorhandenes Teil vergrößert (def.slim.scale: Segment → Faktor)
+    if (o.slim) for (const [k, v] of Object.entries(def.slim?.scale ?? {})) { const ob = this.Z.S[k]?.obj; if (ob) Array.isArray(v) ? ob.scale.set(...v) : ob.scale.setScalar(v); }
     // Spiel: Darstellungsgröße im Kampf (o.scale). Modell, Bodenring und Zusatzobjekte hängen an body.
     this.k = o.scale ?? 1;
     this.body = new THREE.Group(); this.body.scale.setScalar(this.k); this.root.add(this.body);

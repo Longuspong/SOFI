@@ -36,6 +36,7 @@ export default {
   id: 'sol-flare',
   name: 'Flare', code: 'SOL-04', faction: 'sol', type: 'Conduit', klass: 'DPS', weapon: 'lichtbogenwerfer', v2: true, size: [.92, .96, .92],
   abilityName: 'Sonnenkette',
+  slim: { scale: { coil: 1.35 } }, // Erkennungsteil Kampf (14.12.2026): Spulenkranz
   pulse: { kind: 'time', max: 7, start: 3 },
   targets: [{ kind: 'enemy', x: .2, z: 2.0 }, { kind: 'enemy', x: 1.2, z: 2.5 }, { kind: 'enemy', x: -.8, z: 2.6 }, { kind: 'enemy', x: .4, z: 3.3 }, { kind: 'enemy', x: -1.7, z: 3.2 }, { kind: 'enemy', x: 1.8, z: 3.5 }],
   view: { at: [0, .7, 1.2], span: 4.9 },

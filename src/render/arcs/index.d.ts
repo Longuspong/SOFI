@@ -13,6 +13,8 @@ export interface ArcModelDef {
   give?: (X: ArcRigContext, amount: number, big?: boolean) => void;
   repair?: (X: ArcRigContext, k: number) => void;
   bloom?: (X: ArcRigContext) => void;
+  /** Erkennungsteil der schlanken Kampfstufe (14.12.2026): Segmente vergrößern bzw. Zusatzteile bauen. */
+  slim?: { scale?: Record<string, number | [number, number, number]>; build?: (ctx: unknown) => void };
 }
 
 /** Ziel- oder Partner-Stellvertreter: g.position = Weltposition am Boden. */

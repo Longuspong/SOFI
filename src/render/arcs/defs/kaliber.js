@@ -60,6 +60,7 @@ export default {
   id: 'f10-kaliber',
   name: 'Kaliber', code: 'F10-03', faction: 'f10', type: 'Sniper', klass: 'DPS', weapon: 'bolzengewehr', v2: true, size: [.94, .96, .94],
   abilityName: 'Präzisionsschuss',
+  slim: { scale: { rifle: [1.35, 1.35, 1.9] } }, // Erkennungsteil Kampf (14.12.2026): langes Bolzengewehr
   pulse: { kind: 'attack', max: 4, start: 1 },
   targets: [{ kind: 'enemy', x: .3, z: 3.1 }],
   view: { at: [0, .82, .85], span: 4.1 },

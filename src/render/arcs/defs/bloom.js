@@ -33,6 +33,7 @@ export default {
   id: 'sol-bloom',
   name: 'Bloom', code: 'SOL-06', faction: 'sol', type: 'Pulsar', klass: 'Support', weapon: 'pollenwerfer', v2: true, size: [.86, .84, .86],
   abilityName: 'Erblühen',
+  slim: { scale: { cup: 1.7 } }, // Erkennungsteil Kampf (14.12.2026): Blütenkelch
   pulse: { kind: 'attack', max: 6, start: 2 },
   targets: [{ kind: 'enemy', x: .4, z: 3.1 }, { kind: 'ally', x: -1.4, z: .8 }, { kind: 'ally', x: 1.5, z: .2 }, { kind: 'ally', x: 2.6, z: -1.8 }],
   view: { at: [.3, .75, .5], span: 4.8 }, ring: 1, live: true,

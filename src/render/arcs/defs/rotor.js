@@ -72,6 +72,7 @@ export default {
   id: 'f10-rotor',
   name: 'Rotor', code: 'F10-06', faction: 'f10', type: 'Tempo', klass: 'Support', weapon: 'schnellnagler', v2: true, size: [.9, .92, .9],
   abilityName: 'Turbo',
+  slim: { scale: { wheel: 1.6 } }, // Erkennungsteil Kampf (14.12.2026): Schwungrad
   pulse: { kind: 'attack', max: 6, start: 2 },
   targets: [{ kind: 'enemy', x: .4, z: 3.0 }, { kind: 'ally', x: -1.4, z: .9 }, { kind: 'ally', x: 1.3, z: 1.2 }],
   view: { at: [0, .8, .9], span: 4.4 }, stride: 1.2,

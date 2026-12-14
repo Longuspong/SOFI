@@ -74,6 +74,7 @@ export default {
   id: 'f10-hysterio',
   name: 'Hysterio', code: 'F10-08', faction: 'f10', type: 'Lancer', klass: 'DPS', weapon: 'schneidlaser', v2: true, size: [1, 1, 1],
   abilityName: 'Dauerschnitt',
+  slim: { scale: { laserYoke: 2.1 } }, // Erkennungsteil Kampf (14.12.2026): Laserkopf
   pulse: { kind: 'time', max: 8, start: 3 },
   targets: [{ kind: 'enemy', x: .15, z: 2.0 }, { kind: 'enemy', x: .3, z: 2.9 }, { kind: 'enemy', x: .45, z: 3.8 }, { kind: 'enemy', x: .6, z: 4.7 }],
   view: { at: [0, .9, 1.4], span: 4.6 },

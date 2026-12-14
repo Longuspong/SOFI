@@ -628,6 +628,8 @@ function buildArcModelInner(def, frameKey, lod) {
   // Waffenmodul am Anbaupunkt
   const Wp = WEAPONS[def.weapon];
   ctx.building = 'weapon'; Wp.build(ctx, mounts); ctx.building = null;
+  // Erkennungsteil der Kampfstufe (14.12.2026): eigene Zusatzteile, z. B. Trombus' großer Schirm
+  if (SLIM) def.slim?.build?.(ctx);
   for (const k in S) finalize(S[k].soup, S[k].obj);
   MAT_HULL = null; MAT_CODE = 0;
   const pistonGroup = new THREE.Group();
