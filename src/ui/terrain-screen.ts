@@ -294,6 +294,7 @@ function fight(n: PackNode): void {
     arena,
     waveBreakMs: waves ? WAVE_PAUSE_MS : undefined,
     noCatch: !!waves,
+    meltdown: false, // Kernschmelze nur im Schiffskampf (Nutzer 14.12.2026)
     rebondReady: s.catch.rebondCooldown === 0,
     title: `${map!.def.name} · ${waves ? 'Wellenrudel' : n.alpha ? 'Kern-Rudel' : 'Rudel'}`,
     onFormation: (placed, keys) => {
@@ -379,8 +380,11 @@ function fight(n: PackNode): void {
         return;
       }
       showTerrain();
-      if (!won) retreat(n); // verloren: das Schiff zieht sich aus der Sichtweite zurück
-      showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: false }, () => {
+      const fled = battle.outcome === 'retreat';
+      // verloren: das Schiff zieht sich aus der Sichtweite zurück; Zeitlimit: das Rudel zieht sich zurück (Schiff bleibt)
+      if (fled) view!.ignore(n.id, 6);
+      else if (!won) retreat(n);
+      showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: false, fled }, () => {
         if (repair) showNanites(repair);
       });
     },
@@ -392,11 +396,11 @@ function showResult(
   ms: number,
   r: FightRewards,
   shut: number,
-  o: { unlocked: ArealDef | null; freed: boolean; hangarUp: boolean; wiped: boolean },
+  o: { unlocked: ArealDef | null; freed: boolean; hangarUp: boolean; wiped: boolean; fled?: boolean },
   after?: () => void,
 ): void {
   const s = game();
-  const lines: Node[] = [h('h3', {}, won ? 'Sieg' : 'Niederlage'), h('p', { class: 'muted' }, `Kampfdauer ${(ms / 1000).toFixed(0)} s${shut ? ` · ${shut} ${shut === 1 ? 'ARC' : 'ARCs'} in der Kapsel` : ''}`)];
+  const lines: Node[] = [h('h3', {}, won ? 'Sieg' : o.fled ? 'Das Rudel zieht sich zurück' : 'Niederlage'), h('p', { class: 'muted' }, `Kampfdauer ${(ms / 1000).toFixed(0)} s${shut ? ` · ${shut} ${shut === 1 ? 'ARC' : 'ARCs'} in der Kapsel` : ''}`)];
   // Kapsel-Fang: sicher, sobald die Kapsel gestartet ist (auch bei Niederlage)
   for (const c of r.catches)
     lines.push(

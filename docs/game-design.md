@@ -577,6 +577,7 @@ Ausholen (Vorlauf) ──► Auslösen ──► Zustellung (Flug / Aufbau / Sch
 
 **Kampfende [FEST]:**
 - Sieg, wenn eine Seite ausgeschaltet ist.
+- **Kernschmelze nur im Schiffskampf [FEST, 14.12.2026, Nutzer]:** Rudel- und Wellenkämpfe laufen **ohne** Kernschmelze. Festgefahrene Kämpfe enden dort nach einem **Zeitlimit von 240 s** (PH, im Wellenkampf je Welle) mit **„Das Rudel zieht sich zurück“**: kein Sieg, keine Niederlage, keine Beute, das Schiff bleibt stehen, das Rudel bleibt auf der Karte, der Verschleiß der eigenen ARCs bleibt. Die letzten 30 s zeigt die Uhr „Rückzug in N s“. Tutorial und Simulator richten sich nach dem Kampftyp bzw. bleiben einstellbar. Bisher galt die Kernschmelze in jedem Kampf.
 - **Ab Zeit X** beginnt die **Kernschmelze** (Meltdown, Lore offen): absoluter Schaden in **Prozent des maximalen Lebens**, der pro Schritt langsam steigt. Tanks können nicht endlos durchhalten; der **gesündeste ARC überlebt**.
 - **Kämpfe mit Ziel (Objective):** Nach **5 Minuten** ist das Ziel erreicht oder nicht erreicht.
 - Gleichstand (beide Seiten fallen im selben Schritt): zählt gegen den Spieler; bei Stützpunkten gewinnt der Verteidiger.

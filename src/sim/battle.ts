@@ -148,6 +148,11 @@ export interface BattleSetup {
   damagePm?: number;
   /** Wellenkampf: Pause zwischen zwei Wellen (ms); in der Pause steht die Simulation (auch der Timepuls). */
   waveBreakMs?: number;
+  /**
+   * Kernschmelze an (Standard) oder aus. Nutzer 14.12.2026: nur noch im Schiffskampf; Rudel- und Wellenkämpfe
+   * laufen ohne. Dann endet ein festgefahrener Kampf nach PACK_TIME_LIMIT_MS mit 'retreat' (Rudel zieht sich zurück).
+   */
+  meltdown?: boolean;
   sides: [Placement[], Placement[]];
 }
 
@@ -381,7 +386,8 @@ interface Bud {
   atMs: number;
 }
 
-export type Outcome = 'victory' | 'defeat';
+/** 'retreat': Kampf ohne Kernschmelze lief ins Zeitlimit, das Rudel zieht sich zurück (kein Sieg, keine Niederlage). */
+export type Outcome = 'victory' | 'defeat' | 'retreat';
 
 export interface Battle {
   ms: number;
@@ -406,6 +412,9 @@ export interface Battle {
   waveBreakMs: number;
   /** Abstand Kampfbeginn → Kernschmelze; startet je Welle neu. */
   meltdownDelayMs: number;
+  /** Kernschmelze aktiv? Ohne: Zeitlimit bis limitAtMs (startet je Welle neu), dann 'retreat'. */
+  meltdown: boolean;
+  limitAtMs: number;
 }
 
 // ---------- Hilfen ----------
@@ -761,7 +770,7 @@ export function createBattle(setup: BattleSetup): Battle {
     outcome: null,
     wild: setup.wild ?? false,
     inputs: [...(setup.inputs ?? [])].sort((p, q) => p.ms - q.ms),
-    meltdownStartMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
+    meltdownStartMs: setup.meltdown === false ? NO_MELTDOWN_MS : (setup.meltdownStartMs ?? MELTDOWN_START_MS),
     arena,
     ai: setup.ai ?? 'classic',
     damagePm: setup.damagePm ?? 1000,
@@ -770,8 +779,15 @@ export function createBattle(setup: BattleSetup): Battle {
     pauseLeftMs: 0,
     waveBreakMs: setup.waveBreakMs ?? WAVE_BREAK_MS,
     meltdownDelayMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
+    meltdown: setup.meltdown !== false,
+    limitAtMs: setup.meltdown === false ? PACK_TIME_LIMIT_MS : NO_MELTDOWN_MS,
   };
 }
+
+/** Kein Beginn: Kernschmelze bzw. Zeitlimit tritt nie ein. */
+const NO_MELTDOWN_MS = Number.MAX_SAFE_INTEGER;
+/** Rudel- und Wellenkampf ohne Kernschmelze: nach so vielen ms (je Welle) zieht sich das Rudel zurück (PH, Nutzer 14.12.2026). */
+export const PACK_TIME_LIMIT_MS = 240_000;
 
 /** Wellenkampf: Pause zwischen den Wellen (PH, Nutzer 14.12.2026: ja, Timepuls läuft in der Pause nicht). */
 export const WAVE_BREAK_MS = 4000;
@@ -786,7 +802,8 @@ function startNextWave(b: Battle): void {
     u.alive = true;
   }
   b.wave = next;
-  b.meltdownStartMs = b.ms + b.meltdownDelayMs;
+  if (b.meltdown) b.meltdownStartMs = b.ms + b.meltdownDelayMs;
+  else b.limitAtMs = b.ms + PACK_TIME_LIMIT_MS;
   b.events.push({ t: 'wave', ms: b.ms, index: next, total: b.waves });
 }
 
@@ -983,7 +1000,8 @@ export function step(b: Battle): void {
     if (b.waveBreakMs <= 0) startNextWave(b);
   } else if (!alive1 && alive0) b.outcome = 'victory';
   else if (!alive0) b.outcome = 'defeat'; // Gleichstand zählt gegen den Spieler
-  else if (b.ms >= b.meltdownStartMs + TIME_LIMIT_AFTER_MELTDOWN_MS) b.outcome = 'defeat';
+  else if (b.meltdown && b.ms >= b.meltdownStartMs + TIME_LIMIT_AFTER_MELTDOWN_MS) b.outcome = 'defeat';
+  else if (!b.meltdown && b.ms >= b.limitAtMs) b.outcome = 'retreat';
   // Kampf vorbei, Kapsel ruckelt noch: Ergebnis steht schon fest (Würfe beim Auslösen)
   if (b.outcome) resolveCapsules(b, b.ms, true);
 }

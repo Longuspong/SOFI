@@ -482,3 +482,13 @@ Kern-Herausforderung der Absturzstelle: Nähert man sich dem Frachterwrack, komm
 | Sieg erst, wenn alle Wellen geschlagen sind; Beute zählt ARC A, ARC B und alle Drohnen | `terrain-screen.ts` |
 | Anzeige oben: „Wellenrudel · Welle 2/3“, in der Pause „Welle 1/3 geschlagen · nächste in 3 s“ | `battle-screen.ts` |
 | Welches Areal welche Kern-Herausforderung hat: `ArealDef.coreChallenge` (bisher nur `'waves'` für die Absturzstelle; sonst Kern-Rudel) | `src/meta/world.ts` |
+
+## 14.12.2026 – Kernschmelze nur im Schiffskampf (Nutzer)
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Kernschmelze nur noch im Schiffskampf**; Rudel- und Wellenkämpfe ohne | Nutzer; `BattleSetup.meltdown: false` in `terrain-screen.ts` |
+| Notbremse gegen festgefahrene Kämpfe (Heilung > Schaden, unerreichbare Drohne): **Zeitlimit 240 s** (PH), im Wellenkampf je Welle neu | Vorschlag Claude, angenommen; `PACK_TIME_LIMIT_MS` in `battle.ts` |
+| Ende nach dem Zeitlimit: **„Das Rudel zieht sich zurück“** (Kampfausgang `retreat`): kein Sieg, keine Niederlage, keine Beute; das Schiff fliegt nicht weg, das Rudel bleibt auf der Karte (kurz ignoriert, damit es nicht sofort wieder angreift); Verschleiß der eigenen ARCs und ein gelungener Kapsel-Fang bleiben | Vorschlag Claude, angenommen |
+| Die letzten 30 s zeigt die Uhr „Rückzug in N s“ | Lesbarkeit |
+| Balancing-Werkzeug und Simulator bleiben mit Kernschmelze (Standard); das Werkzeug meldet weiterhin, wenn Kämpfe zu oft erst durch Kernschmelze bzw. Zeitlimit enden | `tools/balance.ts` unverändert |

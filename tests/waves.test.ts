@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newGame } from '../src/meta/state';
 import { crashWaves, waveArena, wavePlacements, WAVE_ARENA_SIZE } from '../src/meta/wave-fight';
 import { AREALS, arealSeed, generateAreal } from '../src/meta/world';
-import { createBattle, runToEnd, step, TICK_MS, type BattleEvent } from '../src/sim/battle';
+import { createBattle, PACK_TIME_LIMIT_MS, runToEnd, step, TICK_MS, type BattleEvent } from '../src/sim/battle';
 import { innerRadius } from '../src/sim/arena';
 import { KALIBER, MOLOK, TROMBUS } from '../src/data/factory10';
 
@@ -102,5 +102,22 @@ describe('Wellenrudel (14.12.2026)', () => {
     expect(b.waves).toBe(1);
     runToEnd(b);
     expect(b.events.some((e) => e.t === 'waveBreak' || e.t === 'wave')).toBe(false);
+  });
+});
+
+describe('Kernschmelze nur im Schiffskampf (14.12.2026)', () => {
+  const sides = () => [[{ arc: KALIBER, col: 2, row: 0 }], [{ arc: MOLOK, col: 2, row: 0 }]] as Parameters<typeof createBattle>[0]['sides'];
+
+  it('ohne Kernschmelze: festgefahrener Kampf endet nach dem Zeitlimit mit Rückzug des Rudels', () => {
+    const b = createBattle({ seed: 1, damagePm: 0, meltdown: false, sides: sides() });
+    expect(runToEnd(b)).toBe('retreat');
+    expect(b.ms).toBe(PACK_TIME_LIMIT_MS);
+    expect(b.events.some((e) => e.t === 'status' && e.kind === 'meltdown')).toBe(false);
+  });
+
+  it('mit Kernschmelze (Standard) entscheidet sie den Kampf', () => {
+    const b = createBattle({ seed: 1, damagePm: 0, sides: sides() });
+    expect(runToEnd(b)).not.toBe('retreat');
+    expect(b.events.some((e) => e.t === 'status' && e.kind === 'meltdown')).toBe(true);
   });
 });

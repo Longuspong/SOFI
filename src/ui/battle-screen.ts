@@ -53,6 +53,8 @@ export interface BattleRequest {
   free?: boolean;
   /** Wellenkampf: Pause zwischen den Wellen (ms, siehe BattleSetup.waveBreakMs). */
   waveBreakMs?: number;
+  /** Kernschmelze (Standard an; Nutzer 14.12.2026: nur im Schiffskampf). Ohne: Zeitlimit, dann zieht sich das Rudel zurück. */
+  meltdown?: boolean;
   /** Kein Kapsel-Fang in diesem Kampf (Wellenkampf, 14.12.2026). */
   noCatch?: boolean;
   /** Kein Zurück aus der Aufstellung (vom Rudel gestellt). */
@@ -88,7 +90,7 @@ let armed: number | null = null;
 const canvas = () => $<HTMLCanvasElement>('view');
 
 function rebuild(): void {
-  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, ai: req!.ai, damagePm: req!.damagePm, waveBreakMs: req!.waveBreakMs, sides: [mine, req!.enemy] });
+  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, ai: req!.ai, damagePm: req!.damagePm, waveBreakMs: req!.waveBreakMs, meltdown: req!.meltdown, sides: [mine, req!.enemy] });
   view!.setBattle(battle);
   view!.select(selected);
 }
@@ -475,14 +477,17 @@ export function battleTick(now: number, dt: number): void {
       endShownAt = now;
       acc = TICK_MS;
       const off = battle.units.filter((u) => u.shutDown).length;
-      $('result').textContent = (battle.outcome === 'victory' ? 'Sieg' : 'Niederlage') + (off ? ` · ${off} abgeschaltet` : '');
+      $('result').textContent = (battle.outcome === 'victory' ? 'Sieg' : battle.outcome === 'retreat' ? 'Das Rudel zieht sich zurück' : 'Niederlage') + (off ? ` · ${off} abgeschaltet` : '');
     }
   } else acc = TICK_MS;
   if (mode === 'done' && now - endShownAt > 1800) {
     finish(false);
     return;
   }
-  setText('clock', `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= battle.meltdownStartMs ? ' · Kernschmelze' : ''}`);
+  // ohne Kernschmelze: die letzten 30 s bis zum Rückzug des Rudels anzeigen
+  const left = battle.limitAtMs - battle.ms;
+  const limitText = !battle.meltdown && left <= 30_000 && left > 0 ? ` · Rückzug in ${Math.ceil(left / 1000)} s` : '';
+  setText('clock', `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= battle.meltdownStartMs ? ' · Kernschmelze' : ''}${limitText}`);
   // Wellenkampf: laufende Welle bzw. Pause bis zur nächsten
   if (mode === 'fight' && battle.waves > 1) {
     const t =

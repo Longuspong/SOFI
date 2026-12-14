@@ -164,7 +164,8 @@
 | **Begegnungsart** | **Encounter** | Bestimmt die Aufstellungszonen: Frontal, Überfall, Zange, Hinterhalt, Gemenge. | ENTWURF |
 | **Hindernis** | **Obstacle** | Felsen in der Arena; blockiert Bewegung und die Sichtlinie von Fernkampf. | ENTWURF |
 | **Kampfsimulator** | **Battle Simulator** | Testkämpfe im Tab Optionen mit frei wählbaren Teams, Arenen und Begegnungsarten; ohne Belohnung. | FEST |
-| **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 120 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |
+| **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 120 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Schiffskampf. Seit 14.12.2026 **nur im Schiffskampf**; Rudel- und Wellenkämpfe enden stattdessen per Zeitlimit mit **Rückzug des Rudels**. | FEST (Kurve, Lore offen) |
+| **Rückzug des Rudels** | **Pack Retreat** | Ende eines Rudel- oder Wellenkampfs ohne Kernschmelze nach dem Zeitlimit (240 s, PH): kein Sieg, keine Niederlage, keine Beute; das Rudel bleibt auf der Karte. | FEST (Zeit PH) |
 
 ## Story
 
