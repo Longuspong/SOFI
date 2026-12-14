@@ -101,7 +101,7 @@ export function makeDrone(kind: DroneKind, faction: Faction, base: ArcDef, wearP
     arcPassive: { kind: 'none' },
     weapons: { signature: weapon, variant: weapon },
     drone: kind,
-    modelScale: 0.62,
+    modelScale: 1, // eigene Drohnen-Modelle (14.12.2026) sind schon in Drohnengröße gebaut; nur Darstellung
   };
 }
 

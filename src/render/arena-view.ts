@@ -7,6 +7,7 @@ import { hex } from '../design/palette';
 import { CAPSULE_SHAKE_MS, TICK_MS, catchable, rebondAvailable, pulseFractionPm, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { DEPLOY_CELLS, RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
+import { SilhouetteOutline } from './silhouette';
 import { OUTLINE_REF_PX } from './terrain-view';
 import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
 import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
@@ -18,6 +19,8 @@ const MARK_COLOR = new THREE.Color(hex('boost'));
 const ALLY_RADIUS = 3;
 /** Darstellungsgröße der ARCs im Kampf (1 = Referenzgröße aus der ARC-Galerie). */
 const UNIT_SCALE = 1; // 7.12.2026: volle Größe, Kollision und Aufstellungsfelder sind mitgewachsen
+/** Schlanke Kampfstufe (14.12.2026, Nutzer): Modelle kleiner, kleine Teile weg, nur ein Umriss um die Silhouette. */
+const SLIM_SCALE = 0.66;
 /** Kamera im Kampf: Rand um die ARCs (Felder), kleinster Ausschnitt, Nachführtempo. */
 const CAM_MARGIN = 0.9;
 const CAM_MIN_SPAN = 4.5;
@@ -68,6 +71,7 @@ export class ArenaView {
   animSpeed = 1;
   private bufSize = new THREE.Vector2();
   private outlineK = 1;
+  private silhouette = new SilhouetteOutline();
   private deployGrid = new THREE.Group();
   private arenaGroup = new THREE.Group();
   private arena: ArenaDef = RECT_ARENA;
@@ -517,7 +521,7 @@ export class ArenaView {
     for (const u of b.units) {
       const def = arcModelFor(u.def.id, u.faction);
       if (!def) throw new Error(`Kein Modell für ${u.def.id}`);
-      const rig = new ArcRig(def, 'balanced', { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE * (u.def.modelScale ?? 1) });
+      const rig = new ArcRig(def, 'balanced', { fx: this.fx, scene: this.scene, lod: 1, slim: true, scale: UNIT_SCALE * SLIM_SCALE * (u.def.modelScale ?? 1) });
       rig.setTeamColor(TEAM_COLORS[u.side]);
       rig.facing = u.side === 0 ? Math.PI : 0; // Modelle schauen entlang +z; eigene Seite blickt nach −z (zum Gegner)
       const bars = new UnitBars(u, u.side, b.wild && u.side === 1 && !u.def.drone);
@@ -756,7 +760,7 @@ export class ArenaView {
     renderer.getDrawingBufferSize(this.bufSize);
     U.uRes.value.copy(this.bufSize);
     outlineMat.uniforms.uW.value = 1.3 * this.outlineK * renderer.getPixelRatio();
-    renderer.render(this.scene, this.camera);
+    this.silhouette.render(renderer, this.scene, this.camera, 1.6 * this.outlineK * renderer.getPixelRatio());
     reportRender(renderer, 'Kampf');
   }
 }

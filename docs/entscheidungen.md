@@ -569,3 +569,16 @@ Alle Auslegungen dieses Abschnitts vom Nutzer bestätigt (14.12.2026: „passt a
 | Arena wie im Rudelkampf (Sechseck 16, Hindernisse nach Gelände) | Auslegung Claude („16 rund wie im Rudelkampf“) |
 | Beute (PH): je gegnerischem ARC 6 Schrott + 3 Bauteile, mal Zonen-Faktor, mal 2; Deluxe-Cache mit 25 %, sonst beim Harpunier ein großer Cache (wie Kern-Rudel) | `SHIP_LOOT_PER_ARC`, `SHIP_LOOT_PM`, `SHIP_DELUXE_PM` |
 | Niederlage: das eigene Schiff dreht ab (aus der Sichtweite), Verschleiß bleibt, Naniten reparieren wie nach jedem Kampf; alle ausgefallen → Hangar | wie Rudelkampf |
+
+## 14.12.2026 – Kampfoptik der ARCs und eigene Drohnen-Modelle (Nutzer, im Spiel)
+
+Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen Umriss hatte. Mehrere Runden Vorschläge im Design-Canvas „ARC-Modelle Kampfansicht – Vorschläge“ (Runde 1–2: neue, vereinfachte Modelle mit Hauptfarben, abgelehnt: „erkennt man kaum wieder“, „Farben furchtbar“). Abgenommen wurde **Runde 3** („So hätte ich mir das gedacht. Setze das so für alle ARCs um.“).
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| **Schlanke Kampfstufe** für alle ARCs: die Originalmodelle in Originalfarben, aber Bauteile kleiner als **0,09 Feld** (größte Kantenlänge) fallen weg; Leuchten (Puls-LEDs, Glühteile) bleiben immer | `kit.js`: `buildArcModel(def, frame, lod, { slim })`, `SLIM_MIN`; `ArcRig` Option `slim` |
+| **Keine Umrisse je Bauteil und keine Plattenlinien** mehr im Kampf, stattdessen **ein Umriss nur um die ganze Silhouette** (Tinte, ≈ 1,6 px, mit der Feldgröße skaliert) | `src/render/silhouette.ts`: Maske der ARCs (Ebene 1) → normales Bild → Vollbild-Pass mit verbreiterter Maske |
+| ARCs im Kampf **kleiner: Faktor 0,66** (Molok ≈ 85 px breit). Kollision und Aufstellungsfelder bleiben unverändert (nur Darstellung) | `arena-view.ts` `SLIM_SCALE` |
+| **Drohnen mit eigener Optik** statt ARC-Körpern (Nutzer: „nicht ARC-Replikate“): Geräte statt Läufer. Factory 10: **Sägekrabbler** (Nahkampf), **Rotorschütze** (Fernkampf), **Rammbock** (Schützer), **Schweißhelfer** (Reparatur). Solaris: **Dornkäfer**, **Samenkapsel**, **Borkenpanzer**, **Pollenknolle** | `src/render/arcs/defs/drones.js` (eigene Waffenmodule, einfache Fähigkeits-Effekte); Entwurf Claude, Namen der Modelle Vorschlag |
+| Drohnen sind schon in Drohnengröße gebaut: `modelScale` 0,62 → **1** (nur Darstellung, keine Spielwerte) | `src/data/drones.ts` |
+| Noch nicht umgestellt: ARCs auf der Areal-Karte (wilde Rudel), Hangar und Galerie zeigen weiter die volle Detailstufe | `terrain-view.ts`, `galerie.ts` |
