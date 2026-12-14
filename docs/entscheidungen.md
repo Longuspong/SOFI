@@ -507,3 +507,15 @@ Kern-Herausforderung der Absturzstelle: Nähert man sich dem Frachterwrack, komm
 | Das Kern-Rudel droppt weiterhin **garantiert einen großen Loot-Cache** (unverändert) | vom Nutzer bestätigt (14.12.2026) |
 | Spielstand **v6**: Energiekerne 0, Hangar 5, Squads mit mehr als 5 ARCs behalten die ersten fünf; befreite Areale bleiben befreit (Kerne nicht nachträglich) | Migration `5` in `src/meta/state.ts` |
 | Titelzeile im Areal: „Energiekern frei“ nach der Herausforderung, „Energiekern geholt“ danach; Areal-Karte: „Energiekern bei jedem Durchgang“ bzw. „am Kern: großer Cache“ | Lesbarkeit |
+
+## 14.12.2026 – Trait-Stufen und fraktionsfreie ARCs (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| Traits hat der **eigene Squad in jedem Kampf** (Rudel-, Wellen-, Schiffskampf); wilde Rudel nie | Traits schon in Akt 1 an Rudeln erlebbar |
+| Stufen 2 / 3 / 5, **4 = wie 3**; je Stufe mehr Zahl, höhere Stufen zusätzlich Verhalten | Nutzer: „beides“ |
+| **Solaris Unite:** St. 2 Schild für den schwächsten Solaris-ARC, St. 3 größer, St. 5 an die zwei schwächsten; Gleichstand: weiter hinten, dann kleinere ID | Vorschlag Claude, angenommen |
+| **F10 Serienfertigung:** St. 2 +X %, St. 3 +2X %, St. 5 +3X % Grundwerte und kurze Reparatur der übrigen F10-ARCs, wenn einer ausfällt; **Adapter:** ½ Mitglied für den stärksten anderen Trait, abgerundet | Vorschlag Claude, angenommen |
+| Fremde Exemplare per **Fang**: F10-ARCs in Solaris-Optik selten in den Solaris-Arealen (tiefer häufiger); Absturzstelle rein F10; Exemplare je Fraktion getrennt besessen | Vorschlag Claude, angenommen |
+| Optik: **Material und Farbe** der Fraktion, gleiche Form | schnell für alle 14 ARCs, lesbar |
+| Alle Zahlen PH, Werte legt der Nutzer beim Balancing fest | CLAUDE.md: Balancing macht der Nutzer |

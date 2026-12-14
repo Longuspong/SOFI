@@ -206,6 +206,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
 
 **ARCs nicht an eine Fraktion gebunden [FEST, 13.12.2026, Nutzer]:** Beispiel bestätigt: Die Solaris können **Molok** bauen, **mit derselben Waffe**, aber in **Pflanzen-/Holzoptik** und mit **Solaris-Trait**. Ein ARC kann in **mehreren Fraktionen** vorkommen, z. B. ein **Molok in Pflanzenoptik mit Solaris-Trait**. Die Fraktion bestimmt dann **Optik (Material/Farbe) und Trait** des Exemplars; Identität (Typ-Passive, ARC-Passive, Waffen) bleibt die des ARCs. Ersetzt die feste Zuordnung „ein ARC = Fraktion × Typ“. Hintergrund: Traits wirken in Stufen (7.2), damit Squads für Schiffskämpfe gezielt Fraktionen bündeln können.
+- **Geklärt 14.12.2026 (Nutzer):** Fremde Fraktions-Exemplare bekommt man durch **Fang in Fraktions-Arealen**: In Lichtung, Wurzelhain und Sonnenfeld können **selten auch F10-ARCs in Solaris-Optik** (mit Solaris-Trait) vorkommen, tiefer häufiger (Lore: die Solaris haben F10-Baupläne nachgebaut). Die Absturzstelle bleibt reine F10. Fang = Bauplan des Exemplars (z. B. „Molok (Solaris)“); **Molok F10 und Molok Solaris besitzt man getrennt** und darf beide im Squad haben (7.3). **Optik:** gleiche Form, **Material und Farbpalette der Fraktion** (keine Anbauteile).
 - **[OFFEN]** (Waffe bleibt gleich, geklärt 13.12.2026.) Besitzt man jede Fraktionsfassung eines ARCs einmal (eigener Bauplan), und dürfen zwei Fassungen desselben ARCs zusammen in den Squad? Welche Fassungen gibt es in Akt 1 und wo findet man sie?
 
 **Designregeln:**
@@ -780,15 +781,23 @@ Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste 
 - Sie **skalieren mit der Anzahl** der Fraktionsmitglieder, **mit Obergrenze** (z. B. 5). So funktionieren sie bei 5v5 wie bei 10v10, und gemischte Squads (3-3-4, 5-5) bleiben konkurrenzfähig.
 - **Stufen [FEST, 13.12.2026, Nutzer]:** Ein Trait wirkt **ab 2** Mitgliedern, **stärker bei 3**, nächste und höchste Stufe **ab 5** (keine Wirkung bei 1).
 - **Platzieren und Arena im Rudelkampf [FEST, 13.12.2026, Nutzer]:** Arena **16 Felder**. Man setzt die eigenen ARCs **überall** in der Arena (kein „meine Seite“); **nichts ist vorplatziert**, und ein gesetzter ARC bleibt stehen (**nicht umsetzbar**). Wilde Rudel stehen mal quer übers Feld verteilt, mal zusammen in einer Ecke, mal rundum → „wo setze ich wen?“. **Freies Setzen [FEST, 13.12.2026]:** kein Raster; jeder gesetzte ARC **reserviert seinen Platz** (Kollisionskreis), andere können dort nicht gesetzt werden. **Schiffskampf:** eigene Arena wird noch designt; auch dort keine Seiten, vermutlich **abwechselndes Setzen**.
-- **Kampfformen dahinter [FEST, 13.12.2026, Nutzer]:** **Rudelkampf** = **3 eigene ARCs** gegen ein Rudel aus **1–2 ARCs und 3–5 Drohnen** (Drohnen verschiedener Art); **Schiffskampf** voraussichtlich **5 gegen 5**, symmetrisch ARCs gegen ARCs. *(Ersetzt „Kampfgröße = Rudelgröße“; Details mit dem Modul Drohnen.)* Zweck: Taktik bei der Aufstellung für Schiffskämpfe. **[OFFEN]** Werte je Stufe; was mit 4 Mitgliedern gilt (wie 3); wie F10-*Adapter* (½ Mitglied) und *Serienfertigung* (bisher je ARC) in die Stufen passen.
+- **Kampfformen dahinter [FEST, 13.12.2026, Nutzer]:** **Rudelkampf** = **3 eigene ARCs** gegen ein Rudel aus **1–2 ARCs und 3–5 Drohnen** (Drohnen verschiedener Art); **Schiffskampf** voraussichtlich **5 gegen 5**, symmetrisch ARCs gegen ARCs. *(Ersetzt „Kampfgröße = Rudelgröße“; Details mit dem Modul Drohnen.)* Zweck: Taktik bei der Aufstellung für Schiffskämpfe.
+- **Geklärt 14.12.2026 (Nutzer):**
+  - **Wo:** Traits hat der **eigene Squad in jedem Kampf** (Rudel-, Wellen-, Schiffskampf), gegnerische Mutterschiffe auch; **wilde Rudel nie**. Im Rudelkampf (3 eigene ARCs) sind also Stufe 2 und 3 erreichbar.
+  - **4 Mitglieder = wie 3.** Je Stufe steigt die **Zahl**, und höhere Stufen bringen zusätzlich **Verhalten**.
+  - Alle Zahlen (X) sind **Platzhalter**; die Werte legt der Nutzer beim Balancing fest.
 - Alle Traits im Squad sind gleichzeitig aktiv.
 - Für Traits zählen nur **verschiedene** ARCs (jeder ARC ist ohnehin nur einmal im Squad, siehe 7.3).
 
-**Beispiel Solaris – „Solaris Unite“:** Der Solaris-ARC mit dem wenigsten Leben erhält zu Kampfbeginn einen Schild in Höhe von *Anzahl Solaris-ARCs × X*. Bei Gleichstand entscheidet eine feste Regel (deterministisch). **[OFFEN]** Tiebreak-Regel.
+**Solaris – „Solaris Unite“ [FEST, 14.12.2026, Nutzer; Zahlen PH]:**
+- **Stufe 2:** Der Solaris-ARC mit dem wenigsten Leben erhält zu Kampfbeginn einen **Schild**.
+- **Stufe 3 (und 4):** größerer Schild.
+- **Stufe 5:** Der Schild geht an die **zwei** schwächsten Solaris-ARCs.
+- **Gleichstand:** der ARC, der weiter hinten steht (weiter weg vom Gegner), sonst der mit der kleineren ID (deterministisch).
 
-**Factory 10 – zwei Effekte, immer aktiv:**
-- *Adapter:* Jeder F10-ARC zählt als ½ Mitglied für den stärksten anderen Fraktions-Trait im Squad.
-- *Serienfertigung:* +X % Grundwerte je F10-ARC, max. 5. → Ein reines F10-Squad hat einen einfachen, spürbaren Bonus; in gemischten Squads ist F10 Lückenfüller.
+**Factory 10 – zwei Effekte [FEST, 14.12.2026, Nutzer; Zahlen PH]:**
+- *Adapter* (immer aktiv): Jeder F10-ARC zählt als **½ Mitglied** für den stärksten anderen Fraktions-Trait im Squad, **abgerundet** (z. B. 3 Solaris + 2 F10 = 3 + 1 = 4 → Solaris-Stufe wie 3).
+- *Serienfertigung* (Stufen nach Zahl der F10-ARCs): **Stufe 2** +X % Grundwerte (Integrität, Schaden) für alle F10-ARCs, **Stufe 3 (und 4)** +2X %, **Stufe 5** +3X % und zusätzlich: **fällt ein F10-ARC aus, bekommen die übrigen F10-ARCs kurz Reparatur** (Ersatzteile). → Ein reines F10-Squad hat einen einfachen, spürbaren Bonus; in gemischten Squads ist F10 Lückenfüller.
 
 **[OFFEN]** Traits von Ferronova und Iskaria; Wert für X; Obergrenze.
 

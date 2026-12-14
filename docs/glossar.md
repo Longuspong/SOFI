@@ -8,7 +8,7 @@
 
 | Begriff | EN | Definition | Status |
 |---|---|---|---|
-| **ARC** | **ARC** (Battle ARC) | Autonomous Robotic Combatant (früher „BACK“). Kampfroboter, der vom Mutterschiff in die Arena gelauncht wird. Ein ARC hat eine feste Identität (Typ, Passiven, Waffen); seit 13.12.2026 kann er in mehreren Fraktionen vorkommen (Fraktion = Optik und Trait des Exemplars, ENTWURF). | FEST |
+| **ARC** | **ARC** (Battle ARC) | Autonomous Robotic Combatant (früher „BACK“). Kampfroboter, der vom Mutterschiff in die Arena gelauncht wird. Ein ARC hat eine feste Identität (Typ, Passiven, Waffen); seit 13.12.2026 kann er in mehreren Fraktionen vorkommen (Fraktion = Material/Farbe und Trait des Exemplars; Fang in Fraktions-Arealen, 14.12.2026). | FEST |
 | **Klasse** | **Class** | Grobe Rolle zur Orientierung des Spielers: **Frontliner, DPS, Support, Specialist**. Liefert eine Vorschlagsschablone für Grundwerte (Vergleichswert fürs Balancing), nicht die festen Werte. Optik hängt am Typ. Typnamen (Bastion, Warden …) sind Arbeitsnamen bis zur Namensrunde. | FEST |
 | **Typ** | Type | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. Hat eigene feste Werte (je ARC; Battleframes verworfen) und bestimmt Körperbau und Optik. | FEST |
 | **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
@@ -93,7 +93,7 @@
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
 | **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: einmal je Kampf, nur wenn ein wilder ARC unter 30 % Integrität ist; packt alle solchen ARCs in Kapseln (Kapsel-Fang). Abklingzeit 7 Kämpfe nur nach gelungenem Fang, ein Schiffskampf zählt doppelt; kein Fang in Schiffskämpfen. | FEST (Werte Platzhalter) |
 | **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs, dessen Kapsel weggeflogen ist: gilt im Kampf als ausgeschaltet und ist gefangen. | FEST |
-| **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener ARCs der Fraktion, mit Obergrenze. | FEST |
+| **Trait** | Trait | Fraktionsbonus des eigenen Squads (nie bei wilden Rudeln); wirkt in Stufen nach Zahl verschiedener ARCs der Fraktion: ab 2, stärker ab 3 (4 wie 3), höchste Stufe ab 5 mit zusätzlichem Verhalten (14.12.2026). | FEST |
 | **Betäubung** | **Stun** | Ziel handelt nicht; alle Pulse pausieren. Danach 5 s Immunität gegen Betäubung. | FEST (Dauer offen) |
 | **Provokation** | **Taunt** | Ziel muss den Provokateur angreifen. | ENTWURF |
 
