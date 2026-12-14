@@ -582,3 +582,11 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | **Drohnen mit eigener Optik** statt ARC-Körpern (Nutzer: „nicht ARC-Replikate“): Geräte statt Läufer. Factory 10: **Sägekrabbler** (Nahkampf), **Rotorschütze** (Fernkampf), **Rammbock** (Schützer), **Schweißhelfer** (Reparatur). Solaris: **Dornkäfer**, **Samenkapsel**, **Borkenpanzer**, **Pollenknolle** | `src/render/arcs/defs/drones.js` (eigene Waffenmodule, einfache Fähigkeits-Effekte); Entwurf Claude, Namen der Modelle Vorschlag |
 | Drohnen sind schon in Drohnengröße gebaut: `modelScale` 0,62 → **1** (nur Darstellung, keine Spielwerte) | `src/data/drones.ts` |
 | Noch nicht umgestellt: ARCs auf der Areal-Karte (wilde Rudel), Hangar und Galerie zeigen weiter die volle Detailstufe | `terrain-view.ts`, `galerie.ts` |
+
+## 14.12.2026 – Erkennbarkeit im Kampf: Erkennungsteile statt Leuchtfarben (Nutzer)
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| In Kampfgröße (≈ 30–45 px) sind die mittelgroßen ARCs je Fraktion schwer zu unterscheiden. Lösung: je ARC ein **Erkennungsteil**, also ein vorhandenes Teil deutlich vergrößert | Nutzer: „Erkennungsteil reicht“ |
+| **Keine eigenen Leuchtfarben je ARC** (Kennlicht) | Nutzer: „die Leuchten sind too much“ |
+| Vorschlag (Vorschau im Design-Canvas, Runde 6, noch nicht im Spiel): Kingx Trennschleifer ×1,8; Trombus großer gelber Schirm auf hohem Mast statt kleiner Projektorschale; Kaliber Bolzengewehr länger ×1,9 / dicker ×1,35; Hysterio Laserkopf ×2,1; Rotor Schwungrad ×1,6; Flare Spulenkranz ×1,35; Chlora Blattfächer ×1,7; Bloom Blütenkelch ×1,7. Molok, Baobab, Tendril, Zenith bleiben. Saboto und Distolio brauchen zuerst eigene Modelle | Entwurf Claude, Abnahme durch den Nutzer offen |
