@@ -499,10 +499,7 @@ Problem: In der Arena 16 im Ganzen (Handy hochkant, ≈ 28 CSS-px je Feld) wirkt
 
 | Entscheidung | Begründung / Umsetzung |
 |---|---|
-| **Fern-Darstellung** in der Kampf-Arena: unter 42 px je Feld gleitend bis 30 px weniger Linien und hellere Schatten; darüber unverändert | Nutzer („Ja mach das“) nach Vergleich echter Aufnahmen; `FAR_NONE_PX`, `FAR_FULL_PX` in `arena-view.ts` |
-| Kantenlinien skalieren mit der Fern-Stufe bis auf 0 aus | `setFarLook()` in `src/render/arcs/kit.js` |
-| Umriss bei voller Fern-Stufe auf 46 % (1,3 → 0,6) | `FAR_OUTLINE` in `arena-view.ts` |
-| Schattenstufen in der Ferne enger: hell ×1,08, mittel 86 → 97 %, dunkel 66 → 86 % und nur halb so kalt | Uniform `uFar` im Toon-Shader; nach dem Zeichnen wieder 0, damit Hangar, Areal und Galerie unverändert bleiben |
+| **Fern-Darstellung** (unter 42 px je Feld weniger Linien, hellere Schatten): erst eingebaut, dann **wieder entfernt** | Nutzer: Modelle dürfen sich beim Rein- und Rauszoomen nicht sichtbar verändern, das wirkt komisch. Code unverändert wie vorher |
 | **Modelle größer zeichnen (Ansatz A) verworfen** | Nutzer: die Modelle überdecken sich dann zu stark |
-| Nur ein Außenumriss je ARC (Konzept 3): als Bild getestet, nicht übernommen | Offen; Nebenwirkung: überlappende ARCs verschmelzen zu einer Silhouette |
-| Eigene Kampfmodelle für die Kampfgröße: Idee des Nutzers | OFFEN, siehe `docs/ideen.md` |
+| Nur ein Außenumriss je ARC (Konzept 3): in den alten Modellen nicht übernommen, im Prototyp der neuen Kampfmodelle umgesetzt | Dort werden die ARCs von hinten nach vorn gezeichnet, damit überlappende ARCs nicht zu einer Silhouette verschmelzen |
+| **Neue Kampfmodelle** statt Anpassung der bisherigen: Nutzer, Prototyp für Molok, Kaliber, Tendril, Zenith | OFFEN, Prototyp `/kampfmodelle.html`, siehe `docs/ideen.md` |

@@ -79,8 +79,6 @@ export function makeProxy(kind: ArcProxy['kind']): ArcProxy;
 export function createFX(scene: THREE.Scene): ArcFX;
 export const ARC_MODELS: Record<string, ArcModelDef>;
 export const U: { uRes: { value: THREE.Vector2 }; uTime: { value: number } };
-/** Fern-Darstellung: 0 = voll, 1 = kleines Bild (Kantenlinien aus, Schattenstufen angehoben). Nach dem Zeichnen auf 0 zurücksetzen. */
-export function setFarLook(f: number): void;
 export const outlineMat: THREE.RawShaderMaterial & { uniforms: { uW: { value: number } } };
 export const PAL: Record<string, THREE.Color>;
 export function buildArcModel(def: ArcModelDef, frame: Battleframe, lod: 0 | 1): { model: THREE.Group; stats: { tris: number; parts: number } };

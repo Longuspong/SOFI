@@ -18,4 +18,4 @@ import drones from './defs/drones.js';
 export const ARC_MODELS = Object.fromEntries([molok, kingx, kaliber, hysterio, trombus, rotor, saboto, zenith, baobab, tendril, flare, chlora, bloom, distolio, ...drones].map((d) => [d.id, d]));
 export { ArcRig, makeProxy, buildStaticArc } from './runtime.js';
 export { createFX } from './fx.js';
-export { U, outlineMat, PAL, buildArcModel, setFarLook } from './kit.js';
+export { U, outlineMat, PAL, buildArcModel } from './kit.js';
