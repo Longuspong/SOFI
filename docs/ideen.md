@@ -43,3 +43,7 @@ Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt 
   - Ohne Waffenvarianten muss ein ARC keine „Waffe“ im herkömmlichen Sinn tragen: Modelle dürfen **animalischer oder abstrakter** werden, für mehr optische Unterscheidung.
   - Mit Drohnen evtl. **weniger verschiedene ARCs**.
 - **Offen:** Wie viele Drohnen je Rudel (Lesbarkeit bei 3 ARCs gegen 1 ARC + Drohnen)? Wie viele ARCs für Akt 1? Zweite Waffen: geklärt 13.12.2026 – je ARC bleibt die passendere Waffe, die andere fliegt raus (`entscheidungen.md`).
+
+## Eigene Modelle für die Kampfgröße [Idee Nutzer, 14.12.2026, OFFEN]
+
+Statt die Hangar-Modelle für den Kampf nur zu vereinfachen, eigene Kampfmodelle bauen, die für die tatsächliche Bildgröße gedacht sind. Bezugsgröße (gemessen 14.12.2026, Handy hochkant, Arena 16 im Ganzen): ≈ 28 CSS-px je Feld, ein ARC ≈ 40–85 px breit und 60–105 px hoch (auf einem Handy mit 2,6-facher Pixeldichte ≈ 100–275 echte Pixel). Daraus folgt grob: wenige große Formen, Teile nicht kleiner als etwa ein Zehntel Feld (≈ 3 px), Fraktions- und Waffenakzente als große Farbflächen. Offen: eigene Modelle für alle ARCs oder eine automatische Fern-Stufe (Kleinteile weglassen, ein Außenumriss).

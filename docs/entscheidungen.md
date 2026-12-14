@@ -492,3 +492,17 @@ Kern-Herausforderung der Absturzstelle: Nähert man sich dem Frachterwrack, komm
 | Ende nach dem Zeitlimit: **„Das Rudel zieht sich zurück“** (Kampfausgang `retreat`): kein Sieg, keine Niederlage, keine Beute; das Schiff fliegt nicht weg, das Rudel bleibt auf der Karte (kurz ignoriert, damit es nicht sofort wieder angreift); Verschleiß der eigenen ARCs und ein gelungener Kapsel-Fang bleiben | Vorschlag Claude, angenommen |
 | Die letzten 30 s zeigt die Uhr „Rückzug in N s“ | Lesbarkeit |
 | Balancing-Werkzeug und Simulator bleiben mit Kernschmelze (Standard); das Werkzeug meldet weiterhin, wenn Kämpfe zu oft erst durch Kernschmelze bzw. Zeitlimit enden | `tools/balance.ts` unverändert |
+
+## 14.12.2026 – Lesbarkeit der ARCs in der Arena 16 (Nutzer)
+
+Problem: In der Arena 16 im Ganzen (Handy hochkant, ≈ 28 CSS-px je Feld) wirkten die ARCs wie schwarze Klumpen. Ursache im Code: jedes Bauteil hat einen eigenen Umriss, die Kantenlinien haben feste 1,25 px Breite (nicht mit der Bildgröße skaliert), und die dunkelste Toon-Stufe (66 %, kalt) macht Factory-10-Grau fast so dunkel wie die Tinte. Gemessen (Simulator, Sechseck 16, Hinterhalt, 412×915): ein ARC-Modell ist im Gesamtbild etwa 40–85 px breit und 60–105 px hoch (CSS-Pixel, ohne Bodenring), also ≈ 2–3,5 Felder Bildhöhe; in der Nahansicht (Kamera auf die Kämpfer) etwa doppelt so groß.
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Fern-Darstellung** in der Kampf-Arena: unter 42 px je Feld gleitend bis 30 px weniger Linien und hellere Schatten; darüber unverändert | Nutzer („Ja mach das“) nach Vergleich echter Aufnahmen; `FAR_NONE_PX`, `FAR_FULL_PX` in `arena-view.ts` |
+| Kantenlinien skalieren mit der Fern-Stufe bis auf 0 aus | `setFarLook()` in `src/render/arcs/kit.js` |
+| Umriss bei voller Fern-Stufe auf 46 % (1,3 → 0,6) | `FAR_OUTLINE` in `arena-view.ts` |
+| Schattenstufen in der Ferne enger: hell ×1,08, mittel 86 → 97 %, dunkel 66 → 86 % und nur halb so kalt | Uniform `uFar` im Toon-Shader; nach dem Zeichnen wieder 0, damit Hangar, Areal und Galerie unverändert bleiben |
+| **Modelle größer zeichnen (Ansatz A) verworfen** | Nutzer: die Modelle überdecken sich dann zu stark |
+| Nur ein Außenumriss je ARC (Konzept 3): als Bild getestet, nicht übernommen | Offen; Nebenwirkung: überlappende ARCs verschmelzen zu einer Silhouette |
+| Eigene Kampfmodelle für die Kampfgröße: Idee des Nutzers | OFFEN, siehe `docs/ideen.md` |

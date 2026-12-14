@@ -185,6 +185,8 @@ const SRGB = `vec3 toS(vec3 c){ return mix(c*12.92, 1.055*pow(max(c,vec3(0.)), v
 export const U = {
   uLight: { value: V(-0.45, 0.85, 0.55).normalize() }, uPhaseCol: { value: PAL.phase },
   uRes: { value: new THREE.Vector2(1, 1) }, uInk: { value: PAL.ink }, uTime: { value: 0 },
+  // Fern-Darstellung (14.12.2026): 0 = volle Darstellung, 1 = kleines Bild (Arena 16 im Ganzen); hebt die Schattenstufen an
+  uFar: { value: 0 },
 };
 /** Toon-Material je ARC: Glanz und Phase vom Battleframe, Aufhellen (Treffer, Fähigkeit) je Einheit. */
 export function makeToonMaterial(frame) {
@@ -199,7 +201,7 @@ ${SRGB}
 void main(){ vec4 w = modelMatrix*vec4(position,1.); vW=w.xyz; vL=position; vM=mat; vN=normalize(mat3(modelMatrix)*normal); vC=toS(color); vE=emit; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `precision highp float;
 in vec3 vN; in vec3 vC; in float vE; in vec3 vW; in vec3 vL; in float vM;
-uniform vec3 uLight, cameraPosition; uniform vec3 uPhaseColL; uniform float uGloss, uPhase, uFlash, uTime;
+uniform vec3 uLight, cameraPosition; uniform vec3 uPhaseColL; uniform float uGloss, uPhase, uFlash, uTime, uFar;
 out vec4 o;
 ${SRGB}
 float hsh(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }
@@ -213,7 +215,8 @@ void main(){
   if (vM > .5 && vM < 1.5) { b *= .9 + .18*floor(hsh(floor(vL*9.))*3.)/2.; b *= hsh(floor(vL*40.)) > .88 ? .8 : 1.; }
   else if (vM > 1.5 && vM < 2.5) { float g = fract(vL.y*15. + sin(vL.x*7.+vL.z*6.)*.45 + hsh(floor(vL.xzz*3.))*.5); b *= g > .74 ? .8 : g < .1 ? .9 : 1.; }
   else if (vM > 2.5) { float bd = fract(vL.y*6. + vL.x*1.7 + sin(vL.z*8.+vL.x*5.)*.25); b = mix(b, vec3(.96,1.,.97), step(.8,bd)*.65); b = mix(b, b*.72, step(bd,.12)); }
-  vec3 c = d>.42 ? b : d>-.08 ? b*mix(cool,vec3(1.),.45)*.86 : b*cool*.66;
+  // Drei Stufen; in der Ferne (uFar) enger zusammen, damit dunkle Panzer nicht mit dem Umriss verschmelzen
+  vec3 c = d>.42 ? b*(1.+.08*uFar) : d>-.08 ? b*mix(cool,vec3(1.),.45)*mix(.86,.97,uFar) : b*mix(cool,vec3(1.),.5*uFar)*mix(.66,.86,uFar);
   float sp = pow(max(dot(n,normalize(l+v)),0.),36.);
   c += step(.55,sp)*uGloss*.30;
   float f = pow(1.-max(dot(n,v),0.),2.2);
@@ -262,7 +265,17 @@ void main(){
     fragmentShader: `precision highp float; uniform vec3 uCol; uniform float uA; out vec4 o; ${SRGB} void main(){ o=vec4(toS(uCol),uA); }`,
   });
 }
-const crease = lineMaterial(PAL.ink, 1.25);
+const CREASE_W = 1.25;
+const crease = lineMaterial(PAL.ink, CREASE_W);
+/**
+ * Fern-Darstellung für kleine Bildgrößen (14.12.2026, Arena 16): f = 0 volle Darstellung, f = 1 klein.
+ * Blendet die Kantenlinien aus und hebt die Schattenstufen an. Nach dem Zeichnen wieder auf 0 setzen,
+ * weil Uniforms und Linienmaterial von allen Ansichten geteilt werden.
+ */
+export function setFarLook(f) {
+  U.uFar.value = f;
+  crease.uniforms.uW.value = CREASE_W * (1 - f);
+}
 export const shadowMat = new THREE.RawShaderMaterial({
   glslVersion: THREE.GLSL3, depthWrite: false, uniforms: { uLight: U.uLight, uCol: { value: PAL.shadow } },
   polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,

@@ -8,7 +8,7 @@ import { DEPLOY_CELLS, RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/a
 import { UnitBars } from './unit-bars';
 import { OUTLINE_REF_PX } from './terrain-view';
 import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
-import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
+import { ARC_MODELS, ArcRig, createFX, outlineMat, setFarLook, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
 
 const S = 1 / 1000; // Milli-Felder → Welt-Einheiten (1 Feld = 1)
 const TEAM_COLORS = [new THREE.Color(hex('team-player')), new THREE.Color(hex('team-enemy'))] as const;
@@ -17,6 +17,14 @@ const MARK_COLOR = new THREE.Color(hex('boost'));
 const ALLY_RADIUS = 3;
 /** Darstellungsgröße der ARCs im Kampf (1 = Referenzgröße aus der ARC-Galerie). */
 const UNIT_SCALE = 1; // 7.12.2026: volle Größe, Kollision und Aufstellungsfelder sind mitgewachsen
+/**
+ * Fern-Darstellung (14.12.2026): Ab dieser Bildgröße je Feld (CSS-Pixel) volle Darstellung, darunter
+ * gleitend bis FAR_FULL_PX weniger Linien und hellere Schatten. Arena 16 im Ganzen auf dem Handy ≈ 28 px je Feld.
+ */
+const FAR_NONE_PX = 42;
+const FAR_FULL_PX = 30;
+/** Umrissbreite bei voller Fern-Darstellung relativ zur normalen (1,3 → 0,6). */
+const FAR_OUTLINE = 0.46;
 /** Kamera im Kampf: Rand um die ARCs (Felder), kleinster Ausschnitt, Nachführtempo. */
 const CAM_MARGIN = 0.9;
 const CAM_MIN_SPAN = 4.5;
@@ -67,6 +75,7 @@ export class ArenaView {
   animSpeed = 1;
   private bufSize = new THREE.Vector2();
   private outlineK = 1;
+  private far = 0;
   private deployGrid = new THREE.Group();
   private arenaGroup = new THREE.Group();
   private arena: ArenaDef = RECT_ARENA;
@@ -411,6 +420,7 @@ export class ArenaView {
     // Umrissbreite mit der Bildgröße der Modelle skalieren (kleine Modelle laufen sonst schwarz zu)
     const pxPerUnit = ch / (2 * c.d * Math.tan((this.camera.fov * Math.PI) / 360));
     this.outlineK = Math.min(1, Math.max(0.35, (pxPerUnit * UNIT_SCALE) / OUTLINE_REF_PX));
+    this.far = Math.min(1, Math.max(0, (FAR_NONE_PX - pxPerUnit * UNIT_SCALE) / (FAR_NONE_PX - FAR_FULL_PX)));
     this.camera.setViewOffset(cw, ch, 0, (-c.shift * ch) / 2, cw, ch);
     this.camera.updateProjectionMatrix();
   }
@@ -754,8 +764,10 @@ export class ArenaView {
     if (!renderer) return; // Grafikkontext fehlt gerade (A4)
     renderer.getDrawingBufferSize(this.bufSize);
     U.uRes.value.copy(this.bufSize);
-    outlineMat.uniforms.uW.value = 1.3 * this.outlineK * renderer.getPixelRatio();
+    outlineMat.uniforms.uW.value = 1.3 * this.outlineK * (1 - (1 - FAR_OUTLINE) * this.far) * renderer.getPixelRatio();
+    setFarLook(this.far);
     renderer.render(this.scene, this.camera);
+    setFarLook(0); // geteilte Materialien: andere Ansichten zeichnen wieder voll
     reportRender(renderer, 'Kampf');
   }
 }
