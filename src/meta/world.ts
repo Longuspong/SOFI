@@ -3,8 +3,10 @@
 import type { DroneKind, Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
 import { droneCore, droneExtras } from '../data/drones';
+import { ALL_ARCS } from '../data/index';
 import type { GameState } from './state';
 import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, type NearKind } from '../data/encounters';
+import { shipFleet, type EnemyShip } from './ship-fight';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
 
 export interface FactionInfo {
@@ -45,6 +47,12 @@ export interface ArealDef {
    * 'outpost' = sobald die Story den Außenposten erreicht hat (Exploration Absturzstelle, story.md 7b).
    */
   unlock: 'chain' | 'outpost';
+  /**
+   * Art des Areals (story.md 7b; Energiekern 14.12.2026): 'exploration' = bei jedem Durchgang ein Energiekern;
+   * 'story' = nur beim ersten Mal ein Energiekern, danach am Kern ein großer Loot-Cache.
+   * Alle Areale im Spiel sind bisher Explorationen; Story-Areale gibt es noch nicht.
+   */
+  kind: 'story' | 'exploration';
   /** Welche ARCs wo vorkommen (3.1): Grundgewichte und Ortsregeln, gepflegt in src/data/encounters.ts. */
   encounters: EncounterTable;
   /**
@@ -57,8 +65,18 @@ export interface ArealDef {
    * Nutzer 13.12.2026: höchstens 30 %, am Kern mindestens 5 %. Zwischenstufen PH.
    */
   wear: [number, number, number, number];
-  /** Kern-Herausforderung statt des Kern-Rudels (Akt 1): 'waves' = Wellenrudel (14.12.2026, src/meta/wave-fight.ts). */
-  coreChallenge?: 'waves';
+  /**
+   * Fremde Exemplare (14.12.2026, Nutzer): mit dieser Chance je Zone (‰; Rand, Mitte, Tiefe, Kern) ist der erste ARC
+   * eines Rudels ein ARC der Fraktion `from` in der Optik der Areal-Fraktion (mit deren Trait). PH.
+   */
+  foreign?: { from: Faction; chancePm: [number, number, number, number] };
+  /**
+   * Kern-Herausforderung statt des Kern-Rudels (Akt 1): 'waves' = Wellenrudel (14.12.2026, src/meta/wave-fight.ts),
+   * 'ship' = Schiffskampf gegen den Harpunier (14.12.2026, src/meta/ship-fight.ts).
+   */
+  coreChallenge?: 'waves' | 'ship';
+  /** Patrouillen: so viele Piratenschiffe (Schrottkutter) kreuzen in der Tiefe (Schiffskampf, 14.12.2026, PH). */
+  patrols?: number;
 }
 
 /** Höchstens so viele ARCs je Seite in einem Kampf [ENTWURF: 5, Schiffskampf]. */
@@ -70,6 +88,9 @@ const WEAR: ArealDef['wear'] = [30, 20, 10, 5];
 /** Standard-Rudelprofil (PH): Rand 3, Mitte 3–4, Tiefe 4–5, Kern 5 Drohnen. */
 const PACK_DRONES: ArealDef['pack']['drones'] = [[3, 3], [3, 4], [4, 5], [5, 5]];
 
+/** Solaris-Areale: selten F10-ARCs in Solaris-Optik, tiefer häufiger (Rand 3 %, Mitte 6 %, Tiefe 10 %, Kern 15 %; PH). */
+const SOLARIS_F10: ArealDef['foreign'] = { from: 'factory10', chancePm: [30, 60, 100, 150] };
+
 export const AREALS: ArealDef[] = [
   {
     id: 'sol-1',
@@ -78,9 +99,11 @@ export const AREALS: ArealDef[] = [
     terrain: 'meadow',
     layout: 'lichtung',
     unlock: 'chain',
+    kind: 'exploration',
     encounters: ENCOUNTERS['sol-1']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
     wear: WEAR,
+    foreign: SOLARIS_F10,
   },
   {
     id: 'sol-2',
@@ -89,9 +112,12 @@ export const AREALS: ArealDef[] = [
     terrain: 'grove',
     layout: 'wurzelhain',
     unlock: 'chain',
+    kind: 'exploration',
     encounters: ENCOUNTERS['sol-2']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 500] },
     wear: WEAR,
+    foreign: SOLARIS_F10,
+    patrols: 1,
   },
   {
     id: 'sol-3',
@@ -100,9 +126,14 @@ export const AREALS: ArealDef[] = [
     terrain: 'dunes',
     layout: 'sonnenfeld',
     unlock: 'chain',
+    kind: 'exploration',
     encounters: ENCOUNTERS['sol-3']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 200, 1000] },
     wear: WEAR,
+    foreign: SOLARIS_F10,
+    patrols: 1,
+    // Am Kernstück liegt der Harpunier: Schiffskampf als Kern-Herausforderung (14.12.2026)
+    coreChallenge: 'ship',
   },
   {
     // Exploration Absturzstelle (story.md 7b): F10-ARCs des Frachters, fangbar ab dem Außenposten.
@@ -113,6 +144,7 @@ export const AREALS: ArealDef[] = [
     terrain: 'meadow',
     layout: 'absturzstelle',
     unlock: 'outpost',
+    kind: 'exploration',
     encounters: ENCOUNTERS['f10-crash']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
     wear: WEAR,
@@ -139,6 +171,8 @@ export { ISLAND_RAD } from './island';
 /** ARC eines wilden Rudels (trägt seine feste Waffe). */
 export interface PackMember {
   arcId: string;
+  /** Fraktion des Exemplars, wenn sie von der des ARCs abweicht (F10-ARC in Solaris-Optik, 14.12.2026). */
+  faction?: Faction;
 }
 /** Drohne eines Rudels; lead = Index des ARCs in members, den sie begleitet (ihre Werte: 35 % von ihm). */
 export interface PackDrone {
@@ -173,10 +207,20 @@ export type TerrainNode = NodeBase &
         role: PackRole;
         /** Blickrichtung (Bogenmaß um die Hochachse; 0 = zum Landeplatz). */
         heading: number;
+        /**
+         * Gegnerisches Mutterschiff statt eines Rudels (Schiffskampf, 14.12.2026): members = seine 5 ARCs, keine Drohnen.
+         * Kommt wie ein Rudel näher; vor dem Kampf fragt das Spiel „Kampf“ oder „Abdrehen“.
+         */
+        ship?: EnemyShip;
       }
     | { kind: 'scrap'; amount: number }
     | { kind: 'ore'; amount: number }
     | { kind: 'cache'; tier: 'normal' | 'large' }
+    /**
+     * Energiekern (14.12.2026): schwebt sichtbar über dem Kernstück. Erst nach der Kern-Herausforderung
+     * (Kern-Rudel bzw. Wellenrudel besiegt) holt ihn der Traktorstrahl.
+     */
+    | { kind: 'energyCore' }
   );
 
 export interface ArealMap {
@@ -271,6 +315,8 @@ export function rollDrones(rng: Rng, def: ArealDef, zone: Zone, members: PackMem
 export const REVIER = 3;
 /** Traktorstrahl / Bergbaulaser: Reichweite zum Einsammeln (Welt-Einheiten). */
 export const COLLECT_RANGE = 4.5;
+/** Abstand des Energiekerns von der Mitte des Kernstücks (Welt-Einheiten): innerhalb des Sperrkreises (5), in Traktorreichweite. */
+export const ENERGY_CORE_OFFSET = 3;
 /** Sichtweite eines Rudels (vom Revier-Mittelpunkt): darin bemerkt es das Schiff und kommt näher [ENTWURF]. */
 export const SIGHT = 7.5;
 /** So weit folgt ein Rudel dem Schiff höchstens (vom Revier-Mittelpunkt). */
@@ -340,6 +386,12 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
   const cp = plan.at(3, corePass, 0.55);
   const cc = plan.center(3);
   pack(cp.x, cp.z, 'core', Math.atan2(cp.x - cc.x, cp.z - cc.z), 3);
+  // Energiekern über dem Kernstück, an der Seite zum Kern-Rudel (vom Rand des Sperrkreises erreicht ihn der Traktorstrahl)
+  {
+    const dl = Math.hypot(cp.x - cc.x, cp.z - cc.z) || 1;
+    const f = ENERGY_CORE_OFFSET / dl;
+    nodes.push({ id: 'e0', x: cc.x + (cp.x - cc.x) * f, z: cc.z + (cp.z - cc.z) * f, zone: 3, kind: 'energyCore' });
+  }
   /** Freier Punkt in Zone k: nicht im Fels, weg vom Einstieg, Abstand zu Rudeln (packGap) und Funden. */
   const free = (k: Zone, packGap: number) => {
     const c = plan.center(k);
@@ -377,12 +429,31 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
     const q = free(3, 4.5);
     if (q) resource(q.x, q.z, 3);
   }
+  // Fremde Exemplare mit eigenem Zufall, damit die übrigen Würfe des Areals gleich bleiben
+  const frng = new Rng(seed ^ 0x6f7e1);
   for (const n of nodes) {
     if (n.kind !== 'pack') continue;
     n.members = rollPack(rng, def, placeOf(plan, nodes, start, n));
+    if (def.foreign && frng.int(1000) < def.foreign.chancePm[n.zone]) {
+      const pool = ALL_ARCS.filter((a) => a.faction === def.foreign!.from);
+      n.members[0] = { arcId: pool[frng.int(pool.length)]!.id, faction: def.faction };
+    }
     n.drones = rollDrones(rng, def, n.zone, n.members);
     n.formation = PACK_FORMATIONS[rng.int(PACK_FORMATIONS.length)]!;
   }
+  // Mutterschiffe (Schiffskampf, 14.12.2026) mit eigenem Zufall: Harpunier am Kern, Schrottkutter in der Tiefe
+  const srng = new Rng(seed ^ 0x5a1f3);
+  const toShip = (n: Extract<TerrainNode, { kind: 'pack' }>, ship: EnemyShip) => {
+    n.ship = ship;
+    n.members = shipFleet(srng.int(0x7fffffff), ship);
+    n.drones = [];
+  };
+  if (def.coreChallenge === 'ship') {
+    const core = nodes.find((n) => n.kind === 'pack' && n.alpha);
+    if (core?.kind === 'pack') toShip(core, 'harpunier');
+  }
+  const roamDeep = nodes.filter((n): n is Extract<TerrainNode, { kind: 'pack' }> => n.kind === 'pack' && n.role === 'roam' && n.zone === 2);
+  for (const n of roamDeep.slice(0, def.patrols ?? 0)) toShip(n, 'schrottkutter');
   return { def, seed, plan, nodes, start };
 }
 
@@ -569,3 +640,5 @@ export function findPath(
 
 export const packCount = (map: ArealMap): number => map.nodes.filter((n) => n.kind === 'pack').length;
 export const coreId = (map: ArealMap): string => map.nodes.find((n) => n.kind === 'pack' && n.alpha)!.id;
+/** ID des Energiekerns eines Areals. */
+export const energyCoreId = (map: ArealMap): string => map.nodes.find((n) => n.kind === 'energyCore')!.id;

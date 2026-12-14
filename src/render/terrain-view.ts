@@ -2,10 +2,11 @@
 // das Schiff fliegt frei und tief darüber. Bergringe und der Fluss versperren den Weg; Ressourcen in der Nähe
 // holt der Traktorstrahl bzw. der Bergbaulaser. Nur Darstellung; Inhalte und Wegsuche kommen aus src/meta/world.ts.
 import * as THREE from 'three';
+import { arcModelFor } from './arc-variant';
 import { reportRender } from './debug-stats';
 import { rendererFor } from './gl';
 import { hex } from '../design/palette';
-import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SHIP_SPEED, SIGHT, type ArealMap, type TerrainNode } from '../meta/world';
+import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SHIP_SPEED, SIGHT, type ArealMap, type PackMember, type TerrainNode } from '../meta/world';
 import { buildAreal, type ArealModel } from './areal3d/areal.js';
 import { arcById } from '../data/index';
 import { droneId } from '../data/drones';
@@ -13,6 +14,8 @@ import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
 import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
 import { KIEL_STATE } from './ship-preview';
 
+/** Schwebehöhe des Energiekerns über dem Boden (Welt-Einheiten, PH). */
+const ENERGY_CORE_Y = 4;
 const outline = new THREE.MeshBasicMaterial({ color: hex('ink'), side: THREE.BackSide });
 const toon = (color: number) => new THREE.MeshToonMaterial({ color });
 function withHull(mesh: THREE.Mesh, k = 1.08): THREE.Mesh {
@@ -104,6 +107,8 @@ export class TerrainView {
   private nodes: NodeView[] = [];
   private ship: ShipView;
   private cruisers: Cruiser[] = [];
+  /** Gegnerische Mutterschiffe auf der Karte (Schiffskampf): Modelle für die Animation. */
+  private shipNodes: ShipView[] = [];
   private bufSize = new THREE.Vector2();
   private shipPos = new THREE.Vector2();
   private route: { x: number; z: number }[] = [];
@@ -121,6 +126,8 @@ export class TerrainView {
   onArrive: ((n: TerrainNode | null) => void) | null = null;
   /** Ressource wurde eingesammelt (Traktorstrahl / Bergbaulaser). */
   onCollect: ((n: TerrainNode) => void) | null = null;
+  /** Darf der Fund schon eingesammelt werden? (Energiekern erst nach der Kern-Herausforderung) */
+  canCollect: (n: TerrainNode) => boolean = () => true;
   /** Ein Rudel hat das Schiff erreicht → Kampf. */
   onContact: ((n: TerrainNode) => void) | null = null;
   /** Angehalten (Menü offen): Rudel bewegen sich nicht auf das Schiff zu. */
@@ -218,6 +225,7 @@ export class TerrainView {
     });
     this.world.clear();
     this.nodes = [];
+    this.shipNodes = [];
     this.map = map;
     this.buildIsland(map, hidden);
     this.buildCruisers(map);
@@ -243,8 +251,8 @@ export class TerrainView {
     const v = this.nodes[i]!;
     this.world.remove(v.obj);
     if (v.ring) this.world.remove(v.ring);
-    // Kern-Rudel besiegt: Lichtsäule aus
-    if (v.node.kind === 'pack' && v.node.alpha && this.island) this.island.pillar.visible = false;
+    // Energiekern geholt: Lichtsäule aus
+    if (v.node.kind === 'energyCore' && this.island) this.island.pillar.visible = false;
     this.nodes.splice(i, 1);
   }
 
@@ -258,7 +266,8 @@ export class TerrainView {
 
   /** Insel aus dem Plan (ohne Rudel und Funde: die sind eigene Knoten); freie Plätze als gestrichelte Kreise. */
   private buildIsland(map: ArealMap, hidden: Set<string>): void {
-    const core = map.nodes.find((n) => n.kind === 'pack' && n.alpha);
+    // Lichtsäule über dem Energiekern, bis er geholt ist
+    const core = map.nodes.find((n) => n.kind === 'energyCore');
     if (this.island) {
       this.island.pillar.visible = !!core && !hidden.has(core.id);
       this.world.add(this.island.root);
@@ -296,13 +305,37 @@ export class TerrainView {
     let lY = 0;
     g.position.set(n.x, this.height(n.x, n.z), n.z);
     const members: Member[] = [];
-    if (n.kind === 'pack') {
+    if (n.kind === 'pack' && n.ship) {
+      // Gegnerisches Mutterschiff (Schiffskampf, 14.12.2026): schwebt über dem Boden, dreht sich zum Schiff
+      const sv = shipView(n.ship);
+      const yaw = n.heading;
+      const holder = new THREE.Group();
+      const alt = 3.2;
+      sv.obj.position.y = alt - (SHIPS[n.ship]!.hover ?? 1.4) * SHIP_SCALE;
+      holder.add(sv.obj);
+      holder.rotation.y = yaw;
+      g.add(holder);
+      members.push({ obj: holder, ox: 0, oz: 0, yaw, phase: n.z });
+      this.shipNodes.push(sv);
+      sign = this.buildSign();
+      sign.position.y = alt + 2.4;
+      sign.visible = false;
+      g.add(sign);
+      ring = new THREE.Mesh(new THREE.RingGeometry(SIGHT - 0.18, SIGHT, 56), new THREE.MeshBasicMaterial({ color: hex('team-enemy'), transparent: true, opacity: 0, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(n.x, this.height(n.x, n.z) + 0.15, n.z);
+      this.world.add(ring);
+      lY = alt + 1.8;
+    } else if (n.kind === 'pack') {
       // Natürliche Gruppe: Wächter stehen Schulter an Schulter quer zum Weg, umherstreifende Rudel lose verteilt
       // ARCs zuerst, dann ihre Drohnen (kleiner, Fraktion des begleiteten ARCs)
+      // Exemplar-Fraktion (z. B. F10-ARC in Solaris-Optik, 14.12.2026); Drohnen in der Fraktion ihres ARCs
+      const facOf = (m: PackMember | undefined) => (m ? (m.faction ?? arcById(m.arcId).faction) : undefined);
       const ids = [
         ...n.members.map((m) => m.arcId),
-        ...n.drones.map((d) => droneId(d.kind, arcById(n.members[d.lead]?.arcId ?? n.members[0]!.arcId).faction)),
+        ...n.drones.map((d) => droneId(d.kind, facOf(n.members[d.lead] ?? n.members[0])!)),
       ];
+      const facs = [...n.members.map((m) => m.faction), ...n.drones.map(() => undefined)];
       const arcCount = n.members.length;
       const cnt = ids.length;
       // Anführer (erstes Mitglied) steht bei Wächtern in der Mitte der Reihe
@@ -312,7 +345,7 @@ export class TerrainView {
       order.splice(lead, 0, 0);
       let leaderY = 2;
       order.forEach((mi, i) => {
-        const model = buildStaticArc(ARC_MODELS[ids[mi]!]!, 'balanced', new THREE.Color(hex('team-enemy')));
+        const model = buildStaticArc(arcModelFor(ids[mi]!, facs[mi])!, 'balanced', new THREE.Color(hex('team-enemy')));
         // Starre Modelle: auch die Kantenlinien außerhalb des Bildes ausblenden (sonst zeichnet jedes Rudel immer mit)
         model.traverse((o) => {
           if (o instanceof THREE.Mesh) {
@@ -368,6 +401,20 @@ export class TerrainView {
         c.scale.y = 1.6;
         g.add(c);
       }
+    } else if (n.kind === 'energyCore') {
+      // Energiekern: schwebender, leuchtender Kristall über dem Kernstück mit zwei Ringen
+      const core = new THREE.Group();
+      core.position.y = ENERGY_CORE_Y;
+      const gem = withHull(new THREE.Mesh(new THREE.OctahedronGeometry(0.9), new THREE.MeshBasicMaterial({ color: hex('overshield') })), 1.1);
+      gem.scale.y = 1.5;
+      core.add(gem);
+      for (const tilt of [0.5, -0.9]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.08, 6, 24), toon(hex('model-frame')));
+        ring.rotation.x = Math.PI / 2 + tilt;
+        core.add(ring);
+      }
+      core.name = 'energyCore';
+      g.add(core);
     } else {
       const big = n.tier === 'large';
       const crate = withHull(new THREE.Mesh(new THREE.BoxGeometry(big ? 1.4 : 1, big ? 1 : 0.8, big ? 1.1 : 0.8), toon(hex('boost'))));
@@ -456,6 +503,7 @@ export class TerrainView {
     this.ship.ring.position.set(gx, gy + 0.06, gz);
     this.ship.model.update(this.time, dtMs / 1000);
     this.updateCruisers(dtMs / 1000);
+    for (const sv of this.shipNodes) sv.model.update(this.time, dtMs / 1000);
     this.island?.update(this.time, dtMs / 1000);
     // Traktorstrahl / Bergbaulaser: Ressourcen in Reichweite einsammeln
     this.beam.visible = false;
@@ -463,8 +511,17 @@ export class TerrainView {
     for (const v of [...this.nodes]) {
       const n = v.node;
       if (n.kind === 'pack') continue;
+      if (n.kind === 'energyCore' && v.collecting === null) {
+        // schweben und drehen; noch geschützt: gedämpft
+        const c = v.obj.getObjectByName('energyCore');
+        if (c) {
+          c.position.y = ENERGY_CORE_Y + Math.sin(this.time * 1.6 + v.phase) * 0.3;
+          c.rotation.y = this.time * 0.8;
+          c.scale.setScalar(this.canCollect(n) ? 1 : 0.8);
+        }
+      }
       const d = Math.hypot(n.x - gx, n.z - gz);
-      if (v.collecting === null && d <= COLLECT_RANGE) v.collecting = this.time;
+      if (v.collecting === null && d <= COLLECT_RANGE && this.canCollect(n)) v.collecting = this.time;
       if (v.collecting === null) continue;
       const k = Math.min(1, (this.time - v.collecting) / 0.9);
       const top = new THREE.Vector3(gx, shipY - 0.3, gz);
@@ -474,10 +531,12 @@ export class TerrainView {
         this.aim(this.laser, top, v.obj.position.clone().setY(v.obj.position.y + 0.5));
       } else {
         // Traktorstrahl: Fund schwebt zum Schiff
+        // Energiekern: schwebt schon ENERGY_CORE_Y über seinem Knoten (Kind-Objekt), deshalb die Gruppe um diese Höhe versetzt führen
+        const lift = n.kind === 'energyCore' ? ENERGY_CORE_Y : 0;
         const base = new THREE.Vector3(n.x, this.height(n.x, n.z), n.z);
-        v.obj.position.lerpVectors(base, top, k * k);
+        v.obj.position.lerpVectors(base, top.clone().setY(top.y - lift), k * k);
         v.obj.scale.setScalar(Math.max(0.1, 1 - k * 0.8));
-        this.aim(this.beam, top, base);
+        this.aim(this.beam, top, base.setY(base.y + lift));
       }
       if (k >= 1) {
         this.removeNode(n.id);

@@ -8,7 +8,7 @@
 
 | Begriff | EN | Definition | Status |
 |---|---|---|---|
-| **ARC** | **ARC** (Battle ARC) | Autonomous Robotic Combatant (früher „BACK“). Kampfroboter, der vom Mutterschiff in die Arena gelauncht wird. Ein ARC hat eine feste Identität (Typ, Passiven, Waffen); seit 13.12.2026 kann er in mehreren Fraktionen vorkommen (Fraktion = Optik und Trait des Exemplars, ENTWURF). | FEST |
+| **ARC** | **ARC** (Battle ARC) | Autonomous Robotic Combatant (früher „BACK“). Kampfroboter, der vom Mutterschiff in die Arena gelauncht wird. Ein ARC hat eine feste Identität (Typ, Passiven, Waffen); seit 13.12.2026 kann er in mehreren Fraktionen vorkommen (Fraktion = Material/Farbe und Trait des Exemplars; Fang in Fraktions-Arealen, 14.12.2026). | FEST |
 | **Klasse** | **Class** | Grobe Rolle zur Orientierung des Spielers: **Frontliner, DPS, Support, Specialist**. Liefert eine Vorschlagsschablone für Grundwerte (Vergleichswert fürs Balancing), nicht die festen Werte. Optik hängt am Typ. Typnamen (Bastion, Warden …) sind Arbeitsnamen bis zur Namensrunde. | FEST |
 | **Typ** | Type | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. Hat eigene feste Werte (je ARC; Battleframes verworfen) und bestimmt Körperbau und Optik. | FEST |
 | **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
@@ -29,8 +29,8 @@
 | **Battleframe** | **Battleframe** | Verworfen (10.12.2026). Früher Heavy / Balanced / Assault je ARC. Jetzt hat jeder ARC eigene, passende Werte; Anpassung über das Upgrade-System. | VERWORFEN |
 | **Material** | – | Immer das der Fraktion: Factory 10 Fabrikstahl, Solaris Holz/Pflanze (Chlorophyll-Grün), Ferronova schwarzer Obsidian, Iskaria Diamantstahl; nur Optik/Lore, kein Spielwert. | FEST |
 | **Resonanzbonus** | **Resonance Bonus** | Verworfen (11.12.2026). | VERWORFEN |
-| **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten und Hangar-Plätze frei. | FEST |
-| **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs, die in einen Einsatz mitfliegen (Einsatz-Aufgebot, 5 → 10). Nicht die Kampfgröße. | FEST |
+| **Mutterschiff** | **Mothership** | Schiff des Spielers. Schaltet Operator-Fähigkeiten frei; ab Akt 2 je Akt ein Modul der besuchten Fraktion (14.12.2026). | FEST |
+| **Hangar-Plätze** | **Hangar Slots** | Anzahl ARCs, die in einen Einsatz mitfliegen (Einsatz-Aufgebot), **fest 5** (14.12.2026; bisher 5 → 10). Nicht die Kampfgröße. | FEST |
 | **Einsatz-Aufgebot** | **Deployment Roster** | Die ARCs des aktiven Squads, die in einen Einsatz mitfliegen (höchstens Hangar-Plätze). Aus ihnen wählt man vor jedem Kampf die Kämpfer. | FEST |
 | **Kampfgröße** | **Fight Size** | ARCs je Seite in einem Kampf: höchstens 5. Gegen Rudel so viele wie das Rudel groß ist; gewählt in der Aufstellung. | FEST |
 | **Squad** | Squad | Gespeicherte Gruppe von ARCs mit Formation; der aktive Squad ist das Einsatz-Aufgebot. | FEST |
@@ -43,11 +43,11 @@
 | **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene ARCs möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Sein Revier sperrt den Weg nicht; wer es berührt, muss kämpfen (7.12.2026). | FEST |
 | **Verschleiß** | **Wear** | Wilde ARCs haben **−x % maximale Integrität und −x % Schaden** (13.12.2026; bisher: „starten mit weniger Leben“). x hängt von der Mission bzw. der Nähe zum Energiekern ab: höchstens 30 % am Rand, am Kern mindestens 5 %. Drohnen haben keinen eigenen Verschleiß. | FEST (Werte PH) |
 | **Drohne** | **Drone** | Kleinere Begleit-Einheit eines wilden ARCs (Nahkampf, Fernkampf, Schützer, Reparatur), zusammengebastelt und fraktionsgebunden, nicht fangbar. Werte = 35 % des begleitenden ARCs. Rudel = 1 ARC + Drohnen. | FEST (Werte PH) |
-| **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
-| **Energiekern** | **Energy Core** | Energiequelle im Kern jedes Areals; lockt die ARCs an. In etwas versteckt (Baumkrone, Wrack …); erreichbar nur über die Kern-Herausforderung. | ENTWURF |
+| **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Energiekern frei. | ENTWURF |
+| **Energiekern** | **Energy Core** | Energiequelle im Kern jedes Areals; lockt die ARCs an. Schwebt sichtbar über dem Kernstück (Baumkrone, Wrack …); nach der Kern-Herausforderung holt ihn der Traktorstrahl. **Ressource** (gebraucht ab Akt 2, Upgrade-System). Exploration: jeder Durchgang einer; Story-Areal: nur der erste, danach ein großer Loot-Cache. Der erste befreit das Areal (14.12.2026). | FEST |
 | **Wellenrudel** | **Wave Pack** | Kern-Herausforderung: drei Wellen aus Drohnen und ARCs direkt hintereinander, jede von einer anderen Seite, auf dem echten Terrain (z. B. am Frachterwrack der Absturzstelle). Zwischen den Wellen eine **Wellenpause**, in der der Kampf steht (auch der Timepuls). Kein Kapsel-Fang. | FEST |
 | **Upgrade-Chip** | **Upgrade Chip** | Belohnung für das Upgrade-System. Akt 1: selten aus Loot-Caches; ab Akt 2 regelmäßig aus Caches, selten von Rudeln, öfter aus Schiffskämpfen. | FEST |
-| **Kern-Herausforderung** | **Core Challenge** | Aufgabe vor dem Energiekern, je Kern unterschiedlich: Rätsel, Wellenkampf, Schiffskampf oder Taktik-Kampf (Kern-Rudel). Bestanden = Areal befreit. | ENTWURF |
+| **Kern-Herausforderung** | **Core Challenge** | Aufgabe vor dem Energiekern, je Kern unterschiedlich: Rätsel, Wellenkampf, Schiffskampf oder Taktik-Kampf (Kern-Rudel). Bestanden = Energiekern frei. | ENTWURF |
 | **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |
 | **Zone** | **Zone** | Ring im runden Areal: Rand, Mitte, Tiefe, Kern (von außen nach innen). Tiefer = frischere, größere Rudel, mehr Beute. | FEST (Werte PH) |
 | **Abschnitt** | **Sector** | Stück eines Rings im Exploration-Areal mit eigenem Gelände (z. B. Lichtung, Flussaue, Felsgarten); nie zwei gleiche nebeneinander. | FEST (Namen Arbeitstitel) |
@@ -57,7 +57,8 @@
 | **Engstelle** | **Choke Point** | Schmaler Durchgang (z. B. zwischen Fluss und Bergwand), den ein Rudel Rücken an Rücken versperrt: kämpfen oder woanders hin. | ENTWURF |
 | **Revier** | **Territory** | Bereich um ein unbesiegtes Rudel (≈ 3 Felder), durch den das Schiff nicht fliegt. | ENTWURF |
 | **Sichtweite** | **Sight Range** | Abstand (≈ 7,5 Felder), ab dem ein Rudel das Schiff bemerkt („!“ und Sichtkreis) und an der Leine heranrückt. Erreicht es das Schiff: sofort Kampf. | ENTWURF |
-| **Abdrehen** | **Break Off** | Einem gegnerischen Schiff ausweichen, statt zu kämpfen. Nur bei Schiffskämpfen; bei wilden Rudeln gibt es kein Abdrehen (7.12.2026). | ENTWURF |
+| **Schiffskampf** | **Ship Battle** | Kampf gegen ein gegnerisches Mutterschiff: 5 gegen 5 ARCs, abwechselnd sichtbar setzen (Gegner beginnt), Kernschmelze an, Traits auf beiden Seiten, kein Fang. In Akt 1: Patrouille (Schrottkutter) in der Tiefe, Kern-Herausforderung Sonnenfeld (Harpunier). | FEST (Werte Platzhalter) |
+| **Abdrehen** | **Break Off** | Einem gegnerischen Schiff ausweichen, statt zu kämpfen. Nur bei Schiffskämpfen; bei wilden Rudeln gibt es kein Abdrehen (7.12.2026). Abfrage vor dem Kontakt mit einer Patrouille, kostet 10 % des Naniten-Vorrats (PH, 14.12.2026). | FEST |
 | **Anführer** | **Pack Leader** | Ein ARC je Rudel, auf der Areal-Karte größer dargestellt (Lesbarkeit). | ENTWURF |
 | **Größenprofil** | **Size Profile** | Vorkommen der Rudelgrößen 1–5 in einem Areal; steht im Areal-Menü. | ENTWURF |
 | **Nebenweg** | **Side Path** | Optionaler Teil eines Areals abseits des Hauptwegs mit Belohnung (Flusstasche, Seitental, später Rätsel). | ENTWURF |
@@ -93,7 +94,7 @@
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
 | **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: einmal je Kampf, nur wenn ein wilder ARC unter 30 % Integrität ist; packt alle solchen ARCs in Kapseln (Kapsel-Fang). Abklingzeit 7 Kämpfe nur nach gelungenem Fang, ein Schiffskampf zählt doppelt; kein Fang in Schiffskämpfen. | FEST (Werte Platzhalter) |
 | **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs, dessen Kapsel weggeflogen ist: gilt im Kampf als ausgeschaltet und ist gefangen. | FEST |
-| **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener ARCs der Fraktion, mit Obergrenze. | FEST |
+| **Trait** | Trait | Fraktionsbonus des eigenen Squads (nie bei wilden Rudeln); wirkt in Stufen nach Zahl verschiedener ARCs der Fraktion: ab 2, stärker ab 3 (4 wie 3), höchste Stufe ab 5 mit zusätzlichem Verhalten (14.12.2026). | FEST |
 | **Betäubung** | **Stun** | Ziel handelt nicht; alle Pulse pausieren. Danach 5 s Immunität gegen Betäubung. | FEST (Dauer offen) |
 | **Provokation** | **Taunt** | Ziel muss den Provokateur angreifen. | ENTWURF |
 

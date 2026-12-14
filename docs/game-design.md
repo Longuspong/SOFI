@@ -85,13 +85,19 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
   - **Leitungs-Rätsel [FEST: Prinzip, 13.12.2026, Nutzer]:** Raster aus **Sechsecken** oder **Quadraten**; man **dreht Kacheln** oder **setzt ein fehlendes Stück ein**, bis eine **Stromleitung** Strom leitet oder die **Kühlflüssigkeit** wieder durchläuft (bekanntes Leitungs-Puzzle-Prinzip, eigene Optik). Details (Größe, Zeitlimit, Scheitern) mit dem Modul Rätsel.
   - **Wrackfeld:** **Wellenkampf** um den Kern: mehrere Wellen aus **Drohnen** und ARCs.
   - **Wellenkampf [FEST, 13.12.2026, Nutzer]:** **drei Wellen**, die **direkt hintereinander** von **jeweils einer anderen Seite** ins Schlachtfeld kommen. Gekämpft wird **auf dem echten Terrain** des Areals, nicht im abgesperrten Sechseck.
-  - Weitere Formen: **Schiffskampf** (gegnerisches Mutterschiff, Aufstellung blind), **Wellenrudel**, **Taktik-Kampf** (heutiges Kern-Rudel, volle Stärke).
+  - Weitere Formen: **Schiffskampf** (gegnerisches Mutterschiff, abwechselnd sichtbar setzen, 7.2), **Wellenrudel**, **Taktik-Kampf** (heutiges Kern-Rudel, volle Stärke).
   - **Absturzstelle [FEST, 13.12.2026]:** Kern ist das **Frachterwrack**. Fliegt man es an, kommt das **Wellenrudel** (Wellenkampf).
   - **Wellenrudel im Spiel [FEST, 14.12.2026, Nutzer]:** Arena aus dem Gelände ums Wrack (kein Zaun); zwischen den Wellen eine kurze **Pause, in der der Kampf steht** (auch der Timepuls); Welle 1 = drei Drohnen, Welle 2 = Kern-ARC mit Drohnen, Welle 3 = ein **weniger verschlissener** zweiter ARC mit mehr Drohnen (statt eines Alphas, der noch nicht konzipiert ist); **kein Kapsel-Fang**; **Naniten erst nach dem ganzen Kampf**. Zahlen PH, Details `docs/entscheidungen.md` (14.12.2026).
   - In den **prozeduralen Explorationen** ist die Herausforderung **jedes Mal eine andere**. **Platzhalter für Akt 1 [FEST, 13.12.2026]:** ein normaler Kampf **ARCs + Drohnen** am Kern; die Vielfalt poliert der Nutzer später.
   - **Story-Areale [FEST, 13.12.2026]:** Jeder Story-Abschnitt hat **einen Energiekern**. Spielt man ein Story-Areal **erneut**, gibt es keinen Energiekern mehr, sondern **Loot-Caches**; die geben höchstens **Upgrade-Chips** und Ressourcen.
+  - **Energiekern holen [FEST, 14.12.2026, Nutzer]:** Der Energiekern ist eine **Ressource** (Lager: „Energiekerne“). Er schwebt **sichtbar** über dem Kernstück (Baumkrone, Wrack …, Lichtsäule darüber). Nach der bestandenen Kern-Herausforderung fliegt man hin, und der **Traktorstrahl** holt ihn an Bord; vorher ist er geschützt.
+    - **Exploration:** bei **jedem Durchgang** ein Energiekern (Grind für das Upgrade-System).
+    - **Story-Areal:** nur beim **ersten Mal** ein Energiekern; danach kommt die **Kern-Herausforderung wieder**, und am Kern liegt **ein großer Loot-Cache**.
+    - Der **erste Energiekern** eines Areals **befreit** es und öffnet das nächste Areal. Hangar-Plätze gibt es dafür nicht mehr (4.2).
+    - **Gebraucht** werden Energiekerne erst **ab Akt 2** im Upgrade-System; in Akt 1 sammelt man sie.
+    - Alle vier Areale im Spiel (Lichtung, Wurzelhain, Sonnenfeld, Absturzstelle) sind Explorationen (story.md 7b); Story-Areale gibt es im Code noch nicht, die Regel ist aber schon eingebaut (`ArealDef.kind`, `src/meta/energy-core.ts`).
   - **Upgrade-Chips [FEST, 13.12.2026]:** In Akt 1 droppen sie **selten aus Caches**. Ab Akt 2 droppen sie **regelmäßig**: aus Caches, **selten** von Rudeln, **öfter** aus Schiffskämpfen.
-  - Sieg = **Areal befreit** (Belohnungen wie beim Kern-Rudel).
+  - ~~Sieg = **Areal befreit** (Belohnungen wie beim Kern-Rudel).~~ **Geändert 14.12.2026:** Sieg gibt den Energiekern frei; **befreit** ist das Areal mit dem ersten geholten Energiekern.
   - **Umfang [FEST, 13.12.2026]:** alle drei neuen Formen (Leitungs-Rätsel, Wellenkampf, Schiffskampf) kommen in Akt 1, trotz großem Aufwand (Nutzer).
   - **Im Spiel vorerst:** überall das **Kern-Rudel** (Taktik-Kampf) mit Lichtsäule.
   - Drohnen: Konzept in `ideen.md`, im Spiel seit 13.12.2026 (Platzhalter-Modelle; Rudel = 1 ARC + Drohnen, 35 % des begleitenden ARCs). **[OFFEN]** Regeln des Leitungs-Rätsels.
@@ -101,7 +107,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
 - **Hauptweg und Nebenwege [ENTWURF]:** Ins Innere führt nur ein Weg durch die Pässe. Daneben gibt es Nebenwege mit Belohnung: derzeit eine **Flusstasche** (Engstelle zwischen Fluss und Bergwand, Wächter, großer Cache) und ein **Seitental** in der Tiefe (bewachter Eingang, großer Cache). **[OFFEN]** Ein **Rätsel** als dritter Nebenweg (siehe 11.14).
 - **Ressourcen einsammeln:** Fliegt das Schiff nah genug heran (≈ 4,5 Felder), holt ein **Traktorstrahl** Schrott und Caches an Bord, ein **Bergbaulaser** baut Erz ab. Kein eigener Halt nötig.
 - **Zonen** von außen nach innen (Ringe, 11.12.2026): **Rand → Mitte → Tiefe → Kern**, getrennt durch die Bergringe. Je tiefer, desto **frischer** die Rudel (weniger Verschleiß), desto **größer** und desto **mehr Beute** (Faktor ×1 / ×1,5 / ×2 / ×3; tiefere Caches sind groß).
-- Im **Kern** steht das **Kern-Rudel** (volle Stärke, Leuchtsäule auf der Karte). Sieg = **Areal befreit**: nächstes Areal frei, garantiert ein großer Loot-Cache, beim ersten Mal **+1 Hangar-Platz** **[ENTWURF]**.
+- Im **Kern** steht das **Kern-Rudel** (volle Stärke, Leuchtsäule auf der Karte). Sieg = garantiert ein großer Loot-Cache, und der **Energiekern** über dem Kernstück ist frei (holen per Traktorstrahl; der erste befreit das Areal und öffnet das nächste, 14.12.2026). ~~Beim ersten Mal +1 Hangar-Platz~~ (entfällt, 4.2).
 - Die Liste der ARCs mit ihrem Leben steht im **Schiff-Menü** (Knopf unten im Areal), nicht dauerhaft im Bild. Dort auch „Zum Hangar“.
 - **Sichtweite [ENTWURF, 6.12.2026]:** Kommt das Schiff einem Rudel nah (≈ 7,5 Felder um sein Revier), erscheint ein **Warnzeichen „!“** über dem Anführer und ein **Sichtkreis** am Boden. Bleibt man in Sichtweite, kommt das Rudel **sichtbar heran** (höchstens 5 Felder aus seinem Revier, langsamer als das Schiff). Fliegt man weg, kehrt es zurück. Erreicht es das Schiff, beginnt **sofort der Kampf** **[FEST, 7.12.2026]**: kein Abdrehen (das gibt es nur bei Schiffskämpfen), kein Zwischenmenü, direkt in die **Aufstellung** der Arena (siehe Kampfgröße). Nach einer Niederlage oder einem Rückzug aus dem Kampf dreht das Schiff automatisch ab.
 - **Anführer-ARC [ENTWURF]:** Jedes Rudel hat auf der Karte einen **Anführer** (das erste Mitglied), der deutlich größer dargestellt wird; die übrigen etwas kleiner. Nur auf der Areal-Karte, im Kampf sind alle gleich groß. Zweck: Lesbarkeit, weil kleine ARCs auf der Karte schwer zu erkennen sind.
@@ -200,6 +206,7 @@ Ein ARC ist **Fraktion × Typ** und damit eine feste Sammeleinheit mit eigener *
 [FEST] Beispiel: Ein *Solaris-Bulwark* und ein *Ferronova-Bulwark* haben dieselbe Typ-Passive, aber unterschiedliche Waffen und Traits.
 
 **ARCs nicht an eine Fraktion gebunden [FEST, 13.12.2026, Nutzer]:** Beispiel bestätigt: Die Solaris können **Molok** bauen, **mit derselben Waffe**, aber in **Pflanzen-/Holzoptik** und mit **Solaris-Trait**. Ein ARC kann in **mehreren Fraktionen** vorkommen, z. B. ein **Molok in Pflanzenoptik mit Solaris-Trait**. Die Fraktion bestimmt dann **Optik (Material/Farbe) und Trait** des Exemplars; Identität (Typ-Passive, ARC-Passive, Waffen) bleibt die des ARCs. Ersetzt die feste Zuordnung „ein ARC = Fraktion × Typ“. Hintergrund: Traits wirken in Stufen (7.2), damit Squads für Schiffskämpfe gezielt Fraktionen bündeln können.
+- **Geklärt 14.12.2026 (Nutzer):** Fremde Fraktions-Exemplare bekommt man durch **Fang in Fraktions-Arealen**: In Lichtung, Wurzelhain und Sonnenfeld können **selten auch F10-ARCs in Solaris-Optik** (mit Solaris-Trait) vorkommen, tiefer häufiger (Lore: die Solaris haben F10-Baupläne nachgebaut). Die Absturzstelle bleibt reine F10. Fang = Bauplan des Exemplars (z. B. „Molok (Solaris)“); **Molok F10 und Molok Solaris besitzt man getrennt** und darf beide im Squad haben (7.3). **Optik:** gleiche Form, **Material und Farbpalette der Fraktion** (keine Anbauteile).
 - **[OFFEN]** (Waffe bleibt gleich, geklärt 13.12.2026.) Besitzt man jede Fraktionsfassung eines ARCs einmal (eigener Bauplan), und dürfen zwei Fassungen desselben ARCs zusammen in den Squad? Welche Fassungen gibt es in Akt 1 und wo findet man sie?
 
 **Designregeln:**
@@ -281,14 +288,14 @@ Es gibt **drei Battleframes**: Heavy, Balanced, Assault. Es gibt **kein austausc
 
 ### 4.2 Mutterschiff [ENTWURF]
 
-- Das Schiff bleibt dasselbe; es schaltet **Operator-Fähigkeiten** und **Hangar-Plätze** frei.
+- Das Schiff bleibt dasselbe; es schaltet **Operator-Fähigkeiten** frei. **Aufrüstung je Akt [Richtung, 14.12.2026, Nutzer]:** mit jedem Akt ein **Modul der Fraktion**, bei der man war (Vorteile wie mehr Naniten, schneller fliegen, ein Rudel verscheuchen). Ab Akt 2, Ideen in `docs/ideen.md`.
 - Die Operator-Fähigkeit ist der **einzige mechanische Skill** im Kampf: reines Timing.
-- **Hangar-Plätze = Einsatz-Aufgebot [FEST, 6.12.2026]:** wächst **5 → 6 → … → 10** und bestimmt, wie viele ARCs man in einen Einsatz mitnimmt (Ausdauer), **nicht** die Kampfgröße. **Im Kampf höchstens 5 je Seite**; 10v10 ist vorerst verworfen (zu viel auf dem Handy). Zuwachs: +1 je erstmals befreitem Areal-Kern **[ENTWURF]**.
+- **Hangar-Plätze = Einsatz-Aufgebot [FEST, 6.12.2026; geändert 14.12.2026, Nutzer]:** **fest 5 Plätze** von Anfang an (bisher: wuchs 5 → 10, +1 je befreitem Areal-Kern). Bestimmt, wie viele ARCs man in einen Einsatz mitnimmt (Ausdauer), **nicht** die Kampfgröße. **Im Kampf höchstens 5 je Seite**; 10v10 ist vorerst verworfen (zu viel auf dem Handy).
 - **MVP-Fähigkeit [FEST]:** Rebond-Impuls (3.2, Kapsel-Fang), Abklingzeit 7 Kämpfe (Schiffskampf zählt doppelt).
 - **Modell [FEST, 11.12.2026; Name „Kiel“ Arbeitstitel]:** Prototyp-Träger für Monarcs, als Fracht im F10-Frachter; kantige, fliegende Werkstatt. Module: Rebond-Antenne (LED blau = bereit), Hangar (fünf Tore aktiv, fünf verriegelt für den Ausbau), Zaunwerfer, Traktorstrahl, Triebwerke mit Schwebepolster. Zustände im Akt 1: **angedockt** (Frachter) → **beschädigt** (Absturz) → **repariert** (mit Solaris-Teilen geflickt). Die Reise ist am Rumpf ablesbar. Im Spiel (13.12.2026): Terrain, Schiff-Tab; Zustand vorerst immer „repariert“.
 - **Fremde Mutterschiffe in Akt 1 [FEST, 11.12.2026; Namen Arbeitstitel]:** Ein Ring unter dem Schiff zeigt die Seite (verbündet gestrichelt Ink, Gegner Orange), nie die Rumpffarbe.
   - **Solaris (verbündet, gewachsen statt gebaut):** **Samenschoter** (Späher, kreuzt in Exploration-Arealen; im Slice nur Funkgruß, später Freundschaftskämpfe), **Lichtsegler** (Verteidiger über Outpost Alpha Seven, Kulisse und Funkpartner), **Wurzelarche** (Rahrions Flaggschiff über Hegrakolios, Ort für Dialoge, im Slice nicht anfliegbar).
-  - **Rogue (Piraten und Söldner, Flickwerk aus Beute):** **Schrottkutter** (im Slice nur Kulisse, später Rogue-Kämpfe in der Exploration), **Harpunier** (der **Schiffskampf** auf dem Weg nach Hegrakolios, 5 gegen 5, Aufstellung blind), **Söldnerträger** (zieht sich nach dem Angriff auf den Außenposten zurück; nur gesehen, nie bekämpft: erster Hinweis auf das **Syndikat**). Rogues fangen wilde ARCs mit Netzen statt mit dem Rebond-Impuls.
+  - **Rogue (Piraten und Söldner, Flickwerk aus Beute):** **Schrottkutter** (im Slice nur Kulisse, später Rogue-Kämpfe in der Exploration), **Harpunier** (der **Schiffskampf** auf dem Weg nach Hegrakolios, 5 gegen 5, abwechselnd sichtbar setzen; in Akt 1 auch Kern-Herausforderung Sonnenfeld), **Söldnerträger** (zieht sich nach dem Angriff auf den Außenposten zurück; nur gesehen, nie bekämpft: erster Hinweis auf das **Syndikat**). Rogues fangen wilde ARCs mit Netzen statt mit dem Rebond-Impuls.
 - **[OFFEN]** weitere Operator-Fähigkeiten (auch für Kämpfe gegen Schiffe), wie viele gleichzeitig, wie sie aufladen.
 
 ---
@@ -773,16 +780,32 @@ Ziel: ca. 7–8 ARCs je Fraktion. Weniger zu Beginn ist okay, solange das erste 
 - Fraktions-Traits **verändern Verhalten**, nicht nur Werte.
 - Sie **skalieren mit der Anzahl** der Fraktionsmitglieder, **mit Obergrenze** (z. B. 5). So funktionieren sie bei 5v5 wie bei 10v10, und gemischte Squads (3-3-4, 5-5) bleiben konkurrenzfähig.
 - **Stufen [FEST, 13.12.2026, Nutzer]:** Ein Trait wirkt **ab 2** Mitgliedern, **stärker bei 3**, nächste und höchste Stufe **ab 5** (keine Wirkung bei 1).
-- **Platzieren und Arena im Rudelkampf [FEST, 13.12.2026, Nutzer]:** Arena **16 Felder**. Man setzt die eigenen ARCs **überall** in der Arena (kein „meine Seite“); **nichts ist vorplatziert**, und ein gesetzter ARC bleibt stehen (**nicht umsetzbar**). Wilde Rudel stehen mal quer übers Feld verteilt, mal zusammen in einer Ecke, mal rundum → „wo setze ich wen?“. **Freies Setzen [FEST, 13.12.2026]:** kein Raster; jeder gesetzte ARC **reserviert seinen Platz** (Kollisionskreis), andere können dort nicht gesetzt werden. **Schiffskampf:** eigene Arena wird noch designt; auch dort keine Seiten, vermutlich **abwechselndes Setzen**.
-- **Kampfformen dahinter [FEST, 13.12.2026, Nutzer]:** **Rudelkampf** = **3 eigene ARCs** gegen ein Rudel aus **1–2 ARCs und 3–5 Drohnen** (Drohnen verschiedener Art); **Schiffskampf** voraussichtlich **5 gegen 5**, symmetrisch ARCs gegen ARCs. *(Ersetzt „Kampfgröße = Rudelgröße“; Details mit dem Modul Drohnen.)* Zweck: Taktik bei der Aufstellung für Schiffskämpfe. **[OFFEN]** Werte je Stufe; was mit 4 Mitgliedern gilt (wie 3); wie F10-*Adapter* (½ Mitglied) und *Serienfertigung* (bisher je ARC) in die Stufen passen.
+- **Platzieren und Arena im Rudelkampf [FEST, 13.12.2026, Nutzer]:** Arena **16 Felder**. Man setzt die eigenen ARCs **überall** in der Arena (kein „meine Seite“); **nichts ist vorplatziert**, und ein gesetzter ARC bleibt stehen (**nicht umsetzbar**). Wilde Rudel stehen mal quer übers Feld verteilt, mal zusammen in einer Ecke, mal rundum → „wo setze ich wen?“. **Freies Setzen [FEST, 13.12.2026]:** kein Raster; jeder gesetzte ARC **reserviert seinen Platz** (Kollisionskreis), andere können dort nicht gesetzt werden. **Abstand zu Gegnern [FEST, 14.12.2026, Nutzer]:** auch Gegner reservieren **nur ihren Kollisionsplatz**; man darf einen ARC direkt neben eine Drohne setzen *(bisher mindestens 3 Felder Abstand)*. Gilt für jedes freie Setzen (Rudel-, Wellen-, Schiffskampf).
+- **Kampfformen dahinter [FEST, 13.12.2026, Nutzer]:** **Rudelkampf** = **3 eigene ARCs** gegen ein Rudel aus **1–2 ARCs und 3–5 Drohnen** (Drohnen verschiedener Art); **Schiffskampf** **5 gegen 5**, symmetrisch ARCs gegen ARCs. *(Ersetzt „Kampfgröße = Rudelgröße“; Details mit dem Modul Drohnen.)* Zweck: Taktik bei der Aufstellung für Schiffskämpfe.
+- **Schiffskampf [FEST, 14.12.2026, Nutzer; Zahlen PH]:**
+  - **Wo:** als **Kern-Herausforderung Sonnenfeld** (Harpunier) und als **Patrouille**: Piratenschiffe (Schrottkutter) kreuzen in der **Tiefe** von Wurzelhain und Sonnenfeld.
+  - **Abdrehen:** vor dem Kontakt mit einer Patrouille kommt eine **Abfrage**: „Kampf“ (zeigt die 5 gegnerischen ARCs) oder „Abdrehen“; Abdrehen kostet **10 % des Naniten-Vorrats** (PH), danach lässt das Schiff einen kurz in Ruhe. Die Kern-Herausforderung startet man selbst.
+  - **Setzen:** 5 gegen 5, **abwechselnd und sichtbar**, der Gegner beginnt; Arena **16 Felder rund** wie im Rudelkampf, freies Setzen ohne Seiten; die gegnerische KI setzt nach einer einfachen Regel.
+  - **Gegner:** gemischt **F10 + Solaris**, volle Stärke (kein Verschleiß), Traits auf beiden Seiten, Aufgebot fest aus dem Seed; der Harpunier ist stärker (z. B. 3 Solaris + 2 F10). **Keine gegnerische Operator-Fähigkeit.**
+  - **Kernschmelze an** (einzige Kampfform mit Kernschmelze).
+  - **Im Spiel (14.12.2026, `src/meta/ship-fight.ts`):** Patrouille = 1 Schrottkutter je Areal (Wurzelhain, Sonnenfeld) statt eines streifenden Rudels in der Tiefe; Aufgebot Harpunier fest 3 Solaris + 2 F10, Schrottkutter 1–4 Solaris, Rest F10 (verschiedene ARCs, Signaturwaffe); KI setzt Frontliner zuerst dicht vor den nächsten eigenen ARC, die übrigen auf etwa ihre Reichweite und nah bei der eigenen Gruppe. Beute je ARC 6 Schrott + 3 Bauteile × Zone × 2, Deluxe-Cache 25 %, Harpunier sonst großer Cache. Alles PH.
+  - **Ausgang:** Sieg = viel Beute (Schrott, Teile), Chance auf Deluxe-Cache, beim Harpunier Energiekern frei. Niederlage = das eigene Schiff dreht ab, der Verschleiß bleibt, das gegnerische Schiff bleibt. **Kein Fang**; der Kampf zählt für die Rebond-Abklingzeit doppelt.
+- **Geklärt 14.12.2026 (Nutzer):**
+  - **Wo:** Traits hat der **eigene Squad in jedem Kampf** (Rudel-, Wellen-, Schiffskampf), gegnerische Mutterschiffe auch; **wilde Rudel nie**. Im Rudelkampf (3 eigene ARCs) sind also Stufe 2 und 3 erreichbar.
+  - **4 Mitglieder = wie 3.** Je Stufe steigt die **Zahl**, und höhere Stufen bringen zusätzlich **Verhalten**.
+  - Alle Zahlen (X) sind **Platzhalter**; die Werte legt der Nutzer beim Balancing fest.
 - Alle Traits im Squad sind gleichzeitig aktiv.
 - Für Traits zählen nur **verschiedene** ARCs (jeder ARC ist ohnehin nur einmal im Squad, siehe 7.3).
 
-**Beispiel Solaris – „Solaris Unite“:** Der Solaris-ARC mit dem wenigsten Leben erhält zu Kampfbeginn einen Schild in Höhe von *Anzahl Solaris-ARCs × X*. Bei Gleichstand entscheidet eine feste Regel (deterministisch). **[OFFEN]** Tiebreak-Regel.
+**Solaris – „Solaris Unite“ [FEST, 14.12.2026, Nutzer; Zahlen PH]:**
+- **Stufe 2:** Der Solaris-ARC mit dem wenigsten Leben erhält zu Kampfbeginn einen **Schild**.
+- **Stufe 3 (und 4):** größerer Schild.
+- **Stufe 5:** Der Schild geht an die **zwei** schwächsten Solaris-ARCs.
+- **Gleichstand:** der ARC, der weiter hinten steht (weiter weg vom Gegner), sonst der mit der kleineren ID (deterministisch).
 
-**Factory 10 – zwei Effekte, immer aktiv:**
-- *Adapter:* Jeder F10-ARC zählt als ½ Mitglied für den stärksten anderen Fraktions-Trait im Squad.
-- *Serienfertigung:* +X % Grundwerte je F10-ARC, max. 5. → Ein reines F10-Squad hat einen einfachen, spürbaren Bonus; in gemischten Squads ist F10 Lückenfüller.
+**Factory 10 – zwei Effekte [FEST, 14.12.2026, Nutzer; Zahlen PH]:**
+- *Adapter* (immer aktiv): Jeder F10-ARC zählt als **½ Mitglied** für den stärksten anderen Fraktions-Trait im Squad, **abgerundet** (z. B. 3 Solaris + 2 F10 = 3 + 1 = 4 → Solaris-Stufe wie 3).
+- *Serienfertigung* (Stufen nach Zahl der F10-ARCs): **Stufe 2** +X % Grundwerte (Integrität, Schaden) für alle F10-ARCs, **Stufe 3 (und 4)** +2X %, **Stufe 5** +3X % und zusätzlich: **fällt ein F10-ARC aus, bekommen die übrigen F10-ARCs kurz Reparatur** (Ersatzteile). → Ein reines F10-Squad hat einen einfachen, spürbaren Bonus; in gemischten Squads ist F10 Lückenfüller.
 
 **[OFFEN]** Traits von Ferronova und Iskaria; Wert für X; Obergrenze.
 
@@ -872,7 +895,7 @@ Die Optik zeigt, **was im Kampf zählt**, nicht die Datenkategorie.
 - Eine Operator-Fähigkeit
 
 **Umsetzung Schritt 2 [FEST, 5.12.2026]:**
-- **Hauptmenü: 6 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Einsatz-Aufgebot, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, aus Bauplänen bauen, recyceln, Waffenvarianten freischalten, Upgrades), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze; Anpassung angedeutet), **Optionen** (Einstellungen: **Kampfsimulator**, Spielstand) [FEST, 6.12.2026].
+- **Hauptmenü: 6 Tabs** – **Karte** (Sternkarte → Fraktion → Areal-Menü → Terrain; Story-Menü von hier), **Squad** (Einsatz-Aufgebot, Aufstellung, Formationen speichern), **Sammlung** (eigene ARCs, aus Bauplänen bauen, recyceln, Waffenvarianten freischalten, Upgrades), **Lager** (Ressourcen, Baupläne, Loot-Caches öffnen; Teil der Basis), **Schiff** (Rebond-Impuls, Hangar-Plätze (fest 5); Anpassung angedeutet), **Optionen** (Einstellungen: **Kampfsimulator**, Spielstand) [FEST, 6.12.2026].
 - **Kampfsimulator [FEST, 6.12.2026]:** vorgefertigte Teams (1–5 ARCs; Battleframe-Wahl entfällt, 10.12.2026), Gegnerart **wildes Rudel** (Verschleiß 0–60 %, Zaun, Rebond) oder **Mutterschiff** (volle Stärke, Aufstellung blind), Arena (Sechseck, Rechteck; 9/10/12/14 Felder), Hindernisse (keine/wenige/viele). Unter **„Experimentell“** (nicht Teil des Spiels, wird nicht weiterentwickelt): Kreisarena und Begegnungsart. Ohne Belohnung, ändert den Spielstand nicht.
 - **Start:** 5 Factory-10-ARCs in Balanced (Hangar 5). Die Sternkarte zeigt Factory 10 und Solaris; spielbar ist im MVP **Solaris** mit **3 Arealen**. Dort leben Rudel aus Solaris-ARCs, die man fangen kann.
 - **Ressourcen (Platzhalter):** **Schrott** (allgemein: Stapel, Rudel-Beute, Recyceln), **Erz** (Abbau mit dem Schiff), je Fraktion eine **Fraktionsressource** (Factory 10: **Bauteile**, Solaris: **Lichtkristalle**). Kosten und Mengen sind Platzhalter (`src/meta/economy.ts`).

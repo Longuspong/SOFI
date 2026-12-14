@@ -82,12 +82,12 @@ describe('Spielstand', () => {
 describe('Ökonomie', () => {
   it('Bauplan: neu ins Lager, doppelt oder schon gebaut wird direkt recycelt', () => {
     const s = newGame(1);
-    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', kind: 'blueprint' });
+    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', key: 'sol-chlora', kind: 'blueprint' });
     expect(s.blueprints).toEqual(['sol-chlora']);
-    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', kind: 'recycled', cost: { scrap: 16, crystals: 6 } });
-    expect(receiveBlueprint(s, 'f10-molok')).toEqual({ arcId: 'f10-molok', kind: 'recycled', cost: { scrap: 16, parts: 6 } });
+    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', key: 'sol-chlora', kind: 'recycled', cost: { scrap: 16, crystals: 6 } });
+    expect(receiveBlueprint(s, 'f10-molok')).toEqual({ arcId: 'f10-molok', key: 'f10-molok', kind: 'recycled', cost: { scrap: 16, parts: 6 } });
     expect(s.blueprints).toEqual(['sol-chlora']);
-    expect(s.resources).toEqual({ scrap: 32, ore: 0, parts: 6, crystals: 6 });
+    expect(s.resources).toEqual({ scrap: 32, ore: 0, parts: 6, crystals: 6, cores: 0 });
   });
 
   it('Bauen verbraucht Bauplan und Ressourcen und gibt einen einsetzbaren ARC', () => {
@@ -99,7 +99,7 @@ describe('Ökonomie', () => {
     const arc = buildArc(s, 'sol-chlora');
     expect(arc).toEqual({ uid: expect.any(Number), arcId: 'sol-chlora' });
     expect(s.blueprints).toEqual([]);
-    expect(s.resources).toEqual({ scrap: 70, ore: 90, parts: 0, crystals: 90 });
+    expect(s.resources).toEqual({ scrap: 70, ore: 90, parts: 0, crystals: 90, cores: 0 });
   });
 
   it('Deluxe-Cache: garantiert ein sehr seltener Gegenstand, sonst mindestens ungewöhnlich', () => {
@@ -143,8 +143,22 @@ describe('Welt', () => {
       expect([a.plan.passes, a.plan.sectors, a.plan.river, a.plan.entry]).toEqual([b.plan.passes, b.plan.sectors, b.plan.river, b.plan.entry]);
       const packs = a.nodes.filter((n) => n.kind === 'pack');
       expect(packs.length).toBe(17); // Pässe 3+2+1, streifende 4+3+3, Kern
-      for (const p of packs) {
+      // Mutterschiffe (Schiffskampf, 14.12.2026): Harpunier am Kern (coreChallenge 'ship'), Schrottkutter in der Tiefe
+      const ships = packs.filter((p) => p.kind === 'pack' && p.ship);
+      expect(ships.length).toBe((def.patrols ?? 0) + (def.coreChallenge === 'ship' ? 1 : 0));
+      for (const p of ships) {
         if (p.kind !== 'pack') continue;
+        expect(p.ship).toBe(p.alpha ? 'harpunier' : 'schrottkutter');
+        if (!p.alpha) expect([p.zone, p.role]).toEqual([2, 'roam']);
+        expect(p.members.length).toBe(5);
+        expect(new Set(p.members.map((m) => m.arcId)).size).toBe(5);
+        expect(p.drones).toEqual([]);
+        const sol = p.members.filter((m) => arcById(m.arcId).faction === 'solaris').length;
+        if (p.alpha) expect(sol).toBe(3);
+        else expect(sol).toBeGreaterThanOrEqual(1), expect(sol).toBeLessThanOrEqual(4);
+      }
+      for (const p of packs) {
+        if (p.kind !== 'pack' || p.ship) continue;
         // 1 ARC (2 nur mit Chance des Areals) + Drohnen nach Zone; jeder ARC hat seinen Kern (Nahkampf + Schützer)
         expect(p.members.length).toBeGreaterThanOrEqual(1);
         expect(p.members.length).toBeLessThanOrEqual(def.pack.twoArcPm[p.zone] > 0 ? 2 : 1);
@@ -155,7 +169,13 @@ describe('Welt', () => {
           for (const k of droneCore(m.arcId)) expect(p.drones.some((d) => d.lead === i && d.kind === k)).toBe(true);
         });
         expect(p.members.length + p.drones.length).toBeLessThanOrEqual(FIGHT_MAX + 2);
-        expect(p.members.every((m) => arealPool(def).includes(m.arcId))).toBe(true);
+        // Rudel-ARCs aus dem Pool des Areals; fremde Exemplare (14.12.2026) aus der Fraktion def.foreign.from in Areal-Optik
+        for (const m of p.members) {
+          if (m.faction) {
+            expect(m.faction).toBe(def.faction);
+            expect(arcById(m.arcId).faction).toBe(def.foreign!.from);
+          } else expect(arealPool(def)).toContain(m.arcId);
+        }
         expect(new Set(p.members.map((m) => m.arcId)).size).toBeLessThanOrEqual(3);
         expect(p.wear).toBe(def.wear[p.zone]);
       }
@@ -188,7 +208,8 @@ describe('Welt', () => {
       for (const n of m.nodes) {
         if (n.kind !== 'pack') continue;
         const at = placeOf(m.plan, m.nodes, m.start, n);
-        const ids = new Set(n.members.map((x) => x.arcId));
+        const ids = new Set(n.members.filter((x) => !x.faction).map((x) => x.arcId)); // fremde Exemplare: eigener Test
+        if (!ids.size) continue;
         if (n.role === 'guard') expect([...ids]).toEqual(['sol-baobab']);
         else if (at.dist('scrap') <= 15) {
           nearScrap++;
@@ -241,6 +262,7 @@ describe('Welt', () => {
             expect(blockedAt(m, n.x, n.z, 0)).toBe(false);
             continue;
           }
+          if (n.kind === 'energyCore') continue; // schwebt über dem Kernstück (eigener Test in energy-core.test.ts)
           expect(blockedAt(m, n.x, n.z, 0)).toBe(false);
           expect(m.plan.zoneOf(n.x, n.z)).toBe(n.zone);
           expect(findPath(m, nav, m.start, n, all, { reach: 4 })).not.toBeNull();

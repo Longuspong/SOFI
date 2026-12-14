@@ -1,5 +1,6 @@
 // Darstellung eines Kampfes: liest nur den Simulationszustand und interpoliert zwischen Schritten.
 import * as THREE from 'three';
+import { arcModelFor } from './arc-variant';
 import { reportRender } from './debug-stats';
 import { rendererFor } from './gl';
 import { hex } from '../design/palette';
@@ -514,7 +515,7 @@ export class ArenaView {
     this.selected = null;
     this.buildArena(b.arena);
     for (const u of b.units) {
-      const def = ARC_MODELS[u.def.id];
+      const def = arcModelFor(u.def.id, u.faction);
       if (!def) throw new Error(`Kein Modell für ${u.def.id}`);
       const rig = new ArcRig(def, 'balanced', { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE * (u.def.modelScale ?? 1) });
       rig.setTeamColor(TEAM_COLORS[u.side]);

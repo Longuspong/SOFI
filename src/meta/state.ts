@@ -4,15 +4,18 @@ import type { Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
 import { colsFromCenter, rowCells } from '../sim/arena';
 import { arcById } from '../data/index';
+import { exemplarKey } from './exemplar';
 import { initialCatchState, REBOND_COOLDOWN_FIGHTS, type CatchState } from './catch';
 
-export type ResourceKey = 'scrap' | 'ore' | 'parts' | 'crystals';
-export const RESOURCE_KEYS: ResourceKey[] = ['scrap', 'ore', 'parts', 'crystals'];
+export type ResourceKey = 'scrap' | 'ore' | 'parts' | 'crystals' | 'cores';
+export const RESOURCE_KEYS: ResourceKey[] = ['scrap', 'ore', 'parts', 'crystals', 'cores'];
 export const RESOURCE_NAMES: Record<ResourceKey, string> = {
   scrap: 'Schrott',
   ore: 'Erz',
   parts: 'Bauteile',
   crystals: 'Lichtkristalle',
+  // Energiekern (14.12.2026): Ressource aus der Kern-Herausforderung; verbraucht erst ab Akt 2 (Upgrade-System)
+  cores: 'Energiekerne',
 };
 /** Fraktionsressource je Fraktion (Platzhalter, game-design 10). */
 export const FACTION_RESOURCE: Record<Faction, ResourceKey> = { factory10: 'parts', solaris: 'crystals' };
@@ -24,6 +27,8 @@ export type CacheTier = 'normal' | 'large' | 'deluxe';
 export interface OwnedArc {
   uid: number;
   arcId: string;
+  /** Fraktion des Exemplars, nur wenn sie von der des ARCs abweicht (z. B. Molok in Solaris-Optik, 14.12.2026). */
+  faction?: Faction;
   // Keine Waffenwahl mehr: jeder ARC trägt fest seine Waffe (Waffenwahl 13.12.2026).
 }
 export interface LootCache {
@@ -46,7 +51,10 @@ export interface ArealProgress {
   run: number;
   cleared: string[];
   collected: string[];
-  /** Kern-Rudel einmal besiegt (Areal befreit; Belohnungen nur beim ersten Mal). */
+  /**
+   * Areal befreit: der erste Energiekern wurde geholt (14.12.2026). Öffnet das nächste Areal der Kette.
+   * Story-Areale geben danach statt des Energiekerns einen großen Loot-Cache, Explorationen jedes Mal einen Energiekern.
+   */
   freed?: boolean;
 }
 
@@ -71,7 +79,7 @@ export interface Mission {
 }
 
 export interface GameState {
-  version: 5;
+  version: 6;
   /** Grund-Seed des Spielstands; jeder Meta-Zufall nutzt seed + nonce. */
   seed: number;
   nonce: number;
@@ -83,7 +91,7 @@ export interface GameState {
   caches: LootCache[];
   squads: Squad[];
   activeSquad: number;
-  /** Hangar-Plätze = Einsatz-Aufgebot (so viele ARCs fliegen mit, 4.2); im Kampf höchstens 5. */
+  /** Hangar-Plätze = Einsatz-Aufgebot (so viele ARCs fliegen mit, 4.2). Fest HANGAR (14.12.2026). */
   hangar: number;
   /** Laufender Einsatz oder null (im Hangar). */
   mission: Mission | null;
@@ -96,23 +104,26 @@ export interface GameState {
 }
 
 export const START_ARCS: string[] = ['f10-molok', 'f10-kingx', 'f10-kaliber', 'f10-hysterio', 'f10-trombus'];
-export const START_HANGAR = 5;
-export const MAX_HANGAR = 10;
+/**
+ * Hangar-Plätze: fest 5, wachsen nicht mehr (Nutzer 14.12.2026; bisher +1 je befreitem Kern bis 10).
+ * Das Schiff wird stattdessen je Akt mit einem Modul der Fraktion aufgerüstet (ab Akt 2, docs/ideen.md).
+ */
+export const HANGAR = 5;
 export const SQUAD_SLOTS = 3;
 
 export function newGame(seed: number): GameState {
   const s: GameState = {
-    version: 5,
+    version: 6,
     seed: seed >>> 0,
     nonce: 0,
     nextUid: 1,
     arcs: [],
     blueprints: [],
-    resources: { scrap: 0, ore: 0, parts: 0, crystals: 0 },
+    resources: { scrap: 0, ore: 0, parts: 0, crystals: 0, cores: 0 },
     caches: [],
     squads: [],
     activeSquad: 0,
-    hangar: START_HANGAR,
+    hangar: HANGAR,
     mission: null,
     catch: initialCatchState(),
     fights: 0,
@@ -137,8 +148,10 @@ export function newUid(s: GameState): number {
 
 export const ownedArc = (s: GameState, uid: number): OwnedArc | undefined => s.arcs.find((a) => a.uid === uid);
 
-/** ARC schon gebaut? (jeden ARC nur einmal, 3.2) */
-export const isBuilt = (s: GameState, arcId: string): boolean => s.arcs.some((a) => a.arcId === arcId);
+/** Exemplar schon gebaut? (jedes Exemplar nur einmal, 3.2; Schlüssel aus exemplarKey). */
+export const isBuilt = (s: GameState, key: string): boolean => s.arcs.some((a) => exemplarKey(a.arcId, a.faction) === key);
+/** Fraktion eines eigenen ARCs (Exemplar). */
+export const arcFaction = (a: OwnedArc): Faction => a.faction ?? arcById(a.arcId).faction;
 
 /** Automatische Aufstellung (3.3) für eine Liste eigener ARCs. */
 export function autoSlots(s: GameState, uids: number[]): FormationSlot[] {
@@ -181,7 +194,8 @@ export function toggleSquadMember(s: GameState, squad: Squad, uid: number): stri
   const a = ownedArc(s, uid);
   if (!a) return 'Unbekannter ARC';
   if (squad.formation.length >= s.hangar) return `Hangar voll (${s.hangar} Plätze)`;
-  if (squad.formation.some((f) => ownedArc(s, f.uid)?.arcId === a.arcId)) return 'Dieser ARC ist schon im Squad';
+  // Jedes Exemplar nur einmal; von jeder Fraktion darf ein Exemplar desselben ARCs mit (7.3)
+  if (squad.formation.some((f) => { const o = ownedArc(s, f.uid); return o?.arcId === a.arcId && arcFaction(o) === arcFaction(a); })) return 'Dieser ARC ist schon im Squad';
   const cell = freeCell(squad.formation);
   if (!cell) return 'Kein freies Feld';
   squad.formation.push({ uid, ...cell });
@@ -197,7 +211,7 @@ export function serialize(s: GameState): string {
 }
 
 /** Aktuelle Version des Spielstand-Formats. Bei jeder Änderung am Format: erhöhen und eine Migration ergänzen. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /**
  * Migrationen: MIGRATIONS[v] macht aus einem Stand der Version v einen der Version v + 1.
@@ -259,6 +273,15 @@ export const MIGRATIONS: Record<number, (s: any) => any> = {
   },
   // 13.12.2026: eine feste Waffe je ARC (docs/waffenwahl.md). Waffenwahl und freigeschaltete Varianten entfallen.
   4: (s) => ({ ...s, version: 5, arcs: (s.arcs ?? []).map((a: any) => ({ uid: a.uid, arcId: a.arcId })) }),
+  // 14.12.2026: Energiekern als Ressource (Bestand 0; befreite Areale bleiben befreit, Kerne gibt es nicht nachträglich).
+  // Hangar fest 5 Plätze: Squads mit mehr ARCs behalten die ersten fünf.
+  5: (s) => ({
+    ...s,
+    version: 6,
+    resources: { ...s.resources, cores: 0 },
+    hangar: 5,
+    squads: (s.squads ?? []).map((sq: any) => ({ ...sq, formation: (sq.formation ?? []).slice(0, 5) })),
+  }),
 };
 
 export type LoadResult =
