@@ -29,6 +29,6 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   plugins: [serviceWorker()],
-  // Zwei Seiten: das Spiel und die ARC-Galerie (Review C5)
-  build: { rollupOptions: { input: { main: path.resolve(__dirname, 'index.html'), galerie: path.resolve(__dirname, 'galerie.html') } } },
+  // Seiten: das Spiel, die ARC-Galerie (Review C5) und der Prototyp Kampfmodelle (14.12.2026)
+  build: { rollupOptions: { input: { main: path.resolve(__dirname, 'index.html'), galerie: path.resolve(__dirname, 'galerie.html'), kampfmodelle: path.resolve(__dirname, 'kampfmodelle.html') } } },
 });
