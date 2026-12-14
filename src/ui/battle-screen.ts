@@ -65,6 +65,11 @@ export interface BattleRequest {
   locked?: boolean;
   /** Fraktions-Traits je Seite (game-design 7.2): eigener Squad ja, wilde Rudel nie. Standard aus (Simulator). */
   traits?: [boolean, boolean];
+  /**
+   * Schiffskampf (14.12.2026): abwechselnd und sichtbar setzen, der Gegner beginnt (enemy bleibt dann leer).
+   * Liefert den nächsten gegnerischen ARC zu den schon gesetzten Einheiten (null = alle gesetzt).
+   */
+  enemyTurn?: (placed: { x: number; y: number; radius: number; side: 0 | 1 }[], count: number) => Placement | null;
   onFormation?: (mine: Placement[], keys: number[]) => void;
   onEnd: (r: BattleEnd) => void;
 }
@@ -76,6 +81,8 @@ let req: BattleRequest | null = null;
 let battle: Battle;
 let mode: 'deploy' | 'landing' | 'fight' | 'done' = 'deploy';
 let mine: Placement[] = [];
+/** Gegnerische Aufstellung (beim abwechselnden Setzen wächst sie Zug um Zug). */
+let enemy: Placement[] = [];
 /** Schlüssel je Eintrag in mine (nur mit roster) */
 let keys: number[] = [];
 // Gewähltes Kampftempo bleibt gemerkt (Einstellung, nicht Teil des Spielstands).
@@ -96,7 +103,7 @@ let armed: number | null = null;
 const canvas = () => $<HTMLCanvasElement>('view');
 
 function rebuild(): void {
-  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, ai: req!.ai, damagePm: req!.damagePm, waveBreakMs: req!.waveBreakMs, meltdown: req!.meltdown, traits: req!.traits, sides: [mine, req!.enemy] });
+  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, ai: req!.ai, damagePm: req!.damagePm, waveBreakMs: req!.waveBreakMs, meltdown: req!.meltdown, traits: req!.traits, sides: [mine, enemy] });
   view!.setBattle(battle);
   view!.select(selected);
 }
@@ -108,6 +115,7 @@ export function openBattle(r: BattleRequest): void {
     setupInput();
   }
   req = r;
+  enemy = r.enemyTurn ? [] : r.enemy;
   if (r.roster) {
     keys = [];
     mine = [];
@@ -128,10 +136,40 @@ export function openBattle(r: BattleRequest): void {
   view.freeDeploy = !!r.free;
   view.resize();
   view.setDeployGrid(!r.free);
+  enemyMoves(false);
   rebuild();
   renderBench();
-  $('result').textContent = r.free ? `${r.title} · ARCs frei setzen (endgültig)` : `${r.title} · Aufstellung: ARCs ziehen`;
+  $('result').textContent = r.enemyTurn
+    ? `${r.title} · abwechselnd setzen: du bist dran (endgültig)`
+    : r.free
+      ? `${r.title} · ARCs frei setzen (endgültig)`
+      : `${r.title} · Aufstellung: ARCs ziehen`;
   $('unit-info').hidden = true;
+}
+
+/** Gesetzte Einheiten beider Seiten (für Kollision und die gegnerische Setz-Regel). */
+function placedUnits(): { x: number; y: number; radius: number; side: 0 | 1 }[] {
+  const of = (ps: Placement[], side: 0 | 1) => ps.filter((p) => p.x !== undefined).map((p) => ({ x: p.x!, y: p.y!, radius: p.arc.type.radius, side }));
+  return [...of(mine, 0), ...of(enemy, 1)];
+}
+
+/**
+ * Abwechselndes Setzen (Schiffskampf): der Gegner setzt einen ARC; all = alle übrigen (der Spieler setzt nichts mehr).
+ */
+function enemyMoves(all: boolean): void {
+  const turn = req?.enemyTurn;
+  if (!turn) return;
+  do {
+    const p = turn(placedUnits(), enemy.length);
+    if (!p) return;
+    enemy.push(p);
+  } while (all);
+}
+
+/** Kann der Spieler noch einen ARC setzen? */
+function canStillPlace(): boolean {
+  const r = req!;
+  return mine.length < (r.fieldMax ?? 5) && !!r.roster?.some((x) => !keys.includes(x.key));
 }
 
 function startFight(): void {
@@ -140,6 +178,7 @@ function startFight(): void {
     toast('Stell mindestens einen ARC auf');
     return;
   }
+  enemyMoves(true); // Schiffskampf: der Gegner setzt seine übrigen ARCs
   req!.onFormation?.(mine, keys);
   $('bench').hidden = true;
   rebuild();
@@ -226,6 +265,8 @@ function placeFree(key: number, x: number, y: number): boolean {
   mine.push({ arc: ra.arc, faction: ra.faction, weapon: ra.weapon, col: 0, row: 0, x: Math.trunc(x), y: Math.trunc(y), hpPm: ra.hpPm });
   keys.push(key);
   armed = null;
+  // Schiffskampf: Gegner ist am Zug (setzt der Spieler nichts mehr, setzt er alle übrigen)
+  enemyMoves(!canStillPlace());
   return true;
 }
 
@@ -257,6 +298,9 @@ function renderBench(): void {
   bench.replaceChildren(
     h('div', { class: 'bench-title' }, `Auf dem Feld ${mine.length}/${max}`, hint),
     ...(r.traits?.[0] ? [h('div', { class: 'bench-title muted' }, traitLine(mine))] : []),
+    ...(r.traits?.[1] && enemy.length
+      ? [h('div', { class: 'bench-title muted' }, 'Gegner-Traits: ' + (sideTraits(enemy).filter((t) => t.stage > 0).map((t) => `${TRAIT_NAMES[t.faction]} Stufe ${t.stage}`).join(' · ') || '–'))]
+      : []),
     h(
       'div',
       { class: 'bench-row' },

@@ -31,6 +31,8 @@ export const recycleYield = (key: string): Cost => ({ scrap: 16, [facRes(key)]: 
 export const PACK_LOOT_PER_ARC = (faction: Faction): Cost => ({ scrap: 4, [FACTION_RESOURCE[faction]]: 2 });
 /** Beute je Drohne: Schrott, ca. ⅓ eines ARCs (PH; Summe 6 je ARC → 2 Schrott). */
 export const PACK_LOOT_PER_DRONE: Cost = { scrap: 2 };
+/** Schiffskampf: Beute je gegnerischem ARC nach einem Sieg (Schrott und Bauteile, PH). */
+export const SHIP_LOOT_PER_ARC: Cost = { scrap: 6, parts: 3 };
 /** Chance, dass ein Rudel einen normalen Loot-Cache droppt (PH). */
 export const PACK_CACHE_CHANCE_PM = 150;
 
@@ -186,7 +188,7 @@ export function applyFight(s: GameState, f: FightOutcome): FightRewards {
   let loot: Cost = {};
   let cache: CacheTier | null = null;
   if (f.won) {
-    for (let i = 0; i < f.pack.length; i++) loot = addCost(loot, PACK_LOOT_PER_ARC(f.faction));
+    for (let i = 0; i < f.pack.length; i++) loot = addCost(loot, f.ship ? SHIP_LOOT_PER_ARC : PACK_LOOT_PER_ARC(f.faction));
     for (let i = 0; i < (f.drones ?? 0); i++) loot = addCost(loot, PACK_LOOT_PER_DRONE);
     const mul = f.lootPm ?? 1000;
     for (const k of RESOURCE_KEYS) if (loot[k]) loot[k] = Math.round((loot[k]! * mul) / 1000);

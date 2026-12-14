@@ -6,6 +6,7 @@ import { droneCore, droneExtras } from '../data/drones';
 import { ALL_ARCS } from '../data/index';
 import type { GameState } from './state';
 import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, type NearKind } from '../data/encounters';
+import { shipFleet, type EnemyShip } from './ship-fight';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
 
 export interface FactionInfo {
@@ -69,8 +70,13 @@ export interface ArealDef {
    * eines Rudels ein ARC der Fraktion `from` in der Optik der Areal-Fraktion (mit deren Trait). PH.
    */
   foreign?: { from: Faction; chancePm: [number, number, number, number] };
-  /** Kern-Herausforderung statt des Kern-Rudels (Akt 1): 'waves' = Wellenrudel (14.12.2026, src/meta/wave-fight.ts). */
-  coreChallenge?: 'waves';
+  /**
+   * Kern-Herausforderung statt des Kern-Rudels (Akt 1): 'waves' = Wellenrudel (14.12.2026, src/meta/wave-fight.ts),
+   * 'ship' = Schiffskampf gegen den Harpunier (14.12.2026, src/meta/ship-fight.ts).
+   */
+  coreChallenge?: 'waves' | 'ship';
+  /** Patrouillen: so viele Piratenschiffe (Schrottkutter) kreuzen in der Tiefe (Schiffskampf, 14.12.2026, PH). */
+  patrols?: number;
 }
 
 /** Höchstens so viele ARCs je Seite in einem Kampf [ENTWURF: 5, Schiffskampf]. */
@@ -111,6 +117,7 @@ export const AREALS: ArealDef[] = [
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 500] },
     wear: WEAR,
     foreign: SOLARIS_F10,
+    patrols: 1,
   },
   {
     id: 'sol-3',
@@ -124,6 +131,9 @@ export const AREALS: ArealDef[] = [
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 200, 1000] },
     wear: WEAR,
     foreign: SOLARIS_F10,
+    patrols: 1,
+    // Am Kernstück liegt der Harpunier: Schiffskampf als Kern-Herausforderung (14.12.2026)
+    coreChallenge: 'ship',
   },
   {
     // Exploration Absturzstelle (story.md 7b): F10-ARCs des Frachters, fangbar ab dem Außenposten.
@@ -197,6 +207,11 @@ export type TerrainNode = NodeBase &
         role: PackRole;
         /** Blickrichtung (Bogenmaß um die Hochachse; 0 = zum Landeplatz). */
         heading: number;
+        /**
+         * Gegnerisches Mutterschiff statt eines Rudels (Schiffskampf, 14.12.2026): members = seine 5 ARCs, keine Drohnen.
+         * Kommt wie ein Rudel näher; vor dem Kampf fragt das Spiel „Kampf“ oder „Abdrehen“.
+         */
+        ship?: EnemyShip;
       }
     | { kind: 'scrap'; amount: number }
     | { kind: 'ore'; amount: number }
@@ -426,6 +441,19 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
     n.drones = rollDrones(rng, def, n.zone, n.members);
     n.formation = PACK_FORMATIONS[rng.int(PACK_FORMATIONS.length)]!;
   }
+  // Mutterschiffe (Schiffskampf, 14.12.2026) mit eigenem Zufall: Harpunier am Kern, Schrottkutter in der Tiefe
+  const srng = new Rng(seed ^ 0x5a1f3);
+  const toShip = (n: Extract<TerrainNode, { kind: 'pack' }>, ship: EnemyShip) => {
+    n.ship = ship;
+    n.members = shipFleet(srng.int(0x7fffffff), ship);
+    n.drones = [];
+  };
+  if (def.coreChallenge === 'ship') {
+    const core = nodes.find((n) => n.kind === 'pack' && n.alpha);
+    if (core?.kind === 'pack') toShip(core, 'harpunier');
+  }
+  const roamDeep = nodes.filter((n): n is Extract<TerrainNode, { kind: 'pack' }> => n.kind === 'pack' && n.role === 'roam' && n.zone === 2);
+  for (const n of roamDeep.slice(0, def.patrols ?? 0)) toShip(n, 'schrottkutter');
   return { def, seed, plan, nodes, start };
 }
 

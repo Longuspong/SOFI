@@ -107,6 +107,8 @@ export class TerrainView {
   private nodes: NodeView[] = [];
   private ship: ShipView;
   private cruisers: Cruiser[] = [];
+  /** Gegnerische Mutterschiffe auf der Karte (Schiffskampf): Modelle für die Animation. */
+  private shipNodes: ShipView[] = [];
   private bufSize = new THREE.Vector2();
   private shipPos = new THREE.Vector2();
   private route: { x: number; z: number }[] = [];
@@ -223,6 +225,7 @@ export class TerrainView {
     });
     this.world.clear();
     this.nodes = [];
+    this.shipNodes = [];
     this.map = map;
     this.buildIsland(map, hidden);
     this.buildCruisers(map);
@@ -302,7 +305,28 @@ export class TerrainView {
     let lY = 0;
     g.position.set(n.x, this.height(n.x, n.z), n.z);
     const members: Member[] = [];
-    if (n.kind === 'pack') {
+    if (n.kind === 'pack' && n.ship) {
+      // Gegnerisches Mutterschiff (Schiffskampf, 14.12.2026): schwebt über dem Boden, dreht sich zum Schiff
+      const sv = shipView(n.ship);
+      const yaw = n.heading;
+      const holder = new THREE.Group();
+      const alt = 3.2;
+      sv.obj.position.y = alt - (SHIPS[n.ship]!.hover ?? 1.4) * SHIP_SCALE;
+      holder.add(sv.obj);
+      holder.rotation.y = yaw;
+      g.add(holder);
+      members.push({ obj: holder, ox: 0, oz: 0, yaw, phase: n.z });
+      this.shipNodes.push(sv);
+      sign = this.buildSign();
+      sign.position.y = alt + 2.4;
+      sign.visible = false;
+      g.add(sign);
+      ring = new THREE.Mesh(new THREE.RingGeometry(SIGHT - 0.18, SIGHT, 56), new THREE.MeshBasicMaterial({ color: hex('team-enemy'), transparent: true, opacity: 0, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(n.x, this.height(n.x, n.z) + 0.15, n.z);
+      this.world.add(ring);
+      lY = alt + 1.8;
+    } else if (n.kind === 'pack') {
       // Natürliche Gruppe: Wächter stehen Schulter an Schulter quer zum Weg, umherstreifende Rudel lose verteilt
       // ARCs zuerst, dann ihre Drohnen (kleiner, Fraktion des begleiteten ARCs)
       // Exemplar-Fraktion (z. B. F10-ARC in Solaris-Optik, 14.12.2026); Drohnen in der Fraktion ihres ARCs
@@ -479,6 +503,7 @@ export class TerrainView {
     this.ship.ring.position.set(gx, gy + 0.06, gz);
     this.ship.model.update(this.time, dtMs / 1000);
     this.updateCruisers(dtMs / 1000);
+    for (const sv of this.shipNodes) sv.model.update(this.time, dtMs / 1000);
     this.island?.update(this.time, dtMs / 1000);
     // Traktorstrahl / Bergbaulaser: Ressourcen in Reichweite einsammeln
     this.beam.visible = false;

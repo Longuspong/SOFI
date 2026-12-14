@@ -555,3 +555,17 @@ Alle Auslegungen dieses Abschnitts vom Nutzer bestätigt (14.12.2026: „passt a
 | **Keine gegnerische Operator-Fähigkeit** (vorerst) | Nutzer |
 | **Kernschmelze an** | 14.12.2026: Kernschmelze nur im Schiffskampf |
 | Sieg: viel Beute + Chance Deluxe-Cache (+ Energiekern beim Harpunier); Niederlage: zurück, Verschleiß bleibt, Gegner bleibt; kein Fang, zählt doppelt für die Rebond-Abklingzeit | Nutzer: „Sieg: Beute + Kern, Niederlage: zurück“ |
+
+## 14.12.2026 – Schiffskampf im Spiel (Umsetzung)
+
+| Was | Wo / Auslegung |
+|---|---|
+| Mutterschiff = Rudel-Knoten mit `ship` ('schrottkutter' / 'harpunier'), 5 ARCs, keine Drohnen; kommt wie ein Rudel näher (Sichtweite, Leine), Modell schwebt über dem Boden | `world.ts` (`TerrainNode.ship`), `terrain-view.ts` |
+| Sonnenfeld: `coreChallenge: 'ship'` – das Kern-Rudel ist der Harpunier; Wurzelhain und Sonnenfeld: `patrols: 1` – das erste streifende Rudel der Tiefe wird ein Schrottkutter. Eigener Zufall, die übrigen Rudel bleiben gleich | Auslegung Claude (Zahl der Patrouillen PH) |
+| Aufgebot (PH): verschiedene ARCs, Signaturwaffe, eigene Fraktions-Optik; Harpunier fest 3 Solaris + 2 F10 (stärker durch Solaris Unite Stufe 2), Schrottkutter 1–4 Solaris, Rest F10 | `shipFleet` |
+| Abfrage beim Kontakt: Liste der 5 ARCs mit Klasse und Fraktion, gegnerische Traits; „Abdrehen“ kostet 10 % des **maximalen** Naniten-Vorrats (höchstens den Rest), danach 6 s Ruhe; beim Harpunier heißt der Knopf „Später“ und kostet nichts | Auslegung Claude |
+| Abwechselnd setzen: Gegner setzt zuerst einen ARC, dann nach jedem eigenen ARC einen; setzt der Spieler nichts mehr (5 gesetzt, keiner mehr bereit oder „Start“), setzt der Gegner den Rest. Kein Zurück | `BattleRequest.enemyTurn`, `battle-screen.ts` |
+| Setz-Regel der KI (PH): Reihenfolge Frontliner → Spezialist → DPS → Support; Frontliner dicht vor den nächsten eigenen ARC, die übrigen etwa 85 % ihrer Reichweite (mind. 2,5 Felder) Abstand, nah bei der eigenen Gruppe; erster ARC auf eine Seite der Arena | `enemyPlacePoint` |
+| Arena wie im Rudelkampf (Sechseck 16, Hindernisse nach Gelände) | Auslegung Claude („16 rund wie im Rudelkampf“) |
+| Beute (PH): je gegnerischem ARC 6 Schrott + 3 Bauteile, mal Zonen-Faktor, mal 2; Deluxe-Cache mit 25 %, sonst beim Harpunier ein großer Cache (wie Kern-Rudel) | `SHIP_LOOT_PER_ARC`, `SHIP_LOOT_PM`, `SHIP_DELUXE_PM` |
+| Niederlage: das eigene Schiff dreht ab (aus der Sichtweite), Verschleiß bleibt, Naniten reparieren wie nach jedem Kampf; alle ausgefallen → Hangar | wie Rudelkampf |

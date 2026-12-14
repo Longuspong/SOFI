@@ -143,8 +143,22 @@ describe('Welt', () => {
       expect([a.plan.passes, a.plan.sectors, a.plan.river, a.plan.entry]).toEqual([b.plan.passes, b.plan.sectors, b.plan.river, b.plan.entry]);
       const packs = a.nodes.filter((n) => n.kind === 'pack');
       expect(packs.length).toBe(17); // Pässe 3+2+1, streifende 4+3+3, Kern
-      for (const p of packs) {
+      // Mutterschiffe (Schiffskampf, 14.12.2026): Harpunier am Kern (coreChallenge 'ship'), Schrottkutter in der Tiefe
+      const ships = packs.filter((p) => p.kind === 'pack' && p.ship);
+      expect(ships.length).toBe((def.patrols ?? 0) + (def.coreChallenge === 'ship' ? 1 : 0));
+      for (const p of ships) {
         if (p.kind !== 'pack') continue;
+        expect(p.ship).toBe(p.alpha ? 'harpunier' : 'schrottkutter');
+        if (!p.alpha) expect([p.zone, p.role]).toEqual([2, 'roam']);
+        expect(p.members.length).toBe(5);
+        expect(new Set(p.members.map((m) => m.arcId)).size).toBe(5);
+        expect(p.drones).toEqual([]);
+        const sol = p.members.filter((m) => arcById(m.arcId).faction === 'solaris').length;
+        if (p.alpha) expect(sol).toBe(3);
+        else expect(sol).toBeGreaterThanOrEqual(1), expect(sol).toBeLessThanOrEqual(4);
+      }
+      for (const p of packs) {
+        if (p.kind !== 'pack' || p.ship) continue;
         // 1 ARC (2 nur mit Chance des Areals) + Drohnen nach Zone; jeder ARC hat seinen Kern (Nahkampf + Schützer)
         expect(p.members.length).toBeGreaterThanOrEqual(1);
         expect(p.members.length).toBeLessThanOrEqual(def.pack.twoArcPm[p.zone] > 0 ? 2 : 1);
