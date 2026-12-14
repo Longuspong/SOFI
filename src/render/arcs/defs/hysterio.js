@@ -1,5 +1,7 @@
-// Hysterio – Referenzmodell aus dem ARC-Designsystem (Seite „Hysterio“) · Stilfassung 2, Look abgenommen.
-// Nah am Designsystem gehalten; Stellen, die im Spiel der Simulation folgen, sind mit „Spiel:“ markiert.
+// Hysterio (Factory 10 · Lancer · DPS) – neues Modell „Schneidskorpion“ (14.12.2026, Nutzer: Runde 8, Variante B).
+// Weniger humanoid (entscheidungen.md 12./13.12.2026): flacher Panzerleib auf sechs Beinen, der Schwanz biegt sich
+// über den Rücken und trägt den Laserkopf (Lancer = Stachel). Kühlrippen auf den Schwanzgliedern glühen beim Feuern.
+// Die Waffe ist in den Körper eingebaut; Schuss und Dauerschnitt wie bisher (Energiekugel, oranger Dauerstrahl).
 import * as THREE from 'three';
 import {
   PAL, LED_OFF, V, M, W, XZ, DETAIL, WEAPONS, block, prism, decal, stripes, sevenSeg, hexEmblem, cable, glow, bolt,
@@ -10,27 +12,10 @@ import {
 // Spiel: Laserfarbe Orange (Feuer → Electro), damit sich der Strahl vom Rot der Gegner abhebt
 const ORANGE = PAL.fire.clone().lerp(PAL.electro, .45);
 
-/* Waffenmodul „Schneidlaser“ (Hysterio · Lancer) – Anbaupunkt: Schulter (Schultermodul) */
+/* Waffe „Schneidlaser“ (Hysterio · Lancer) – im Schwanz eingebaut: die Teile baut der Körper (Segment laserYoke) */
 WEAPONS.schneidlaser = {
-  name: 'Schneidlaser', mountLabel: 'rechte Schulter', aim: 'shoulder', root: 'laserYoke', speed: 50, recoil: .02,
-  build(ctx, m) {
-    const { H, FR, RC, A, CH } = ctx, mt = m.shoulder;
-    // Drehkranz + Gabel (zielt), Laserkopf mit Linse und Kühlrippen
-    const y = ctx.seg('laserYoke', mt.seg, mt.p, mt.r), s = y.soup;
-    s.add(prism({ r: .09, h: .05, n: 10, col: FR, c: .008 }), M([0, -.05, 0]));
-    for (const x of [-1, 1]) s.add(block({ w: .025, h: .12, d: .08, col: FR, c: .006 }), M([x * .085, .01, 0]));
-    s.add(prism({ r: .03, h: .2, n: 8, col: RC }), M([0, .04, 0], [0, 0, Math.PI / 2]));
-    s.add(block({ w: .13, h: .11, d: .3, tw: .9, col: A, c: .014 }), M([0, .06, .04]));
-    s.add(block({ w: .1, h: .03, d: .24, col: FR, c: .006 }), M([0, .125, .02]));
-    if (DETAIL) { s.add(stripes(.24, .04, .024, A, PAL.ink), M([.0655, .05, .04], [0, Math.PI / 2, 0])); s.add(sevenSeg('8', .05, PAL.ink), M([-.0655, .06, .08], [0, -Math.PI / 2, 0])); for (let i = 0; i < 5; i++) s.add(block({ w: .14, h: .008, d: .02, col: RC, c: 0 }), M([0, .02, -.06 + i * .03])); }
-    s.add(prism({ r: .045, r2: .038, h: .14, n: 8, col: FR, c: .006 }), M([0, .06, .25], XZ));
-    s.add(prism({ r: .058, h: .03, n: 10, col: RC, c: .004 }), M([0, .06, .33], XZ));
-    s.add(block({ w: .08, h: .08, d: .08, col: FR, c: .012 }), M([0, .06, -.15]));
-    if (DETAIL) cable(s, [[0, .03, -.19], [.05, -.03, -.22], [.06, -.08, -.14]], .014, PAL.ink);
-    ctx.glow(y, 'lens', prism({ r: .042, h: .008, n: 10, col: ctx.Wt }), M([0, .06, .347], XZ));
-    for (let i = 0; i < ctx.def.pulse.max; i++) ctx.led(y, 'pulse', [-.0655, .1, -.08 + i * .025], [.006, .018, .018]);
-    ctx.anchor(y, 'muzzle', [0, .06, .36]);
-  },
+  name: 'Schneidlaser', mountLabel: 'Schwanzspitze', aim: 'shoulder', root: 'laserYoke', speed: 50, recoil: .02,
+  build() { },
   // Normaler Schuss (Spiel): Energiekugel. Die Linse lädt während der Aufbauzeit (0,4 s) eine Kugel an der Mündung,
   // die dann schnell zum Ziel fliegt; wer in der Linie getroffen wird, entscheidet die Simulation.
   // Dauerschnitt: dicker Dauerstrahl in Orange (statt Rot), ohne Bodenlinie.
@@ -69,80 +54,74 @@ WEAPONS.schneidlaser = {
   },
 };
 
-/* ARC – Hysterio (Factory 10 · Lancer · DPS): hoch und schmal, Kühlrippen am Rücken, Laserkopf auf der Schulter */
+/** Strebe zwischen zwei Punkten (Quader entlang a→b). */
+function strut(s, a, b, w, d, col) {
+  const A = V(...a), B = V(...b), dir = B.clone().sub(A), len = dir.length();
+  const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), dir.normalize());
+  s.add(block({ w, h: len, d, col, c: .01 }), new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(.5), q, V(1, 1, 1)));
+}
+
+/* ARC – Hysterio (Factory 10 · Lancer · DPS): Schneidskorpion */
 export default {
   id: 'f10-hysterio',
   name: 'Hysterio', code: 'F10-08', faction: 'f10', type: 'Lancer', klass: 'DPS', weapon: 'schneidlaser', v2: true, size: [1, 1, 1],
   abilityName: 'Dauerschnitt',
-  slim: { scale: { laserYoke: 2.1 } }, // Erkennungsteil Kampf (14.12.2026): Laserkopf
+  slim: { scale: { laserYoke: 1.8 } }, // Erkennungsteil Kampf: Laserkopf an der Schwanzspitze (im Bau schon ×1,45)
   pulse: { kind: 'time', max: 8, start: 3 },
   targets: [{ kind: 'enemy', x: .15, z: 2.0 }, { kind: 'enemy', x: .3, z: 2.9 }, { kind: 'enemy', x: .45, z: 3.8 }, { kind: 'enemy', x: .6, z: 4.7 }],
-  view: { at: [0, .9, 1.4], span: 4.6 },
-  note: 'Bündelung: jeder weitere Gegner in der Linie verstärkt jeden Treffer um 10 % (höchstens +40 %). Der Normalangriff ist eine Energiekugel, der Dauerschnitt ein dicker Strahl. Abstände verkürzt (Reichweite 5).',
+  view: { at: [0, .7, 1.4], span: 4.6 },
+  note: 'Bündelung: jeder weitere Gegner in der Linie verstärkt jeden Treffer um 10 % (höchstens +40 %). Der Normalangriff ist eine Energiekugel aus dem Schwanz, der Dauerschnitt ein dicker Strahl. Abstände verkürzt (Reichweite 5).',
   states: [{ key: 'line', label: 'Gegner in Linie', min: 1, max: 4, step: 1, value: 3, thumb: 'element-fire', fmt: v => `${v} · Bündelung +${Math.min(40, (v - 1) * 10)} %` }],
   build(ctx) {
-    const { seg, anchor, H, FR, RC, A, F } = ctx;
-    const hips = seg('hips', null, [0, .62, 0]);
+    const { seg, H, FR, RC, A } = ctx;
+    const hips = seg('hips', null, [0, .36, 0]);
     { const s = hips.soup;
-      s.add(block({ w: .34, h: .15, d: .24, tw: 1.06, col: FR, c: .025 }));
-      s.add(block({ w: .2, h: .2, d: .045, tw: 1.4, col: H, c: .014 }), M([0, -.12, .14], [.15, 0, Math.PI]));
-      if (DETAIL) s.add(stripes(.16, .035, .022, A, PAL.ink), M([0, -.18, .155], [.15, 0, 0]));
-      for (const x of [-1, 1]) { s.add(prism({ r: .07, h: .08, n: 10, col: RC, c: .012 }), M([x * .18, -.03, 0], [0, 0, Math.PI / 2])); s.add(block({ w: .035, h: .22, d: .18, col: H, c: .01 }), M([x * .225, -.1, 0], [0, 0, x * .12])); }
+      s.add(block({ w: .5, h: .2, d: .36, tw: .85, td: .9, col: H, c: .03 }), M([0, .02, .22]));   // Vorderschild
+      s.add(block({ w: .56, h: .22, d: .3, tw: .85, col: H, c: .03 }), M([0, .03, -.08]));
+      s.add(block({ w: .42, h: .18, d: .26, tw: .8, col: H, c: .03 }), M([0, .02, -.34]));
+      s.add(block({ w: .6, h: .08, d: .9, col: RC, c: .01 }), M([0, -.1, -.04]));
+      s.add(block({ w: .12, h: .05, d: .8, col: A, c: .006 }), M([0, .15, -.06]));
+      if (DETAIL) s.add(stripes(.4, .05, .03, A, PAL.ink), M([0, .02, .395], [-.15, 0, 0]));
+      // Stirn: Kühlgitter und zwei Sensoraugen
+      s.add(block({ w: .36, h: .1, d: .06, col: RC, c: .008 }), M([0, .0, .41]));
+      for (const x of [-1, 1]) s.add(glow(block({ w: .07, h: .04, d: .02, col: PAL.light, c: .004, lines: false })), M([x * .11, .03, .445]));
+      // Stützklauen vorn (keine Scheren, flache Kufen)
+      for (const x of [-1, 1]) { strut(s, [x * .2, -.05, .38], [x * .26, -.2, .62], .07, .1, FR); s.add(block({ w: .1, h: .05, d: .14, col: A, c: .008 }), M([x * .26, -.24, .64])); }
     }
-    // Schwebesockel (Körperbau): Sechskantplattform mit vier Hubdüsen, schwebt über dem Boden; Säule trägt den Turm
-    { const s = hips.soup;
-      s.add(prism({ r: .36, h: .12, n: 6, col: FR, c: .02, cap: H }), M([0, -.04, 0]));
-      s.add(prism({ r: .28, h: .1, n: 6, col: RC, c: .01 }), M([0, -.14, 0]));
-      s.add(prism({ r: .14, h: .08, n: 8, col: FR, c: .01, cap: A }), M([0, -.22, 0]));
-      if (DETAIL) { s.add(stripes(.24, .035, .022, A, PAL.ink), M([0, -.04, .313])); s.add(sevenSeg('08', .05, PAL.ink), M([0, -.04, -.313], [0, Math.PI, 0])); }
-      for (const a of [.785, -.785, Math.PI - .785, Math.PI + .785]) {
-        const dx = Math.sin(a), dz = Math.cos(a);
-        s.add(block({ w: .1, h: .06, d: .2, col: FR, c: .01 }), M([dx * .34, -.04, dz * .34], [0, a, 0]));
-        s.add(prism({ r: .1, h: .16, n: 10, col: H, c: .01 }), M([dx * .44, -.1, dz * .44]));
-        s.add(prism({ r: .075, h: .02, n: 10, col: RC }), M([dx * .44, -.19, dz * .44]));
-        s.add(block({ w: .02, h: .12, d: .12, td: .5, col: A, c: .004 }), M([dx * .55, -.06, dz * .55], [0, a, 0]));
+    // sechs Beine: Oberglied hoch nach außen, Unterglied steil zum Boden
+    const legs = [];
+    [[.12, .35], [-.1, .5], [-.3, .3]].forEach(([z, sp], i) => {
+      for (const sd of [1, -1]) {
+        const n = `leg${i}${sd > 0 ? 'L' : 'R'}`, L = seg(n, hips, [sd * .26, -.02, z], [0, 0, 0]);
+        strut(L.soup, [0, 0, 0], [sd * .2, .08, sp * .2], .08, .09, FR);
+        strut(L.soup, [sd * .2, .08, sp * .2], [sd * .36, -.36, sp * .35], .07, .08, H);
+        L.soup.add(block({ w: .06, h: .04, d: .06, col: RC, c: .005 }), M([sd * .36, -.37, sp * .35]));
+        legs.push(n);
       }
-      // Säule zwischen Sockel und Turm
-      s.add(prism({ r: .12, h: .22, n: 8, col: RC, c: .01 }), M([0, .14, 0]));
-      for (const y of [.08, .16, .24]) s.add(prism({ r: .14, h: .025, n: 8, col: FR }), M([0, y, 0]));
+    });
+    ctx.legs = legs;
+    // Schwanz: vier Glieder, biegt sich nach vorn über den Rücken
+    let par = hips; const rot = [-.45, .55, .65, .55], len = [.3, .28, .26, .22];
+    for (let i = 0; i < 4; i++) {
+      const t = seg(`tail${i}`, par, i ? [0, len[i - 1], 0] : [0, .1, -.42], [rot[i], 0, 0]), s = t.soup, r = .11 - i * .015;
+      s.add(prism({ r, r2: r * .85, h: len[i], n: 6, col: H, c: .01 }), M([0, len[i] / 2, 0]));
+      s.add(prism({ r: r * 1.1, h: .04, n: 6, col: i % 2 ? A : FR }), M([0, .02, 0]));
+      s.add(block({ w: .03, h: len[i] * .8, d: .12, col: FR, c: .004 }), M([0, len[i] / 2, -r]));
+      ctx.glow(t, 'fin', block({ w: .036, h: len[i] * .7, d: .012, col: ctx.Wt, c: 0, lines: false }), M([0, len[i] / 2, -r - .065]));
+      par = t;
     }
-    for (const a of [.785, -.785, Math.PI - .785, Math.PI + .785]) { const dx = Math.sin(a), dz = Math.cos(a);
-      ctx.glow(hips, 'jet', prism({ r: .065, h: .012, n: 10, col: ctx.Wt }), M([dx * .44, -.2, dz * .44]));
-      ctx.glow(hips, 'jet', lathe({ prof: [[0, -.2], [.035, -.12], [.06, 0]], n: 8, col: ctx.Wt, lines: false, outline: false }), M([dx * .44, -.2, dz * .44])); }
-    ctx.glow(hips, 'jet', torus(.3, .34, .015, ctx.Wt, { n: 6 }), M([0, -.56, 0]));
-    const torso = seg('torso', hips, [0, .26, 0]);
-    { const s = torso.soup;
-      s.add(prism({ r: .11, h: .2, n: 10, col: RC, c: .015 }), M([0, .08, 0]));
-      if (DETAIL) for (let i = 0; i < 4; i++) s.add(prism({ r: .12, h: .016, n: 10, col: FR }), M([0, .01 + i * .045, 0]));
-      s.add(block({ w: .3, h: .26, d: .22, tw: 1.2, col: FR, c: .025 }), M([0, .3, -.01]));
-      s.add(block({ w: .42, h: .34, d: .28, tw: 1.06, td: .92, col: H, c: .045 }), M([0, .58, 0]));
-      s.add(block({ w: .26, h: .22, d: .035, tw: 1.15, col: H, c: .012 }), M([0, .58, .15], [-.06, 0, 0]));
-      if (DETAIL) { s.add(hexEmblem(.045), M([.08, .63, .17], [-.06, 0, 0])); s.add(sevenSeg('08', .045, PAL.ink), M([-.08, .63, .17], [-.06, 0, 0])); s.add(stripes(.24, .03, .02, A, PAL.ink), M([0, .48, .165], [-.06, 0, 0])); }
-      else s.add(hexEmblem(.045), M([.08, .63, .17], [-.06, 0, 0]));
-      s.add(block({ w: .26, h: .05, d: .2, col: FR, c: .015 }), M([0, .77, 0]));
-      s.add(prism({ r: .05, h: .12, n: 8, col: RC }), M([0, .8, .02]));
-      // Rücken: Kühlrippen (Typ-Aufbau), glühen nach dem Feuern
-      s.add(block({ w: .3, h: .44, d: .1, tw: .85, col: FR, c: .02 }), M([0, .55, -.19]));
-      for (let i = 0; i < 5; i++) {
-        const x = -.12 + i * .06;
-        s.add(block({ w: .026, h: .95 - Math.abs(i - 2) * .16, d: .2, td: .6, oz: -.03, col: i === 2 ? A : H, c: .006 }), M([x, .78 - Math.abs(i - 2) * .05, -.31]));
-      }
-      if (F.fins) for (const x of [-1, 1]) s.add(block({ w: .02, h: .3, d: .16, oz: -.1, col: H, c: .006 }), M([x * .2, .66, -.26], [-.5, 0, x * .3]));
-      if (DETAIL) { cable(s, [[.1, .76, -.2], [.18, .82, -.1], [.2, .78, .02]], .016, PAL.ink); cable(s, [[-.1, .4, -.22], [-.2, .34, -.1], [-.17, .24, .05]], .014, FR); }
-      s.add(block({ w: .14, h: .05, d: .2, tw: .8, col: H, c: .012 }), M([.27, .74, 0], [0, 0, -.25]));
-      s.add(block({ w: .16, h: .06, d: .22, col: FR, c: .012 }), M([-.26, .76, 0]));
+    // Laserkopf an der Schwanzspitze (zielt)
+    const y = seg('laserYoke', par, [0, len[3] + .06, 0]);
+    { const s = y.soup;
+      s.add(block({ w: .16, h: .15, d: .3, tw: .8, td: .85, col: H, c: .018 }), M([0, 0, .03]));
+      s.add(block({ w: .18, h: .03, d: .24, col: A, c: .006 }), M([0, .09, .02]));
+      s.add(prism({ r: .07, h: .12, n: 8, col: FR, c: .006 }), M([0, 0, .22], XZ));
+      s.add(torus(.07, .1, .04, RC, { n: 10 }), M([0, 0, .28], XZ));
     }
-    for (let i = 0; i < 5; i++) ctx.glow(torso, 'fin', block({ w: .03, h: .6 - Math.abs(i - 2) * .12, d: .012, col: ctx.Wt, c: 0, lines: false }), M([-.12 + i * .06, .78 - Math.abs(i - 2) * .05, -.415]));
-    ctx.mount(torso, 'shoulder', [-.26, .86, 0], [-Math.PI / 2, 0, 0], { size: .1 });
-    ctx.mounts.shoulder.r = [0, 0, 0]; ctx.mounts.shoulder.p = [-.26, .87, 0];
-    const head = seg('head', torso, [0, .84, .03]);
-    { const s = head.soup;
-      s.add(block({ w: .17, h: .2, d: .2, tw: .75, td: .85, col: H, c: .022 }), M([0, .1, 0]));
-      s.add(block({ w: .14, h: .1, d: .03, col: RC, c: .006 }), M([0, .1, .1]));
-      for (let i = 0; i < 3; i++) s.add(glow(block({ w: .1 - i * .02, h: .012, d: .01, col: PAL.light, c: .002, lines: false })), M([0, .13 - i * .025, .117]));
-      s.add(block({ w: .03, h: .06, d: .2, td: .5, col: A, c: .008 }), M([0, .22, -.01]));
-    }
-    for (const sd of [1, -1]) f10Arm(ctx, sd, { pos: [.27, .66, 0], w: .095, la: .36, lf: .36, rz: .08 });
+    ctx.glow(y, 'lens', prism({ r: .065, h: .01, n: 10, col: ctx.Wt }), M([0, 0, .285], XZ));
+    for (let i = 0; i < ctx.def.pulse.max; i++) ctx.led(y, 'pulse', [-.081, .03, -.08 + i * .022], [.006, .016, .016]);
+    ctx.anchor(y, 'muzzle', [0, 0, .31]);
+    y.obj.scale.setScalar(1.45);
   },
   onState(X) { let n = 0; X.targets.forEach(t => { if (t.kind === 'enemy') t.g.visible = n++ < X.state.line; }); },
   ability(X, t) {
@@ -150,9 +129,11 @@ export default {
     return t < 3.45;
   },
   pose(P, X) {
-    const st = X.state;
-    if (P.aimK) { P.arm.L[0] += -.35; P.fore.L += -.5; P.arm.L[2] += .1; P.torso[1] += .12; P.leg.L[0] -= .15; P.leg.R[0] += .12; P.leg.R[1] += .05; }
-    if (X.laser?.sustain) { P.torso[0] += -.04 + Math.sin(X.T * 40) * .004; P.hipY -= .02; }
+    const S = X.Z.S, w = X.state.walk ? 1 : 0;
+    X.Z.ctx.legs.forEach((n, i) => { const s = S[n]; s.obj.rotation.y = Math.sin(X.T * 12 + (i % 2) * Math.PI + (i >> 1) * 1.3) * .35 * w; s.obj.rotation.x = Math.max(0, Math.sin(X.T * 12 + (i % 2) * Math.PI + (i >> 1) * 1.3)) * -.25 * w; });
+    // Schwanz wippt; beim Dauerschnitt steif und zitternd
+    const k = X.laser?.sustain ? 0 : 1;
+    for (let i = 0; i < 4; i++) { const s = S[`tail${i}`]; s.obj.rotation.x = s.base.r.x + Math.sin(X.T * 1.8 + i * .6) * .04 * k + (k ? 0 : Math.sin(X.T * 40) * .01); }
   },
   update(X) {
     const st = X.state, heat = X.laser ? (X.laser.sustain ? 1 : clamp(X.laser.t / .55) * .6) : 0;

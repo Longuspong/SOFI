@@ -28,7 +28,7 @@ Der Spieler steuert ein **Mutterschiff**, erkundet prozedural generierte Areale 
 ## 2. Begriff: ARC
 
 **ARC** = **A**utonomous **R**obotic **C**ombatant, Langform **Battle ARC** [FEST]. Früher „BACK“ (Battle Automated Cyber Killer); umbenannt, weil engl. „back“ = „zurück“ zu Missverständnissen führt.
-Kampfroboter, die vom Mutterschiff in die Arena gelauncht werden und dort autonom kämpfen. **Körperform [FEST]:** immer eine Roboterform, die **sichtbar eine Waffe trägt** (humanoid, Panzer, Spinne mit Mörser …). Keine Tierformen wie Hund oder Löwe: Sie könnten keine Waffe halten und passen nicht ins Setup.
+Kampfroboter, die vom Mutterschiff in die Arena gelauncht werden und dort autonom kämpfen. **Körperform [geändert 13./14.12.2026, Nutzer]:** immer ein Roboter, aber **nicht zwingend humanoid** und **nicht jeder braucht eine sichtbare Waffe**: Modelle dürfen tierhafter oder abstrakter sein, gelesen wird der ARC, nicht die Waffe (z. B. Hysterio als Schneidskorpion, Saboto als Einrad). *Bisher: immer Roboterform mit sichtbarer Waffe, keine Tierformen.*
 
 ---
 

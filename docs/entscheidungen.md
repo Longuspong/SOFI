@@ -598,3 +598,13 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | **Saboto** (F10): schlanker Fabrik-Techniker, Kappe mit gelbem Schirm, Werkzeuggürtel, Absperrband-Schärpe (Gelb/Tinte) quer über die Brust; **Erkennungsteil: hoher Störsender-Mast** auf dem Rücken (drei Querstreben, blinkende rote Spitze). Waffe **Sperrnieter** mit Schloss-Magazin; Lockout = große Sperrniete, roter Ring am Ziel | `defs/saboto.js`; Modell-Entwurf aus Werteblatt (Techniker-Bot, Antenne, Absperrband), Ausführung Claude |
 | **Distolio** (Solaris): schlanker Distel-Bot, Dornen an den Flanken, drei Sporensäcke auf dem Rücken (leuchten mit dem Puls); **Erkennungsteil: großer Distelkopf** (stachelige grüne Kugel, violetter Blütenschopf). Waffe **Saugdorn** (langer Dorn, violette Saugkammer); Befall = violetter Blitz, Welle und Hülle am Ziel | `defs/distolio.js`; Distelviolett `#8f5bc4` als Modellfarbe (kein Token im Designsystem) |
 | Beide sind keine Platzhalter mehr; große Detailstufe (Hangar) und schlanke Kampfstufe aus demselben Modell | Vorschau Design-Canvas Runde 7 |
+
+## 14.12.2026 – Hysterio und Saboto weniger humanoid (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| **Hysterio = Schneidskorpion**: flacher Panzerleib auf sechs Beinen, Schwanz über dem Rücken trägt den Laserkopf (zielt), Kühlrippen auf den Schwanzgliedern glühen beim Feuern. Waffe eingebaut, Schuss und Dauerschnitt unverändert | Nutzer: Kaliber, Hysterio und Saboto zu humanoid; „mehr Identität, weniger humanoid, nicht jeder braucht eine Waffe“ (Regel vom 12./13.12.2026). Aus Runde 8 (Design-Leinwand) Variante B gewählt („spitze“) |
+| **Saboto = Einrad-Saboteur**: Schaltschrank auf großem Rad, Zyklopen-Visier, Absperrband-Gurt, Störsender-Mast hinten, Nietdüse unter dem Visier (zielt); lehnt sich beim Fahren vor | wie oben, Variante B |
+| **Kaliber bleibt humanoid** | Nutzer: „dass Kaliber humanoid ist, ist klar“ |
+| Verworfen: Hysterio als schwebender Prisma-Pylon (A), Saboto als Funkschnecke mit Kabeltrommel (A) | Nutzer wählte B |
+| Technik: Waffen `schneidlaser`/`sperrnieter` bauen keine eigenen Teile mehr (`build() {}`), Zielsegment `laserYoke` bzw. `riveter` gehört zum Körper (`aim: 'shoulder'`). Erkennungsteil Kampf Hysterio: Laserkopf ×1,8 | Regel „Waffe nie in den Körper eingebaut“ (tech-and-style) für diese beiden aufgehoben |
