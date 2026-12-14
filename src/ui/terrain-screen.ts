@@ -6,7 +6,8 @@ import { arcById } from '../data/index';
 import { addCache, applyFight, gain, type FightRewards } from '../meta/economy';
 import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, startMission, type NaniteRepair } from '../meta/mission';
 import { arcPortrait } from '../render/arc-portrait';
-import { MAX_HANGAR, ownedArc, type GameState } from '../meta/state';
+import { ownedArc, type GameState } from '../meta/state';
+import { takeEnergyCore, type EnergyCoreResult } from '../meta/energy-core';
 import {
   AREALS,
   arealSeed,
@@ -14,6 +15,7 @@ import {
   blockedAt,
   buildNav,
   coreId,
+  energyCoreId,
   PACK_SQUAD,
   findPath,
   generateAreal,
@@ -53,7 +55,7 @@ export function initTerrain(leave: () => void): void {
     const p = view.pick(e.clientX, e.clientY);
     if (p) goTo(p.x, p.z, p.node);
   });
-  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view };
+  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view, enter: (id: string) => { const d = AREALS.find((a) => a.id === id); if (d) enterAreal(d); } };
 }
 
 function progress(s: GameState, def: ArealDef) {
@@ -71,6 +73,8 @@ export function enterAreal(def: ArealDef): void {
     view.onArrive = (n) => arrive(n);
     view.onCollect = (n) => collect(n);
     view.onContact = (n) => contact(n);
+    // Energiekern: erst nach der Kern-Herausforderung (Kern-Rudel bzw. Wellenrudel besiegt)
+    view.canCollect = (n) => n.kind !== 'energyCore' || progress(game(), map!.def).cleared.includes(coreId(map!));
   }
   if (!s.mission || s.mission.arealId !== def.id) startMission(s, def.id);
   progress(s, def);
@@ -111,7 +115,9 @@ function refreshHud(): void {
   const p = progress(s, def);
   const packs = map!.nodes.filter((n) => n.kind === 'pack');
   const beaten = packs.filter((n) => p.cleared.includes(n.id)).length;
-  $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${p.cleared.includes(coreId(map!)) ? ' · befreit' : ''}`;
+  const coreTaken = p.collected.includes(energyCoreId(map!));
+  const challengeDone = p.cleared.includes(coreId(map!));
+  $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${coreTaken ? ' · Energiekern geholt' : challengeDone ? ' · Energiekern frei' : ''}`;
   $('t-res').replaceChildren(resourceBar(s));
   const r = roster(s);
   $('t-back').textContent = `Schiff · ${ready(s).length}/${r.length} bereit`;
@@ -158,6 +164,7 @@ function goTo(x: number, z: number, node: TerrainNode | null): void {
   const s = game();
   const from = view!.shipXZ;
   const d = done(s);
+  if (node && node.kind === 'energyCore' && !view!.canCollect(node)) toast('Der Energiekern ist noch geschützt – erst die Kern-Herausforderung schaffen');
   if (node && node.kind === 'pack') {
     // Bis an den Rand des Reviers, dann Rudel ansehen
     const path = findPath(map!, nav!, from, node, d, { reach: REVIER + 1.3 });
@@ -250,11 +257,33 @@ function collect(n: TerrainNode): void {
   } else if (n.kind === 'cache') {
     addCache(s, def.faction, n.tier);
     toast(`${n.tier === 'large' ? 'Großer ' : ''}Loot-Cache an Bord – öffnen im Lager`);
+  } else if (n.kind === 'energyCore') {
+    const r = takeEnergyCore(s, def);
+    p.collected.push(n.id);
+    s.mission!.ship = view!.shipXZ;
+    save();
+    refreshHud();
+    showEnergyCore(r);
+    return;
   } else return;
   p.collected.push(n.id);
   s.mission!.ship = view!.shipXZ;
   save();
   refreshHud();
+}
+
+/** Der Traktorstrahl hat den Energiekern (bzw. den großen Cache an seiner Stelle) geholt. */
+function showEnergyCore(r: EnergyCoreResult): void {
+  const s = game();
+  const lines: Node[] = [];
+  if (r.kind === 'cache') {
+    lines.push(h('h3', {}, 'Großer Loot-Cache'), h('p', {}, 'Den Energiekern dieses Areals hast du schon. Am Kern lag diesmal ein großer Loot-Cache – öffnen im Lager.'));
+  } else {
+    lines.push(h('h3', {}, 'Energiekern geborgen'), h('p', {}, `+1 Energiekern (jetzt ${s.resources.cores}). Energiekerne brauchst du später für das Upgrade-System.`));
+    if (r.freed) lines.push(h('p', {}, `Areal befreit!${r.unlocked ? ` Neues Areal: ${r.unlocked.name}.` : ''}`));
+  }
+  lines.push(h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'Weiter')));
+  openModal(...lines);
 }
 
 /** Seed eines Rudels für Arena und Aufstellung (deterministisch aus Areal-Seed und Rudel-ID). */
@@ -341,28 +370,12 @@ function fight(n: PackNode): void {
       });
       const def = map!.def;
       const p = progress(s, def);
-      let unlockedNow: ArealDef | null = null;
-      let freedNow = false;
-      let hangarUp = false;
+      // Kern-Herausforderung geschafft: der Energiekern ist frei (holen per Traktorstrahl, 14.12.2026)
+      const coreFree = won && n.alpha;
       if (won) {
         p.cleared.push(n.id);
         view!.removeNode(n.id);
         s.mission!.ship = view!.shipXZ;
-        if (n.alpha && !p.freed) {
-          p.freed = true;
-          freedNow = true;
-          if (s.hangar < MAX_HANGAR) {
-            s.hangar++;
-            hangarUp = true;
-          }
-          const list = arealsOf(def.faction).filter((a) => a.unlock === 'chain');
-          const idx = list.indexOf(def);
-          const cur = s.unlocked[def.faction] ?? 1;
-          if (idx + 1 < list.length && cur < idx + 2) {
-            s.unlocked[def.faction] = idx + 2;
-            unlockedNow = list[idx + 1]!;
-          }
-        }
       }
       const wiped = ready(s).length === 0;
       // aufgeplatzte Kapseln für die Ergebnisanzeige
@@ -376,7 +389,7 @@ function fight(n: PackNode): void {
         endMission(s);
         save();
         leaveTerrain();
-      showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: true });
+      showResult(won, battle.ms, rewards, captured.length, { coreFree, wiped: true });
         return;
       }
       showTerrain();
@@ -384,7 +397,7 @@ function fight(n: PackNode): void {
       // verloren: das Schiff zieht sich aus der Sichtweite zurück; Zeitlimit: das Rudel zieht sich zurück (Schiff bleibt)
       if (fled) view!.ignore(n.id, 6);
       else if (!won) retreat(n);
-      showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: false, fled }, () => {
+      showResult(won, battle.ms, rewards, captured.length, { coreFree, wiped: false, fled }, () => {
         if (repair) showNanites(repair);
       });
     },
@@ -396,7 +409,7 @@ function showResult(
   ms: number,
   r: FightRewards,
   shut: number,
-  o: { unlocked: ArealDef | null; freed: boolean; hangarUp: boolean; wiped: boolean; fled?: boolean },
+  o: { coreFree: boolean; wiped: boolean; fled?: boolean },
   after?: () => void,
 ): void {
   const s = game();
@@ -415,7 +428,7 @@ function showResult(
   } else lines.push(h('p', {}, 'Das Rudel bleibt und versperrt den Weg. Kehre zum Hangar zurück und komm mit reparierten ARCs oder Verstärkung wieder.'));
   for (const f of lastBurst) lines.push(h('p', {}, `Kapsel aufgeplatzt: ${f.name} (Chance war ${Math.round(f.chancePm / 10)} %). Der Rebond-Impuls bleibt geladen.`));
   if (s.catch.rebondCooldown > 0) lines.push(h('p', { class: 'muted' }, `Rebond-Impuls lädt: noch ${s.catch.rebondCooldown} Kämpfe.`));
-  if (o.freed) lines.push(h('p', {}, `Kern befreit – das Areal gehört dir!${o.unlocked ? ` Neues Areal: ${o.unlocked.name}.` : ''}${o.hangarUp ? ` Hangar +1 (jetzt ${s.hangar} Plätze).` : ''}`));
+  if (o.coreFree && !o.wiped) lines.push(h('p', {}, 'Kern-Herausforderung geschafft! Der Energiekern über dem Kernstück ist frei – flieg hin, der Traktorstrahl holt ihn.'));
   if (o.wiped) lines.push(h('p', {}, 'Alle ARCs ausgefallen – das Schiff kehrt zum Hangar zurück. Dort wird alles repariert.'));
   lines.push(h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), active && (refreshHud(), after?.())) }, 'Weiter')));
   openModal(...lines);

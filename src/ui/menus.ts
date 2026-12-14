@@ -192,7 +192,7 @@ export function arealCard(s: GameState, a: ArealDef, refresh: () => void): HTMLE
   const el = card(
     a.name,
     open
-      ? `Rudel besiegt ${cleared}/${packIds.length} · ${sizeText(a)}${p?.freed ? ' · Kern befreit' : ''}${inMission ? ' · Einsatz läuft' : ''} · ARCs: ${pool}`
+      ? `Rudel besiegt ${cleared}/${packIds.length} · ${sizeText(a)}${p?.freed ? ' · befreit' : ''}${a.kind === 'exploration' ? ' · Energiekern bei jedem Durchgang' : p?.freed ? ' · am Kern: großer Cache' : ''}${inMission ? ' · Einsatz läuft' : ''} · ARCs: ${pool}`
       : lockedReason(a),
     ...right,
   );
@@ -379,7 +379,7 @@ function collectionTab(s: GameState): Node[] {
 
 function storageTab(s: GameState): Node[] {
   const out: Node[] = [h('h2', {}, 'Ressourcen')];
-  out.push(h('div', { class: 'list' }, ...RESOURCE_KEYS.map((k) => card(RESOURCE_NAMES[k], k === 'scrap' ? 'Schrott-Stapel, Rudel-Beute, Recyceln' : k === 'ore' ? 'Abbau mit dem Schiff' : k === 'parts' ? 'Fraktionsressource Factory 10' : 'Fraktionsressource Solaris', h('b', {}, String(s.resources[k]))))));
+  out.push(h('div', { class: 'list' }, ...RESOURCE_KEYS.map((k) => card(RESOURCE_NAMES[k], k === 'scrap' ? 'Schrott-Stapel, Rudel-Beute, Recyceln' : k === 'ore' ? 'Abbau mit dem Schiff' : k === 'parts' ? 'Fraktionsressource Factory 10' : k === 'crystals' ? 'Fraktionsressource Solaris' : 'Am Kernstück jedes Areals nach der Kern-Herausforderung; gebraucht ab Akt 2 (Upgrade-System)', h('b', {}, String(s.resources[k]))))));
   out.push(h('h2', {}, `Loot-Caches (${s.caches.length})`));
   if (!s.caches.length) out.push(h('p', { class: 'muted' }, 'Caches findest du im Terrain oder als Drop von Rudeln.'));
   out.push(
@@ -417,7 +417,7 @@ function shipTab(s: GameState): Node[] {
     h('h2', {}, 'Operator-Fähigkeit'),
     card('Rebond-Impuls (Kapsel-Fang)', cd === 0 ? 'Bereit. Im Rudelkampf: wilde ARCs unter 30 % Integrität (gelbe Marke an der Leiste) werden in eine Kapsel gepackt und sicher gefangen. Danach müssen die Drohnen besiegt werden.' : `Lädt: noch ${cd} von ${REBOND_COOLDOWN_FIGHTS} Kämpfen (ein Schiffskampf zählt doppelt).`),
     h('h2', {}, 'Hangar'),
-    card('Hangar-Plätze', `${s.hangar} von 10 – so viele ARCs nimmst du in einen Einsatz mit. +1 für jeden befreiten Areal-Kern.`),
+    card('Hangar-Plätze', `${s.hangar} – so viele ARCs nimmst du in einen Einsatz mit.`),
     h('h2', {}, 'Anpassung'),
     card('Lackierung', 'kommt später', h('button', { class: 'small', disabled: true }, 'Ändern')),
     card('Emblem', 'kommt später', h('button', { class: 'small', disabled: true }, 'Ändern')),

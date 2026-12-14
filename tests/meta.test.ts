@@ -87,7 +87,7 @@ describe('Ökonomie', () => {
     expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', kind: 'recycled', cost: { scrap: 16, crystals: 6 } });
     expect(receiveBlueprint(s, 'f10-molok')).toEqual({ arcId: 'f10-molok', kind: 'recycled', cost: { scrap: 16, parts: 6 } });
     expect(s.blueprints).toEqual(['sol-chlora']);
-    expect(s.resources).toEqual({ scrap: 32, ore: 0, parts: 6, crystals: 6 });
+    expect(s.resources).toEqual({ scrap: 32, ore: 0, parts: 6, crystals: 6, cores: 0 });
   });
 
   it('Bauen verbraucht Bauplan und Ressourcen und gibt einen einsetzbaren ARC', () => {
@@ -99,7 +99,7 @@ describe('Ökonomie', () => {
     const arc = buildArc(s, 'sol-chlora');
     expect(arc).toEqual({ uid: expect.any(Number), arcId: 'sol-chlora' });
     expect(s.blueprints).toEqual([]);
-    expect(s.resources).toEqual({ scrap: 70, ore: 90, parts: 0, crystals: 90 });
+    expect(s.resources).toEqual({ scrap: 70, ore: 90, parts: 0, crystals: 90, cores: 0 });
   });
 
   it('Deluxe-Cache: garantiert ein sehr seltener Gegenstand, sonst mindestens ungewöhnlich', () => {
@@ -241,6 +241,7 @@ describe('Welt', () => {
             expect(blockedAt(m, n.x, n.z, 0)).toBe(false);
             continue;
           }
+          if (n.kind === 'energyCore') continue; // schwebt über dem Kernstück (eigener Test in energy-core.test.ts)
           expect(blockedAt(m, n.x, n.z, 0)).toBe(false);
           expect(m.plan.zoneOf(n.x, n.z)).toBe(n.zone);
           expect(findPath(m, nav, m.start, n, all, { reach: 4 })).not.toBeNull();

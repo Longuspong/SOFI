@@ -33,7 +33,7 @@ Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt 
 - **Doppelte Fänge** geben Ressourcen.
 - **Skilltree statt Waffenvarianten:** Jeder ARC hat nur noch **eine Waffe**. Begründung: Das Waffenmodul ist auf dem Handy zu klein, gelesen wird der ARC. Anpassung über **Upgrades 1–5**; **Upgrade 5 ist die Keynode** mit einer Entscheidung (z. B. Kingx: „lieber Schaden“ ↔ „lieber Sustain“).
   - **Kosten:** Upgrade n kostet **n Upgrade-Chips** + Material (aus Schrott-Stapeln oder Caches) → 1+2+3+4+5 = **15 Chips** für den vollen Baum; Upgrade 5 zusätzlich **1 Energiekern**.
-  - **Energiekerne** liegen in der **Mitte der Explorations-Areale**. Ressourcen sind damit theoretisch unbegrenzt, aber man muss spielen, um besser zu werden. Grind/Investition ist gewollt (kein Power-Creep im Sinne des Nutzers: Power-Creep = frühe Einheit wird später durch eine bessere ersetzt).
+  - **Energiekerne** liegen in der **Mitte der Explorations-Areale** (im Spiel seit 14.12.2026: Ressource, per Traktorstrahl nach der Kern-Herausforderung; Exploration bei jedem Durchgang). Ressourcen sind damit theoretisch unbegrenzt, aber man muss spielen, um besser zu werden. Grind/Investition ist gewollt (kein Power-Creep im Sinne des Nutzers: Power-Creep = frühe Einheit wird später durch eine bessere ersetzt).
   - **Keynode ändern:** nur durch **Zurücksetzen des ARCs**, danach derselbe Einsatz erneut.
   - **Lesbarkeit:** Die Keynode gegnerischer ARCs lässt sich vor dem Kampf durch **Antippen** sehen.
 - **Geklärt 13.12.2026 (Nutzer):**
@@ -43,3 +43,10 @@ Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt 
   - Ohne Waffenvarianten muss ein ARC keine „Waffe“ im herkömmlichen Sinn tragen: Modelle dürfen **animalischer oder abstrakter** werden, für mehr optische Unterscheidung.
   - Mit Drohnen evtl. **weniger verschiedene ARCs**.
 - **Offen:** Wie viele Drohnen je Rudel (Lesbarkeit bei 3 ARCs gegen 1 ARC + Drohnen)? Wie viele ARCs für Akt 1? Zweite Waffen: geklärt 13.12.2026 – je ARC bleibt die passendere Waffe, die andere fliegt raus (`entscheidungen.md`).
+
+## Schiff-Aufrüstung je Akt (Nutzer, 14.12.2026) – ab Akt 2
+
+- Hangar-Plätze bleiben **fest 5**. Das Schiff wird stattdessen **mit jedem Akt** um ein **Modul der Fraktion** aufgerüstet, bei der man war.
+- Mögliche Vorteile (Beispiele des Nutzers): **mehr Reparatur-Naniten**, **schneller fliegen**, **ein Rudel verscheuchen**.
+- **Energiekerne** braucht man für das **Upgrade-System** (ab Akt 2).
+- **[OFFEN]** Welche Fraktion welches Modul gibt, kostet ein Modul Energiekerne, und hängt es am Akt-Ende oder an einem Story-Knoten?

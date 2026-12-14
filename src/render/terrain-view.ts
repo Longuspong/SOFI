@@ -13,6 +13,8 @@ import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
 import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
 import { KIEL_STATE } from './ship-preview';
 
+/** Schwebehöhe des Energiekerns über dem Boden (Welt-Einheiten, PH). */
+const ENERGY_CORE_Y = 4;
 const outline = new THREE.MeshBasicMaterial({ color: hex('ink'), side: THREE.BackSide });
 const toon = (color: number) => new THREE.MeshToonMaterial({ color });
 function withHull(mesh: THREE.Mesh, k = 1.08): THREE.Mesh {
@@ -121,6 +123,8 @@ export class TerrainView {
   onArrive: ((n: TerrainNode | null) => void) | null = null;
   /** Ressource wurde eingesammelt (Traktorstrahl / Bergbaulaser). */
   onCollect: ((n: TerrainNode) => void) | null = null;
+  /** Darf der Fund schon eingesammelt werden? (Energiekern erst nach der Kern-Herausforderung) */
+  canCollect: (n: TerrainNode) => boolean = () => true;
   /** Ein Rudel hat das Schiff erreicht → Kampf. */
   onContact: ((n: TerrainNode) => void) | null = null;
   /** Angehalten (Menü offen): Rudel bewegen sich nicht auf das Schiff zu. */
@@ -243,8 +247,8 @@ export class TerrainView {
     const v = this.nodes[i]!;
     this.world.remove(v.obj);
     if (v.ring) this.world.remove(v.ring);
-    // Kern-Rudel besiegt: Lichtsäule aus
-    if (v.node.kind === 'pack' && v.node.alpha && this.island) this.island.pillar.visible = false;
+    // Energiekern geholt: Lichtsäule aus
+    if (v.node.kind === 'energyCore' && this.island) this.island.pillar.visible = false;
     this.nodes.splice(i, 1);
   }
 
@@ -258,7 +262,8 @@ export class TerrainView {
 
   /** Insel aus dem Plan (ohne Rudel und Funde: die sind eigene Knoten); freie Plätze als gestrichelte Kreise. */
   private buildIsland(map: ArealMap, hidden: Set<string>): void {
-    const core = map.nodes.find((n) => n.kind === 'pack' && n.alpha);
+    // Lichtsäule über dem Energiekern, bis er geholt ist
+    const core = map.nodes.find((n) => n.kind === 'energyCore');
     if (this.island) {
       this.island.pillar.visible = !!core && !hidden.has(core.id);
       this.world.add(this.island.root);
@@ -368,6 +373,20 @@ export class TerrainView {
         c.scale.y = 1.6;
         g.add(c);
       }
+    } else if (n.kind === 'energyCore') {
+      // Energiekern: schwebender, leuchtender Kristall über dem Kernstück mit zwei Ringen
+      const core = new THREE.Group();
+      core.position.y = ENERGY_CORE_Y;
+      const gem = withHull(new THREE.Mesh(new THREE.OctahedronGeometry(0.9), new THREE.MeshBasicMaterial({ color: hex('overshield') })), 1.1);
+      gem.scale.y = 1.5;
+      core.add(gem);
+      for (const tilt of [0.5, -0.9]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.08, 6, 24), toon(hex('model-frame')));
+        ring.rotation.x = Math.PI / 2 + tilt;
+        core.add(ring);
+      }
+      core.name = 'energyCore';
+      g.add(core);
     } else {
       const big = n.tier === 'large';
       const crate = withHull(new THREE.Mesh(new THREE.BoxGeometry(big ? 1.4 : 1, big ? 1 : 0.8, big ? 1.1 : 0.8), toon(hex('boost'))));
@@ -463,8 +482,17 @@ export class TerrainView {
     for (const v of [...this.nodes]) {
       const n = v.node;
       if (n.kind === 'pack') continue;
+      if (n.kind === 'energyCore' && v.collecting === null) {
+        // schweben und drehen; noch geschützt: gedämpft
+        const c = v.obj.getObjectByName('energyCore');
+        if (c) {
+          c.position.y = ENERGY_CORE_Y + Math.sin(this.time * 1.6 + v.phase) * 0.3;
+          c.rotation.y = this.time * 0.8;
+          c.scale.setScalar(this.canCollect(n) ? 1 : 0.8);
+        }
+      }
       const d = Math.hypot(n.x - gx, n.z - gz);
-      if (v.collecting === null && d <= COLLECT_RANGE) v.collecting = this.time;
+      if (v.collecting === null && d <= COLLECT_RANGE && this.canCollect(n)) v.collecting = this.time;
       if (v.collecting === null) continue;
       const k = Math.min(1, (this.time - v.collecting) / 0.9);
       const top = new THREE.Vector3(gx, shipY - 0.3, gz);
@@ -474,10 +502,12 @@ export class TerrainView {
         this.aim(this.laser, top, v.obj.position.clone().setY(v.obj.position.y + 0.5));
       } else {
         // Traktorstrahl: Fund schwebt zum Schiff
+        // Energiekern: schwebt schon ENERGY_CORE_Y über seinem Knoten (Kind-Objekt), deshalb die Gruppe um diese Höhe versetzt führen
+        const lift = n.kind === 'energyCore' ? ENERGY_CORE_Y : 0;
         const base = new THREE.Vector3(n.x, this.height(n.x, n.z), n.z);
-        v.obj.position.lerpVectors(base, top, k * k);
+        v.obj.position.lerpVectors(base, top.clone().setY(top.y - lift), k * k);
         v.obj.scale.setScalar(Math.max(0.1, 1 - k * 0.8));
-        this.aim(this.beam, top, base);
+        this.aim(this.beam, top, base.setY(base.y + lift));
       }
       if (k >= 1) {
         this.removeNode(n.id);

@@ -492,3 +492,18 @@ Kern-Herausforderung der Absturzstelle: Nähert man sich dem Frachterwrack, komm
 | Ende nach dem Zeitlimit: **„Das Rudel zieht sich zurück“** (Kampfausgang `retreat`): kein Sieg, keine Niederlage, keine Beute; das Schiff fliegt nicht weg, das Rudel bleibt auf der Karte (kurz ignoriert, damit es nicht sofort wieder angreift); Verschleiß der eigenen ARCs und ein gelungener Kapsel-Fang bleiben | Vorschlag Claude, angenommen |
 | Die letzten 30 s zeigt die Uhr „Rückzug in N s“ | Lesbarkeit |
 | Balancing-Werkzeug und Simulator bleiben mit Kernschmelze (Standard); das Werkzeug meldet weiterhin, wenn Kämpfe zu oft erst durch Kernschmelze bzw. Zeitlimit enden | `tools/balance.ts` unverändert |
+
+## 14.12.2026 – Energiekern und Caches (Nutzer)
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Hangar-Plätze fest 5** von Anfang an; kein +1 mehr je befreitem Kern. Das Schiff wird stattdessen je Akt mit einem **Modul der Fraktion** aufgerüstet (mehr Naniten, schneller fliegen, Rudel verscheuchen …), ab Akt 2 | Nutzer; `HANGAR` in `src/meta/state.ts`, Idee in `docs/ideen.md` |
+| Der **Energiekern ist eine Ressource** (`resources.cores`, Lager „Energiekerne“); man erhält ihn **nach der geschafften Kern-Herausforderung**. Gebraucht wird er erst ab Akt 2 im Upgrade-System | Nutzer |
+| **Holen per Traktorstrahl:** Der Energiekern schwebt sichtbar über dem Kernstück (Lichtsäule darüber). Vor der Kern-Herausforderung ist er geschützt (Antippen → Hinweis), danach fliegt man hin und der Traktorstrahl holt ihn | Nutzer (empfohlene Variante); Knoten `energyCore` in `src/meta/world.ts` (3 Einheiten neben der Mitte des Kernstücks, Richtung Kern-Rudel, PH), Darstellung `terrain-view.ts` (Kristall mit zwei Ringen, PH) |
+| **Exploration:** bei **jedem Durchgang** (Neu erkunden) ein Energiekern | Nutzer; `ArealDef.kind: 'exploration'` |
+| **Story-Areal:** nur beim **ersten Mal** ein Energiekern; beim erneuten Spielen kommt die **Kern-Herausforderung wieder**, am Kern liegt dann **ein großer Loot-Cache** | Nutzer; `ArealDef.kind: 'story'`, `takeEnergyCore` in `src/meta/energy-core.ts`. Story-Areale gibt es im Code noch nicht, die Regel ist getestet |
+| **Befreit** ist ein Areal mit dem **ersten Energiekern**; erst dann öffnet sich das nächste Areal der Kette (bisher beim Sieg über das Kern-Rudel) | Auslegung Claude aus „Energiekern nach der Core-Challenge“; bitte bestätigen |
+| Alle vier Areale im Spiel (Lichtung, Wurzelhain, Sonnenfeld, Absturzstelle) sind **Explorationen** (story.md 7b) | daher dort immer ein Energiekern |
+| Das Kern-Rudel droppt weiterhin **garantiert einen großen Loot-Cache** (unverändert) | bitte prüfen, ob das neben dem Energiekern bleiben soll |
+| Spielstand **v6**: Energiekerne 0, Hangar 5, Squads mit mehr als 5 ARCs behalten die ersten fünf; befreite Areale bleiben befreit (Kerne nicht nachträglich) | Migration `5` in `src/meta/state.ts` |
+| Titelzeile im Areal: „Energiekern frei“ nach der Herausforderung, „Energiekern geholt“ danach; Areal-Karte: „Energiekern bei jedem Durchgang“ bzw. „am Kern: großer Cache“ | Lesbarkeit |

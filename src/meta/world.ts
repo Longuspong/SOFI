@@ -45,6 +45,12 @@ export interface ArealDef {
    * 'outpost' = sobald die Story den Außenposten erreicht hat (Exploration Absturzstelle, story.md 7b).
    */
   unlock: 'chain' | 'outpost';
+  /**
+   * Art des Areals (story.md 7b; Energiekern 14.12.2026): 'exploration' = bei jedem Durchgang ein Energiekern;
+   * 'story' = nur beim ersten Mal ein Energiekern, danach am Kern ein großer Loot-Cache.
+   * Alle Areale im Spiel sind bisher Explorationen; Story-Areale gibt es noch nicht.
+   */
+  kind: 'story' | 'exploration';
   /** Welche ARCs wo vorkommen (3.1): Grundgewichte und Ortsregeln, gepflegt in src/data/encounters.ts. */
   encounters: EncounterTable;
   /**
@@ -78,6 +84,7 @@ export const AREALS: ArealDef[] = [
     terrain: 'meadow',
     layout: 'lichtung',
     unlock: 'chain',
+    kind: 'exploration',
     encounters: ENCOUNTERS['sol-1']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
     wear: WEAR,
@@ -89,6 +96,7 @@ export const AREALS: ArealDef[] = [
     terrain: 'grove',
     layout: 'wurzelhain',
     unlock: 'chain',
+    kind: 'exploration',
     encounters: ENCOUNTERS['sol-2']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 500] },
     wear: WEAR,
@@ -100,6 +108,7 @@ export const AREALS: ArealDef[] = [
     terrain: 'dunes',
     layout: 'sonnenfeld',
     unlock: 'chain',
+    kind: 'exploration',
     encounters: ENCOUNTERS['sol-3']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 200, 1000] },
     wear: WEAR,
@@ -113,6 +122,7 @@ export const AREALS: ArealDef[] = [
     terrain: 'meadow',
     layout: 'absturzstelle',
     unlock: 'outpost',
+    kind: 'exploration',
     encounters: ENCOUNTERS['f10-crash']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
     wear: WEAR,
@@ -177,6 +187,11 @@ export type TerrainNode = NodeBase &
     | { kind: 'scrap'; amount: number }
     | { kind: 'ore'; amount: number }
     | { kind: 'cache'; tier: 'normal' | 'large' }
+    /**
+     * Energiekern (14.12.2026): schwebt sichtbar über dem Kernstück. Erst nach der Kern-Herausforderung
+     * (Kern-Rudel bzw. Wellenrudel besiegt) holt ihn der Traktorstrahl.
+     */
+    | { kind: 'energyCore' }
   );
 
 export interface ArealMap {
@@ -271,6 +286,8 @@ export function rollDrones(rng: Rng, def: ArealDef, zone: Zone, members: PackMem
 export const REVIER = 3;
 /** Traktorstrahl / Bergbaulaser: Reichweite zum Einsammeln (Welt-Einheiten). */
 export const COLLECT_RANGE = 4.5;
+/** Abstand des Energiekerns von der Mitte des Kernstücks (Welt-Einheiten): innerhalb des Sperrkreises (5), in Traktorreichweite. */
+export const ENERGY_CORE_OFFSET = 3;
 /** Sichtweite eines Rudels (vom Revier-Mittelpunkt): darin bemerkt es das Schiff und kommt näher [ENTWURF]. */
 export const SIGHT = 7.5;
 /** So weit folgt ein Rudel dem Schiff höchstens (vom Revier-Mittelpunkt). */
@@ -340,6 +357,12 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
   const cp = plan.at(3, corePass, 0.55);
   const cc = plan.center(3);
   pack(cp.x, cp.z, 'core', Math.atan2(cp.x - cc.x, cp.z - cc.z), 3);
+  // Energiekern über dem Kernstück, an der Seite zum Kern-Rudel (vom Rand des Sperrkreises erreicht ihn der Traktorstrahl)
+  {
+    const dl = Math.hypot(cp.x - cc.x, cp.z - cc.z) || 1;
+    const f = ENERGY_CORE_OFFSET / dl;
+    nodes.push({ id: 'e0', x: cc.x + (cp.x - cc.x) * f, z: cc.z + (cp.z - cc.z) * f, zone: 3, kind: 'energyCore' });
+  }
   /** Freier Punkt in Zone k: nicht im Fels, weg vom Einstieg, Abstand zu Rudeln (packGap) und Funden. */
   const free = (k: Zone, packGap: number) => {
     const c = plan.center(k);
@@ -569,3 +592,5 @@ export function findPath(
 
 export const packCount = (map: ArealMap): number => map.nodes.filter((n) => n.kind === 'pack').length;
 export const coreId = (map: ArealMap): string => map.nodes.find((n) => n.kind === 'pack' && n.alpha)!.id;
+/** ID des Energiekerns eines Areals. */
+export const energyCoreId = (map: ArealMap): string => map.nodes.find((n) => n.kind === 'energyCore')!.id;
