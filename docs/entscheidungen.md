@@ -430,7 +430,7 @@ Vom Nutzer freigegebenes Paket. Alle Zahlen sind Platzhalter (PH), das Balancing
 | Beute: je Drohne **2 Schrott** (≈ ⅓ eines ARCs) | `PACK_LOOT_PER_DRONE` |
 | **Arena 16** (Sechseck, 16 Felder zwischen den flachen Kanten), **3 eigene ARCs** gegen das Rudel | `src/meta/pack-fight.ts` |
 | **Rudel-Aufstellungen:** quer übers Feld verteilt / zusammen in einer Ecke / rundherum am Rand (je Rudel fest gewürfelt) | `packPlacements` |
-| **Freies Setzen:** nichts vorplatziert; ARC auf der Leiste antippen, dann aufs Feld tippen (oder ziehen). Reservierter Platz: Kollisionskreis + 0,15 Felder; **mindestens 3 Felder Abstand zu Gegnern**; nicht auf Hindernissen. Gesetzt = endgültig (kein Verschieben, kein Zurücknehmen). Kamera zeigt beim Setzen die ganze Arena | `battle-screen.ts` (`free`), `canPlaceAt` |
+| **Freies Setzen:** nichts vorplatziert; ARC auf der Leiste antippen, dann aufs Feld tippen (oder ziehen). Reservierter Platz: Kollisionskreis + 0,15 Felder; **mindestens 3 Felder Abstand zu Gegnern** (seit 14.12.2026: nur Kollisionsplatz); nicht auf Hindernissen. Gesetzt = endgültig (kein Verschieben, kein Zurücknehmen). Kamera zeigt beim Setzen die ganze Arena | `battle-screen.ts` (`free`), `canPlaceAt` |
 | **Reparatur-Naniten:** Vorrat je Einsatz = Summe der Integrität des Aufgebots (einmal voll). **Nach jedem Kampf** reparieren sie automatisch die verletzten, einsatzbereiten ARCs (in Aufgebots-Reihenfolge), bis der Vorrat leer ist. Ausgefallene ARCs repariert weiter erst der Hangar. Der Schild lädt ohnehin voll | `repairWithNanites` in `src/meta/mission.ts`; ältere Spielstände bekommen den Vorrat beim ersten Zugriff voll |
 | **Anzeige** nach dem Kampf oben rechts: Kopf des ARCs, daneben seine Integritätsleiste (füllt sich), darunter die Leiste des Naniten-Vorrats (leert sich); blendet nach ca. 4 s aus. Restvorrat auch im Schiff-Menü | `showNanites` in `terrain-screen.ts`, Kopfbild `src/render/arc-portrait.ts` |
 | **Platzhalter-Modelle** der Drohnen: Körper bestehender ARCs derselben Fraktion, in der Arena auf 62 % verkleinert (F10: Kingx, Kaliber, Molok, Trombus; Solaris: Tendril, Zenith, Baobab, Chlora). Eigene Modelle in einer Claude-Design-Sitzung (Nutzer) | `src/render/arcs/defs/drones.js`, `ArcDef.modelScale` |
@@ -537,3 +537,21 @@ Kern-Herausforderung der Absturzstelle: Nähert man sich dem Frachterwrack, komm
 | Anzeige: Squad-Tab „Traits“ (Stufe, Mitglieder, Adapter, Wirkung), Aufstellung im Kampf eine Trait-Zeile über der Leiste; Namen „Molok (Solaris)“ überall | `menus.ts`, `battle-screen.ts` |
 
 Alle Auslegungen dieses Abschnitts vom Nutzer bestätigt (14.12.2026: „passt alles“).
+
+## 14.12.2026 – Abstand zu Gegnern beim Setzen (Nutzer, im Spiel)
+
+| Entscheidung | Begründung / Wo |
+|---|---|
+| Beim freien Setzen reservieren auch Gegner **nur ihren Kollisionsplatz** (Kollisionskreis + 0,15 Felder), bisher 3 Felder Abstand | Nutzer: „Ich will meinen Kingx auch mal neben eine Drohne stellen können“; `canPlaceAt`, `ENEMY_KEEP_OUT` entfernt |
+
+## 14.12.2026 – Schiffskampf (Nutzer, Konzept)
+
+| Entscheidung | Begründung |
+|---|---|
+| Schiffskampf als **Kern-Herausforderung Sonnenfeld** (Harpunier) **und** als **Patrouille** (Schrottkutter) in der Tiefe von Wurzelhain und Sonnenfeld | Nutzer: „beides“ |
+| Vor dem Kontakt mit einer Patrouille **Abfrage**: Kampf (zeigt die 5 gegnerischen ARCs) oder Abdrehen für 10 % des Naniten-Vorrats (PH); danach kurz Ruhe | Nutzer: „Abfrage vor dem Kampf“ |
+| **5 gegen 5, abwechselnd sichtbar setzen**, Gegner beginnt; Arena 16 Felder rund wie im Rudelkampf; gegnerische KI setzt nach einfacher Regel | Nutzer; Beginn und Regel Vorschlag Claude |
+| Gegner **gemischt F10 + Solaris**, volle Stärke, Traits auf beiden Seiten, Aufgebot fest aus dem Seed; Harpunier stärker | Nutzer; Details Vorschlag Claude |
+| **Keine gegnerische Operator-Fähigkeit** (vorerst) | Nutzer |
+| **Kernschmelze an** | 14.12.2026: Kernschmelze nur im Schiffskampf |
+| Sieg: viel Beute + Chance Deluxe-Cache (+ Energiekern beim Harpunier); Niederlage: zurück, Verschleiß bleibt, Gegner bleibt; kein Fang, zählt doppelt für die Rebond-Abklingzeit | Nutzer: „Sieg: Beute + Kern, Niederlage: zurück“ |
