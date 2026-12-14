@@ -2,7 +2,10 @@
 import type { Faction, WeaponDef } from '../sim/defs';
 import { arcById, ALL_ARCS } from '../data/index';
 import { REBOND_COOLDOWN_FIGHTS } from '../meta/catch';
+import { sideTraits, TRAIT_NAMES, traitEffectText } from '../sim/traits';
+import { exemplarKey, exemplarLabel, FACTION_NAMES, parseExemplar } from '../meta/exemplar';
 import {
+  arcFaction,
   autoSlots,
   ownedArc,
   RESOURCE_KEYS,
@@ -100,7 +103,9 @@ export function initTabs(): void {
   });
 }
 
-const arcLabel = (arcId: string) => arcById(arcId).name;
+/** Anzeige eines Exemplars bzw. Bauplans (Schlüssel aus exemplarKey): „Molok“ oder „Molok (Solaris)“. */
+const arcLabel = (key: string) => exemplarLabel(key);
+const ownedLabel = (a: OwnedArc) => exemplarLabel(exemplarKey(a.arcId, a.faction));
 const clsChip = (arcId: string) => {
   const c = arcById(arcId).type.arcClass;
   return h('span', { class: `chip cls-${c}` }, CLASS_NAMES[c]);
@@ -272,6 +277,8 @@ function squadTab(s: GameState): Node[] {
   return [
     seg,
     h('p', { class: 'muted' }, `Einsatz-Aufgebot: ${sq.formation.length}/${s.hangar} Hangar-Plätze fliegen mit. Gegen Rudel stehen höchstens ${PACK_SQUAD} im Kampf, frei gesetzt. Formation wird je Squad gespeichert.`),
+    h('h2', {}, 'Traits'),
+    ...squadTraits(s, sq),
     h('h2', {}, 'Aufstellung'),
     h('p', { class: 'muted' }, 'Oben = vorn (Richtung Gegner). ARC antippen, dann Zielfeld antippen.'),
     svg,
@@ -286,7 +293,7 @@ function squadTab(s: GameState): Node[] {
       { class: 'list' },
       ...owned.map((a) => {
         const inSquad = sq.formation.some((f) => f.uid === a.uid);
-        const el = card(`${arcLabel(a.arcId)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', {
+        const el = card(`${ownedLabel(a)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', {
           class: inSquad ? 'small' : 'small primary',
           onclick: () => {
             const err = toggleSquadMember(s, sq, a.uid);
@@ -302,6 +309,19 @@ function squadTab(s: GameState): Node[] {
   ];
 }
 
+/**
+ * Fraktions-Traits des Squads (game-design 7.2, 14.12.2026): Stufen ab 2 / 3 (auch 4) / 5 verschiedenen ARCs.
+ * Im Kampf zählen nur die ARCs auf dem Feld (Rudelkampf: 3).
+ */
+function squadTraits(s: GameState, sq: { formation: { uid: number }[] }): Node[] {
+  const members = sq.formation.map((f) => ownedArc(s, f.uid)).filter((a): a is OwnedArc => !!a).map((a) => ({ arc: arcById(a.arcId), faction: arcFaction(a) }));
+  const t = sideTraits(members);
+  const out: Node[] = [h('p', { class: 'muted' }, 'Wirken ab 2 ARCs einer Fraktion, stärker ab 3, höchste Stufe ab 5. Im Kampf zählen nur die ARCs auf dem Feld (gegen Rudel 3). Jeder F10-ARC zählt als ½ für den stärksten anderen Trait. Zahlen sind Platzhalter.')];
+  for (const x of t)
+    out.push(card(`${TRAIT_NAMES[x.faction]} · ${x.stage ? `Stufe ${x.stage}` : 'aus'}`, `${FACTION_NAMES[x.faction]}: ${x.members} ARC${x.members === 1 ? '' : 's'}${x.adapter ? ` + ${x.adapter} Adapter` : ''} – ${traitEffectText(x.faction, x.stage)}`));
+  return out;
+}
+
 // ---------- Sammlung ----------
 
 const weaponOf = (a: OwnedArc): WeaponDef => arcById(a.arcId).weapons.signature;
@@ -314,8 +334,8 @@ function arcDetail(s: GameState, a: OwnedArc): void {
   const def = arcById(a.arcId);
   const st = def.stats;
   const rows: Node[] = [
-    h('h3', {}, def.name),
-    h('div', {}, clsChip(a.arcId), ' ', `${def.type.name} · ${def.faction === 'factory10' ? 'Factory 10' : 'Solaris'}`),
+    h('h3', {}, ownedLabel(a)),
+    h('div', {}, clsChip(a.arcId), ' ', `${def.type.name} · ${FACTION_NAMES[arcFaction(a)]}${a.faction ? ` (Exemplar; ARC aus ${FACTION_NAMES[def.faction]})` : ''}`),
     h('p', {}, `Integrität ${st.integrity} · Tempo ${st.speed} · Rüstung ${st.armor} · Power ${(st.power / 10).toFixed(0)} % · Recovery ${st.recovery}`),
     h('p', {}, `Typ-Passive: ${PASSIVE_NAMES[def.type.passive.kind]} · ARC-Passive: ${ARC_PASSIVE_NAMES[def.arcPassive.kind]}`),
     h('h2', {}, 'Waffe'),
@@ -335,16 +355,16 @@ function collectionTab(s: GameState): Node[] {
     h(
       'div',
       { class: 'list' },
-      ...s.blueprints.map((arcId) => {
-        const cost = buildCost(arcId);
-        return card(`Bauplan: ${arcLabel(arcId)}`, h('span', {}, clsChip(arcId), ` Bauen: ${costText(cost)}`),
+      ...s.blueprints.map((key) => {
+        const cost = buildCost(key);
+        return card(`Bauplan: ${arcLabel(key)}`, h('span', {}, clsChip(parseExemplar(key).arcId), ` Bauen: ${costText(cost)}`),
           h('button', {
             class: 'small primary',
             disabled: !canAfford(s, cost),
             onclick: () => {
-              const r = buildArc(s, arcId);
+              const r = buildArc(s, key);
               if (typeof r === 'string') toast(r);
-              else toast(`${arcLabel(r.arcId)} gebaut – jetzt einsetzbar`);
+              else toast(`${ownedLabel(r)} gebaut – jetzt einsetzbar`);
               save();
               render();
             },
@@ -353,14 +373,14 @@ function collectionTab(s: GameState): Node[] {
     ),
   );
   out.push(h('h2', {}, `ARCs (${s.arcs.length})`));
-  const ownedIds = new Set(s.arcs.map((a) => a.arcId));
+  const ownedIds = new Set(s.arcs.map((a) => exemplarKey(a.arcId, a.faction)));
   out.push(
     h(
       'div',
       { class: 'list' },
       ...[...s.arcs]
-        .sort((a, b) => a.arcId.localeCompare(b.arcId))
-        .map((a) => card(`${arcLabel(a.arcId)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', { class: 'small', onclick: () => arcDetail(s, a) }, 'Details'))),
+        .sort((a, b) => exemplarKey(a.arcId, a.faction).localeCompare(exemplarKey(b.arcId, b.faction)))
+        .map((a) => card(`${ownedLabel(a)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', { class: 'small', onclick: () => arcDetail(s, a) }, 'Details'))),
     ),
   );
   const missing = ALL_ARCS.filter((a) => !ownedIds.has(a.id) && !s.blueprints.includes(a.id));
@@ -392,7 +412,7 @@ function storageTab(s: GameState): Node[] {
           if (typeof r === 'string') return toast(r);
           openModal(
             h('h3', {}, `${CACHE_NAMES[c.tier]}-Cache geöffnet`),
-            h('div', { class: 'list' }, ...r.map((x) => card(x.kind === 'resources' ? costText(x.cost) : x.result?.kind === 'recycled' ? `Bauplan ${arcLabel(x.arcId)} recycelt: ${costText(x.result.cost)}` : `Bauplan: ${arcLabel(x.arcId)}`, RARITY_NAMES[x.rarity]))),
+            h('div', { class: 'list' }, ...r.map((x) => card(x.kind === 'resources' ? costText(x.cost) : x.result?.kind === 'recycled' ? `Bauplan ${arcLabel(x.result?.key ?? x.arcId)} recycelt: ${costText(x.result.cost)}` : `Bauplan: ${arcLabel(x.result?.key ?? x.arcId)}`, RARITY_NAMES[x.rarity]))),
             h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), render()) }, 'Einlagern')),
           );
         },

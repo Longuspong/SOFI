@@ -82,10 +82,10 @@ describe('Spielstand', () => {
 describe('Ökonomie', () => {
   it('Bauplan: neu ins Lager, doppelt oder schon gebaut wird direkt recycelt', () => {
     const s = newGame(1);
-    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', kind: 'blueprint' });
+    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', key: 'sol-chlora', kind: 'blueprint' });
     expect(s.blueprints).toEqual(['sol-chlora']);
-    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', kind: 'recycled', cost: { scrap: 16, crystals: 6 } });
-    expect(receiveBlueprint(s, 'f10-molok')).toEqual({ arcId: 'f10-molok', kind: 'recycled', cost: { scrap: 16, parts: 6 } });
+    expect(receiveBlueprint(s, 'sol-chlora')).toEqual({ arcId: 'sol-chlora', key: 'sol-chlora', kind: 'recycled', cost: { scrap: 16, crystals: 6 } });
+    expect(receiveBlueprint(s, 'f10-molok')).toEqual({ arcId: 'f10-molok', key: 'f10-molok', kind: 'recycled', cost: { scrap: 16, parts: 6 } });
     expect(s.blueprints).toEqual(['sol-chlora']);
     expect(s.resources).toEqual({ scrap: 32, ore: 0, parts: 6, crystals: 6, cores: 0 });
   });
@@ -155,7 +155,13 @@ describe('Welt', () => {
           for (const k of droneCore(m.arcId)) expect(p.drones.some((d) => d.lead === i && d.kind === k)).toBe(true);
         });
         expect(p.members.length + p.drones.length).toBeLessThanOrEqual(FIGHT_MAX + 2);
-        expect(p.members.every((m) => arealPool(def).includes(m.arcId))).toBe(true);
+        // Rudel-ARCs aus dem Pool des Areals; fremde Exemplare (14.12.2026) aus der Fraktion def.foreign.from in Areal-Optik
+        for (const m of p.members) {
+          if (m.faction) {
+            expect(m.faction).toBe(def.faction);
+            expect(arcById(m.arcId).faction).toBe(def.foreign!.from);
+          } else expect(arealPool(def)).toContain(m.arcId);
+        }
         expect(new Set(p.members.map((m) => m.arcId)).size).toBeLessThanOrEqual(3);
         expect(p.wear).toBe(def.wear[p.zone]);
       }
@@ -188,7 +194,8 @@ describe('Welt', () => {
       for (const n of m.nodes) {
         if (n.kind !== 'pack') continue;
         const at = placeOf(m.plan, m.nodes, m.start, n);
-        const ids = new Set(n.members.map((x) => x.arcId));
+        const ids = new Set(n.members.filter((x) => !x.faction).map((x) => x.arcId)); // fremde Exemplare: eigener Test
+        if (!ids.size) continue;
         if (n.role === 'guard') expect([...ids]).toEqual(['sol-baobab']);
         else if (at.dist('scrap') <= 15) {
           nearScrap++;

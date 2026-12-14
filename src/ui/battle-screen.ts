@@ -5,7 +5,9 @@ import { autoFormation } from '../sim/formation';
 import { canPlaceAt, ENEMY_KEEP_OUT } from '../meta/pack-fight';
 import { ArenaView } from '../render/arena-view';
 import { $, h, toast } from './dom';
-import type { ArcDef, WeaponSlot } from '../sim/defs';
+import type { ArcDef, Faction, WeaponSlot } from '../sim/defs';
+import { sideTraits, TRAIT_NAMES, traitEffectText } from '../sim/traits';
+import { FACTION_NAMES } from '../meta/exemplar';
 import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, PASSIVE_NAMES } from './labels';
 
 export interface BattleEnd {
@@ -19,6 +21,8 @@ export interface BattleEnd {
 export interface RosterArc {
   key: number;
   arc: ArcDef;
+  /** Fraktion des Exemplars (Trait, Optik); Standard: die des ARCs. */
+  faction?: Faction;
   weapon?: WeaponSlot;
   hpPm: number;
   /** bevorzugtes Feld (aus der Squad-Formation) */
@@ -59,6 +63,8 @@ export interface BattleRequest {
   noCatch?: boolean;
   /** Kein Zurück aus der Aufstellung (vom Rudel gestellt). */
   locked?: boolean;
+  /** Fraktions-Traits je Seite (game-design 7.2): eigener Squad ja, wilde Rudel nie. Standard aus (Simulator). */
+  traits?: [boolean, boolean];
   onFormation?: (mine: Placement[], keys: number[]) => void;
   onEnd: (r: BattleEnd) => void;
 }
@@ -90,7 +96,7 @@ let armed: number | null = null;
 const canvas = () => $<HTMLCanvasElement>('view');
 
 function rebuild(): void {
-  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, ai: req!.ai, damagePm: req!.damagePm, waveBreakMs: req!.waveBreakMs, meltdown: req!.meltdown, sides: [mine, req!.enemy] });
+  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, ai: req!.ai, damagePm: req!.damagePm, waveBreakMs: req!.waveBreakMs, meltdown: req!.meltdown, traits: req!.traits, sides: [mine, req!.enemy] });
   view!.setBattle(battle);
   view!.select(selected);
 }
@@ -176,7 +182,7 @@ function addToField(key: number, cell: { col: number; row: number } | null): boo
   if (cell) {
     const occ = mine.findIndex((m) => m.col === cell.col && m.row === cell.row);
     if (occ >= 0) {
-      mine.splice(occ, 1, { arc: ra.arc, weapon: ra.weapon, col: cell.col, row: cell.row, hpPm: ra.hpPm });
+      mine.splice(occ, 1, { arc: ra.arc, faction: ra.faction, weapon: ra.weapon, col: cell.col, row: cell.row, hpPm: ra.hpPm });
       keys.splice(occ, 1, key);
       return true;
     }
@@ -190,13 +196,13 @@ function addToField(key: number, cell: { col: number; row: number } | null): boo
       return false;
     }
     const m = mine[sel]!;
-    mine.splice(sel, 1, { arc: ra.arc, weapon: ra.weapon, col: m.col, row: m.row, hpPm: ra.hpPm });
+    mine.splice(sel, 1, { arc: ra.arc, faction: ra.faction, weapon: ra.weapon, col: m.col, row: m.row, hpPm: ra.hpPm });
     keys.splice(sel, 1, key);
     return true;
   }
   const want = cell ?? { col: ra.col, row: ra.row };
   const c = free(want) && CELLS.some((x) => x.col === want.col && x.row === want.row) ? want : CELLS.find(free)!;
-  mine.push({ arc: ra.arc, weapon: ra.weapon, col: c.col, row: c.row, hpPm: ra.hpPm });
+  mine.push({ arc: ra.arc, faction: ra.faction, weapon: ra.weapon, col: c.col, row: c.row, hpPm: ra.hpPm });
   keys.push(key);
   return true;
 }
@@ -217,7 +223,7 @@ function placeFree(key: number, x: number, y: number): boolean {
     toast(nearEnemy ? 'Zu nah am Gegner' : 'Kein Platz hier');
     return false;
   }
-  mine.push({ arc: ra.arc, weapon: ra.weapon, col: 0, row: 0, x: Math.trunc(x), y: Math.trunc(y), hpPm: ra.hpPm });
+  mine.push({ arc: ra.arc, faction: ra.faction, weapon: ra.weapon, col: 0, row: 0, x: Math.trunc(x), y: Math.trunc(y), hpPm: ra.hpPm });
   keys.push(key);
   armed = null;
   return true;
@@ -227,6 +233,13 @@ function removeFromField(i: number): void {
   mine.splice(i, 1);
   keys.splice(i, 1);
   selected = null;
+}
+
+/** Traits der eigenen Kämpfer (game-design 7.2): Name, Stufe, Mitglieder (Adapter), Wirkung. */
+function traitLine(ps: Placement[]): string {
+  const t = sideTraits(ps);
+  if (!t.length) return 'Traits: –';
+  return 'Traits: ' + t.map((x) => `${TRAIT_NAMES[x.faction]} ${x.stage ? `Stufe ${x.stage}` : 'aus'} (${x.members}${x.adapter ? ` + ${x.adapter} Adapter` : ''}): ${traitEffectText(x.faction, x.stage)}`).join(' · ');
 }
 
 /** Leiste unten: ARCs des Aufgebots, die nicht auf dem Feld stehen. Antippen = aufs Feld, Ziehen = auf ein Feld. */
@@ -243,6 +256,7 @@ function renderBench(): void {
   const hint = !off.length || mine.length >= max ? '' : r.free ? (armed !== null ? ' · jetzt aufs Feld tippen' : ' · antippen, dann aufs Feld tippen (endgültig)') : ' · antippen oder aufs Feld ziehen';
   bench.replaceChildren(
     h('div', { class: 'bench-title' }, `Auf dem Feld ${mine.length}/${max}`, hint),
+    ...(r.traits?.[0] ? [h('div', { class: 'bench-title muted' }, traitLine(mine))] : []),
     h(
       'div',
       { class: 'bench-row' },
@@ -250,7 +264,7 @@ function renderBench(): void {
         h(
           'button',
           { class: `bench-arc${armed === x.key ? ' armed' : ''}`, 'data-key': String(x.key) },
-          h('span', {}, x.arc.name),
+          h('span', {}, x.faction && x.faction !== x.arc.faction ? `${x.arc.name} (${FACTION_NAMES[x.faction]})` : x.arc.name),
           h('i', { class: 'hpbar' }, h('i', { style: `width:${x.hpPm / 10}%` })),
         ),
       ),

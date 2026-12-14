@@ -4,6 +4,7 @@ import type { Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
 import { colsFromCenter, rowCells } from '../sim/arena';
 import { arcById } from '../data/index';
+import { exemplarKey } from './exemplar';
 import { initialCatchState, REBOND_COOLDOWN_FIGHTS, type CatchState } from './catch';
 
 export type ResourceKey = 'scrap' | 'ore' | 'parts' | 'crystals' | 'cores';
@@ -26,6 +27,8 @@ export type CacheTier = 'normal' | 'large' | 'deluxe';
 export interface OwnedArc {
   uid: number;
   arcId: string;
+  /** Fraktion des Exemplars, nur wenn sie von der des ARCs abweicht (z. B. Molok in Solaris-Optik, 14.12.2026). */
+  faction?: Faction;
   // Keine Waffenwahl mehr: jeder ARC trägt fest seine Waffe (Waffenwahl 13.12.2026).
 }
 export interface LootCache {
@@ -145,8 +148,10 @@ export function newUid(s: GameState): number {
 
 export const ownedArc = (s: GameState, uid: number): OwnedArc | undefined => s.arcs.find((a) => a.uid === uid);
 
-/** ARC schon gebaut? (jeden ARC nur einmal, 3.2) */
-export const isBuilt = (s: GameState, arcId: string): boolean => s.arcs.some((a) => a.arcId === arcId);
+/** Exemplar schon gebaut? (jedes Exemplar nur einmal, 3.2; Schlüssel aus exemplarKey). */
+export const isBuilt = (s: GameState, key: string): boolean => s.arcs.some((a) => exemplarKey(a.arcId, a.faction) === key);
+/** Fraktion eines eigenen ARCs (Exemplar). */
+export const arcFaction = (a: OwnedArc): Faction => a.faction ?? arcById(a.arcId).faction;
 
 /** Automatische Aufstellung (3.3) für eine Liste eigener ARCs. */
 export function autoSlots(s: GameState, uids: number[]): FormationSlot[] {
@@ -189,7 +194,8 @@ export function toggleSquadMember(s: GameState, squad: Squad, uid: number): stri
   const a = ownedArc(s, uid);
   if (!a) return 'Unbekannter ARC';
   if (squad.formation.length >= s.hangar) return `Hangar voll (${s.hangar} Plätze)`;
-  if (squad.formation.some((f) => ownedArc(s, f.uid)?.arcId === a.arcId)) return 'Dieser ARC ist schon im Squad';
+  // Jedes Exemplar nur einmal; von jeder Fraktion darf ein Exemplar desselben ARCs mit (7.3)
+  if (squad.formation.some((f) => { const o = ownedArc(s, f.uid); return o?.arcId === a.arcId && arcFaction(o) === arcFaction(a); })) return 'Dieser ARC ist schon im Squad';
   const cell = freeCell(squad.formation);
   if (!cell) return 'Kein freies Feld';
   squad.formation.push({ uid, ...cell });

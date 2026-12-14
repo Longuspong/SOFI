@@ -7,6 +7,7 @@ import { addCache, applyFight, gain, type FightRewards } from '../meta/economy';
 import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, startMission, type NaniteRepair } from '../meta/mission';
 import { arcPortrait } from '../render/arc-portrait';
 import { ownedArc, type GameState } from '../meta/state';
+import { exemplarLabel } from '../meta/exemplar';
 import { takeEnergyCore, type EnergyCoreResult } from '../meta/energy-core';
 import {
   AREALS,
@@ -307,7 +308,7 @@ function fight(n: PackNode): void {
   const roster: RosterArc[] = ready(s).map((uid) => {
     const a = ownedArc(s, uid)!;
     const f = slotOf(uid);
-    return { key: uid, arc: arcById(a.arcId), hpPm: hpPmOf(s, uid), col: f.col, row: f.row };
+    return { key: uid, arc: arcById(a.arcId), faction: a.faction, hpPm: hpPmOf(s, uid), col: f.col, row: f.row };
   });
   active = false;
   $('terrain').hidden = true;
@@ -320,6 +321,7 @@ function fight(n: PackNode): void {
     free: true,
     locked: true,
     wild: true,
+    traits: [true, false], // eigener Squad mit Fraktions-Traits, wildes Rudel ohne (7.2)
     arena,
     waveBreakMs: waves ? WAVE_PAUSE_MS : undefined,
     noCatch: !!waves,
@@ -357,7 +359,7 @@ function fight(n: PackNode): void {
       // Beute je ARC und Drohne (Wellenrudel: alle Wellen; ARC A kommt nur einmal)
       const packRefs = waves ? waves.filter((w) => w.withArc).map((w) => ({ arcId: w.arcId })) : n.members.map((m) => ({ ...m }));
       // Kapsel-Fang: per Rebond-Impuls eingepackte ARCs (sicher, auch bei Niederlage)
-      const captured = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id }));
+      const captured = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id, faction: u.faction }));
       const rewards = applyFight(s, {
         won,
         usedRebond,
@@ -418,7 +420,7 @@ function showResult(
   for (const c of r.catches)
     lines.push(
       h('div', { class: 'card selected' }, h('div', { class: 'grow' },
-        h('div', { class: 'title' }, c.kind === 'blueprint' ? `Bauplan gefangen: ${arcById(c.arcId).name}` : `Bauplan recycelt: ${arcById(c.arcId).name}`),
+        h('div', { class: 'title' }, c.kind === 'blueprint' ? `Bauplan gefangen: ${exemplarLabel(c.key)}` : `Bauplan recycelt: ${exemplarLabel(c.key)}`),
         h('div', { class: 'sub' }, c.kind === 'blueprint' ? 'In der Sammlung bauen' : `Schon vorhanden – aufgeteilt in ${costText(c.cost)}`))),
     );
   if (won) {

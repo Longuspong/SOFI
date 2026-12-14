@@ -30,11 +30,13 @@ export interface PackSpec {
 export function packUnits(p: PackSpec): Omit<Placement, 'col' | 'row'>[] {
   const wearPm = p.wear * 10;
   const arcs = p.members.map((m) => arcById(m.arcId));
+  // Fraktion des Exemplars (F10-ARC in Solaris-Optik, 14.12.2026); Drohnen in der Fraktion ihres ARCs
+  const facs = p.members.map((m, i) => m.faction ?? arcs[i]!.faction);
   return [
-    ...arcs.map((arc) => ({ arc, wearPm })),
+    ...arcs.map((arc, i) => ({ arc, wearPm, ...(p.members[i]!.faction ? { faction: facs[i] } : {}) })),
     ...p.drones.map((d) => {
-      const lead = arcs[d.lead] ?? arcs[0]!;
-      return { arc: makeDrone(d.kind, lead.faction, lead, wearPm) };
+      const li = arcs[d.lead] ? d.lead : 0;
+      return { arc: makeDrone(d.kind, facs[li]!, arcs[li]!, wearPm) };
     }),
   ];
 }

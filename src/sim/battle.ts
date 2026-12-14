@@ -1,7 +1,8 @@
 // Headless-Kampfsimulation (deterministisch, fester Zeitschritt). Regeln: docs/game-design.md Kap. 5.
 // Keine Grafik, kein DOM. Ganzzahlige Rechnung; Leben/Schild intern in Milli-Punkten.
 // Stand 12.12.2026: Typ-Passive + ARC-Passive + zwei Waffen je ARC (5.2), Werte je ARC (Battleframes verworfen).
-import type { ArcClass, ArcDef, ArcStats, DamageType, MovementDef, TargetingDef, WeaponDef, WeaponSlot } from './defs';
+import type { ArcClass, ArcDef, ArcStats, DamageType, Faction, MovementDef, TargetingDef, WeaponDef, WeaponSlot } from './defs';
+import { SERIES_BONUS_PM, SERIES_SPARE_PARTS_PM, SOLARIS_UNITE_SHIELD_PM, SOLARIS_UNITE_TARGETS, sideTraits, stageOf, type TraitInfo } from './traits';
 import { Rng } from './rng';
 import { contain, edgeClearance, losBlocked, RECT_ARENA, slotPos, type ArenaDef } from './arena';
 
@@ -110,6 +111,8 @@ export interface Placement {
   y?: number;
   /** Wellenkampf: Welle dieser Einheit (0 = von Anfang an; 1, 2 … kommen nacheinander). */
   wave?: number;
+  /** Fraktion des Exemplars (Optik und Trait, game-design 4.1); Standard: die des ARCs. */
+  faction?: Faction;
 }
 
 export type OperatorInput = { ms: number; kind: 'rebond' };
@@ -153,6 +156,11 @@ export interface BattleSetup {
    * laufen ohne. Dann endet ein festgefahrener Kampf nach PACK_TIME_LIMIT_MS mit 'retreat' (Rudel zieht sich zurück).
    */
   meltdown?: boolean;
+  /**
+   * Fraktions-Traits je Seite (game-design 7.2, 14.12.2026): eigener Squad und Mutterschiffe ja, wilde Rudel nie.
+   * Standard: aus (Simulator und Balancing-Werkzeuge vergleichen ARCs ohne Traits).
+   */
+  traits?: [boolean, boolean];
   sides: [Placement[], Placement[]];
 }
 
@@ -182,6 +190,8 @@ export interface Unit {
   id: number;
   side: Side;
   def: ArcDef;
+  /** Fraktion des Exemplars (Trait, Optik). */
+  faction: Faction;
   weaponSlot: WeaponSlot;
   weapon: WeaponDef;
   stats: ArcStats;
@@ -313,6 +323,8 @@ export type BattleEvent =
   | { t: 'pounce'; ms: number; sourceId: number; targetId: number }
   | { t: 'broken'; ms: number; targetId: number }
   | { t: 'shield'; ms: number; sourceId: number; targetId: number; amount: number }
+  /** Fraktions-Trait hat gewirkt (Solaris Unite: Schild; Serienfertigung Stufe 3: Ersatzteile). */
+  | { t: 'trait'; ms: number; side: Side; faction: Faction; targetIds: number[]; amount: number }
   | { t: 'purge'; ms: number; sourceId: number; targetId: number; count: number }
   | { t: 'jump'; ms: number; fromId: number; toId: number; ownerId: number }
   | { t: 'bud'; ms: number; ownerId: number; x: number; y: number; burst: boolean };
@@ -415,6 +427,8 @@ export interface Battle {
   /** Kernschmelze aktiv? Ohne: Zeitlimit bis limitAtMs (startet je Welle neu), dann 'retreat'. */
   meltdown: boolean;
   limitAtMs: number;
+  /** Aktive Fraktions-Traits je Seite (leer = keine Traits). */
+  traits: [TraitInfo[], TraitInfo[]];
 }
 
 // ---------- Hilfen ----------
@@ -648,11 +662,20 @@ export function createBattle(setup: BattleSetup): Battle {
   const arena = setup.arena ?? RECT_ARENA;
   const units: Unit[] = [];
   let id = 0;
+  const traits: [TraitInfo[], TraitInfo[]] = [
+    setup.traits?.[0] ? sideTraits(setup.sides[0]) : [],
+    setup.traits?.[1] ? sideTraits(setup.sides[1]) : [],
+  ];
   for (const side of [0, 1] as const) {
     const n = setup.sides[side].length;
+    const seriesPm = SERIES_BONUS_PM[stageOf(traits[side], 'factory10')];
     for (const [i, p] of setup.sides[side].entries()) {
+      const faction = p.faction ?? p.arc.faction;
       const wear = Math.max(0, Math.min(900, p.wearPm ?? 0));
-      const stats = wear ? { ...p.arc.stats, integrity: Math.trunc((p.arc.stats.integrity * (1000 - wear)) / 1000) } : p.arc.stats;
+      // Serienfertigung (F10-Trait): + ‰ Integrität und Schaden für F10-Exemplare
+      const bonus = faction === 'factory10' && !p.arc.drone ? seriesPm : 0;
+      const integrity = Math.trunc((Math.trunc((p.arc.stats.integrity * (1000 - wear)) / 1000) * (1000 + bonus)) / 1000);
+      const stats = wear || bonus ? { ...p.arc.stats, integrity } : p.arc.stats;
       const maxSp = Math.trunc((stats.integrity * stats.spShare) / 1000);
       const maxHp = stats.integrity - maxSp;
       const raw = p.x !== undefined && p.y !== undefined ? { x: p.x, y: p.y } : slotPos(arena, side, p.col, p.row, { i, n });
@@ -664,6 +687,7 @@ export function createBattle(setup: BattleSetup): Battle {
         id: id++,
         side,
         def: p.arc,
+        faction,
         weaponSlot: slot,
         weapon: w,
         stats,
@@ -729,7 +753,7 @@ export function createBattle(setup: BattleSetup): Battle {
         bindPartnerId: null,
         pounce: null,
         stunUntilMs: 0,
-        dmgPm: 1000 - wear,
+        dmgPm: Math.trunc(((1000 - wear) * (1000 + bonus)) / 1000),
         stillSinceMs: 0,
         series: new Map(),
         lastRepairedMs: -1,
@@ -759,6 +783,8 @@ export function createBattle(setup: BattleSetup): Battle {
     }
     w.bindPartnerId = best ? best.id : null;
   }
+  const events: BattleEvent[] = [];
+  for (const side of [0, 1] as const) solarisUnite(units, side, stageOf(traits[side], 'solaris'), events);
   return {
     ms: 0,
     rng: new Rng(setup.seed),
@@ -766,7 +792,7 @@ export function createBattle(setup: BattleSetup): Battle {
     impacts: [],
     zones: [],
     buds: [],
-    events: [],
+    events,
     outcome: null,
     wild: setup.wild ?? false,
     inputs: [...(setup.inputs ?? [])].sort((p, q) => p.ms - q.ms),
@@ -781,7 +807,53 @@ export function createBattle(setup: BattleSetup): Battle {
     meltdownDelayMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
     meltdown: setup.meltdown !== false,
     limitAtMs: setup.meltdown === false ? PACK_TIME_LIMIT_MS : NO_MELTDOWN_MS,
+    traits,
   };
+}
+
+/**
+ * Solaris Unite (Solaris-Trait): zu Kampfbeginn bekommt der Solaris-ARC mit dem wenigsten Leben einen Schild
+ * (Stufe 3: die zwei schwächsten). Gleichstand: der weiter hinten steht (größter Abstand zum nächsten Gegner), dann kleinere ID.
+ */
+function solarisUnite(units: Unit[], side: Side, stage: 0 | 1 | 2 | 3, events: BattleEvent[]): void {
+  if (!stage) return;
+  const foes = units.filter((u) => u.side !== side && u.alive);
+  const near = (u: Unit) => Math.min(Number.MAX_SAFE_INTEGER, ...foes.map((f) => Math.trunc(dist(u.x, u.y, f.x, f.y))));
+  const list = units
+    .filter((u) => u.side === side && u.alive && u.faction === 'solaris' && !u.def.drone)
+    .map((u) => ({ u, key: [u.hp, -near(u), u.id] }))
+    .sort((a, b) => (lexLess(a.key, b.key) ? -1 : 1))
+    .slice(0, SOLARIS_UNITE_TARGETS[stage]);
+  const ids: number[] = [];
+  let total = 0;
+  for (const { u } of list) {
+    const amount = Math.trunc((u.stats.integrity * SOLARIS_UNITE_SHIELD_PM[stage]) / 1000);
+    const cap = u.maxSp * (1000 + OVERSHIELD_PM);
+    const before = u.sp;
+    u.sp = Math.min(cap, u.sp + amount * 1000);
+    const given = Math.trunc((u.sp - before) / 1000);
+    ids.push(u.id);
+    total += given;
+    events.push({ t: 'shield', ms: 0, sourceId: u.id, targetId: u.id, amount: given });
+  }
+  if (ids.length) events.push({ t: 'trait', ms: 0, side, faction: 'solaris', targetIds: ids, amount: total });
+}
+
+/** Serienfertigung Stufe 3: Ein F10-ARC fällt aus → die übrigen F10-ARCs seiner Seite reparieren kurz (Ersatzteile). */
+function seriesSpareParts(b: Battle, dead: Unit, now: number): void {
+  if (dead.faction !== 'factory10' || dead.def.drone || stageOf(b.traits[dead.side], 'factory10') < 3) return;
+  const ids: number[] = [];
+  let total = 0;
+  for (const u of b.units) {
+    if (u === dead || u.side !== dead.side || !u.alive || u.faction !== 'factory10' || u.def.drone) continue;
+    const got = repair(u, Math.trunc((u.maxHp * SERIES_SPARE_PARTS_PM) / 1000), now);
+    if (got > 0) {
+      ids.push(u.id);
+      total += got;
+      b.events.push({ t: 'repair', ms: now, sourceId: dead.id, targetId: u.id, amount: got });
+    }
+  }
+  if (ids.length) b.events.push({ t: 'trait', ms: now, side: dead.side, faction: 'factory10', targetIds: ids, amount: total });
 }
 
 /** Kein Beginn: Kernschmelze bzw. Zeitlimit tritt nie ein. */
@@ -2617,6 +2689,7 @@ function phaseDeaths(b: Battle, now: number, hits: Hit[]): void {
     u.channel = null;
     u.burst = null;
     b.events.push({ t: 'death', ms: now, unitId: u.id });
+    seriesSpareParts(b, u, now);
     // Alle Angreifer, die im tödlichen Schritt trafen, bekommen den Kill
     const killers = new Set<number>();
     for (const h of hits) if (h.target.id === u.id) killers.add(h.attacker.id);

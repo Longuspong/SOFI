@@ -5,6 +5,8 @@
 // Abklingzeit 7 Kämpfe **nur nach gelungenem Fang** (gegen Frust); ein Schiffskampf zählt doppelt,
 // in Schiffskämpfen kann man nicht fangen. Rein und deterministisch.
 
+import type { Faction } from '../sim/defs';
+
 /** Abklingzeit des Rebond-Impulses in Kämpfen (Nutzer 13.12.2026: 7). */
 export const REBOND_COOLDOWN_FIGHTS = 7;
 /** So viele Kämpfe zählt ein Schiffskampf für die Abklingzeit. */
@@ -18,6 +20,8 @@ export interface CatchState {
 /** Ein ARC eines Rudels (Fang liefert seinen Bauplan, 3.2). */
 export interface ArcRef {
   arcId: string;
+  /** Fraktion des Exemplars, wenn sie von der des ARCs abweicht (14.12.2026). */
+  faction?: Faction;
 }
 
 export interface FightReport {

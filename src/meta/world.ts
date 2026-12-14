@@ -3,6 +3,7 @@
 import type { DroneKind, Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
 import { droneCore, droneExtras } from '../data/drones';
+import { ALL_ARCS } from '../data/index';
 import type { GameState } from './state';
 import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, type NearKind } from '../data/encounters';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
@@ -63,6 +64,11 @@ export interface ArealDef {
    * Nutzer 13.12.2026: höchstens 30 %, am Kern mindestens 5 %. Zwischenstufen PH.
    */
   wear: [number, number, number, number];
+  /**
+   * Fremde Exemplare (14.12.2026, Nutzer): mit dieser Chance je Zone (‰; Rand, Mitte, Tiefe, Kern) ist der erste ARC
+   * eines Rudels ein ARC der Fraktion `from` in der Optik der Areal-Fraktion (mit deren Trait). PH.
+   */
+  foreign?: { from: Faction; chancePm: [number, number, number, number] };
   /** Kern-Herausforderung statt des Kern-Rudels (Akt 1): 'waves' = Wellenrudel (14.12.2026, src/meta/wave-fight.ts). */
   coreChallenge?: 'waves';
 }
@@ -76,6 +82,9 @@ const WEAR: ArealDef['wear'] = [30, 20, 10, 5];
 /** Standard-Rudelprofil (PH): Rand 3, Mitte 3–4, Tiefe 4–5, Kern 5 Drohnen. */
 const PACK_DRONES: ArealDef['pack']['drones'] = [[3, 3], [3, 4], [4, 5], [5, 5]];
 
+/** Solaris-Areale: selten F10-ARCs in Solaris-Optik, tiefer häufiger (Rand 3 %, Mitte 6 %, Tiefe 10 %, Kern 15 %; PH). */
+const SOLARIS_F10: ArealDef['foreign'] = { from: 'factory10', chancePm: [30, 60, 100, 150] };
+
 export const AREALS: ArealDef[] = [
   {
     id: 'sol-1',
@@ -88,6 +97,7 @@ export const AREALS: ArealDef[] = [
     encounters: ENCOUNTERS['sol-1']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
     wear: WEAR,
+    foreign: SOLARIS_F10,
   },
   {
     id: 'sol-2',
@@ -100,6 +110,7 @@ export const AREALS: ArealDef[] = [
     encounters: ENCOUNTERS['sol-2']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 500] },
     wear: WEAR,
+    foreign: SOLARIS_F10,
   },
   {
     id: 'sol-3',
@@ -112,6 +123,7 @@ export const AREALS: ArealDef[] = [
     encounters: ENCOUNTERS['sol-3']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 200, 1000] },
     wear: WEAR,
+    foreign: SOLARIS_F10,
   },
   {
     // Exploration Absturzstelle (story.md 7b): F10-ARCs des Frachters, fangbar ab dem Außenposten.
@@ -149,6 +161,8 @@ export { ISLAND_RAD } from './island';
 /** ARC eines wilden Rudels (trägt seine feste Waffe). */
 export interface PackMember {
   arcId: string;
+  /** Fraktion des Exemplars, wenn sie von der des ARCs abweicht (F10-ARC in Solaris-Optik, 14.12.2026). */
+  faction?: Faction;
 }
 /** Drohne eines Rudels; lead = Index des ARCs in members, den sie begleitet (ihre Werte: 35 % von ihm). */
 export interface PackDrone {
@@ -400,9 +414,15 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
     const q = free(3, 4.5);
     if (q) resource(q.x, q.z, 3);
   }
+  // Fremde Exemplare mit eigenem Zufall, damit die übrigen Würfe des Areals gleich bleiben
+  const frng = new Rng(seed ^ 0x6f7e1);
   for (const n of nodes) {
     if (n.kind !== 'pack') continue;
     n.members = rollPack(rng, def, placeOf(plan, nodes, start, n));
+    if (def.foreign && frng.int(1000) < def.foreign.chancePm[n.zone]) {
+      const pool = ALL_ARCS.filter((a) => a.faction === def.foreign!.from);
+      n.members[0] = { arcId: pool[frng.int(pool.length)]!.id, faction: def.faction };
+    }
     n.drones = rollDrones(rng, def, n.zone, n.members);
     n.formation = PACK_FORMATIONS[rng.int(PACK_FORMATIONS.length)]!;
   }

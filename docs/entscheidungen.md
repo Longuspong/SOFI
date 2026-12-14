@@ -519,3 +519,19 @@ Kern-Herausforderung der Absturzstelle: Nähert man sich dem Frachterwrack, komm
 | Fremde Exemplare per **Fang**: F10-ARCs in Solaris-Optik selten in den Solaris-Arealen (tiefer häufiger); Absturzstelle rein F10; Exemplare je Fraktion getrennt besessen | Vorschlag Claude, angenommen |
 | Optik: **Material und Farbe** der Fraktion, gleiche Form | schnell für alle 14 ARCs, lesbar |
 | Alle Zahlen PH, Werte legt der Nutzer beim Balancing fest | CLAUDE.md: Balancing macht der Nutzer |
+
+## 14.12.2026 – Trait-Stufen und fraktionsfreie ARCs im Spiel (Umsetzung)
+
+| Was | Wo / Auslegung |
+|---|---|
+| Traits in der Simulation: Stufe aus Zahl verschiedener ARCs je Fraktion (Drohnen zählen nicht), Adapter ½ je F10-ARC für den stärksten anderen Trait (abgerundet; stärkster = meiste Mitglieder, Gleichstand nach Fraktionsname) | `src/sim/traits.ts`, `BattleSetup.traits` |
+| Traits nur, wo eingeschaltet: im Spiel eigener Squad ja, wilde Rudel nein; **Simulator und Balancing-Werkzeuge ohne Traits** (vergleichen ARCs) | Auslegung Claude |
+| Im Rudelkampf zählen nur die ARCs **auf dem Feld** (3), nicht das ganze Aufgebot | Auslegung Claude |
+| Solaris Unite (PH): Schild 15 % (Stufe 1) / 25 % (Stufe 2) / 25 % an zwei ARCs (Stufe 3) der maximalen Integrität, darf als Overshield über das Maximum gehen; „wenigstes Leben“ = Leben zu Kampfbeginn (absolut) | `SOLARIS_UNITE_*` |
+| Serienfertigung (PH): +5 / +10 / +15 % Integrität und Schaden (auch nach Verschleiß), Stufe 3: Ausfall eines F10-ARCs repariert die übrigen F10-ARCs um 10 % ihres max. Lebens | `SERIES_*` |
+| Exemplare: Schlüssel `arcId` (eigene Fraktion) bzw. `arcId@fraktion` (fremd) für Baupläne und Besitz; `OwnedArc.faction` nur bei fremden. Alte Spielstände bleiben gültig, daher **keine neue Spielstand-Version** | `src/meta/exemplar.ts` |
+| Bauen eines fremden Exemplars kostet die Ressource **seiner** Fraktion (Molok (Solaris): Lichtkristalle) | Auslegung Claude |
+| Squad: jedes Exemplar einmal; Molok (F10) und Molok (Solaris) zusammen erlaubt (7.3) | `toggleSquadMember` |
+| Vorkommen (PH): erster ARC eines Rudels in Lichtung/Wurzelhain/Sonnenfeld ist mit 3 / 6 / 10 / 15 % (Rand/Mitte/Tiefe/Kern) ein F10-ARC in Solaris-Optik; eigener Zufall, die übrigen Würfe bleiben gleich; Drohnen in Solaris-Optik | `ArealDef.foreign`, `generateAreal` |
+| Optik: Modell der eigenen Fraktion mit Material und Farbe der Exemplar-Fraktion (Solaris: Holz, grüne Akzente) | `src/render/arc-variant.ts` |
+| Anzeige: Squad-Tab „Traits“ (Stufe, Mitglieder, Adapter, Wirkung), Aufstellung im Kampf eine Trait-Zeile über der Leiste; Namen „Molok (Solaris)“ überall | `menus.ts`, `battle-screen.ts` |

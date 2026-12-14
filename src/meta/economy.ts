@@ -3,6 +3,7 @@
 import type { Faction } from '../sim/defs';
 import { arcById, ALL_ARCS } from '../data/index';
 import { resolveCatch, type ArcRef } from './catch';
+import { exemplarKey, parseExemplar } from './exemplar';
 import {
   FACTION_RESOURCE,
   isBuilt,
@@ -18,13 +19,14 @@ import {
 
 export type Cost = Partial<Resources>;
 
-const facRes = (arcId: string): ResourceKey => FACTION_RESOURCE[arcById(arcId).faction];
+/** Fraktionsressource eines Exemplars (Schlüssel aus exemplarKey; z. B. Molok (Solaris) → Lichtkristalle). */
+const facRes = (key: string): ResourceKey => FACTION_RESOURCE[parseExemplar(key).faction];
 
 // ---------- Kosten (PH, game-design 3.2: Kosten [OFFEN]) ----------
-/** Bauen aus einem Bauplan. */
-export const buildCost = (arcId: string): Cost => ({ scrap: 30, ore: 10, [facRes(arcId)]: 10 });
-/** Recyceln: Bauplan eines schon gebauten ARCs wird beim Fang in Ressourcen aufgeteilt. */
-export const recycleYield = (arcId: string): Cost => ({ scrap: 16, [facRes(arcId)]: 6 });
+/** Bauen aus einem Bauplan (Schlüssel eines Exemplars). */
+export const buildCost = (key: string): Cost => ({ scrap: 30, ore: 10, [facRes(key)]: 10 });
+/** Recyceln: Bauplan eines schon gebauten Exemplars wird beim Fang in Ressourcen aufgeteilt. */
+export const recycleYield = (key: string): Cost => ({ scrap: 16, [facRes(key)]: 6 });
 /** Rudel-Beute je ARC im Rudel nach einem Sieg (PH). */
 export const PACK_LOOT_PER_ARC = (faction: Faction): Cost => ({ scrap: 4, [FACTION_RESOURCE[faction]]: 2 });
 /** Beute je Drohne: Schrott, ca. ⅓ eines ARCs (PH; Summe 6 je ARC → 2 Schrott). */
@@ -49,30 +51,35 @@ export const addCost = (a: Cost, b: Cost): Cost => {
 
 // ---------- Baupläne, Bauen, Recyceln (3.2) ----------
 
-/** Ergebnis eines erhaltenen Bauplans: neu (ins Lager) oder recycelt (ARC schon gebaut oder Bauplan schon da). */
-export type BlueprintResult = { arcId: string; kind: 'blueprint' } | { arcId: string; kind: 'recycled'; cost: Cost };
+/**
+ * Ergebnis eines erhaltenen Bauplans: neu (ins Lager) oder recycelt (Exemplar schon gebaut oder Bauplan schon da).
+ * arcId = ARC, key = Exemplar (arcId bzw. „arcId@fraktion“, src/meta/exemplar.ts).
+ */
+export type BlueprintResult = { arcId: string; key: string; kind: 'blueprint' } | { arcId: string; key: string; kind: 'recycled'; cost: Cost };
 
-/** Bauplan erhalten (Fang oder Cache). Jeden ARC nur einmal: sonst direkt in Ressourcen aufteilen. */
-export function receiveBlueprint(s: GameState, arcId: string): BlueprintResult {
-  if (isBuilt(s, arcId) || s.blueprints.includes(arcId)) {
-    const cost = recycleYield(arcId);
+/** Bauplan erhalten (Fang oder Cache). Jedes Exemplar nur einmal: sonst direkt in Ressourcen aufteilen. */
+export function receiveBlueprint(s: GameState, arcId: string, faction?: Faction): BlueprintResult {
+  const key = exemplarKey(arcId, faction);
+  if (isBuilt(s, key) || s.blueprints.includes(key)) {
+    const cost = recycleYield(key);
     gain(s, cost);
-    return { arcId, kind: 'recycled', cost };
+    return { arcId, key, kind: 'recycled', cost };
   }
-  s.blueprints.push(arcId);
-  return { arcId, kind: 'blueprint' };
+  s.blueprints.push(key);
+  return { arcId, key, kind: 'blueprint' };
 }
 
-/** Bauen: Bauplan + Ressourcen → einsetzbarer ARC. */
-export function buildArc(s: GameState, arcId: string): OwnedArc | string {
-  const i = s.blueprints.indexOf(arcId);
+/** Bauen: Bauplan (Schlüssel eines Exemplars) + Ressourcen → einsetzbarer ARC. */
+export function buildArc(s: GameState, key: string): OwnedArc | string {
+  const i = s.blueprints.indexOf(key);
   if (i < 0) return 'Kein Bauplan';
-  if (isBuilt(s, arcId)) return 'Diesen ARC hast du schon';
-  const cost = buildCost(arcId);
+  if (isBuilt(s, key)) return 'Diesen ARC hast du schon';
+  const cost = buildCost(key);
   if (!canAfford(s, cost)) return 'Nicht genug Ressourcen';
   pay(s, cost);
   s.blueprints.splice(i, 1);
-  const arc: OwnedArc = { uid: newUid(s), arcId };
+  const { arcId, faction } = parseExemplar(key);
+  const arc: OwnedArc = { uid: newUid(s), arcId, ...(exemplarKey(arcId, faction) !== arcId ? { faction } : {}) };
   s.arcs.push(arc);
   return arc;
 }
@@ -175,7 +182,7 @@ export function applyFight(s: GameState, f: FightOutcome): FightRewards {
   const rng = metaRng(s);
   const { state, caught } = resolveCatch(s.catch, { wild: !f.ship, ship: f.ship, usedRebond: f.usedRebond, captured: f.captured });
   s.catch = state;
-  const catches = caught.map((c) => receiveBlueprint(s, c.arcId));
+  const catches = caught.map((c) => receiveBlueprint(s, c.arcId, c.faction));
   let loot: Cost = {};
   let cache: CacheTier | null = null;
   if (f.won) {

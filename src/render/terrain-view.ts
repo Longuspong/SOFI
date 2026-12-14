@@ -2,10 +2,11 @@
 // das Schiff fliegt frei und tief darüber. Bergringe und der Fluss versperren den Weg; Ressourcen in der Nähe
 // holt der Traktorstrahl bzw. der Bergbaulaser. Nur Darstellung; Inhalte und Wegsuche kommen aus src/meta/world.ts.
 import * as THREE from 'three';
+import { arcModelFor } from './arc-variant';
 import { reportRender } from './debug-stats';
 import { rendererFor } from './gl';
 import { hex } from '../design/palette';
-import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SHIP_SPEED, SIGHT, type ArealMap, type TerrainNode } from '../meta/world';
+import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SHIP_SPEED, SIGHT, type ArealMap, type PackMember, type TerrainNode } from '../meta/world';
 import { buildAreal, type ArealModel } from './areal3d/areal.js';
 import { arcById } from '../data/index';
 import { droneId } from '../data/drones';
@@ -304,10 +305,13 @@ export class TerrainView {
     if (n.kind === 'pack') {
       // Natürliche Gruppe: Wächter stehen Schulter an Schulter quer zum Weg, umherstreifende Rudel lose verteilt
       // ARCs zuerst, dann ihre Drohnen (kleiner, Fraktion des begleiteten ARCs)
+      // Exemplar-Fraktion (z. B. F10-ARC in Solaris-Optik, 14.12.2026); Drohnen in der Fraktion ihres ARCs
+      const facOf = (m: PackMember | undefined) => (m ? (m.faction ?? arcById(m.arcId).faction) : undefined);
       const ids = [
         ...n.members.map((m) => m.arcId),
-        ...n.drones.map((d) => droneId(d.kind, arcById(n.members[d.lead]?.arcId ?? n.members[0]!.arcId).faction)),
+        ...n.drones.map((d) => droneId(d.kind, facOf(n.members[d.lead] ?? n.members[0])!)),
       ];
+      const facs = [...n.members.map((m) => m.faction), ...n.drones.map(() => undefined)];
       const arcCount = n.members.length;
       const cnt = ids.length;
       // Anführer (erstes Mitglied) steht bei Wächtern in der Mitte der Reihe
@@ -317,7 +321,7 @@ export class TerrainView {
       order.splice(lead, 0, 0);
       let leaderY = 2;
       order.forEach((mi, i) => {
-        const model = buildStaticArc(ARC_MODELS[ids[mi]!]!, 'balanced', new THREE.Color(hex('team-enemy')));
+        const model = buildStaticArc(arcModelFor(ids[mi]!, facs[mi])!, 'balanced', new THREE.Color(hex('team-enemy')));
         // Starre Modelle: auch die Kantenlinien außerhalb des Bildes ausblenden (sonst zeichnet jedes Rudel immer mit)
         model.traverse((o) => {
           if (o instanceof THREE.Mesh) {
