@@ -45,7 +45,7 @@
 | **Drohne** | **Drone** | Kleinere Begleit-Einheit eines wilden ARCs (Nahkampf, Fernkampf, Schützer, Reparatur), zusammengebastelt und fraktionsgebunden, nicht fangbar. Werte = 35 % des begleitenden ARCs. Rudel = 1 ARC + Drohnen. | FEST (Werte PH) |
 | **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
 | **Energiekern** | **Energy Core** | Energiequelle im Kern jedes Areals; lockt die ARCs an. In etwas versteckt (Baumkrone, Wrack …); erreichbar nur über die Kern-Herausforderung. | ENTWURF |
-| **Wellenrudel** | **Wave Pack** | Kern-Herausforderung: drei Wellen aus Drohnen und ARCs direkt hintereinander, jede von einer anderen Seite, auf dem echten Terrain (z. B. am Frachterwrack der Absturzstelle). | FEST |
+| **Wellenrudel** | **Wave Pack** | Kern-Herausforderung: drei Wellen aus Drohnen und ARCs direkt hintereinander, jede von einer anderen Seite, auf dem echten Terrain (z. B. am Frachterwrack der Absturzstelle). Zwischen den Wellen eine **Wellenpause**, in der der Kampf steht (auch der Timepuls). Kein Kapsel-Fang. | FEST |
 | **Upgrade-Chip** | **Upgrade Chip** | Belohnung für das Upgrade-System. Akt 1: selten aus Loot-Caches; ab Akt 2 regelmäßig aus Caches, selten von Rudeln, öfter aus Schiffskämpfen. | FEST |
 | **Kern-Herausforderung** | **Core Challenge** | Aufgabe vor dem Energiekern, je Kern unterschiedlich: Rätsel, Wellenkampf, Schiffskampf oder Taktik-Kampf (Kern-Rudel). Bestanden = Areal befreit. | ENTWURF |
 | **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |

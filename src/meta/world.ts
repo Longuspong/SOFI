@@ -57,6 +57,8 @@ export interface ArealDef {
    * Nutzer 13.12.2026: höchstens 30 %, am Kern mindestens 5 %. Zwischenstufen PH.
    */
   wear: [number, number, number, number];
+  /** Kern-Herausforderung statt des Kern-Rudels (Akt 1): 'waves' = Wellenrudel (14.12.2026, src/meta/wave-fight.ts). */
+  coreChallenge?: 'waves';
 }
 
 /** Höchstens so viele ARCs je Seite in einem Kampf [ENTWURF: 5, Schiffskampf]. */
@@ -114,6 +116,8 @@ export const AREALS: ArealDef[] = [
     encounters: ENCOUNTERS['f10-crash']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
     wear: WEAR,
+    // Am Frachterwrack kommt das Kern-Rudel in drei Wellen (14.12.2026)
+    coreChallenge: 'waves',
   },
 ];
 

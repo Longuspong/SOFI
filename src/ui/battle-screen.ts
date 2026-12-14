@@ -51,6 +51,10 @@ export interface BattleRequest {
    * Abstand zu Gegnern; nichts ist vorplatziert und ein gesetzter ARC bleibt stehen (nicht umkehrbar).
    */
   free?: boolean;
+  /** Wellenkampf: Pause zwischen den Wellen (ms, siehe BattleSetup.waveBreakMs). */
+  waveBreakMs?: number;
+  /** Kein Kapsel-Fang in diesem Kampf (Wellenkampf, 14.12.2026). */
+  noCatch?: boolean;
   /** Kein Zurück aus der Aufstellung (vom Rudel gestellt). */
   locked?: boolean;
   onFormation?: (mine: Placement[], keys: number[]) => void;
@@ -84,7 +88,7 @@ let armed: number | null = null;
 const canvas = () => $<HTMLCanvasElement>('view');
 
 function rebuild(): void {
-  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, ai: req!.ai, damagePm: req!.damagePm, sides: [mine, req!.enemy] });
+  battle = createBattle({ seed: 1, wild: req!.wild, arena: req!.arena ?? RECT_ARENA, ai: req!.ai, damagePm: req!.damagePm, waveBreakMs: req!.waveBreakMs, sides: [mine, req!.enemy] });
   view!.setBattle(battle);
   view!.select(selected);
 }
@@ -110,7 +114,7 @@ export function openBattle(r: BattleRequest): void {
   acc = 0;
   $('battle').hidden = false;
   view.hideEnemy = !!r.blind;
-  view.rebondArmed = r.wild && r.rebondReady;
+  view.rebondArmed = r.wild && r.rebondReady && !r.noCatch;
   // Kampf gegen ein Mutterschiff: in Akt 1 nur der Harpunier (Rogue, game-design 4.2)
   view.setEnemyShip(r.wild ? null : (r.enemyShip ?? 'harpunier'));
   view.freeDeploy = !!r.free;
@@ -205,8 +209,9 @@ function placeFree(key: number, x: number, y: number): boolean {
     return false;
   }
   const r = ra.arc.type.radius;
-  if (!canPlaceAt(battle.arena, battle.units, Math.trunc(x), Math.trunc(y), r)) {
-    const nearEnemy = battle.units.some((u) => u.side === 1 && Math.hypot(u.x - x, u.y - y) < ENEMY_KEEP_OUT);
+  // nur, was schon im Feld steht (Wellenkampf: spätere Wellen warten außerhalb)
+  if (!canPlaceAt(battle.arena, battle.units.filter((u) => u.alive), Math.trunc(x), Math.trunc(y), r)) {
+    const nearEnemy = battle.units.some((u) => u.alive && u.side === 1 && Math.hypot(u.x - x, u.y - y) < ENEMY_KEEP_OUT);
     toast(nearEnemy ? 'Zu nah am Gegner' : 'Kein Platz hier');
     return false;
   }
@@ -383,7 +388,7 @@ function setupInput(): void {
     rebuild();
   });
   $('b-rebond').addEventListener('click', () => {
-    if (mode === 'fight' && req?.rebondReady) triggerRebond(battle);
+    if (mode === 'fight' && req?.rebondReady && !req.noCatch) triggerRebond(battle);
   });
   $('b-speed').textContent = `${speed}×`;
   $('b-speed').addEventListener('click', (e) => {
@@ -478,9 +483,17 @@ export function battleTick(now: number, dt: number): void {
     return;
   }
   setText('clock', `${(battle.ms / 1000).toFixed(1)} s${battle.ms >= battle.meltdownStartMs ? ' · Kernschmelze' : ''}`);
+  // Wellenkampf: laufende Welle bzw. Pause bis zur nächsten
+  if (mode === 'fight' && battle.waves > 1) {
+    const t =
+      battle.pauseLeftMs > 0
+        ? `Welle ${battle.wave + 1}/${battle.waves} geschlagen · nächste in ${Math.ceil(battle.pauseLeftMs / 1000)} s`
+        : `${req.title} · Welle ${battle.wave + 1}/${battle.waves}`;
+    if ($('result').textContent !== t) $('result').textContent = t;
+  }
   const rb = $<HTMLButtonElement>('b-rebond');
-  setFlag(rb, 'hidden', !req.wild || (mode !== 'fight' && mode !== 'landing'));
-  const canCatch = mode === 'fight' && req.rebondReady && canRebond(battle);
+  setFlag(rb, 'hidden', !req.wild || !!req.noCatch || (mode !== 'fight' && mode !== 'landing'));
+  const canCatch = mode === 'fight' && req.rebondReady && !req.noCatch && canRebond(battle);
   setFlag(rb, 'disabled', !canCatch);
   rb.classList.toggle('catch-ready', canCatch);
   // Chance des besten Ziels am Knopf (Lesbarkeit, 14.12.2026)

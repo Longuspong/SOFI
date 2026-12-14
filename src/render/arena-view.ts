@@ -47,6 +47,8 @@ interface UnitView {
   abilityMs: number;
   /** Kingx-Sprung (Waffenmerkmal pounce): Beginn in Wandzeit, für den Sprungbogen. */
   pounceWall: number;
+  /** Wellenkampf: Einflug der Welle (Wanduhr-ms, −1 = keiner). */
+  dropWall: number;
   /** Geglättete Geschwindigkeit (Felder/s) für die Gangart; walking mit Hysterese, damit sie nicht flackert. */
   vx: number;
   vy: number;
@@ -524,7 +526,7 @@ export class ArenaView {
       rig.attach(this.scene);
       const asEnemy: ArcProxy = { ...rig.proxy, kind: 'enemy' };
       const asAlly: ArcProxy = { ...rig.proxy, kind: 'ally' };
-      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1, pounceWall: -1, vx: 0, vy: 0, walking: false });
+      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1, pounceWall: -1, dropWall: -1, vx: 0, vy: 0, walking: false });
     }
   }
 
@@ -585,6 +587,16 @@ export class ArenaView {
         if (v && t) {
           v.rig.X.repTarget = t.asAlly;
           if (!byAbility(i, e.sourceId, e.ms)) v.rig.def.repair?.(v.rig.X, 1);
+        }
+      } else if (e.t === 'wave') {
+        // neue Welle: ihre Einheiten fallen von oben ins Feld
+        for (const u of b.units) {
+          const v = this.units.get(u.id);
+          if (v && u.side === 1 && u.alive) {
+            v.dropWall = (this.lastWallMs ?? 0) + u.id * 40;
+            v.prevX = u.x;
+            v.prevY = u.y;
+          }
         }
       } else if (e.t === 'capsule') {
         const u = this.battle?.units[e.unitId];
@@ -674,6 +686,11 @@ export class ArenaView {
         if (this.landingStart !== null && u.side === 0) {
           const k = (wallMs - this.landingStart - u.id * 90) / (ArenaView.LANDING_MS - 500);
           lift = k >= 1 ? 0 : 9 * (1 - Math.max(0, k)) ** 2;
+        }
+        if (v.dropWall >= 0) {
+          const k = (wallMs - v.dropWall) / (700 / this.animSpeed);
+          if (k >= 1) v.dropWall = -1;
+          else lift = Math.max(lift, 7 * (1 - Math.max(0, k)) ** 2);
         }
         if (v.pounceWall >= 0) {
           // Sprungbogen 0,6 s, 0,9 Felder hoch

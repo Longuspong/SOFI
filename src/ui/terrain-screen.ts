@@ -1,6 +1,7 @@
 // Terrain-Screen: Einsatz in einem Areal. Frei fliegen, Ressourcen sammeln; Rudel, die das Schiff sehen, kommen näher → Kampf.
 // Abnutzung (ENTWURF): Leben bleibt zwischen den Kämpfen beschädigt, ausgefallene ARCs fehlen bis zum Hangar.
 import { packArena, packPlacements } from '../meta/pack-fight';
+import { crashWaves, WAVE_PAUSE_MS, waveArena, wavePlacements } from '../meta/wave-fight';
 import { arcById } from '../data/index';
 import { addCache, applyFight, gain, type FightRewards } from '../meta/economy';
 import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, startMission, type NaniteRepair } from '../meta/mission';
@@ -268,8 +269,10 @@ function fight(n: PackNode): void {
   const s = game();
   const sq = s.squads[s.activeSquad]!;
   const seed = packSeed(n);
-  const arena = packArena(seed, map!.def.terrain === 'grove' ? 3 : map!.def.terrain === 'dunes' ? 2 : 0);
-  const enemy = packPlacements(n, arena, seed ^ 0x9e37);
+  // Wellenrudel (14.12.2026): Kern der Absturzstelle, drei Wellen im Gelände ums Wrack, ohne Zaun, ohne Fang
+  const waves = n.alpha && map!.def.coreChallenge === 'waves' ? crashWaves(map!, n, seed ^ 0x51ed) : null;
+  const arena = waves ? waveArena(map!, n) : packArena(seed, map!.def.terrain === 'grove' ? 3 : map!.def.terrain === 'dunes' ? 2 : 0);
+  const enemy = waves ? wavePlacements(waves, arena, seed ^ 0x9e37) : packPlacements(n, arena, seed ^ 0x9e37);
   const size = PACK_SQUAD;
   const slotOf = (uid: number) => sq.formation.find((f) => f.uid === uid)!;
   const roster: RosterArc[] = ready(s).map((uid) => {
@@ -289,8 +292,10 @@ function fight(n: PackNode): void {
     locked: true,
     wild: true,
     arena,
+    waveBreakMs: waves ? WAVE_PAUSE_MS : undefined,
+    noCatch: !!waves,
     rebondReady: s.catch.rebondCooldown === 0,
-    title: `${map!.def.name} · ${n.alpha ? 'Kern-Rudel' : 'Rudel'}`,
+    title: `${map!.def.name} · ${waves ? 'Wellenrudel' : n.alpha ? 'Kern-Rudel' : 'Rudel'}`,
     onFormation: (placed, keys) => {
       if (placed.some((m) => m.x !== undefined)) return; // freies Setzen: Squad-Formation bleibt
       // Gestellte Felder in die Squad-Formation übernehmen (belegte Felder tauschen)
@@ -319,7 +324,8 @@ function fight(n: PackNode): void {
         s,
         mineUnits.map((u, i) => ({ uid: keys[i]!, alive: u.alive, hpPm: Math.trunc((Math.max(0, u.hp) * 1000) / (u.maxHp * 1000)) })),
       );
-      const packRefs = n.members.map((m) => ({ ...m }));
+      // Beute je ARC und Drohne (Wellenrudel: alle Wellen; ARC A kommt nur einmal)
+      const packRefs = waves ? waves.filter((w) => w.withArc).map((w) => ({ arcId: w.arcId })) : n.members.map((m) => ({ ...m }));
       // Kapsel-Fang: per Rebond-Impuls eingepackte ARCs (sicher, auch bei Niederlage)
       const captured = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id }));
       const rewards = applyFight(s, {
@@ -327,7 +333,7 @@ function fight(n: PackNode): void {
         usedRebond,
         faction: map!.def.faction,
         pack: packRefs,
-        drones: n.drones.length,
+        drones: waves ? waves.reduce((a, w) => a + w.drones.length, 0) : n.drones.length,
         captured,
         lootPm: ZONE_LOOT_PM[n.zone],
         bonusCache: n.alpha ? 'large' : undefined,

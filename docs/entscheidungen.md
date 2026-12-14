@@ -464,3 +464,21 @@ Reihenfolge der Akt-1-Module (Vorschlag Claude, Nutzer startet mit Kapsel-Fang):
 | Mehrere ARCs unter 30 %: je eine eigene Kapsel, jede würfelt einzeln | Vorschlag angenommen |
 | Zeitablauf (PH): Kapsel schließt sich in 0,3 s, Ruckler alle 0,6 s; Ergebnis nach dem entscheidenden Ruckler. Während des Ruckelns ist der ARC vom Feld; ein ruckelnder ARC zählt für das Kampfende noch als Gegner | `CAPSULE_SHAKE_MS`, `resolveCapsules` |
 | Ergebnisanzeige nennt aufgeplatzte Kapseln mit Chance („Impuls bleibt geladen“) | `terrain-screen.ts` |
+
+## 14.12.2026 – Wellenrudel im Spiel (Nutzer)
+
+Kern-Herausforderung der Absturzstelle: Nähert man sich dem Frachterwrack, kommt das Kern-Rudel in **drei Wellen**.
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Arena aus dem Gelände** rund ums Wrack (Kreis, 16 Felder Durchmesser), **kein Zaun**: gesperrte Stellen der Insel (Fels, Fluss, Wrack) werden zu Hindernissen | Nutzer; `waveArena` in `src/meta/wave-fight.ts` (Probe je Feld, PH) |
+| **Pause zwischen den Wellen**, in der die **Simulation steht**: Zeit, Timepuls, Abläufe und Kernschmelze laufen nicht | Nutzer: „Timepuls läuft in der Pause nicht“; `pauseLeftMs` in `battle.ts`, Pause 4 s (PH, `WAVE_BREAK_MS`) |
+| Wellen (PH): **1.** drei Drohnen des Kern-ARCs A · **2.** ARC A (Verschleiß der Tiefe, 10 %) mit Drohnen-Kern + 1 · **3.** ein **zweiter, weniger verschlissener ARC** B (Verschleiß des Kerns, 5 %) mit Drohnen-Kern + 2 | Nutzer: Alphas sind noch nicht konzipiert (story.md K9 offen), daher „ein weniger verschlissener ARC“; B wird an derselben Stelle nach den Begegnungsregeln gezogen, anders als A |
+| Jede Welle kommt von einer **anderen Seite** (120° versetzt), steht dort zusammen am Rand; spätere Wellen **fallen von oben ins Feld** (Platzhalter-Animation) | Nutzer (13.12.2026); `wavePlacements` |
+| **Kein Kapsel-Fang** im Wellenkampf (Knopf ausgeblendet) | Nutzer |
+| **Naniten reparieren nur außerhalb eines Kampfes**, also erst nach dem ganzen Wellenkampf | Nutzer |
+| Freies Setzen: Abstand nur zu Gegnern, die schon im Feld stehen (die späteren Wellen sind noch nicht da) | Auslegung Claude |
+| Die **Kernschmelze** beginnt mit jeder Welle neu (sonst stünde Welle 3 sofort in der Kernschmelze) | Auslegung Claude |
+| Sieg erst, wenn alle Wellen geschlagen sind; Beute zählt ARC A, ARC B und alle Drohnen | `terrain-screen.ts` |
+| Anzeige oben: „Wellenrudel · Welle 2/3“, in der Pause „Welle 1/3 geschlagen · nächste in 3 s“ | `battle-screen.ts` |
+| Welches Areal welche Kern-Herausforderung hat: `ArealDef.coreChallenge` (bisher nur `'waves'` für die Absturzstelle; sonst Kern-Rudel) | `src/meta/world.ts` |

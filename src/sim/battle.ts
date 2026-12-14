@@ -108,6 +108,8 @@ export interface Placement {
   /** Freie Position (Milli-Felder), ersetzt col/row (freies Setzen, Rudel-Aufstellungen). */
   x?: number;
   y?: number;
+  /** Wellenkampf: Welle dieser Einheit (0 = von Anfang an; 1, 2 … kommen nacheinander). */
+  wave?: number;
 }
 
 export type OperatorInput = { ms: number; kind: 'rebond' };
@@ -144,6 +146,8 @@ export interface BattleSetup {
   ai?: AiMode;
   /** Nur Simulator: Schaden skalieren (‰, 1000 = normal), um kürzere Kämpfe anzusehen. */
   damagePm?: number;
+  /** Wellenkampf: Pause zwischen zwei Wellen (ms); in der Pause steht die Simulation (auch der Timepuls). */
+  waveBreakMs?: number;
   sides: [Placement[], Placement[]];
 }
 
@@ -189,6 +193,8 @@ export interface Unit {
   alive: boolean;
   /** Kapsel-Fang gelungen: die Kapsel ist mit dem ARC vom Feld geflogen (gefangen). */
   shutDown: boolean;
+  /** Wellenkampf: Welle, auf die diese Einheit noch wartet (0 = auf dem Feld bzw. keine Welle). */
+  reserveWave: number;
   /** Steckt gerade in einer Fangkapsel (vom Feld genommen, bis zum Ergebnis). */
   capsule: { resolveMs: number; success: boolean } | null;
   targetId: number | null;
@@ -290,6 +296,9 @@ export type BattleEvent =
   /** Kapsel um einen ARC: shakes = bestandene Ruckler; success = fliegt weg, sonst platzt sie bei resolveMs auf. */
   | { t: 'capsule'; ms: number; unitId: number; chancePm: number; shakes: number; success: boolean; resolveMs: number }
   | { t: 'capsuleEnd'; ms: number; unitId: number; success: boolean }
+  /** Wellenkampf: Pause beginnt (nächste Welle nach pauseMs) bzw. Welle index (0-basiert) betritt das Feld. */
+  | { t: 'waveBreak'; ms: number; next: number; total: number; pauseMs: number }
+  | { t: 'wave'; ms: number; index: number; total: number }
   | { t: 'redirect'; ms: number; fromId: number; toId: number; amount: number }
   | { t: 'chain'; ms: number; attackerId: number; targetIds: number[] }
   | { t: 'bolt'; ms: number; ownerId: number; targetIds: number[] }
@@ -390,6 +399,13 @@ export interface Battle {
   arena: ArenaDef;
   ai: AiMode;
   damagePm: number;
+  /** Wellenkampf: laufende Welle (0 = erste), Zahl der Wellen, Restpause (ms; > 0 = Pause, Simulation steht). */
+  wave: number;
+  waves: number;
+  pauseLeftMs: number;
+  waveBreakMs: number;
+  /** Abstand Kampfbeginn → Kernschmelze; startet je Welle neu. */
+  meltdownDelayMs: number;
 }
 
 // ---------- Hilfen ----------
@@ -651,9 +667,10 @@ export function createBattle(setup: BattleSetup): Battle {
         maxSp,
         hp: Math.max(1000, Math.trunc((maxHp * 1000 * Math.min(1000, p.hpPm ?? 1000)) / 1000)),
         sp: maxSp * 1000,
-        alive: true,
+        alive: !(p.wave && p.wave > 0), // spätere Wellen warten außerhalb
         shutDown: false,
         capsule: null,
+        reserveWave: p.wave ?? 0,
         targetId: null,
         attackProgress: 0,
         windup: null,
@@ -723,7 +740,7 @@ export function createBattle(setup: BattleSetup): Battle {
     let best: Unit | null = null;
     let bestKey: number[] | null = null;
     for (const a of units) {
-      if (a.side !== w.side || a.id === w.id) continue;
+      if (a.side !== w.side || a.id === w.id || a.reserveWave > 0) continue;
       const front = w.side === 0 ? -a.y : a.y;
       const key = [Math.trunc(dist(a.x, a.y, w.x, w.y)), front, a.id];
       if (!bestKey || lexLess(key, bestKey)) {
@@ -748,7 +765,29 @@ export function createBattle(setup: BattleSetup): Battle {
     arena,
     ai: setup.ai ?? 'classic',
     damagePm: setup.damagePm ?? 1000,
+    wave: 0,
+    waves: 1 + Math.max(0, ...units.map((u) => u.reserveWave)),
+    pauseLeftMs: 0,
+    waveBreakMs: setup.waveBreakMs ?? WAVE_BREAK_MS,
+    meltdownDelayMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
   };
+}
+
+/** Wellenkampf: Pause zwischen den Wellen (PH, Nutzer 14.12.2026: ja, Timepuls läuft in der Pause nicht). */
+export const WAVE_BREAK_MS = 4000;
+
+/** Nächste Welle aufs Feld: ihre Einheiten werden lebendig; die Kernschmelze startet neu. */
+function startNextWave(b: Battle): void {
+  const next = Math.min(...b.units.filter((u) => u.reserveWave > 0).map((u) => u.reserveWave));
+  if (!Number.isFinite(next)) return;
+  for (const u of b.units) {
+    if (u.reserveWave !== next) continue;
+    u.reserveWave = 0;
+    u.alive = true;
+  }
+  b.wave = next;
+  b.meltdownStartMs = b.ms + b.meltdownDelayMs;
+  b.events.push({ t: 'wave', ms: b.ms, index: next, total: b.waves });
 }
 
 /** Wilder ARC (keine Drohne) unter der Rebond-Schwelle: kann in eine Kapsel gepackt werden. */
@@ -906,6 +945,15 @@ function lexLess(a: number[], b: number[]): boolean {
 
 export function step(b: Battle): void {
   if (b.outcome) return;
+  // Wellenpause: die Simulation steht (kein Timepuls, keine Abläufe), nur die Pause läuft ab
+  if (b.pauseLeftMs > 0) {
+    b.pauseLeftMs -= TICK_MS;
+    if (b.pauseLeftMs <= 0) {
+      b.pauseLeftMs = 0;
+      startNextWave(b);
+    }
+    return;
+  }
   const now = b.ms;
   const hits: Hit[] = [];
   displacedQueue.length = 0;
@@ -927,7 +975,13 @@ export function step(b: Battle): void {
   const alive0 = b.units.some((u) => u.alive && u.side === 0);
   // ARC in einer ruckelnden Kapsel zählt noch (er kann aufplatzen und weiterkämpfen)
   const alive1 = b.units.some((u) => (u.alive || u.capsule) && u.side === 1);
-  if (!alive1 && alive0) b.outcome = 'victory';
+  const reserve = b.units.some((u) => u.reserveWave > 0 && u.side === 1);
+  if (!alive1 && alive0 && reserve) {
+    // Welle geschlagen: Pause, dann kommt die nächste
+    b.pauseLeftMs = b.waveBreakMs;
+    b.events.push({ t: 'waveBreak', ms: b.ms, next: b.wave + 1, total: b.waves, pauseMs: b.waveBreakMs });
+    if (b.waveBreakMs <= 0) startNextWave(b);
+  } else if (!alive1 && alive0) b.outcome = 'victory';
   else if (!alive0) b.outcome = 'defeat'; // Gleichstand zählt gegen den Spieler
   else if (b.ms >= b.meltdownStartMs + TIME_LIMIT_AFTER_MELTDOWN_MS) b.outcome = 'defeat';
   // Kampf vorbei, Kapsel ruckelt noch: Ergebnis steht schon fest (Würfe beim Auslösen)
