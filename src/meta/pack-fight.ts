@@ -9,8 +9,6 @@ import type { PackDrone, PackFormation, PackMember } from './world';
 
 /** Rudelkämpfe: Sechseck mit 16 Feldern zwischen den flachen Kanten (13.12.2026, Hysterio-Strahl Länge 16). */
 export const PACK_ARENA_SIZE = 16_000;
-/** Freies Setzen: so weit müssen eigene ARCs von Gegnern entfernt bleiben (PH, Milli-Felder). */
-export const ENEMY_KEEP_OUT = 3000;
 /** Zusätzlicher Abstand zwischen zwei Einheiten beim Setzen (reservierter Platz, PH). */
 export const PLACE_GAP = 150;
 
@@ -100,7 +98,7 @@ export function packPlacements(p: PackSpec, arena: ArenaDef, seed: number): Plac
   });
 }
 
-/** Freies Setzen: darf ein eigener ARC (Radius r) hier stehen? Nicht auf Hindernissen, nicht auf anderen, Abstand zu Gegnern. */
+/** Freies Setzen: darf ein eigener ARC (Radius r) hier stehen? Nicht auf Hindernissen, nicht auf anderen; zu Gegnern nur Kollisionsplatz. */
 export function canPlaceAt(
   arena: ArenaDef,
   others: readonly { x: number; y: number; radius: number; side: 0 | 1 }[],
@@ -111,5 +109,6 @@ export function canPlaceAt(
   const c = contain(arena, x, y, r);
   if (Math.abs(c.x - x) > 1 || Math.abs(c.y - y) > 1) return false;
   if (arena.obstacles.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + r + PLACE_GAP)) return false;
-  return others.every((u) => Math.hypot(u.x - x, u.y - y) >= (u.side === 1 ? ENEMY_KEEP_OUT : u.radius + r + PLACE_GAP));
+  // Nur der Kollisionsplatz ist reserviert, auch gegenüber Gegnern (Nutzer 14.12.2026; bisher 3 Felder Abstand zu Gegnern)
+  return others.every((u) => Math.hypot(u.x - x, u.y - y) >= u.radius + r + PLACE_GAP);
 }

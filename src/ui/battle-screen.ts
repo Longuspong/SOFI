@@ -2,7 +2,7 @@
 import { canRebond, catchable, catchChancePm, rebondAvailable, createBattle, step, TICK_MS, triggerRebond, type AiMode, type Battle, type Placement, type Unit } from '../sim/battle';
 import { contain, DEPLOY_CELLS, RECT_ARENA, slotPos, type ArenaDef } from '../sim/arena';
 import { autoFormation } from '../sim/formation';
-import { canPlaceAt, ENEMY_KEEP_OUT } from '../meta/pack-fight';
+import { canPlaceAt, PLACE_GAP } from '../meta/pack-fight';
 import { ArenaView } from '../render/arena-view';
 import { $, h, toast } from './dom';
 import type { ArcDef, Faction, WeaponSlot } from '../sim/defs';
@@ -51,8 +51,8 @@ export interface BattleRequest {
   /** höchstens so viele eigene ARCs auf dem Feld */
   fieldMax?: number;
   /**
-   * Freies Setzen (Rudelkämpfe, 13.12.2026): eigene ARCs überall in der Arena setzen, mit reserviertem Platz und
-   * Abstand zu Gegnern; nichts ist vorplatziert und ein gesetzter ARC bleibt stehen (nicht umkehrbar).
+   * Freies Setzen (Rudelkämpfe, 13.12.2026): eigene ARCs überall in der Arena setzen, mit reserviertem Platz (Kollisionskreis,
+   * auch gegenüber Gegnern, 14.12.2026); nichts ist vorplatziert und ein gesetzter ARC bleibt stehen (nicht umkehrbar).
    */
   free?: boolean;
   /** Wellenkampf: Pause zwischen den Wellen (ms, siehe BattleSetup.waveBreakMs). */
@@ -219,7 +219,7 @@ function placeFree(key: number, x: number, y: number): boolean {
   const r = ra.arc.type.radius;
   // nur, was schon im Feld steht (Wellenkampf: spätere Wellen warten außerhalb)
   if (!canPlaceAt(battle.arena, battle.units.filter((u) => u.alive), Math.trunc(x), Math.trunc(y), r)) {
-    const nearEnemy = battle.units.some((u) => u.alive && u.side === 1 && Math.hypot(u.x - x, u.y - y) < ENEMY_KEEP_OUT);
+    const nearEnemy = battle.units.some((u) => u.alive && u.side === 1 && Math.hypot(u.x - x, u.y - y) < u.radius + r + PLACE_GAP);
     toast(nearEnemy ? 'Zu nah am Gegner' : 'Kein Platz hier');
     return false;
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newGame } from '../src/meta/state';
 import { nanitesOf, recordFight, repairWithNanites, roster, startMission, hpPmOf } from '../src/meta/mission';
-import { canPlaceAt, ENEMY_KEEP_OUT, packArena, packPlacements, PACK_ARENA_SIZE } from '../src/meta/pack-fight';
+import { canPlaceAt, PLACE_GAP, packArena, packPlacements, PACK_ARENA_SIZE } from '../src/meta/pack-fight';
 import { AREALS, arealSeed, generateAreal } from '../src/meta/world';
 import { createBattle, runToEnd } from '../src/sim/battle';
 import { edgeClearance } from '../src/sim/arena';
@@ -29,7 +29,11 @@ describe('Rudelkampf (13.12.2026)', () => {
     const b = createBattle({ seed: 1, arena, sides: [[], ps] });
     expect(canPlaceAt(arena, b.units, arena.w / 2, arena.h / 2, MOLOK.type.radius)).toBe(true);
     const e = b.units[0]!;
-    expect(canPlaceAt(arena, b.units, e.x + ENEMY_KEEP_OUT / 2, e.y, MOLOK.type.radius)).toBe(false);
+    // Nur der Kollisionsplatz ist reserviert (Nutzer 14.12.2026): direkt daneben geht, überlappen nicht
+    const touch = e.radius + MOLOK.type.radius + PLACE_GAP;
+    const dir = e.x > arena.w / 2 ? -1 : 1;
+    expect(canPlaceAt(arena, b.units, e.x + dir * (touch - 10), e.y, MOLOK.type.radius)).toBe(false);
+    expect(canPlaceAt(arena, b.units, e.x + dir * (touch + 10), e.y, MOLOK.type.radius)).toBe(true);
   });
 
   it('Rudel aus dem Areal: Kampf 3 gegen Rudel endet', () => {
