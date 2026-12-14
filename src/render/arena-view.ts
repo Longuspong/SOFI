@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { reportRender } from './debug-stats';
 import { rendererFor } from './gl';
 import { hex } from '../design/palette';
-import { REBOND_THRESHOLD_PM, TICK_MS, canRebond, pulseFractionPm, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { CAPSULE_SHAKE_MS, TICK_MS, catchable, rebondAvailable, pulseFractionPm, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { DEPLOY_CELLS, RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
 import { OUTLINE_REF_PX } from './terrain-view';
@@ -47,6 +47,8 @@ interface UnitView {
   abilityMs: number;
   /** Kingx-Sprung (Waffenmerkmal pounce): Beginn in Wandzeit, für den Sprungbogen. */
   pounceWall: number;
+  /** Wellenkampf: Einflug der Welle (Wanduhr-ms, −1 = keiner). */
+  dropWall: number;
   /** Geglättete Geschwindigkeit (Felder/s) für die Gangart; walking mit Hysterese, damit sie nicht flackert. */
   vx: number;
   vy: number;
@@ -74,6 +76,10 @@ export class ArenaView {
   private fenceMat = new THREE.MeshBasicMaterial({ color: hex('element-electro'), transparent: true, opacity: 0.85 });
   /** Gegner während der Aufstellung verbergen (Mutterschiff: Aufstellung blind, 3.3). */
   hideEnemy = false;
+  /** Rebond-Impuls geladen (Kapsel-Fang): fangbare wilde ARCs blinken. */
+  rebondArmed = false;
+  /** Fliegende Fangkapseln (Kapsel-Fang, 13.12.2026). */
+  private capsules: { obj: THREE.Group; flame: THREE.Mesh; start: number; resolve: number; success: boolean; unitId: number }[] = [];
   private raycaster = new THREE.Raycaster();
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   /** Landung (3.3): nur Show; Startzeit in Wanduhr-ms, null = keine Landung aktiv. */
@@ -262,6 +268,9 @@ export class ArenaView {
     this.selected = id;
   }
 
+  /** Freies Setzen (Rudelkämpfe, 13.12.2026): in der Aufstellung die ganze Arena im Bild. */
+  freeDeploy = false;
+
   /** Nach direktem Verschieben (Aufstellung): keine Interpolation vom alten Ort. */
   syncPositions(): void {
     this.beforeStep();
@@ -272,7 +281,7 @@ export class ArenaView {
     const ch = window.innerHeight;
     if (cw === 0 || ch === 0) return;
     this.camera.aspect = cw / ch;
-    this.cam = this.fit(this.deployPts());
+    this.cam = this.fit(this.freeDeploy ? this.arenaPts() : this.deployPts());
     this.applyCam(this.cam);
   }
 
@@ -412,7 +421,9 @@ export class ArenaView {
 
   /** Kamera weich nachführen: Aufstellung = beide Aufstellungsbereiche, Kampf = Bereich der lebenden ARCs. */
   private follow(b: Battle, realDt: number): void {
-    const goal = this.fit(this.deployGrid.visible || this.landingStart !== null ? this.deployPts() : this.unitPts(b));
+    const goal = this.fit(
+      this.freeDeploy ? this.arenaPts() : this.deployGrid.visible || this.landingStart !== null ? this.deployPts() : this.unitPts(b),
+    );
     const cur = this.cam ?? goal;
     const k = 1 - Math.exp(-realDt * CAM_FOLLOW);
     this.cam = {
@@ -424,7 +435,78 @@ export class ArenaView {
     this.applyCam(this.cam);
   }
 
+  /**
+   * Fangkapsel (Platzhalter-Modell), läuft in Simulationszeit: schließt sich um den ARC, ruckelt (je Ruckler ein
+   * Wurf); gelungen → fliegt mit Raketenantrieb davon, misslungen → platzt beim entscheidenden Ruckler auf.
+   */
+  private spawnCapsule(x: number, y: number, start: number, resolve: number, success: boolean, unitId: number): void {
+    const g = new THREE.Group();
+    const shell = new THREE.MeshLambertMaterial({ color: hex('boost'), flatShading: true });
+    const dark = new THREE.MeshLambertMaterial({ color: hex('ink'), flatShading: true });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 1.2, 8), shell);
+    body.position.y = 0.75;
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.6, 8), shell);
+    nose.position.y = 1.65;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.14, 8), dark);
+    band.position.y = 1.05;
+    g.add(body, nose, band);
+    for (let i = 0; i < 3; i++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.32), dark);
+      const a = (i * Math.PI * 2) / 3;
+      fin.position.set(Math.cos(a) * 0.48, 0.3, Math.sin(a) * 0.48);
+      fin.rotation.y = -a;
+      g.add(fin);
+    }
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.9, 7), new THREE.MeshBasicMaterial({ color: hex('element-fire') }));
+    flame.rotation.x = Math.PI;
+    flame.position.y = -0.3;
+    flame.visible = false;
+    g.add(flame);
+    g.position.set(x * S, 0, -y * S);
+    g.scale.setScalar(0.001);
+    this.scene.add(g);
+    this.capsules.push({ obj: g, flame, start, resolve, success, unitId });
+  }
+
+  private updateCapsules(simMs: number): void {
+    this.capsules = this.capsules.filter((c) => {
+      const t = simMs - c.start;
+      const after = simMs - c.resolve;
+      const done = c.success ? after > 1600 : after > 350;
+      if (done) {
+        this.scene.remove(c.obj);
+        c.obj.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+        return false;
+      }
+      const close = Math.min(1, t / 300);
+      // Ruckler: kurz vor jedem Wurfzeitpunkt (alle CAPSULE_SHAKE_MS) kippt die Kapsel hin und her
+      const phase = t % CAPSULE_SHAKE_MS;
+      const shaking = after < 0 && t > 300 && phase > CAPSULE_SHAKE_MS - 260;
+      c.obj.rotation.z = shaking ? Math.sin(((phase - (CAPSULE_SHAKE_MS - 260)) / 260) * Math.PI * 3) * 0.22 : 0;
+      if (after >= 0 && c.success) {
+        // gefangen: zünden und wegfliegen
+        const k = after / 1600;
+        c.obj.position.y = 16 * k * k;
+        c.flame.visible = true;
+        c.flame.scale.set(1, 0.8 + 0.4 * Math.abs(Math.sin(t / 40)) + k, 1);
+        c.obj.scale.setScalar(1);
+      } else if (after >= 0) {
+        // aufgeplatzt: aufblähen und verschwinden
+        const k = after / 350;
+        c.obj.scale.setScalar(1 + k * 0.6);
+        c.obj.position.y = k * 0.4;
+        c.obj.visible = Math.floor(after / 60) % 2 === 0;
+      } else c.obj.scale.setScalar(0.001 + close * (1 - 0.001));
+      return true;
+    });
+  }
+
+  private outcomeWall: number | null = null;
+
   setBattle(b: Battle): void {
+    for (const c of this.capsules) this.scene.remove(c.obj);
+    this.capsules = [];
+    this.outcomeWall = null;
     for (const v of this.units.values()) v.rig.detach();
     this.units.clear();
     this.eventCursor = 0;
@@ -434,17 +516,17 @@ export class ArenaView {
     for (const u of b.units) {
       const def = ARC_MODELS[u.def.id];
       if (!def) throw new Error(`Kein Modell für ${u.def.id}`);
-      const rig = new ArcRig(def, 'balanced', { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE });
+      const rig = new ArcRig(def, 'balanced', { fx: this.fx, scene: this.scene, lod: 1, scale: UNIT_SCALE * (u.def.modelScale ?? 1) });
       rig.setTeamColor(TEAM_COLORS[u.side]);
       rig.facing = u.side === 0 ? Math.PI : 0; // Modelle schauen entlang +z; eigene Seite blickt nach −z (zum Gegner)
-      const bars = new UnitBars(u, u.side);
+      const bars = new UnitBars(u, u.side, b.wild && u.side === 1 && !u.def.drone);
       rig.root.add(bars.group);
       rig.body.updateMatrixWorld(true);
       const barY = new THREE.Box3().setFromObject(rig.body).max.y + 0.22;
       rig.attach(this.scene);
       const asEnemy: ArcProxy = { ...rig.proxy, kind: 'enemy' };
       const asAlly: ArcProxy = { ...rig.proxy, kind: 'ally' };
-      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1, pounceWall: -1, vx: 0, vy: 0, walking: false });
+      this.units.set(u.id, { rig, asEnemy, asAlly, bars, barY, prevX: u.x, prevY: u.y, prevPeriodic: u.periodicTimerMs, abilityMs: -1, pounceWall: -1, dropWall: -1, vx: 0, vy: 0, walking: false });
     }
   }
 
@@ -505,6 +587,26 @@ export class ArenaView {
         if (v && t) {
           v.rig.X.repTarget = t.asAlly;
           if (!byAbility(i, e.sourceId, e.ms)) v.rig.def.repair?.(v.rig.X, 1);
+        }
+      } else if (e.t === 'wave') {
+        // neue Welle: ihre Einheiten fallen von oben ins Feld
+        for (const u of b.units) {
+          const v = this.units.get(u.id);
+          if (v && u.side === 1 && u.alive) {
+            v.dropWall = (this.lastWallMs ?? 0) + u.id * 40;
+            v.prevX = u.x;
+            v.prevY = u.y;
+          }
+        }
+      } else if (e.t === 'capsule') {
+        const u = this.battle?.units[e.unitId];
+        if (u) this.spawnCapsule(u.x, u.y, e.ms, e.resolveMs, e.success, e.unitId);
+      } else if (e.t === 'capsuleEnd' && !e.success) {
+        // aufgeplatzt: kurze Befreiung, „!“ über der Leiste
+        const v = this.units.get(e.unitId);
+        if (v) {
+          v.bars.control(this.lastWallMs ?? 0, 700);
+          v.rig.hitFlash = 1;
         }
       } else if (e.t === 'shield') {
         const v = this.units.get(e.sourceId);
@@ -585,6 +687,11 @@ export class ArenaView {
           const k = (wallMs - this.landingStart - u.id * 90) / (ArenaView.LANDING_MS - 500);
           lift = k >= 1 ? 0 : 9 * (1 - Math.max(0, k)) ** 2;
         }
+        if (v.dropWall >= 0) {
+          const k = (wallMs - v.dropWall) / (700 / this.animSpeed);
+          if (k >= 1) v.dropWall = -1;
+          else lift = Math.max(lift, 7 * (1 - Math.max(0, k)) ** 2);
+        }
         if (v.pounceWall >= 0) {
           // Sprungbogen 0,6 s, 0,9 Felder hoch
           const k = (wallMs - v.pounceWall) / (600 / this.animSpeed);
@@ -624,9 +731,8 @@ export class ArenaView {
         const moveSide = mx * fz - mz * fx;
         // Drehen auf der Stelle: bei großer Drehung kurz trippeln, damit sich der Körper nicht wie ein Brett dreht
         const turning = !moving && Math.abs(d) > 0.5;
-        // Rebond-Ziel: wilder ARC unter der Schwelle → Ring blinkt gelb (Lesbarkeit)
-        const low = (u.hp + u.sp) * 1000 <= (u.maxHp + u.maxSp) * 1000 * REBOND_THRESHOLD_PM;
-        const mark = u.side === 1 && canRebond(b) && low && Math.floor(wallMs / 250) % 2 === 0;
+        // Kapsel-Fang: wilder ARC unter der Schwelle → Modell blinkt gelb, solange der Impuls bereit ist (Lesbarkeit)
+        const mark = this.rebondArmed && rebondAvailable(b) && catchable(u) && Math.floor(wallMs / 250) % 2 === 0;
         rig.setTeamColor(mark ? MARK_COLOR : TEAM_COLORS[u.side]);
         const input = this.rigInput(b, u, v, (moving || turning) && lift === 0);
         input.speed = moving ? spd : 0.5;
@@ -638,6 +744,9 @@ export class ArenaView {
         v.bars.group.position.set(0, v.barY, 0);
         v.bars.update(this.camera, wallMs, this.battle?.ms ?? 0);
       }
+      // Nach Kampfende läuft die Simulationszeit nicht weiter: Kapseln in Wanduhrzeit fortsetzen
+      if (b.outcome && this.outcomeWall === null) this.outcomeWall = wallMs;
+      this.updateCapsules(b.ms + (this.outcomeWall === null ? 0 : (wallMs - this.outcomeWall) * this.animSpeed));
       this.fx.end(dt);
     }
     // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten (Kampfstufe)

@@ -1,10 +1,75 @@
 // Einsatz mit Abnutzung (game-design 3.1, ENTWURF): rein, ohne DOM.
 // Leben bleibt zwischen den Kämpfen beschädigt, Schild lädt voll; ausgefallene ARCs fehlen bis zum Hangar.
-import type { GameState, Mission } from './state';
+import { arcById } from '../data/index';
+import { ownedArc, type GameState, type Mission } from './state';
+
+/** Naniten-Vorrat je Einsatz in ‰ der summierten Integrität des Aufgebots (13.12.2026: einmal voll, PH). */
+export const NANITE_POOL_PM = 1000;
 
 export function startMission(s: GameState, arealId: string): Mission {
   s.mission = { arealId, hp: {}, down: [], ship: null };
+  initNanites(s, s.mission);
   return s.mission;
+}
+
+/** Leben (ohne Schild) eines ARCs in Integritätspunkten. */
+function maxHpOf(s: GameState, uid: number): number {
+  const a = ownedArc(s, uid);
+  if (!a) return 0;
+  const st = arcById(a.arcId).stats;
+  return st.integrity - Math.trunc((st.integrity * st.spShare) / 1000);
+}
+
+function initNanites(s: GameState, m: Mission): void {
+  const total = roster(s).reduce((sum, uid) => {
+    const a = ownedArc(s, uid);
+    return sum + (a ? arcById(a.arcId).stats.integrity : 0);
+  }, 0);
+  m.nanitesMax = Math.round((total * NANITE_POOL_PM) / 1000);
+  m.nanites = m.nanitesMax;
+}
+
+/** Naniten-Vorrat [aktuell, maximal]; ältere Einsätze ohne Vorrat bekommen ihn voll. */
+export function nanitesOf(s: GameState): [number, number] {
+  const m = s.mission;
+  if (!m) return [0, 0];
+  if (m.nanites === undefined || m.nanitesMax === undefined) initNanites(s, m);
+  return [m.nanites!, m.nanitesMax!];
+}
+
+export interface NaniteRepair {
+  /** reparierte ARCs: Leben vorher/nachher in ‰ */
+  arcs: { uid: number; fromPm: number; toPm: number }[];
+  /** Vorrat vorher/nachher und Maximum */
+  before: number;
+  after: number;
+  max: number;
+}
+
+/**
+ * Auto-Reparatur nach einem Kampf: verletzte, einsatzbereite ARCs (in Aufgebots-Reihenfolge) werden mit Naniten
+ * aufgefüllt, bis der Vorrat leer ist. Ausgefallene ARCs repariert erst der Hangar.
+ */
+export function repairWithNanites(s: GameState): NaniteRepair | null {
+  const m = s.mission;
+  if (!m) return null;
+  const [before, max] = nanitesOf(s);
+  let pool = before;
+  const arcs: NaniteRepair['arcs'] = [];
+  for (const uid of ready(s)) {
+    const fromPm = hpPmOf(s, uid);
+    if (fromPm >= 1000 || pool <= 0) continue;
+    const hpMax = maxHpOf(s, uid);
+    const need = Math.ceil(((1000 - fromPm) * hpMax) / 1000);
+    const use = Math.min(need, pool);
+    pool -= use;
+    const toPm = use >= need ? 1000 : Math.min(999, fromPm + Math.floor((use * 1000) / Math.max(1, hpMax)));
+    if (toPm >= 1000) delete m.hp[uid];
+    else m.hp[uid] = toPm;
+    arcs.push({ uid, fromPm, toPm });
+  }
+  m.nanites = pool;
+  return arcs.length ? { arcs, before, after: pool, max } : null;
 }
 
 /** Rückkehr zum Hangar: alles wird repariert. */

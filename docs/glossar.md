@@ -13,16 +13,17 @@
 | **Typ** | Type | Taktische Identität innerhalb einer Klasse, definiert durch genau eine Passive und einen Verhaltensmodifikator. Hat eigene feste Werte (je ARC; Battleframes verworfen) und bestimmt Körperbau und Optik. | FEST |
 | **Fraktion** | Faction | Herkunft eines ARCs. Bestimmt Signaturwaffe, Optik und Fraktions-Trait. Zugleich Gegnerpartei auf der Sternkarte. | FEST |
 | **Signaturwaffe** | **Signature Weapon** | Die feste Waffe eines ARCs (abhängig von Fraktion und Typ). | FEST |
-| **Waffenvariante** | **Weapon Variant** | Alternative zur Signaturwaffe mit anderer Spielweise, optisch ähnlich. Die erste Variante ist früh und günstig freischaltbar. | FEST |
+| **Waffenvariante** | **Weapon Variant** | Verworfen (13.12.2026): jeder ARC trägt **eine feste Waffe** (`waffenwahl.md`). Die verworfene Waffe bleibt im Werteblatt als Material für Keynodes. | VERWORFEN |
 | **Wrack** | **Wreck** | Verworfen (11.12.2026): Ergebnis eines Fangs ist jetzt ein Bauplan. | VERWORFEN |
-| **Fangchance** | **Catch Chance** | Chance je Kampf gegen ein wildes Rudel, einen Bauplan zu erhalten: 6 %, +2 Prozentpunkte je Kampf ohne Fang (Pity), ×3 für abgeschaltete ARCs (Bauplan genau dieses ARCs). | FEST |
+| **Fangchance** | **Catch Chance** | Chance des Kapsel-Fangs (14.12.2026): 20 % + 50 % × fehlendes Leben unter 30 % + 30 % × Kampfstatus; am Knopf angezeigt. Bisher: 6 % + Pity je Kampf. | FEST (Werte PH) |
+| **Kapsel-Fang** | **Capsule Catch** | Fang per Rebond-Impuls (einmal je Kampf): Jeder wilde ARC unter 30 % Integrität kommt in eine Kapsel, die dreimal ruckelt (je ein Wurf). Gelingt es, fliegt sie weg (Bauplan, auch bei Niederlage); sonst platzt sie auf und der ARC kämpft weiter. Chance aus fehlendem Leben und Kampfstatus. | FEST (Werte PH) |
 | **Bauplan** | **Blueprint** | Ergebnis eines Fangs: Bauplan eines ARCs, den man noch nicht gebaut hat. Mit Ressourcen wird daraus der ARC gebaut. Ein Bauplan eines bereits gebauten ARCs wird direkt beim Fang in Ressourcen aufgeteilt. | FEST |
 | **Bauen** | **Build** | Aus Bauplan + Ressourcen einen ARC herstellen; erst danach ist er einsetzbar und upgradebar. Jeden ARC besitzt man nur einmal. | FEST |
-| **Recyceln** | **Recycle** | Der Bauplan eines bereits gebauten ARCs wird direkt beim Fang (Animation) in Ressourcen aufgeteilt; sie dienen dem Upgrade-System und der Freischaltung der Waffenvariante. | FEST |
+| **Recyceln** | **Recycle** | Der Bauplan eines bereits gebauten ARCs wird direkt beim Fang (Animation) in Ressourcen aufgeteilt; sie dienen dem Upgrade-System (Freischaltung der Waffenvariante entfällt, 13.12.2026). | FEST |
 | **Waffen-Upgrade** | **Weapon Upgrade** | Upgrade, das an einer Waffe sitzt und beim Waffenwechsel an ihr bleibt. Freigeschaltet in Akt 2 (Factory 10). | FEST (Details OFFEN) |
 | **Charger** | **Charger** | Die Elementar-Anpassung: sitzt direkt am ARC (nicht an der Waffe), bleibt beim Waffenwechsel und passt das Element an. Freigeschaltet in Akt 3 bei Ferronova. Anzahl und Herkunft OFFEN. | FEST (Details OFFEN) |
 | **Umbau** | **Rebuild** | Verworfen (11.12.2026). Waffenvarianten werden mit Ressourcen freigeschaltet; Battleframes entfallen. | VERWORFEN |
-| **Pity-System** | **Pity** | Steigende Fangchance je Kampf ohne Fang (+2 Prozentpunkte), zurück auf den Startwert nach einem Fang. | FEST |
+| **Pity-System** | **Pity** | *Entfällt mit dem Kapsel-Fang (13.12.2026).* Bisher: steigende Fangchance je Kampf ohne Fang. | VERWORFEN |
 | **Ascension** | Ascension | Aufwertung eines oft gespielten ARCs. | OFFEN |
 | **Chassis** | – | Verworfen (früher austauschbares Teil mit Material). Als Idee für später vorgemerkt (Ausrüstungsteil, Skill-Tree). | VERWORFEN |
 | **Battleframe** | **Battleframe** | Verworfen (10.12.2026). Früher Heavy / Balanced / Assault je ARC. Jetzt hat jeder ARC eigene, passende Werte; Anpassung über das Upgrade-System. | VERWORFEN |
@@ -40,11 +41,12 @@
 | **Loot-Cache** | **Loot Cache** | Behälter je Fraktion; droppt alle für die Fraktion relevanten Ressourcen. Stufen Normal, Groß, Deluxe. Fund im Areal, Drop von Rudeln, garantiert nach Sieg gegen ein Schiff. Geöffnet im Lager der Basis. | FEST |
 | **Lager** | **Storage** | Bereich der Basis; hier werden Loot-Caches geöffnet. | FEST |
 | **Wildes Rudel** | **Wild Pack** | Gruppe von ARCs ohne Verbindung zum Mutterschiff; streift umher, sammelt Ressourcen. Monotyp oder 2–3 Typen, verschiedene ARCs möglich; Terrain bestimmt das Vorkommen. Seine gesammelten Ressourcen droppen nach einem gewonnenen Kampf. Kein Trait, keine Operator-Fähigkeit, Verschleiß. Sein Revier sperrt den Weg nicht; wer es berührt, muss kämpfen (7.12.2026). | FEST |
-| **Verschleiß** | **Wear** | Wilde ARCs starten mit weniger Leben (in %, Schild voll). Am Rand eines Areals hoch, im Kern 0. Wird vor dem Kampf angezeigt. | FEST (Werte PH) |
+| **Verschleiß** | **Wear** | Wilde ARCs haben **−x % maximale Integrität und −x % Schaden** (13.12.2026; bisher: „starten mit weniger Leben“). x hängt von der Mission bzw. der Nähe zum Energiekern ab: höchstens 30 % am Rand, am Kern mindestens 5 %. Drohnen haben keinen eigenen Verschleiß. | FEST (Werte PH) |
+| **Drohne** | **Drone** | Kleinere Begleit-Einheit eines wilden ARCs (Nahkampf, Fernkampf, Schützer, Reparatur), zusammengebastelt und fraktionsgebunden, nicht fangbar. Werte = 35 % des begleitenden ARCs. Rudel = 1 ARC + Drohnen. | FEST (Werte PH) |
 | **Kern-Rudel** | **Core Pack** | Rudel im Kern eines Areals, volle Stärke. Sieg = Areal befreit. | ENTWURF |
 | **Energiekern** | **Energy Core** | Energiequelle im Kern jedes Areals; lockt die ARCs an. In etwas versteckt (Baumkrone, Wrack …); erreichbar nur über die Kern-Herausforderung. | ENTWURF |
-| **Wellenrudel** | **Wave Pack** | Kern-Herausforderung: mehrere Wellen aus Drohnen und ARCs hintereinander (z. B. am Frachterwrack der Absturzstelle). | ENTWURF |
-| **Upgrade-Chip** | **Upgrade Chip** | Belohnung aus Loot-Caches (u. a. beim erneuten Spielen von Story-Arealen); Verwendung kommt mit dem Upgrade-System. | ENTWURF |
+| **Wellenrudel** | **Wave Pack** | Kern-Herausforderung: drei Wellen aus Drohnen und ARCs direkt hintereinander, jede von einer anderen Seite, auf dem echten Terrain (z. B. am Frachterwrack der Absturzstelle). Zwischen den Wellen eine **Wellenpause**, in der der Kampf steht (auch der Timepuls). Kein Kapsel-Fang. | FEST |
+| **Upgrade-Chip** | **Upgrade Chip** | Belohnung für das Upgrade-System. Akt 1: selten aus Loot-Caches; ab Akt 2 regelmäßig aus Caches, selten von Rudeln, öfter aus Schiffskämpfen. | FEST |
 | **Kern-Herausforderung** | **Core Challenge** | Aufgabe vor dem Energiekern, je Kern unterschiedlich: Rätsel, Wellenkampf, Schiffskampf oder Taktik-Kampf (Kern-Rudel). Bestanden = Areal befreit. | ENTWURF |
 | **Einsatz** | **Expedition** | Ein Flug in ein Areal. Leben bleibt zwischen den Kämpfen beschädigt (Schild lädt voll), Ausgefallene fehlen bis zum Ende; repariert wird erst im Hangar. | FEST |
 | **Zone** | **Zone** | Ring im runden Areal: Rand, Mitte, Tiefe, Kern (von außen nach innen). Tiefer = frischere, größere Rudel, mehr Beute. | FEST (Werte PH) |
@@ -89,8 +91,8 @@
 | **Schild nach Bedarf** | **Shield by Need** | ARC-Passive von Trombus: Seine Schildgaben werden stärker, wenn die Integrität des Ziels unter 50 % liegt. | FEST (Werte Platzhalter) |
 | **Dreiblatt** | **Trefoil** | ARC-Passive von Chlora: Jeder dritte Einsatz ihrer Fähigkeit wirkt doppelt. | FEST (Begriff ENTWURF) |
 | **Operator-Fähigkeit** | **Operator Ability** | Vom Spieler zeitlich ausgelöste Fähigkeit des Mutterschiffs. Einziger mechanischer Skill im Kampf. | FEST (Details offen) |
-| **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: schaltet alle wilden ARCs mit höchstens 30 % Integrität ab statt sie zu zerstören (×3 Fangchance). Abklingzeit 10 Kämpfe. | FEST (Werte Platzhalter) |
-| **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs nach dem Rebond-Impuls: gilt im Kampf als ausgeschaltet, kann aber gefangen werden. | FEST |
+| **Rebond-Impuls** | **Rebond Pulse** | Operator-Fähigkeit: einmal je Kampf, nur wenn ein wilder ARC unter 30 % Integrität ist; packt alle solchen ARCs in Kapseln (Kapsel-Fang). Abklingzeit 7 Kämpfe nur nach gelungenem Fang, ein Schiffskampf zählt doppelt; kein Fang in Schiffskämpfen. | FEST (Werte Platzhalter) |
+| **Abgeschaltet** | **Shut Down** | Zustand eines wilden ARCs, dessen Kapsel weggeflogen ist: gilt im Kampf als ausgeschaltet und ist gefangen. | FEST |
 | **Trait** | Trait | Fraktionsbonus; skaliert mit der Anzahl verschiedener ARCs der Fraktion, mit Obergrenze. | FEST |
 | **Betäubung** | **Stun** | Ziel handelt nicht; alle Pulse pausieren. Danach 5 s Immunität gegen Betäubung. | FEST (Dauer offen) |
 | **Provokation** | **Taunt** | Ziel muss den Provokateur angreifen. | ENTWURF |
@@ -162,7 +164,8 @@
 | **Begegnungsart** | **Encounter** | Bestimmt die Aufstellungszonen: Frontal, Überfall, Zange, Hinterhalt, Gemenge. | ENTWURF |
 | **Hindernis** | **Obstacle** | Felsen in der Arena; blockiert Bewegung und die Sichtlinie von Fernkampf. | ENTWURF |
 | **Kampfsimulator** | **Battle Simulator** | Testkämpfe im Tab Optionen mit frei wählbaren Teams, Arenen und Begegnungsarten; ohne Belohnung. | FEST |
-| **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 120 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Kampf. | FEST (Kurve, Lore offen) |
+| **Kernschmelze** | **Meltdown** | Früher „Virusschaden“. Ab 120 s steigender absoluter Schaden auf SP und Leben gleichzeitig (je in % des eigenen Maximums); beendet jeden Schiffskampf. Seit 14.12.2026 **nur im Schiffskampf**; Rudel- und Wellenkämpfe enden stattdessen per Zeitlimit mit **Rückzug des Rudels**. | FEST (Kurve, Lore offen) |
+| **Rückzug des Rudels** | **Pack Retreat** | Ende eines Rudel- oder Wellenkampfs ohne Kernschmelze nach dem Zeitlimit (240 s, PH): kein Sieg, keine Niederlage, keine Beute; das Rudel bleibt auf der Karte. | FEST (Zeit PH) |
 
 ## Story
 
@@ -171,7 +174,7 @@
 | **Akt** | **Act** | Story-Kapitel; jeder Akt schaltet genau eine neue Mechanik frei (story.md 1). | FEST |
 | **Solaria** | Solaria | Gebiet der Fraktion Solaris, Schauplatz von Akt 1. | ENTWURF |
 | **Urbauplan** | – | Verworfen 7.12.2026 (Idee: der Spieler als Original-ARC). Vorgemerkt in ideen.md. | VERWORFEN |
-| **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Einsatzweise offen (story.md K7). | ENTWURF |
+| **Reparaturkanister** | **Repair Canister** | Eine Reparatur je Einsatz. Nutzer 13.12.2026: **Reparatur-Naniten**: Vorrat für einmal die volle Integrität des Aufgebots je Einsatz; reparieren **nach jedem Kampf automatisch** verletzte ARCs, bis der Vorrat leer ist (ausgefallene ARCs erst im Hangar). | ENTWURF |
 | **Alpha-ARC** | **Alpha** | ARC in einem wilden Rudel mit voller Integrität, ggf. angepasst oder aufgestiegen; das Rudel agiert um ihn herum. Verhältnis zum **Anführer** offen (story.md K9). | ENTWURF |
 | **Rogue** | **Rogue** | Piraten und Söldner mit eigenen, geflickten Mutterschiffen; fangen wilde ARCs mit Netzen. Gegner in Schiffskämpfen. | ENTWURF |
 | **Syndikat** | **Syndicate** | Elite aus verschiedenen Fraktionen, die wilde ARCs für sich nutzt; nicht der Urheber der Verwilderung. | ENTWURF |

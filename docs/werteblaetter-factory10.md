@@ -35,7 +35,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 | **Battleframes** | Integrität, Power, Tempo, Rüstung (Schwerpunkt je Klasse, fester Kern HP/Rüstung ↔ SP/Recovery) | 4.1 |
 | **ARC-Passive** | zweite Passive, nur dieser ARC, mit jeder Waffe [FEST, 9.12.2026] | 5.2 |
 | **Signaturwaffe** | Schaden, Schadensart, Attackspeed, Reichweite, Durchdringung …, **Puls** und **aktive Fähigkeit**, sichtbares **Waffenmodul** | 5.2 |
-| **Waffenvariante** | andere Spielweise, gleicher Anbaupunkt, erkennbar anderes Waffenmodul | 3.2 (später ausarbeiten) |
+| ~~Waffenvariante~~ | **entfällt (Waffenwahl 13.12.2026):** jeder ARC trägt eine feste Waffe; die verworfene steht als „Verworfene Waffe“ im Blatt und dient als Material für Keynodes (Skilltree, Akt 2) | `waffenwahl.md` |
 
 ## Optik: Körper und Waffenmodul [ENTWURF]
 
@@ -48,13 +48,13 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 
 | Name | Typ | Klasse | Signaturwaffe | Art | Puls | Aktive Fähigkeit |
 |---|---|---|---|---|---|---|
-| **Molok** | Bulwark | Frontliner | Stanzhammer (Variante: Abrissbirne) | kinetisch | Combatpuls | Stanzschlag (Einzelziel + Stoß; Variante: Rundum + Provokation) |
-| **Kingx** | Berserker | Frontliner | Trennschleifer (Variante: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (Variante: Rundumschlag mit Verwundbar) |
-| **Kaliber** | Sniper | DPS | Bolzengewehr (Variante: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
-| **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (Variante: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
-| **Trombus** | Sustainer | Support | Photonenpistole (Variante: Phasenschweißer) | Energie | Timepuls 10 s | Abdichten (großer Schild, Einzelziel; Variante: Funkenschirm, kleiner Schild im Umkreis + Lauftempo) |
-| **Rotor** | Enhancer | Support | Schwungrad (Variante: Klingenrad), Nahkampf | kinetisch | Attackpuls 6 | Zentrifugalschlag (Verwundbar; Variante: Verwundumschlag, Rundumdrehung mit Leakage) |
-| **Saboto** | Suppressor | Support | Sperrnieter (Variante: Störsender) | kinetisch | Attackpuls 5 (Variante Timepuls 8 s) | Lockout (Reparaturblockade + Verwundbar; Variante: Funkstille, Fläche) |
+| **Molok** | Bulwark | Frontliner | Stanzhammer (verworfen: Abrissbirne) | kinetisch | Combatpuls | Stanzschlag (Einzelziel + Stoß; Variante: Rundum + Provokation) |
+| **Kingx** | Berserker | Frontliner | Trennschleifer (verworfen: Poliermaschine) | kinetisch | Attackpuls 3 | Drehangriff (verworfen: Rundumschlag mit Verwundbar) |
+| **Kaliber** | Sniper | DPS | Bolzengewehr (verworfen: Repetiergewehr) | kinetisch | Attackpuls 4 (Variante 6) | Präzisionsschuss (nächster Angriff = Volltreffer; Variante: je ein Schuss auf jedes Ziel in Reichweite) |
+| **Hysterio** | Lancer | DPS | Schneidlaser (Feuer) (verworfen: Plasmabrenner) | Energie | Timepuls 8 s | Dauerschnitt (Strahl durch alle bis zum Arenarand; Variante: Brennfächer im Kegel) |
+| **Trombus** | Sustainer | Support | Photonenpistole (verworfen: Phasenschweißer) | Energie | Timepuls 10 s | Abdichten (großer Schild, Einzelziel; Variante: Funkenschirm, kleiner Schild im Umkreis + Lauftempo) |
+| **Rotor** | Enhancer | Support | Schwungrad (verworfen: Klingenrad), Nahkampf | kinetisch | Attackpuls 6 | Zentrifugalschlag (Verwundbar; Variante: Verwundumschlag, Rundumdrehung mit Leakage) |
+| **Saboto** | Suppressor | Support | Sperrnieter (verworfen: Störsender) | kinetisch | Attackpuls 5 (Variante Timepuls 8 s) | Lockout (Reparaturblockade + Verwundbar; Variante: Funkstille, Fläche) |
 
 ---
 
@@ -78,7 +78,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - kinetisch · Schlag · Reichweite 1 · Attackspeed 40 · 25 Schaden (= 10/s)
 - Puls: **Combatpuls** (eigener Treffer +10, erlittener Treffer +5, Auslösen bei 100)
 - Fähigkeit **Stanzschlag** [FEST, 9.12.2026]: Einzelschlag auf das Ziel, **kein Flächenschaden, keine Provokation**; Schaden „für einen Tank genug“ und stößt das Ziel **1–1,5 Felder** von Molok weg (Push; Weite und Schaden Platzhalter). Quelle für Kingx' Anspringen.
-- **Waffenvariante [FEST, 9.12.2026; „Abrissbirne“]:** Fähigkeit mit **Schaden rundum + Provokation** (der bisherige Stanzschlag wandert hierher). Wahl: **Stoßen** (Stanzhammer, Kombi mit Kingx) **oder Provozieren** (Variante, klassischer Tank).
+- **Verworfene Waffe „Abrissbirne“ [FEST, 9.12.2026]:** Fähigkeit mit **Schaden rundum + Provokation** (der bisherige Stanzschlag wandert hierher). Wahl: **Stoßen** (Stanzhammer, Kombi mit Kingx) **oder Provozieren** (Variante, klassischer Tank).
 - **ARC-Passive Lastverteilung [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Je Stapel Verhärtung erhalten Molok und der **nächste Verbündete in bis zu 3 Feldern** zusätzlichen **kinetischen Schaden**, sodass die maximalen Stapel (15 × 3 % = 45 %) **+25 %** ergeben (≈ +1,67 % je Stapel). Gilt für **jeden kinetischen Schaden**, aus Angriffen und Fähigkeiten. Wächst und zerfällt mit der Verhärtung.
 - Modul: Hammerkopf am Arm.
 
@@ -141,7 +141,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - Puls: **Attackpuls 4**
 - Fähigkeit **Präzisionsschuss:** Der nächste normale Angriff ist ein Volltreffer. Zusammen mit der Passive: zweiter Volltreffer auf dasselbe Ziel bzw. doppelter Volltreffer (+200 %) beim ersten Schuss auf ein neues Ziel.
 - Modul: langes Gewehr, ein Schuss, Mündungsfeuer und Knall.
-- **Waffenvariante „Repetiergewehr“ [FEST, 9.12.2026, Nutzer; ersetzt den Blaster]:** kinetisch, **mehr Attackspeed** (weniger Schaden je Schuss). Puls: **Attackpuls 6**. Fähigkeit **Streufeuer**: je **ein Schuss schnell hintereinander auf jedes verschiedene Ziel in Reichweite**; die Zielerfassung macht jeden Schuss auf ein anderes als das aktuelle Ziel zum **Volltreffer**, danach bleibt das Ziel unverändert. Belohnt eine Aufstellung, die viele Gegner in Reichweite bringt.
+- **Verworfene Waffe „Repetiergewehr“ [FEST, 9.12.2026, Nutzer; ersetzt den Blaster]:** kinetisch, **mehr Attackspeed** (weniger Schaden je Schuss). Puls: **Attackpuls 6**. Fähigkeit **Streufeuer**: je **ein Schuss schnell hintereinander auf jedes verschiedene Ziel in Reichweite**; die Zielerfassung macht jeden Schuss auf ein anderes als das aktuelle Ziel zum **Volltreffer**, danach bleibt das Ziel unverändert. Belohnt eine Aufstellung, die viele Gegner in Reichweite bringt.
 - **ARC-Passive „Heckenschütze“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Je **2 s ohne Bewegung** ein Stapel, **max. 3**. Je Stapel **+10 % kinetischer Schaden** und **+10 Attackspeed** (fest). Jede Bewegung, auch **Verschieben durch Gegner**, löscht **alle** Stapel.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Kaliber“) – kniet beim Zielen (ohne Stützbein, 6.12.2026), Kopfsensor zeichnet die Ziellinie, langes Bolzengewehr als Zweihandmodul (IK-Arme); Präzisionsschuss lädt 0,9 s. Die Variante Repetiergewehr kommt später als eigenes Modul an denselben Anbaupunkt.
 
@@ -170,7 +170,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - Puls: **Timepuls 8 s**
 - Fähigkeit **Dauerschnitt:** 3 s Dauerstrahl in einer Linie, **[FEST, 9.12.2026]** geht **durch alle Gegner** und reicht **bis zum Arenarand** („gigantisch“; Normalangriff bleibt bei Reichweite 5), alle 0,5 s 40 Schaden je Gegner (240 je Ziel); jeder Tick legt Feuer-Belastung an. Zusammen ca. 45/s gegen ein Ziel, mehr gegen Gruppen.
 - **ARC-Passive „Aufschneiden“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Tick seiner Fähigkeit legt einen Stapel **Korrosion** an (−5 Rüstung je Stapel, gilt für alle Angreifer; bei Rüstung 0 Gebrochen). Korrosion ist an keinen Typ gebunden. Macht die Energie-Ausnahme zum Türöffner für das kinetische Factory-10-Squad.
-- **Waffenvariante „Plasmabrenner“ [FEST, 9.12.2026]:** **Kegel** statt Linie, Reichweite begrenzt (ca. 3 Felder, Platzhalter), breiter; Fähigkeit **Brennfächer** (breiter, schwenkender Schnitt über den Kegel). Antwort auf verteilte Aufstellungen; steht näher an der Front.
+- **Verworfene Waffe „Plasmabrenner“ [FEST, 9.12.2026]:** **Kegel** statt Linie, Reichweite begrenzt (ca. 3 Felder, Platzhalter), breiter; Fähigkeit **Brennfächer** (breiter, schwenkender Schnitt über den Kegel). Antwort auf verteilte Aufstellungen; steht näher an der Front.
 - Modul: Laserkopf auf der Schulter. Optik **[FEST, 6.12.2026]:** Normalangriff als **Energiekugel** (lädt 0,4 s an der Linse, fliegt dann schnell zum Ziel; keine Bodenlinie mehr). Dauerschnitt als **dicker Dauerstrahl in Orange** statt Rot.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Hysterio“) – hoch und schmal, Kühlrippen am Rücken, Schneidlaser als Schultermodul; Dauerschnitt als Dauerstrahl. *(6.12.2026: Bodenlinie und dünner Normalstrahl ersetzt durch Energiekugel, siehe Modul.)*
 
@@ -199,7 +199,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - Puls: **Timepuls 10 s**
 - Fähigkeit **Abdichten [FEST, 10.12.2026]:** **großer Schild auf ein einzelnes Ziel**: Der Verbündete mit der **geringsten Integrität** in % (auch Trombus selbst) erhält **180 Schildgabe** und **4 s lang +20 Shieldgate** (Shieldgate bleibt, 10.12.2026).
 - **ARC-Passive „Schild nach Bedarf“ [FEST, 10.12.2026, Nutzer; Werte Platzhalter]:** Alle Schildgaben von Trombus (Heilschüsse und Fähigkeiten, beide Waffen) werden stärker, wenn die **Integrität** des Ziels (Leben + Schild zusammen in %, bestätigt 10.12.2026) **unter 50 %** liegt: linear bis **+50 %** bei 0 % Integrität (Platzhalter). Darüber normal.
-- **Waffenvariante „Phasenschweißer“ [FEST, 10.12.2026]:** Energie, Flächen-Schildwaffe; Fähigkeit **Funkenschirm** (Name FEST, 10.12.2026): **kleiner Schild auf alle Verbündeten um ihn herum** und **4 s mehr Lauftempo**. Werte (Schildmenge, Radius, Tempo-Bonus, Trombus selbst eingeschlossen?) offen. Wahl: ein Ziel retten ↔ Gruppe schützen und umpositionieren.
+- **Verworfene Waffe „Phasenschweißer“ [FEST, 10.12.2026]:** Energie, Flächen-Schildwaffe; Fähigkeit **Funkenschirm** (Name FEST, 10.12.2026): **kleiner Schild auf alle Verbündeten um ihn herum** und **4 s mehr Lauftempo**. Werte (Schildmenge, Radius, Tempo-Bonus, Trombus selbst eingeschlossen?) offen. Wahl: ein Ziel retten ↔ Gruppe schützen und umpositionieren.
 - Modul: kurze, klobige Pistole.
 - Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Trombus“) – kompakt, Schildprojektor als Rückentank (5-s-Takt als Leuchten), Nietpistole als Einhandmodul; Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle.
 
@@ -228,7 +228,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - Puls: **Attackpuls 6**
 - Fähigkeit **Zentrifugalschlag:** **schlägt einmal zu** und legt **1 Stapel Verwundbar** an.
 
-**Waffenvariante „Klingenrad“ [FEST, 10.12.2026, Nutzer]**
+**Verworfene Waffe „Klingenrad“ [FEST, 10.12.2026, Nutzer]**
 - **kinetisch · Nahkampf**
 - Puls: **Attackpuls 6**
 - Fähigkeit **Verwundumschlag** (Wortspiel aus „rundum“ und „verwunden“): **dreht das Klingenrad einmal um sich herum**, trifft alle Gegner im Umkreis und legt bei jedem **einmal Leakage** an.
@@ -251,7 +251,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 **Signaturwaffe „Sperrnieter“** – kinetisch · Reichweite 3 · **Attackpuls 5**
 - Fähigkeit **Lockout:** Einzelziel, **Reparaturblockade** + **1 Stapel Verwundbar**.
 
-**Waffenvariante „Störsender“** – kinetisch · **Timepuls 8 s**
+**Verworfene Waffe „Störsender“** – kinetisch · **Timepuls 8 s**
 - Fähigkeit **Funkstille:** Fläche Radius 2, **kürzere Reparaturblockade** auf alle Gegner darin.
 
 Puls, Fähigkeitsname, Verhalten, Grundwerte und Kurzschluss-Wert entschieden (11.12.2026, Nutzer). Offen: Schadens- und Dauerwerte (Excel, Nutzer).

@@ -101,14 +101,33 @@ export interface Placement {
   /** Hexfeld der Aufstellung: Spalte (ungerade Reihen eine weniger), Reihe 0 = vorn. */
   col: number;
   row: number;
-  /** Leben zu Kampfbeginn in Promille des Maximums (Verschleiß, Abnutzung im Einsatz). Standard 1000. */
+  /** Leben zu Kampfbeginn in Promille des Maximums (Abnutzung im Einsatz). Standard 1000. */
   hpPm?: number;
+  /** Verschleiß (13.12.2026): −x ‰ maximale Integrität und −x ‰ Schaden. Standard 0. */
+  wearPm?: number;
+  /** Freie Position (Milli-Felder), ersetzt col/row (freies Setzen, Rudel-Aufstellungen). */
+  x?: number;
+  y?: number;
+  /** Wellenkampf: Welle dieser Einheit (0 = von Anfang an; 1, 2 … kommen nacheinander). */
+  wave?: number;
 }
 
 export type OperatorInput = { ms: number; kind: 'rebond' };
 
 /** Rebond-Impuls (3.2): Schwelle der Integrität in Promille (Platzhalter, Doc: 20–30 %). */
 export const REBOND_THRESHOLD_PM = 300;
+/**
+ * Kapsel-Fang (Nutzer 14.12.2026): Gesamtchance P = Grund + Anteil fehlendes Leben unter der Schwelle (L: 0 bei 30 %,
+ * 1 bei 0 % Integrität) + Anteil Kampfstatus (K: eigene verbleibende Integrität / beider Seiten). PH-Werte in ‰.
+ */
+export const CAPSULE_BASE_PM = 200;
+export const CAPSULE_LIFE_PM = 500;
+export const CAPSULE_STATUS_PM = 300;
+/** Drei Ruckler, je dieser Abstand (ms); jeder würfelt die Kubikwurzel von P, damit P ehrlich bleibt. */
+export const CAPSULE_SHAKES = 3;
+export const CAPSULE_SHAKE_MS = 600;
+/** Nach dem Aufplatzen: kurze Erholung/Befreiung, dann kämpft der ARC weiter (PH). */
+export const CAPSULE_RECOVER_MS = 700;
 
 export interface BattleSetup {
   seed: number;
@@ -127,6 +146,13 @@ export interface BattleSetup {
   ai?: AiMode;
   /** Nur Simulator: Schaden skalieren (‰, 1000 = normal), um kürzere Kämpfe anzusehen. */
   damagePm?: number;
+  /** Wellenkampf: Pause zwischen zwei Wellen (ms); in der Pause steht die Simulation (auch der Timepuls). */
+  waveBreakMs?: number;
+  /**
+   * Kernschmelze an (Standard) oder aus. Nutzer 14.12.2026: nur noch im Schiffskampf; Rudel- und Wellenkämpfe
+   * laufen ohne. Dann endet ein festgefahrener Kampf nach PACK_TIME_LIMIT_MS mit 'retreat' (Rudel zieht sich zurück).
+   */
+  meltdown?: boolean;
   sides: [Placement[], Placement[]];
 }
 
@@ -170,8 +196,12 @@ export interface Unit {
   hp: number;
   sp: number;
   alive: boolean;
-  /** Vom Rebond-Impuls abgeschaltet (gilt als ausgeschaltet, kann gefangen werden). */
+  /** Kapsel-Fang gelungen: die Kapsel ist mit dem ARC vom Feld geflogen (gefangen). */
   shutDown: boolean;
+  /** Wellenkampf: Welle, auf die diese Einheit noch wartet (0 = auf dem Feld bzw. keine Welle). */
+  reserveWave: number;
+  /** Steckt gerade in einer Fangkapsel (vom Feld genommen, bis zum Ergebnis). */
+  capsule: { resolveMs: number; success: boolean } | null;
   targetId: number | null;
   attackProgress: number;
   windup: { endMs: number; targetId: number; heal: boolean } | null;
@@ -238,6 +268,10 @@ export interface Unit {
   bindPartnerId: number | null;
   /** Anspringen: Sprung auf einen verschobenen Gegner (Ziel und Ende). */
   pounce: { targetId: number; untilMs: number } | null;
+  /** Stun (Drohnen-Schützer): bis dahin keine Bewegung, kein Angriff, kein Puls. */
+  stunUntilMs: number;
+  /** Schaden in Promille (Verschleiß). */
+  dmgPm: number;
   /** Heckenschütze: seit wann der ARC nicht bewegt wurde. */
   stillSinceMs: number;
   /** Drehangriff: Serie je Ziel. */
@@ -264,6 +298,12 @@ export type BattleEvent =
   | { t: 'ability'; ms: number; unitId: number; kind: string }
   | { t: 'death'; ms: number; unitId: number }
   | { t: 'rebond'; ms: number; shutDownIds: number[] }
+  /** Kapsel um einen ARC: shakes = bestandene Ruckler; success = fliegt weg, sonst platzt sie bei resolveMs auf. */
+  | { t: 'capsule'; ms: number; unitId: number; chancePm: number; shakes: number; success: boolean; resolveMs: number }
+  | { t: 'capsuleEnd'; ms: number; unitId: number; success: boolean }
+  /** Wellenkampf: Pause beginnt (nächste Welle nach pauseMs) bzw. Welle index (0-basiert) betritt das Feld. */
+  | { t: 'waveBreak'; ms: number; next: number; total: number; pauseMs: number }
+  | { t: 'wave'; ms: number; index: number; total: number }
   | { t: 'redirect'; ms: number; fromId: number; toId: number; amount: number }
   | { t: 'chain'; ms: number; attackerId: number; targetIds: number[] }
   | { t: 'bolt'; ms: number; ownerId: number; targetIds: number[] }
@@ -346,7 +386,8 @@ interface Bud {
   atMs: number;
 }
 
-export type Outcome = 'victory' | 'defeat';
+/** 'retreat': Kampf ohne Kernschmelze lief ins Zeitlimit, das Rudel zieht sich zurück (kein Sieg, keine Niederlage). */
+export type Outcome = 'victory' | 'defeat' | 'retreat';
 
 export interface Battle {
   ms: number;
@@ -364,6 +405,16 @@ export interface Battle {
   arena: ArenaDef;
   ai: AiMode;
   damagePm: number;
+  /** Wellenkampf: laufende Welle (0 = erste), Zahl der Wellen, Restpause (ms; > 0 = Pause, Simulation steht). */
+  wave: number;
+  waves: number;
+  pauseLeftMs: number;
+  waveBreakMs: number;
+  /** Abstand Kampfbeginn → Kernschmelze; startet je Welle neu. */
+  meltdownDelayMs: number;
+  /** Kernschmelze aktiv? Ohne: Zeitlimit bis limitAtMs (startet je Welle neu), dann 'retreat'. */
+  meltdown: boolean;
+  limitAtMs: number;
 }
 
 // ---------- Hilfen ----------
@@ -507,7 +558,7 @@ function shortCircuitPm(b: Battle, u: Unit, now: number): number {
  */
 function addPulse(b: Battle, u: Unit, amount: number, now: number): void {
   if (!u.alive || u.abilityReady || amount <= 0) return;
-  if (now < u.abilityAnimUntilMs || u.channel || now < u.pulseHoldUntilMs) return;
+  if (now < u.abilityAnimUntilMs || u.channel || now < u.pulseHoldUntilMs || now < u.stunUntilMs) return;
   const slow = shortCircuitPm(b, u, now);
   const add = slow > 0 ? Math.trunc((amount * (1000 - slow)) / 1000) : amount;
   u.pulse += add;
@@ -600,10 +651,11 @@ export function createBattle(setup: BattleSetup): Battle {
   for (const side of [0, 1] as const) {
     const n = setup.sides[side].length;
     for (const [i, p] of setup.sides[side].entries()) {
-      const stats = p.arc.stats;
+      const wear = Math.max(0, Math.min(900, p.wearPm ?? 0));
+      const stats = wear ? { ...p.arc.stats, integrity: Math.trunc((p.arc.stats.integrity * (1000 - wear)) / 1000) } : p.arc.stats;
       const maxSp = Math.trunc((stats.integrity * stats.spShare) / 1000);
       const maxHp = stats.integrity - maxSp;
-      const raw = slotPos(arena, side, p.col, p.row, { i, n });
+      const raw = p.x !== undefined && p.y !== undefined ? { x: p.x, y: p.y } : slotPos(arena, side, p.col, p.row, { i, n });
       const pos = contain(arena, raw.x, raw.y, p.arc.type.radius);
       const slot = p.weapon ?? 'signature';
       const w = p.arc.weapons[slot];
@@ -624,8 +676,10 @@ export function createBattle(setup: BattleSetup): Battle {
         maxSp,
         hp: Math.max(1000, Math.trunc((maxHp * 1000 * Math.min(1000, p.hpPm ?? 1000)) / 1000)),
         sp: maxSp * 1000,
-        alive: true,
+        alive: !(p.wave && p.wave > 0), // spätere Wellen warten außerhalb
         shutDown: false,
+        capsule: null,
+        reserveWave: p.wave ?? 0,
         targetId: null,
         attackProgress: 0,
         windup: null,
@@ -674,6 +728,8 @@ export function createBattle(setup: BattleSetup): Battle {
         heatStartMs: 0,
         bindPartnerId: null,
         pounce: null,
+        stunUntilMs: 0,
+        dmgPm: 1000 - wear,
         stillSinceMs: 0,
         series: new Map(),
         lastRepairedMs: -1,
@@ -693,7 +749,7 @@ export function createBattle(setup: BattleSetup): Battle {
     let best: Unit | null = null;
     let bestKey: number[] | null = null;
     for (const a of units) {
-      if (a.side !== w.side || a.id === w.id) continue;
+      if (a.side !== w.side || a.id === w.id || a.reserveWave > 0) continue;
       const front = w.side === 0 ? -a.y : a.y;
       const key = [Math.trunc(dist(a.x, a.y, w.x, w.y)), front, a.id];
       if (!bestKey || lexLess(key, bestKey)) {
@@ -714,16 +770,76 @@ export function createBattle(setup: BattleSetup): Battle {
     outcome: null,
     wild: setup.wild ?? false,
     inputs: [...(setup.inputs ?? [])].sort((p, q) => p.ms - q.ms),
-    meltdownStartMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
+    meltdownStartMs: setup.meltdown === false ? NO_MELTDOWN_MS : (setup.meltdownStartMs ?? MELTDOWN_START_MS),
     arena,
     ai: setup.ai ?? 'classic',
     damagePm: setup.damagePm ?? 1000,
+    wave: 0,
+    waves: 1 + Math.max(0, ...units.map((u) => u.reserveWave)),
+    pauseLeftMs: 0,
+    waveBreakMs: setup.waveBreakMs ?? WAVE_BREAK_MS,
+    meltdownDelayMs: setup.meltdownStartMs ?? MELTDOWN_START_MS,
+    meltdown: setup.meltdown !== false,
+    limitAtMs: setup.meltdown === false ? PACK_TIME_LIMIT_MS : NO_MELTDOWN_MS,
   };
 }
 
-/** Kann der Rebond-Impuls in diesem Kampf noch ausgelöst werden? */
-export function canRebond(b: Battle): boolean {
+/** Kein Beginn: Kernschmelze bzw. Zeitlimit tritt nie ein. */
+const NO_MELTDOWN_MS = Number.MAX_SAFE_INTEGER;
+/** Rudel- und Wellenkampf ohne Kernschmelze: nach so vielen ms (je Welle) zieht sich das Rudel zurück (PH, Nutzer 14.12.2026). */
+export const PACK_TIME_LIMIT_MS = 240_000;
+
+/** Wellenkampf: Pause zwischen den Wellen (PH, Nutzer 14.12.2026: ja, Timepuls läuft in der Pause nicht). */
+export const WAVE_BREAK_MS = 4000;
+
+/** Nächste Welle aufs Feld: ihre Einheiten werden lebendig; die Kernschmelze startet neu. */
+function startNextWave(b: Battle): void {
+  const next = Math.min(...b.units.filter((u) => u.reserveWave > 0).map((u) => u.reserveWave));
+  if (!Number.isFinite(next)) return;
+  for (const u of b.units) {
+    if (u.reserveWave !== next) continue;
+    u.reserveWave = 0;
+    u.alive = true;
+  }
+  b.wave = next;
+  if (b.meltdown) b.meltdownStartMs = b.ms + b.meltdownDelayMs;
+  else b.limitAtMs = b.ms + PACK_TIME_LIMIT_MS;
+  b.events.push({ t: 'wave', ms: b.ms, index: next, total: b.waves });
+}
+
+/** Wilder ARC (keine Drohne) unter der Rebond-Schwelle: kann in eine Kapsel gepackt werden. */
+export function catchable(u: Unit): boolean {
+  return u.alive && u.side === 1 && !u.def.drone && (u.hp + u.sp) * 1000 <= (u.maxHp + u.maxSp) * 1000 * REBOND_THRESHOLD_PM;
+}
+
+/** Ist der Rebond-Impuls in diesem Kampf noch verfügbar (unabhängig vom Ziel)? */
+export function rebondAvailable(b: Battle): boolean {
   return b.wild && !b.outcome && !b.inputs.some((i) => i.kind === 'rebond');
+}
+
+/**
+ * Gesamtchance des Kapsel-Fangs für einen wilden ARC (‰): je weniger Integrität unter der Schwelle und je besser
+ * der Kampfstatus (eigene verbleibende Integrität im Verhältnis zu beiden Seiten, Drohnen eingerechnet), desto höher.
+ */
+export function catchChancePm(b: Battle, u: Unit): number {
+  const integ = (x: Unit) => Math.max(0, x.hp) + Math.max(0, x.sp);
+  const maxI = (u.maxHp + u.maxSp) * 1000;
+  const pm = Math.min(1000, Math.trunc((integ(u) * 1000) / Math.max(1, maxI)));
+  const life = Math.max(0, Math.min(1000, Math.trunc(((REBOND_THRESHOLD_PM - pm) * 1000) / REBOND_THRESHOLD_PM)));
+  let own = 0;
+  let all = 0;
+  for (const x of b.units) {
+    if (!x.alive) continue;
+    all += integ(x);
+    if (x.side === 0) own += integ(x);
+  }
+  const status = all > 0 ? Math.trunc((own * 1000) / all) : 0;
+  return Math.min(1000, CAPSULE_BASE_PM + Math.trunc((CAPSULE_LIFE_PM * life) / 1000) + Math.trunc((CAPSULE_STATUS_PM * status) / 1000));
+}
+
+/** Kann der Rebond-Impuls jetzt ausgelöst werden? Nur mit mindestens einem ARC unter der Schwelle (Kapsel-Fang). */
+export function canRebond(b: Battle): boolean {
+  return rebondAvailable(b) && b.units.some(catchable);
 }
 
 /** Operator löst den Rebond-Impuls aus; wirkt zu Beginn des nächsten Schritts. */
@@ -737,19 +853,42 @@ function applyInputs(b: Battle, now: number): void {
   for (const inp of b.inputs) {
     if (inp.ms !== now || inp.kind !== 'rebond' || !b.wild) continue;
     const ids: number[] = [];
-    for (const u of b.units) {
-      if (!u.alive || u.side !== 1) continue;
-      const integrity = (u.maxHp + u.maxSp) * 1000;
-      if ((u.hp + u.sp) * 1000 <= integrity * REBOND_THRESHOLD_PM) {
-        u.alive = false;
-        u.shutDown = true;
-        u.windup = null;
-        u.channel = null;
-        u.burst = null;
-        ids.push(u.id);
-      }
+    // Chancen vor dem Einpacken bestimmen (Kampfstatus mit allen Einheiten)
+    const targets = b.units.filter(catchable).map((u) => ({ u, chancePm: catchChancePm(b, u) }));
+    for (const { u, chancePm } of targets) {
+      // Kapsel-Fang: drei Ruckler, jeder mit der Kubikwurzel der Gesamtchance (Drohnen sind nicht fangbar)
+      const perShake = Math.round(Math.cbrt(chancePm / 1000) * 1000);
+      let shakes = 0;
+      while (shakes < CAPSULE_SHAKES && b.rng.int(1000) < perShake) shakes++;
+      const success = shakes === CAPSULE_SHAKES;
+      const resolveMs = now + CAPSULE_SHAKE_MS * (success ? CAPSULE_SHAKES : shakes + 1);
+      u.alive = false; // in der Kapsel: vom Feld genommen
+      u.capsule = { resolveMs, success };
+      u.windup = null;
+      u.channel = null;
+      u.burst = null;
+      ids.push(u.id);
+      b.events.push({ t: 'capsule', ms: now, unitId: u.id, chancePm, shakes, success, resolveMs });
     }
     b.events.push({ t: 'rebond', ms: now, shutDownIds: ids });
+  }
+  resolveCapsules(b, now, false);
+}
+
+/** Kapseln auflösen: gelungen → gefangen (vom Feld); misslungen → ARC kommt nach kurzer Erholung zurück. */
+function resolveCapsules(b: Battle, now: number, force: boolean): void {
+  for (const u of b.units) {
+    const c = u.capsule;
+    if (!c || (!force && now < c.resolveMs)) continue;
+    u.capsule = null;
+    if (c.success) u.shutDown = true;
+    else {
+      u.alive = true;
+      u.stunUntilMs = Math.max(u.stunUntilMs, now + CAPSULE_RECOVER_MS);
+      u.targetId = null;
+      u.attackProgress = 0;
+    }
+    b.events.push({ t: 'capsuleEnd', ms: now, unitId: u.id, success: c.success });
   }
 }
 
@@ -823,6 +962,15 @@ function lexLess(a: number[], b: number[]): boolean {
 
 export function step(b: Battle): void {
   if (b.outcome) return;
+  // Wellenpause: die Simulation steht (kein Timepuls, keine Abläufe), nur die Pause läuft ab
+  if (b.pauseLeftMs > 0) {
+    b.pauseLeftMs -= TICK_MS;
+    if (b.pauseLeftMs <= 0) {
+      b.pauseLeftMs = 0;
+      startNextWave(b);
+    }
+    return;
+  }
   const now = b.ms;
   const hits: Hit[] = [];
   displacedQueue.length = 0;
@@ -842,10 +990,20 @@ export function step(b: Battle): void {
 
   b.ms += TICK_MS;
   const alive0 = b.units.some((u) => u.alive && u.side === 0);
-  const alive1 = b.units.some((u) => u.alive && u.side === 1);
-  if (!alive1 && alive0) b.outcome = 'victory';
+  // ARC in einer ruckelnden Kapsel zählt noch (er kann aufplatzen und weiterkämpfen)
+  const alive1 = b.units.some((u) => (u.alive || u.capsule) && u.side === 1);
+  const reserve = b.units.some((u) => u.reserveWave > 0 && u.side === 1);
+  if (!alive1 && alive0 && reserve) {
+    // Welle geschlagen: Pause, dann kommt die nächste
+    b.pauseLeftMs = b.waveBreakMs;
+    b.events.push({ t: 'waveBreak', ms: b.ms, next: b.wave + 1, total: b.waves, pauseMs: b.waveBreakMs });
+    if (b.waveBreakMs <= 0) startNextWave(b);
+  } else if (!alive1 && alive0) b.outcome = 'victory';
   else if (!alive0) b.outcome = 'defeat'; // Gleichstand zählt gegen den Spieler
-  else if (b.ms >= b.meltdownStartMs + TIME_LIMIT_AFTER_MELTDOWN_MS) b.outcome = 'defeat';
+  else if (b.meltdown && b.ms >= b.meltdownStartMs + TIME_LIMIT_AFTER_MELTDOWN_MS) b.outcome = 'defeat';
+  else if (!b.meltdown && b.ms >= b.limitAtMs) b.outcome = 'retreat';
+  // Kampf vorbei, Kapsel ruckelt noch: Ergebnis steht schon fest (Würfe beim Auslösen)
+  if (b.outcome) resolveCapsules(b, b.ms, true);
 }
 
 export function runToEnd(b: Battle): Outcome {
@@ -916,7 +1074,7 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
   }
   const moves: { u: Unit; dx: number; dy: number }[] = [];
   for (const u of b.units) {
-    if (!u.alive || u.windup || u.channel || u.burst || now < u.abilityAnimUntilMs) continue;
+    if (!u.alive || u.windup || u.channel || u.burst || now < u.abilityAnimUntilMs || now < u.stunUntilMs) continue;
     const goal = moveGoal(b, u);
     if (!goal) continue;
     const d = dist(u.x, u.y, goal.x, goal.y);
@@ -1292,6 +1450,7 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
   for (const u of b.units) {
     if (!u.alive) continue;
     const w = u.weapon;
+    if (now < u.stunUntilMs) continue; // Stun: kein Angriff, kein Puls
 
     // Timepuls läuft unabhängig vom Attackspeed und erst nach dem Ende der Fähigkeit (5.3)
     if (w.pulse.kind === 'time') addPulse(b, u, TICK_MS, now);
@@ -1306,7 +1465,7 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
         }
         const a = w.ability;
         if (a.kind === 'beam') {
-          const range = a.toArenaEdge ? 100_000 : w.range;
+          const range = a.length;
           lineHits(b, u, u.channel.dirX, u.channel.dirY, range, a.width, a.damage, false, 0, hits, cutOpenFx(u));
           u.channel.nextTickMs += a.tickMs;
         } else if (a.kind === 'fanBeam') {
@@ -1544,6 +1703,23 @@ function tryCastAbility(b: Battle, u: Unit, now: number, hits: Hit[]): boolean {
         if (given > 0) b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: al.id, amount: given });
         addBuff(al, 'spark', 'moveSpeed', scaledByPower(u, a.moveSpeedPm), now + a.durationMs);
       }
+      return true;
+    }
+    case 'stunStrike': {
+      const t = abilityTarget(b, u, now);
+      if (!t) return false;
+      hits.push(mk(t, a.damage));
+      deferred.push(() => {
+        if (!t.alive) return;
+        stagger(b, now, t);
+        t.stunUntilMs = Math.max(t.stunUntilMs, now + a.stunMs);
+      });
+      return true;
+    }
+    case 'selfShield': {
+      const given = giveShield(u, a.amount, now);
+      u.shieldGiven += given;
+      b.events.push({ t: 'shield', ms: now, sourceId: u.id, targetId: u.id, amount: given });
       return true;
     }
     case 'strikeVulnerable': {
@@ -2109,8 +2285,9 @@ function applyHits(b: Battle, now: number, hits: Hit[]): Map<number, number> {
     if (!d || h.damage <= 0) return;
     const pow = powerOf(h.attacker);
     // 1. Rohschaden in Milli: Schaden × Power(‰) × (1 + Verstärkungen)
-    let raw = Math.trunc((h.damage * pow * (1000 + boosts[i]! + h.perfectPm)) / 1000);
-    let rawNp = Math.trunc((h.damage * pow * (1000 + boosts[i]!)) / 1000);
+    const dm = h.attacker.dmgPm;
+    let raw = Math.trunc((Math.trunc((h.damage * dm) / 1000) * pow * (1000 + boosts[i]! + h.perfectPm)) / 1000);
+    let rawNp = Math.trunc((Math.trunc((h.damage * dm) / 1000) * pow * (1000 + boosts[i]!)) / 1000);
     if (b.damagePm !== 1000) {
       raw = Math.trunc((raw * b.damagePm) / 1000);
       rawNp = Math.trunc((rawNp * b.damagePm) / 1000);

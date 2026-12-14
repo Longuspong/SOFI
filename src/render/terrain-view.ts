@@ -8,6 +8,7 @@ import { hex } from '../design/palette';
 import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SHIP_SPEED, SIGHT, type ArealMap, type TerrainNode } from '../meta/world';
 import { buildAreal, type ArealModel } from './areal3d/areal.js';
 import { arcById } from '../data/index';
+import { droneId } from '../data/drones';
 import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
 import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
 import { KIEL_STATE } from './ship-preview';
@@ -297,17 +298,21 @@ export class TerrainView {
     const members: Member[] = [];
     if (n.kind === 'pack') {
       // Natürliche Gruppe: Wächter stehen Schulter an Schulter quer zum Weg, umherstreifende Rudel lose verteilt
-      const cnt = n.members.length;
+      // ARCs zuerst, dann ihre Drohnen (kleiner, Fraktion des begleiteten ARCs)
+      const ids = [
+        ...n.members.map((m) => m.arcId),
+        ...n.drones.map((d) => droneId(d.kind, arcById(n.members[d.lead]?.arcId ?? n.members[0]!.arcId).faction)),
+      ];
+      const arcCount = n.members.length;
+      const cnt = ids.length;
       // Anführer (erstes Mitglied) steht bei Wächtern in der Mitte der Reihe
       const lead = n.role === 'roam' ? 0 : Math.floor((cnt - 1) / 2);
-      const order = n.members.map((_, i) => i);
+      const order = ids.map((_, i) => i);
       order.splice(0, 1);
       order.splice(lead, 0, 0);
       let leaderY = 2;
       order.forEach((mi, i) => {
-        const m = n.members[mi]!;
-        const def = arcById(m.arcId);
-        const model = buildStaticArc(ARC_MODELS[def.id]!, 'balanced', new THREE.Color(hex('team-enemy')));
+        const model = buildStaticArc(ARC_MODELS[ids[mi]!]!, 'balanced', new THREE.Color(hex('team-enemy')));
         // Starre Modelle: auch die Kantenlinien außerhalb des Bildes ausblenden (sonst zeichnet jedes Rudel immer mit)
         model.traverse((o) => {
           if (o instanceof THREE.Mesh) {
@@ -331,7 +336,7 @@ export class TerrainView {
         const yaw = n.role === 'roam' ? ((i * 1.7 + n.x) % (Math.PI * 2)) : n.heading + ((i * 0.37) % 0.5) - 0.25;
         // Anführer-ARC auf der Karte deutlich größer (Lesbarkeit); die übrigen etwas kleiner
         const isLeader = mi === 0;
-        const sc = isLeader ? (n.alpha ? 2.6 : 2.2) : n.alpha ? 1.2 : 0.95;
+        const sc = isLeader ? (n.alpha ? 2.6 : 2.2) : mi < arcCount ? (n.alpha ? 1.6 : 1.4) : n.alpha ? 0.8 : 0.65;
         model.scale.setScalar(sc);
         if (isLeader) leaderY = 2.2 * sc;
         model.position.set(ox, 0, oz);

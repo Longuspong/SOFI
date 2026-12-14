@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { deserialize, loadSave, newGame, serialize, toggleSquadMember, SAVE_VERSION, START_ARCS } from '../src/meta/state';
-import { addCache, applyFight, buildArc, openCache, receiveBlueprint, setWeapon, unlockVariant, gain } from '../src/meta/economy';
+import { addCache, applyFight, buildArc, openCache, receiveBlueprint, gain } from '../src/meta/economy';
 import { AREALS, arealPool, encounterWeights, placeOf, generateAreal, arealSeed, findPath, buildNav, blockedAt, coreId, CONTACT_REACH, FIGHT_MAX, REVIER, type ArealDef } from '../src/meta/world';
 import { angDist, planIsland, ISLAND_LAYOUTS, PASS_OFFSET } from '../src/meta/island';
 import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../src/meta/mission';
-import { arcById } from '../src/data/index';
+import { arcById, ALL_ARCS } from '../src/data/index';
+import { droneCore, DRONE_CORE } from '../src/data/drones';
 
 describe('Spielstand', () => {
   it('Neues Spiel: 5 Factory-10-ARCs mit Signaturwaffe, Squad voll aufgestellt', () => {
     const s = newGame(1);
     expect(s.arcs.length).toBe(START_ARCS.length);
-    expect(s.arcs.every((a) => a.weapon === 'signature' && !a.variantUnlocked && arcById(a.arcId).faction === 'factory10')).toBe(true);
+    expect(s.arcs.every((a) => arcById(a.arcId).faction === 'factory10')).toBe(true);
     expect(s.squads[0]!.formation.length).toBe(5);
     const cells = new Set(s.squads[0]!.formation.map((f) => `${f.col},${f.row}`));
     expect(cells.size).toBe(5);
@@ -58,8 +59,8 @@ describe('Spielstand', () => {
     const s = deserialize(JSON.stringify(old))!;
     expect(s.version).toBe(SAVE_VERSION);
     expect(s.arcs).toEqual([
-      { uid: 1, arcId: 'f10-molok', weapon: 'signature', variantUnlocked: false },
-      { uid: 3, arcId: 'f10-kingx', weapon: 'signature', variantUnlocked: false },
+      { uid: 1, arcId: 'f10-molok' },
+      { uid: 3, arcId: 'f10-kingx' },
     ]);
     expect(s.squads[0]!.formation.map((f) => f.uid)).toEqual([1, 3]);
     expect(s.mission!.hp).toEqual({ 1: 500 });
@@ -71,7 +72,7 @@ describe('Spielstand', () => {
   it('Squad: Hangar-Grenze', () => {
     const s = newGame(1);
     const sq = s.squads[0]!;
-    s.arcs.push({ uid: 99, arcId: 'sol-chlora', weapon: 'signature', variantUnlocked: false });
+    s.arcs.push({ uid: 99, arcId: 'sol-chlora' });
     expect(toggleSquadMember(s, sq, 99)).toMatch(/Hangar/);
     toggleSquadMember(s, sq, sq.formation[0]!.uid);
     expect(toggleSquadMember(s, sq, 99)).toBeNull();
@@ -96,22 +97,9 @@ describe('Ökonomie', () => {
     expect(buildArc(s, 'sol-chlora')).toBe('Nicht genug Ressourcen');
     gain(s, { scrap: 100, ore: 100, crystals: 100 });
     const arc = buildArc(s, 'sol-chlora');
-    expect(arc).toMatchObject({ arcId: 'sol-chlora', weapon: 'signature', variantUnlocked: false });
+    expect(arc).toEqual({ uid: expect.any(Number), arcId: 'sol-chlora' });
     expect(s.blueprints).toEqual([]);
     expect(s.resources).toEqual({ scrap: 70, ore: 90, parts: 0, crystals: 90 });
-  });
-
-  it('Waffenvariante: erst freischalten, dann frei wählen', () => {
-    const s = newGame(1);
-    const kingx = s.arcs.find((a) => a.arcId === 'f10-kingx')!;
-    expect(setWeapon(s, kingx.uid, 'variant')).toMatch(/nicht freigeschaltet/);
-    expect(unlockVariant(s, kingx.uid)).toBe('Nicht genug Ressourcen');
-    gain(s, { scrap: 20, parts: 8 });
-    expect(unlockVariant(s, kingx.uid)).toBeNull();
-    expect(s.resources.scrap).toBe(0);
-    expect(setWeapon(s, kingx.uid, 'variant')).toBeNull();
-    expect(kingx.weapon).toBe('variant');
-    expect(setWeapon(s, kingx.uid, 'signature')).toBeNull();
   });
 
   it('Deluxe-Cache: garantiert ein sehr seltener Gegenstand, sonst mindestens ungewöhnlich', () => {
@@ -125,13 +113,22 @@ describe('Ökonomie', () => {
     expect(s.caches.length).toBe(0);
   });
 
-  it('Sieg gegen ein Rudel bringt Beute; Pity steigt ohne Fang', () => {
+  it('Sieg gegen ein Rudel bringt Beute; ohne Kapsel kein Fang', () => {
     const s = newGame(1);
     const pack = [{ arcId: 'sol-chlora' }, { arcId: 'sol-bloom' }];
-    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack, shutDown: [] });
+    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack, captured: [] });
     expect(r.loot).toEqual({ scrap: 8, crystals: 4 });
     expect(s.resources.scrap).toBe(8);
-    if (r.catches.length === 0) expect(s.catch.chancePm).toBe(80);
+    expect(r.catches).toHaveLength(0); // Kapsel-Fang: ohne Kapsel kein Fang
+  });
+});
+
+describe('Drohnen-Kerne', () => {
+  it('jeder ARC hat einen eigenen festen Kern aus zwei Arten', () => {
+    for (const a of ALL_ARCS) {
+      expect(DRONE_CORE[a.id], a.id).toBeDefined();
+      expect(new Set(DRONE_CORE[a.id]).size, a.id).toBe(2);
+    }
   });
 });
 
@@ -148,17 +145,27 @@ describe('Welt', () => {
       expect(packs.length).toBe(17); // Pässe 3+2+1, streifende 4+3+3, Kern
       for (const p of packs) {
         if (p.kind !== 'pack') continue;
-        // Größe aus dem Profil des Areals (Gewicht > 0) bzw. Kern-Größe
-        if (p.zone === 3) expect(p.members.length).toBe(def.coreSize);
-        else expect(def.sizeWeights[p.members.length - 1]).toBeGreaterThan(0);
-        expect(p.members.length).toBeLessThanOrEqual(FIGHT_MAX);
+        // 1 ARC (2 nur mit Chance des Areals) + Drohnen nach Zone; jeder ARC hat seinen Kern (Nahkampf + Schützer)
+        expect(p.members.length).toBeGreaterThanOrEqual(1);
+        expect(p.members.length).toBeLessThanOrEqual(def.pack.twoArcPm[p.zone] > 0 ? 2 : 1);
+        const [lo, hi] = def.pack.drones[p.zone];
+        expect(p.drones.length).toBeGreaterThanOrEqual(Math.max(lo, 2 * p.members.length));
+        expect(p.drones.length).toBeLessThanOrEqual(Math.max(hi, 2 * p.members.length));
+        p.members.forEach((m, i) => {
+          for (const k of droneCore(m.arcId)) expect(p.drones.some((d) => d.lead === i && d.kind === k)).toBe(true);
+        });
+        expect(p.members.length + p.drones.length).toBeLessThanOrEqual(FIGHT_MAX + 2);
         expect(p.members.every((m) => arealPool(def).includes(m.arcId))).toBe(true);
         expect(new Set(p.members.map((m) => m.arcId)).size).toBeLessThanOrEqual(3);
-        expect(p.wear).toBe(p.zone === 3 ? 0 : def.wear[p.zone]);
+        expect(p.wear).toBe(def.wear[p.zone]);
       }
       // Tiefer = frischer: Verschleiß sinkt von Zone zu Zone
       expect(def.wear[0]).toBeGreaterThan(def.wear[1]);
       expect(def.wear[1]).toBeGreaterThan(def.wear[2]);
+      expect(def.wear[2]).toBeGreaterThan(def.wear[3]);
+      // Nutzer 13.12.2026: höchstens 30 %, am Kern mindestens 5 %
+      expect(Math.max(...def.wear)).toBeLessThanOrEqual(30);
+      expect(def.wear[3]).toBeGreaterThanOrEqual(5);
     }
   });
 
@@ -276,7 +283,7 @@ describe('Einsatz', () => {
 
   it('Beute skaliert mit der Zone, Kern-Rudel gibt einen großen Cache', () => {
     const s = newGame(4);
-    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack: [{ arcId: 'sol-flare' }], shutDown: [], lootPm: 3000, bonusCache: 'large' });
+    const r = applyFight(s, { won: true, usedRebond: false, faction: 'solaris', pack: [{ arcId: 'sol-flare' }], captured: [], lootPm: 3000, bonusCache: 'large' });
     expect(r.loot).toEqual({ scrap: 12, crystals: 6 });
     expect(r.cache).toBe('large');
     expect(s.caches.some((c) => c.tier === 'large')).toBe(true);
@@ -290,6 +297,14 @@ describe('Einsatz', () => {
 });
 
 describe('Spielstand: Versionen und Migration (A1)', () => {
+  it('Migration 4 → 5: Waffenwahl entfällt, ARCs behalten nur uid und arcId', () => {
+    const old: any = JSON.parse(serialize(newGame(4)));
+    old.version = 4;
+    old.arcs = old.arcs.map((a: any, i: number) => ({ ...a, weapon: i ? 'signature' : 'variant', variantUnlocked: !i }));
+    const s = deserialize(JSON.stringify(old))!;
+    expect(s.version).toBe(SAVE_VERSION);
+    expect(s.arcs.every((a) => Object.keys(a).sort().join() === 'arcId,uid')).toBe(true);
+  });
   it('Migration 3 → 4: Insel-Areale; Fortschritt im alten Gelände zurück, Kerne bleiben befreit', () => {
     const old: any = JSON.parse(serialize(newGame(4)));
     old.version = 3;

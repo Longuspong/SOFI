@@ -1,8 +1,8 @@
 // Welt des MVP: Sternkarte, Fraktionen, Areale und prozedurale Terrains (game-design 3.1, 10).
 // Rein und deterministisch (Seed). Positionen im Terrain in Welt-Einheiten (keine Simulation).
-import type { Faction } from '../sim/defs';
+import type { DroneKind, Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
-import { arcById } from '../data/index';
+import { droneCore, droneExtras } from '../data/drones';
 import type { GameState } from './state';
 import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, type NearKind } from '../data/encounters';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
@@ -48,18 +48,27 @@ export interface ArealDef {
   /** Welche ARCs wo vorkommen (3.1): Grundgewichte und Ortsregeln, gepflegt in src/data/encounters.ts. */
   encounters: EncounterTable;
   /**
-   * Vorkommen der Rudelgrößen 1–5 (Gewichte) [ENTWURF, 6.12.2026]: jedes Areal hat sein eigenes Profil
-   * (z. B. Duell-Areal mit vielen Einzelgängern). Am Rand eher die kleineren, in der Tiefe eher die größeren.
+   * Rudel = 1 ARC + Drohnen (13.12.2026). Je Zone (Rand, Mitte, Tiefe, Kern): Zahl der Drohnen [min, max]
+   * und Chance (‰) auf einen zweiten ARC (2-ARC-Rudel eher später im Spiel bzw. tief im Ring). PH.
    */
-  sizeWeights: [number, number, number, number, number];
-  /** Größe des Kern-Rudels. */
-  coreSize: number;
-  /** Verschleiß wilder Rudel je Zone in % (Kern immer 0). */
-  wear: [number, number, number];
+  pack: { drones: [[number, number], [number, number], [number, number], [number, number]]; twoArcPm: [number, number, number, number] };
+  /**
+   * Verschleiß wilder ARCs je Zone in % (Rand, Mitte, Tiefe, Kern): −x % maximale Integrität und Schaden.
+   * Nutzer 13.12.2026: höchstens 30 %, am Kern mindestens 5 %. Zwischenstufen PH.
+   */
+  wear: [number, number, number, number];
+  /** Kern-Herausforderung statt des Kern-Rudels (Akt 1): 'waves' = Wellenrudel (14.12.2026, src/meta/wave-fight.ts). */
+  coreChallenge?: 'waves';
 }
 
-/** Höchstens so viele ARCs je Seite in einem Kampf [ENTWURF: 5]. */
+/** Höchstens so viele ARCs je Seite in einem Kampf [ENTWURF: 5, Schiffskampf]. */
 export const FIGHT_MAX = 5;
+/** Rudelkampf: höchstens so viele eigene ARCs (13.12.2026: 3 gegen Rudel). */
+export const PACK_SQUAD = 3;
+/** Verschleiß je Zone (PH, Nutzer 13.12.2026: max. 30 %, Kern min. 5 %). */
+const WEAR: ArealDef['wear'] = [30, 20, 10, 5];
+/** Standard-Rudelprofil (PH): Rand 3, Mitte 3–4, Tiefe 4–5, Kern 5 Drohnen. */
+const PACK_DRONES: ArealDef['pack']['drones'] = [[3, 3], [3, 4], [4, 5], [5, 5]];
 
 export const AREALS: ArealDef[] = [
   {
@@ -70,9 +79,8 @@ export const AREALS: ArealDef[] = [
     layout: 'lichtung',
     unlock: 'chain',
     encounters: ENCOUNTERS['sol-1']!,
-    sizeWeights: [4, 4, 2, 0, 0],
-    coreSize: 3,
-    wear: [50, 35, 20],
+    pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
+    wear: WEAR,
   },
   {
     id: 'sol-2',
@@ -82,9 +90,8 @@ export const AREALS: ArealDef[] = [
     layout: 'wurzelhain',
     unlock: 'chain',
     encounters: ENCOUNTERS['sol-2']!,
-    sizeWeights: [0, 3, 4, 2, 0],
-    coreSize: 4,
-    wear: [40, 25, 10],
+    pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 500] },
+    wear: WEAR,
   },
   {
     id: 'sol-3',
@@ -94,9 +101,8 @@ export const AREALS: ArealDef[] = [
     layout: 'sonnenfeld',
     unlock: 'chain',
     encounters: ENCOUNTERS['sol-3']!,
-    sizeWeights: [0, 0, 2, 4, 3],
-    coreSize: 5,
-    wear: [30, 15, 5],
+    pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 200, 1000] },
+    wear: WEAR,
   },
   {
     // Exploration Absturzstelle (story.md 7b): F10-ARCs des Frachters, fangbar ab dem Außenposten.
@@ -108,21 +114,21 @@ export const AREALS: ArealDef[] = [
     layout: 'absturzstelle',
     unlock: 'outpost',
     encounters: ENCOUNTERS['f10-crash']!,
-    sizeWeights: [4, 4, 2, 0, 0],
-    coreSize: 3,
-    wear: [50, 35, 20],
+    pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
+    wear: WEAR,
+    // Am Frachterwrack kommt das Kern-Rudel in drei Wellen (14.12.2026)
+    coreChallenge: 'waves',
   },
 ];
 
-/** Rudelgrößen eines Areals für die Anzeige: kleinste, größte und häufigste. */
-export function packSizeInfo(def: ArealDef): { min: number; max: number; typical: number } {
-  const ws = def.sizeWeights;
-  const sizes = ws.map((w, i) => (w > 0 ? i + 1 : 0)).filter(Boolean);
-  let typical = 1;
-  ws.forEach((w, i) => {
-    if (w > ws[typical - 1]!) typical = i + 1;
-  });
-  return { min: Math.min(...sizes, def.coreSize), max: Math.max(...sizes, def.coreSize), typical };
+/** Rudel eines Areals für die Anzeige: ARCs (1 oder 2) und Drohnen (kleinste, größte Zahl). */
+export function packSizeInfo(def: ArealDef): { arcsMax: number; dronesMin: number; dronesMax: number } {
+  const d = def.pack.drones;
+  return {
+    arcsMax: def.pack.twoArcPm.some((x) => x > 0) ? 2 : 1,
+    dronesMin: Math.min(...d.map((x) => x[0])),
+    dronesMax: Math.max(...d.map((x) => x[1])),
+  };
 }
 
 export const arealsOf = (f: Faction): ArealDef[] => AREALS.filter((a) => a.faction === f);
@@ -130,10 +136,18 @@ export const arealsOf = (f: Faction): ArealDef[] => AREALS.filter((a) => a.facti
 /** Areale sind runde Inseln (Radius ISLAND_RAD um (0, 0)), siehe src/meta/island.ts. */
 export { ISLAND_RAD } from './island';
 
-/** ARC eines wilden Rudels. Wilde ARCs tragen ihre Signaturwaffe ([OFFEN] ob auch Varianten, 3.2). */
+/** ARC eines wilden Rudels (trägt seine feste Waffe). */
 export interface PackMember {
   arcId: string;
 }
+/** Drohne eines Rudels; lead = Index des ARCs in members, den sie begleitet (ihre Werte: 35 % von ihm). */
+export interface PackDrone {
+  kind: DroneKind;
+  lead: number;
+}
+/** Aufstellung eines Rudels in der Arena (13.12.2026): quer übers Feld, zusammen in einer Ecke, rundherum. */
+export type PackFormation = 'spread' | 'corner' | 'surround';
+export const PACK_FORMATIONS: readonly PackFormation[] = ['spread', 'corner', 'surround'];
 interface NodeBase {
   id: string;
   x: number;
@@ -152,7 +166,9 @@ export type TerrainNode = NodeBase &
     | {
         kind: 'pack';
         members: PackMember[];
-        /** Verschleiß in % */ wear: number;
+        drones: PackDrone[];
+        formation: PackFormation;
+        /** Verschleiß der ARCs in % (Drohnen haben keinen) */ wear: number;
         /** Kern-Rudel (Alpha) */ alpha: boolean;
         role: PackRole;
         /** Blickrichtung (Bogenmaß um die Hochachse; 0 = zum Landeplatz). */
@@ -178,25 +194,6 @@ export function arealSeed(s: GameState, def: ArealDef): number {
   let h = s.seed ^ 0x51ed27;
   for (const ch of def.id) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
   return (h + Math.imul(run, 0x9e3779b1)) >>> 0;
-}
-
-function sampleSize(rng: Rng, ws: number[]): number {
-  const total = ws.reduce((a, b) => a + b, 0);
-  let r = rng.int(total);
-  for (let i = 0; i < ws.length; i++) {
-    r -= ws[i]!;
-    if (r < 0) return i + 1;
-  }
-  return ws.length;
-}
-
-/** Rudelgröße aus dem Profil des Areals: Rand = kleinere von zwei Ziehungen, Tiefe = größere, Kern fest. */
-export function packSize(rng: Rng, def: ArealDef, zone: Zone): number {
-  if (zone === 3) return def.coreSize;
-  const a = sampleSize(rng, def.sizeWeights);
-  if (zone === 1) return a;
-  const b = sampleSize(rng, def.sizeWeights);
-  return zone === 0 ? Math.min(a, b) : Math.max(a, b);
 }
 
 /** Alle ARCs, die in einem Areal vorkommen können (für Anzeige und Tests). */
@@ -231,25 +228,43 @@ export function encounterWeights(t: EncounterTable, at: EncounterPlace): Map<str
   return w;
 }
 
-/** Rudel: Monotyp oder gemischt aus zwei bis drei Typen, je nach Größe (3.1); Typen gewichtet nach Ort. */
+/** ARCs eines Rudels (13.12.2026): einer, mit der Zonen-Chance des Areals ein zweiter (anderer); gewichtet nach Ort. */
 export function rollPack(rng: Rng, def: ArealDef, at: EncounterPlace): PackMember[] {
-  const size = Math.min(FIGHT_MAX, packSize(rng, def, at.zone));
-  const maxTypes = size <= 2 ? 1 : size <= 3 ? 2 : 3;
-  const types = rng.int(3) === 0 ? 1 : 1 + rng.int(maxTypes); // ca. ein Drittel Monotyp
+  const size = rng.int(1000) < def.pack.twoArcPm[at.zone] ? 2 : 1;
   // Gewichtet ziehen ohne Zurücklegen (Gewichte in Tausendsteln, damit der Zufall ganzzahlig bleibt)
   const pool = [...encounterWeights(def.encounters, at)].map(([id, x]) => [id, Math.max(1, Math.round(x * 1000))] as const);
   const chosen: string[] = [];
-  while (chosen.length < types && pool.length) {
+  while (chosen.length < size && pool.length) {
     let r = rng.int(pool.reduce((a, [, x]) => a + x, 0));
     const k = pool.findIndex(([, x]) => (r -= x) < 0);
     chosen.push(pool.splice(k, 1)[0]![0]);
   }
   if (!chosen.length) throw new Error(`Areal ${def.id}: keine ARCs für diesen Ort (Begegnungstabelle prüfen)`);
-  const out: PackMember[] = [];
-  for (let i = 0; i < size; i++) out.push({ arcId: chosen[i % chosen.length]! });
-  // Frontliner zuerst (für die Aufstellung nach gesundem Menschenverstand)
-  const order = { frontliner: 0, support: 1, specialist: 1, dps: 2 } as const;
-  return out.sort((a, b) => order[arcById(a.arcId).type.arcClass] - order[arcById(b.arcId).type.arcClass]);
+  return chosen.map((arcId) => ({ arcId }));
+}
+
+/**
+ * Drohnen eines Rudels: jeder ARC bringt seinen festen Kern mit (DRONE_CORE in src/data/drones.ts), die übrigen
+ * Plätze bis zur Zahl der Zone werden aus den Arten gewürfelt, die seinem Kern fehlen, verteilt auf die ARCs.
+ */
+export function rollDrones(rng: Rng, def: ArealDef, zone: Zone, members: PackMember[]): PackDrone[] {
+  const [lo, hi] = def.pack.drones[zone];
+  const want = lo + rng.int(hi - lo + 1);
+  const out: PackDrone[] = [];
+  members.forEach((m, lead) => {
+    for (const kind of droneCore(m.arcId)) out.push({ kind, lead });
+  });
+  // Gewürfelte Plätze: Arten, die im Kern des jeweiligen ARCs fehlen, in gewürfelter Reihenfolge
+  const extras = members.map((m) => {
+    const e = droneExtras(m.arcId);
+    return rng.int(2) === 0 ? e : [...e].reverse();
+  });
+  for (let i = 0; out.length < want; i++) {
+    const lead = i % members.length;
+    const e = extras[lead]!;
+    out.push({ kind: e[Math.floor(i / members.length) % e.length]!, lead });
+  }
+  return out;
 }
 
 /** Revier eines Rudels (Welt-Einheiten): hier kommt das Schiff nicht vorbei, solange es nicht besiegt ist. */
@@ -297,8 +312,8 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
   let nid = 0;
   // Rudel bekommen ihre ARCs erst, wenn alle Funde liegen (Regeln wie „bei Schrott“ brauchen die Umgebung)
   const pack = (x: number, z: number, role: PackRole, heading: number, zone: Zone) => {
-    const wear = zone === 3 ? 0 : def.wear[zone]!;
-    nodes.push({ id: `p${nid++}`, x, z, zone, kind: 'pack', members: [], wear, alpha: role === 'core', role, heading });
+    const wear = def.wear[zone];
+    nodes.push({ id: `p${nid++}`, x, z, zone, kind: 'pack', members: [], drones: [], formation: 'spread', wear, alpha: role === 'core', role, heading });
   };
   const resource = (x: number, z: number, zone: Zone, o: { big?: boolean; slot?: boolean } = {}) => {
     const mul = ZONE_LOOT_PM[zone] / 1000;
@@ -362,7 +377,12 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
     const q = free(3, 4.5);
     if (q) resource(q.x, q.z, 3);
   }
-  for (const n of nodes) if (n.kind === 'pack') n.members = rollPack(rng, def, placeOf(plan, nodes, start, n));
+  for (const n of nodes) {
+    if (n.kind !== 'pack') continue;
+    n.members = rollPack(rng, def, placeOf(plan, nodes, start, n));
+    n.drones = rollDrones(rng, def, n.zone, n.members);
+    n.formation = PACK_FORMATIONS[rng.int(PACK_FORMATIONS.length)]!;
+  }
   return { def, seed, plan, nodes, start };
 }
 

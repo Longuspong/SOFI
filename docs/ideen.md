@@ -9,12 +9,26 @@
   - Erster Befund (3 gegen 3, Sechseck 13): Mit der natürlichen KI bewegen sich die ARCs mehr. Solange aber kein Nahkämpfer die Backline erreicht, bleibt es ein Standbild, und Kämpfe mit Tank + Fernkampf + Support dauern bei ×1 etwa 70 s. Bewegung entsteht erst durch Fähigkeiten, die Nahkämpfer an die Backline bringen, und durch kürzere Kämpfe.
   - Darstellung (gilt für alle Kämpfe, 12.12.2026): Gehen und Zielen flackern nicht mehr (Hysterese über das geglättete Tempo); der Schritt-Takt folgt dem Tempo; rückwärts laufen die Beine rückwärts, seitlich gibt es Seitschritte; Fernkämpfer zielen beim Zurückweichen weiter; der Körper lehnt in die Laufrichtung und dreht sich etwas langsamer.
 
-## Wilde Rudel mit Drohnen, Fang per Kapsel, Skilltree statt Waffenvarianten [Konzept aufgenommen 13.12.2026, Umsetzung ab Akt 2]
+## Wilde Rudel mit Drohnen, Fang per Kapsel, Skilltree statt Waffenvarianten [Konzept aufgenommen 13.12.2026; **Drohnen und Kapsel-Fang schon in Akt 1** (Kapsel-Fang lernt man am Außenposten), Skilltree ab Akt 2]
 
 Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt wird es erst mit Akt 2. Ersetzt dann mehrere bisherige [FEST]-Punkte (Waffenvarianten, Akt 2 „Waffen-Upgrades“, Rudel-Zusammensetzung, Rebond-Impuls, Körperform mit sichtbarer Waffe).
 
 - **Drohnen:** Wilde ARCs haben **Drohnen als Begleiter**. Drohnen sind kleinere Einheiten mit weniger Integrität und Schaden als ein ARC und füllen die **Rollen, die dem ARC fehlen** (z. B. DPS-ARC + Nahkampf-Drohnen; Tank-ARC + Support- und DPS-Drohne). Folge: Kämpfe gegen wilde Rudel sind nicht mehr symmetrisch, **Mutterschiff-Kämpfe** (ARCs gegen ARCs) werden etwas Besonderes, das Fangziel ist eindeutig.
   - Vorschläge (Claude, offen): Drohnen aus Schrott gebaut (Lore: wilde ARCs sammeln Ressourcen), droppen Schrott; Spieler hat keine Drohnen; Anzahl/Art der Drohnen als Schwierigkeitsregler je Areal; Nahkampf-Drohnen bringen Bewegung in den Kampf (Befund KI-Prototyp).
+- **Drohnen – Konzept [FEST: Prinzip, 13.12.2026, Nutzer; Werte PH]:**
+  - **Rudelgröße:** Normalfall **1 ARC + Drohnen** (leicht: 1 ARC + 2 Drohnen). Rudel mit **2 ARCs** erst **später im Spiel** bzw. **tiefer im Ring**.
+  - **Arten:** **Nahkampf**, **Fernkampf**, **Schützer** (robust, deckt den Rudel-ARC), **Reparatur**. Reparatur ist **fraktionsgebunden**: Solaris-Drohnen reparieren eher **Schild**, F10-Drohnen eher **Hülle/Leben**.
+  - **Kampf:** kein Trait, keine Passive; ein **Normalangriff** und per **Timepuls** eine Sonderaktion: **schwerer Angriff** (Nahkampf, Fernkampf), beim Schützer **kleiner Eigenschild** oder **kurzer Stun**, bei der Reparatur ein Reparaturschub.
+  - **Optik:** **zusammengebastelt** statt Hightech, **fraktionsgebunden**; ein F10-Schützer darf Molok ähneln, muss aber **als Drohne erkennbar** sein, nicht nur an der Größe (z. B. Schwebeantrieb, offene Bauteile, Flickwerk). Platzhalter-Modelle im Code, Feinschliff in Claude Design (Nutzer).
+  - **Zusammensetzung:** je ARC ein **fester Kern** (z. B. Kaliber immer Nahkampf + Schützer) plus **variable Plätze**, die aus einer Liste gewürfelt werden (mal Fernkampf, mal Reparatur) → Abwechslung auch bei 5 Begegnungen derselben Stufe. Anzahl nach Zone/Stufe.
+  - **Werte [geändert 13.12.2026, Nutzer]:** Drohne = **35 % des ARCs, den sie begleitet** (nach dessen Verschleiß: je frischer der ARC, desto stärker die Drohnen); **Schützer** mehr Integrität, weniger Schaden (PH, Balancing Nutzer). Bisher war „≈ 50 % eines ARCs“ angedacht.
+  - **2-ARC-Rudel:** jeder ARC bringt seinen eigenen festen Kern mit, die Drohnen richten sich nach ihrem ARC.
+  - **Feste Kerne [angenommen 13.12.2026]:** Frontliner (Molok, Kingx, Tendril, Baobab) Fernkampf + Reparatur; DPS (Kaliber, Hysterio, Zenith, Flare) und Sustainer (Trombus, Chlora) Nahkampf + Schützer; Enhancer (Rotor, Bloom) Nahkampf + Fernkampf; Suppressoren (Saboto, Distolio) Schützer + Fernkampf. Gewürfelt werden die fehlenden Arten.
+  - **Im Spiel seit 13.12.2026** (Rudelkampf neu, Details `entscheidungen.md`).
+  - **Kein Verschleiß** bei Drohnen (Lore: frisch gebastelt); Verschleiß trifft nur den Rudel-ARC.
+  - **Im Kampf** normale Gegner: lösen Anspringen aus, zählen für Kill-Beteiligung und Nachwirkung; **nicht fangbar**.
+  - **Beute:** je Drohne etwas Schrott (≈ ⅓ eines ARCs, PH).
+  - **Rechnung des Nutzers (Ausdauer):** Je Einsatz hat man **einmal Reparatur-Naniten** für die **volle Integrität des Aufgebots**; sie reparieren **nach jedem Kampf automatisch** die verletzten ARCs, bis der Vorrat leer ist (Anzeige oben rechts: Kopf, Integritätsleiste, darunter der Vorrat); effektiv also doppelt so viele ARCs (z. B. 5 im Aufgebot → wie 10). Ein Story-Einsatz hat **etwa 20–30 Kämpfe**. Daran müssen sich Rudelstärke und Drohnenwerte messen.
 - **Fang:** Rebond bei **unter 30 % Integrität** → der ARC wird in eine **Kapsel** gepackt, die mit Raketenantrieb vom Feld fliegt. Leben dann noch Drohnen, muss man sie **zu Ende besiegen**. Die Schwelle soll **lesbarer** angezeigt werden.
 - **Doppelte Fänge** geben Ressourcen.
 - **Skilltree statt Waffenvarianten:** Jeder ARC hat nur noch **eine Waffe**. Begründung: Das Waffenmodul ist auf dem Handy zu klein, gelesen wird der ARC. Anpassung über **Upgrades 1–5**; **Upgrade 5 ist die Keynode** mit einer Entscheidung (z. B. Kingx: „lieber Schaden“ ↔ „lieber Sustain“).

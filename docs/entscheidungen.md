@@ -356,7 +356,139 @@ Nutzer: Der aktuelle Spielstart ist nicht erfüllend; Akt 1 soll fertig werden. 
 | **Squad je Einsatz**: Man nimmt ein Aufgebot in ein Areal/eine Mission mit, weil man weiß, was dort wartet; nicht Kampf für Kampf. | Tamer-Gefühl liegt beim Packen (Nutzer) |
 | **Eine KI für alle ARCs**: ein ARC wird nicht wegen seines Verhaltens eingesetzt. Nächstes Ziel, Ziel halten, Notwehr, Fernkämpfer kiten vor Nahkämpfern; Frontliner im Duell bleiben dran; kein Vorbeilaufen an Tanks, Zielwechsel zur Backline nur über Fähigkeiten. Wo ein ARC trifft, entscheidet die **Aufstellung**. | Natürliches Verhalten statt „geht immer zum schwächsten Ziel“ (Nutzer); Prototyp im Simulator (`docs/ideen.md`) |
 | **Konzept aufgenommen, Umsetzung ab Akt 2**: wilde ARCs mit **Drohnen**, Fang per **Kapsel**, **Skilltree statt Waffenvarianten** (Details `docs/ideen.md`) | Nutzer, 13.12.2026 |
+| **Geändert: Drohnen gelten schon in Akt 1** (Begleiter wilder ARCs und Wellenkampf der Kern-Herausforderung) | Nutzer, 13.12.2026 |
+| **Geändert: Kapsel-Fang schon in Akt 1**: im Tutorial wird nicht gefangen, sondern **übernommen** (Start-ARCs wählen); nach Ausbruch im Frachter, Absturz und Weg zum Außenposten lernt man dort den **Kapsel-Fang**. Skilltree bleibt ab Akt 2 | Nutzer, 13.12.2026 |
 | Ohne Waffenvarianten fällt die Vorgabe „sichtbare Waffe am Modell“ als Lesbarkeitsträger weg: **Modelle dürfen animalischer oder abstrakter werden** (bisher game-design 2: immer Roboterform mit sichtbarer Waffe, keine Tierformen). Gelesen wird der ARC, nicht die Waffe. | mehr optische Unterscheidung (Nutzer) |
 | Mit Drohnen evtl. **weniger verschiedene ARCs**, damit es nicht zu viel wird | Lesbarkeit, Dichte von Akt 1 (Nutzer, Richtung) |
 | **Waffen:** Vorhandene Waffen werden nicht gelöscht, ARCs sind aber nicht mehr auf eine Waffe angewiesen (Freiheit für Körperformen). Je ARC wird **eine** Waffe festgelegt, die besser ins Gesamtkonzept passt (wird Signaturwaffe); die andere fliegt raus. Danach klären, ob ein ARC überhaupt ein eigenes Waffendesign braucht. | Nutzer, 13.12.2026 |
 | **Nächste Schritte:** 1. ARCs prüfen, die in Akt 1 in Schiffs- oder Rudelkämpfen auftauchen können; 2. je ARC die passendere Waffe wählen; 3. Drohnen designen | Nutzer, 13.12.2026 |
+
+## 13.12.2026 – Tutorial, Fang und Kern-Herausforderungen in Akt 1 (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| Tutorial: Start-ARCs werden **übernommen**, nicht gefangen; danach Ausbruch des Monarc im Frachter → Absturz → Weg zum Außenposten | Story-Ablauf (story.md Akt 1) |
+| **Kapsel-Fang** lernt man am **Außenposten** (erster Solaris-Stützpunkt), also in Akt 1; Akt 2 bleibt Factory 10 (eine Verschiebung von Akt 2 auf Solaris hatte der Nutzer rückgängig gemacht) | Fangen ist die Mechanik von Akt 1 |
+| **Wellenkampf:** drei Wellen, direkt hintereinander, jede von einer anderen Seite, **auf dem echten Terrain** (kein Sechseck-Zaun) | Nutzer |
+| **Exploration-Kerne, Platzhalter:** normaler Kampf ARCs + Drohnen; Vielfalt später | erst Tutorial + Akt 1 als Konzept fertig und umgesetzt |
+| **Upgrade-Chips:** Akt 1 selten aus Caches; ab Akt 2 regelmäßig aus Caches, selten von Rudeln, öfter aus Schiffskämpfen | Nutzer |
+
+## 13.12.2026 – Verschleiß, ARC-Auswahl, Traits, Kampfformen, Rätsel (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| **Verschleiß** = −x % maximale Integrität **und** −x % Schaden (x je Mission / Nähe zum Energiekern), statt „startet vorbeschädigt“ | „vorbeschädigt“ lässt sich schlecht lesen |
+| Pflicht-ARCs Factory 10: **Molok, Kingx** (Wahl Frontliner), **Kaliber, Hysterio** (Wahl DPS), **Trombus, Rotor** (Wahl Support) = mindestens 6 mit Herkunft F10 | Tutorial-Wahl (story.md K1) |
+| **Solaris-Molok** bestätigt: gleiche Waffe, Pflanzen-/Holzoptik, Solaris-Trait | ARCs nicht an eine Fraktion gebunden |
+| **Trait-Stufen** 2 / 3 / 5 fest | Taktik in Schiffskämpfen |
+| Rudelkampf 3 gegen (1–2 ARCs + 3–5 Drohnen verschiedener Art); Schiffskampf voraussichtlich 5 gegen 5 symmetrisch | Drohnen-Konzept |
+| **Leitungs-Rätsel:** Sechseck- oder Quadratraster, Kacheln drehen oder fehlendes Stück einsetzen, bis Strom bzw. Kühlflüssigkeit fließt | Nutzer |
+| **Eine Waffe je ARC:** Vorschlag mit Pro/Contra in `docs/waffenwahl.md`, wartet auf Zustimmung | Waffe kommt erst nach Zustimmung fest an den ARC |
+| **Nächstes Modul:** Drohnen | Nutzer |
+
+## 13.12.2026 – Waffenwahl fest, Arena 16, freies Setzen (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| **Eine feste Waffe je ARC** nach `docs/waffenwahl.md`; alle Empfehlungen angenommen außer **Molok: Stanzhammer** | Zurückdrängen = „bedrängender Molok“ (Nutzer) |
+| Flare ohne Terra ist kein Verlust | wird anders geregelt (Nutzer) |
+| **Dauerschnitt** (Hysterio): Länge **16 Felder** statt „bis zum Arenarand“ | echtes Terrain hat keinen Rand |
+| Verworfene Waffen bleiben im Werteblatt und im Code (`weapons.variant`) als **Material für Keynodes** | Nutzer: steht bei den Keynodes zur Debatte |
+| Code: Waffenwahl/Freischalten entfernt, Spielstand **v5** (ARCs nur noch uid + arcId), Baobab/Bloom-Waffen getauscht | Umsetzung |
+| **Rudelkampf:** Arena 16 Felder, eigene ARCs **überall** setzbar, nichts vorplatziert, gesetzt = fest; Rudel mal verteilt, mal in einer Ecke, mal rundum. **Freies Setzen** mit Platzreservierung (entschieden 13.12.2026) | „wo setze ich wen?“ |
+| **Schiffskampf:** eigene Arena folgt; keine Seiten, vermutlich abwechselnd setzen | Nutzer |
+
+## 13.12.2026 – Drohnen (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| Rudel-Normalfall **1 ARC + Drohnen**; 2 ARCs erst später / tiefer im Ring | Lesbarkeit, Steigerung |
+| Vier Drohnen-Arten: Nahkampf, Fernkampf, Schützer, Reparatur (Solaris: Schild, F10: Hülle) | Rollen füllen, Fraktion lesbar |
+| Normalangriff + Timepuls-Sonderaktion (schwerer Angriff, Eigenschild/kurzer Stun, Reparaturschub); kein Trait, keine Passive | einfach lesbar, trotzdem Rhythmus |
+| Optik zusammengebastelt, fraktionsgebunden, als Drohne erkennbar | Lore: wilde ARCs basteln aus Schrott |
+| Fester Kern + gewürfelte Plätze je ARC | Abwechslung bei gleicher Stufe |
+| Werte ≈ 50 % Integrität / 50 % Schaden eines ARCs, Schützer ≈ 70 % Integrität (PH) | Rudel müssen fordern; Einsatz hat Reparatur-Naniten für 1× volle Integrität und 20–30 Kämpfe |
+| **Kein Verschleiß** für Drohnen | Lore |
+| Drohnen normale Gegner (Anspringen, Kill-Beteiligung, Nachwirkung), nicht fangbar, droppen Schrott | Nutzer |
+| **Geändert: Werte = 35 % des ARCs, den sie begleiten** (nach dessen Verschleiß; ersetzt „≈ 50 %“). Schützer mehr Integrität, weniger Schaden | je frischer der ARC, desto stärker seine Drohnen (Nutzer) |
+
+## 13.12.2026 – Rudelkampf neu im Spiel (Umsetzung)
+
+Vom Nutzer freigegebenes Paket. Alle Zahlen sind Platzhalter (PH), das Balancing macht der Nutzer.
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| **Drohnen als Einheiten:** vier Arten, je Fraktion; Integrität und Schaden pro Sekunde = **35 %** des begleitenden ARCs **nach seinem Verschleiß**. Faktoren je Art (Integrität / Schaden): Nahkampf 100/100 %, Fernkampf 85/100 %, Schützer 140/60 %, Reparatur 90/50 % | `src/data/drones.ts` (`makeDrone`) |
+| Sonderaktion per **Timepuls 8 s**: Nahkampf/Fernkampf schwerer Angriff (3× Schaden); Schützer Solaris **Eigenschild** (15 % Integrität), F10 **Betäubungsschlag** (2× Schaden, 1 s Stun); Reparatur Solaris **Schild-Flicken** (30 %), F10 **Hüllen-Reparatur** in der Fläche (25 %) | neue Fähigkeiten `stunStrike`, `selfShield` in der Simulation |
+| **Betäubt** (Stun): kein Angriff, keine Bewegung, kein Puls | `Unit.stunUntilMs` |
+| **Rebond** schaltet keine Drohnen ab (nicht fangbar) | `battle.ts` |
+| **Verschleiß neu:** `wearPm` senkt maximale Integrität **und** Schaden (höchstens 90 %); gilt auch im Simulator | ersetzt „startet mit weniger Leben“ |
+| **Rudel = 1 ARC + Drohnen.** Zweiter ARC nur mit Chance je Zone und Areal: Lichtung nie, Wurzelhain im Kern 50 %, Sonnenfeld in der Tiefe 20 % / im Kern immer, Absturzstelle nie. Drohnen je Zone: Rand 3, Mitte 3–4, Tiefe 4–5, Kern 5 | `ArealDef.pack` in `src/meta/world.ts` (ersetzt Größenprofil und Kern-Größe) |
+| **2-ARC-Rudel (Vorschlag Claude, umgesetzt):** **jeder ARC bringt seinen festen Drohnen-Kern mit** (Standard Nahkampf + Schützer), die Werte kommen jeweils von **seinem** ARC; die gewürfelten Plätze werden auf beide verteilt. Bei 2 ARCs also mindestens 4 Drohnen | `rollDrones`; eigener Kern je ARC über `DRONE_CORE` in `src/data/drones.ts` |
+| **Feste Drohnen-Kerne je ARC** (Vorschlag Claude, vom Nutzer angenommen 13.12.2026): Drohnen füllen die Rollen, die dem ARC fehlen. Molok, Kingx, Tendril, Baobab: Fernkampf + Reparatur. Kaliber, Hysterio, Zenith, Flare: Nahkampf + Schützer. Trombus, Chlora: Nahkampf + Schützer. Rotor, Bloom: Nahkampf + Fernkampf. Saboto, Distolio: Schützer + Fernkampf | `DRONE_CORE` in `src/data/drones.ts` |
+| Gewürfelte Plätze: die Arten, die im Kern des ARCs **fehlen**, in gewürfelter Reihenfolge (bei 2 ARCs abwechselnd verteilt) | `rollDrones` |
+| Beute: je Drohne **2 Schrott** (≈ ⅓ eines ARCs) | `PACK_LOOT_PER_DRONE` |
+| **Arena 16** (Sechseck, 16 Felder zwischen den flachen Kanten), **3 eigene ARCs** gegen das Rudel | `src/meta/pack-fight.ts` |
+| **Rudel-Aufstellungen:** quer übers Feld verteilt / zusammen in einer Ecke / rundherum am Rand (je Rudel fest gewürfelt) | `packPlacements` |
+| **Freies Setzen:** nichts vorplatziert; ARC auf der Leiste antippen, dann aufs Feld tippen (oder ziehen). Reservierter Platz: Kollisionskreis + 0,15 Felder; **mindestens 3 Felder Abstand zu Gegnern**; nicht auf Hindernissen. Gesetzt = endgültig (kein Verschieben, kein Zurücknehmen). Kamera zeigt beim Setzen die ganze Arena | `battle-screen.ts` (`free`), `canPlaceAt` |
+| **Reparatur-Naniten:** Vorrat je Einsatz = Summe der Integrität des Aufgebots (einmal voll). **Nach jedem Kampf** reparieren sie automatisch die verletzten, einsatzbereiten ARCs (in Aufgebots-Reihenfolge), bis der Vorrat leer ist. Ausgefallene ARCs repariert weiter erst der Hangar. Der Schild lädt ohnehin voll | `repairWithNanites` in `src/meta/mission.ts`; ältere Spielstände bekommen den Vorrat beim ersten Zugriff voll |
+| **Anzeige** nach dem Kampf oben rechts: Kopf des ARCs, daneben seine Integritätsleiste (füllt sich), darunter die Leiste des Naniten-Vorrats (leert sich); blendet nach ca. 4 s aus. Restvorrat auch im Schiff-Menü | `showNanites` in `terrain-screen.ts`, Kopfbild `src/render/arc-portrait.ts` |
+| **Platzhalter-Modelle** der Drohnen: Körper bestehender ARCs derselben Fraktion, in der Arena auf 62 % verkleinert (F10: Kingx, Kaliber, Molok, Trombus; Solaris: Tendril, Zenith, Baobab, Chlora). Eigene Modelle in einer Claude-Design-Sitzung (Nutzer) | `src/render/arcs/defs/drones.js`, `ArcDef.modelScale` |
+| **Verschleiß-Grenzen (Nutzer):** höchstens **30 %**, am **Kern mindestens 5 %**. Umgesetzt für alle Areale gleich: Rand 30 %, Mitte 20 %, Tiefe 10 %, Kern 5 % (Zwischenstufen PH; bisher Rand bis 50 %, Kern 0 %) | `WEAR` in `src/meta/world.ts` |
+| **Hinweis:** Das Squad-Aufstellungsraster gilt nur noch für Schiffskämpfe und das Tutorial | Balancing durch den Nutzer |
+
+## 13.12.2026 – Kapsel-Fang im Spiel (Nutzer)
+
+Reihenfolge der Akt-1-Module (Vorschlag Claude, Nutzer startet mit Kapsel-Fang): Kapsel-Fang → Wellenrudel → Energiekern/Caches → Trait-Stufen + fraktionsfreie ARCs → Schiffskampf → Leitungs-Rätsel → Tutorial.
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Fang ist sicher**, sobald die Kapsel startet (auch bei Niederlage gegen die Drohnen) | Nutzer; `resolveCatch` in `src/meta/catch.ts` |
+| **Kein Zufallsfang mehr** ohne Kapsel; Fangchance und Pity entfallen | Nutzer: Fangen nur per Kapsel, klar und lesbar |
+| **Abklingzeit 7 Kämpfe** (bisher 10); ein **Schiffskampf zählt doppelt**; in Schiffskämpfen **kein Fang** | Nutzer; `REBOND_COOLDOWN_FIGHTS`, `SHIP_FIGHT_WEIGHT` |
+| Rebond-Impuls nur auslösbar, wenn mindestens ein wilder ARC **unter 30 %** ist (sonst würde er verschwendet) | Auslegung Claude; `canRebond` / `catchable` |
+| Lesbarkeit: **gelbe Marke bei 30 %** an der Leiste wilder ARCs (pulsiert, sobald fangbar), fangbare ARCs blinken gelb, Knopf heißt **„Kapsel“** und pulsiert | Wunsch „Schwelle lesbarer“ (ideen.md) |
+| **Kapsel-Animation** (Platzhalter): Kapsel schließt sich um den ARC, ruckelt, fliegt mit Flamme nach oben weg | `spawnCapsule` in `arena-view.ts` |
+| Alte Spielstände: Fangchance wird verworfen, Abklingzeit auf höchstens 7 gekürzt | `loadSave` |
+
+## 14.12.2026 – Kapsel-Fang mit Ruckeln (Nutzer)
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Geändert:** Kapsel ist **kein sicherer Fang** mehr: sie **ruckelt dreimal**, jeder Ruckler ist ein Wurf; alle bestanden → Kapsel fliegt weg (gefangen), sonst platzt sie auf | Nutzer: das Ruckeln soll wirklich etwas tun |
+| **Fangchance** aus **fehlendem Leben** (bei 30 % Integrität wenig, bei 10 % viel) und **Kampfstatus** (wie wahrscheinlich man gewinnt). Formel (Vorschlag Claude, angenommen): P = 20 % + 50 % × L + 30 % × K; L = (30 % − Integrität) / 30 %, K = eigene verbleibende Integrität / beider Seiten inkl. Drohnen | `catchChancePm` in `battle.ts`; Werte PH (`CAPSULE_*_PM`) |
+| Jeder Ruckler würfelt **∛P**, damit die angezeigte Chance die echte Gesamtchance ist | Vorschlag Claude, angenommen |
+| **Chance am Knopf** („Kapsel 62 %“, bestes Ziel) | Lesbarkeit; Vorschlag angenommen |
+| **Einmal je Kampf** werfen; **Abklingzeit 7 Kämpfe nur nach gelungenem Fang** | Nutzer: gegen Frust, trotzdem begrenzt |
+| Aufgeplatzt: ARC kämpft nach **kurzer Befreiung** (0,7 s betäubt, PH) mit seinem restlichen Leben weiter | Nutzer |
+| Mehrere ARCs unter 30 %: je eine eigene Kapsel, jede würfelt einzeln | Vorschlag angenommen |
+| Zeitablauf (PH): Kapsel schließt sich in 0,3 s, Ruckler alle 0,6 s; Ergebnis nach dem entscheidenden Ruckler. Während des Ruckelns ist der ARC vom Feld; ein ruckelnder ARC zählt für das Kampfende noch als Gegner | `CAPSULE_SHAKE_MS`, `resolveCapsules` |
+| Ergebnisanzeige nennt aufgeplatzte Kapseln mit Chance („Impuls bleibt geladen“) | `terrain-screen.ts` |
+
+## 14.12.2026 – Wellenrudel im Spiel (Nutzer)
+
+Kern-Herausforderung der Absturzstelle: Nähert man sich dem Frachterwrack, kommt das Kern-Rudel in **drei Wellen**.
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Arena aus dem Gelände** rund ums Wrack (Kreis, 16 Felder Durchmesser), **kein Zaun**: gesperrte Stellen der Insel (Fels, Fluss, Wrack) werden zu Hindernissen | Nutzer; `waveArena` in `src/meta/wave-fight.ts` (Probe je Feld, PH) |
+| **Pause zwischen den Wellen**, in der die **Simulation steht**: Zeit, Timepuls, Abläufe und Kernschmelze laufen nicht | Nutzer: „Timepuls läuft in der Pause nicht“; `pauseLeftMs` in `battle.ts`, Pause 4 s (PH, `WAVE_BREAK_MS`) |
+| Wellen (PH): **1.** drei Drohnen des Kern-ARCs A · **2.** ARC A (Verschleiß der Tiefe, 10 %) mit Drohnen-Kern + 1 · **3.** ein **zweiter, weniger verschlissener ARC** B (Verschleiß des Kerns, 5 %) mit Drohnen-Kern + 2 | Nutzer: Alphas sind noch nicht konzipiert (story.md K9 offen), daher „ein weniger verschlissener ARC“; B wird an derselben Stelle nach den Begegnungsregeln gezogen, anders als A |
+| Jede Welle kommt von einer **anderen Seite** (120° versetzt), steht dort zusammen am Rand; spätere Wellen **fallen von oben ins Feld** (Platzhalter-Animation) | Nutzer (13.12.2026); `wavePlacements` |
+| **Kein Kapsel-Fang** im Wellenkampf (Knopf ausgeblendet) | Nutzer |
+| **Naniten reparieren nur außerhalb eines Kampfes**, also erst nach dem ganzen Wellenkampf | Nutzer |
+| Freies Setzen: Abstand nur zu Gegnern, die schon im Feld stehen (die späteren Wellen sind noch nicht da) | Auslegung Claude |
+| Die **Kernschmelze** beginnt mit jeder Welle neu (sonst stünde Welle 3 sofort in der Kernschmelze) | Auslegung Claude |
+| Sieg erst, wenn alle Wellen geschlagen sind; Beute zählt ARC A, ARC B und alle Drohnen | `terrain-screen.ts` |
+| Anzeige oben: „Wellenrudel · Welle 2/3“, in der Pause „Welle 1/3 geschlagen · nächste in 3 s“ | `battle-screen.ts` |
+| Welches Areal welche Kern-Herausforderung hat: `ArealDef.coreChallenge` (bisher nur `'waves'` für die Absturzstelle; sonst Kern-Rudel) | `src/meta/world.ts` |
+
+## 14.12.2026 – Kernschmelze nur im Schiffskampf (Nutzer)
+
+| Entscheidung | Begründung / Umsetzung |
+|---|---|
+| **Kernschmelze nur noch im Schiffskampf**; Rudel- und Wellenkämpfe ohne | Nutzer; `BattleSetup.meltdown: false` in `terrain-screen.ts` |
+| Notbremse gegen festgefahrene Kämpfe (Heilung > Schaden, unerreichbare Drohne): **Zeitlimit 240 s** (PH), im Wellenkampf je Welle neu | Vorschlag Claude, angenommen; `PACK_TIME_LIMIT_MS` in `battle.ts` |
+| Ende nach dem Zeitlimit: **„Das Rudel zieht sich zurück“** (Kampfausgang `retreat`): kein Sieg, keine Niederlage, keine Beute; das Schiff fliegt nicht weg, das Rudel bleibt auf der Karte (kurz ignoriert, damit es nicht sofort wieder angreift); Verschleiß der eigenen ARCs und ein gelungener Kapsel-Fang bleiben | Vorschlag Claude, angenommen |
+| Die letzten 30 s zeigt die Uhr „Rückzug in N s“ | Lesbarkeit |
+| Balancing-Werkzeug und Simulator bleiben mit Kernschmelze (Standard); das Werkzeug meldet weiterhin, wenn Kämpfe zu oft erst durch Kernschmelze bzw. Zeitlimit enden | `tools/balance.ts` unverändert |

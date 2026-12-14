@@ -1,10 +1,10 @@
 // Spielstand (Meta-Game, game-design 3.2 und 10): rein, serialisierbar, ohne DOM.
 // Gespeichert wird im Browser (kein Backend, tech-and-style 5).
-import type { Faction, WeaponSlot } from '../sim/defs';
+import type { Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
 import { colsFromCenter, rowCells } from '../sim/arena';
 import { arcById } from '../data/index';
-import { initialCatchState, type CatchState } from './catch';
+import { initialCatchState, REBOND_COOLDOWN_FIGHTS, type CatchState } from './catch';
 
 export type ResourceKey = 'scrap' | 'ore' | 'parts' | 'crystals';
 export const RESOURCE_KEYS: ResourceKey[] = ['scrap', 'ore', 'parts', 'crystals'];
@@ -24,10 +24,7 @@ export type CacheTier = 'normal' | 'large' | 'deluxe';
 export interface OwnedArc {
   uid: number;
   arcId: string;
-  /** Gewählte Waffe (außerhalb des Kampfes frei wählbar, sobald die Variante freigeschaltet ist). */
-  weapon: WeaponSlot;
-  /** Waffenvariante mit Ressourcen freigeschaltet (3.2). */
-  variantUnlocked: boolean;
+  // Keine Waffenwahl mehr: jeder ARC trägt fest seine Waffe (Waffenwahl 13.12.2026).
 }
 export interface LootCache {
   uid: number;
@@ -65,10 +62,16 @@ export interface Mission {
   down: number[];
   /** Position des Schiffs im Terrain (Welt-Einheiten). */
   ship: { x: number; z: number } | null;
+  /**
+   * Reparatur-Naniten (13.12.2026): Vorrat an Integrität für den ganzen Einsatz; reparieren nach jedem Kampf
+   * automatisch verletzte ARCs, bis der Vorrat leer ist. Fehlt in älteren Ständen → beim ersten Zugriff voll.
+   */
+  nanites?: number;
+  nanitesMax?: number;
 }
 
 export interface GameState {
-  version: 4;
+  version: 5;
   /** Grund-Seed des Spielstands; jeder Meta-Zufall nutzt seed + nonce. */
   seed: number;
   nonce: number;
@@ -99,7 +102,7 @@ export const SQUAD_SLOTS = 3;
 
 export function newGame(seed: number): GameState {
   const s: GameState = {
-    version: 4,
+    version: 5,
     seed: seed >>> 0,
     nonce: 0,
     nextUid: 1,
@@ -117,7 +120,7 @@ export function newGame(seed: number): GameState {
     areals: {},
     storyRead: 0,
   };
-  for (const arcId of START_ARCS) s.arcs.push({ uid: s.nextUid++, arcId, weapon: 'signature', variantUnlocked: false });
+  for (const arcId of START_ARCS) s.arcs.push({ uid: s.nextUid++, arcId });
   const uids = s.arcs.map((a) => a.uid);
   for (let i = 0; i < SQUAD_SLOTS; i++) s.squads.push({ name: `Squad ${String.fromCharCode(65 + i)}`, formation: autoSlots(s, uids) });
   return s;
@@ -194,7 +197,7 @@ export function serialize(s: GameState): string {
 }
 
 /** Aktuelle Version des Spielstand-Formats. Bei jeder Änderung am Format: erhöhen und eine Migration ergänzen. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /**
  * Migrationen: MIGRATIONS[v] macht aus einem Stand der Version v einen der Version v + 1.
@@ -232,7 +235,7 @@ export const MIGRATIONS: Record<number, (s: any) => any> = {
     for (const a of arcs) if (!keep.has(a.arcId)) keep.set(a.arcId, a.uid);
     const kept = new Set(keep.values());
     const out = { ...s, version: 3 };
-    out.arcs = arcs.filter((a) => kept.has(a.uid)).map((a) => ({ uid: a.uid, arcId: a.arcId, weapon: 'signature', variantUnlocked: false }));
+    out.arcs = arcs.filter((a) => kept.has(a.uid)).map((a) => ({ uid: a.uid, arcId: a.arcId, weapon: 'signature', variantUnlocked: false })); // Stand v3; v5 entfernt die Felder wieder
     for (const sq of out.squads ?? []) sq.formation = (sq.formation ?? []).filter((f: { uid: number }) => kept.has(f.uid));
     if (out.mission) {
       const hp: Record<number, number> = {};
@@ -254,6 +257,8 @@ export const MIGRATIONS: Record<number, (s: any) => any> = {
     for (const [id, p] of Object.entries<any>(s.areals ?? {})) areals[id] = { ...p, cleared: [], collected: [] };
     return { ...s, version: 4, areals, mission: s.mission ? { ...s.mission, ship: null } : null };
   },
+  // 13.12.2026: eine feste Waffe je ARC (docs/waffenwahl.md). Waffenwahl und freigeschaltete Varianten entfallen.
+  4: (s) => ({ ...s, version: 5, arcs: (s.arcs ?? []).map((a: any) => ({ uid: a.uid, arcId: a.arcId })) }),
 };
 
 export type LoadResult =
@@ -283,6 +288,8 @@ export function loadSave(json: string, migrations = MIGRATIONS, target = SAVE_VE
   if (!Array.isArray(s.arcs)) return { ok: false, reason: 'unreadable' };
   s.mission ??= null; // ältere Stände der Version 1
   if (s.mission && !('ship' in s.mission)) s.mission = null;
+  // Kapsel-Fang (13.12.2026): keine Fangchance mehr, Abklingzeit höchstens 7 Kämpfe
+  s.catch = { rebondCooldown: Math.max(0, Math.min(REBOND_COOLDOWN_FIGHTS, Number(s.catch?.rebondCooldown) || 0)) };
   return { ok: true, state: s as GameState, migratedFrom: from === target ? null : from };
 }
 

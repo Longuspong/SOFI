@@ -1,6 +1,6 @@
 // Ökonomie des MVP (game-design 3.2 und 10). Alle Mengen und Kosten sind Platzhalter.
 // Funktionen ändern den Spielstand direkt und liefern eine Fehlermeldung (string) oder ein Ergebnis.
-import type { Faction, WeaponSlot } from '../sim/defs';
+import type { Faction } from '../sim/defs';
 import { arcById, ALL_ARCS } from '../data/index';
 import { resolveCatch, type ArcRef } from './catch';
 import {
@@ -25,10 +25,10 @@ const facRes = (arcId: string): ResourceKey => FACTION_RESOURCE[arcById(arcId).f
 export const buildCost = (arcId: string): Cost => ({ scrap: 30, ore: 10, [facRes(arcId)]: 10 });
 /** Recyceln: Bauplan eines schon gebauten ARCs wird beim Fang in Ressourcen aufgeteilt. */
 export const recycleYield = (arcId: string): Cost => ({ scrap: 16, [facRes(arcId)]: 6 });
-/** Freischaltung der Waffenvariante (früh und günstig, Glossar). */
-export const variantUnlockCost = (arcId: string): Cost => ({ scrap: 20, [facRes(arcId)]: 8 });
 /** Rudel-Beute je ARC im Rudel nach einem Sieg (PH). */
 export const PACK_LOOT_PER_ARC = (faction: Faction): Cost => ({ scrap: 4, [FACTION_RESOURCE[faction]]: 2 });
+/** Beute je Drohne: Schrott, ca. ⅓ eines ARCs (PH; Summe 6 je ARC → 2 Schrott). */
+export const PACK_LOOT_PER_DRONE: Cost = { scrap: 2 };
 /** Chance, dass ein Rudel einen normalen Loot-Cache droppt (PH). */
 export const PACK_CACHE_CHANCE_PM = 150;
 
@@ -47,7 +47,7 @@ export const addCost = (a: Cost, b: Cost): Cost => {
   return out;
 };
 
-// ---------- Baupläne, Bauen, Recyceln, Waffenvariante (3.2) ----------
+// ---------- Baupläne, Bauen, Recyceln (3.2) ----------
 
 /** Ergebnis eines erhaltenen Bauplans: neu (ins Lager) oder recycelt (ARC schon gebaut oder Bauplan schon da). */
 export type BlueprintResult = { arcId: string; kind: 'blueprint' } | { arcId: string; kind: 'recycled'; cost: Cost };
@@ -72,31 +72,11 @@ export function buildArc(s: GameState, arcId: string): OwnedArc | string {
   if (!canAfford(s, cost)) return 'Nicht genug Ressourcen';
   pay(s, cost);
   s.blueprints.splice(i, 1);
-  const arc: OwnedArc = { uid: newUid(s), arcId, weapon: 'signature', variantUnlocked: false };
+  const arc: OwnedArc = { uid: newUid(s), arcId };
   s.arcs.push(arc);
   return arc;
 }
 
-/** Waffenvariante mit Ressourcen freischalten. */
-export function unlockVariant(s: GameState, arcUid: number): string | null {
-  const a = s.arcs.find((x) => x.uid === arcUid);
-  if (!a) return 'ARC nicht gefunden';
-  if (a.variantUnlocked) return 'Schon freigeschaltet';
-  const cost = variantUnlockCost(a.arcId);
-  if (!canAfford(s, cost)) return 'Nicht genug Ressourcen';
-  pay(s, cost);
-  a.variantUnlocked = true;
-  return null;
-}
-
-/** Waffe wählen (außerhalb des Kampfes). */
-export function setWeapon(s: GameState, arcUid: number, slot: WeaponSlot): string | null {
-  const a = s.arcs.find((x) => x.uid === arcUid);
-  if (!a) return 'ARC nicht gefunden';
-  if (slot === 'variant' && !a.variantUnlocked) return 'Variante nicht freigeschaltet';
-  a.weapon = slot;
-  return null;
-}
 
 // ---------- Loot-Caches ----------
 
@@ -172,7 +152,12 @@ export interface FightOutcome {
   usedRebond: boolean;
   faction: Faction;
   pack: ArcRef[];
-  shutDown: ArcRef[];
+  /** Schiffskampf (zählt doppelt für die Abklingzeit des Rebond-Impulses, kein Fang). */
+  ship?: boolean;
+  /** Zahl der Drohnen im Rudel: jede bringt Schrott, etwa ein Drittel der Beute eines ARCs (13.12.2026, PH). */
+  drones?: number;
+  /** In Kapseln gepackte ARCs (Kapsel-Fang: sicher, auch bei Niederlage). */
+  captured: ArcRef[];
   /** Beute-Faktor der Zone (Promille, Standard 1000). */
   lootPm?: number;
   /** Garantierter Cache bei Sieg (Kern-Rudel). */
@@ -183,20 +168,19 @@ export interface FightRewards {
   /** Gefangene Baupläne (neu oder direkt recycelt). */
   catches: BlueprintResult[];
   cache: CacheTier | null;
-  chanceBeforePm: number;
 }
 
 export function applyFight(s: GameState, f: FightOutcome): FightRewards {
   s.fights++;
   const rng = metaRng(s);
-  const chanceBeforePm = s.catch.chancePm;
-  const { state, caught } = resolveCatch(s.catch, { wild: true, won: f.won, usedRebond: f.usedRebond, shutDown: f.shutDown, pack: f.pack }, rng);
+  const { state, caught } = resolveCatch(s.catch, { wild: !f.ship, ship: f.ship, usedRebond: f.usedRebond, captured: f.captured });
   s.catch = state;
   const catches = caught.map((c) => receiveBlueprint(s, c.arcId));
   let loot: Cost = {};
   let cache: CacheTier | null = null;
   if (f.won) {
     for (let i = 0; i < f.pack.length; i++) loot = addCost(loot, PACK_LOOT_PER_ARC(f.faction));
+    for (let i = 0; i < (f.drones ?? 0); i++) loot = addCost(loot, PACK_LOOT_PER_DRONE);
     const mul = f.lootPm ?? 1000;
     for (const k of RESOURCE_KEYS) if (loot[k]) loot[k] = Math.round((loot[k]! * mul) / 1000);
     gain(s, loot);
@@ -208,5 +192,5 @@ export function applyFight(s: GameState, f: FightOutcome): FightRewards {
       addCache(s, f.faction, cache);
     }
   }
-  return { loot, catches, cache, chanceBeforePm };
+  return { loot, catches, cache };
 }

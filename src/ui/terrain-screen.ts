@@ -1,11 +1,11 @@
 // Terrain-Screen: Einsatz in einem Areal. Frei fliegen, Ressourcen sammeln; Rudel, die das Schiff sehen, kommen näher → Kampf.
 // Abnutzung (ENTWURF): Leben bleibt zwischen den Kämpfen beschädigt, ausgefallene ARCs fehlen bis zum Hangar.
-import type { Placement } from '../sim/battle';
-import { autoFormation } from '../sim/formation';
-import { roundArena, withObstacles, type ArenaDef } from '../sim/arena';
+import { packArena, packPlacements } from '../meta/pack-fight';
+import { crashWaves, WAVE_PAUSE_MS, waveArena, wavePlacements } from '../meta/wave-fight';
 import { arcById } from '../data/index';
 import { addCache, applyFight, gain, type FightRewards } from '../meta/economy';
-import { endMission, hpPmOf, isDown, ready, recordFight, roster, startMission, suggestFighters } from '../meta/mission';
+import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, startMission, type NaniteRepair } from '../meta/mission';
+import { arcPortrait } from '../render/arc-portrait';
 import { MAX_HANGAR, ownedArc, type GameState } from '../meta/state';
 import {
   AREALS,
@@ -14,7 +14,7 @@ import {
   blockedAt,
   buildNav,
   coreId,
-  FIGHT_MAX,
+  PACK_SQUAD,
   findPath,
   generateAreal,
   packCount,
@@ -117,6 +117,11 @@ function refreshHud(): void {
   $('t-back').textContent = `Schiff · ${ready(s).length}/${r.length} bereit`;
 }
 
+function nanitePct(s: GameState): number {
+  const [n, max] = nanitesOf(s);
+  return Math.round((n * 100) / Math.max(1, max));
+}
+
 /** Schiff-Menü im Areal: Zustand der ARCs im Einsatz, Rückkehr zum Hangar. */
 function shipMenu(): void {
   const s = game();
@@ -132,7 +137,7 @@ function shipMenu(): void {
       h(
         'div',
         { class: 'grow' },
-        h('div', { class: 'title' }, `${def.name} · ${def.weapons[a.weapon].name}`),
+        h('div', { class: 'title' }, `${def.name} · ${def.weapons.signature.name}`),
         h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), down ? ' ausgefallen' : ` Leben ${Math.round(pm / 10)} %`),
         down ? null : h('i', { class: 'hpbar wide' }, h('i', { style: `width:${pm / 10}%` })),
       ),
@@ -141,7 +146,7 @@ function shipMenu(): void {
   });
   openModal(
     h('h3', {}, 'Schiff · Einsatz'),
-    h('p', { class: 'muted' }, 'Leben bleibt im Einsatz beschädigt, der Schild lädt sich voll auf. Repariert wird erst im Hangar – der Fortschritt im Areal bleibt.'),
+    h('p', { class: 'muted' }, `Leben bleibt im Einsatz beschädigt, der Schild lädt sich voll auf. Nach jedem Kampf reparieren die Naniten verletzte ARCs, solange der Vorrat reicht (noch ${nanitePct(s)} %). Ausgefallene ARCs und den Rest repariert der Hangar – der Fortschritt im Areal bleibt.`),
     h('div', { class: 'list' }, ...rows),
     h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), returnToHangar()) }, 'Zum Hangar')),
   );
@@ -252,34 +257,28 @@ function collect(n: TerrainNode): void {
   refreshHud();
 }
 
-function packPlacements(n: PackNode): Placement[] {
-  const hpPm = 1000 - n.wear * 10;
-  return autoFormation(n.members.map((mb) => ({ arc: arcById(mb.arcId) }))).map((p) => ({ ...p, hpPm }));
-}
-
-/** Arena gegen wilde Rudel: Kreis oder Sechseck mit Elektrozaun des Mutterschiffs (3.3, ENTWURF). */
-/** Rudelkämpfe: Sechseck, 13 Felder lang (7.12.2026: größere ARCs, Aufstellungsfelder 1,5). */
-const PACK_ARENA_SIZE = 13_000;
-
-function packArena(n: PackNode): ArenaDef {
-  const def = map!.def;
-  const base = roundArena('hex', PACK_ARENA_SIZE, 'frontal', true);
+/** Seed eines Rudels für Arena und Aufstellung (deterministisch aus Areal-Seed und Rudel-ID). */
+function packSeed(n: PackNode): number {
   let h2 = map!.seed;
   for (const ch of n.id) h2 = Math.imul(h2 ^ ch.charCodeAt(0), 0x01000193) >>> 0;
-  return withObstacles(base, h2, def.terrain === 'grove' ? 3 : def.terrain === 'dunes' ? 2 : 0);
+  return h2;
 }
 
 /** Kampf gegen ein Rudel: direkt in die Aufstellung; die Kämpfer werden dort aus dem Aufgebot gestellt (7.12.2026). */
 function fight(n: PackNode): void {
   const s = game();
   const sq = s.squads[s.activeSquad]!;
-  const enemy = packPlacements(n);
-  const size = Math.min(FIGHT_MAX, n.members.length);
+  const seed = packSeed(n);
+  // Wellenrudel (14.12.2026): Kern der Absturzstelle, drei Wellen im Gelände ums Wrack, ohne Zaun, ohne Fang
+  const waves = n.alpha && map!.def.coreChallenge === 'waves' ? crashWaves(map!, n, seed ^ 0x51ed) : null;
+  const arena = waves ? waveArena(map!, n) : packArena(seed, map!.def.terrain === 'grove' ? 3 : map!.def.terrain === 'dunes' ? 2 : 0);
+  const enemy = waves ? wavePlacements(waves, arena, seed ^ 0x9e37) : packPlacements(n, arena, seed ^ 0x9e37);
+  const size = PACK_SQUAD;
   const slotOf = (uid: number) => sq.formation.find((f) => f.uid === uid)!;
   const roster: RosterArc[] = ready(s).map((uid) => {
     const a = ownedArc(s, uid)!;
     const f = slotOf(uid);
-    return { key: uid, arc: arcById(a.arcId), weapon: a.weapon, hpPm: hpPmOf(s, uid), col: f.col, row: f.row };
+    return { key: uid, arc: arcById(a.arcId), hpPm: hpPmOf(s, uid), col: f.col, row: f.row };
   });
   active = false;
   $('terrain').hidden = true;
@@ -287,14 +286,19 @@ function fight(n: PackNode): void {
     mine: [],
     enemy,
     roster,
-    fielded: suggestFighters(s, size),
+    fielded: [],
     fieldMax: size,
+    free: true,
     locked: true,
     wild: true,
-    arena: packArena(n),
+    arena,
+    waveBreakMs: waves ? WAVE_PAUSE_MS : undefined,
+    noCatch: !!waves,
+    meltdown: false, // Kernschmelze nur im Schiffskampf (Nutzer 14.12.2026)
     rebondReady: s.catch.rebondCooldown === 0,
-    title: `${map!.def.name} · ${n.alpha ? 'Kern-Rudel' : 'Rudel'}`,
+    title: `${map!.def.name} · ${waves ? 'Wellenrudel' : n.alpha ? 'Kern-Rudel' : 'Rudel'}`,
     onFormation: (placed, keys) => {
+      if (placed.some((m) => m.x !== undefined)) return; // freies Setzen: Squad-Formation bleibt
       // Gestellte Felder in die Squad-Formation übernehmen (belegte Felder tauschen)
       placed.forEach((m, i) => {
         const slot = slotOf(keys[i]!);
@@ -321,14 +325,17 @@ function fight(n: PackNode): void {
         s,
         mineUnits.map((u, i) => ({ uid: keys[i]!, alive: u.alive, hpPm: Math.trunc((Math.max(0, u.hp) * 1000) / (u.maxHp * 1000)) })),
       );
-      const packRefs = n.members.map((m) => ({ ...m }));
-      const shutDown = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id }));
+      // Beute je ARC und Drohne (Wellenrudel: alle Wellen; ARC A kommt nur einmal)
+      const packRefs = waves ? waves.filter((w) => w.withArc).map((w) => ({ arcId: w.arcId })) : n.members.map((m) => ({ ...m }));
+      // Kapsel-Fang: per Rebond-Impuls eingepackte ARCs (sicher, auch bei Niederlage)
+      const captured = battle.units.filter((u) => u.side === 1 && u.shutDown).map((u) => ({ arcId: u.def.id }));
       const rewards = applyFight(s, {
         won,
         usedRebond,
         faction: map!.def.faction,
         pack: packRefs,
-        shutDown,
+        drones: waves ? waves.reduce((a, w) => a + w.drones.length, 0) : n.drones.length,
+        captured,
         lootPm: ZONE_LOOT_PM[n.zone],
         bonusCache: n.alpha ? 'large' : undefined,
       });
@@ -358,17 +365,28 @@ function fight(n: PackNode): void {
         }
       }
       const wiped = ready(s).length === 0;
+      // aufgeplatzte Kapseln für die Ergebnisanzeige
+      lastBurst = battle.events
+        .filter((e): e is Extract<typeof e, { t: 'capsule' }> => e.t === 'capsule' && !e.success)
+        .map((e) => ({ name: battle.units[e.unitId]!.def.name, chancePm: e.chancePm }));
+      // Naniten reparieren nach jedem Kampf automatisch die verletzten ARCs (13.12.2026)
+      const repair = wiped ? null : repairWithNanites(s);
       save();
       if (wiped) {
         endMission(s);
         save();
         leaveTerrain();
-        showResult(won, battle.ms, rewards, shutDown.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: true });
+      showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: true });
         return;
       }
       showTerrain();
-      if (!won) retreat(n); // verloren: das Schiff zieht sich aus der Sichtweite zurück
-      showResult(won, battle.ms, rewards, shutDown.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: false });
+      const fled = battle.outcome === 'retreat';
+      // verloren: das Schiff zieht sich aus der Sichtweite zurück; Zeitlimit: das Rudel zieht sich zurück (Schiff bleibt)
+      if (fled) view!.ignore(n.id, 6);
+      else if (!won) retreat(n);
+      showResult(won, battle.ms, rewards, captured.length, { unlocked: unlockedNow, freed: freedNow, hangarUp, wiped: false, fled }, () => {
+        if (repair) showNanites(repair);
+      });
     },
   });
 }
@@ -378,26 +396,61 @@ function showResult(
   ms: number,
   r: FightRewards,
   shut: number,
-  o: { unlocked: ArealDef | null; freed: boolean; hangarUp: boolean; wiped: boolean },
+  o: { unlocked: ArealDef | null; freed: boolean; hangarUp: boolean; wiped: boolean; fled?: boolean },
+  after?: () => void,
 ): void {
   const s = game();
-  const lines: Node[] = [h('h3', {}, won ? 'Sieg' : 'Niederlage'), h('p', { class: 'muted' }, `Kampfdauer ${(ms / 1000).toFixed(0)} s${shut ? ` · ${shut} ARCs abgeschaltet` : ''}`)];
+  const lines: Node[] = [h('h3', {}, won ? 'Sieg' : o.fled ? 'Das Rudel zieht sich zurück' : 'Niederlage'), h('p', { class: 'muted' }, `Kampfdauer ${(ms / 1000).toFixed(0)} s${shut ? ` · ${shut} ${shut === 1 ? 'ARC' : 'ARCs'} in der Kapsel` : ''}`)];
+  // Kapsel-Fang: sicher, sobald die Kapsel gestartet ist (auch bei Niederlage)
+  for (const c of r.catches)
+    lines.push(
+      h('div', { class: 'card selected' }, h('div', { class: 'grow' },
+        h('div', { class: 'title' }, c.kind === 'blueprint' ? `Bauplan gefangen: ${arcById(c.arcId).name}` : `Bauplan recycelt: ${arcById(c.arcId).name}`),
+        h('div', { class: 'sub' }, c.kind === 'blueprint' ? 'In der Sammlung bauen' : `Schon vorhanden – aufgeteilt in ${costText(c.cost)}`))),
+    );
   if (won) {
     lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Rudel-Beute'), h('div', { class: 'sub' }, costText(r.loot)))));
     if (r.cache) lines.push(h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, `Loot-Cache (${r.cache === 'large' ? 'Groß' : 'Normal'})`), h('div', { class: 'sub' }, 'Öffnen im Lager'))));
-    for (const c of r.catches)
-      lines.push(
-        h('div', { class: 'card selected' }, h('div', { class: 'grow' },
-          h('div', { class: 'title' }, c.kind === 'blueprint' ? `Bauplan gefangen: ${arcById(c.arcId).name}` : `Bauplan recycelt: ${arcById(c.arcId).name}`),
-          h('div', { class: 'sub' }, c.kind === 'blueprint' ? 'In der Sammlung bauen' : `Schon vorhanden – aufgeteilt in ${costText(c.cost)}`))),
-      );
-    if (!r.catches.length) lines.push(h('p', { class: 'muted' }, `Kein Fang (Chance war ${(r.chanceBeforePm / 10).toFixed(0)} %${shut ? ' ×3 je abgeschaltetem ARC' : ''}). Nächste Chance: ${(s.catch.chancePm / 10).toFixed(0)} %.`));
+    if (!r.catches.length && !lastBurst.length) lines.push(h('p', { class: 'muted' }, 'Kein Fang: Fangen geht nur per Kapsel (Rebond-Impuls), wenn ein wilder ARC unter 30 % Integrität ist.'));
   } else lines.push(h('p', {}, 'Das Rudel bleibt und versperrt den Weg. Kehre zum Hangar zurück und komm mit reparierten ARCs oder Verstärkung wieder.'));
+  for (const f of lastBurst) lines.push(h('p', {}, `Kapsel aufgeplatzt: ${f.name} (Chance war ${Math.round(f.chancePm / 10)} %). Der Rebond-Impuls bleibt geladen.`));
   if (s.catch.rebondCooldown > 0) lines.push(h('p', { class: 'muted' }, `Rebond-Impuls lädt: noch ${s.catch.rebondCooldown} Kämpfe.`));
   if (o.freed) lines.push(h('p', {}, `Kern befreit – das Areal gehört dir!${o.unlocked ? ` Neues Areal: ${o.unlocked.name}.` : ''}${o.hangarUp ? ` Hangar +1 (jetzt ${s.hangar} Plätze).` : ''}`));
   if (o.wiped) lines.push(h('p', {}, 'Alle ARCs ausgefallen – das Schiff kehrt zum Hangar zurück. Dort wird alles repariert.'));
-  lines.push(h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), active && refreshHud()) }, 'Weiter')));
+  lines.push(h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), active && (refreshHud(), after?.())) }, 'Weiter')));
   openModal(...lines);
+}
+
+/** Im letzten Kampf aufgeplatzte Kapseln (für die Ergebnisanzeige). */
+let lastBurst: { name: string; chancePm: number }[] = [];
+let nanitesTimer = 0;
+/** Oben rechts: Kopf jedes reparierten ARCs mit seiner Integritätsleiste, darunter der sich leerende Naniten-Vorrat. */
+export function showNanites(r: NaniteRepair): void {
+  const s = game();
+  const box = $('t-nanites');
+  const fills: [HTMLElement, number][] = [];
+  const bar = (fromPm: number, toPm: number) => {
+    const i = h('i', { style: `width:${fromPm / 10}%` });
+    fills.push([i, toPm / 10]);
+    return h('div', { class: 'nbar' }, i);
+  };
+  const rows = r.arcs.map((a) => {
+    const id = ownedArc(s, a.uid)?.arcId ?? '';
+    const name = id ? arcById(id).name : '?';
+    const head = arcPortrait(id, 34, 34) ?? h('span', {}, name.slice(0, 1));
+    return h('div', { class: 'row', title: name }, h('div', { class: 'head' }, head), bar(a.fromPm, a.toPm));
+  });
+  const pool = h('div', { class: 'pool' }, h('div', {}, `Naniten ${Math.round((r.after * 100) / Math.max(1, r.max))} %`), bar((r.before * 1000) / Math.max(1, r.max), (r.after * 1000) / Math.max(1, r.max)));
+  box.replaceChildren(...rows, pool);
+  box.classList.remove('fade');
+  box.hidden = false;
+  void box.offsetWidth; // Startbreite übernehmen, dann animieren
+  requestAnimationFrame(() => fills.forEach(([el, w]) => (el.style.width = `${w}%`)));
+  clearTimeout(nanitesTimer);
+  nanitesTimer = window.setTimeout(() => {
+    box.classList.add('fade');
+    nanitesTimer = window.setTimeout(() => (box.hidden = true), 450);
+  }, 3600);
 }
 
 export function terrainTick(now: number, dt: number): void {

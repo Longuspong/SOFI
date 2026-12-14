@@ -1,5 +1,5 @@
 // Hauptmenü mit 5 Tabs (game-design 10): Karte, Squad, Sammlung, Lager, Schiff.
-import type { Faction, WeaponDef, WeaponSlot } from '../sim/defs';
+import type { Faction, WeaponDef } from '../sim/defs';
 import { arcById, ALL_ARCS } from '../data/index';
 import { REBOND_COOLDOWN_FIGHTS } from '../meta/catch';
 import {
@@ -18,22 +18,19 @@ import {
   canAfford,
   openCache,
   RARITY_NAMES,
-  setWeapon,
-  unlockVariant,
-  variantUnlockCost,
 } from '../meta/economy';
-import { arealPool, arealSeed, coreId, FACTIONS, FIGHT_MAX, generateAreal, packSizeInfo, type ArealDef } from '../meta/world';
+import { arealPool, arealSeed, coreId, FACTIONS, PACK_SQUAD, generateAreal, packSizeInfo, type ArealDef } from '../meta/world';
 import { arealOpen, lockedReason } from '../meta/act';
 
 /** Rudelgrößen eines Areals, damit man das Einsatz-Aufgebot darauf abstimmen kann. */
 function sizeText(a: ArealDef): string {
   const i = packSizeInfo(a);
-  return `Rudel ${i.min}–${i.max} ARCs, meist ${i.typical}`;
+  return `Rudel: ${i.arcsMax > 1 ? '1–2 ARCs' : '1 ARC'} + ${i.dronesMin}–${i.dronesMax} Drohnen`;
 }
 import { endMission } from '../meta/mission';
 import { $, closeModal, h, openModal, toast } from './dom';
 import { formationSvg, type CellUnit } from './formation';
-import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES, SLOT_NAMES } from './labels';
+import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } from './labels';
 import { simulatorView, type SimFight } from './simulator';
 import { KIEL_STATE, shipSnapshot } from '../render/ship-preview';
 import { exportSave, game, importSave, resetGame, save } from './store';
@@ -274,7 +271,7 @@ function squadTab(s: GameState): Node[] {
   const owned = [...s.arcs].sort((a, b) => a.arcId.localeCompare(b.arcId));
   return [
     seg,
-    h('p', { class: 'muted' }, `Einsatz-Aufgebot: ${sq.formation.length}/${s.hangar} Hangar-Plätze fliegen mit. Im Kampf stehen höchstens ${FIGHT_MAX} – so viele, wie das Rudel groß ist. Formation wird je Squad gespeichert.`),
+    h('p', { class: 'muted' }, `Einsatz-Aufgebot: ${sq.formation.length}/${s.hangar} Hangar-Plätze fliegen mit. Gegen Rudel stehen höchstens ${PACK_SQUAD} im Kampf, frei gesetzt. Formation wird je Squad gespeichert.`),
     h('h2', {}, 'Aufstellung'),
     h('p', { class: 'muted' }, 'Oben = vorn (Richtung Gegner). ARC antippen, dann Zielfeld antippen.'),
     svg,
@@ -307,7 +304,7 @@ function squadTab(s: GameState): Node[] {
 
 // ---------- Sammlung ----------
 
-const weaponOf = (a: OwnedArc): WeaponDef => arcById(a.arcId).weapons[a.weapon];
+const weaponOf = (a: OwnedArc): WeaponDef => arcById(a.arcId).weapons.signature;
 
 function weaponText(w: WeaponDef): string {
   return `${w.name} · ${w.damageType === 'kinetic' ? 'kinetisch' : 'Energie'} · Reichweite ${w.range / 1000} · Attackspeed ${w.attackSpeed} · ${w.damage} Schaden · Fähigkeit ${abilityName(w)}`;
@@ -323,46 +320,9 @@ function arcDetail(s: GameState, a: OwnedArc): void {
     h('p', {}, `Typ-Passive: ${PASSIVE_NAMES[def.type.passive.kind]} · ARC-Passive: ${ARC_PASSIVE_NAMES[def.arcPassive.kind]}`),
     h('h2', {}, 'Waffe'),
   ];
-  const slots: WeaponSlot[] = ['signature', 'variant'];
-  for (const slot of slots) {
-    const w = def.weapons[slot];
-    const locked = slot === 'variant' && !a.variantUnlocked;
-    const chosen = a.weapon === slot;
-    let btn: HTMLElement;
-    if (locked) {
-      const cost = variantUnlockCost(a.arcId);
-      btn = h('button', {
-        class: 'small primary',
-        disabled: !canAfford(s, cost),
-        onclick: () => {
-          const err = unlockVariant(s, a.uid);
-          if (err) return toast(err);
-          toast(`${w.name} freigeschaltet`);
-          save();
-          closeModal();
-          arcDetail(s, a);
-        },
-      }, 'Freischalten');
-    } else {
-      btn = h('button', {
-        class: chosen ? 'small' : 'small primary',
-        disabled: chosen,
-        onclick: () => {
-          const err = setWeapon(s, a.uid, slot);
-          if (err) return toast(err);
-          save();
-          closeModal();
-          render();
-          arcDetail(s, a);
-        },
-      }, chosen ? 'Gewählt' : 'Wählen');
-    }
-    const sub = locked ? `${weaponText(w)} · Freischalten: ${costText(variantUnlockCost(a.arcId))}` : weaponText(w);
-    const el = card(`${SLOT_NAMES[slot]}: ${w.name}`, sub, btn);
-    if (chosen) el.classList.add('selected');
-    if (locked) el.classList.add('locked');
-    rows.push(el);
-  }
+  // Eine feste Waffe je ARC (Waffenwahl 13.12.2026).
+  const w = def.weapons.signature;
+  rows.push(card(w.name, weaponText(w)));
   rows.push(h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Schließen')));
   openModal(...rows);
 }
@@ -455,8 +415,7 @@ function shipTab(s: GameState): Node[] {
     h('div', { class: 'ship-preview' }, img ?? h('p', { class: 'muted' }, 'Vorschau nicht verfügbar')),
     h('p', { class: 'muted' }, 'Kiel (Arbeitstitel) – Prototyp-Träger für Monarcs, nach der Bruchlandung im Außenposten mit Solaris-Teilen geflickt.'),
     h('h2', {}, 'Operator-Fähigkeit'),
-    card('Rebond-Impuls', cd === 0 ? 'Bereit. Wilde ARCs unter 30 % Integrität werden abgeschaltet statt zerstört (Fangchance ×3).' : `Lädt: noch ${cd} von ${REBOND_COOLDOWN_FIGHTS} Kämpfen`),
-    card('Fangchance', `${(s.catch.chancePm / 10).toFixed(0)} % je gewonnenem Kampf gegen ein Rudel (+2 Prozentpunkte je Kampf ohne Fang)`),
+    card('Rebond-Impuls (Kapsel-Fang)', cd === 0 ? 'Bereit. Im Rudelkampf: wilde ARCs unter 30 % Integrität (gelbe Marke an der Leiste) werden in eine Kapsel gepackt und sicher gefangen. Danach müssen die Drohnen besiegt werden.' : `Lädt: noch ${cd} von ${REBOND_COOLDOWN_FIGHTS} Kämpfen (ein Schiffskampf zählt doppelt).`),
     h('h2', {}, 'Hangar'),
     card('Hangar-Plätze', `${s.hangar} von 10 – so viele ARCs nimmst du in einen Einsatz mit. +1 für jeden befreiten Areal-Kern.`),
     h('h2', {}, 'Anpassung'),
