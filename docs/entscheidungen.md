@@ -535,3 +535,5 @@ Kern-Herausforderung der Absturzstelle: Nähert man sich dem Frachterwrack, komm
 | Vorkommen (PH): erster ARC eines Rudels in Lichtung/Wurzelhain/Sonnenfeld ist mit 3 / 6 / 10 / 15 % (Rand/Mitte/Tiefe/Kern) ein F10-ARC in Solaris-Optik; eigener Zufall, die übrigen Würfe bleiben gleich; Drohnen in Solaris-Optik | `ArealDef.foreign`, `generateAreal` |
 | Optik: Modell der eigenen Fraktion mit Material und Farbe der Exemplar-Fraktion (Solaris: Holz, grüne Akzente) | `src/render/arc-variant.ts` |
 | Anzeige: Squad-Tab „Traits“ (Stufe, Mitglieder, Adapter, Wirkung), Aufstellung im Kampf eine Trait-Zeile über der Leiste; Namen „Molok (Solaris)“ überall | `menus.ts`, `battle-screen.ts` |
+
+Alle Auslegungen dieses Abschnitts vom Nutzer bestätigt (14.12.2026: „passt alles“).
