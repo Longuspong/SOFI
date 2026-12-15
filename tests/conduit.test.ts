@@ -8,6 +8,8 @@ import {
   rotateCell,
   rotMask,
   status,
+  tickConduit,
+  conduitTimeLeft,
   type ConduitCell,
   type ConduitPuzzle,
   type ConduitShape,
@@ -62,11 +64,11 @@ describe('Leitungs-Rätsel', () => {
   const cases: [ConduitShape, number][] = [['hex', 2], ['hex', 3], ['hex', 4], ['square', 4], ['square', 5], ['square', 6]];
   for (const fac of ['solaris', 'factory10'] as Faction[])
     for (const [shape, size] of cases)
-      it(`${fac} ${shape} ${size}: immer lösbar, kürzeste Lösung passt zur Zuggrenze`, () => {
+      it(`${fac} ${shape} ${size}: immer lösbar, kürzeste Lösung stimmt`, () => {
         for (let seed = 1; seed <= 40; seed++) {
           const p = generateConduit(shape, size, seed * 977, fac);
           expect(status(p)).toBe('playing');
-          expect(p.limit).toBe(p.min + (shape === 'hex' ? 6 : 4));
+          expect(p.timeS).toBe(shape === 'hex' ? 300 : 150);
           if (fac === 'solaris') {
             expect(p.tray).toEqual([]);
             expect(p.chains).toEqual([]);
@@ -90,13 +92,17 @@ describe('Leitungs-Rätsel', () => {
     expect(conduitSeed(5, 'p3', 1)).not.toBe(conduitSeed(5, 'p3', 0));
   });
 
-  it('Zuggrenze erreicht = gescheitert; gewachsene Samen lassen sich nicht drehen', () => {
-    const p = generateConduit('square', 4, 7, 'solaris');
-    const decoyOrPipe = [...p.grid.cells.values()].find((c) => c.kind === 'pipe' || c.kind === 'decoy')!;
-    // im Kreis drehen bis zur Grenze, ohne zu lösen
-    while (status(p) === 'playing') rotateCell(p, decoyOrPipe);
-    expect(['lost', 'won']).toContain(status(p));
-    if (status(p) === 'lost') expect(rotateCell(p, decoyOrPipe)).toEqual([]);
+  it('Zeit abgelaufen = gescheitert, Ausprobieren kostet nichts; gewachsene Samen lassen sich nicht drehen', () => {
+    const p = generateConduit('square', 4, 7, 'factory10');
+    const c = [...p.grid.cells.values()].find((c) => c.kind === 'pipe' || c.kind === 'decoy')!;
+    for (let i = 0; i < 200; i++) rotateCell(p, c); // beliebig viele Züge
+    expect(status(p)).toBe('playing');
+    tickConduit(p, 149_000);
+    expect(conduitTimeLeft(p)).toBe(1);
+    expect(status(p)).toBe('playing');
+    tickConduit(p, 5_000);
+    expect(status(p)).toBe('lost');
+    expect(rotateCell(p, c)).toEqual([]);
     const q = generateConduit('hex', 3, 11, 'solaris');
     solve(q);
     const grown = [...q.grid.cells.values()].filter((c) => c.seed && c.base !== null);

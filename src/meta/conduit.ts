@@ -8,7 +8,8 @@
 // - Solaris (Kühlflüssigkeit): keine Ablage, Lücken sind Samen. Ein Samen wächst, sobald eine versorgte Leitung in ihn
 //   zeigt; sein Stamm zeigt dabei zur Saft-Seite. Verliert der Stamm den Saft, welkt der Trieb. Gewachsene Stücke
 //   lassen sich nicht drehen.
-// - Maximale Zugzahl = kürzeste Lösung + Spielraum (PH).
+// - Zeitbegrenzung statt Zugzahl (Nutzer 15.12.2026: Ausprobieren soll nicht bestraft werden); großzügig, PH.
+//   Die Zeit zählt die Anzeige über tickConduit (Zeit im Hintergrund zählt nicht).
 import type { Faction } from '../sim/defs';
 import { Rng } from '../sim/rng';
 
@@ -60,14 +61,19 @@ export interface ConduitPuzzle {
   tray: number[];
   chains: ConduitCell[][];
   seeds: number;
-  /** Kürzeste Lösung (Züge) und Zuggrenze. */
+  /** Kürzeste Lösung in Zügen (nur zur Info; Züge sind frei). */
   min: number;
-  limit: number;
   moves: number;
+  /** Zeitbegrenzung in Sekunden und verstrichene Zeit in ms. */
+  timeS: number;
+  elapsedMs: number;
 }
 
-/** Spielraum über der kürzesten Lösung (PH, 15.12.2026). */
-export const CONDUIT_SLACK: Record<ConduitShape, number> = { hex: 6, square: 4 };
+/**
+ * Zeitbegrenzung (Nutzer 15.12.2026, statt Zugzahl: Ausprobieren soll nicht bestraft werden; „relativ hoch“,
+ * das Rätsel ist ein Nebenteil). PH: Sechseck 5 min, Quadrat 2:30 min.
+ */
+export const CONDUIT_TIME_S: Record<ConduitShape, number> = { hex: 300, square: 150 };
 /** Rastergrößen (PH): Kern-Sechseck Radius 3; Quadrat 4×4 außen, 5×5 ab der Tiefe. */
 export const CONDUIT_CORE_SIZE = 3;
 export const conduitSquareSize = (zone: number): number => (zone >= 2 ? 5 : 4);
@@ -295,7 +301,7 @@ export function generateConduit(shape: ConduitShape, size: number, seed: number,
     for (const c of cl) if ((c.kind === 'pipe' || c.kind === 'tgt') && !c.links) min += minRot(rotMask(c.base!, c.rot, n), c.sol, n);
     for (const ch of chains) min += chainMin(ch, n);
     if (min === 0) continue;
-    return { grid: g, faction, src, targets: tg, tray, chains, seeds: sol ? cand.length : 0, min, limit: min + CONDUIT_SLACK[shape], moves: 0 };
+    return { grid: g, faction, src, targets: tg, tray, chains, seeds: sol ? cand.length : 0, min, moves: 0, timeS: CONDUIT_TIME_S[shape], elapsedMs: 0 };
   }
   throw new Error(`Leitungs-Rätsel: kein lösbares Raster (${shape} ${size}, Seed ${seed})`);
 }
@@ -448,11 +454,19 @@ export function placePiece(p: ConduitPuzzle, trayIndex: number, c: ConduitCell):
 /** Zahl der versorgten Ziele. */
 export const targetsOn = (p: ConduitPuzzle, on = powered(p)): number => p.targets.filter((t) => on.has(t)).length;
 
-/** Gelöst, gescheitert (Zuggrenze erreicht) oder noch im Spiel. */
+/** Gelöst, gescheitert (Zeit abgelaufen) oder noch im Spiel. */
 export function status(p: ConduitPuzzle): 'playing' | 'won' | 'lost' {
   if (targetsOn(p) === p.targets.length) return 'won';
-  return p.moves >= p.limit ? 'lost' : 'playing';
+  return p.elapsedMs >= p.timeS * 1000 ? 'lost' : 'playing';
 }
+
+/** Zeit weiterzählen (nur solange das Rätsel läuft). */
+export function tickConduit(p: ConduitPuzzle, ms: number): void {
+  if (status(p) === 'playing') p.elapsedMs = Math.min(p.timeS * 1000, p.elapsedMs + Math.max(0, ms));
+}
+
+/** Restzeit in Sekunden (aufgerundet). */
+export const conduitTimeLeft = (p: ConduitPuzzle): number => Math.max(0, Math.ceil((p.timeS * 1000 - p.elapsedMs) / 1000));
 
 /** Seed eines Rätsels: aus Areal-Seed, Knoten-ID und Versuch (Kern: nach dem Scheitern kommt ein neues Rätsel). */
 export function conduitSeed(arealSeed: number, nodeId: string, attempt: number): number {

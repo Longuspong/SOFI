@@ -11,7 +11,7 @@ import { arcPortrait } from '../render/arc-portrait';
 import { metaRng, ownedArc, type CacheTier, type GameState } from '../meta/state';
 import { exemplarLabel } from '../meta/exemplar';
 import { takeEnergyCore, type EnergyCoreResult } from '../meta/energy-core';
-import { CONDUIT_CORE_SIZE, conduitFailCost, conduitSeed, conduitSquareSize, generateConduit } from '../meta/conduit';
+import { CONDUIT_CORE_SIZE, CONDUIT_TIME_S, conduitFailCost, conduitSeed, conduitSquareSize, generateConduit } from '../meta/conduit';
 import { CONDUIT_NAMES, conduitHint, openConduit } from './conduit-screen';
 import {
   AREALS,
@@ -234,15 +234,15 @@ function arrive(n: TerrainNode | null): void {
   save();
   // Bei einem Rudel: stehen bleiben – es hat das Schiff gesehen und kommt heran (Sichtweite)
   if (n?.kind === 'conduit') coreConduit(n);
-  else if (n?.kind === 'cache' && n.locked && !view!.canCollect(n)) cacheConduit(n);
+  else if (n?.kind === 'cache' && n.locked && !view!.canCollect(n)) cachePrompt(n);
 }
 
 /**
  * Kern-Rätsel (Leitungs-Rätsel im Sechseck, 15.12.2026): gelöst = Kern-Herausforderung geschafft, der Energiekern
- * ist frei. Zuggrenze erreicht (oder aufgegeben) = Naniten-Abzug (PH) und sofort ein neues Rätsel. Reicht der
+ * ist frei. Zeit abgelaufen (oder aufgegeben) = Naniten-Abzug (PH) und sofort ein neues Rätsel. Reicht der
  * Vorrat nicht mehr für einen Versuch, geht es erst nach der Rückkehr zum Hangar weiter.
  */
-function coreConduit(n: TerrainNode): void {
+function coreConduit(n: TerrainNode, confirmed = false): void {
   const s = game();
   const def = map!.def;
   const p = progress(s, def);
@@ -259,6 +259,15 @@ function coreConduit(n: TerrainNode): void {
     return;
   }
   const N = CONDUIT_NAMES[def.faction];
+  // Erst fragen (Nutzer 15.12.2026: nicht unvorbereitet ins Rätsel); nach dem Scheitern direkt das neue Rätsel
+  if (!confirmed) {
+    openModal(
+      h('h3', {}, `${def.name} · Kern-Rätsel`),
+      h('p', {}, `${N.med} vom ${N.src} aus leiten, bis alle ${N.tgt} versorgt sind. Zeit ${mmss(CONDUIT_TIME_S.hex)} min, Züge frei. Läuft die Zeit ab, kostet das ${costPct} % der Naniten; danach kommt sofort ein neues Rätsel.`),
+      h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => coreConduit(n, true) }, 'Rätsel starten')),
+    );
+    return;
+  }
   const puzzle = generateConduit('hex', CONDUIT_CORE_SIZE, conduitSeed(map!.seed, n.id, p.conduitTries ?? 0), def.faction);
   openConduit(puzzle, {
     title: `${def.name} · Kern-Rätsel`,
@@ -272,7 +281,7 @@ function coreConduit(n: TerrainNode): void {
         refreshHud();
         openModal(
           h('h3', {}, 'Kern-Herausforderung geschafft'),
-          h('p', {}, `Die ${N.med} erreicht alle ${N.tgt}. Der Energiekern über dem Kernstück ist frei – flieg hin, der Traktorstrahl holt ihn.`),
+          h('p', {}, `${N.med} erreicht alle ${N.tgt}. Der Energiekern über dem Kernstück ist frei – flieg hin, der Traktorstrahl holt ihn.`),
           h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'Weiter')),
         );
         return;
@@ -283,14 +292,29 @@ function coreConduit(n: TerrainNode): void {
       refreshHud();
       const again = nanitesOf(s)[0] >= cost;
       openModal(
-        h('h3', {}, 'Keine Züge mehr'),
+        h('h3', {}, 'Zeit abgelaufen'),
         h('p', {}, `Naniten −${Math.round((used * 100) / Math.max(1, max))} % (Vorrat jetzt ${nanitePct(s)} %). ${again ? 'Sofort folgt ein neu erzeugtes Rätsel.' : 'Für einen weiteren Versuch reicht der Vorrat nicht – erst zurück zum Hangar.'}`),
         h('div', { class: 'actions' },
           h('button', { onclick: closeModal }, again ? 'Später' : 'OK'),
-          again ? h('button', { class: 'primary', onclick: () => coreConduit(n) }, 'Neues Rätsel') : null),
+          again ? h('button', { class: 'primary', onclick: () => coreConduit(n, true) }, 'Neues Rätsel') : null),
       );
     },
   });
+}
+
+const mmss = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+
+/**
+ * Am verschlüsselten Cache: erst fragen, ob das Rätsel jetzt starten soll (Nutzer 15.12.2026: wer den Cache übersieht
+ * oder unvorbereitet ist, soll ihn nicht verlieren). „Weiterfliegen“ lässt ihn verschlüsselt liegen; antippen fragt erneut.
+ */
+function cachePrompt(n: CacheNode): void {
+  const N = CONDUIT_NAMES[map!.def.faction];
+  openModal(
+    h('h3', {}, 'Verschlüsselter Cache'),
+    h('p', {}, `Ein Leitungs-Rätsel sichert diesen Loot-Cache: ${N.med} vom ${N.src} aus leiten, bis alle ${N.locks} versorgt sind. Zeit ${mmss(CONDUIT_TIME_S.square)} min, Züge frei. Nur ein Versuch je Durchgang – scheitert er, bleibt der Cache zu.`),
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => cacheConduit(n) }, 'Rätsel starten')),
+  );
 }
 
 /**

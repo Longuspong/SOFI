@@ -10,6 +10,8 @@ import {
   rotMask,
   status,
   targetsOn,
+  tickConduit,
+  conduitTimeLeft,
   type ConduitCell,
   type ConduitGrid,
   type ConduitPuzzle,
@@ -65,7 +67,7 @@ export interface ConduitOptions {
   sub: string;
   /** Text unter dem Brett (Regeln kurz). */
   hint?: string;
-  /** Am Ende (gelöst, Zuggrenze erreicht oder aufgegeben). */
+  /** Am Ende (gelöst, Zeit abgelaufen oder aufgegeben). */
   onEnd: (won: boolean) => void;
 }
 
@@ -86,7 +88,8 @@ export function openConduit(p: ConduitPuzzle, o: ConduitOptions): void {
   const x0 = Math.min(...xs) - pad;
   const y0 = Math.min(...ys) - pad;
   svg.setAttribute('viewBox', `${f(x0)} ${f(y0)} ${f(Math.max(...xs) + pad - x0)} ${f(Math.max(...ys) + pad - y0)}`);
-  const moves = h('b', {});
+  const clock = h('b', {});
+  const mmss = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   const bar = h('i', {});
   const got = h('b', {});
   const tray = h('div', { class: 'cd-tray' });
@@ -142,14 +145,15 @@ export function openConduit(p: ConduitPuzzle, o: ConduitOptions): void {
   const update = () => {
     const on = powered(p);
     svg.querySelectorAll<SVGGElement>('.cell').forEach((el) => el.classList.toggle('on', on.has(g.cells.get(el.dataset.k!)!)));
-    moves.textContent = `${p.moves} / ${p.limit}`;
-    bar.style.width = `${Math.min(100, (p.moves * 100) / p.limit)}%`;
-    bar.classList.toggle('warn', p.limit - p.moves <= 2);
+    const left = conduitTimeLeft(p);
+    clock.textContent = mmss(left);
+    bar.style.width = `${(100 * (p.timeS * 1000 - p.elapsedMs)) / (p.timeS * 1000)}%`;
+    bar.classList.toggle('warn', left <= 20);
     got.textContent = `${targetsOn(p, on)}/${p.targets.length}`;
     const st = status(p);
     if (st !== 'playing' && !over) {
       over = true;
-      // kurz zeigen, dass alles fließt bzw. die Züge alle sind
+      // kurz zeigen, dass alles fließt bzw. die Zeit um ist
       window.setTimeout(() => o.onEnd(st === 'won'), st === 'won' ? 700 : 350);
     }
   };
@@ -185,11 +189,21 @@ export function openConduit(p: ConduitPuzzle, o: ConduitOptions): void {
     } else update();
   });
 
+  // Uhr: läuft über requestAnimationFrame; je Bild höchstens 250 ms, damit Zeit im Hintergrund nicht zählt
+  let last = performance.now();
+  const frame = (now: number) => {
+    if (over) return;
+    tickConduit(p, Math.min(250, now - last));
+    last = now;
+    update();
+    if (!over) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
   const giveUp = h('button', { onclick: () => !over && ((over = true), o.onEnd(false)) }, 'Aufgeben');
   openModal(
     h('div', { class: `conduit ${fac}` },
       h('div', { class: 'cd-head' }, h('h3', {}, o.title), h('span', {}, o.sub)),
-      h('div', { class: 'cd-stats' }, h('span', {}, 'Züge ', moves), h('span', {}, 'Ziele ', got)),
+      h('div', { class: 'cd-stats' }, h('span', {}, 'Zeit ', clock), h('span', {}, 'Ziele ', got)),
       h('div', { class: 'cd-bar' }, bar),
       svg as unknown as HTMLElement,
       tray,
@@ -203,6 +217,6 @@ export function openConduit(p: ConduitPuzzle, o: ConduitOptions): void {
 /** Kurzregeln je Fraktion (unter dem Brett). */
 export function conduitHint(p: ConduitPuzzle): string {
   return p.faction === 'solaris'
-    ? 'Tippen dreht eine Kachel (1 Zug). Samen wachsen von selbst, sobald eine versorgte Leitung in sie zeigt; der Stamm zeigt zur Saft-Seite.'
-    : 'Tippen dreht eine Kachel (1 Zug); farbig umrandete Kacheln hängen an einer Zahnrad-Kette und drehen ihre Partner mit. Stück aus der Ablage wählen, dann Lücke antippen (1 Zug).';
+    ? 'Tippen dreht eine Kachel. Samen wachsen von selbst, sobald eine versorgte Leitung in sie zeigt; der Stamm zeigt zur Saft-Seite.'
+    : 'Tippen dreht eine Kachel; farbig umrandete Kacheln hängen an einer Zahnrad-Kette und drehen ihre Partner mit. Stück aus der Ablage wählen, dann Lücke antippen.';
 }
