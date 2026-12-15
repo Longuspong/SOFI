@@ -88,6 +88,22 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 **Umfang [FEST, 6.12.2026]:** Akt 1 vom Tutorial bis zum Ende von Solaria ist der **Vertical Slice** (siehe game-design 10).
 
 1. **Origin-ARC-Vorfall (Tutorial, an Bord eines Frachtschiffs auf dem Flug von Factory 10 nach Solaria):** Ein Monarc bekommt durch die Lücke im Startprotokoll einen Kurzschluss. „Ich geb mir jetzt selbst einen Namen“ → der Spieler wählt einen Nickname. „Bin ich eingesperrt? Dann kämpf ich mich frei“ → der Monarc übernimmt einen **DPS**, danach drei Factory-10-ARCs: **Tank, DPS, Support**. **Im Tutorial ist das kein Fangen, sondern Übernehmen** (Nutzer, 13.12.2026): So wählt man seine Start-ARCs. Danach Ausbruch des Monarc im Frachter → Absturz → Weg zum Außenposten; dort lernt man das Fangen.
+   - **Tutorial-Ablauf [ENTWURF, 15.12.2026, Nutzer; ersetzt „erst ein DPS, dann drei“]:** Der **Frachter ist ein spielbares, lineares Story-Areal**, das man mit dem Kiel ganz normal befliegt (wie die anderen Areale).
+     0. **Name:** Kurzschluss, „Ich geb mir jetzt selbst einen Namen“ → Nickname (vor dem Schiffs-Check, Nutzer 15.12.2026).
+     1. **Schiffs-Check:** Vor der ersten Wahl prüft der Monarc sein eigenes Mutterschiff (Kiel): Sind alle Naniten da, sind alle Squad-Plätze befüllbar, muss noch etwas gemacht werden?
+     2. **Auslöser des Missverständnisses:** Der Schiffscomputer des Frachters meldet eine **ungewöhnliche Aktivität** und schickt, wenn möglich, eine **Security-Einheit** in den Sektor, in dem der Monarc ist. Der Monarc versteht das falsch (Schritt 2).
+     3. **Wahl Frontliner** (Molok oder Kingx) → **Drohnenkampf** mit dem Frontliner allein; man kämpft sich bis zur nächsten Station durch.
+     4. **Wahl Support** (Trombus oder Rotor) → **Drohnenkampf** mit Frontliner + Support.
+     5. **Wahl DPS** (Kaliber oder Hysterio) → **Drohnenkampf** mit Frontliner + Support + DPS.
+     6. **Normale Bodenkämpfe** mit 3 ARCs, z. B. ein Kaliber mit 2 Drohnen.
+     7. **Ende der Karte:** Kampf gegen **Saboto + Drohnen** (Nutzer, 15.12.2026). Danach ist der **Energiekern des Frachters beschädigt** → Absturz.
+   - **Übernehmen [ENTWURF, 15.12.2026, Nutzer]:** Der Kiel fliegt eine Station an, dort stehen **zwei Kapseln** mit je einem ARC. Antippen öffnet die Kapsel und zeigt die Details; man bestätigt oder tippt die andere Kapsel an.
+   - **Security-Drohnen [ENTWURF, 15.12.2026, Nutzer]:** Drohnen **der gewählten Rolle** (Frontliner gegen Frontliner-Drohne, Support gegen Support-Drohne, DPS gegen DPS-Drohne). Ihre Werte richten sich nach einem **gedachten Durchschnitts-ARC von Factory 10** (sie begleiten keinen ARC).
+   - **Zuordnung der Drohnen [15.12.2026, Vorschlag Claude, vom Nutzer angenommen]:** Frontliner → **Schützer**, Support → **Reparatur**, DPS → **Nahkampf** (bei Hysterio) bzw. **Fernkampf** (bei Kaliber). Die Gegner **spiegeln die eigene Aufstellung**: Kampf 1 eine Drohne, Kampf 2 zwei, Kampf 3 drei.
+   - **Der missverstandene Befehl [15.12.2026, Vorschlag Claude, vom Nutzer angenommen]:** Der Frachter-Computer spricht die ganze Zeit zu „der Security-Einheit“, und der Monarc bezieht jede Durchsage auf sich. Nach dem Sieg über Saboto (Kampf direkt am Energiekern) kommt die letzte Durchsage, sinngemäß „Security: Intruder at core sector. Cut its power supply.“ Gemeint ist: Saboto soll den Monarc lahmlegen. Der Monarc versteht: Der Eindringling zapft den Kern an, also muss die Leitung gekappt werden. Er tut es mit seinen ARCs → Energiekern beschädigt → Absturz. So wird das System durch den eigenen Befehl besiegt, ausgeführt vom Eindringling. Beim zweiten Durchspielen erkennt man, dass jede Durchsage den Monarc meinte.
+   - **Naniten im Tutorial:** unbegrenzter Vorrat (Versorgung durch den Frachter).
+   - **Einmalig:** Der Frachter ist **nur einmal spielbar**; danach wird der Knoten zur **Absturzstelle** (Ausnahme von „Story-Areale sind wiederholbar“, 7b).
+   - **Gegner nach den Wahlen sind Drohnen der passenden Rolle**, nicht der jeweils andere ARC: symmetrische Kämpfe (Molok gegen Kingx usw.) ergeben keinen Sinn (Nutzer, 15.12.2026). *Bisher: Kampf gegen den nicht gewählten ARC mit Verschleiß.*
 2. **Das Missverständnis:** Das Schiffssystem schlägt Alarm: „Eindringling, Feinde haben ARCs übernommen.“ Der Monarc glaubt, er helfe dem System, und kämpft mit seinen ARCs. Tatsächlich meint das System **ihn** und versucht die ganze Zeit, ihn zu beseitigen. Am Ende wird es durch den eigenen, vom Monarc missverstandenen Befehl besiegt. Das Frachtschiff macht eine **Bruchlandung** auf dem Planeten der Solaris.
 3. **Funkkontakt:** Der Monarc funkt eine Basis an. Sie will helfen, kann aber niemanden schicken, weil wilde ARCs den Weg versperren. Der Monarc kämpft sich durch.
 4. **Außenposten der Solaris:** Hier ist Solaris-Gebiet, und seit Kurzem drehen die ARCs durch. Die Solaris haben es geahnt: Die natürliche Selektion macht auch vor dem Menschen nicht halt; alles kehrt zum Kern der Natur zurück, wenn es sich nicht zum Besseren entwickelt. Die Solaris fangen wilde ARCs mit dem **Clean-Code-Rebound** → **Fangen wird freigeschaltet** (**Kapsel-Fang**, 13.12.2026: Rebond unter 30 % Integrität packt den ARC in eine Kapsel; `ideen.md`). Die Fangrate des Monarc ist erstaunlich hoch, die gefangenen ARCs kommen auffällig gern zu ihm. Die Solaris wundert das: Sie hatten erwartet, dass sich ARCs lieber selbst zerstören, als in die Hände eines Menschen zu fallen. Sie halten den Monarc für einen Cyborg.
@@ -185,7 +201,7 @@ Ergänzt game-design.md 3.1 (Areale, Einsatz mit Abnutzung) und 4.2 (Mutterschif
 - Akt 2 (Factory 10) im Detail, analog zu Akt 1.
 - Syndikat genauer: Wer gehört dazu, wie nutzen sie die wilden ARCs?
 - Wann und wie trifft der Spieler in Akt 3 auf Allianz und Syndikat?
-- Tutorial konkret (Skizze steht in Akt 1, das Skript folgt).
+- Tutorial konkret: Ablauf steht seit 15.12.2026 (Akt 1, Schritt 1), das Skript folgt. Endgegner, Drohnen, Übernehmen, Naniten und Einmaligkeit geklärt (15.12.2026). Befehl und Drohnen-Zuordnung geklärt (15.12.2026, siehe Akt 1, Schritt 1). Als Nächstes: Skript-Gerüst der Frachter-Karte.
 - Endgame: Wie offen bleibt das Ende, gibt es mehrere Abschlüsse?
 
 ---
@@ -216,7 +232,7 @@ Widersprüche und Lücken zwischen Story und game-design.md / Glossar / MVP. Bis
 ### Stand nach der Klärung (7.12.2026)
 
 **Geklärt:**
-- **K1 – Start:** Im Tutorial wählt der Spieler **je Rolle einen von zwei** Factory-10-ARCs: Frontliner **Molok oder Kingx**, DPS **Kaliber oder Hysterio**, Support **Trombus oder Rotor**. **Bestätigt 13.12.2026 (Nutzer):** diese **sechs Factory-10-ARCs** sind Pflicht (mindestens 6 mit Herkunft F10). Gegen den jeweils anderen kämpft er (mit Verschleiß, sodass der Kampf immer gewonnen wird; nicht ganz lorekonform, bewusst so). Kingx ist Berserker, kein Tank im engeren Sinn, aber Frontliner.
+- **K1 – Start:** Im Tutorial wählt der Spieler **je Rolle einen von zwei** Factory-10-ARCs: Frontliner **Molok oder Kingx**, DPS **Kaliber oder Hysterio**, Support **Trombus oder Rotor**. **Bestätigt 13.12.2026 (Nutzer):** diese **sechs Factory-10-ARCs** sind Pflicht (mindestens 6 mit Herkunft F10). **Geändert 15.12.2026 (Nutzer):** Reihenfolge der Wahl **Frontliner → Support → DPS**; nach jeder Wahl kämpft man gegen **Drohnen der passenden Rolle**, nicht gegen den anderen ARC (Ablauf siehe Akt 1, Schritt 1). *Bisher: Kampf gegen den jeweils anderen mit Verschleiß.* Kingx ist Berserker, kein Tank im engeren Sinn, aber Frontliner.
 - **K2 – Elemente:** Elemente gibt es schon vor Akt 3 an einzelnen Waffen und Fähigkeiten (Burnout bei Hysterio und Zenith bleibt). Bei der Überarbeitung der Fähigkeiten (Aufstellung relevant machen) bekommen weitere Fähigkeiten Element-Stati, z. B. Verlangsamungen werden zu **Frost**. Ferronova schaltet die **Elementar-Anpassung** frei (Waffen und Element modifizieren).
 - **K3 – Name:** Es bleibt bei **Ferronova**.
 - **K4:** Der Spieler gehört zu keiner Fraktion; die Reise beginnt auf einem Frachter von Factory 10.

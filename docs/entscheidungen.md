@@ -645,3 +645,20 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | Kürzeste Lösung: der Generator rechnet auch die beste Zuordnung der Ablage-Stücke zu den Lücken (der Köder kann zufällig passen). Test: 480 Rätsel (40 je Fraktion und Größe) werden mit genau dieser Zugzahl gelöst | im Prototyp war die Zahl manchmal zu hoch |
 | **Zeitbegrenzung statt Zugzahl** (Nutzer: „Diese Zugbegrenzung bestraft Ausprobieren … man soll ausprobieren können“; „relativ hoch ansetzen, es soll nur ein Side-Feature sein“): Sechseck 5:00 min, Quadrat 2:30 min (PH), Züge frei. Die Uhr läuft im Overlay; je Bild zählen höchstens 250 ms, Zeit im Hintergrund zählt also nicht. Ablauf = Scheitern (Kern: Naniten, neues Rätsel; Cache: für den Durchgang zu). Bisher: Zuggrenze = kürzeste Lösung + 6 bzw. + 4 | Nutzer |
 | **Abfrage vor dem Rätsel** (Nutzer: „die Auswahl, ob man es jetzt öffnen oder weiterfliegen will … sonst ist die Loot Cache weg“): am verschlüsselten Cache und an der Kern-Konsole erst „Rätsel starten“ oder „Weiterfliegen“ (mit Zeit und Folgen des Scheiterns). Weiterfliegen kostet nichts, der Cache bleibt verschlüsselt liegen und fragt beim nächsten Antippen erneut. Nach einem gescheiterten Kern-Rätsel startet das neue Rätsel direkt per Knopf. Überfliegen löst nie ein Rätsel aus (nur gezieltes Anfliegen) | Nutzer; Kern-Konsole gleich behandelt (Auslegung Claude) |
+
+## 15.12.2026 – Tutorial-Ablauf (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| Nach jeder Wahl kämpft man gegen **Drohnen der passenden Rolle**, nicht gegen den nicht gewählten ARC | symmetrische Kämpfe (Molok gegen Kingx usw.) ergeben keinen Sinn |
+| Reihenfolge **Frontliner → Support → DPS**; Kampfgröße wächst 1 → 2 → 3 eigene ARCs, danach normale Bodenkämpfe (z. B. Kaliber + 2 Drohnen) | Nutzer; bisher „erst ein DPS, dann drei“ |
+| **Frachter = spielbares, lineares Story-Areal**, mit dem Kiel normal beflogen; am Ende Kampf gegen einen ARC (welcher: offen), danach ist der Energiekern des Frachters beschädigt → Absturz | Nutzer |
+| Einstieg: **Schiffs-Check** des Kiel durch den Monarc (Naniten, Squad-Plätze), dann meldet der Frachter-Computer ungewöhnliche Aktivität und schickt eine Security-Einheit in den Sektor → Beginn des Missverständnisses | Nutzer |
+| Nickname **vor** dem Schiffs-Check | Nutzer |
+| Endgegner des Frachters: **Saboto + Drohnen** | Nutzer |
+| Security-Drohnen der **gewählten Rolle**; Werte nach einem **gedachten Durchschnitts-ARC von Factory 10** | Drohnen begleiten hier keinen ARC (35-%-Regel greift nicht) |
+| **Übernehmen:** Station mit zwei Kapseln, antippen öffnet und zeigt Details, bestätigen oder andere Kapsel antippen | Nutzer |
+| **Naniten im Tutorial unbegrenzt** (Frachter versorgt) | Nutzer |
+| **Frachter nur einmal spielbar**, danach wird der Knoten zur Absturzstelle | Nutzer; Ausnahme von „Story-Areale wiederholbar“ |
+| Drohnen-Zuordnung: Frontliner → Schützer, Support → Reparatur, DPS → Nahkampf (Hysterio) / Fernkampf (Kaliber); Gegner spiegeln die eigene Aufstellung (1 → 2 → 3 Drohnen) | Vorschlag Claude, Nutzer: „passt so“ |
+| **Missverstandener Befehl:** letzte Durchsage nach Saboto „Intruder at core sector. Cut its power supply.“ → der Monarc kappt die Kernleitung selbst → Energiekern beschädigt → Absturz | Vorschlag Claude, Nutzer: „passt so“; erfüllt „durch den eigenen Befehl besiegt“ (story.md Akt 1, Schritt 2) |
