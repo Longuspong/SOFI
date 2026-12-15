@@ -265,4 +265,13 @@ describe('Frachter: Kernleitung, Absturz, Übergabe (Schritt 7)', () => {
     expect(s.squads.map((q) => q.formation.map((f) => f.uid))).toEqual(before);
     expect(s.tutorialDone).toBe(true);
   });
+
+  it('Molok in Solaris-Optik zählt nicht als der übernommene F10-Molok', () => {
+    const s = newGame(5, { tutorial: true });
+    s.arcs.push({ uid: s.nextUid++, arcId: 'f10-molok', faction: 'solaris' });
+    s.areals[FREIGHTER.id] = { run: 0, cleared: [], collected: [], picks: { dps: 'f10-kaliber', frontliner: 'f10-molok', support: 'f10-rotor' } };
+    const r = finishFreighter(s);
+    expect(r.owned).toEqual([]);
+    expect(s.arcs.filter((a) => a.arcId === 'f10-molok')).toHaveLength(2);
+  });
 });

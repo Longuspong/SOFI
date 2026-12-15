@@ -90,7 +90,7 @@ function showNode(p: ActPick): void {
   else note = 'Story-Missionen nach dem Frachter sind noch nicht im Spiel; nach dem Absturz geht es vorerst im freien Flug nach dem Außenposten weiter (Exploration, Fangen).';
   openModal(
     h('h3', {}, `${n.n ? `${n.n}. ` : ''}${n.name}`),
-    h('p', { class: 'muted' }, `${n.kind === 'story' ? 'Story-Mission' : 'Ort ohne Kampf'} · ${isFreighter && !canFreighter ? 'erledigt' : state}`),
+    h('p', { class: 'muted' }, `${n.kind === 'story' ? 'Story-Mission' : 'Ort ohne Kampf'} · ${isFreighter ? (canFreighter ? (s.areals[FREIGHTER.id] ? 'begonnen' : 'noch nicht gespielt') : 'erledigt') : state}`),
     h('p', {}, n.text),
     h('p', { class: 'muted' }, note),
     h('div', { class: 'actions' },

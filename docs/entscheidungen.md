@@ -774,3 +774,10 @@ Simulation: siehe `docs/tutorial-frachter.md` 5 (Schritt 6). Befund für den Bal
 | Behoben beim Testen: Bedienhinweis lag im Intro unter der Funkbox (jetzt erst nach dem Abdocken); „Frachter verlassen“ meldete „Zurück im Hangar“ | Bereinigung |
 
 Offen für später: Story-Missionen Absturzstelle und Außenposten (dort lernt man das Fangen); Kiel-Zustände sichtbar machen.
+
+**Fehler-Durchsicht nach Schritt 7 (behoben):**
+- Während des Absturzes (0,9 s bis zur Durchsage) ließ sich die Kernleitung ein zweites Mal kappen bzw. das Schiff-Menü öffnen → Übergabe und Meldung doppelt. Jetzt sperrt der Absturz alle Eingaben im Frachter.
+- Übergabe: ein ARC in Solaris-Optik zählte als der übernommene F10-ARC (dann fehlte der F10-ARC). Jetzt zählt nur dasselbe Exemplar.
+- Akt-Karte: bei älteren Spielständen stand am Frachter „erledigt“ und zugleich „Frachter betreten“. Jetzt „noch nicht gespielt“ bzw. „begonnen“, nach dem Absturz „erledigt“.
+- Leitungs-Rätsel: die Abfrage „Rätsel starten“ blieb unter dem Rätsel offen. Jetzt schließt sie vorher.
+- Security-Drohnen: das Grundgerüst des Durchschnitts-ARCs ist jetzt ausdrücklich Molok (`AVERAGE_F10_BASE`), statt vom ersten F10-ARC in den Daten abzuhängen (Werte unverändert).

@@ -19,6 +19,12 @@ export const SECURITY_SHARE_PM = 500;
 /** Frachtkisten in der Tutorial-Arena (F4, Anzahl PH). */
 export const FREIGHTER_ARENA_CRATES = 3;
 
+/**
+ * Grundgerüst des Durchschnitts-ARCs (Reichweite, Angriffstempo, Typ, Passiven): fest Molok, damit die Security-Drohnen
+ * nicht von der Reihenfolge der Daten abhängen (bisher implizit der erste F10-ARC, also ebenfalls Molok).
+ */
+export const AVERAGE_F10_BASE = 'f10-molok';
+
 /** Gedachter Durchschnitts-ARC von Factory 10: Mittel aus Integrität, Rüstung und Schaden je Sekunde aller F10-ARCs. */
 export function averageF10(): ArcDef {
   const f10 = ALL_ARCS.filter((a) => a.faction === 'factory10');
@@ -27,7 +33,7 @@ export function averageF10(): ArcDef {
     const w = a.weapons.signature;
     return (w.damage * (w.hitsPerAttack ?? 1) * w.attackSpeed) / 100;
   });
-  const base = f10[0]!;
+  const base = f10.find((a) => a.id === AVERAGE_F10_BASE)!;
   const sig = base.weapons.signature;
   return {
     ...base,

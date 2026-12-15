@@ -59,7 +59,7 @@ let onLeave: () => void = () => {};
 
 export function initTerrain(leave: () => void): void {
   onLeave = leave;
-  $('t-back').addEventListener('click', () => { if (!commOpen()) shipMenu(); });
+  $('t-back').addEventListener('click', () => { if (!commOpen() && !crashing) shipMenu(); });
   const canvas = $<HTMLCanvasElement>('terrain-view');
   let down: { x: number; y: number } | null = null;
   canvas.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
@@ -321,7 +321,7 @@ function shipMenu(): void {
 /** Freier Flug: Ziel antippen. Bergkämme und Flüsse werden umflogen; Reviere unbesiegter Rudel möglichst auch,
  *  sie sperren aber nicht (7.12.2026: mit Tempo zwischen Rudeln durchschlängeln). */
 function goTo(x: number, z: number, node: TerrainNode | null): void {
-  if (view!.docked) return; // Frachter: noch angedockt (Intro)
+  if (view!.docked || crashing) return; // Frachter: noch angedockt (Intro) bzw. Absturz läuft
   const s = game();
   const from = view!.shipXZ;
   const d = done(s);
@@ -413,7 +413,7 @@ function arrive(n: TerrainNode | null): void {
   // Bei einem Rudel: stehen bleiben – es hat das Schiff gesehen und kommt heran (Sichtweite)
   if (n?.kind === 'conduit') coreConduit(n);
   else if (n?.kind === 'station') stationPrompt(n);
-  else if (n?.kind === 'coreLine' && lineReady(s)) coreLinePrompt();
+  else if (n?.kind === 'coreLine' && lineReady(s) && !crashing) coreLinePrompt();
   else if (n?.kind === 'cache' && n.locked && !view!.canCollect(n)) cachePrompt(n);
 }
 
@@ -444,7 +444,7 @@ function coreConduit(n: TerrainNode, confirmed = false): void {
     openModal(
       h('h3', {}, `${def.name} · Kern-Rätsel`),
       h('p', {}, `${N.med} vom ${N.src} aus leiten, bis alle ${N.tgt} versorgt sind. Zeit ${mmss(CONDUIT_TIME_S.hex)} min, Züge frei. Läuft die Zeit ab, kostet das ${costPct} % der Naniten; danach kommt sofort ein neues Rätsel.`),
-      h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => coreConduit(n, true) }, 'Rätsel starten')),
+      h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), coreConduit(n, true)) }, 'Rätsel starten')),
     );
     return;
   }
@@ -476,7 +476,7 @@ function coreConduit(n: TerrainNode, confirmed = false): void {
         h('p', {}, `Naniten −${Math.round((used * 100) / Math.max(1, max))} % (Vorrat jetzt ${nanitePct(s)} %). ${again ? 'Sofort folgt ein neu erzeugtes Rätsel.' : 'Für einen weiteren Versuch reicht der Vorrat nicht – erst zurück zum Hangar.'}`),
         h('div', { class: 'actions' },
           h('button', { onclick: closeModal }, again ? 'Später' : 'OK'),
-          again ? h('button', { class: 'primary', onclick: () => coreConduit(n, true) }, 'Neues Rätsel') : null),
+          again ? h('button', { class: 'primary', onclick: () => (closeModal(), coreConduit(n, true)) }, 'Neues Rätsel') : null),
       );
     },
   });
@@ -493,7 +493,7 @@ function cachePrompt(n: CacheNode): void {
   openModal(
     h('h3', {}, 'Verschlüsselter Cache'),
     h('p', {}, `Ein Leitungs-Rätsel sichert diesen Loot-Cache: ${N.med} vom ${N.src} aus leiten, bis alle ${N.locks} versorgt sind. Zeit ${mmss(CONDUIT_TIME_S.square)} min, Züge frei. Nur ein Versuch je Durchgang – scheitert er, bleibt der Cache zu.`),
-    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => cacheConduit(n) }, 'Rätsel starten')),
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), cacheConduit(n)) }, 'Rätsel starten')),
   );
 }
 
@@ -709,7 +709,12 @@ function coreLinePrompt(): void {
   );
 }
 
+/** Absturz läuft (Kernleitung gekappt): keine Eingaben mehr im Frachter, nichts doppelt. */
+let crashing = false;
+
 function cutCoreLine(): void {
+  if (crashing) return;
+  crashing = true;
   view!.cutCoreLine();
   const alarm = h('div', { class: 'alarm' });
   document.body.append(alarm);
@@ -731,6 +736,7 @@ function crash(alarm: HTMLElement): void {
     save();
     $('terrain').classList.remove('shake');
     alarm.remove();
+    crashing = false;
     leaveTerrain(); // zurück auf die Akt-Karte
     openLockedModal(
       h('h3', {}, 'Bruchlandung auf Solaria'),

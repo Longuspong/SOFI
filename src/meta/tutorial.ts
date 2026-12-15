@@ -5,6 +5,7 @@ import { endMission } from './mission';
 import { OUTPOST } from './act';
 import { tutorialTeam } from './freighter-fight';
 import { autoSlots, type GameState } from './state';
+import { exemplarKey } from './exemplar';
 
 export interface FreighterHandover {
   /** ARCs, die neu in den Hangar kamen (arcId, in Stationsreihenfolge). */
@@ -23,7 +24,8 @@ export function finishFreighter(s: GameState): FreighterHandover {
   const out: FreighterHandover = { added: [], owned: [] };
   const uids: number[] = [];
   for (const { arcId } of tutorialTeam(picks)) {
-    const have = s.arcs.find((a) => a.arcId === arcId);
+    // nur dasselbe Exemplar zählt (F10-Molok ≠ Molok in Solaris-Optik, game-design 7.3)
+    const have = s.arcs.find((a) => exemplarKey(a.arcId, a.faction) === arcId);
     if (have) {
       out.owned.push(arcId);
       uids.push(have.uid);
