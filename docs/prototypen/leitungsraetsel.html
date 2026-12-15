@@ -102,12 +102,13 @@ aside{display:grid;gap:16px}
   <aside>
     <div class="panel">
       <div class="stats">
-        <div class="stat"><small>Züge übrig</small><div class="big" id="sMoves">0</div></div>
-        <div class="stat" id="nanBox"><small>Naniten</small><div class="big" id="sNan">100</div></div>
+        <div class="stat"><small>Züge</small><div class="big" id="sMoves">0</div></div>
+        <div class="stat" id="nanBox" hidden><small>Naniten</small><div class="big" id="sNan">100</div></div>
         <div class="stat"><small>Ziele versorgt</small><div class="big" id="sTg">0/0</div></div>
         <div class="stat"><small>Seed</small><div class="big" id="sSeed" style="font-size:20px">0</div></div>
       </div>
       <div class="bar" aria-hidden="true"><i id="mBar"></i></div>
+      <p class="note" id="minNote"></p>
       <p class="note" id="hint">Tippen dreht eine Kachel im Uhrzeigersinn (1 Zug). Stück aus der Ablage wählen, dann eine Lücke antippen (1 Zug).</p>
     </div>
     <div class="panel">
@@ -307,16 +308,14 @@ function drawTray() {
 function update() {
   const P = st.p, on = power(), n = P.g.n;
   document.querySelectorAll('#sv .cell').forEach(el => el.classList.toggle('on', on.has(P.g.cells.get(el.dataset.k))));
-  const got = P.tg.filter(t => on.has(t)).length, left = P.limit - st.moves;
-  $('#sMoves').textContent = Math.max(0, left);
-  $('#sMoves').classList.toggle('warn', left <= 3);
-  $('#mBar').style.width = Math.max(0, left / P.limit * 100) + '%';
+  const got = P.tg.filter(t => on.has(t)).length;
+  $('#sMoves').textContent = st.moves;
+  $('#mBar').style.width = Math.min(100, st.moves / P.min * 100) + '%';
   $('#sTg').textContent = got + '/' + P.tg.length;
   $('#sNan').textContent = st.nan;
   $('#sSeed').textContent = st.seed;
   if (!st.over) {
     if (got === P.tg.length) finish('win');
-    else if (left <= 0) finish('lose');
   }
 }
 
@@ -349,7 +348,8 @@ function newPuzzle(seed) {
   if (st.mode === 'hex') { $('#bTitle').textContent = 'Baumkrone · Kern-Herausforderung'; $('#bSub').textContent = `${N.src} → alle ${N.tgt} mit ${N.med} versorgen`; }
   else { $('#bTitle').textContent = st.kind === 'cache' ? 'Verschlüsselter Cache' : 'Türöffner'; $('#bSub').textContent = `${N.src} → ${st.kind === 'cache' ? 'alle Schlösser' : 'alle Riegel'} (${N.med})`; }
   const P = st.p, C = CFG[st.mode];
-  $('#params').textContent = `Platzhalter: Raster ${st.mode === 'hex' ? 'Radius ' + st.size.hex + ' (' + P.g.cells.size + ' Felder)' : st.size.sq + ' × ' + st.size.sq}, ${P.tg.length} Ziele, ${P.tray.length - 1 === 1 ? '1 fehlendes Stück' : (P.tray.length - 1) + ' fehlende Stücke'} + 1 Köder, Zugzahl = Mindestzüge ${P.min} + ${C.slack}${st.mode === 'hex' ? ', Scheitern −' + CFG.hex.cost + ' Naniten' : ''}.`;
+  $('#params').textContent = `Platzhalter: Raster ${st.mode === 'hex' ? 'Radius ' + st.size.hex + ' (' + P.g.cells.size + ' Felder)' : st.size.sq + ' × ' + st.size.sq}, ${P.tg.length} Ziele, ${P.tray.length - 1 === 1 ? '1 fehlendes Stück' : (P.tray.length - 1) + ' fehlende Stücke'} + 1 Köder.`;
+  $('#minNote').textContent = `Ohne Zugbegrenzung. Kürzeste Lösung etwa ${P.min} Züge (Balken = Züge im Vergleich dazu).`;
   draw();
 }
 
@@ -406,7 +406,7 @@ const RULES = [
   'Sechseck = schwere Kern-Herausforderung (Exploration, vereinzelt Story). Quadrat = leicht, zwischendurch als verschlüsselter Cache oder Türöffner.',
   'Jedes Rätsel wird je Durchgang neu erzeugt und ist immer lösbar.',
   'Kacheln drehen und fehlende Stücke aus der Ablage einsetzen; ein Köder-Stück passt nirgends sinnvoll.',
-  'Maximale Zugzahl. Kern: Scheitern kostet Naniten, sofort neues Rätsel. Quadrat: keine Strafe, aber für diesen Durchgang zu.',
+  'Im Spiel geplant: maximale Zugzahl (Kern: Scheitern kostet Naniten, sofort neues Rätsel; Quadrat: für den Durchgang zu). In diesem Prototyp abgeschaltet.',
   'Medium je Fraktion, nur Optik: Solaris Kühlflüssigkeit, Factory 10 Strom.',
 ];
 $('#rules').innerHTML = RULES.map(r => `<li>${r}</li>`).join('');
