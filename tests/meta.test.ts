@@ -142,7 +142,8 @@ describe('Welt', () => {
       expect({ ...a, plan: null }).toEqual({ ...b, plan: null });
       expect([a.plan.passes, a.plan.sectors, a.plan.river, a.plan.entry]).toEqual([b.plan.passes, b.plan.sectors, b.plan.river, b.plan.entry]);
       const packs = a.nodes.filter((n) => n.kind === 'pack');
-      expect(packs.length).toBe(17); // Pässe 3+2+1, streifende 4+3+3, Kern
+      // Pässe 3+2+1, streifende 4+3+3, Kern (Kern-Rätsel: Konsole statt Kern-Rudel, 15.12.2026)
+      expect(packs.length).toBe(def.coreChallenge === 'conduit' ? 16 : 17);
       // Mutterschiffe (Schiffskampf, 14.12.2026): Harpunier am Kern (coreChallenge 'ship'), Schrottkutter in der Tiefe
       const ships = packs.filter((p) => p.kind === 'pack' && p.ship);
       expect(ships.length).toBe((def.patrols ?? 0) + (def.coreChallenge === 'ship' ? 1 : 0));

@@ -72,6 +72,16 @@ export function repairWithNanites(s: GameState): NaniteRepair | null {
   return arcs.length ? { arcs, before, after: pool, max } : null;
 }
 
+/** Naniten verbrauchen (z. B. gescheitertes Kern-Rätsel, 15.12.2026). Gibt die tatsächlich abgezogene Menge zurück. */
+export function spendNanites(s: GameState, amount: number): number {
+  const m = s.mission;
+  if (!m) return 0;
+  const [cur] = nanitesOf(s);
+  const use = Math.max(0, Math.min(cur, amount));
+  m.nanites = cur - use;
+  return use;
+}
+
 /** Rückkehr zum Hangar: alles wird repariert. */
 export function endMission(s: GameState): void {
   s.mission = null;

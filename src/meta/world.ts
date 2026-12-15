@@ -7,6 +7,7 @@ import { ALL_ARCS } from '../data/index';
 import type { GameState } from './state';
 import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, type NearKind } from '../data/encounters';
 import { shipFleet, type EnemyShip } from './ship-fight';
+import { LOCKED_CACHE_PM } from './conduit';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
 
 export interface FactionInfo {
@@ -72,9 +73,10 @@ export interface ArealDef {
   foreign?: { from: Faction; chancePm: [number, number, number, number] };
   /**
    * Kern-Herausforderung statt des Kern-Rudels (Akt 1): 'waves' = Wellenrudel (14.12.2026, src/meta/wave-fight.ts),
-   * 'ship' = Schiffskampf gegen den Harpunier (14.12.2026, src/meta/ship-fight.ts).
+   * 'ship' = Schiffskampf gegen den Harpunier (14.12.2026, src/meta/ship-fight.ts),
+   * 'conduit' = Leitungs-Rätsel im Sechseck an der Konsole vor dem Kernstück (15.12.2026, src/meta/conduit.ts).
    */
-  coreChallenge?: 'waves' | 'ship';
+  coreChallenge?: 'waves' | 'ship' | 'conduit';
   /** Patrouillen: so viele Piratenschiffe (Schrottkutter) kreuzen in der Tiefe (Schiffskampf, 14.12.2026, PH). */
   patrols?: number;
 }
@@ -100,6 +102,7 @@ export const AREALS: ArealDef[] = [
     layout: 'lichtung',
     unlock: 'chain',
     kind: 'exploration',
+    coreChallenge: 'conduit',
     encounters: ENCOUNTERS['sol-1']!,
     pack: { drones: PACK_DRONES, twoArcPm: [0, 0, 0, 0] },
     wear: WEAR,
@@ -215,7 +218,17 @@ export type TerrainNode = NodeBase &
       }
     | { kind: 'scrap'; amount: number }
     | { kind: 'ore'; amount: number }
-    | { kind: 'cache'; tier: 'normal' | 'large' }
+    | {
+        kind: 'cache';
+        tier: 'normal' | 'large';
+        /** Verschlüsselter Cache (15.12.2026): erst nach einem Quadrat-Leitungs-Rätsel; gescheitert = für den Durchgang zu. */
+        locked?: boolean;
+      }
+    /**
+     * Konsole des Kern-Rätsels (Leitungs-Rätsel im Sechseck, 15.12.2026): steht anstelle des Kern-Rudels vor dem
+     * Kernstück. Schiff fliegt hin, das Rätsel öffnet sich; gelöst = Kern-Herausforderung geschafft.
+     */
+    | { kind: 'conduit' }
     /**
      * Energiekern (14.12.2026): schwebt sichtbar über dem Kernstück. Erst nach der Kern-Herausforderung
      * (Kern-Rudel bzw. Wellenrudel besiegt) holt ihn der Traktorstrahl.
@@ -452,6 +465,15 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
     const core = nodes.find((n) => n.kind === 'pack' && n.alpha);
     if (core?.kind === 'pack') toShip(core, 'harpunier');
   }
+  // Leitungs-Rätsel (15.12.2026): Konsole statt Kern-Rudel (gleiche ID; die Würfe oben bleiben gleich)
+  if (def.coreChallenge === 'conduit') {
+    const i = nodes.findIndex((n) => n.kind === 'pack' && n.alpha);
+    const c = nodes[i]!;
+    nodes[i] = { id: c.id, x: c.x, z: c.z, zone: c.zone, kind: 'conduit' };
+  }
+  // Verschlüsselte Caches mit eigenem Zufall: ein Teil der normalen Caches ist mit einem Quadrat-Rätsel gesichert
+  const lrng = new Rng(seed ^ 0xc0de5);
+  for (const n of nodes) if (n.kind === 'cache' && n.tier === 'normal' && lrng.int(1000) < LOCKED_CACHE_PM) n.locked = true;
   const roamDeep = nodes.filter((n): n is Extract<TerrainNode, { kind: 'pack' }> => n.kind === 'pack' && n.role === 'roam' && n.zone === 2);
   for (const n of roamDeep.slice(0, def.patrols ?? 0)) toShip(n, 'schrottkutter');
   return { def, seed, plan, nodes, start };
@@ -639,6 +661,7 @@ export function findPath(
 }
 
 export const packCount = (map: ArealMap): number => map.nodes.filter((n) => n.kind === 'pack').length;
-export const coreId = (map: ArealMap): string => map.nodes.find((n) => n.kind === 'pack' && n.alpha)!.id;
+/** ID der Kern-Herausforderung: Kern-Rudel, Harpunier, Wellenrudel oder Rätsel-Konsole. */
+export const coreId = (map: ArealMap): string => map.nodes.find((n) => (n.kind === 'pack' && n.alpha) || n.kind === 'conduit')!.id;
 /** ID des Energiekerns eines Areals. */
 export const energyCoreId = (map: ArealMap): string => map.nodes.find((n) => n.kind === 'energyCore')!.id;

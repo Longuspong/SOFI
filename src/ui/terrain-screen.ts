@@ -6,17 +6,20 @@ import { sideTraits, TRAIT_NAMES } from '../sim/traits';
 import { crashWaves, WAVE_PAUSE_MS, waveArena, wavePlacements } from '../meta/wave-fight';
 import { arcById } from '../data/index';
 import { addCache, applyFight, gain, type FightRewards } from '../meta/economy';
-import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, startMission, type NaniteRepair } from '../meta/mission';
+import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, spendNanites, startMission, type NaniteRepair } from '../meta/mission';
 import { arcPortrait } from '../render/arc-portrait';
 import { metaRng, ownedArc, type CacheTier, type GameState } from '../meta/state';
 import { exemplarLabel } from '../meta/exemplar';
 import { takeEnergyCore, type EnergyCoreResult } from '../meta/energy-core';
+import { CONDUIT_CORE_SIZE, conduitFailCost, conduitSeed, conduitSquareSize, generateConduit } from '../meta/conduit';
+import { CONDUIT_NAMES, conduitHint, openConduit } from './conduit-screen';
 import {
   AREALS,
   arealSeed,
   arealsOf,
   blockedAt,
   buildNav,
+  COLLECT_RANGE,
   coreId,
   energyCoreId,
   PACK_SQUAD,
@@ -39,6 +42,7 @@ import { resourceBar } from './menus';
 import { game, save } from './store';
 
 type PackNode = Extract<TerrainNode, { kind: 'pack' }>;
+type CacheNode = Extract<TerrainNode, { kind: 'cache' }>;
 
 let view: TerrainView | null = null;
 let map: ArealMap | null = null;
@@ -76,8 +80,14 @@ export function enterAreal(def: ArealDef): void {
     view.onArrive = (n) => arrive(n);
     view.onCollect = (n) => collect(n);
     view.onContact = (n) => contact(n);
-    // Energiekern: erst nach der Kern-Herausforderung (Kern-Rudel bzw. Wellenrudel besiegt)
-    view.canCollect = (n) => n.kind !== 'energyCore' || progress(game(), map!.def).cleared.includes(coreId(map!));
+    // Energiekern: erst nach der Kern-Herausforderung (Kern-Rudel, Wellenrudel, Harpunier bzw. Kern-Rätsel geschafft);
+    // verschlüsselter Cache: erst nach seinem Leitungs-Rätsel
+    view.canCollect = (n) => {
+      const p = progress(game(), map!.def);
+      if (n.kind === 'energyCore') return p.cleared.includes(coreId(map!));
+      if (n.kind === 'cache' && n.locked) return !!p.opened?.includes(n.id);
+      return true;
+    };
   }
   if (!s.mission || s.mission.arealId !== def.id) startMission(s, def.id);
   progress(s, def);
@@ -168,6 +178,21 @@ function goTo(x: number, z: number, node: TerrainNode | null): void {
   const from = view!.shipXZ;
   const d = done(s);
   if (node && node.kind === 'energyCore' && !view!.canCollect(node)) toast('Der Energiekern ist noch geschützt – erst die Kern-Herausforderung schaffen');
+  // Leitungs-Rätsel: zur Konsole bzw. zum verschlüsselten Cache fliegen, dort öffnet sich das Rätsel
+  if (node && (node.kind === 'conduit' || (node.kind === 'cache' && node.locked && !view!.canCollect(node)))) {
+    if (node.kind === 'cache' && progress(s, map!.def).sealed?.includes(node.id)) {
+      toast('Dieser Cache bleibt in diesem Durchgang verschlüsselt');
+      return;
+    }
+    const path = findPath(map!, nav!, from, node, d, { reach: COLLECT_RANGE - 1 });
+    if (!path) {
+      toast('Da kommt das Schiff nicht hin');
+      return;
+    }
+    $('t-hint').hidden = true;
+    view!.flyRoute(path, node);
+    return;
+  }
   if (node && node.kind === 'pack') {
     // Bis an den Rand des Reviers, dann Rudel ansehen
     const path = findPath(map!, nav!, from, node, d, { reach: REVIER + 1.3 });
@@ -208,6 +233,89 @@ function arrive(n: TerrainNode | null): void {
   s.mission!.ship = view!.shipXZ;
   save();
   // Bei einem Rudel: stehen bleiben – es hat das Schiff gesehen und kommt heran (Sichtweite)
+  if (n?.kind === 'conduit') coreConduit(n);
+  else if (n?.kind === 'cache' && n.locked && !view!.canCollect(n)) cacheConduit(n);
+}
+
+/**
+ * Kern-Rätsel (Leitungs-Rätsel im Sechseck, 15.12.2026): gelöst = Kern-Herausforderung geschafft, der Energiekern
+ * ist frei. Zuggrenze erreicht (oder aufgegeben) = Naniten-Abzug (PH) und sofort ein neues Rätsel. Reicht der
+ * Vorrat nicht mehr für einen Versuch, geht es erst nach der Rückkehr zum Hangar weiter.
+ */
+function coreConduit(n: TerrainNode): void {
+  const s = game();
+  const def = map!.def;
+  const p = progress(s, def);
+  if (p.cleared.includes(n.id)) return;
+  const [nan, max] = nanitesOf(s);
+  const cost = conduitFailCost(max);
+  const costPct = Math.round((cost * 100) / Math.max(1, max));
+  if (nan < cost) {
+    openModal(
+      h('h3', {}, 'Naniten reichen nicht'),
+      h('p', {}, `Ein Versuch am Kern-Rätsel riskiert ${costPct} % der Naniten, im Vorrat sind noch ${nanitePct(s)} %. Kehre zum Hangar zurück und komm mit vollem Vorrat wieder.`),
+      h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'OK')),
+    );
+    return;
+  }
+  const N = CONDUIT_NAMES[def.faction];
+  const puzzle = generateConduit('hex', CONDUIT_CORE_SIZE, conduitSeed(map!.seed, n.id, p.conduitTries ?? 0), def.faction);
+  openConduit(puzzle, {
+    title: `${def.name} · Kern-Rätsel`,
+    sub: `${N.src} → alle ${N.tgt} mit ${N.med} versorgen`,
+    hint: `${conduitHint(puzzle)} Scheitern kostet ${costPct} % der Naniten.`,
+    onEnd: (won) => {
+      if (won) {
+        p.cleared.push(n.id);
+        view!.removeNode(n.id);
+        save();
+        refreshHud();
+        openModal(
+          h('h3', {}, 'Kern-Herausforderung geschafft'),
+          h('p', {}, `Die ${N.med} erreicht alle ${N.tgt}. Der Energiekern über dem Kernstück ist frei – flieg hin, der Traktorstrahl holt ihn.`),
+          h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'Weiter')),
+        );
+        return;
+      }
+      const used = spendNanites(s, cost);
+      p.conduitTries = (p.conduitTries ?? 0) + 1;
+      save();
+      refreshHud();
+      const again = nanitesOf(s)[0] >= cost;
+      openModal(
+        h('h3', {}, 'Keine Züge mehr'),
+        h('p', {}, `Naniten −${Math.round((used * 100) / Math.max(1, max))} % (Vorrat jetzt ${nanitePct(s)} %). ${again ? 'Sofort folgt ein neu erzeugtes Rätsel.' : 'Für einen weiteren Versuch reicht der Vorrat nicht – erst zurück zum Hangar.'}`),
+        h('div', { class: 'actions' },
+          h('button', { onclick: closeModal }, again ? 'Später' : 'OK'),
+          again ? h('button', { class: 'primary', onclick: () => coreConduit(n) }, 'Neues Rätsel') : null),
+      );
+    },
+  });
+}
+
+/**
+ * Verschlüsselter Cache (Leitungs-Rätsel im Quadrat, 15.12.2026): gelöst = der Traktorstrahl holt ihn;
+ * gescheitert = keine Strafe, aber für diesen Durchgang zu (kein zweiter Versuch).
+ */
+function cacheConduit(n: CacheNode): void {
+  const s = game();
+  const def = map!.def;
+  const p = progress(s, def);
+  if (p.sealed?.includes(n.id) || p.opened?.includes(n.id)) return;
+  const N = CONDUIT_NAMES[def.faction];
+  const puzzle = generateConduit('square', conduitSquareSize(n.zone), conduitSeed(map!.seed, n.id, 0), def.faction);
+  openConduit(puzzle, {
+    title: 'Verschlüsselter Cache',
+    sub: `${N.src} → alle ${N.locks} (${N.med})`,
+    hint: `${conduitHint(puzzle)} Nur ein Versuch je Durchgang.`,
+    onEnd: (won) => {
+      if (won) (p.opened ??= []).push(n.id);
+      else (p.sealed ??= []).push(n.id);
+      save();
+      closeModal();
+      toast(won ? 'Cache entschlüsselt – der Traktorstrahl holt ihn' : 'Der Cache bleibt in diesem Durchgang verschlüsselt');
+    },
+  });
 }
 
 /** Ein Rudel hat das Schiff erreicht: sofort Kampf, kein Abdrehen (7.12.2026). */
@@ -368,8 +476,9 @@ function collect(n: TerrainNode): void {
     gain(s, { ore: n.amount });
     toast(`Bergbaulaser: +${n.amount} Erz`);
   } else if (n.kind === 'cache') {
+    // Verschlüsselte Caches enthalten vorerst einen normalen Cache (Inhalt OFFEN, game-design 3.1)
     addCache(s, def.faction, n.tier);
-    toast(`${n.tier === 'large' ? 'Großer ' : ''}Loot-Cache an Bord – öffnen im Lager`);
+    toast(`${n.locked ? 'Entschlüsselter ' : n.tier === 'large' ? 'Großer ' : ''}Loot-Cache an Bord – öffnen im Lager`);
   } else if (n.kind === 'energyCore') {
     const r = takeEnergyCore(s, def);
     p.collected.push(n.id);

@@ -56,6 +56,12 @@ export interface ArealProgress {
    * Story-Areale geben danach statt des Energiekerns einen großen Loot-Cache, Explorationen jedes Mal einen Energiekern.
    */
   freed?: boolean;
+  /** Leitungs-Rätsel (15.12.2026): entschlüsselte Caches dieses Durchgangs (der Traktorstrahl darf sie holen). */
+  opened?: string[];
+  /** Verschlüsselte Caches, deren Rätsel in diesem Durchgang gescheitert ist (bleiben zu). */
+  sealed?: string[];
+  /** Kern-Rätsel: Zahl der gescheiterten Versuche in diesem Durchgang (jeder Versuch ist ein neues Rätsel). */
+  conduitTries?: number;
 }
 
 /**
