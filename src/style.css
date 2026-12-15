@@ -277,3 +277,21 @@ input.nick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 #terrain.shake { animation: shake .18s linear infinite; }
 @keyframes shake { 0% { transform: translate(0, 0); } 25% { transform: translate(-6px, 3px); } 50% { transform: translate(5px, -4px); } 75% { transform: translate(-3px, -2px); } 100% { transform: translate(0, 0); } }
 @media (prefers-reduced-motion: reduce) { .glitch { animation-duration: .3s; } .alarm, #terrain.shake { animation: none; } .chk, .chk-next { animation-delay: 0s !important; } }
+
+/* Startbildschirm: drei Spielstände (15.12.2026) */
+#start { z-index: 5; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; background: var(--ground); padding: calc(var(--safe-top) + 12px) var(--space-4) calc(var(--safe-bottom) + 16px); }
+#start .start-head h1 { margin: 0; font: 700 40px/44px var(--font-display); letter-spacing: 2px; }
+#start .start-head p { margin: 2px 0 0; }
+#start .slots { display: flex; flex-direction: column; gap: 12px; }
+.card.slot { flex-direction: column; align-items: stretch; gap: 8px; }
+.card.slot.last { --frame: var(--team-player); }
+.slot-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 14px; }
+.slot-no { font-weight: 700; }
+.slot-kind { color: var(--ink-muted); }
+.slot-last { margin-left: auto; color: var(--team-player); font-weight: 700; }
+.slot-name { font: 700 22px/28px var(--font-display); }
+.slot-squad { display: flex; gap: 6px; flex-wrap: wrap; min-height: 52px; align-items: center; }
+.slot-pic { width: 52px; height: 52px; display: grid; place-items: center; background: var(--surface-sunk); outline: 2px solid var(--ink); overflow: hidden; }
+.slot-pic canvas { width: 52px; height: 52px; display: block; }
+.slot-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--ink-muted); }
+.slot-actions { display: flex; justify-content: flex-end; gap: 8px; }

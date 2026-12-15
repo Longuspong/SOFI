@@ -36,7 +36,7 @@ import { formationSvg, type CellUnit } from './formation';
 import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } from './labels';
 import { simulatorView, type SimFight } from './simulator';
 import { KIEL_STATE, shipSnapshot } from '../render/ship-preview';
-import { exportSave, game, importSave, resetGame, save } from './store';
+import { currentSlot, exportSave, game, importSave, resetGame, save } from './store';
 
 export type Tab = 'map' | 'squad' | 'collection' | 'storage' | 'ship' | 'settings';
 let tab: Tab = 'map';
@@ -479,7 +479,7 @@ function settingsTab(s: GameState): Node[] {
     h('h2', {}, 'Kampfsimulator'),
     ...simulatorView((f) => hooks.simFight(f), render),
     h('h2', {}, 'Spielstand'),
-    h('p', { class: 'muted' }, `Kämpfe: ${s.fights} · gespeichert im Browser. Exportieren sichert ihn als Datei (Backup, anderes Gerät).`),
+    h('p', { class: 'muted' }, `Spielstand ${(currentSlot() ?? 0) + 1} · Kämpfe: ${s.fights} · gespeichert im Browser. Exportieren sichert ihn als Datei (Backup, anderes Gerät).`),
     h('button', {
       onclick: () =>
         openModal(
@@ -491,6 +491,7 @@ function settingsTab(s: GameState): Node[] {
             h('button', { class: 'primary', onclick: () => (resetGame(true), closeModal(), (mapView = 'stars'), hooks.startTutorial()) }, 'Mit Tutorial')),
         ),
     }, 'Zurücksetzen'),
+    h('button', { onclick: () => (save(), location.reload()) }, 'Spielstand wechseln'),
     h('button', { onclick: exportSave }, 'Exportieren'),
     h('button', { onclick: pickImportFile }, 'Importieren'),
   ];

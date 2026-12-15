@@ -121,6 +121,8 @@ export interface GameState {
    * Außenposten erreicht (freier Flug wie bisher). Ein neues Spiel mit Tutorial beginnt bei 0 (Frachter).
    */
   story?: number;
+  /** Gesamte Spielzeit in Millisekunden (Startbildschirm, 15.12.2026). Optional, Spielstand bleibt v6. */
+  playMs?: number;
   /** Frachter (Tutorial) durchgespielt: der Frachter ist einmalig (danach Absturzstelle). Optional, Spielstand bleibt v6. */
   tutorialDone?: boolean;
 }

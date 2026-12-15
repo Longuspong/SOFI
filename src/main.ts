@@ -3,7 +3,8 @@ import { battleTick, openBattle } from './ui/battle-screen';
 import { hideMenu, hooks, initTabs, render, showMenu } from './ui/menus';
 import { enterAreal, initTerrain, terrainTick } from './ui/terrain-screen';
 import { actMapTick, closeActMap, initActMap, openActMap } from './ui/actmap-screen';
-import { game, loadNotice, save } from './ui/store';
+import { chooseSlot, ensureSlots, game, loadNotice, save } from './ui/store';
+import { openStart } from './ui/start-screen';
 import { freighterOpen, OUTPOST, storyProgress } from './meta/act';
 import { FREIGHTER } from './meta/world';
 import { toast } from './ui/dom';
@@ -40,15 +41,34 @@ window.addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') save();
 });
-save(); // neuer Spielstand sofort sichern
-// Neues Spiel bzw. Tutorial noch nicht durch: direkt in den Frachter (Story beginnt dort), sonst Hauptmenü
-if (storyProgress(game()) < OUTPOST && freighterOpen(game())) hooks.startTutorial();
-else {
-  showMenu('map');
-  render();
-}
-if (loadNotice) toast(loadNotice);
+// Startbildschirm: Spielstand wählen (drei Plätze, 15.12.2026); erst danach läuft das Spiel
+ensureSlots();
+let playing = false;
+openStart((slot) => {
+  chooseSlot(slot);
+  save();
+  playing = true;
+  // Neues Spiel bzw. Tutorial noch nicht durch: direkt in den Frachter (Story beginnt dort), sonst Hauptmenü
+  if (storyProgress(game()) < OUTPOST && freighterOpen(game())) hooks.startTutorial();
+  else {
+    showMenu('map');
+    render();
+  }
+  if (loadNotice) toast(loadNotice);
+});
 initServiceWorker();
+
+/** Spielzeit zählen (nur sichtbar und nach der Wahl), alle 30 s sichern. */
+let sinceSave = 0;
+function countPlay(dt: number): void {
+  if (!playing || document.visibilityState !== 'visible') return;
+  const s = game();
+  s.playMs = (s.playMs ?? 0) + dt;
+  if ((sinceSave += dt) >= 30000) {
+    sinceSave = 0;
+    save();
+  }
+}
 
 let last = performance.now();
 function frame(now: number): void {
@@ -58,6 +78,7 @@ function frame(now: number): void {
   terrainTick(now, dt);
   actMapTick(now, dt);
   debugFrame(now, dt);
+  countPlay(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

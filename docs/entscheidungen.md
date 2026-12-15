@@ -781,3 +781,18 @@ Offen für später: Story-Missionen Absturzstelle und Außenposten (dort lernt m
 - Akt-Karte: bei älteren Spielständen stand am Frachter „erledigt“ und zugleich „Frachter betreten“. Jetzt „noch nicht gespielt“ bzw. „begonnen“, nach dem Absturz „erledigt“.
 - Leitungs-Rätsel: die Abfrage „Rätsel starten“ blieb unter dem Rätsel offen. Jetzt schließt sie vorher.
 - Security-Drohnen: das Grundgerüst des Durchschnitts-ARCs ist jetzt ausdrücklich Molok (`AVERAGE_F10_BASE`), statt vom ersten F10-ARC in den Daten abzuhängen (Werte unverändert).
+
+## 15.12.2026 – Startbildschirm mit drei Spielständen (im Spiel)
+
+Nutzer: „3 Spielstände. Erster ist ein frischer, gemockt frisch. Zweiter ist ggf. der, den man immer übernimmt, falls man vorher gespielt hat. Dritter ist auch gemockt, bereits beim Außenposten und hat jeden ARC einmal. Die Spielstände zeigen jeweils den Namen des Monarc, den aktuellen Squad als Profilbilder der ARCs, die gesamte Spielzeit und den neuesten Story-Knoten.“
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Startbildschirm vor allem anderen, jedes Mal | `src/ui/start-screen.ts`, `main.ts` |
+| Platz 1 „Frisch · Test“: neues Spiel mit Tutorial; wird beim ersten Start angelegt, Fortschritt darin wird gespeichert, „Zurücksetzen“ stellt den frischen Stand wieder her | `src/meta/mock-saves.ts` `freshSave`; Auslegung Claude (gemockt = Vorlage, die man zurücksetzen kann) |
+| Platz 2 „Eigener Spielstand“: derselbe Speicherschlüssel wie bisher, ein vorhandener Spielstand ist also automatisch hier; leer = „Neues Spiel“ (Tutorial); „Löschen“ leert ihn | `src/ui/store.ts` |
+| Platz 3 „Außenposten · Test“: Story beim Außenposten, Frachter erledigt, jeder der 14 ARCs einmal; Squad A = Molok, Kaliber, Trombus, Baobab, Zenith, Squad B/C = die übrigen; Nickname „Testpilot“ (PH) | `outpostSave` |
+| Karte je Platz: Name des Monarc (sonst „Noch ohne Namen“), aktueller Squad als Porträts (im Tutorial das übernommene Team), Story-Knoten (Name wie auf der Akt-Karte), Spielzeit; „zuletzt“ markiert den zuletzt gespielten Platz | Porträts gibt es für alle 14 ARCs (aus den Modellen gerendert) |
+| Spielzeit `GameState.playMs` (optional, v6 bleibt): zählt nur bei sichtbarer Seite nach der Wahl, wird alle 30 s gesichert | `main.ts` |
+| Optionen: „Spielstand wechseln“ (speichert und zeigt den Startbildschirm) | `menus.ts` |
+| Nicht lesbarer Platz: wird wie bisher vor dem Überschreiben gesichert | `chooseSlot` |
