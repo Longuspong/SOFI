@@ -744,3 +744,16 @@ Befund für den Balancing-Durchgang: Verluste gibt es kaum; das Problem sind **P
 | Angedockt: Kiel tief zwischen den Klammern, fliegt nicht; Abdocken = Klammern fahren auseinander, Kiel steigt auf (keine eigene Kamerafahrt) | F5; Auslegung Claude |
 | Wird das Intro unterbrochen, beginnt es beim nächsten Betreten von vorn (nur Durchsage 1 kommt nicht doppelt) | Auslegung Claude |
 | Fenster, die man nicht überspringen darf: `openLockedModal` (Tippen daneben schließt nicht) | Code |
+
+## 15.12.2026 – Tutorial Schritt 6: Frachtraum und Saboto (im Spiel) und Bereinigung
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Ein gemeinsamer Tutorial-Kampf für alle sechs Kämpfe (Sperren, Frachtraum, Kernsektor) | `tutorialFight`; Auslegung Claude |
+| Frachtraum: nicht gewählter DPS (Kampf 4) bzw. Frontliner (Kampf 5) + 2 Drohnen nach Drohnen-Kern, Verschleiß 0 | F3; Skript A4 |
+| Saboto + Drohnen-Kern (Schützer, Fernkampf), Verschleiß 0; danach Satz des Monarc, dann Hinweis auf Schritt 7 | Skript A5 |
+| Zeitlimit im Frachter für alle Kämpfe: Gegner zieht sich zurück, Weg frei, keine Beute | wie Schritt 3 |
+| Schiff-Knopf und Schiff-Menü zeigen im Frachter das Tutorial-Team statt des Aufgebots, „Frachter verlassen“ statt „Zum Hangar“ | Bereinigung (Nutzer: „alle Ungereimtheiten beseitigen“) |
+| Akt-Karte: Text zum Frachter auf den jetzigen Stand gebracht; Skript-Gerüst Abschnitt 3 korrigiert (Team ≠ Aufgebot) | Bereinigung |
+
+Simulation: siehe `docs/tutorial-frachter.md` 5 (Schritt 6). Befund für den Balancing-Durchgang: Saboto als Endgegner ist mit 26–42 s nicht schwerer als die Bodenkämpfe; der Frachtraum gegen Molok dauert am längsten.

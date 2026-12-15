@@ -84,7 +84,7 @@ function showNode(p: ActPick): void {
     h('p', { class: 'muted' }, `${n.kind === 'story' ? 'Story-Mission' : 'Ort ohne Kampf'} · ${state}`),
     h('p', {}, n.text),
     h('p', { class: 'muted' }, p.id === 'freighter'
-      ? `Tutorial im Aufbau: Der Frachter ist als Karte begehbar (Stationen, Sperren, Kernsektor), Übernehmen und Kämpfe folgen Schritt für Schritt. Vorerst mit deinem jetzigen Aufgebot.${s.mission && s.mission.arealId !== FREIGHTER.id ? ' Ein laufender Einsatz endet dabei.' : ''}`
+      ? `Tutorial: Im Frachter kämpft nur das Team, das du an den Stationen übernimmst; dein Aufgebot bleibt im Hangar. Spielbar bis Saboto, das Ende (Kernleitung, Absturz) folgt.${s.mission && s.mission.arealId !== FREIGHTER.id ? ' Ein laufender Einsatz endet dabei.' : ''}`
       : 'Story-Missionen sind noch nicht im Spiel; das Spiel beginnt vorerst nach dem Außenposten (freier Flug, Fangen).'),
     h('div', { class: 'actions' },
       h('button', { onclick: closeModal }, 'Zurück'),

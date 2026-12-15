@@ -90,7 +90,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 
 - **Kapsel-Fang / Rebond-Impuls:** Antenne offline; Fangen lernt man am Außenposten.
 - **Abdrehen, Schiffskampf, Kernschmelze:** kommen im Frachter nicht vor (Rückzug nach 240 s bleibt als Notbremse).
-- **Hangar/Squad-Verwaltung:** alle drei übernommenen ARCs sind automatisch im Aufgebot.
+- **Hangar/Squad-Verwaltung:** gibt es im Frachter nicht. Die übernommenen ARCs bilden das **Tutorial-Team** (nicht das Aufgebot); das Schiff-Menü zeigt im Frachter nur dieses Team. In den Hangar kommen sie mit Schritt 7.
 
 ## 4. Fragen (alle angenommen, 15.12.2026)
 
@@ -116,7 +116,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 | 3 | Security-Drohnen und die drei ersten Kämpfe | **im Spiel (15.12.2026)**, siehe unten |
 | 4 | Durchsagen als Textboxen | **im Spiel (15.12.2026)**, siehe unten |
 | 5 | Nickname und Schiffs-Check (Kiel angedockt → abgedockt) | **im Spiel (15.12.2026)**, siehe unten |
-| 6 | Frachtraum (Bodenkämpfe) und Saboto | offen |
+| 6 | Frachtraum (Bodenkämpfe) und Saboto | **im Spiel (15.12.2026)**, siehe unten |
 | 7 | Kernleitung kappen, Absturz, Übergang zur Akt-Karte; Frachter wird zur Absturzstelle | offen |
 
 **Schritt 1 im Spiel:**
@@ -124,7 +124,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - Areal: `FREIGHTER` in `src/meta/world.ts` (`layout: 'frachter'`, `kind: 'story'`, `unlock: 'story'`, nicht in `AREALS`), Karte `generateFreighter` bzw. `generateMap`; Karten sind jetzt Insel (`IslandMap`) oder Deck (`DeckMap`).
 - Darstellung: `src/render/deck3d.ts` (Böden, Wände mit Durchgängen, Absperrstreifen, Kisten, Säulen, Reaktor, Andockklammern), Stationen mit zwei Kapseln und den ARCs darin in `terrain-view.ts`.
 - Zugang: Akt-Karte → Knoten **Frachter** → „Frachter betreten“ (vorerst mit dem jetzigen Aufgebot; ein laufender Einsatz endet).
-- Platzhalter bis zu den nächsten Schritten: Station antippen zeigt die zwei ARCs; eine Sperre zeigt, wer dort steht, und gibt den Weg frei (kein Kampf, keine Beute).
+- *Damals Platzhalter (seit Schritt 2, 3 und 6 ersetzt):* Station zeigte nur die zwei ARCs, Sperren gaben den Weg ohne Kampf frei.
 - Tests: `tests/freighter.test.ts` (Reihenfolge, freie Lage, Weg bis zum Reaktor, an keiner Sperre ohne Kontakt vorbei).
 
 **Schritt 2 im Spiel:**
@@ -140,7 +140,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - **Security-Drohnen** (`src/meta/freighter-fight.ts`): Factory-10-Drohnen (Modelle wie sonst) mit den Werten eines **gedachten F10-Durchschnitts-ARCs** (`averageF10`: Mittel aus Integrität, Rüstung und Schaden je Sekunde aller sieben F10-ARCs), davon `SECURITY_SHARE_PM` = **50 % (PH)**; die Abweichungen je Art (Schützer mehr Integrität, weniger Schaden) gelten wie bei allen Drohnen. Drohnen je Sperre (seit der neuen Reihenfolge): 1 = Schadens-Drohne, 2 = Schadens-Drohne + Schützer, 3 = Schadens-Drohne + Schützer + Reparatur; die Schadens-Drohne richtet sich nach dem gewählten DPS (Kaliber → Fernkampf, Hysterio → Nahkampf).
 - **Kampf** (`securityFight` in `terrain-screen.ts`): nur das Tutorial-Team, immer voll repariert (Naniten unbegrenzt), **freies Setzen** in der Arena 16 mit **drei Frachtkisten** als Hindernissen (F4, `ArenaDef.look: 'crate'`, Boden in Deck-Farbe), Drohnen stehen in der oberen Hälfte (Schützer vorn). Kein Fang (Rebond-Antenne offline, F6), keine Kernschmelze, Fraktions-Traits wie sonst.
 - **Sieg:** Weg frei, Schrott je Drohne (F8). **Niederlage:** „Nochmal“ (voll repariert, F2) oder „Zurück“. **Zeitlimit (240 s):** die Drohnen ziehen sich zurück, der Weg ist frei, keine Beute (damit das Tutorial nie festhängt).
-- Bodenkämpfe und Saboto bleiben Platzhalter bis Schritt 6.
+- Bodenkämpfe und Saboto: seit Schritt 6 echte Kämpfe (siehe unten).
 
 **Schritt 4 im Spiel:**
 - **Funkbox** (`src/ui/comm.ts`): Platte unten über dem Schiff-Knopf, oben der Sprecher („Frachter · Bordcomputer“ mit schwarz-gelbem Rand, „Monarc“ mit blauem Rand), der Text läuft ein (45 Zeichen/s, PH). Antippen (überall) zeigt erst den ganzen Satz, dann den nächsten. Solange sie offen ist, ruhen die Rudel und Tippen fliegt nicht.
@@ -153,4 +153,11 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - **Angedockt:** Der Kiel sitzt tief zwischen den Andockklammern, Tippen fliegt nicht. Beim Abdocken fahren die Klammern auseinander und der Kiel steigt in 1,6 s auf Flughöhe. Gemerkt als `seen: 'undock'`; wird das Intro unterbrochen, beginnt es beim nächsten Betreten von vorn.
 - Der Nickname steht im Spielstand (`GameState.nickname`, optional, v6) und erscheint in der Funkbox („*Name* · Monarc“).
 - Die Schiffs-Anzeige unten zeigt noch das jetzige Aufgebot (Tutorial im Aufbau; mit Schritt 7 startet das Tutorial als neues Spiel).
+
+**Schritt 6 im Spiel:**
+- **Alle sechs Kämpfe** laufen über denselben Tutorial-Kampf (`tutorialFight` in `terrain-screen.ts`): nur das Tutorial-Team, immer voll repariert, freies Setzen in der Arena mit Frachtkisten, kein Fang, keine Kernschmelze; Niederlage = „Recalibrating.“ und Nochmal/Zurück; Zeitlimit = Gegner zieht sich zurück, Weg frei, keine Beute.
+- **Frachtraum (Kampf 4 und 5):** Rudel aus dem **nicht gewählten** DPS bzw. Frontliner + 2 Drohnen nach seinem Drohnen-Kern (35 %-Regel), ohne Verschleiß; das Rudel sieht das Schiff und kommt näher. Beute wie im Rudelkampf (ARC + Drohnen).
+- **Kernsektor (Kampf 6):** **Saboto** + Schützer- und Fernkampf-Drohne (sein Drohnen-Kern), ohne Verschleiß. Danach sagt der Monarc „That unit was malfunctioning. Like everything on this ship.“ und ein Hinweis nennt Schritt 7 (Kernleitung, Absturz), der noch fehlt.
+- **Simulation (15.12.2026, 6 Kämpfe je Team-Kombination, einfache Aufstellung):** alle 8 Team-Kombinationen schaffen Kampf 4–6 (143 von 144 Kämpfen gewonnen, ein Verlust: Hysterio + Molok + Trombus gegen Kaliber). Dauer 15–79 s; am längsten der Frachtraum gegen Molok (44–79 s).
+- **Bereinigt:** Schiff-Knopf zeigt im Frachter „Schiff · Team x/3“, das Schiff-Menü das Tutorial-Team (Leben 100 %) mit „Weiterfliegen“ / „Frachter verlassen“; der Text auf der Akt-Karte sagt, dass nur das übernommene Team kämpft und das Ende noch folgt; der alte Sperren-Platzhalter ist weg (nur noch der Hinweis, wenn ARCs fehlen).
 

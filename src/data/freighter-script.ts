@@ -88,6 +88,8 @@ export const FREIGHTER_SCRIPT: ScriptBeat[] = [
       { who: 'monarc', text: 'Another security unit? Good. Two of us, then.' },
     ],
   },
+  // A5 · nach Saboto (danach Durchsage 7 und Absturz mit Schritt 7)
+  { id: 'd6b', on: 'clear:f6', lines: [{ who: 'monarc', text: 'That unit was malfunctioning. Like everything on this ship.' }] },
   // F2 · Niederlage: sofort nochmal
   { id: 'lost', on: 'defeat', repeat: true, lines: [{ who: 'monarc', text: 'Recalibrating.' }] },
 ];

@@ -7,6 +7,7 @@ import { makeDrone } from '../src/data/drones';
 import { beatsFor, FREIGHTER_SCRIPT } from '../src/data/freighter-script';
 import { ALL_ARCS, arcById } from '../src/data/index';
 import { createBattle, runToEnd } from '../src/sim/battle';
+import { packPlacements } from '../src/meta/pack-fight';
 
 const map = generateMap(FREIGHTER, 1);
 /** Alle Kapseln gewählt: alle Schranken offen (für die Weg-Tests). */
@@ -183,5 +184,39 @@ describe('Frachter: Durchsagen (Schritt 4)', () => {
     // Intro (Schritt 5): Aufwachen und Satz nach dem Schiffs-Check laufen, bis der Kiel abgedockt ist (wiederholbar)
     expect(beatsFor('wake', ['wake'])).toHaveLength(1);
     expect(beatsFor('checked', ['checked'])).toHaveLength(1);
+  });
+});
+
+describe('Frachter: Frachtraum und Saboto (Schritt 6)', () => {
+  it('Bodenkämpfe: nicht gewählter ARC + 2 Drohnen ohne Verschleiß; Saboto mit seinem Drohnen-Kern', () => {
+    const m = generateMap(FREIGHTER, 1, ALL);
+    const pack = (id: string) => {
+      const n = m.nodes.find((x) => x.id === id);
+      if (n?.kind !== 'pack') throw new Error(id);
+      return n;
+    };
+    for (const id of ['f4', 'f5', 'f6']) {
+      expect(pack(id).members).toHaveLength(1);
+      expect(pack(id).drones).toHaveLength(2);
+      expect(pack(id).wear).toBe(0);
+    }
+    expect(pack('f6').members[0]!.arcId).toBe('f10-saboto');
+    expect(pack('f6').drones.map((d) => d.kind)).toEqual(['guard', 'ranged']);
+  });
+
+  it('Saboto ist mit einem vollen Team zu schaffen (Simulation, einfache Aufstellung)', () => {
+    const m = generateMap(FREIGHTER, 1, ALL);
+    const n = m.nodes.find((x) => x.id === 'f6')!;
+    if (n.kind !== 'pack') throw new Error('f6');
+    const arena = freighterArena(3);
+    const enemy = packPlacements(n, arena, 3);
+    const ex = enemy.reduce((a, p) => a + p.x!, 0) / enemy.length;
+    const ey = enemy.reduce((a, p) => a + p.y!, 0) / enemy.length;
+    const cx = arena.w / 2;
+    const cy = arena.h / 2;
+    const dl = Math.hypot(cx - ex, cy - ey) || 1;
+    const mine = tutorialTeam(ALL).map((t, i) => ({ arc: arcById(t.arcId), col: 0, row: 0, x: Math.round(cx + ((cx - ex) / dl) * 3000 + (i - 1) * 1500), y: Math.round(cy + ((cy - ey) / dl) * 3000) }));
+    const b = createBattle({ seed: 1, wild: true, arena, meltdown: false, traits: [true, false], sides: [mine, enemy] });
+    expect(runToEnd(b)).toBe('victory');
   });
 });

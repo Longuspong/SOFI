@@ -5,7 +5,7 @@ import { breakOffCost, nextEnemyPlacement, setOrder, SHIP_DELUXE_PM, SHIP_FIGHT_
 import { sideTraits, TRAIT_NAMES } from '../sim/traits';
 import { crashWaves, WAVE_PAUSE_MS, waveArena, wavePlacements } from '../meta/wave-fight';
 import { arcById } from '../data/index';
-import { addCache, addCost, applyFight, gain, PACK_LOOT_PER_DRONE, type Cost, type FightRewards } from '../meta/economy';
+import { addCache, addCost, applyFight, gain, PACK_LOOT_PER_ARC, PACK_LOOT_PER_DRONE, type Cost, type FightRewards } from '../meta/economy';
 import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, spendNanites, startMission, type NaniteRepair } from '../meta/mission';
 import { arcPortrait } from '../render/arc-portrait';
 import { HANGAR, metaRng, ownedArc, type CacheTier, type GameState } from '../meta/state';
@@ -68,7 +68,7 @@ export function initTerrain(leave: () => void): void {
     const p = view.pick(e.clientX, e.clientY);
     if (p) goTo(p.x, p.z, p.node);
   });
-  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view, enter: (id: string) => { const d = [...AREALS, ...STORY_AREALS].find((a) => a.id === id); if (d) enterAreal(d); } };
+  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view, state: () => game(), save, enter: (id: string) => { const d = [...AREALS, ...STORY_AREALS].find((a) => a.id === id); if (d) enterAreal(d); } };
 }
 
 function progress(s: GameState, def: ArealDef) {
@@ -251,7 +251,8 @@ function refreshHud(): void {
   else $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${coreTaken ? ' · Energiekern geholt' : challengeDone ? ' · Energiekern frei' : ''}`;
   $('t-res').replaceChildren(resourceBar(s));
   const r = roster(s);
-  $('t-back').textContent = `Schiff · ${ready(s).length}/${r.length} bereit`;
+  // Frachter: es kämpft nur das Tutorial-Team, immer voll repariert
+  $('t-back').textContent = def.layout === 'frachter' ? `Schiff · Team ${Object.keys(p.picks ?? {}).length}/3` : `Schiff · ${ready(s).length}/${r.length} bereit`;
 }
 
 function nanitePct(s: GameState): number {
@@ -262,6 +263,24 @@ function nanitePct(s: GameState): number {
 /** Schiff-Menü im Areal: Zustand der ARCs im Einsatz, Rückkehr zum Hangar. */
 function shipMenu(): void {
   const s = game();
+  // Frachter (Tutorial): das Tutorial-Team statt des Aufgebots; Naniten unbegrenzt
+  if (map!.def.layout === 'frachter') {
+    const team = tutorialTeam(picksOf(s));
+    openModal(
+      h('h3', {}, 'Schiff · Frachter'),
+      h('p', { class: 'muted' }, 'Die Naniten des Frachters reparieren dein Team nach jedem Kampf vollständig. Der Fortschritt im Frachter bleibt, wenn du ihn verlässt.'),
+      h('div', { class: 'list' }, ...(team.length
+        ? team.map((t) => {
+          const def = arcById(t.arcId);
+          return h('div', { class: 'card' }, h('div', { class: 'grow' },
+            h('div', { class: 'title' }, `${def.name} · ${def.weapons.signature.name}`),
+            h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), ' Leben 100 %')));
+        })
+        : [h('p', {}, 'Noch keine ARCs an Bord. Übernimm an der Station einen.')])),
+      h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), returnToHangar()) }, 'Frachter verlassen')),
+    );
+    return;
+  }
   const rows = roster(s).map((uid) => {
     const a = ownedArc(s, uid);
     if (!a) return h('span', {});
@@ -478,7 +497,6 @@ function cacheConduit(n: CacheNode): void {
 }
 
 const ROLE_NAMES: Record<StationRole, string> = { frontliner: 'Frontliner', support: 'Support', dps: 'DPS' };
-const DRONE_NAMES: Record<'guard' | 'repair' | 'dps', string> = { guard: 'Schützer', repair: 'Reparatur', dps: 'Nah- bzw. Fernkampf (nach dem gewählten DPS)' };
 
 /** Übernommene ARCs des Tutorials (Frachter). */
 function picksOf(s: GameState): FreighterPicks {
@@ -553,57 +571,42 @@ function arcInfo(id: string): Node[] {
 }
 
 /**
- * Kampf im Frachter (Tutorial). Schritt 1 (15.12.2026): Die Kämpfe kommen in den nächsten Schritten; bis dahin zeigt
- * die Sperre, wer dort steht, und gibt den Weg frei (kein Kampf, keine Beute).
+ * Sperre ohne genug ARCs (Rückfallebene; die Schranken lassen das eigentlich nicht zu): Hinweis, das Schiff dreht ab.
  */
-function freighterPlaceholder(n: PackNode): void {
-  const s = game();
-  // Ohne ARCs kein Kampf: Sperre 1 erst nach Station 1, Sperre 2 nach Station 2, danach alle drei
+function teamMissing(n: PackNode): void {
   const need = picksNeeded(n.id);
-  const have = Object.keys(picksOf(s)).length;
-  if (have < need) {
-    openModal(
-      h('h3', {}, n.security ? 'Security-Sperre' : 'Gesperrt'),
-      h('p', {}, have === 0 ? 'Ohne ARCs an Bord kommst du hier nicht vorbei. Übernimm zuerst an der Station einen ARC.' : `Dafür brauchst du ${need} ARCs an Bord. Übernimm an der Station den nächsten.`),
-      h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), retreat(n)) }, 'Zurück')),
-    );
-    return;
-  }
-  const what = n.security
-    ? `Security-Drohnen: ${n.security.map((k) => DRONE_NAMES[k]).join(', ')}`
-    : n.unchosen
-      ? `Bodenkampf: der nicht gewählte ${ROLE_NAMES[n.unchosen]} (Platzhalter ${arcById(n.members[0]!.arcId).name}) mit 2 Drohnen`
-      : `Endgegner: ${arcById(n.members[0]!.arcId).name} mit Drohnen`;
+  const have = Object.keys(picksOf(game())).length;
   openModal(
-    h('h3', {}, n.security ? 'Security-Sperre' : n.alpha ? 'Kernsektor' : 'Frachtraum'),
-    h('p', {}, what),
-    h('p', { class: 'muted' }, 'Tutorial im Aufbau: Dieser Kampf kommt in einem späteren Schritt. Die Sperre gibt den Weg frei.'),
-    h('div', { class: 'actions' }, h('button', {
-      class: 'primary',
-      onclick: () => {
-        closeModal();
-        progress(s, map!.def).cleared.push(n.id);
-        view!.removeNode(n.id);
-        save();
-        refreshHud();
-        beat(`clear:${n.id}`);
-      },
-    }, 'Weiter')),
+    h('h3', {}, n.security ? 'Security-Sperre' : 'Gesperrt'),
+    h('p', {}, have === 0 ? 'Ohne ARCs an Bord kommst du hier nicht vorbei. Übernimm zuerst an der Station einen ARC.' : `Dafür brauchst du ${need} ARCs an Bord. Übernimm an der Station den nächsten.`),
+    h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), retreat(n)) }, 'Zurück')),
   );
 }
 
+/** Titel eines Frachter-Kampfs (Sperre, Frachtraum, Kernsektor). */
+function freighterFightTitle(n: PackNode): string {
+  const i = FREIGHTER_FIGHTS.findIndex((f) => f.id === n.id);
+  if (n.security) return `Frachter · Security-Sperre ${i + 1}`;
+  if (n.alpha) return `Frachter · Kernsektor · ${arcById(n.members[0]!.arcId).name}`;
+  return `Frachter · Frachtraum · ${arcById(n.members[0]!.arcId).name}`;
+}
+
 /**
- * Security-Sperre im Frachter (Tutorial Schritt 3, 15.12.2026): nur das Tutorial-Team (ArealProgress.picks), immer voll
- * repariert (Naniten unbegrenzt), freies Setzen in der Arena mit Frachtkisten (F4), kein Fang. Sieg: Weg frei, Schrott (F8).
- * Niederlage: sofort nochmal, voll repariert (F2). Zeitlimit: die Drohnen ziehen sich zurück, der Weg ist frei, keine Beute.
+ * Kampf im Frachter (Tutorial Schritt 3 und 6, 15.12.2026), für alle sechs Kämpfe gleich: nur das Tutorial-Team
+ * (ArealProgress.picks), immer voll repariert (Naniten unbegrenzt), freies Setzen in der Arena mit Frachtkisten (F4),
+ * kein Fang (Rebond-Antenne offline, F6), keine Kernschmelze.
+ * Gegner: Security-Drohnen (Sperren 1–3) bzw. ein Rudel aus 1 ARC + Drohnen (Frachtraum: der nicht gewählte ARC, F3;
+ * Kernsektor: Saboto), ohne Verschleiß.
+ * Sieg: Weg frei, Schrott (F8). Niederlage: sofort nochmal, voll repariert (F2). Zeitlimit (240 s): der Gegner zieht sich
+ * zurück, der Weg ist frei, keine Beute (das Tutorial hängt nie fest).
  */
-function securityFight(n: PackNode): void {
+function tutorialFight(n: PackNode): void {
   const s = game();
   const picks = picksOf(s);
   const team = tutorialTeam(picks);
   const seed = packSeed(n);
   const arena = freighterArena(seed);
-  const enemy = securityPlacements(securityKinds(n.security!, picks), arena);
+  const enemy = n.security ? securityPlacements(securityKinds(n.security, picks), arena) : packPlacements(n, arena, seed ^ 0x9e37);
   const rosterArcs: RosterArc[] = team.map((t, i) => ({ key: i, arc: arcById(t.arcId), hpPm: 1000, col: i, row: 0 }));
   active = false;
   $('terrain').hidden = true;
@@ -621,7 +624,7 @@ function securityFight(n: PackNode): void {
     arena,
     meltdown: false,
     rebondReady: false,
-    title: `Frachter · Security-Sperre ${FREIGHTER_FIGHTS.findIndex((f) => f.id === n.id) + 1}`,
+    title: freighterFightTitle(n),
     onEnd: ({ battle, retreated }) => {
       showTerrain();
       if (retreated) {
@@ -632,18 +635,22 @@ function securityFight(n: PackNode): void {
       const timeout = battle.outcome === 'retreat';
       if (won || timeout) {
         let loot: Cost = {};
-        if (won) for (let i = 0; i < n.drones.length; i++) loot = addCost(loot, PACK_LOOT_PER_DRONE);
-        gain(s, loot);
+        if (won) {
+          for (let i = 0; i < n.members.length; i++) loot = addCost(loot, PACK_LOOT_PER_ARC('factory10'));
+          for (let i = 0; i < n.drones.length; i++) loot = addCost(loot, PACK_LOOT_PER_DRONE);
+          gain(s, loot);
+        }
         progress(s, map!.def).cleared.push(n.id);
         view!.removeNode(n.id);
         s.mission!.ship = view!.shipXZ;
         save();
+        const foe = n.security ? 'Die Drohnen ziehen' : `${arcById(n.members[0]!.arcId).name} zieht`;
         openModal(
-          h('h3', {}, won ? 'Sieg' : 'Die Drohnen ziehen sich zurück'),
+          h('h3', {}, won ? 'Sieg' : `${foe} sich zurück`),
           h('p', { class: 'muted' }, `Kampfdauer ${(battle.ms / 1000).toFixed(0)} s`),
           won ? h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Beute'), h('div', { class: 'sub' }, costText(loot)))) : h('p', {}, 'Der Weg ist frei.'),
           h('p', { class: 'muted' }, 'Die Naniten des Frachters reparieren dein Team vollständig.'),
-          h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), refreshHud(), beat(`clear:${n.id}`)) }, 'Weiter')),
+          h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), refreshHud(), beat(`clear:${n.id}`, () => n.alpha && freighterEnd())) }, 'Weiter')),
         );
         return;
       }
@@ -653,10 +660,22 @@ function securityFight(n: PackNode): void {
         h('p', {}, 'Die Naniten des Frachters reparieren dein Team vollständig. Versuch es gleich noch einmal, vielleicht mit einer anderen Aufstellung.'),
         h('div', { class: 'actions' },
           h('button', { onclick: () => (closeModal(), retreat(n)) }, 'Zurück'),
-          h('button', { class: 'primary', onclick: () => (closeModal(), securityFight(n)) }, 'Nochmal')),
+          h('button', { class: 'primary', onclick: () => (closeModal(), tutorialFight(n)) }, 'Nochmal')),
       ));
     },
   });
+}
+
+/**
+ * Nach Saboto (Ende von Schritt 6): Kernleitung kappen, Absturz und Übergang zur Akt-Karte kommen mit Schritt 7.
+ * Bis dahin sagt ein Hinweis, wie es weitergeht; der Frachter bleibt offen.
+ */
+function freighterEnd(): void {
+  openModal(
+    h('h3', {}, 'Kernsektor gesichert'),
+    h('p', {}, 'Saboto ist besiegt. Als Nächstes folgt die letzte Durchsage, das Kappen der Kernleitung und der Absturz auf Solaria (Tutorial Schritt 7, noch nicht im Spiel).'),
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), returnToHangar()) }, 'Zum Hangar')),
+  );
 }
 
 /** Ein Rudel hat das Schiff erreicht: sofort Kampf, kein Abdrehen (7.12.2026). */
@@ -667,8 +686,8 @@ function contact(n: TerrainNode): void {
   save();
   if (map!.def.layout === 'frachter') {
     beat(`contact:${n.id}`, () => {
-      if (n.security && Object.keys(picksOf(s)).length >= picksNeeded(n.id)) securityFight(n);
-      else freighterPlaceholder(n);
+      if (Object.keys(picksOf(s)).length >= picksNeeded(n.id)) tutorialFight(n);
+      else teamMissing(n);
     });
     return;
   }
