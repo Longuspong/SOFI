@@ -9,6 +9,7 @@ import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, ty
 import { shipFleet, type EnemyShip } from './ship-fight';
 import { LOCKED_CACHE_PM } from './conduit';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
+import { deckBlocked, planFreighter, FREIGHTER_FIGHTS, FREIGHTER_FINDS, FREIGHTER_STATIONS, type DeckPlan, type StationRole } from './freighter';
 
 export interface FactionInfo {
   id: Faction;
@@ -25,7 +26,7 @@ export const FACTIONS: FactionInfo[] = [
   { id: 'solaris', name: 'Solaris', x: 0.68, y: 0.3, playable: true, note: 'Wilde Solaris-Rudel streifen durch die Areale.' },
 ];
 
-export type TerrainKind = 'meadow' | 'grove' | 'dunes';
+export type TerrainKind = 'meadow' | 'grove' | 'dunes' | 'deck';
 
 /**
  * Zonen eines Areals [ENTWURF]: Rand → Mitte → Tiefe → Kern. Je tiefer, desto frischer die Rudel
@@ -41,13 +42,17 @@ export interface ArealDef {
   faction: Faction;
   name: string;
   terrain: TerrainKind;
-  /** Insel-Bauplan: Abschnitte und Kern-Typ (game-design 3.1, 11.12.2026). */
-  layout: IslandLayoutKey;
+  /**
+   * Insel-Bauplan: Abschnitte und Kern-Typ (game-design 3.1, 11.12.2026); 'frachter' = festes Deck des Tutorials
+   * (lineares Story-Areal, src/meta/freighter.ts).
+   */
+  layout: IslandLayoutKey | 'frachter';
   /**
    * Freischaltung: 'chain' = nach dem Kern des vorherigen Areals derselben Fraktion,
-   * 'outpost' = sobald die Story den Außenposten erreicht hat (Exploration Absturzstelle, story.md 7b).
+   * 'outpost' = sobald die Story den Außenposten erreicht hat (Exploration Absturzstelle, story.md 7b),
+   * 'story' = über den Story-Knoten der Akt-Karte (Story-Areale).
    */
-  unlock: 'chain' | 'outpost';
+  unlock: 'chain' | 'outpost' | 'story';
   /**
    * Art des Areals (story.md 7b; Energiekern 14.12.2026): 'exploration' = bei jedem Durchgang ein Energiekern;
    * 'story' = nur beim ersten Mal ein Energiekern, danach am Kern ein großer Loot-Cache.
@@ -156,6 +161,26 @@ export const AREALS: ArealDef[] = [
   },
 ];
 
+/**
+ * Frachter (Tutorial, story.md Akt 1 Schritt 1): lineares Story-Areal, nur einmal spielbar, kein Energiekern (F1).
+ * Bewusst nicht in AREALS (das sind die Insel-Areale der Akt-Karte). Rudel-Werte ungenutzt (Kämpfe fest, freighter.ts).
+ */
+export const FREIGHTER: ArealDef = {
+  id: 'freighter',
+  faction: 'factory10',
+  name: 'Frachter',
+  terrain: 'deck',
+  layout: 'frachter',
+  unlock: 'story',
+  kind: 'story',
+  encounters: { base: { 'f10-kaliber': 1 }, rules: [] },
+  pack: { drones: [[2, 2], [2, 2], [2, 2], [2, 2]], twoArcPm: [0, 0, 0, 0] },
+  wear: [0, 0, 0, 0],
+};
+
+/** Story-Areale (bisher nur der Frachter). */
+export const STORY_AREALS: ArealDef[] = [FREIGHTER];
+
 /** Rudel eines Areals für die Anzeige: ARCs (1 oder 2) und Drohnen (kleinste, größte Zahl). */
 export function packSizeInfo(def: ArealDef): { arcsMax: number; dronesMin: number; dronesMax: number } {
   const d = def.pack.drones;
@@ -208,6 +233,13 @@ export type TerrainNode = NodeBase &
         /** Verschleiß der ARCs in % (Drohnen haben keinen) */ wear: number;
         /** Kern-Rudel (Alpha) */ alpha: boolean;
         role: PackRole;
+        /**
+         * Security-Sperre des Frachters (Tutorial): members bleibt leer, die Drohnen begleiten keinen ARC
+         * (Werte eines gedachten F10-Durchschnitts-ARCs). 'dps' = Drohne nach dem gewählten DPS.
+         */
+        security?: ('guard' | 'repair' | 'dps')[];
+        /** Bodenkampf im Frachter: ARC = der nicht gewählte ARC dieser Rolle (bis zur Wahl Platzhalter in members). */
+        unchosen?: StationRole;
         /** Blickrichtung (Bogenmaß um die Hochachse; 0 = zum Landeplatz). */
         heading: number;
         /**
@@ -234,17 +266,27 @@ export type TerrainNode = NodeBase &
      * (Kern-Rudel bzw. Wellenrudel besiegt) holt ihn der Traktorstrahl.
      */
     | { kind: 'energyCore' }
+    /** Übernahme-Station im Frachter (Tutorial): zwei Kapseln mit je einem ARC der Rolle. */
+    | { kind: 'station'; role: StationRole; options: [string, string] }
   );
 
-export interface ArealMap {
+interface ArealMapBase {
   def: ArealDef;
   seed: number;
-  /** Die Insel: Umriss, Bergringe, Pässe, Abschnitte, Fluss (rein aus dem Seed). */
-  plan: IslandPlan;
   nodes: TerrainNode[];
-  /** Einstieg am äußeren Ring: dort parkt das Schiff. */
+  /** Einstieg (Insel: am äußeren Ring; Deck: Andockplatz): dort parkt das Schiff. */
   start: { x: number; z: number };
 }
+/** Insel-Areal (Exploration). */
+export interface IslandMap extends ArealMapBase {
+  /** Die Insel: Umriss, Bergringe, Pässe, Abschnitte, Fluss (rein aus dem Seed). */
+  plan: IslandPlan;
+}
+/** Deck-Areal (Frachter, Tutorial): fest gebaute Räume und Gänge. */
+export interface DeckMap extends ArealMapBase {
+  deck: DeckPlan;
+}
+export type ArealMap = IslandMap | DeckMap;
 
 export function arealSeed(s: GameState, def: ArealDef): number {
   const run = s.areals[def.id]?.run ?? 0;
@@ -362,10 +404,12 @@ const FIND_WEIGHTS: Record<SectionKey, [number, number, number]> = {
  * in jedem Pass (3 / 2 / 1) steht ein Wächter-Rudel quer zum Weg. Je Zone streifen Rudel umher, dazu Funde
  * (Art je nach Abschnitt) und ein freier Platz mit einem normalen Fund. Im Kern das Kern-Rudel vor dem Kernstück.
  */
-export function generateAreal(def: ArealDef, seed: number): ArealMap {
+export function generateAreal(def: ArealDef, seed: number): IslandMap {
   const rng = new Rng(seed);
   const rnd = () => rng.int(10_000) / 10_000;
-  const plan = planIsland(seed, def.layout);
+  const layout = def.layout;
+  if (layout === 'frachter') throw new Error('Der Frachter ist kein Insel-Areal (generateMap)');
+  const plan = planIsland(seed, layout);
   const start = { x: plan.entry.x, z: plan.entry.z };
   const nodes: TerrainNode[] = [];
   let nid = 0;
@@ -479,6 +523,34 @@ export function generateAreal(def: ArealDef, seed: number): ArealMap {
   return { def, seed, plan, nodes, start };
 }
 
+/**
+ * Frachter (Tutorial): festes Deck, Stationen, Sperren und Funde aus src/meta/freighter.ts. Alle Sperren sind
+ * Wächter (versperren den Gang); Saboto ist die Kern-Herausforderung (alpha). Kein Energiekern (F1, 15.12.2026).
+ */
+export function generateFreighter(def: ArealDef, seed: number): DeckMap {
+  const deck = planFreighter();
+  const nodes: TerrainNode[] = [];
+  const facing = Math.PI; // Blick zum Ladedeck (−z), dem Schiff entgegen
+  for (const st of FREIGHTER_STATIONS) nodes.push({ id: st.id, x: st.x, z: st.z, zone: 0, kind: 'station', role: st.role, options: st.options });
+  FREIGHTER_FIGHTS.forEach((f, i) => {
+    const zone = Math.min(3, Math.floor(i / 2)) as Zone;
+    const base = { id: f.id, x: f.x, z: f.z, zone, kind: 'pack' as const, formation: 'spread' as const, wear: 0, role: 'guard' as const, heading: facing };
+    if (f.kind === 'security') nodes.push({ ...base, members: [], drones: f.drones.map((k) => ({ kind: k === 'dps' ? 'melee' : k, lead: -1 })), alpha: false, security: f.drones });
+    else if (f.kind === 'ground') nodes.push({ ...base, members: [{ arcId: f.placeholder }], drones: droneCore(f.placeholder).map((kind) => ({ kind, lead: 0 })), alpha: false, unchosen: f.unchosen });
+    else nodes.push({ ...base, members: [{ arcId: f.arcId }], drones: droneCore(f.arcId).map((kind) => ({ kind, lead: 0 })), alpha: true, role: 'core' });
+  });
+  for (const f of FREIGHTER_FINDS) {
+    if (f.kind === 'cache') nodes.push({ id: f.id, x: f.x, z: f.z, zone: 1, kind: 'cache', tier: 'normal', locked: true });
+    else nodes.push({ id: f.id, x: f.x, z: f.z, zone: 1, kind: 'scrap', amount: f.amount ?? 10 });
+  }
+  return { def, seed, deck, nodes, start: { ...deck.entry } };
+}
+
+/** Karte eines Areals: Insel (Exploration) oder Deck (Frachter). */
+export function generateMap(def: ArealDef, seed: number): ArealMap {
+  return def.layout === 'frachter' ? generateFreighter(def, seed) : generateAreal(def, seed);
+}
+
 /** Ort eines Rudels für die Begegnungsregeln: Zone, Rolle, Abschnitt und Abstände zu Funden, Fluss, Pässen, Kern, Einstieg. */
 export function placeOf(plan: IslandPlan, nodes: TerrainNode[], start: { x: number; z: number }, n: Extract<TerrainNode, { kind: 'pack' }>): EncounterPlace {
   const d = (x: number, z: number) => Math.hypot(x - n.x, z - n.z);
@@ -512,9 +584,9 @@ export function placeOf(plan: IslandPlan, nodes: TerrainNode[], start: { x: numb
 
 // ---------- Freier Flug: Hindernisse und Wegsuche ----------
 
-/** Kann das Schiff hier nicht hin (außerhalb, Bergring, Fluss, Kernstück)? margin = Platz für das Schiff. */
-export function blockedAt(map: Pick<ArealMap, 'plan'>, x: number, z: number, margin = 0.7): boolean {
-  return islandBlocked(map.plan, x, z, margin);
+/** Kann das Schiff hier nicht hin (außerhalb, Bergring, Fluss, Kernstück; im Deck: Wand, Kiste, Reaktor)? margin = Platz für das Schiff. */
+export function blockedAt(map: Pick<IslandMap, 'plan'> | Pick<DeckMap, 'deck'>, x: number, z: number, margin = 0.7): boolean {
+  return 'deck' in map ? deckBlocked(map.deck, x, z, margin) : islandBlocked(map.plan, x, z, margin);
 }
 
 /** Statisches Raster (1 Feld = 1 Welt-Einheit, Ursprung ox/oz) für die Wegsuche. */
@@ -526,11 +598,23 @@ export interface Nav {
   blocked: Uint8Array;
 }
 export function buildNav(map: ArealMap): Nav {
-  const ext = Math.ceil(map.plan.RAD * 1.2);
-  const w = ext * 2;
-  const h = ext * 2;
-  const ox = -ext;
-  const oz = -ext;
+  let ox: number;
+  let oz: number;
+  let w: number;
+  let h: number;
+  if ('deck' in map) {
+    const b = map.deck.bounds;
+    ox = Math.floor(b.x0) - 2;
+    oz = Math.floor(b.z0) - 2;
+    w = Math.ceil(b.x1) + 2 - ox;
+    h = Math.ceil(b.z1) + 2 - oz;
+  } else {
+    const ext = Math.ceil(map.plan.RAD * 1.2);
+    w = ext * 2;
+    h = ext * 2;
+    ox = -ext;
+    oz = -ext;
+  }
   const blocked = new Uint8Array(w * h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) blocked[j * w + i] = blockedAt(map, ox + i + 0.5, oz + j + 0.5) ? 1 : 0;
   return { w, h, ox, oz, blocked };
@@ -663,5 +747,5 @@ export function findPath(
 export const packCount = (map: ArealMap): number => map.nodes.filter((n) => n.kind === 'pack').length;
 /** ID der Kern-Herausforderung: Kern-Rudel, Harpunier, Wellenrudel oder Rätsel-Konsole. */
 export const coreId = (map: ArealMap): string => map.nodes.find((n) => (n.kind === 'pack' && n.alpha) || n.kind === 'conduit')!.id;
-/** ID des Energiekerns eines Areals. */
-export const energyCoreId = (map: ArealMap): string => map.nodes.find((n) => n.kind === 'energyCore')!.id;
+/** ID des Energiekerns eines Areals ('' im Frachter: dort gibt es keinen, F1). */
+export const energyCoreId = (map: ArealMap): string => map.nodes.find((n) => n.kind === 'energyCore')?.id ?? '';

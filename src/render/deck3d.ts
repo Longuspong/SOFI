@@ -1,0 +1,212 @@
+// Deck des Frachters in 3D (Tutorial, src/meta/freighter.ts): Räume und Gänge von oben ohne Decke,
+// Wände mit Durchgängen, Absperrstreifen an den Übergängen, Frachtkisten, Säulen, Reaktor im Kernsektor
+// und die Andockklammern des Kiel. Nur Darstellung; gleiche Schnittstelle wie die Insel (ArealModel),
+// damit terrain-view beide gleich behandelt. Low-Poly, Flat Shading, keine Texturen.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { hex } from '../design/palette';
+import { inDeck, type DeckPlan } from '../meta/freighter';
+import type { ArealModel } from './areal3d/areal.js';
+
+/* Deck-Töne Frachter (Vorschlag, noch keine Tokens): Fabrikstahl wie die F10-ARCs, Absperrband schwarz-gelb */
+export const DECK_COL = {
+  floor: 0x9aa3ae,
+  corridor: 0x858f9b,
+  seam: 0x6f7884,
+  wall: 0x56606d,
+  wallTop: 0xc9d1dc,
+  crate: 0xb78a3e,
+  crateBand: 0x5a4a32,
+  pillar: 0x6c7683,
+  reactor: 0x47505c,
+  clamp: 0x737d8a,
+  space: 0x161d2a,
+};
+/** Höhe der Wände (Welt-Einheiten, PH): niedrig genug, dass die Kamera schräg darüber in die Räume sieht. */
+const WALL_H = 2.2;
+const WALL_T = 0.8;
+
+const toon = (c: number) => new THREE.MeshToonMaterial({ color: c });
+function boxAt(w: number, h: number, d: number, x: number, y: number, z: number): THREE.BufferGeometry {
+  const g = new THREE.BoxGeometry(w, h, d);
+  g.translate(x, y, z);
+  return g;
+}
+/** Mehrere Teile mit derselben Farbe zu einem Mesh zusammenfassen (wenige Zeichenaufrufe). */
+function merged(parts: THREE.BufferGeometry[], color: number | THREE.Material): THREE.Mesh | null {
+  if (!parts.length) return null;
+  const g = mergeGeometries(parts.map((p) => p.toNonIndexed()));
+  for (const p of parts) p.dispose();
+  return new THREE.Mesh(g!, typeof color === 'number' ? toon(color) : color);
+}
+
+/** Wandstücke entlang der Raumkanten, wo dahinter kein Deck mehr liegt (Durchgänge bleiben offen). */
+function wallSegments(P: DeckPlan): { x0: number; z0: number; x1: number; z1: number }[] {
+  const out: { x0: number; z0: number; x1: number; z1: number }[] = [];
+  const STEP = 0.5;
+  for (const r of P.rooms) {
+    const edges: [number, number, number, number, number, number][] = [
+      // Start, Ende, Richtung nach außen
+      [r.x0, r.z0, r.x1, r.z0, 0, -1],
+      [r.x0, r.z1, r.x1, r.z1, 0, 1],
+      [r.x0, r.z0, r.x0, r.z1, -1, 0],
+      [r.x1, r.z0, r.x1, r.z1, 1, 0],
+    ];
+    for (const [ax, az, bx, bz, nx, nz] of edges) {
+      const len = Math.hypot(bx - ax, bz - az);
+      const n = Math.round(len / STEP);
+      let runStart = -1;
+      for (let i = 0; i <= n; i++) {
+        const t = Math.min(1, (i + 0.5) / n);
+        const px = ax + (bx - ax) * t + nx * 0.3;
+        const pz = az + (bz - az) * t + nz * 0.3;
+        const open = i < n && !inDeck(P, px, pz);
+        if (open && runStart < 0) runStart = i;
+        if ((!open || i === n) && runStart >= 0) {
+          const t0 = runStart / n;
+          const t1 = i / n;
+          out.push({ x0: ax + (bx - ax) * t0, z0: az + (bz - az) * t0, x1: ax + (bx - ax) * t1, z1: az + (bz - az) * t1 });
+          runStart = -1;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+export function buildDeck(P: DeckPlan): ArealModel {
+  const root = new THREE.Group();
+  const ground = new THREE.Group();
+  ground.name = 'ground';
+  root.add(ground);
+  // Böden: Räume hell, Gänge dunkler; Fugen als schmale Streifen
+  const floors: THREE.BufferGeometry[] = [];
+  const corr: THREE.BufferGeometry[] = [];
+  const seams: THREE.BufferGeometry[] = [];
+  for (const r of P.rooms) {
+    const w = r.x1 - r.x0;
+    const d = r.z1 - r.z0;
+    (r.corridor ? corr : floors).push(boxAt(w, 0.4, d, (r.x0 + r.x1) / 2, -0.2, (r.z0 + r.z1) / 2));
+    if (r.corridor) continue;
+    for (let x = r.x0 + 4; x < r.x1 - 1; x += 4) seams.push(boxAt(0.12, 0.02, d, x, 0.01, (r.z0 + r.z1) / 2));
+    for (let z = r.z0 + 4; z < r.z1 - 1; z += 4) seams.push(boxAt(w, 0.02, 0.12, (r.x0 + r.x1) / 2, 0.01, z));
+  }
+  for (const m of [merged(floors, DECK_COL.floor), merged(corr, DECK_COL.corridor)]) if (m) ground.add(m);
+  const seamMesh = merged(seams, DECK_COL.seam);
+  if (seamMesh) root.add(seamMesh);
+  // Absperrstreifen schwarz-gelb an jedem Übergang Raum ↔ Gang (Fraktionszeichen Factory 10)
+  const yellow: THREE.BufferGeometry[] = [];
+  const black: THREE.BufferGeometry[] = [];
+  for (const c of P.rooms.filter((r) => r.corridor)) {
+    for (const z of [c.z0, c.z1]) {
+      const n = Math.round((c.x1 - c.x0) / 0.9);
+      for (let i = 0; i < n; i++) {
+        const x = c.x0 + (i + 0.5) * ((c.x1 - c.x0) / n);
+        (i % 2 ? black : yellow).push(boxAt((c.x1 - c.x0) / n, 0.04, 0.9, x, 0.02, z));
+      }
+    }
+  }
+  for (const m of [merged(yellow, hex('faction-f10')), merged(black, hex('ink'))]) if (m) root.add(m);
+  // Wände mit heller Oberkante
+  const walls: THREE.BufferGeometry[] = [];
+  const tops: THREE.BufferGeometry[] = [];
+  for (const s of wallSegments(P)) {
+    const len = Math.hypot(s.x1 - s.x0, s.z1 - s.z0);
+    if (len < 0.4) continue;
+    const horiz = Math.abs(s.z1 - s.z0) < 1e-6;
+    const cx = (s.x0 + s.x1) / 2;
+    const cz = (s.z0 + s.z1) / 2;
+    const [w, d] = horiz ? [len + WALL_T, WALL_T] : [WALL_T, len + WALL_T];
+    walls.push(boxAt(w, WALL_H, d, cx, WALL_H / 2, cz));
+    tops.push(boxAt(w + 0.05, 0.18, d + 0.05, cx, WALL_H + 0.09, cz));
+  }
+  for (const m of [merged(walls, DECK_COL.wall), merged(tops, DECK_COL.wallTop)]) if (m) root.add(m);
+  // Frachtkisten (gestapelt, mit Spannband) und Säulen
+  const crates: THREE.BufferGeometry[] = [];
+  const bands: THREE.BufferGeometry[] = [];
+  const pillars: THREE.BufferGeometry[] = [];
+  for (const o of P.obstacles) {
+    const w = o.x1 - o.x0;
+    const d = o.z1 - o.z0;
+    const cx = (o.x0 + o.x1) / 2;
+    const cz = (o.z0 + o.z1) / 2;
+    if (o.kind === 'pillar') {
+      const g = new THREE.CylinderGeometry(w / 2, w / 2, 3.2, 8);
+      g.translate(cx, 1.6, cz);
+      pillars.push(g);
+      continue;
+    }
+    // zwei Lagen: unten die ganze Fläche, oben eine kleinere, leicht versetzte Kiste
+    crates.push(boxAt(w - 0.2, 1.4, d - 0.2, cx, 0.7, cz));
+    bands.push(boxAt(w - 0.1, 0.2, d - 0.1, cx, 0.75, cz));
+    crates.push(boxAt(w * 0.55, 1.1, d * 0.6, cx - w * 0.12, 1.95, cz + d * 0.08));
+    bands.push(boxAt(w * 0.55 + 0.1, 0.16, d * 0.6 + 0.1, cx - w * 0.12, 1.95, cz + d * 0.08));
+  }
+  for (const m of [merged(crates, DECK_COL.crate), merged(bands, DECK_COL.crateBand), merged(pillars, DECK_COL.pillar)]) if (m) root.add(m);
+  // Reaktor (Kernsektor): Sockel, leuchtender Energiekern, zwei drehende Ringe, Leitungen zu den Säulen
+  const reactor = new THREE.Group();
+  reactor.position.set(P.reactor.x, 0, P.reactor.z);
+  const R = P.reactor.r;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.4, 1, 10), toon(DECK_COL.reactor));
+  base.position.y = 0.5;
+  const coreMat = new THREE.MeshBasicMaterial({ color: hex('overshield') });
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(R * 0.42), coreMat);
+  core.position.y = 3;
+  core.scale.y = 1.4;
+  core.name = 'reactorCore';
+  const rings: THREE.Mesh[] = [];
+  for (const tilt of [0.4, -0.8]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R * 0.7, 0.12, 6, 28), toon(hex('model-frame')));
+    ring.position.y = 3;
+    ring.rotation.x = Math.PI / 2 + tilt;
+    rings.push(ring);
+  }
+  reactor.add(base, core, ...rings);
+  root.add(reactor);
+  const lines: THREE.BufferGeometry[] = [];
+  for (const o of P.obstacles.filter((q) => q.kind === 'pillar')) {
+    const cx = (o.x0 + o.x1) / 2 - P.reactor.x;
+    const cz = (o.z0 + o.z1) / 2 - P.reactor.z;
+    const len = Math.hypot(cx, cz) - R;
+    const g = new THREE.BoxGeometry(0.35, 0.12, len);
+    g.rotateY(Math.atan2(cx, cz));
+    const k = (R + len / 2) / Math.hypot(cx, cz);
+    g.translate(P.reactor.x + cx * k, 0.06, P.reactor.z + cz * k);
+    lines.push(g);
+  }
+  const lineMesh = merged(lines, new THREE.MeshBasicMaterial({ color: hex('shield') }));
+  if (lineMesh) root.add(lineMesh);
+  // Andockklammern des Kiel am Ladedeck
+  const clamps: THREE.BufferGeometry[] = [];
+  for (const sd of [-1, 1]) {
+    clamps.push(boxAt(1, 1.6, 7, P.entry.x + sd * 4.2, 0.8, P.entry.z));
+    clamps.push(boxAt(2, 0.8, 1, P.entry.x + sd * 3.4, 1.6, P.entry.z - 3));
+    clamps.push(boxAt(2, 0.8, 1, P.entry.x + sd * 3.4, 1.6, P.entry.z + 3));
+  }
+  const clampMesh = merged(clamps, DECK_COL.clamp);
+  if (clampMesh) root.add(clampMesh);
+  // Keine Lichtsäule (kein Energiekern zum Holen, F1); Platzhalter für die gemeinsame Schnittstelle
+  const pillar = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+  pillar.visible = false;
+  root.add(pillar);
+  let tris = 0;
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh) {
+      const g = o.geometry as THREE.BufferGeometry;
+      tris += (g.index ? g.index.count : (g.attributes.position?.count ?? 0)) / 3;
+    }
+  });
+  return {
+    root,
+    ground,
+    height: () => 0,
+    pillar,
+    tris: Math.round(tris),
+    update(t: number) {
+      core.rotation.y = t * 0.7;
+      coreMat.color.setHex(hex('overshield')).multiplyScalar(0.85 + 0.15 * Math.sin(t * 3));
+      rings[0]!.rotation.z = t * 0.5;
+      rings[1]!.rotation.z = -t * 0.35;
+    },
+  };
+}

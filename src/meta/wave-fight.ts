@@ -8,7 +8,7 @@ import { Rng } from '../sim/rng';
 import { contain, innerRadius, roundArena, type ArenaDef, type Obstacle } from '../sim/arena';
 import { WAVE_BREAK_MS, type Placement } from '../sim/battle';
 import type { DroneKind } from '../sim/defs';
-import { blockedAt, placeOf, rollPack, type ArealMap, type TerrainNode } from './world';
+import { blockedAt, placeOf, rollPack, type DeckMap, type IslandMap, type TerrainNode } from './world';
 
 type PackNode = Extract<TerrainNode, { kind: 'pack' }>;
 
@@ -38,7 +38,7 @@ export interface Wave {
  * 3. ein zweiter, weniger verschlissener ARC (B, Verschleiß des Kerns) mit Kern und zwei Drohnen mehr
  *    (Alphas sind noch nicht konzipiert, story.md K9)
  */
-export function crashWaves(map: ArealMap, n: PackNode, seed: number): Wave[] {
+export function crashWaves(map: IslandMap, n: PackNode, seed: number): Wave[] {
   const def = map.def;
   const rng = new Rng(seed);
   const a = n.members[0]!.arcId;
@@ -62,7 +62,7 @@ export function crashWaves(map: ArealMap, n: PackNode, seed: number): Wave[] {
  * Arena aus dem Gelände um das Kern-Rudel: gesperrte Stellen der Insel (Fels, Fluss, Wrack) werden zu Hindernissen.
  * Arena-Mitte = Ort des Rudels; +x = Welt-x, +y = Welt-(−z) (wie die Ansicht von oben).
  */
-export function waveArena(map: Pick<ArealMap, 'plan'>, at: { x: number; z: number }): ArenaDef {
+export function waveArena(map: Pick<IslandMap, 'plan'> | Pick<DeckMap, 'deck'>, at: { x: number; z: number }): ArenaDef {
   const arena = roundArena('circle', WAVE_ARENA_SIZE, 'frontal', false);
   const cx = arena.w / 2;
   const cy = arena.h / 2;

@@ -4,7 +4,8 @@ import { ACT1_EXPLORE, ACT1_STORY, arealById, arealOpen, STORY_PROGRESS } from '
 import { ActMapView, type ActPick } from '../render/actmap-view';
 import { STORY_NODES, type ExploreState } from '../render/storymap/storymap.js';
 import { $, closeModal, h, openModal } from './dom';
-import { arealCard, resourceBar } from './menus';
+import { arealCard, hooks, resourceBar } from './menus';
+import { FREIGHTER } from '../meta/world';
 import { game } from './store';
 
 let view: ActMapView | null = null;
@@ -82,8 +83,12 @@ function showNode(p: ActPick): void {
     h('h3', {}, `${n.n ? `${n.n}. ` : ''}${n.name}`),
     h('p', { class: 'muted' }, `${n.kind === 'story' ? 'Story-Mission' : 'Ort ohne Kampf'} · ${state}`),
     h('p', {}, n.text),
-    h('p', { class: 'muted' }, 'Story-Missionen sind noch nicht im Spiel; das Spiel beginnt vorerst nach dem Außenposten (freier Flug, Fangen).'),
-    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Zurück')),
+    h('p', { class: 'muted' }, p.id === 'freighter'
+      ? `Tutorial im Aufbau: Der Frachter ist als Karte begehbar (Stationen, Sperren, Kernsektor), Übernehmen und Kämpfe folgen Schritt für Schritt. Vorerst mit deinem jetzigen Aufgebot.${s.mission && s.mission.arealId !== FREIGHTER.id ? ' Ein laufender Einsatz endet dabei.' : ''}`
+      : 'Story-Missionen sind noch nicht im Spiel; das Spiel beginnt vorerst nach dem Außenposten (freier Flug, Fangen).'),
+    h('div', { class: 'actions' },
+      h('button', { onclick: closeModal }, 'Zurück'),
+      p.id === 'freighter' ? h('button', { class: 'primary', onclick: () => (closeModal(), hooks.enterAreal(FREIGHTER)) }, s.mission?.arealId === FREIGHTER.id ? 'Fortsetzen' : 'Frachter betreten') : null),
   );
 }
 

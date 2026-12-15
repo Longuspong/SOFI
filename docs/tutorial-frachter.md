@@ -1,7 +1,7 @@
 # Tutorial: Frachter – Skript-Gerüst
 
 > Stand: 15.12.2026 · Grundlage: story.md, Akt 1, Schritt 1 (Ablauf vom Nutzer, 15.12.2026).
-> Markierungen wie im Game Design Doc. Alles, was nicht im Ablauf des Nutzers steht, ist **Vorschlag Claude [ENTWURF]** und wartet auf Zustimmung.
+> Markierungen wie im Game Design Doc. Was nicht im Ablauf des Nutzers stand, war Vorschlag Claude; **alle Vorschläge und F1–F10 vom Nutzer angenommen (15.12.2026: „Passt alles so“)**.
 > Spieltexte sind englisch (Arbeitsfassung); die deutsche Zeile daneben sagt, was gemeint ist. Das endgültige Skript kommt später in Ink (story.md 7a).
 
 ---
@@ -90,9 +90,9 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - **Abdrehen, Schiffskampf, Kernschmelze:** kommen im Frachter nicht vor (Rückzug nach 240 s bleibt als Notbremse).
 - **Hangar/Squad-Verwaltung:** alle drei übernommenen ARCs sind automatisch im Aufgebot.
 
-## 4. Offene Fragen
+## 4. Fragen (alle angenommen, 15.12.2026)
 
-| # | Frage | Vorschlag Claude |
+| # | Frage | Entscheidung (Vorschlag Claude, vom Nutzer angenommen) |
 |---|---|---|
 | **F1** | **Energiekern:** Story-Areale geben beim ersten Mal einen Energiekern (game-design 3.1). Hier wird der Kern beschädigt. Gibt es einen? | Nein, bewusste Ausnahme: der Kern des Frachters geht kaputt (die Ressource bekommt man erst in den Arealen). |
 | **F2** | **Niederlage** im Tutorial | Kampf sofort wiederholen, ARCs voll repariert (Naniten unbegrenzt), Text des Monarc („Recalibrating.“). |
@@ -104,3 +104,23 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 | **F8** | **Beute** im Tutorial | wie sonst: Drohnen und ARCs droppen Schrott (lehrt Ressourcen). |
 | **F9** | **Form der Karte:** kein runder Insel-Plan, sondern ein langer Schlauch (Decks hintereinander) | Ladedeck → Gang → Stationen → Frachtraum → Kernsektor, von unten nach oben im Bild wie die Akt-Karte. |
 | **F10** | **Durchsagen-Texte** | Arbeitsfassung oben; Feinschliff mit dem Ink-Skript. |
+
+## 5. Umsetzung Schritt für Schritt
+
+| Schritt | Inhalt | Stand |
+|---|---|---|
+| 1 | Story-Areal „Frachter“ als Deck-Karte mit Stationen und Sperren | **im Spiel (15.12.2026)**, siehe unten |
+| 2 | Übernehmen an der Kapsel-Station | offen |
+| 3 | Security-Drohnen und die drei ersten Kämpfe | offen |
+| 4 | Durchsagen als Textboxen | offen |
+| 5 | Nickname und Schiffs-Check (Kiel angedockt → abgedockt) | offen |
+| 6 | Frachtraum (Bodenkämpfe) und Saboto | offen |
+| 7 | Kernleitung kappen, Absturz, Übergang zur Akt-Karte; Frachter wird zur Absturzstelle | offen |
+
+**Schritt 1 im Spiel:**
+- Plan: `src/meta/freighter.ts` (Räume A0–A5 als Rechtecke, Gänge 9 Einheiten breit, Kisten, Säulen, Reaktor; Stationen `FREIGHTER_STATIONS`, Kämpfe `FREIGHTER_FIGHTS`, Funde `FREIGHTER_FINDS`). Maße PH.
+- Areal: `FREIGHTER` in `src/meta/world.ts` (`layout: 'frachter'`, `kind: 'story'`, `unlock: 'story'`, nicht in `AREALS`), Karte `generateFreighter` bzw. `generateMap`; Karten sind jetzt Insel (`IslandMap`) oder Deck (`DeckMap`).
+- Darstellung: `src/render/deck3d.ts` (Böden, Wände mit Durchgängen, Absperrstreifen, Kisten, Säulen, Reaktor, Andockklammern), Stationen mit zwei Kapseln und den ARCs darin in `terrain-view.ts`.
+- Zugang: Akt-Karte → Knoten **Frachter** → „Frachter betreten“ (vorerst mit dem jetzigen Aufgebot; ein laufender Einsatz endet).
+- Platzhalter bis zu den nächsten Schritten: Station antippen zeigt die zwei ARCs; eine Sperre zeigt, wer dort steht, und gibt den Weg frei (kein Kampf, keine Beute).
+- Tests: `tests/freighter.test.ts` (Reihenfolge, freie Lage, Weg bis zum Reaktor, an keiner Sperre ohne Kontakt vorbei).

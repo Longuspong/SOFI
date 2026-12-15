@@ -24,10 +24,11 @@ import {
   energyCoreId,
   PACK_SQUAD,
   findPath,
-  generateAreal,
+  generateMap,
   packCount,
   REVIER,
   SIGHT,
+  STORY_AREALS,
   ZONE_LOOT_PM,
   type ArealDef,
   type ArealMap,
@@ -35,6 +36,7 @@ import {
   type TerrainNode,
 } from '../meta/world';
 import { TerrainView } from '../render/terrain-view';
+import type { StationRole } from '../meta/freighter';
 import { openBattle, type RosterArc } from './battle-screen';
 import { $, closeModal, h, openModal, toast } from './dom';
 import { CLASS_NAMES, costText } from './labels';
@@ -62,7 +64,7 @@ export function initTerrain(leave: () => void): void {
     const p = view.pick(e.clientX, e.clientY);
     if (p) goTo(p.x, p.z, p.node);
   });
-  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view, enter: (id: string) => { const d = AREALS.find((a) => a.id === id); if (d) enterAreal(d); } };
+  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view, enter: (id: string) => { const d = [...AREALS, ...STORY_AREALS].find((a) => a.id === id); if (d) enterAreal(d); } };
 }
 
 function progress(s: GameState, def: ArealDef) {
@@ -91,7 +93,7 @@ export function enterAreal(def: ArealDef): void {
   }
   if (!s.mission || s.mission.arealId !== def.id) startMission(s, def.id);
   progress(s, def);
-  map = generateAreal(def, arealSeed(s, def));
+  map = generateMap(def, arealSeed(s, def));
   nav = buildNav(map);
   // Gespeicherte Position nicht mehr flugfähig (z. B. Areal neu erzeugt): zurück zum Einstieg
   const at = s.mission!.ship;
@@ -130,7 +132,8 @@ function refreshHud(): void {
   const beaten = packs.filter((n) => p.cleared.includes(n.id)).length;
   const coreTaken = p.collected.includes(energyCoreId(map!));
   const challengeDone = p.cleared.includes(coreId(map!));
-  $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${coreTaken ? ' · Energiekern geholt' : challengeDone ? ' · Energiekern frei' : ''}`;
+  if (def.layout === 'frachter') $('t-title').textContent = `Frachter · Tutorial · Kämpfe ${beaten}/${packs.length}`;
+  else $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${coreTaken ? ' · Energiekern geholt' : challengeDone ? ' · Energiekern frei' : ''}`;
   $('t-res').replaceChildren(resourceBar(s));
   const r = roster(s);
   $('t-back').textContent = `Schiff · ${ready(s).length}/${r.length} bereit`;
@@ -193,6 +196,17 @@ function goTo(x: number, z: number, node: TerrainNode | null): void {
     view!.flyRoute(path, node);
     return;
   }
+  // Übernahme-Station (Tutorial): hinfliegen, dort öffnet sich die Station
+  if (node && node.kind === 'station') {
+    const path = findPath(map!, nav!, from, node, d, { reach: 3 });
+    if (!path) {
+      toast('Da kommt das Schiff nicht hin');
+      return;
+    }
+    $('t-hint').hidden = true;
+    view!.flyRoute(path, node);
+    return;
+  }
   if (node && node.kind === 'pack') {
     // Bis an den Rand des Reviers, dann Rudel ansehen
     const path = findPath(map!, nav!, from, node, d, { reach: REVIER + 1.3 });
@@ -234,6 +248,7 @@ function arrive(n: TerrainNode | null): void {
   save();
   // Bei einem Rudel: stehen bleiben – es hat das Schiff gesehen und kommt heran (Sichtweite)
   if (n?.kind === 'conduit') coreConduit(n);
+  else if (n?.kind === 'station') stationPrompt(n);
   else if (n?.kind === 'cache' && n.locked && !view!.canCollect(n)) cachePrompt(n);
 }
 
@@ -342,12 +357,61 @@ function cacheConduit(n: CacheNode): void {
   });
 }
 
+const ROLE_NAMES: Record<StationRole, string> = { frontliner: 'Frontliner', support: 'Support', dps: 'DPS' };
+const DRONE_NAMES: Record<'guard' | 'repair' | 'dps', string> = { guard: 'Schützer', repair: 'Reparatur', dps: 'Nah- bzw. Fernkampf (nach dem gewählten DPS)' };
+
+/**
+ * Übernahme-Station im Frachter (Tutorial). Schritt 1 (15.12.2026): nur Anzeige; Übernehmen (zwei Kapseln,
+ * antippen, bestätigen) folgt in Schritt 2 (docs/tutorial-frachter.md).
+ */
+function stationPrompt(n: Extract<TerrainNode, { kind: 'station' }>): void {
+  const [a, b] = n.options.map((id) => arcById(id).name);
+  openModal(
+    h('h3', {}, `Station · ${ROLE_NAMES[n.role]}`),
+    h('p', {}, `Zwei Kapseln: ${a} oder ${b}.`),
+    h('p', { class: 'muted' }, 'Tutorial im Aufbau: Das Übernehmen kommt im nächsten Schritt.'),
+    h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'Weiter')),
+  );
+}
+
+/**
+ * Kampf im Frachter (Tutorial). Schritt 1 (15.12.2026): Die Kämpfe kommen in den nächsten Schritten; bis dahin zeigt
+ * die Sperre, wer dort steht, und gibt den Weg frei (kein Kampf, keine Beute).
+ */
+function freighterPlaceholder(n: PackNode): void {
+  const s = game();
+  const what = n.security
+    ? `Security-Drohnen: ${n.security.map((k) => DRONE_NAMES[k]).join(', ')}`
+    : n.unchosen
+      ? `Bodenkampf: der nicht gewählte ${ROLE_NAMES[n.unchosen]} (Platzhalter ${arcById(n.members[0]!.arcId).name}) mit 2 Drohnen`
+      : `Endgegner: ${arcById(n.members[0]!.arcId).name} mit Drohnen`;
+  openModal(
+    h('h3', {}, n.security ? 'Security-Sperre' : n.alpha ? 'Kernsektor' : 'Frachtraum'),
+    h('p', {}, what),
+    h('p', { class: 'muted' }, 'Tutorial im Aufbau: Dieser Kampf kommt in einem späteren Schritt. Die Sperre gibt den Weg frei.'),
+    h('div', { class: 'actions' }, h('button', {
+      class: 'primary',
+      onclick: () => {
+        closeModal();
+        progress(s, map!.def).cleared.push(n.id);
+        view!.removeNode(n.id);
+        save();
+        refreshHud();
+      },
+    }, 'Weiter')),
+  );
+}
+
 /** Ein Rudel hat das Schiff erreicht: sofort Kampf, kein Abdrehen (7.12.2026). */
 function contact(n: TerrainNode): void {
   if (n.kind !== 'pack') return;
   const s = game();
   s.mission!.ship = view!.shipXZ;
   save();
+  if (map!.def.layout === 'frachter') {
+    freighterPlaceholder(n);
+    return;
+  }
   if (ready(s).length === 0) return; // kann nicht vorkommen: ohne Einsatzbereite endet der Einsatz
   if (n.ship) shipPrompt(n);
   else fight(n);
@@ -545,7 +609,8 @@ function fight(n: PackNode): void {
   const sq = s.squads[s.activeSquad]!;
   const seed = packSeed(n);
   // Wellenrudel (14.12.2026): Kern der Absturzstelle, drei Wellen im Gelände ums Wrack, ohne Zaun, ohne Fang
-  const waves = n.alpha && map!.def.coreChallenge === 'waves' ? crashWaves(map!, n, seed ^ 0x51ed) : null;
+  const m = map!;
+  const waves = n.alpha && m.def.coreChallenge === 'waves' && 'plan' in m ? crashWaves(m, n, seed ^ 0x51ed) : null;
   const arena = waves ? waveArena(map!, n) : packArena(seed, map!.def.terrain === 'grove' ? 3 : map!.def.terrain === 'dunes' ? 2 : 0);
   const enemy = waves ? wavePlacements(waves, arena, seed ^ 0x9e37) : packPlacements(n, arena, seed ^ 0x9e37);
   const size = PACK_SQUAD;

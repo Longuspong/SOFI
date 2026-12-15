@@ -662,3 +662,14 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | **Frachter nur einmal spielbar**, danach wird der Knoten zur Absturzstelle | Nutzer; Ausnahme von „Story-Areale wiederholbar“ |
 | Drohnen-Zuordnung: Frontliner → Schützer, Support → Reparatur, DPS → Nahkampf (Hysterio) / Fernkampf (Kaliber); Gegner spiegeln die eigene Aufstellung (1 → 2 → 3 Drohnen) | Vorschlag Claude, Nutzer: „passt so“ |
 | **Missverstandener Befehl:** letzte Durchsage nach Saboto „Intruder at core sector. Cut its power supply.“ → der Monarc kappt die Kernleitung selbst → Energiekern beschädigt → Absturz | Vorschlag Claude, Nutzer: „passt so“; erfüllt „durch den eigenen Befehl besiegt“ (story.md Akt 1, Schritt 2) |
+
+## 15.12.2026 – Tutorial: Skript-Gerüst angenommen, Schritt 1 im Spiel (Nutzer)
+
+| Entscheidung | Begründung / Wo |
+|---|---|
+| Alle Vorschläge aus `docs/tutorial-frachter.md` angenommen: kein Energiekern im Frachter (F1), Niederlage = sofort wiederholen, voll repariert (F2), Bodenkämpfe gegen die nicht gewählten ARCs (F3), **freies Setzen** wie im Rudelkampf, Arena mit Frachtkisten (F4), Kiel startet angedockt (F5), Rebond-Antenne offline bis zum Außenposten (F6), ein optionaler verschlüsselter Cache (F7), Schrott als Beute (F8), Karte als Schlauch aus Decks (F9), Durchsagen als Arbeitsfassung (F10) | Nutzer: „Passt alles so, fang mit Schritt 1 an“ |
+| *Bisher (13.12.2026):* „Das Squad-Aufstellungsraster gilt nur noch für Schiffskämpfe und das Tutorial“. Jetzt setzt man auch im Tutorial frei (F4) | F4 |
+| **Schritt 1 im Spiel:** Frachter als festes Deck (`src/meta/freighter.ts`, `src/render/deck3d.ts`), nicht prozedural | lineares Tutorial: Ablauf und Lernziele sind fest geplant |
+| Gänge 9 Einheiten breit, Sperre in der Mitte: ohne Kontakt kommt man nicht vorbei (wie Pass-Wächter, getestet) | Auslegung Claude |
+| Karten sind jetzt **Insel oder Deck** (`IslandMap` / `DeckMap`); der Frachter steht in `STORY_AREALS`, nicht in `AREALS` (Insel-Areale der Akt-Karte bleiben unverändert) | Auslegung Claude |
+| Zugang vorerst über den Story-Knoten **Frachter** auf der Akt-Karte, mit dem jetzigen Aufgebot; Stationen und Sperren sind Platzhalter, bis Übernehmen (Schritt 2) und Kämpfe (Schritt 3, 6) da sind | zum Ausprobieren auf dem Handy |

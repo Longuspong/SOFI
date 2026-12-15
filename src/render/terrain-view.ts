@@ -8,6 +8,7 @@ import { rendererFor } from './gl';
 import { hex } from '../design/palette';
 import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SHIP_SPEED, SIGHT, type ArealMap, type PackMember, type TerrainNode } from '../meta/world';
 import { buildAreal, type ArealModel } from './areal3d/areal.js';
+import { buildDeck, DECK_COL } from './deck3d';
 import { arcById } from '../data/index';
 import { droneId } from '../data/drones';
 import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
@@ -171,6 +172,7 @@ export class TerrainView {
   private buildCruisers(map: ArealMap): void {
     for (const c of this.cruisers) this.scene.remove(c.view.obj, c.view.ring);
     this.cruisers = [];
+    if ('deck' in map) return; // im Frachter keine Kulisse draußen
     const add = (id: string, k: number, dir: 1 | -1) => {
       const view = shipView(id);
       this.scene.add(view.obj, view.ring);
@@ -227,6 +229,10 @@ export class TerrainView {
     this.nodes = [];
     this.shipNodes = [];
     this.map = map;
+    // Frachter: dunkler Raum um das Deck statt Himmel
+    const bg = 'deck' in map ? DECK_COL.space : 0x9fc4e0;
+    (this.scene.background as THREE.Color).setHex(bg);
+    this.scene.fog?.color.setHex(bg);
     this.buildIsland(map, hidden);
     this.buildCruisers(map);
     for (const n of map.nodes) {
@@ -274,7 +280,7 @@ export class TerrainView {
       return;
     }
     const t0 = performance.now();
-    const island = buildAreal(
+    const island = 'deck' in map ? buildDeck(map.deck) : buildAreal(
       { ...map.plan, packs: [], finds: [], slots: map.nodes.filter((n) => n.slot), corePos: core ? { x: core.x, z: core.z } : undefined },
       { lod: ISLAND_LOD, tile: ISLAND_TILE, content: false, ship: false, clear: [...map.nodes, map.start] },
     );
@@ -333,7 +339,8 @@ export class TerrainView {
       const facOf = (m: PackMember | undefined) => (m ? (m.faction ?? arcById(m.arcId).faction) : undefined);
       const ids = [
         ...n.members.map((m) => m.arcId),
-        ...n.drones.map((d) => droneId(d.kind, facOf(n.members[d.lead] ?? n.members[0])!)),
+        // Security-Drohnen des Frachters begleiten keinen ARC: Factory 10
+        ...n.drones.map((d) => droneId(d.kind, facOf(n.members[d.lead] ?? n.members[0]) ?? 'factory10')),
       ];
       const facs = [...n.members.map((m) => m.faction), ...n.drones.map(() => undefined)];
       const arcCount = n.members.length;
@@ -368,8 +375,9 @@ export class TerrainView {
         }
         const yaw = n.role === 'roam' ? ((i * 1.7 + n.x) % (Math.PI * 2)) : n.heading + ((i * 0.37) % 0.5) - 0.25;
         // Anführer-ARC auf der Karte deutlich größer (Lesbarkeit); die übrigen etwas kleiner
-        const isLeader = mi === 0;
-        const sc = isLeader ? (n.alpha ? 2.6 : 2.2) : mi < arcCount ? (n.alpha ? 1.6 : 1.4) : n.alpha ? 0.8 : 0.65;
+        const isLeader = mi === 0 && arcCount > 0;
+        // Security-Drohnen (Frachter) ohne ARC: so groß wie sonst ein ARC im Rudel, damit die Sperre lesbar ist
+        const sc = isLeader ? (n.alpha ? 2.6 : 2.2) : mi < arcCount ? (n.alpha ? 1.6 : 1.4) : arcCount === 0 ? 1.4 : n.alpha ? 0.8 : 0.65;
         model.scale.setScalar(sc);
         if (isLeader) leaderY = 2.2 * sc;
         model.position.set(ox, 0, oz);
@@ -426,6 +434,32 @@ export class TerrainView {
       panel.rotation.x = -0.5;
       panel.name = 'conduitPanel';
       g.add(base, col, panel);
+    } else if (n.kind === 'station') {
+      // Übernahme-Station (Tutorial): Sockel mit zwei Kapseln, in jeder ein ARC der Rolle; Konsole dazwischen
+      const base = withHull(new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.5, 2.6), toon(hex('model-frame'))));
+      base.position.y = 0.25;
+      g.add(base);
+      const console = withHull(new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.1, 0.6), toon(hex('model-recess'))));
+      console.position.set(0, 1, 0.6);
+      g.add(console);
+      n.options.forEach((id, i) => {
+        const sx = i ? 1.4 : -1.4;
+        const pod = new THREE.Group();
+        pod.position.set(sx, 0.5, 0);
+        const ring = withHull(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 0.35, 12), toon(hex('faction-f10'))));
+        ring.position.y = 0.18;
+        const cap = withHull(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.3, 12), toon(hex('model-frame'))));
+        cap.position.y = 3.1;
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.6, 12, 1, true), new THREE.MeshBasicMaterial({ color: hex('shield'), transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
+        glass.position.y = 1.65;
+        const arc = buildStaticArc(arcModelFor(id)!, 'balanced', new THREE.Color(hex('team-player')));
+        arc.scale.setScalar(1.15);
+        arc.position.y = 0.35;
+        arc.rotation.y = Math.PI; // zum Ladedeck, dem ankommenden Schiff entgegen
+        pod.add(ring, arc, glass, cap);
+        g.add(pod);
+        members.push({ obj: arc, ox: 0, oz: 0, yaw: Math.PI, phase: i * 1.7 + n.z });
+      });
     } else {
       const big = n.tier === 'large';
       const crate = withHull(new THREE.Mesh(new THREE.BoxGeometry(big ? 1.4 : 1, big ? 1 : 0.8, big ? 1.1 : 0.8), toon(hex('boost'))));
@@ -461,7 +495,7 @@ export class TerrainView {
     let best = Infinity;
     for (const v of this.nodes) {
       const d = Math.hypot(v.node.x - hit.point.x, v.node.z - hit.point.z);
-      const r = v.node.kind === 'pack' ? 3 : 2;
+      const r = v.node.kind === 'pack' || v.node.kind === 'station' ? 3 : 2;
       if (d < r && d < best) {
         best = d;
         node = v.node;
@@ -532,6 +566,11 @@ export class TerrainView {
     for (const v of [...this.nodes]) {
       const n = v.node;
       if (n.kind === 'pack') continue;
+      if (n.kind === 'station') {
+        // ARCs in den Kapseln schauen sich langsam um (keine Ressource: nichts einsammeln)
+        for (const m of v.members) m.obj.rotation.y = m.yaw + Math.sin(this.time * 0.5 + m.phase) * 0.5;
+        continue;
+      }
       if (n.kind === 'conduit') {
         const pn = v.obj.getObjectByName('conduitPanel');
         if (pn) pn.rotation.y = this.time * 0.6;

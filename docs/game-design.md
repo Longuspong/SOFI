@@ -107,7 +107,7 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
     - **Story-Areal:** nur beim **ersten Mal** ein Energiekern; danach kommt die **Kern-Herausforderung wieder**, und am Kern liegt **ein großer Loot-Cache**.
     - Der **erste Energiekern** eines Areals **befreit** es und öffnet das nächste Areal. Hangar-Plätze gibt es dafür nicht mehr (4.2).
     - **Gebraucht** werden Energiekerne erst **ab Akt 2** im Upgrade-System; in Akt 1 sammelt man sie.
-    - Alle vier Areale im Spiel (Lichtung, Wurzelhain, Sonnenfeld, Absturzstelle) sind Explorationen (story.md 7b); Story-Areale gibt es im Code noch nicht, die Regel ist aber schon eingebaut (`ArealDef.kind`, `src/meta/energy-core.ts`).
+    - Alle vier Areale im Spiel (Lichtung, Wurzelhain, Sonnenfeld, Absturzstelle) sind Explorationen (story.md 7b); Story-Areale gibt es im Code noch nicht, die Regel ist aber schon eingebaut (`ArealDef.kind`, `src/meta/energy-core.ts`). **15.12.2026:** erstes Story-Areal im Code ist der **Frachter** (Tutorial, Deck statt Insel, kein Energiekern; `docs/tutorial-frachter.md`).
   - **Upgrade-Chips [FEST, 13.12.2026]:** In Akt 1 droppen sie **selten aus Caches**. Ab Akt 2 droppen sie **regelmäßig**: aus Caches, **selten** von Rudeln, **öfter** aus Schiffskämpfen.
   - ~~Sieg = **Areal befreit** (Belohnungen wie beim Kern-Rudel).~~ **Geändert 14.12.2026:** Sieg gibt den Energiekern frei; **befreit** ist das Areal mit dem ersten geholten Energiekern.
   - **Umfang [FEST, 13.12.2026]:** alle drei neuen Formen (Leitungs-Rätsel, Wellenkampf, Schiffskampf) kommen in Akt 1, trotz großem Aufwand (Nutzer).
