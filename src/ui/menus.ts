@@ -99,7 +99,7 @@ export function initTabs(): void {
     }),
   );
   $('modal').addEventListener('click', (e) => {
-    if (e.target === $('modal')) closeModal();
+    if (e.target === $('modal') && !$('modal').dataset.locked) closeModal();
   });
 }
 

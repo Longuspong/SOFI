@@ -8,6 +8,11 @@ import { h } from './dom';
 const CHARS_PER_S = 45;
 const SPEAKERS: Record<ScriptLine['who'], string> = { freighter: 'Frachter · Bordcomputer', monarc: 'Monarc' };
 
+/** Name des Monarc in der Funkbox (Nickname aus dem Tutorial); leer = „Monarc“. */
+export function setMonarcName(name: string | undefined): void {
+  SPEAKERS.monarc = name ? `${name} · Monarc` : 'Monarc';
+}
+
 let layer: HTMLElement | null = null;
 let queue: { line: ScriptLine; done?: () => void }[] = [];
 let shown = 0;

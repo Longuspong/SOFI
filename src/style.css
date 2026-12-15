@@ -250,3 +250,21 @@ button.rebond.catch-ready { animation: catch-pulse .6s ease-in-out infinite alte
 .comm-box.who-freighter .comm-text { font-family: var(--font-display); letter-spacing: .3px; }
 .comm-next { position: absolute; right: 10px; bottom: 4px; font-size: 11px; color: var(--ink-muted); animation: comm-blink 1s steps(2) infinite; }
 @keyframes comm-blink { 50% { opacity: 0; } }
+
+/* ---------- Frachter-Intro (Tutorial Schritt 5): Kurzschluss, Nickname, Schiffs-Check ---------- */
+.glitch { position: fixed; inset: 0; z-index: 14; pointer-events: auto; background: var(--ink); animation: glitch 1.2s steps(1) forwards; }
+@keyframes glitch {
+  0% { opacity: .9; } 8% { opacity: 0; } 14% { opacity: .75; } 20% { opacity: .1; } 30% { opacity: .85; }
+  42% { opacity: 0; } 50% { opacity: .5; } 60% { opacity: 0; } 72% { opacity: .3; } 100% { opacity: 0; }
+}
+input.nick { width: 100%; min-height: var(--touch-min); padding: 0 12px; font: 600 18px/24px var(--font-display); color: var(--ink); background: var(--surface); border: var(--stroke-ui) solid var(--ink); }
+input.nick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.checklist { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.chk { display: grid; grid-template-columns: 28px auto 1fr; align-items: center; gap: 8px; opacity: 0; animation: chk-in .3s ease-out forwards; animation-delay: calc(var(--i) * .45s); }
+.chk .mark { width: 24px; height: 24px; display: grid; place-items: center; font: 700 16px/1 var(--font-display); outline: 2px solid var(--ink); }
+.chk.ok .mark { background: var(--team-player); color: var(--on-team-player); }
+.chk.bad .mark { background: var(--team-enemy); color: var(--on-team-enemy); }
+.chk .muted { text-align: right; font-size: 14px; }
+.chk-next { opacity: 0; animation: chk-in .3s ease-out forwards; }
+@keyframes chk-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .glitch { animation-duration: .3s; } .chk, .chk-next { animation-delay: 0s !important; } }

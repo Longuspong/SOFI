@@ -733,3 +733,14 @@ Befund für den Balancing-Durchgang: Verluste gibt es kaum; das Problem sind **P
 | Texte in Englisch wie im Skript-Gerüst (Arbeitsfassung, F10) | F10 |
 | Skript datengetrieben (`FREIGHTER_SCRIPT`: Auslöser → Sätze), jede Durchsage einmal je Durchgang (`ArealProgress.seen`, optional, Spielstand bleibt v6) | Auslegung Claude |
 | Zeitpunkte: Durchsage 2–4 direkt nach dem Übernehmen, 5 nach Sperre 3, „… or not.“ beim Kontakt mit dem ersten Fracht-ARC, 6 nach dem zweiten Bodenkampf, „Recalibrating.“ bei Niederlage | Auslegung Claude nach Skript-Gerüst |
+
+## 15.12.2026 – Tutorial Schritt 5: Nickname und Schiffs-Check (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Intro: Kurzschluss (Flackern) → Satz des Monarc → Nickname → Schiffs-Check → „No ARCs …“ → Durchsage 1 → Abdocken | Skript A0; `freighterIntro` |
+| Nickname höchstens 16 Zeichen (PH), Fenster lässt sich nicht wegtippen; gespeichert als `GameState.nickname` (optional, v6), in der Funkbox als „*Name* · Monarc“ | Auslegung Claude |
+| Schiffs-Check als Fenster (Punkte erscheinen nacheinander), nicht im Schiff-Menü selbst | Auslegung Claude: das Schiff-Menü gibt es im Terrain noch nicht als eigenen Bildschirm |
+| Angedockt: Kiel tief zwischen den Klammern, fliegt nicht; Abdocken = Klammern fahren auseinander, Kiel steigt auf (keine eigene Kamerafahrt) | F5; Auslegung Claude |
+| Wird das Intro unterbrochen, beginnt es beim nächsten Betreten von vorn (nur Durchsage 1 kommt nicht doppelt) | Auslegung Claude |
+| Fenster, die man nicht überspringen darf: `openLockedModal` (Tippen daneben schließt nicht) | Code |

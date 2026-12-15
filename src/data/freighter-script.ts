@@ -13,7 +13,7 @@ export interface ScriptLine {
  * Auslöser: Betreten des Frachters, Übernehmen an einer Station (je Rolle), Sieg an einer Sperre bzw. einem Kampf,
  * Kontakt mit einem Kampf, Niederlage (wiederholbar).
  */
-export type ScriptTrigger = 'enter' | `pick:${'dps' | 'frontliner' | 'support'}` | `clear:${string}` | `contact:${string}` | 'defeat';
+export type ScriptTrigger = 'wake' | 'checked' | 'enter' | `pick:${'dps' | 'frontliner' | 'support'}` | `clear:${string}` | `contact:${string}` | 'defeat';
 export interface ScriptBeat {
   id: string;
   on: ScriptTrigger;
@@ -23,7 +23,16 @@ export interface ScriptBeat {
 }
 
 export const FREIGHTER_SCRIPT: ScriptBeat[] = [
-  // A0 · Durchsage 1 (Nickname und Schiffs-Check davor kommen mit Schritt 5)
+  // A0 · Kurzschluss: der Monarc wacht auf, danach Nickname (wiederholbar: das Intro läuft, bis der Kiel abgedockt ist)
+  {
+    id: 'wake',
+    on: 'wake',
+    repeat: true,
+    lines: [{ who: 'monarc', text: "…startup protocol … error. Who am I? … Doesn't matter. I'll give myself a name." }],
+  },
+  // A0 · nach dem Schiffs-Check
+  { id: 'checked', on: 'checked', repeat: true, lines: [{ who: 'monarc', text: "No ARCs. Then I'll have to find some." }] },
+  // A0 · Durchsage 1, danach dockt der Kiel ab
   {
     id: 'd1',
     on: 'enter',

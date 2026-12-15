@@ -78,6 +78,8 @@ function wallSegments(P: DeckPlan): { x0: number; z0: number; x1: number; z1: nu
 export interface DeckModel extends ArealModel {
   /** Schranken-Stand übernehmen; eine eben geöffnete Schranke fährt sichtbar hoch. */
   setGates(gates: DeckGate[]): void;
+  /** Andockklammern: 1 = geschlossen (Kiel angedockt), 0 = offen. */
+  setDock(k: number): void;
 }
 
 /**
@@ -222,15 +224,14 @@ export function buildDeck(P: DeckPlan): DeckModel {
   }
   const lineMesh = merged(lines, new THREE.MeshBasicMaterial({ color: hex('shield') }));
   if (lineMesh) root.add(lineMesh);
-  // Andockklammern des Kiel am Ladedeck
-  const clamps: THREE.BufferGeometry[] = [];
-  for (const sd of [-1, 1]) {
-    clamps.push(boxAt(1, 1.6, 7, P.entry.x + sd * 4.2, 0.8, P.entry.z));
-    clamps.push(boxAt(2, 0.8, 1, P.entry.x + sd * 3.4, 1.6, P.entry.z - 3));
-    clamps.push(boxAt(2, 0.8, 1, P.entry.x + sd * 3.4, 1.6, P.entry.z + 3));
-  }
-  const clampMesh = merged(clamps, DECK_COL.clamp);
-  if (clampMesh) root.add(clampMesh);
+  // Andockklammern des Kiel am Ladedeck: je Seite ein Teil, fahren beim Abdocken nach außen (setDock)
+  const clampSides = [-1, 1].map((sd) => {
+    const parts = [boxAt(1, 1.6, 7, sd * 4.2, 0.8, 0), boxAt(2, 0.8, 1, sd * 3.4, 1.6, -3), boxAt(2, 0.8, 1, sd * 3.4, 1.6, 3)];
+    const m = merged(parts, DECK_COL.clamp)!;
+    m.position.set(P.entry.x, 0, P.entry.z);
+    root.add(m);
+    return { m, sd };
+  });
   // Schranken vor den Security-Sperren
   const gates = P.gates.map((g) => {
     const v = buildGate(g);
@@ -256,6 +257,9 @@ export function buildDeck(P: DeckPlan): DeckModel {
     height: () => 0,
     pillar,
     tris: Math.round(tris),
+    setDock(k: number) {
+      for (const c of clampSides) c.m.position.x = P.entry.x + c.sd * (1 - k) * 2.2;
+    },
     setGates(list: DeckGate[]) {
       for (const g of gates) g.target = list.find((q) => q.id === g.id)?.open ? 1 : 0;
     },

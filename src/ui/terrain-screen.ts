@@ -8,7 +8,7 @@ import { arcById } from '../data/index';
 import { addCache, addCost, applyFight, gain, PACK_LOOT_PER_DRONE, type Cost, type FightRewards } from '../meta/economy';
 import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, spendNanites, startMission, type NaniteRepair } from '../meta/mission';
 import { arcPortrait } from '../render/arc-portrait';
-import { metaRng, ownedArc, type CacheTier, type GameState } from '../meta/state';
+import { HANGAR, metaRng, ownedArc, type CacheTier, type GameState } from '../meta/state';
 import { exemplarLabel } from '../meta/exemplar';
 import { takeEnergyCore, type EnergyCoreResult } from '../meta/energy-core';
 import { CONDUIT_CORE_SIZE, CONDUIT_TIME_S, conduitFailCost, conduitSeed, conduitSquareSize, generateConduit } from '../meta/conduit';
@@ -41,8 +41,8 @@ import { FREIGHTER_FIGHTS, picksNeeded, type FreighterPicks, type StationRole } 
 import { freighterArena, securityKinds, securityPlacements, tutorialTeam } from '../meta/freighter-fight';
 import { openBattle, type RosterArc } from './battle-screen';
 import { beatsFor, type ScriptTrigger } from '../data/freighter-script';
-import { commOpen, say } from './comm';
-import { $, closeModal, h, openModal, toast } from './dom';
+import { commOpen, say, setMonarcName } from './comm';
+import { $, closeModal, h, openLockedModal, openModal, toast } from './dom';
 import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } from './labels';
 import { resourceBar } from './menus';
 import { game, save } from './store';
@@ -104,7 +104,97 @@ export function enterAreal(def: ArealDef): void {
   view.setMap(map, done(s), at && !blockedAt(map, at.x, at.z) ? at : map.start);
   save();
   showTerrain();
-  if (def.layout === 'frachter') beat('enter');
+  if (def.layout === 'frachter') freighterIntro();
+  else view.setDocked(false, true);
+}
+
+/** Längster Nickname (Zeichen, PH). */
+const NICK_MAX = 16;
+
+/**
+ * Anfang des Frachters (Tutorial Schritt 5, Skript A0): Kurzschluss → Nickname → Schiffs-Check → Durchsage 1 → Abdocken.
+ * Bis zum Abdocken ist der Kiel angedockt und fliegt nicht; danach (gemerkt als seen 'undock') startet er frei.
+ */
+function freighterIntro(): void {
+  const s = game();
+  setMonarcName(s.nickname);
+  const p = progress(s, FREIGHTER);
+  if (p.seen?.includes('undock')) {
+    view!.setDocked(false, true);
+    beat('enter'); // nur falls noch nicht gesehen
+    return;
+  }
+  view!.setDocked(true);
+  glitch(() =>
+    beat('wake', () =>
+      nicknamePrompt(() =>
+        shipCheck(() =>
+          beat('checked', () =>
+            beat('enter', () => {
+              view!.setDocked(false);
+              (p.seen ??= []).push('undock');
+              save();
+              toast('Abgedockt – Ziel antippen, das Schiff fliegt hin');
+            }),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/** Kurzschluss: der Bildschirm flackert (1,2 s), dann geht es weiter. */
+function glitch(then: () => void): void {
+  const el = h('div', { class: 'glitch' });
+  document.body.append(el);
+  setTimeout(() => {
+    el.remove();
+    then();
+  }, 1200);
+}
+
+/** Nickname eingeben (Skript A0, vor dem Schiffs-Check, Nutzer 15.12.2026). */
+function nicknamePrompt(then: () => void): void {
+  const s = game();
+  const input = h('input', { type: 'text', maxlength: NICK_MAX, placeholder: 'Name', value: s.nickname ?? '', 'aria-label': 'Name des Monarc', autocomplete: 'off', class: 'nick' }) as HTMLInputElement;
+  const ok = h('button', { class: 'primary' }, 'Bestätigen') as HTMLButtonElement;
+  const check = () => (ok.disabled = input.value.trim().length === 0);
+  input.addEventListener('input', check);
+  check();
+  const confirm = () => {
+    const name = input.value.trim().slice(0, NICK_MAX);
+    if (!name) return;
+    s.nickname = name;
+    setMonarcName(name);
+    save();
+    closeModal();
+    then();
+  };
+  ok.addEventListener('click', confirm);
+  input.addEventListener('keydown', (e) => e.key === 'Enter' && confirm());
+  openLockedModal(h('h3', {}, 'Wer bist du?'), h('p', { class: 'muted' }, `Gib dir einen Namen (höchstens ${NICK_MAX} Zeichen).`), input, h('div', { class: 'actions' }, ok));
+  setTimeout(() => input.focus(), 50);
+}
+
+/**
+ * Schiffs-Check des Kiel (Skript A0): Punkte erscheinen nacheinander und werden abgehakt. Hangar 0/5 und die
+ * Rebond-Antenne (offline, F6: Fangen lernt man am Außenposten) sind die beiden roten Punkte.
+ */
+function shipCheck(then: () => void): void {
+  const items: [string, string, boolean][] = [
+    ['Naniten', 'Versorgung durch den Frachter', true],
+    ['Triebwerke', 'bereit', true],
+    ['Traktorstrahl', 'bereit', true],
+    ['Hangar', `0 / ${HANGAR} · keine ARCs an Bord`, false],
+    ['Rebond-Antenne', 'offline', false],
+  ];
+  const rows = items.map(([name, note, ok], i) =>
+    h('div', { class: `chk ${ok ? 'ok' : 'bad'}`, style: `--i:${i}` }, h('span', { class: 'mark', 'aria-label': ok ? 'in Ordnung' : 'Fehler' }, ok ? '✓' : '✗'), h('b', {}, name), h('span', { class: 'muted' }, note)),
+  );
+  const next = h('button', { class: 'primary', onclick: () => (closeModal(), then()) }, 'Weiter') as HTMLButtonElement;
+  next.style.animationDelay = `${items.length * 0.45}s`;
+  next.classList.add('chk-next');
+  openLockedModal(h('h3', {}, 'Schiffs-Check · Kiel'), h('div', { class: 'checklist' }, ...rows), h('div', { class: 'actions' }, next));
 }
 
 /**
@@ -202,6 +292,7 @@ function shipMenu(): void {
 /** Freier Flug: Ziel antippen. Bergkämme und Flüsse werden umflogen; Reviere unbesiegter Rudel möglichst auch,
  *  sie sperren aber nicht (7.12.2026: mit Tempo zwischen Rudeln durchschlängeln). */
 function goTo(x: number, z: number, node: TerrainNode | null): void {
+  if (view!.docked) return; // Frachter: noch angedockt (Intro)
   const s = game();
   const from = view!.shipXZ;
   const d = done(s);

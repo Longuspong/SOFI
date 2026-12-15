@@ -134,6 +134,20 @@ export class TerrainView {
   canCollect: (n: TerrainNode) => boolean = () => true;
   /** Ein Rudel hat das Schiff erreicht → Kampf. */
   onContact: ((n: TerrainNode) => void) | null = null;
+  /** Andock-Zustand des Kiel (Frachter): 1 = angedockt, 0 = frei; dockTarget ändert, dock folgt animiert. */
+  private dock = 0;
+  private dockTarget = 0;
+  /** Angedockt setzen (sofort) bzw. abdocken (animiert). */
+  setDocked(on: boolean, instant = false): void {
+    this.dockTarget = on ? 1 : 0;
+    if (instant || on) {
+      this.dock = this.dockTarget;
+      if (this.map && 'deck' in this.map) (this.island as DeckModel | null)?.setDock(this.dock);
+    }
+  }
+  get docked(): boolean {
+    return this.dock > 0;
+  }
   /** Angehalten (Menü offen): Rudel bewegen sich nicht auf das Schiff zu. */
   paused = false;
   /** Rudel ignorieren das Schiff bis zu dieser Zeit (s), z. B. beim Abdrehen. */
@@ -237,8 +251,11 @@ export class TerrainView {
     (this.scene.background as THREE.Color).setHex(bg);
     this.scene.fog?.color.setHex(bg);
     this.buildIsland(map, hidden);
-    // Frachter: Schranken nach dem Stand der Karte (eben geöffnete fahren hoch)
-    if ('deck' in map) (this.island as DeckModel).setGates(map.deck.gates);
+    // Frachter: Schranken nach dem Stand der Karte (eben geöffnete fahren hoch), Klammern nach dem Andock-Zustand
+    if ('deck' in map) {
+      (this.island as DeckModel).setGates(map.deck.gates);
+      (this.island as DeckModel).setDock(this.dock);
+    } else this.dock = this.dockTarget = 0;
     this.buildCruisers(map);
     for (const n of map.nodes) {
       if (hidden.has(n.id)) continue;
@@ -565,7 +582,13 @@ export class TerrainView {
     const gx = this.shipPos.x;
     const gz = this.shipPos.y;
     const gy = this.height(gx, gz);
-    const shipY = gy + 3 + Math.sin(wallMs / 500) * 0.15;
+    // Frachter: angedockt sitzt der Kiel tief zwischen den Klammern; Abdocken hebt ihn in 1,6 s an (Tutorial Schritt 5)
+    if (this.dock !== this.dockTarget) {
+      this.dock = this.dockTarget < this.dock ? Math.max(this.dockTarget, this.dock - dtMs / 1600) : this.dockTarget;
+      if (this.map && 'deck' in this.map) (this.island as DeckModel | null)?.setDock(this.dock);
+    }
+    const dk = this.dock * this.dock * (3 - 2 * this.dock);
+    const shipY = gy + 3 - dk * 1.9 + Math.sin(wallMs / 500) * 0.15 * (1 - dk);
     this.ship.obj.position.set(gx, shipY - (SHIPS.kiel!.hover ?? 1.4) * SHIP_SCALE, gz);
     this.ship.ring.position.set(gx, gy + 0.06, gz);
     this.ship.model.update(this.time, dtMs / 1000);

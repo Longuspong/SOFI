@@ -180,5 +180,8 @@ describe('Frachter: Durchsagen (Schritt 4)', () => {
       expect(b.lines.length).toBeGreaterThan(0);
     }
     expect(FREIGHTER_SCRIPT.find((b) => b.id === 'd1')!.lines[0]!.who).toBe('freighter');
+    // Intro (Schritt 5): Aufwachen und Satz nach dem Schiffs-Check laufen, bis der Kiel abgedockt ist (wiederholbar)
+    expect(beatsFor('wake', ['wake'])).toHaveLength(1);
+    expect(beatsFor('checked', ['checked'])).toHaveLength(1);
   });
 });

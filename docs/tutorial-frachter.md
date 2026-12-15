@@ -115,7 +115,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 | 2 | Übernehmen an der Kapsel-Station | **im Spiel (15.12.2026)**, siehe unten |
 | 3 | Security-Drohnen und die drei ersten Kämpfe | **im Spiel (15.12.2026)**, siehe unten |
 | 4 | Durchsagen als Textboxen | **im Spiel (15.12.2026)**, siehe unten |
-| 5 | Nickname und Schiffs-Check (Kiel angedockt → abgedockt) | offen |
+| 5 | Nickname und Schiffs-Check (Kiel angedockt → abgedockt) | **im Spiel (15.12.2026)**, siehe unten |
 | 6 | Frachtraum (Bodenkämpfe) und Saboto | offen |
 | 7 | Kernleitung kappen, Absturz, Übergang zur Akt-Karte; Frachter wird zur Absturzstelle | offen |
 
@@ -146,5 +146,11 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - **Funkbox** (`src/ui/comm.ts`): Platte unten über dem Schiff-Knopf, oben der Sprecher („Frachter · Bordcomputer“ mit schwarz-gelbem Rand, „Monarc“ mit blauem Rand), der Text läuft ein (45 Zeichen/s, PH). Antippen (überall) zeigt erst den ganzen Satz, dann den nächsten. Solange sie offen ist, ruhen die Rudel und Tippen fliegt nicht.
 - **Skript als Daten** (`src/data/freighter-script.ts`): Texte wie oben in Abschnitt 2 (englische Arbeitsfassung, F10). Jede Durchsage kommt einmal je Durchgang (`ArealProgress.seen`), „Recalibrating.“ bei jeder Niederlage.
 - **Auslöser:** Betreten des Frachters → Durchsage 1 · Übernehmen DPS → 2 · Frontliner → 3 · Support → 4 · Sieg an Sperre 3 → 5 · Kontakt mit dem ersten Bodenkampf → „… or not.“ · nach dem zweiten Bodenkampf → 6 · Niederlage → „Recalibrating.“ (danach Nochmal/Zurück).
-- Noch nicht: Kurzschluss, Nickname und Schiffs-Check vor Durchsage 1 (Schritt 5), Satz nach Saboto und Durchsage 7 (Schritt 6/7).
+- Noch nicht: Satz nach Saboto und Durchsage 7 (Schritt 6/7).
+
+**Schritt 5 im Spiel:**
+- Ablauf beim ersten Betreten (`freighterIntro` in `terrain-screen.ts`): **Kurzschluss** (Bildschirm flackert 1,2 s) → Monarc: „…startup protocol … error. Who am I? …“ → **Nickname** (Fenster „Wer bist du?“, höchstens 16 Zeichen, PH; lässt sich nicht wegtippen) → **Schiffs-Check · Kiel** (Punkte erscheinen nacheinander: Naniten ✓ „Versorgung durch den Frachter“, Triebwerke ✓, Traktorstrahl ✓, Hangar ✗ „0 / 5 · keine ARCs an Bord“, Rebond-Antenne ✗ „offline“) → Monarc: „No ARCs. Then I'll have to find some.“ → **Durchsage 1** → **Abdocken**.
+- **Angedockt:** Der Kiel sitzt tief zwischen den Andockklammern, Tippen fliegt nicht. Beim Abdocken fahren die Klammern auseinander und der Kiel steigt in 1,6 s auf Flughöhe. Gemerkt als `seen: 'undock'`; wird das Intro unterbrochen, beginnt es beim nächsten Betreten von vorn.
+- Der Nickname steht im Spielstand (`GameState.nickname`, optional, v6) und erscheint in der Funkbox („*Name* · Monarc“).
+- Die Schiffs-Anzeige unten zeigt noch das jetzige Aufgebot (Tutorial im Aufbau; mit Schritt 7 startet das Tutorial als neues Spiel).
 

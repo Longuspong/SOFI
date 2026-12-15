@@ -114,6 +114,8 @@ export interface GameState {
   unlocked: Partial<Record<Faction, number>>;
   areals: Record<string, ArealProgress>;
   storyRead: number;
+  /** Name, den sich der Monarc im Tutorial gibt (Frachter, 15.12.2026). Optional, Spielstand bleibt v6. */
+  nickname?: string;
 }
 
 export const START_ARCS: string[] = ['f10-molok', 'f10-kingx', 'f10-kaliber', 'f10-hysterio', 'f10-trombus'];
