@@ -415,6 +415,17 @@ export class TerrainView {
       }
       core.name = 'energyCore';
       g.add(core);
+    } else if (n.kind === 'conduit') {
+      // Konsole des Kern-Rätsels (Leitungs-Rätsel, 15.12.2026): sechseckiger Sockel mit leuchtendem Sechseck-Feld
+      const base = withHull(new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.7, 6), toon(hex('model-frame'))));
+      base.position.y = 0.35;
+      const col = withHull(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 1.6, 6), toon(hex('model-frame'))));
+      col.position.y = 1.5;
+      const panel = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.12, 6), new THREE.MeshBasicMaterial({ color: hex('shield') }));
+      panel.position.y = 2.4;
+      panel.rotation.x = -0.5;
+      panel.name = 'conduitPanel';
+      g.add(base, col, panel);
     } else {
       const big = n.tier === 'large';
       const crate = withHull(new THREE.Mesh(new THREE.BoxGeometry(big ? 1.4 : 1, big ? 1 : 0.8, big ? 1.1 : 0.8), toon(hex('boost'))));
@@ -423,6 +434,16 @@ export class TerrainView {
       const band = new THREE.Mesh(new THREE.BoxGeometry(big ? 1.44 : 1.04, 0.14, big ? 1.14 : 0.84), toon(hex('model-frame')));
       band.position.y = big ? 0.5 : 0.4;
       g.add(band);
+      if (n.locked) {
+        // Verschlüsselt (Leitungs-Rätsel im Quadrat): leuchtendes Schloss-Quadrat über der Kiste, bis entschlüsselt
+        const lock = new THREE.Group();
+        lock.name = 'lock';
+        const frame = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 4, 4), new THREE.MeshBasicMaterial({ color: hex('shield') }));
+        frame.rotation.z = Math.PI / 4;
+        lock.add(frame);
+        lock.position.y = (big ? 1 : 0.8) + 0.7;
+        g.add(lock);
+      }
     }
     this.world.add(g);
     return { node: n, obj: g, members, phase: n.x * 0.37 + n.z * 0.11, collecting: null, chaseX: 0, chaseZ: 0, alert: 0, sign, ring, leaderY: lY };
@@ -511,6 +532,18 @@ export class TerrainView {
     for (const v of [...this.nodes]) {
       const n = v.node;
       if (n.kind === 'pack') continue;
+      if (n.kind === 'conduit') {
+        const pn = v.obj.getObjectByName('conduitPanel');
+        if (pn) pn.rotation.y = this.time * 0.6;
+        continue;
+      }
+      if (n.kind === 'cache' && n.locked) {
+        const lk = v.obj.getObjectByName('lock');
+        if (lk) {
+          lk.visible = !this.canCollect(n);
+          lk.rotation.y = this.time * 1.2;
+        }
+      }
       if (n.kind === 'energyCore' && v.collecting === null) {
         // schweben und drehen; noch geschützt: gedämpft
         const c = v.obj.getObjectByName('energyCore');

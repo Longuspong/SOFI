@@ -180,3 +180,53 @@ h2:first-child { margin-top: 0; }
 /* Kapsel-Fang: Knopf pulsiert, sobald ein wilder ARC unter 30 % ist */
 button.rebond.catch-ready { animation: catch-pulse .6s ease-in-out infinite alternate; }
 @keyframes catch-pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+/* ---------- Leitungs-Rätsel (15.12.2026, Vorlage docs/prototypen/leitungsraetsel.html) ---------- */
+.conduit.sol { --flow: #5fd08a; --flow2: #d6ffe4; --bd: #12302a; --tile: #1c4238; --tl: #2b5a4b; --blk: #0b1f1a; --pipe: #5f7f73; --cas: #0a1c17; }
+.conduit.f10 { --flow: #f5c52e; --flow2: #fff6cf; --bd: #1b2540; --tile: #28355a; --tl: #3a4a78; --blk: #121a2e; --pipe: #6d7894; --cas: #0d1322; }
+.conduit .cd-head { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; justify-content: space-between; }
+.conduit .cd-head h3 { margin: 0; }
+.conduit .cd-head span { color: var(--ink-muted); font-size: 14px; }
+.conduit .cd-stats { display: flex; gap: 16px; font-size: 14px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.conduit .cd-bar { height: 6px; background: var(--surface-sunk); outline: 1px solid var(--line-strong); margin: 4px 0 8px; overflow: hidden; }
+.conduit .cd-bar i { display: block; height: 100%; width: 0; background: var(--flow); transition: width .15s; }
+.conduit .cd-bar i.warn { background: var(--team-enemy, #c43d3d); }
+.conduit .cd-board { display: block; width: 100%; height: auto; max-height: 56dvh; background: var(--bd); padding: 10px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.conduit .cd-hint { font-size: 13px; line-height: 18px; }
+.conduit .cell { cursor: pointer; }
+.conduit .cell .tl { fill: var(--tile); stroke: var(--tl); stroke-width: 2; }
+.conduit .cell.block, .conduit .cell.src, .conduit .cell.seed, .conduit .cell.grown { cursor: default; }
+.conduit .cell.block .tl { fill: var(--blk); stroke: var(--blk); }
+.conduit .cell.block .ht { stroke: var(--tile); stroke-width: 3; stroke-linecap: round; }
+.conduit .cell.src .tl { fill: var(--tl); }
+.conduit .cell.slot.open .tl { fill: none; stroke: var(--flow); stroke-dasharray: 5 5; opacity: .75; }
+.conduit .cell.slot.open .plus { stroke: var(--flow); stroke-width: 3; opacity: .75; }
+.conduit .cell.slot.open.target .tl { opacity: 1; stroke-width: 3; }
+.conduit .cell.slot.fill .tl { stroke: var(--flow); stroke-opacity: .55; }
+.conduit .cas { stroke: var(--cas); stroke-linecap: round; }
+.conduit .core { stroke: var(--pipe); stroke-linecap: round; }
+.conduit .fl { stroke: transparent; stroke-linecap: round; }
+.conduit .hub { fill: var(--pipe); stroke: var(--cas); stroke-width: 2; }
+.conduit .on .core { stroke: var(--flow); }
+.conduit .on .hub { fill: var(--flow); }
+.conduit .on .fl { stroke: var(--flow2); stroke-dasharray: 3 9; animation: cd-flow .7s linear infinite; }
+@keyframes cd-flow { to { stroke-dashoffset: -12; } }
+.conduit .rot { transition: transform .16s ease-out; }
+.conduit .srcdot { fill: var(--flow); stroke: var(--flow2); stroke-width: 3; }
+.conduit .rcv { fill: var(--bd); stroke: var(--pipe); stroke-width: 4; }
+.conduit .on .rcv { fill: var(--flow); stroke: var(--flow2); }
+.conduit .gear { fill: none; stroke-width: 5; stroke-dasharray: 3 3; }
+.conduit .cog { stroke-width: 4; stroke-dasharray: 3 2.6; fill: var(--bd); }
+.conduit .cell.seed .tl { fill: none; stroke: var(--flow); stroke-dasharray: 5 5; opacity: .7; }
+.conduit .seedk { fill: #c9a36a; stroke: #6b4a22; stroke-width: 2; }
+.conduit .badge .core { stroke: var(--flow); opacity: .55; }
+.conduit .badge .cas, .conduit .badge .fl { display: none; }
+.conduit .badge .hub { fill: var(--flow); opacity: .55; stroke: none; }
+.conduit .cell.grown .tl { fill: var(--tl); stroke: var(--flow); stroke-opacity: .5; }
+.conduit .new .gr { animation: cd-sprout .4s ease-out; }
+@keyframes cd-sprout { from { transform: scale(.2); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+.conduit .cd-tray { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.conduit .cd-tray > span { font: 600 14px var(--font-display); color: var(--ink-muted); }
+.conduit .cd-tray button { --fill: var(--bd); width: 60px; height: 60px; min-width: 60px; padding: 4px; }
+.conduit .cd-tray button[aria-pressed=true] { --frame: var(--flow); --fill: var(--tl); }
+.conduit .cd-tray svg { width: 100%; height: 100%; position: relative; z-index: 1; }

@@ -439,7 +439,7 @@ Vom Nutzer freigegebenes Paket. Alle Zahlen sind Platzhalter (PH), das Balancing
 
 ## 13.12.2026 – Kapsel-Fang im Spiel (Nutzer)
 
-Reihenfolge der Akt-1-Module (Vorschlag Claude, Nutzer startet mit Kapsel-Fang): Kapsel-Fang → Wellenrudel → Energiekern/Caches → Trait-Stufen + fraktionsfreie ARCs → Schiffskampf → Leitungs-Rätsel → Tutorial.
+Reihenfolge der Akt-1-Module (Vorschlag Claude, Nutzer startet mit Kapsel-Fang): Kapsel-Fang → Wellenrudel → Energiekern/Caches → Trait-Stufen + fraktionsfreie ARCs → Schiffskampf → Leitungs-Rätsel (im Spiel 15.12.2026) → Tutorial.
 
 | Entscheidung | Begründung / Umsetzung |
 |---|---|
@@ -632,3 +632,16 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | Medium je Fraktion (Solaris Kühlflüssigkeit, F10 Strom), nur Optik; reines Rätsel ohne Kampf; 2D-Overlay | Nutzerwahl (Overlay war Empfehlung Claude: Lesbarkeit im Hochformat) |
 | **Twist je Fraktion:** Factory 10 = Zahnrad-Ketten, Solaris = Samen wachsen nach (statt Ablage) | Nutzer wünschte einen spielerischen Unterschied je Fraktion; aus je drei Vorschlägen gewählt (verworfen: Kurzschluss, Schaltkreise / Lebende Triebe, Verwurzeln). Zahnrad-Ketten werden aus dem gelösten Zustand mit Kettenzügen verdreht, damit jedes Rätsel lösbar bleibt |
 | Prototyp **ohne Zugbegrenzung** (Nutzer: „sonst krieg ich nicht raus, wie das gemeint ist“); Zugzahl bleibt für das Spiel geplant | Prototyp `docs/prototypen/leitungsraetsel.html` |
+
+## 15.12.2026 – Leitungs-Rätsel im Spiel (Nutzer: „bau das Leitungs-Rätsel ins Spiel ein“)
+
+| Entscheidung | Begründung |
+|---|---|
+| Kern-Rätsel (Sechseck) an der **Lichtung** (`sol-1`, `coreChallenge: 'conduit'`): **Konsole** statt Kern-Rudel an derselben Stelle, gleiche Knoten-ID (Fortschritt und Würfe des Areals bleiben gleich). Gelöst = Kern-Herausforderung geschafft, der Traktorstrahl holt danach den Energiekern | Lichtung hat die Baumkrone (game-design 3.1); Absturzstelle und Sonnenfeld haben schon Wellenrudel bzw. Schiffskampf |
+| **Verschlüsselte Caches** (Quadrat) in allen Arealen: 40 % der normalen Caches (PH, eigener Zufall), Schloss über der Kiste. Hinfliegen öffnet das Rätsel; gelöst = Traktorstrahl holt den Cache, gescheitert = für diesen Durchgang zu. Inhalt vorerst ein normaler Cache ([OFFEN]) | Auslegung Claude; Türöffner warten, bis es Türen im Areal gibt |
+| Medium und Twist nach der **Fraktion des Areals** (Solaris-Areale: Samen, Absturzstelle: Zahnrad-Ketten und Ablage) | game-design 3.1 |
+| Zuggrenze = kürzeste Lösung (vom Generator gerechnet) + 6 (Sechseck) bzw. + 4 (Quadrat), PH. Kern-Scheitern −15 % des Naniten-Vorrats (PH); ein Versuch braucht so viel im Vorrat, sonst erst zurück zum Hangar (sonst wären Versuche bei leerem Vorrat kostenlos). **Aufgeben zählt als Scheitern** (sonst könnte man vor der Grenze abbrechen und dasselbe Rätsel neu beginnen) | Auslegung Claude, Zahlen aus dem Prototyp |
+| Jedes Kern-Rätsel hat einen eigenen Seed aus Areal-Seed, Knoten und Versuchszahl (`conduitTries` im Areal-Fortschritt); neuer Durchgang = neue Rätsel. Spielstand bleibt v6 (nur optionale Felder `opened`, `sealed`, `conduitTries`) | deterministisch, kein Umbau des Spielstands nötig |
+| Kürzeste Lösung: der Generator rechnet auch die beste Zuordnung der Ablage-Stücke zu den Lücken (der Köder kann zufällig passen). Test: 480 Rätsel (40 je Fraktion und Größe) werden mit genau dieser Zugzahl gelöst | im Prototyp war die Zahl manchmal zu hoch |
+| **Zeitbegrenzung statt Zugzahl** (Nutzer: „Diese Zugbegrenzung bestraft Ausprobieren … man soll ausprobieren können“; „relativ hoch ansetzen, es soll nur ein Side-Feature sein“): Sechseck 5:00 min, Quadrat 2:30 min (PH), Züge frei. Die Uhr läuft im Overlay; je Bild zählen höchstens 250 ms, Zeit im Hintergrund zählt also nicht. Ablauf = Scheitern (Kern: Naniten, neues Rätsel; Cache: für den Durchgang zu). Bisher: Zuggrenze = kürzeste Lösung + 6 bzw. + 4 | Nutzer |
+| **Abfrage vor dem Rätsel** (Nutzer: „die Auswahl, ob man es jetzt öffnen oder weiterfliegen will … sonst ist die Loot Cache weg“): am verschlüsselten Cache und an der Kern-Konsole erst „Rätsel starten“ oder „Weiterfliegen“ (mit Zeit und Folgen des Scheiterns). Weiterfliegen kostet nichts, der Cache bleibt verschlüsselt liegen und fragt beim nächsten Antippen erneut. Nach einem gescheiterten Kern-Rätsel startet das neue Rätsel direkt per Knopf. Überfliegen löst nie ein Rätsel aus (nur gezieltes Anfliegen) | Nutzer; Kern-Konsole gleich behandelt (Auslegung Claude) |
