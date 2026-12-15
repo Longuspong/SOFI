@@ -608,3 +608,12 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | **Kaliber bleibt humanoid** | Nutzer: „dass Kaliber humanoid ist, ist klar“ |
 | Verworfen: Hysterio als schwebender Prisma-Pylon (A), Saboto als Funkschnecke mit Kabeltrommel (A) | Nutzer wählte B |
 | Technik: Waffen `schneidlaser`/`sperrnieter` bauen keine eigenen Teile mehr (`build() {}`), Zielsegment `laserYoke` bzw. `riveter` gehört zum Körper (`aim: 'shoulder'`). Erkennungsteil Kampf Hysterio: Laserkopf ×1,8 | Regel „Waffe nie in den Körper eingebaut“ (tech-and-style) für diese beiden aufgehoben |
+
+## 15.12.2026 – Chlora und Zenith nach Konzeptbildern des Nutzers (Nutzer)
+
+- **Anlass:** Der Nutzer hat mit Bild-Prompts eigene Konzeptbilder erzeugt; daraus wurden Vorschläge in der Galerie (Design-Leinwand, Runde 10) gebaut und vom Nutzer abgenommen („Ja, übernimm beide ins Spiel“).
+- **Chlora = „Fächerkopf“:** kleiner Läufer mit Kugelkopf (ein Auge), großer Blattfächer hinter dem Kopf (bleibt Erkennungszeichen, Nutzer 14.12.2026), auf Wunsch **knubbelige Beine** (kurz, rund, große Füße), Samenkanone im rechten Unterarm. Bleibt bewusst leicht humanoid (Bild des Nutzers).
+- **Zenith = „Laufgeschütz“ (zweites Bild):** kein Humanoid; Topf auf vier Spinnenbeinen, auf Wunsch **chunky Unterbau** (kurze, dicke Beine, große Gelenke und Panzerplatten), Blätter aus dem Topf, Gelenkhals mit Sonnenscheibe als Waffe. Die erste Fassung „Sonnenscheibe“ (humanoid, Zenith C) bleibt nur Vorschlag.
+- **Auslegung bei der Umsetzung:** Spiellogik unverändert (Reparatur, Photosynthese, Aufheizen, Brennpunkt mit Dauerstrahl). Zenith: 8 Glühblätter zeigen das Aufheizen (je 5 %), 10 Randsegmente den Timepuls. Chloras Samenkanone steht optisch für beide Waffen (Samenschleuder, Kapselwerfer). Die Photonenpistole als Modellwaffe entfällt (Trombus nutzt seine eigene Nietpistole).
+- **Farben:** feste Farben je Modell (Creme, Gold, Blattgrün, Graphit) wie in den Konzeptbildern, nicht die Fraktions-Rumpffarbe des Baukastens.
+- **Distolio:** Im Spiel ist weiterhin das eigene Modell vom 14.12.2026; die Distelkugel (Runde 9) ist nur Vorschlag.
