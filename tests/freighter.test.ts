@@ -4,6 +4,7 @@ import { blockedAt, buildNav, CONTACT_REACH, coreId, energyCoreId, findPath, FRE
 import { FREIGHTER_FIGHTS, FREIGHTER_STATIONS, picksNeeded, planFreighter, unchosenOf } from '../src/meta/freighter';
 import { averageF10, freighterArena, SECURITY_SHARE_PM, securityDrone, securityKinds, securityPlacements, tutorialTeam } from '../src/meta/freighter-fight';
 import { makeDrone } from '../src/data/drones';
+import { beatsFor, FREIGHTER_SCRIPT } from '../src/data/freighter-script';
 import { ALL_ARCS, arcById } from '../src/data/index';
 import { createBattle, runToEnd } from '../src/sim/battle';
 
@@ -160,5 +161,24 @@ describe('Frachter: Security-Drohnen (Schritt 3)', () => {
       const b = createBattle({ seed: 1, wild: true, arena, meltdown: false, traits: [true, false], sides: [[{ arc: arcById(id), col: 0, row: 0, x: arena.w / 2, y: arena.h / 2 - 3000 }], enemy] });
       expect(runToEnd(b), id).toBe('victory');
     }
+  });
+});
+
+describe('Frachter: Durchsagen (Schritt 4)', () => {
+  it('jede Station und jeder Abschnitt hat seine Durchsage, jede nur einmal', () => {
+    expect(beatsFor('enter', []).map((b) => b.id)).toEqual(['d1']);
+    expect(FREIGHTER_STATIONS.map((st) => beatsFor(`pick:${st.role}`, []).map((b) => b.id))).toEqual([['d2'], ['d3'], ['d4']]);
+    expect(beatsFor('enter', ['d1'])).toHaveLength(0);
+    expect(beatsFor('defeat', ['lost'])).toHaveLength(1); // wiederholbar
+  });
+
+  it('Auslöser zeigen auf vorhandene Kämpfe; erste Durchsage spricht der Bordcomputer', () => {
+    const ids = new Set(FREIGHTER_FIGHTS.map((f) => f.id));
+    for (const b of FREIGHTER_SCRIPT) {
+      const m = /^(clear|contact):(.+)$/.exec(b.on);
+      if (m) expect(ids.has(m[2]!), b.id).toBe(true);
+      expect(b.lines.length).toBeGreaterThan(0);
+    }
+    expect(FREIGHTER_SCRIPT.find((b) => b.id === 'd1')!.lines[0]!.who).toBe('freighter');
   });
 });

@@ -724,3 +724,12 @@ Befund für den Balancing-Durchgang: Verluste gibt es kaum; das Problem sind **P
 | Bodenkämpfe im Frachtraum unverändert (nicht gewählter DPS, dann nicht gewählter Frontliner) | unverändert |
 
 **Simulation mit der neuen Reihenfolge (50 % PH, je 8 Kämpfe, Frontliner vorn):** alle Kombinationen 8/8 Siege, keine Patts. Sperre 1: Kaliber 9 s, Hysterio 20 s; Sperre 2: 28–39 s; Sperre 3: 21–38 s. Die Patts der alten Reihenfolge (Molok allein gegen Schützer, Molok + Rotor gegen Schützer + Reparatur) fallen weg, weil jetzt immer ein DPS dabei ist und die Reparatur-Drohne erst kommt, wenn das Team vollständig ist.
+
+## 15.12.2026 – Tutorial Schritt 4: Durchsagen als Textboxen (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Funkbox unten mit Sprecher und einlaufendem Text, Antippen = weiter; Karte ruht, solange sie offen ist | `src/ui/comm.ts`; Auslegung Claude |
+| Texte in Englisch wie im Skript-Gerüst (Arbeitsfassung, F10) | F10 |
+| Skript datengetrieben (`FREIGHTER_SCRIPT`: Auslöser → Sätze), jede Durchsage einmal je Durchgang (`ArealProgress.seen`, optional, Spielstand bleibt v6) | Auslegung Claude |
+| Zeitpunkte: Durchsage 2–4 direkt nach dem Übernehmen, 5 nach Sperre 3, „… or not.“ beim Kontakt mit dem ersten Fracht-ARC, 6 nach dem zweiten Bodenkampf, „Recalibrating.“ bei Niederlage | Auslegung Claude nach Skript-Gerüst |

@@ -114,7 +114,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 | 1 | Story-Areal „Frachter“ als Deck-Karte mit Stationen und Sperren | **im Spiel (15.12.2026)**, siehe unten |
 | 2 | Übernehmen an der Kapsel-Station | **im Spiel (15.12.2026)**, siehe unten |
 | 3 | Security-Drohnen und die drei ersten Kämpfe | **im Spiel (15.12.2026)**, siehe unten |
-| 4 | Durchsagen als Textboxen | offen |
+| 4 | Durchsagen als Textboxen | **im Spiel (15.12.2026)**, siehe unten |
 | 5 | Nickname und Schiffs-Check (Kiel angedockt → abgedockt) | offen |
 | 6 | Frachtraum (Bodenkämpfe) und Saboto | offen |
 | 7 | Kernleitung kappen, Absturz, Übergang zur Akt-Karte; Frachter wird zur Absturzstelle | offen |
@@ -141,4 +141,10 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - **Kampf** (`securityFight` in `terrain-screen.ts`): nur das Tutorial-Team, immer voll repariert (Naniten unbegrenzt), **freies Setzen** in der Arena 16 mit **drei Frachtkisten** als Hindernissen (F4, `ArenaDef.look: 'crate'`, Boden in Deck-Farbe), Drohnen stehen in der oberen Hälfte (Schützer vorn). Kein Fang (Rebond-Antenne offline, F6), keine Kernschmelze, Fraktions-Traits wie sonst.
 - **Sieg:** Weg frei, Schrott je Drohne (F8). **Niederlage:** „Nochmal“ (voll repariert, F2) oder „Zurück“. **Zeitlimit (240 s):** die Drohnen ziehen sich zurück, der Weg ist frei, keine Beute (damit das Tutorial nie festhängt).
 - Bodenkämpfe und Saboto bleiben Platzhalter bis Schritt 6.
+
+**Schritt 4 im Spiel:**
+- **Funkbox** (`src/ui/comm.ts`): Platte unten über dem Schiff-Knopf, oben der Sprecher („Frachter · Bordcomputer“ mit schwarz-gelbem Rand, „Monarc“ mit blauem Rand), der Text läuft ein (45 Zeichen/s, PH). Antippen (überall) zeigt erst den ganzen Satz, dann den nächsten. Solange sie offen ist, ruhen die Rudel und Tippen fliegt nicht.
+- **Skript als Daten** (`src/data/freighter-script.ts`): Texte wie oben in Abschnitt 2 (englische Arbeitsfassung, F10). Jede Durchsage kommt einmal je Durchgang (`ArealProgress.seen`), „Recalibrating.“ bei jeder Niederlage.
+- **Auslöser:** Betreten des Frachters → Durchsage 1 · Übernehmen DPS → 2 · Frontliner → 3 · Support → 4 · Sieg an Sperre 3 → 5 · Kontakt mit dem ersten Bodenkampf → „… or not.“ · nach dem zweiten Bodenkampf → 6 · Niederlage → „Recalibrating.“ (danach Nochmal/Zurück).
+- Noch nicht: Kurzschluss, Nickname und Schiffs-Check vor Durchsage 1 (Schritt 5), Satz nach Saboto und Durchsage 7 (Schritt 6/7).
 

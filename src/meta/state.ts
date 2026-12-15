@@ -65,6 +65,8 @@ export interface ArealProgress {
    * Spielstand-Version. Die Tutorial-Kämpfe nutzen diese ARCs, nicht das Aufgebot.
    */
   picks?: Partial<Record<'frontliner' | 'support' | 'dps', string>>;
+  /** Frachter: schon gezeigte Durchsagen (IDs aus src/data/freighter-script.ts), jede nur einmal je Durchgang. */
+  seen?: string[];
   /** Kern-Rätsel: Zahl der gescheiterten Versuche in diesem Durchgang (jeder Versuch ist ein neues Rätsel). */
   conduitTries?: number;
 }

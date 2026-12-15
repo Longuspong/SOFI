@@ -40,6 +40,8 @@ import { TerrainView } from '../render/terrain-view';
 import { FREIGHTER_FIGHTS, picksNeeded, type FreighterPicks, type StationRole } from '../meta/freighter';
 import { freighterArena, securityKinds, securityPlacements, tutorialTeam } from '../meta/freighter-fight';
 import { openBattle, type RosterArc } from './battle-screen';
+import { beatsFor, type ScriptTrigger } from '../data/freighter-script';
+import { commOpen, say } from './comm';
 import { $, closeModal, h, openModal, toast } from './dom';
 import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } from './labels';
 import { resourceBar } from './menus';
@@ -102,6 +104,24 @@ export function enterAreal(def: ArealDef): void {
   view.setMap(map, done(s), at && !blockedAt(map, at.x, at.z) ? at : map.start);
   save();
   showTerrain();
+  if (def.layout === 'frachter') beat('enter');
+}
+
+/**
+ * Frachter (Tutorial Schritt 4): Durchsagen und Sätze zu einem Auslöser zeigen (jede einmal je Durchgang, gemerkt in
+ * ArealProgress.seen); then danach bzw. sofort, wenn nichts zu sagen ist.
+ */
+function beat(on: ScriptTrigger, then?: () => void): void {
+  const s = game();
+  if (map?.def.layout !== 'frachter') {
+    then?.();
+    return;
+  }
+  const p = progress(s, map.def);
+  const beats = beatsFor(on, p.seen ?? []);
+  for (const b of beats) if (!b.repeat) (p.seen ??= []).push(b.id);
+  if (beats.length) save();
+  say(beats.flatMap((b) => b.lines), then);
 }
 
 function showTerrain(): void {
@@ -417,6 +437,7 @@ function stationPrompt(n: Extract<TerrainNode, { kind: 'station' }>): void {
     save();
     refreshHud();
     toast(`${arcById(chosen).name} übernommen · die Schranke öffnet sich`);
+    beat(`pick:${n.role}`);
   });
   openModal(
     h('h3', {}, `Station · ${ROLE_NAMES[n.role]}`),
@@ -474,6 +495,7 @@ function freighterPlaceholder(n: PackNode): void {
         view!.removeNode(n.id);
         save();
         refreshHud();
+        beat(`clear:${n.id}`);
       },
     }, 'Weiter')),
   );
@@ -530,18 +552,18 @@ function securityFight(n: PackNode): void {
           h('p', { class: 'muted' }, `Kampfdauer ${(battle.ms / 1000).toFixed(0)} s`),
           won ? h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Beute'), h('div', { class: 'sub' }, costText(loot)))) : h('p', {}, 'Der Weg ist frei.'),
           h('p', { class: 'muted' }, 'Die Naniten des Frachters reparieren dein Team vollständig.'),
-          h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), refreshHud()) }, 'Weiter')),
+          h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), refreshHud(), beat(`clear:${n.id}`)) }, 'Weiter')),
         );
         return;
       }
-      // Niederlage: sofort wiederholen, voll repariert (F2)
-      openModal(
+      // Niederlage: sofort wiederholen, voll repariert (F2); erst der Satz des Monarc
+      beat('defeat', () => openModal(
         h('h3', {}, 'Niederlage'),
         h('p', {}, 'Die Naniten des Frachters reparieren dein Team vollständig. Versuch es gleich noch einmal, vielleicht mit einer anderen Aufstellung.'),
         h('div', { class: 'actions' },
           h('button', { onclick: () => (closeModal(), retreat(n)) }, 'Zurück'),
           h('button', { class: 'primary', onclick: () => (closeModal(), securityFight(n)) }, 'Nochmal')),
-      );
+      ));
     },
   });
 }
@@ -553,8 +575,10 @@ function contact(n: TerrainNode): void {
   s.mission!.ship = view!.shipXZ;
   save();
   if (map!.def.layout === 'frachter') {
-    if (n.security && Object.keys(picksOf(s)).length >= picksNeeded(n.id)) securityFight(n);
-    else freighterPlaceholder(n);
+    beat(`contact:${n.id}`, () => {
+      if (n.security && Object.keys(picksOf(s)).length >= picksNeeded(n.id)) securityFight(n);
+      else freighterPlaceholder(n);
+    });
     return;
   }
   if (ready(s).length === 0) return; // kann nicht vorkommen: ohne Einsatzbereite endet der Einsatz
@@ -926,7 +950,7 @@ export function showNanites(r: NaniteRepair): void {
 
 export function terrainTick(now: number, dt: number): void {
   if (active && view) {
-    view.paused = !$('modal').hidden; // Menü offen: Rudel warten
+    view.paused = !$('modal').hidden || commOpen(); // Menü oder Funkbox offen: Rudel warten
     view.render(dt, now);
   }
 }
