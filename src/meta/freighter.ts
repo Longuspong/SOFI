@@ -20,7 +20,7 @@ export interface DeckRoom extends Rect {
   corridor: boolean;
 }
 
-/** Rolle einer Übernahme-Station (Tutorial-Reihenfolge Frontliner → Support → DPS, Nutzer 15.12.2026). */
+/** Rolle einer Übernahme-Station (Tutorial-Reihenfolge DPS → Frontliner → Support, Nutzer 15.12.2026; bisher Frontliner → Support → DPS). */
 export type StationRole = 'frontliner' | 'support' | 'dps';
 
 export interface DeckPlan {
@@ -91,7 +91,7 @@ export function planFreighter(picks: FreighterPicks = {}): DeckPlan {
   const zs = rooms.flatMap((r) => [r.z0, r.z1]);
   // Schranken kurz hinter dem Anfang der Sperren-Gänge (Raumseite, frei vom Bodenstreifen), quer über die ganze Breite (dünn, PH)
   const gate = (id: string, z: number, role: StationRole, fightId: string): DeckGate => ({ id, x0: -4.5, x1: 4.5, z0: z - 0.3, z1: z + 0.3, role, fightId, open: !!picks[role] });
-  const gates = [gate('t1', -53.5, 'frontliner', 'f1'), gate('t2', -21.5, 'support', 'f2'), gate('t3', 10.5, 'dps', 'f3')];
+  const gates = [gate('t1', -53.5, 'dps', 'f1'), gate('t2', -21.5, 'frontliner', 'f2'), gate('t3', 10.5, 'support', 'f3')];
   return {
     rooms,
     obstacles,
@@ -126,15 +126,16 @@ export function deckRoomAt(P: DeckPlan, x: number, z: number): DeckRoom | null {
 
 /** Übernahme-Stationen: Lage und die zwei ARCs je Rolle (story.md K1, Nutzer 13./15.12.2026). */
 export const FREIGHTER_STATIONS: { id: string; x: number; z: number; role: StationRole; options: [string, string] }[] = [
-  { id: 's1', x: 7, z: -65, role: 'frontliner', options: ['f10-molok', 'f10-kingx'] },
-  { id: 's2', x: -7, z: -33, role: 'support', options: ['f10-trombus', 'f10-rotor'] },
-  { id: 's3', x: 7, z: -1, role: 'dps', options: ['f10-kaliber', 'f10-hysterio'] },
+  { id: 's1', x: 7, z: -65, role: 'dps', options: ['f10-kaliber', 'f10-hysterio'] },
+  { id: 's2', x: -7, z: -33, role: 'frontliner', options: ['f10-molok', 'f10-kingx'] },
+  { id: 's3', x: 7, z: -1, role: 'support', options: ['f10-trombus', 'f10-rotor'] },
 ];
 
 /**
  * Kämpfe auf dem Weg, in Reihenfolge [Nutzer 15.12.2026 + Vorschläge Claude, angenommen]:
- * - Sperren 1–3: Security-Drohnen, spiegeln die eigene Aufstellung (1 → 2 → 3); die dritte Drohne richtet sich
- *   nach dem gewählten DPS (Hysterio → Nahkampf, Kaliber → Fernkampf), daher hier 'dps'.
+ * - Sperren 1–3: Security-Drohnen, spiegeln die eigene Aufstellung (1 → 2 → 3) in Stations-Reihenfolge
+ *   DPS → Frontliner → Support (Nutzer 15.12.2026): erst die Schadens-Drohne, dann Schützer, dann Reparatur.
+ *   Die Schadens-Drohne richtet sich nach dem gewählten DPS (Hysterio → Nahkampf, Kaliber → Fernkampf), daher 'dps'.
  * - Frachtraum: zwei Bodenkämpfe, je 1 ARC + 2 Drohnen; der ARC ist der nicht gewählte DPS bzw. Frontliner
  *   (bis zur Wahl Platzhalter Kaliber bzw. Molok).
  * - Kernsektor: Saboto + Drohnen (Endgegner).
@@ -145,9 +146,9 @@ export type FreighterFight =
   | { id: string; x: number; z: number; kind: 'boss'; arcId: string };
 
 export const FREIGHTER_FIGHTS: FreighterFight[] = [
-  { id: 'f1', x: 0, z: -49, kind: 'security', drones: ['guard'] },
-  { id: 'f2', x: 0, z: -17, kind: 'security', drones: ['guard', 'repair'] },
-  { id: 'f3', x: 0, z: 15, kind: 'security', drones: ['guard', 'repair', 'dps'] },
+  { id: 'f1', x: 0, z: -49, kind: 'security', drones: ['dps'] },
+  { id: 'f2', x: 0, z: -17, kind: 'security', drones: ['dps', 'guard'] },
+  { id: 'f3', x: 0, z: 15, kind: 'security', drones: ['dps', 'guard', 'repair'] },
   { id: 'f4', x: 0, z: 53, kind: 'ground', unchosen: 'dps', placeholder: 'f10-kaliber' },
   { id: 'f5', x: 0, z: 89, kind: 'ground', unchosen: 'frontliner', placeholder: 'f10-molok' },
   { id: 'f6', x: 0, z: 102, kind: 'boss', arcId: 'f10-saboto' },
@@ -164,7 +165,7 @@ export function unchosenOf(role: StationRole, picks: FreighterPicks): string | n
 }
 
 /**
- * Wie viele ARCs braucht man vor diesem Kampf? Sperre 1 erst nach Station 1 (Frontliner), Sperre 2 nach Station 2,
+ * Wie viele ARCs braucht man vor diesem Kampf? Sperre 1 erst nach Station 1 (DPS), Sperre 2 nach Station 2 (Frontliner),
  * ab Sperre 3 alle drei (Kampfgröße 1 → 2 → 3, Nutzer 15.12.2026).
  */
 export function picksNeeded(fightId: string): number {

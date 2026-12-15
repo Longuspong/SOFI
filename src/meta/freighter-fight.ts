@@ -78,7 +78,7 @@ export function securityPlacements(kinds: readonly DroneKind[], arena: ArenaDef)
   });
 }
 
-/** Tutorial-Team in Rollen-Reihenfolge (Frontliner, Support, DPS), nur die gewählten. */
+/** Tutorial-Team in Stations-Reihenfolge (DPS, Frontliner, Support), nur die gewählten. */
 export function tutorialTeam(picks: FreighterPicks): { role: StationRole; arcId: string }[] {
   return FREIGHTER_STATIONS.flatMap((st) => (picks[st.role] ? [{ role: st.role, arcId: picks[st.role]! }] : []));
 }

@@ -26,12 +26,12 @@ describe('Frachter', () => {
     expect(core?.kind === 'pack' && core.members[0]?.arcId).toBe('f10-saboto');
   });
 
-  it('Stationen in der Reihenfolge Frontliner → Support → DPS mit je zwei F10-ARCs', () => {
-    expect(FREIGHTER_STATIONS.map((s) => s.role)).toEqual(['frontliner', 'support', 'dps']);
+  it('Stationen in der Reihenfolge DPS → Frontliner → Support mit je zwei F10-ARCs', () => {
+    expect(FREIGHTER_STATIONS.map((s) => s.role)).toEqual(['dps', 'frontliner', 'support']);
     expect(FREIGHTER_STATIONS.map((s) => s.options)).toEqual([
+      ['f10-kaliber', 'f10-hysterio'],
       ['f10-molok', 'f10-kingx'],
       ['f10-trombus', 'f10-rotor'],
-      ['f10-kaliber', 'f10-hysterio'],
     ]);
   });
 
@@ -83,8 +83,8 @@ describe('Frachter: Übernehmen (Schritt 2)', () => {
     };
     expect(arc('f4')).toBe('f10-hysterio');
     expect(arc('f5')).toBe('f10-molok');
-    const s1 = m.nodes.find((n) => n.id === 's1');
-    expect(s1?.kind === 'station' && s1.picked).toBe('f10-kingx');
+    const s2 = m.nodes.find((n) => n.id === 's2');
+    expect(s2?.kind === 'station' && s2.picked).toBe('f10-kingx');
   });
 
   it('Sperren brauchen 1 → 2 → 3 übernommene ARCs', () => {
@@ -109,10 +109,10 @@ describe('Frachter: Schranken vor den Security-Sperren', () => {
   });
 
   it('jede Kapselwahl öffnet genau die Schranke dahinter', () => {
-    expect(reach({ frontliner: 'f10-molok' }, 'f1')).toBe(true);
-    expect(reach({ frontliner: 'f10-molok' }, 'f2')).toBe(false);
-    expect(reach({ frontliner: 'f10-molok', support: 'f10-trombus' }, 'f2')).toBe(true);
-    expect(reach({ frontliner: 'f10-molok', support: 'f10-trombus' }, 'f3')).toBe(false);
+    expect(reach({ dps: 'f10-kaliber' }, 'f1')).toBe(true);
+    expect(reach({ dps: 'f10-kaliber' }, 'f2')).toBe(false);
+    expect(reach({ dps: 'f10-kaliber', frontliner: 'f10-molok' }, 'f2')).toBe(true);
+    expect(reach({ dps: 'f10-kaliber', frontliner: 'f10-molok' }, 'f3')).toBe(false);
     expect(reach(ALL, 'f3')).toBe(true);
     expect(open.nodes.some((n) => n.kind === 'pack' && n.gated)).toBe(false);
   });
@@ -124,7 +124,8 @@ describe('Frachter: Security-Drohnen (Schritt 3)', () => {
     expect(securityKinds(['guard', 'repair', 'dps'], { dps: 'f10-kaliber' })).toEqual(['guard', 'repair', 'ranged']);
     const m = generateMap(FREIGHTER, 1, ALL);
     const f3 = m.nodes.find((n) => n.id === 'f3');
-    expect(f3?.kind === 'pack' && f3.drones.map((d) => d.kind)).toEqual(['guard', 'repair', 'ranged']);
+    expect(f3?.kind === 'pack' && f3.drones.map((d) => d.kind)).toEqual(['ranged', 'guard', 'repair']);
+    expect(FREIGHTER_FIGHTS.slice(0, 3).map((f) => (f.kind === 'security' ? f.drones : []))).toEqual([['dps'], ['dps', 'guard'], ['dps', 'guard', 'repair']]);
   });
 
   it('Werte aus dem F10-Durchschnitts-ARC mit SECURITY_SHARE_PM, nicht aus einem begleitenden ARC', () => {
@@ -149,13 +150,13 @@ describe('Frachter: Security-Drohnen (Schritt 3)', () => {
   });
 
   it('Tutorial-Team in Rollen-Reihenfolge, nur Gewählte', () => {
-    expect(tutorialTeam({ dps: 'f10-kaliber', frontliner: 'f10-molok' }).map((t) => t.arcId)).toEqual(['f10-molok', 'f10-kaliber']);
+    expect(tutorialTeam({ frontliner: 'f10-molok', dps: 'f10-kaliber' }).map((t) => t.arcId)).toEqual(['f10-kaliber', 'f10-molok']);
   });
 
-  it('Sperre 1 ist mit beiden Frontlinern zu schaffen (Simulation, einfache Aufstellung)', () => {
-    for (const id of ['f10-molok', 'f10-kingx']) {
+  it('Sperre 1 ist mit beiden DPS zu schaffen (Simulation, einfache Aufstellung)', () => {
+    for (const id of ['f10-kaliber', 'f10-hysterio']) {
       const arena = freighterArena(7);
-      const enemy = securityPlacements(['guard'], arena);
+      const enemy = securityPlacements(securityKinds(['dps'], { dps: id }), arena);
       const b = createBattle({ seed: 1, wild: true, arena, meltdown: false, traits: [true, false], sides: [[{ arc: arcById(id), col: 0, row: 0, x: arena.w / 2, y: arena.h / 2 - 3000 }], enemy] });
       expect(runToEnd(b), id).toBe('victory');
     }

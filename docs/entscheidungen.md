@@ -651,7 +651,7 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | Entscheidung | Begründung |
 |---|---|
 | Nach jeder Wahl kämpft man gegen **Drohnen der passenden Rolle**, nicht gegen den nicht gewählten ARC | symmetrische Kämpfe (Molok gegen Kingx usw.) ergeben keinen Sinn |
-| Reihenfolge **Frontliner → Support → DPS**; Kampfgröße wächst 1 → 2 → 3 eigene ARCs, danach normale Bodenkämpfe (z. B. Kaliber + 2 Drohnen) | Nutzer; bisher „erst ein DPS, dann drei“ |
+| Reihenfolge **Frontliner → Support → DPS** (*später am Tag geändert: DPS → Frontliner → Support, siehe unten*); Kampfgröße wächst 1 → 2 → 3 eigene ARCs, danach normale Bodenkämpfe (z. B. Kaliber + 2 Drohnen) | Nutzer; bisher „erst ein DPS, dann drei“ |
 | **Frachter = spielbares, lineares Story-Areal**, mit dem Kiel normal beflogen; am Ende Kampf gegen **Saboto + Drohnen** (siehe unten), danach ist der Energiekern des Frachters beschädigt → Absturz | Nutzer |
 | Einstieg: **Schiffs-Check** des Kiel durch den Monarc (Naniten, Squad-Plätze), dann meldet der Frachter-Computer ungewöhnliche Aktivität und schickt eine Security-Einheit in den Sektor → Beginn des Missverständnisses | Nutzer |
 | Nickname **vor** dem Schiffs-Check | Nutzer |
@@ -714,3 +714,13 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | 35 % (wie Rudel-Drohnen) | 8/8, 105 s | 8/8, 53 s | 6–8/8, 40–97 s (Molok+Rotor 2× Patt) | 6–8/8, 20–71 s |
 
 Befund für den Balancing-Durchgang: Verluste gibt es kaum; das Problem sind **Patts**, weil die Reparatur-Drohne den Schützer schneller heilt, als schwache Teams (Molok, Molok + Rotor) Schaden machen. Molok allein braucht gegen eine Schützer-Drohne über 2 Minuten.
+
+## 15.12.2026 – Tutorial: Reihenfolge DPS → Frontliner → Support (Nutzer)
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| Stationen in der Reihenfolge **DPS (Kaliber/Hysterio) → Frontliner (Molok/Kingx) → Support (Trombus/Rotor)**; *bisher Frontliner → Support → DPS* | Nutzer; `FREIGHTER_STATIONS`, Schranken folgen der Station davor |
+| Security-Drohnen spiegeln weiter die eigene Aufstellung: Sperre 1 Schadens-Drohne, Sperre 2 + Schützer, Sperre 3 + Reparatur; die Schadens-Drohne richtet sich nach dem gewählten DPS | Auslegung Claude (Zuordnung Rolle → Drohne wie angenommen) |
+| Bodenkämpfe im Frachtraum unverändert (nicht gewählter DPS, dann nicht gewählter Frontliner) | unverändert |
+
+**Simulation mit der neuen Reihenfolge (50 % PH, je 8 Kämpfe, Frontliner vorn):** alle Kombinationen 8/8 Siege, keine Patts. Sperre 1: Kaliber 9 s, Hysterio 20 s; Sperre 2: 28–39 s; Sperre 3: 21–38 s. Die Patts der alten Reihenfolge (Molok allein gegen Schützer, Molok + Rotor gegen Schützer + Reparatur) fallen weg, weil jetzt immer ein DPS dabei ist und die Reparatur-Drohne erst kommt, wenn das Team vollständig ist.

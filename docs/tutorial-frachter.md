@@ -39,29 +39,31 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 4. **Abdocken** (kurze Kamerafahrt), danach freie Steuerung des Kiel.
 - **Lernziel:** Kiel steuern (Tippen zum Fliegen), Schiff-Menü.
 
-### A1 · Station 1 – Frontliner
+### A1 · Station 1 – DPS
 
-- **Übernehmen** [Nutzer]: Station mit zwei Kapseln **Molok | Kingx**. Antippen öffnet die Kapsel und zeigt die Details (Rolle, Passiven, Waffe); bestätigen oder die andere Kapsel antippen.
+*Reihenfolge DPS → Frontliner → Support (Nutzer, 15.12.2026; bisher Frontliner → Support → DPS).*
+
+- **Übernehmen** [Nutzer]: Station mit zwei Kapseln **Kaliber | Hysterio**. Antippen öffnet die Kapsel und zeigt die Details (Rolle, Passiven, Waffe); bestätigen oder die andere Kapsel antippen.
 - **Durchsage 2:** „Alert: cargo ARC activated without authorization. Security unit, respond.“ (ein ARC wurde unerlaubt aktiviert)
-  - *Monarc:* „Someone's tampering with the cargo? Good thing I've got a frontliner now.“
-- **Sperre 1:** 1 eigener Frontliner gegen **1 Schützer-Drohne**.
-- **Lernziel:** ARC setzen (freies Setzen, siehe Frage F4), der Kampf läuft von allein, 2× Tempo.
+  - *Monarc:* „Someone's tampering with the cargo? Good thing I've got some firepower now.“
+- **Sperre 1:** 1 eigener DPS gegen **1 Schadens-Drohne** (Nahkampf bei Hysterio, Fernkampf bei Kaliber).
+- **Lernziel:** ARC setzen (freies Setzen), der Kampf läuft von allein, 2× Tempo.
 
-### A2 · Station 2 – Support
+### A2 · Station 2 – Frontliner
 
-- **Übernehmen:** **Trombus | Rotor**.
+- **Übernehmen:** **Molok | Kingx**.
 - **Durchsage 3:** „Intruder has taken control of cargo ARCs. Security unit, neutralize.“ (Eindringling hat ARCs übernommen) – story.md Schritt 2
   - *Monarc:* „An intruder? On this ship? Then we hunt it down.“
-- **Sperre 2:** Frontliner + Support gegen **Schützer + Reparatur-Drohne**.
-- **Lernziel:** Integrität (Leben + Schild), Reparatur-Naniten nach dem Kampf (Anzeige oben rechts).
+- **Sperre 2:** DPS + Frontliner gegen **Schadens-Drohne + Schützer**.
+- **Lernziel:** Aufstellung (Frontliner vorn, DPS dahinter), Integrität (Leben + Schild).
 
-### A3 · Station 3 – DPS
+### A3 · Station 3 – Support
 
-- **Übernehmen:** **Kaliber | Hysterio**.
+- **Übernehmen:** **Trombus | Rotor**.
 - **Durchsage 4:** „Security unit engaged. Intruder still active.“
   - *Monarc:* „Still active? We'll see about that.“
-- **Sperre 3:** 3 eigene gegen **Schützer + Reparatur + Nahkampf-Drohne** (bei Hysterio) bzw. **Fernkampf-Drohne** (bei Kaliber).
-- **Lernziel:** Aufstellung (Frontliner vorn, DPS dahinter), Timepuls/Attackpuls und Fähigkeiten; Trait-Zeile (Serienfertigung bei 3 F10-ARCs).
+- **Sperre 3:** 3 eigene gegen **Schadens-Drohne + Schützer + Reparatur-Drohne**.
+- **Lernziel:** Support (Heilen bzw. Verstärken), Timepuls/Attackpuls und Fähigkeiten; Trait-Zeile (Serienfertigung bei 3 F10-ARCs).
 
 ### A4 · Frachtraum – Bodenkämpfe
 
@@ -129,13 +131,13 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - Station anfliegen → Fenster mit **zwei Kapseln** (Ganzkörperbild des ARCs, geschlossen blass). Antippen **öffnet** die Kapsel und zeigt die Details (Klasse, Typ, Grundwerte, Typ- und ARC-Passive, Waffe und Fähigkeit, wie in der Sammlung); „*Name* übernehmen“ bestätigt, oder man tippt die andere Kapsel an. „Später“ schließt ohne Wahl.
 - Übernommen: Die Kapsel steht auf der Karte offen und leer, die andere bleibt zu. Die Wahl ist endgültig.
 - Gespeichert als **Tutorial-Team** `ArealProgress.picks` (Rolle → ARC) im Fortschritt des Frachters, **nicht im Aufgebot**; optionales Feld, Spielstand bleibt v6. Die Tutorial-Kämpfe (Schritt 3, 6) nutzen dieses Team. Wann die drei ARCs in den Hangar kommen, folgt mit Schritt 7 (Neues Spiel).
-- **Sperren brauchen ARCs:** Sperre 1 erst nach Station 1, Sperre 2 nach Station 2, ab Sperre 3 alle drei. Sonst Hinweis und das Schiff dreht ab (`picksNeeded`, nur noch Rückfallebene).
-- **Schranken (Nutzer, 15.12.2026):** Vor jeder Security-Sperre steht eine **Schranke** quer über dem Gang (zwei Pfosten mit Signallampe, Schlagbaum schwarz-gelb, rotes Sperrfeld). Sie ist **zu, bis an der Station davor gewählt ist** (Frontliner → Schranke 1, Support → 2, DPS → 3), blockiert den Flug, und die Drohnen dahinter sehen das Schiff nicht. Antippen der Drohnen: „Die Schranke ist zu. Übernimm zuerst an der Station einen ARC.“ Nach dem Übernehmen fährt der Baum in 1,4 s hoch, Lampen grün. Code: `DeckPlan.gates` (`planFreighter(picks)`), `deckBlocked`, Knoten `gated`, Darstellung `buildGate` in `deck3d.ts`.
+- **Sperren brauchen ARCs:** Sperre 1 erst nach Station 1 (DPS), Sperre 2 nach Station 2 (Frontliner), ab Sperre 3 alle drei. Sonst Hinweis und das Schiff dreht ab (`picksNeeded`, nur noch Rückfallebene).
+- **Schranken (Nutzer, 15.12.2026):** Vor jeder Security-Sperre steht eine **Schranke** quer über dem Gang (zwei Pfosten mit Signallampe, Schlagbaum schwarz-gelb, rotes Sperrfeld). Sie ist **zu, bis an der Station davor gewählt ist** (DPS → Schranke 1, Frontliner → 2, Support → 3), blockiert den Flug, und die Drohnen dahinter sehen das Schiff nicht. Antippen der Drohnen: „Die Schranke ist zu. Übernimm zuerst an der Station einen ARC.“ Nach dem Übernehmen fährt der Baum in 1,4 s hoch, Lampen grün. Code: `DeckPlan.gates` (`planFreighter(picks)`), `deckBlocked`, Knoten `gated`, Darstellung `buildGate` in `deck3d.ts`.
 - Frachtraum: Der Gegner-ARC ist sofort der nicht gewählte ARC der Rolle (F3, `unchosenOf`).
 - Titelzeile zeigt das Team („Team: Kingx, Rotor“).
 
 **Schritt 3 im Spiel:**
-- **Security-Drohnen** (`src/meta/freighter-fight.ts`): Factory-10-Drohnen (Modelle wie sonst) mit den Werten eines **gedachten F10-Durchschnitts-ARCs** (`averageF10`: Mittel aus Integrität, Rüstung und Schaden je Sekunde aller sieben F10-ARCs), davon `SECURITY_SHARE_PM` = **50 % (PH)**; die Abweichungen je Art (Schützer mehr Integrität, weniger Schaden) gelten wie bei allen Drohnen. Die dritte Drohne an Sperre 3 richtet sich nach dem gewählten DPS (Kaliber → Fernkampf, Hysterio → Nahkampf).
+- **Security-Drohnen** (`src/meta/freighter-fight.ts`): Factory-10-Drohnen (Modelle wie sonst) mit den Werten eines **gedachten F10-Durchschnitts-ARCs** (`averageF10`: Mittel aus Integrität, Rüstung und Schaden je Sekunde aller sieben F10-ARCs), davon `SECURITY_SHARE_PM` = **50 % (PH)**; die Abweichungen je Art (Schützer mehr Integrität, weniger Schaden) gelten wie bei allen Drohnen. Drohnen je Sperre (seit der neuen Reihenfolge): 1 = Schadens-Drohne, 2 = Schadens-Drohne + Schützer, 3 = Schadens-Drohne + Schützer + Reparatur; die Schadens-Drohne richtet sich nach dem gewählten DPS (Kaliber → Fernkampf, Hysterio → Nahkampf).
 - **Kampf** (`securityFight` in `terrain-screen.ts`): nur das Tutorial-Team, immer voll repariert (Naniten unbegrenzt), **freies Setzen** in der Arena 16 mit **drei Frachtkisten** als Hindernissen (F4, `ArenaDef.look: 'crate'`, Boden in Deck-Farbe), Drohnen stehen in der oberen Hälfte (Schützer vorn). Kein Fang (Rebond-Antenne offline, F6), keine Kernschmelze, Fraktions-Traits wie sonst.
 - **Sieg:** Weg frei, Schrott je Drohne (F8). **Niederlage:** „Nochmal“ (voll repariert, F2) oder „Zurück“. **Zeitlimit (240 s):** die Drohnen ziehen sich zurück, der Weg ist frei, keine Beute (damit das Tutorial nie festhängt).
 - Bodenkämpfe und Saboto bleiben Platzhalter bis Schritt 6.
