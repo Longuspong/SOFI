@@ -673,3 +673,13 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | Gänge 9 Einheiten breit, Sperre in der Mitte: ohne Kontakt kommt man nicht vorbei (wie Pass-Wächter, getestet) | Auslegung Claude |
 | Karten sind jetzt **Insel oder Deck** (`IslandMap` / `DeckMap`); der Frachter steht in `STORY_AREALS`, nicht in `AREALS` (Insel-Areale der Akt-Karte bleiben unverändert) | Auslegung Claude |
 | Zugang vorerst über den Story-Knoten **Frachter** auf der Akt-Karte, mit dem jetzigen Aufgebot; Stationen und Sperren sind Platzhalter, bis Übernehmen (Schritt 2) und Kämpfe (Schritt 3, 6) da sind | zum Ausprobieren auf dem Handy |
+
+## 15.12.2026 – Tutorial Schritt 2: Übernehmen (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Station: zwei Kapseln nebeneinander, antippen öffnet und zeigt Details, bestätigen mit „*Name* übernehmen“; die Wahl ist endgültig, die gewählte Kapsel steht danach offen und leer | Nutzer (15.12.2026); `stationPrompt` in `terrain-screen.ts` |
+| Details = dieselben Angaben wie in der Sammlung (keine neuen Beschreibungstexte) | Auslegung Claude |
+| Übernommene ARCs bilden ein eigenes **Tutorial-Team** (`ArealProgress.picks`), nicht das Aufgebot; die Tutorial-Kämpfe nutzen nur dieses Team | Auslegung Claude: funktioniert unabhängig vom Spielstand; Übergabe in den Hangar mit Schritt 7 |
+| Sperren erst mit genug ARCs (1 → 2 → 3), sonst dreht das Schiff ab | Auslegung Claude: Kampfgröße wächst mit jeder Station |
+| Porträt in Ganzkörper-Ansicht für die Kapseln (`arcPortrait(…, full)`) | Lesbarkeit |

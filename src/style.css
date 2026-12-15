@@ -230,3 +230,12 @@ button.rebond.catch-ready { animation: catch-pulse .6s ease-in-out infinite alte
 .conduit .cd-tray button { --fill: var(--bd); width: 60px; height: 60px; min-width: 60px; padding: 4px; }
 .conduit .cd-tray button[aria-pressed=true] { --frame: var(--flow); --fill: var(--tl); }
 .conduit .cd-tray svg { width: 100%; height: 100%; position: relative; z-index: 1; }
+
+/* Übernahme-Station im Frachter (Tutorial): zwei Kapseln nebeneinander, die gewählte ist offen */
+.pods { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: var(--space-3) 0; }
+.pods .pod { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--space-3) var(--space-2); min-height: 150px;
+  --fill: linear-gradient(180deg, var(--team-player-soft), var(--surface)); }
+.pods .pod canvas { width: 112px; height: 112px; opacity: .55; filter: saturate(.4); transition: opacity .2s, filter .2s; }
+.pods .pod.open { --frame: var(--team-player-ink); --fill: var(--surface); }
+.pods .pod.open canvas { opacity: 1; filter: none; }
+.takeover-detail p { margin: 4px 0; }

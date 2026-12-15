@@ -133,6 +133,25 @@ export const FREIGHTER_FIGHTS: FreighterFight[] = [
   { id: 'f6', x: 0, z: 102, kind: 'boss', arcId: 'f10-saboto' },
 ];
 
+/** Übernommene ARCs je Rolle (Tutorial). */
+export type FreighterPicks = Partial<Record<StationRole, string>>;
+
+/** Der nicht gewählte ARC einer Station (Gegner im Frachtraum, F3); null, solange nicht gewählt. */
+export function unchosenOf(role: StationRole, picks: FreighterPicks): string | null {
+  const st = FREIGHTER_STATIONS.find((s) => s.role === role)!;
+  const pick = picks[role];
+  return pick ? (st.options.find((o) => o !== pick) ?? null) : null;
+}
+
+/**
+ * Wie viele ARCs braucht man vor diesem Kampf? Sperre 1 erst nach Station 1 (Frontliner), Sperre 2 nach Station 2,
+ * ab Sperre 3 alle drei (Kampfgröße 1 → 2 → 3, Nutzer 15.12.2026).
+ */
+export function picksNeeded(fightId: string): number {
+  const i = FREIGHTER_FIGHTS.findIndex((f) => f.id === fightId);
+  return Math.min(3, i + 1);
+}
+
 /** Optionaler verschlüsselter Cache im Frachtraum (F7, Quadrat-Rätsel) und Schrott (F8). */
 export const FREIGHTER_FINDS: { id: string; x: number; z: number; kind: 'cache' | 'scrap'; amount?: number }[] = [
   { id: 'c1', x: -16.5, z: 38, kind: 'cache' },

@@ -110,7 +110,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 | Schritt | Inhalt | Stand |
 |---|---|---|
 | 1 | Story-Areal „Frachter“ als Deck-Karte mit Stationen und Sperren | **im Spiel (15.12.2026)**, siehe unten |
-| 2 | Übernehmen an der Kapsel-Station | offen |
+| 2 | Übernehmen an der Kapsel-Station | **im Spiel (15.12.2026)**, siehe unten |
 | 3 | Security-Drohnen und die drei ersten Kämpfe | offen |
 | 4 | Durchsagen als Textboxen | offen |
 | 5 | Nickname und Schiffs-Check (Kiel angedockt → abgedockt) | offen |
@@ -124,3 +124,11 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - Zugang: Akt-Karte → Knoten **Frachter** → „Frachter betreten“ (vorerst mit dem jetzigen Aufgebot; ein laufender Einsatz endet).
 - Platzhalter bis zu den nächsten Schritten: Station antippen zeigt die zwei ARCs; eine Sperre zeigt, wer dort steht, und gibt den Weg frei (kein Kampf, keine Beute).
 - Tests: `tests/freighter.test.ts` (Reihenfolge, freie Lage, Weg bis zum Reaktor, an keiner Sperre ohne Kontakt vorbei).
+
+**Schritt 2 im Spiel:**
+- Station anfliegen → Fenster mit **zwei Kapseln** (Ganzkörperbild des ARCs, geschlossen blass). Antippen **öffnet** die Kapsel und zeigt die Details (Klasse, Typ, Grundwerte, Typ- und ARC-Passive, Waffe und Fähigkeit, wie in der Sammlung); „*Name* übernehmen“ bestätigt, oder man tippt die andere Kapsel an. „Später“ schließt ohne Wahl.
+- Übernommen: Die Kapsel steht auf der Karte offen und leer, die andere bleibt zu. Die Wahl ist endgültig.
+- Gespeichert als **Tutorial-Team** `ArealProgress.picks` (Rolle → ARC) im Fortschritt des Frachters, **nicht im Aufgebot**; optionales Feld, Spielstand bleibt v6. Die Tutorial-Kämpfe (Schritt 3, 6) nutzen dieses Team. Wann die drei ARCs in den Hangar kommen, folgt mit Schritt 7 (Neues Spiel).
+- **Sperren brauchen ARCs:** Sperre 1 erst nach Station 1, Sperre 2 nach Station 2, ab Sperre 3 alle drei. Sonst Hinweis und das Schiff dreht ab (`picksNeeded`).
+- Frachtraum: Der Gegner-ARC ist sofort der nicht gewählte ARC der Rolle (F3, `unchosenOf`).
+- Titelzeile zeigt das Team („Team: Kingx, Rotor“).

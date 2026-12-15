@@ -60,6 +60,11 @@ export interface ArealProgress {
   opened?: string[];
   /** Verschlüsselte Caches, deren Rätsel in diesem Durchgang gescheitert ist (bleiben zu). */
   sealed?: string[];
+  /**
+   * Frachter (Tutorial, 15.12.2026): übernommene ARCs je Station (Rolle → arcId). Optionales Feld, daher keine neue
+   * Spielstand-Version. Die Tutorial-Kämpfe nutzen diese ARCs, nicht das Aufgebot.
+   */
+  picks?: Partial<Record<'frontliner' | 'support' | 'dps', string>>;
   /** Kern-Rätsel: Zahl der gescheiterten Versuche in diesem Durchgang (jeder Versuch ist ein neues Rätsel). */
   conduitTries?: number;
 }

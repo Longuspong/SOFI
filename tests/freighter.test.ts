@@ -1,7 +1,7 @@
 // Frachter (Tutorial, Schritt 1): festes Deck, Stationen, Sperren, Kernsektor (docs/tutorial-frachter.md).
 import { describe, expect, it } from 'vitest';
 import { blockedAt, buildNav, CONTACT_REACH, coreId, energyCoreId, findPath, FREIGHTER, generateMap, STORY_AREALS, AREALS } from '../src/meta/world';
-import { FREIGHTER_FIGHTS, FREIGHTER_STATIONS, planFreighter } from '../src/meta/freighter';
+import { FREIGHTER_FIGHTS, FREIGHTER_STATIONS, picksNeeded, planFreighter, unchosenOf } from '../src/meta/freighter';
 
 const map = generateMap(FREIGHTER, 1);
 
@@ -57,5 +57,31 @@ describe('Frachter', () => {
       const path = findPath(map, nav, map.start, goal, others, { packs: 'block', blockR: CONTACT_REACH });
       expect(path, f.id).toBeNull();
     }
+  });
+});
+
+describe('Frachter: Übernehmen (Schritt 2)', () => {
+  it('ohne Wahl: Platzhalter im Frachtraum, Stationen geschlossen', () => {
+    const m = generateMap(FREIGHTER, 1);
+    const f4 = m.nodes.find((n) => n.id === 'f4');
+    expect(f4?.kind === 'pack' && f4.members[0]!.arcId).toBe('f10-kaliber');
+    expect(m.nodes.filter((n) => n.kind === 'station' && n.picked)).toHaveLength(0);
+  });
+
+  it('Gegner im Frachtraum sind die nicht gewählten ARCs (F3), gewählte Kapsel ist offen', () => {
+    const m = generateMap(FREIGHTER, 1, { frontliner: 'f10-kingx', support: 'f10-rotor', dps: 'f10-kaliber' });
+    const arc = (id: string) => {
+      const n = m.nodes.find((x) => x.id === id);
+      return n?.kind === 'pack' ? n.members[0]!.arcId : null;
+    };
+    expect(arc('f4')).toBe('f10-hysterio');
+    expect(arc('f5')).toBe('f10-molok');
+    const s1 = m.nodes.find((n) => n.id === 's1');
+    expect(s1?.kind === 'station' && s1.picked).toBe('f10-kingx');
+  });
+
+  it('Sperren brauchen 1 → 2 → 3 übernommene ARCs', () => {
+    expect(FREIGHTER_FIGHTS.map((f) => picksNeeded(f.id))).toEqual([1, 2, 3, 3, 3, 3]);
+    expect(unchosenOf('dps', {})).toBeNull();
   });
 });

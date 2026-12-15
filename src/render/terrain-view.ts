@@ -444,6 +444,7 @@ export class TerrainView {
       g.add(console);
       n.options.forEach((id, i) => {
         const sx = i ? 1.4 : -1.4;
+        const taken = n.picked === id;
         const pod = new THREE.Group();
         pod.position.set(sx, 0.5, 0);
         const ring = withHull(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 0.35, 12), toon(hex('faction-f10'))));
@@ -456,9 +457,15 @@ export class TerrainView {
         arc.scale.setScalar(1.15);
         arc.position.y = 0.35;
         arc.rotation.y = Math.PI; // zum Ladedeck, dem ankommenden Schiff entgegen
-        pod.add(ring, arc, glass, cap);
+        if (taken) {
+          // übernommen: Kapsel offen (Deckel oben, kein Glas), der ARC ist an Bord des Kiel
+          cap.position.y = 3.9;
+          pod.add(ring, cap);
+        } else {
+          pod.add(ring, arc, glass, cap);
+          members.push({ obj: arc, ox: 0, oz: 0, yaw: Math.PI, phase: i * 1.7 + n.z });
+        }
         g.add(pod);
-        members.push({ obj: arc, ox: 0, oz: 0, yaw: Math.PI, phase: i * 1.7 + n.z });
       });
     } else {
       const big = n.tier === 'large';

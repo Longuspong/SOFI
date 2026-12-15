@@ -9,7 +9,7 @@ import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, ty
 import { shipFleet, type EnemyShip } from './ship-fight';
 import { LOCKED_CACHE_PM } from './conduit';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
-import { deckBlocked, planFreighter, FREIGHTER_FIGHTS, FREIGHTER_FINDS, FREIGHTER_STATIONS, type DeckPlan, type StationRole } from './freighter';
+import { deckBlocked, planFreighter, unchosenOf, FREIGHTER_FIGHTS, FREIGHTER_FINDS, FREIGHTER_STATIONS, type DeckPlan, type FreighterPicks, type StationRole } from './freighter';
 
 export interface FactionInfo {
   id: Faction;
@@ -267,7 +267,13 @@ export type TerrainNode = NodeBase &
      */
     | { kind: 'energyCore' }
     /** Übernahme-Station im Frachter (Tutorial): zwei Kapseln mit je einem ARC der Rolle. */
-    | { kind: 'station'; role: StationRole; options: [string, string] }
+    | {
+        kind: 'station';
+        role: StationRole;
+        options: [string, string];
+        /** Übernommener ARC (seine Kapsel ist offen und leer), sonst noch keine Wahl. */
+        picked?: string;
+      }
   );
 
 interface ArealMapBase {
@@ -527,16 +533,23 @@ export function generateAreal(def: ArealDef, seed: number): IslandMap {
  * Frachter (Tutorial): festes Deck, Stationen, Sperren und Funde aus src/meta/freighter.ts. Alle Sperren sind
  * Wächter (versperren den Gang); Saboto ist die Kern-Herausforderung (alpha). Kein Energiekern (F1, 15.12.2026).
  */
-export function generateFreighter(def: ArealDef, seed: number): DeckMap {
+export function generateFreighter(def: ArealDef, seed: number, picks: FreighterPicks = {}): DeckMap {
   const deck = planFreighter();
   const nodes: TerrainNode[] = [];
   const facing = Math.PI; // Blick zum Ladedeck (−z), dem Schiff entgegen
-  for (const st of FREIGHTER_STATIONS) nodes.push({ id: st.id, x: st.x, z: st.z, zone: 0, kind: 'station', role: st.role, options: st.options });
+  for (const st of FREIGHTER_STATIONS) {
+    const picked = picks[st.role];
+    nodes.push({ id: st.id, x: st.x, z: st.z, zone: 0, kind: 'station', role: st.role, options: st.options, ...(picked ? { picked } : {}) });
+  }
   FREIGHTER_FIGHTS.forEach((f, i) => {
     const zone = Math.min(3, Math.floor(i / 2)) as Zone;
     const base = { id: f.id, x: f.x, z: f.z, zone, kind: 'pack' as const, formation: 'spread' as const, wear: 0, role: 'guard' as const, heading: facing };
     if (f.kind === 'security') nodes.push({ ...base, members: [], drones: f.drones.map((k) => ({ kind: k === 'dps' ? 'melee' : k, lead: -1 })), alpha: false, security: f.drones });
-    else if (f.kind === 'ground') nodes.push({ ...base, members: [{ arcId: f.placeholder }], drones: droneCore(f.placeholder).map((kind) => ({ kind, lead: 0 })), alpha: false, unchosen: f.unchosen });
+    else if (f.kind === 'ground') {
+      // Bodenkampf: der nicht gewählte ARC der Rolle (F3); bis zur Wahl der Platzhalter
+      const arcId = unchosenOf(f.unchosen, picks) ?? f.placeholder;
+      nodes.push({ ...base, members: [{ arcId }], drones: droneCore(arcId).map((kind) => ({ kind, lead: 0 })), alpha: false, unchosen: f.unchosen });
+    }
     else nodes.push({ ...base, members: [{ arcId: f.arcId }], drones: droneCore(f.arcId).map((kind) => ({ kind, lead: 0 })), alpha: true, role: 'core' });
   });
   for (const f of FREIGHTER_FINDS) {
@@ -546,9 +559,9 @@ export function generateFreighter(def: ArealDef, seed: number): DeckMap {
   return { def, seed, deck, nodes, start: { ...deck.entry } };
 }
 
-/** Karte eines Areals: Insel (Exploration) oder Deck (Frachter). */
-export function generateMap(def: ArealDef, seed: number): ArealMap {
-  return def.layout === 'frachter' ? generateFreighter(def, seed) : generateAreal(def, seed);
+/** Karte eines Areals: Insel (Exploration) oder Deck (Frachter; picks = übernommene ARCs des Tutorials). */
+export function generateMap(def: ArealDef, seed: number, picks?: FreighterPicks): ArealMap {
+  return def.layout === 'frachter' ? generateFreighter(def, seed, picks) : generateAreal(def, seed);
 }
 
 /** Ort eines Rudels für die Begegnungsregeln: Zone, Rolle, Abschnitt und Abstände zu Funden, Fluss, Pässen, Kern, Einstieg. */

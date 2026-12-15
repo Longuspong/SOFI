@@ -29,6 +29,7 @@ import {
   REVIER,
   SIGHT,
   STORY_AREALS,
+  FREIGHTER,
   ZONE_LOOT_PM,
   type ArealDef,
   type ArealMap,
@@ -36,10 +37,10 @@ import {
   type TerrainNode,
 } from '../meta/world';
 import { TerrainView } from '../render/terrain-view';
-import type { StationRole } from '../meta/freighter';
+import { picksNeeded, type FreighterPicks, type StationRole } from '../meta/freighter';
 import { openBattle, type RosterArc } from './battle-screen';
 import { $, closeModal, h, openModal, toast } from './dom';
-import { CLASS_NAMES, costText } from './labels';
+import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } from './labels';
 import { resourceBar } from './menus';
 import { game, save } from './store';
 
@@ -93,7 +94,7 @@ export function enterAreal(def: ArealDef): void {
   }
   if (!s.mission || s.mission.arealId !== def.id) startMission(s, def.id);
   progress(s, def);
-  map = generateMap(def, arealSeed(s, def));
+  map = generateMap(def, arealSeed(s, def), progress(s, def).picks);
   nav = buildNav(map);
   // Gespeicherte Position nicht mehr flugfähig (z. B. Areal neu erzeugt): zurück zum Einstieg
   const at = s.mission!.ship;
@@ -132,7 +133,10 @@ function refreshHud(): void {
   const beaten = packs.filter((n) => p.cleared.includes(n.id)).length;
   const coreTaken = p.collected.includes(energyCoreId(map!));
   const challengeDone = p.cleared.includes(coreId(map!));
-  if (def.layout === 'frachter') $('t-title').textContent = `Frachter · Tutorial · Kämpfe ${beaten}/${packs.length}`;
+  if (def.layout === 'frachter') {
+    const team = Object.values(p.picks ?? {}).map((id) => arcById(id).name);
+    $('t-title').textContent = `Frachter · Kämpfe ${beaten}/${packs.length} · Team: ${team.join(', ') || '–'}`;
+  }
   else $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${coreTaken ? ' · Energiekern geholt' : challengeDone ? ' · Energiekern frei' : ''}`;
   $('t-res').replaceChildren(resourceBar(s));
   const r = roster(s);
@@ -360,18 +364,74 @@ function cacheConduit(n: CacheNode): void {
 const ROLE_NAMES: Record<StationRole, string> = { frontliner: 'Frontliner', support: 'Support', dps: 'DPS' };
 const DRONE_NAMES: Record<'guard' | 'repair' | 'dps', string> = { guard: 'Schützer', repair: 'Reparatur', dps: 'Nah- bzw. Fernkampf (nach dem gewählten DPS)' };
 
+/** Übernommene ARCs des Tutorials (Frachter). */
+function picksOf(s: GameState): FreighterPicks {
+  return (progress(s, FREIGHTER).picks ??= {});
+}
+
 /**
- * Übernahme-Station im Frachter (Tutorial). Schritt 1 (15.12.2026): nur Anzeige; Übernehmen (zwei Kapseln,
- * antippen, bestätigen) folgt in Schritt 2 (docs/tutorial-frachter.md).
+ * Übernahme-Station im Frachter (Tutorial, Schritt 2, Nutzer 15.12.2026): zwei Kapseln mit je einem ARC.
+ * Antippen öffnet die Kapsel und zeigt die Details; „Übernehmen“ bestätigt, oder man tippt die andere Kapsel an.
+ * Übernommene ARCs gehören zum Tutorial-Team (ArealProgress.picks), nicht zum Aufgebot.
  */
 function stationPrompt(n: Extract<TerrainNode, { kind: 'station' }>): void {
-  const [a, b] = n.options.map((id) => arcById(id).name);
+  const s = game();
+  if (n.picked) {
+    openModal(
+      h('h3', {}, `Station · ${ROLE_NAMES[n.role]}`),
+      h('p', {}, `${arcById(n.picked).name} ist an Bord. Die zweite Kapsel bleibt verschlossen.`),
+      h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'Weiter')),
+    );
+    return;
+  }
+  let chosen: string | null = null;
+  const detail = h('div', { class: 'takeover-detail' }, h('p', { class: 'muted' }, 'Tippe eine Kapsel an, um sie zu öffnen.'));
+  const confirm = h('button', { class: 'primary', disabled: true }, 'Übernehmen') as HTMLButtonElement;
+  const pods = n.options.map((id) => {
+    const def = arcById(id);
+    const pic = arcPortrait(id, 112, 112, true);
+    const pod = h('button', { class: 'pod', 'aria-label': def.name }, pic ?? h('span', {}, '?'), h('b', {}, def.name)) as HTMLButtonElement;
+    pod.addEventListener('click', () => {
+      chosen = id;
+      for (const p of pods) p.classList.toggle('open', p === pod);
+      confirm.disabled = false;
+      confirm.textContent = `${def.name} übernehmen`;
+      detail.replaceChildren(...arcInfo(id));
+    });
+    return pod;
+  });
+  confirm.addEventListener('click', () => {
+    if (!chosen) return;
+    picksOf(s)[n.role] = chosen;
+    closeModal();
+    // Karte neu: Kapsel offen, Gegner im Frachtraum = der nicht gewählte ARC (F3)
+    map = generateMap(map!.def, map!.seed, picksOf(s));
+    view!.setMap(map, done(s), view!.shipXZ);
+    s.mission!.ship = view!.shipXZ;
+    save();
+    refreshHud();
+    toast(`${arcById(chosen).name} übernommen`);
+  });
   openModal(
     h('h3', {}, `Station · ${ROLE_NAMES[n.role]}`),
-    h('p', {}, `Zwei Kapseln: ${a} oder ${b}.`),
-    h('p', { class: 'muted' }, 'Tutorial im Aufbau: Das Übernehmen kommt im nächsten Schritt.'),
-    h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'Weiter')),
+    h('p', {}, `Zwei Kapseln, ein ${ROLE_NAMES[n.role]}. Nur einen kannst du übernehmen.`),
+    h('div', { class: 'pods' }, ...pods),
+    detail,
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Später'), confirm),
   );
+}
+
+/** Details eines ARCs in der Kapsel: Klasse, Typ, Grundwerte, Passiven, Waffe (wie in der Sammlung). */
+function arcInfo(id: string): Node[] {
+  const def = arcById(id);
+  const st = def.stats;
+  const w = def.weapons.signature;
+  return [
+    h('div', {}, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), ` ${def.type.name}`),
+    h('p', {}, `Integrität ${st.integrity} · Tempo ${st.speed} · Rüstung ${st.armor} · Power ${(st.power / 10).toFixed(0)} %`),
+    h('p', {}, `Typ-Passive: ${PASSIVE_NAMES[def.type.passive.kind]} · ARC-Passive: ${ARC_PASSIVE_NAMES[def.arcPassive.kind]}`),
+    h('p', {}, `Waffe: ${w.name} (${w.damageType === 'kinetic' ? 'kinetisch' : 'Energie'}, Reichweite ${w.range / 1000}) · Fähigkeit ${abilityName(w)}`),
+  ];
 }
 
 /**
@@ -380,6 +440,17 @@ function stationPrompt(n: Extract<TerrainNode, { kind: 'station' }>): void {
  */
 function freighterPlaceholder(n: PackNode): void {
   const s = game();
+  // Ohne ARCs kein Kampf: Sperre 1 erst nach Station 1, Sperre 2 nach Station 2, danach alle drei
+  const need = picksNeeded(n.id);
+  const have = Object.keys(picksOf(s)).length;
+  if (have < need) {
+    openModal(
+      h('h3', {}, n.security ? 'Security-Sperre' : 'Gesperrt'),
+      h('p', {}, have === 0 ? 'Ohne ARCs an Bord kommst du hier nicht vorbei. Übernimm zuerst an der Station einen ARC.' : `Dafür brauchst du ${need} ARCs an Bord. Übernimm an der Station den nächsten.`),
+      h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), retreat(n)) }, 'Zurück')),
+    );
+    return;
+  }
   const what = n.security
     ? `Security-Drohnen: ${n.security.map((k) => DRONE_NAMES[k]).join(', ')}`
     : n.unchosen
