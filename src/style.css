@@ -230,3 +230,10 @@ button.rebond.catch-ready { animation: catch-pulse .6s ease-in-out infinite alte
 .conduit .cd-tray button { --fill: var(--bd); width: 60px; height: 60px; min-width: 60px; padding: 4px; }
 .conduit .cd-tray button[aria-pressed=true] { --frame: var(--flow); --fill: var(--tl); }
 .conduit .cd-tray svg { width: 100%; height: 100%; position: relative; z-index: 1; }
+
+/* ARC-Profilbilder (15.12.2026): Gesicht aus dem Hangar-Modell in Karten und Details */
+.face { flex: none; outline: 2px solid var(--ink); background: var(--surface-sunk); display: grid; place-items: center; overflow: hidden; font: 700 18px/1 var(--font-display); }
+.face canvas { display: block; }
+.card.locked .face canvas { filter: grayscale(1) brightness(.35) contrast(.8); }
+.arc-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+.arc-head h3 { margin: 0; }

@@ -36,6 +36,7 @@ import { formationSvg, type CellUnit } from './formation';
 import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } from './labels';
 import { simulatorView, type SimFight } from './simulator';
 import { KIEL_STATE, shipSnapshot } from '../render/ship-preview';
+import { arcPortrait } from '../render/arc-portrait';
 import { exportSave, game, importSave, resetGame, save } from './store';
 
 export type Tab = 'map' | 'squad' | 'collection' | 'storage' | 'ship' | 'settings';
@@ -166,6 +167,19 @@ function card(title: string, sub: string | Node, ...right: Node[]): HTMLElement 
   return h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, title), h('div', { class: 'sub' }, sub)), ...right);
 }
 
+/** Profilbild eines ARCs (Gesicht aus dem Hangar-Modell, 15.12.2026); ohne Grafik der Anfangsbuchstabe. */
+function face(arcId: string, size = 48): HTMLElement {
+  const img = arcPortrait(arcId, size, size) ?? h('span', {}, arcById(arcId).name.slice(0, 1));
+  return h('div', { class: 'face', style: `width:${size}px;height:${size}px` }, img);
+}
+
+/** ARC-Karte: wie card, mit Profilbild vorn. */
+function arcCard(arcId: string, title: string, sub: string | Node, ...right: Node[]): HTMLElement {
+  const el = card(title, sub, ...right);
+  el.prepend(face(arcId));
+  return el;
+}
+
 /**
  * Karte eines Exploration-Areals (Akt-Karte): Stand, Rudelgrößen, Einsatz bzw. Fortsetzen, Neu erkunden.
  * refresh: nach „Neu erkunden“ die Ansicht neu aufbauen.
@@ -293,7 +307,7 @@ function squadTab(s: GameState): Node[] {
       { class: 'list' },
       ...owned.map((a) => {
         const inSquad = sq.formation.some((f) => f.uid === a.uid);
-        const el = card(`${ownedLabel(a)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', {
+        const el = arcCard(a.arcId, `${ownedLabel(a)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', {
           class: inSquad ? 'small' : 'small primary',
           onclick: () => {
             const err = toggleSquadMember(s, sq, a.uid);
@@ -334,7 +348,7 @@ function arcDetail(s: GameState, a: OwnedArc): void {
   const def = arcById(a.arcId);
   const st = def.stats;
   const rows: Node[] = [
-    h('h3', {}, ownedLabel(a)),
+    h('div', { class: 'arc-head' }, face(a.arcId, 96), h('h3', {}, ownedLabel(a))),
     h('div', {}, clsChip(a.arcId), ' ', `${def.type.name} · ${FACTION_NAMES[arcFaction(a)]}${a.faction ? ` (Exemplar; ARC aus ${FACTION_NAMES[def.faction]})` : ''}`),
     h('p', {}, `Integrität ${st.integrity} · Tempo ${st.speed} · Rüstung ${st.armor} · Power ${(st.power / 10).toFixed(0)} % · Recovery ${st.recovery}`),
     h('p', {}, `Typ-Passive: ${PASSIVE_NAMES[def.type.passive.kind]} · ARC-Passive: ${ARC_PASSIVE_NAMES[def.arcPassive.kind]}`),
@@ -357,7 +371,7 @@ function collectionTab(s: GameState): Node[] {
       { class: 'list' },
       ...s.blueprints.map((key) => {
         const cost = buildCost(key);
-        return card(`Bauplan: ${arcLabel(key)}`, h('span', {}, clsChip(parseExemplar(key).arcId), ` Bauen: ${costText(cost)}`),
+        return arcCard(parseExemplar(key).arcId, `Bauplan: ${arcLabel(key)}`, h('span', {}, clsChip(parseExemplar(key).arcId), ` Bauen: ${costText(cost)}`),
           h('button', {
             class: 'small primary',
             disabled: !canAfford(s, cost),
@@ -380,14 +394,14 @@ function collectionTab(s: GameState): Node[] {
       { class: 'list' },
       ...[...s.arcs]
         .sort((a, b) => exemplarKey(a.arcId, a.faction).localeCompare(exemplarKey(b.arcId, b.faction)))
-        .map((a) => card(`${ownedLabel(a)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', { class: 'small', onclick: () => arcDetail(s, a) }, 'Details'))),
+        .map((a) => arcCard(a.arcId, `${ownedLabel(a)} · ${weaponOf(a).name}`, h('span', {}, clsChip(a.arcId), ' ', arcById(a.arcId).type.name), h('button', { class: 'small', onclick: () => arcDetail(s, a) }, 'Details'))),
     ),
   );
   const missing = ALL_ARCS.filter((a) => !ownedIds.has(a.id) && !s.blueprints.includes(a.id));
   if (missing.length) {
     out.push(h('h2', {}, 'Noch nicht gefunden'));
     out.push(h('div', { class: 'list' }, ...missing.map((a) => {
-      const el = card(a.name, h('span', {}, clsChip(a.id), ` ${a.type.name} · ${a.faction === 'factory10' ? 'Factory 10' : 'Solaris'}`));
+      const el = arcCard(a.id, a.name, h('span', {}, clsChip(a.id), ` ${a.type.name} · ${a.faction === 'factory10' ? 'Factory 10' : 'Solaris'}`));
       el.classList.add('locked');
       return el;
     })));
