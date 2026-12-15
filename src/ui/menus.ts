@@ -51,6 +51,8 @@ export const hooks = {
   simFight: (_f: SimFight) => {},
   /** Akt-Karte eines Planeten öffnen (bisher nur Solaria, Akt 1). */
   openActMap: () => {},
+  /** Neues Spiel: direkt in den Frachter (Tutorial). */
+  startTutorial: () => {},
 };
 
 export function showMenu(t: Tab = tab): void {
@@ -482,8 +484,11 @@ function settingsTab(s: GameState): Node[] {
       onclick: () =>
         openModal(
           h('h3', {}, 'Spielstand zurücksetzen?'),
-          h('p', {}, 'Alle Fortschritte gehen verloren.'),
-          h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Abbrechen'), h('button', { onclick: () => (resetGame(), closeModal(), (mapView = 'stars'), render()) }, 'Zurücksetzen')),
+          h('p', {}, 'Alle Fortschritte gehen verloren. Ein neues Spiel beginnt mit dem Tutorial im Frachter; ohne Tutorial startest du mit der Testaufstellung (fünf Factory-10-ARCs) im freien Flug.'),
+          h('div', { class: 'actions' },
+            h('button', { onclick: closeModal }, 'Abbrechen'),
+            h('button', { onclick: () => (resetGame(false), closeModal(), (mapView = 'stars'), render()) }, 'Ohne Tutorial'),
+            h('button', { class: 'primary', onclick: () => (resetGame(true), closeModal(), (mapView = 'stars'), hooks.startTutorial()) }, 'Mit Tutorial')),
         ),
     }, 'Zurücksetzen'),
     h('button', { onclick: exportSave }, 'Exportieren'),

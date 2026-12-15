@@ -80,6 +80,8 @@ export interface DeckModel extends ArealModel {
   setGates(gates: DeckGate[]): void;
   /** Andockklammern: 1 = geschlossen (Kiel angedockt), 0 = offen. */
   setDock(k: number): void;
+  /** Kernleitung gekappt (Schritt 7): Leitungen dunkel, der Reaktorkern flackert rot (Alarm). */
+  setCut(on: boolean): void;
 }
 
 /**
@@ -222,7 +224,8 @@ export function buildDeck(P: DeckPlan): DeckModel {
     g.translate(P.reactor.x + cx * k, 0.06, P.reactor.z + cz * k);
     lines.push(g);
   }
-  const lineMesh = merged(lines, new THREE.MeshBasicMaterial({ color: hex('shield') }));
+  const lineMat = new THREE.MeshBasicMaterial({ color: hex('shield') });
+  const lineMesh = merged(lines, lineMat);
   if (lineMesh) root.add(lineMesh);
   // Andockklammern des Kiel am Ladedeck: je Seite ein Teil, fahren beim Abdocken nach außen (setDock)
   const clampSides = [-1, 1].map((sd) => {
@@ -244,6 +247,7 @@ export function buildDeck(P: DeckPlan): DeckModel {
   const pillar = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
   pillar.visible = false;
   root.add(pillar);
+  let cut = false;
   let tris = 0;
   root.traverse((o) => {
     if (o instanceof THREE.Mesh) {
@@ -260,6 +264,10 @@ export function buildDeck(P: DeckPlan): DeckModel {
     setDock(k: number) {
       for (const c of clampSides) c.m.position.x = P.entry.x + c.sd * (1 - k) * 2.2;
     },
+    setCut(on: boolean) {
+      cut = on;
+      lineMat.color.setHex(on ? 0x2a2f36 : hex('shield'));
+    },
     setGates(list: DeckGate[]) {
       for (const g of gates) g.target = list.find((q) => q.id === g.id)?.open ? 1 : 0;
     },
@@ -269,8 +277,10 @@ export function buildDeck(P: DeckPlan): DeckModel {
         g.k = g.target > g.k ? Math.min(g.target, g.k + dt / 1.4) : g.target; // hoch in 1,4 s, zu sofort
         g.v.set(g.k);
       }
-      core.rotation.y = t * 0.7;
-      coreMat.color.setHex(hex('overshield')).multiplyScalar(0.85 + 0.15 * Math.sin(t * 3));
+      core.rotation.y = t * (cut ? 2.2 : 0.7);
+      // gekappt: rotes Flackern statt ruhigem Leuchten
+      if (cut) coreMat.color.setHex(0xe0402a).multiplyScalar(Math.sin(t * 17) > 0.2 ? 1 : 0.35);
+      else coreMat.color.setHex(hex('overshield')).multiplyScalar(0.85 + 0.15 * Math.sin(t * 3));
       rings[0]!.rotation.z = t * 0.5;
       rings[1]!.rotation.z = -t * 0.35;
     },

@@ -37,11 +37,12 @@ import {
   type TerrainNode,
 } from '../meta/world';
 import { TerrainView } from '../render/terrain-view';
-import { FREIGHTER_FIGHTS, picksNeeded, type FreighterPicks, type StationRole } from '../meta/freighter';
+import { FREIGHTER_CORE_LINE, FREIGHTER_FIGHTS, picksNeeded, type FreighterPicks, type StationRole } from '../meta/freighter';
 import { freighterArena, securityKinds, securityPlacements, tutorialTeam } from '../meta/freighter-fight';
 import { openBattle, type RosterArc } from './battle-screen';
 import { beatsFor, type ScriptTrigger } from '../data/freighter-script';
 import { commOpen, say, setMonarcName } from './comm';
+import { finishFreighter } from '../meta/tutorial';
 import { $, closeModal, h, openLockedModal, openModal, toast } from './dom';
 import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } from './labels';
 import { resourceBar } from './menus';
@@ -125,6 +126,7 @@ function freighterIntro(): void {
     return;
   }
   view!.setDocked(true);
+  $('t-hint').hidden = true; // Bedienhinweis erst nach dem Abdocken (liegt sonst unter der Funkbox)
   glitch(() =>
     beat('wake', () =>
       nicknamePrompt(() =>
@@ -134,6 +136,7 @@ function freighterIntro(): void {
               view!.setDocked(false);
               (p.seen ??= []).push('undock');
               save();
+              $('t-hint').hidden = false;
               toast('Abgedockt – Ziel antippen, das Schiff fliegt hin');
             }),
           ),
@@ -229,6 +232,13 @@ function leaveTerrain(): void {
 
 function returnToHangar(): void {
   const s = game();
+  if (map?.def.layout === 'frachter') {
+    endMission(s);
+    save();
+    leaveTerrain();
+    toast('Frachter verlassen – der Fortschritt bleibt');
+    return;
+  }
   const hurt = roster(s).some((uid) => isDown(s, uid) || hpPmOf(s, uid) < 1000);
   endMission(s);
   save();
@@ -246,7 +256,7 @@ function refreshHud(): void {
   const challengeDone = p.cleared.includes(coreId(map!));
   if (def.layout === 'frachter') {
     const team = Object.values(p.picks ?? {}).map((id) => arcById(id).name);
-    $('t-title').textContent = `Frachter · Kämpfe ${beaten}/${packs.length} · Team: ${team.join(', ') || '–'}`;
+    $('t-title').textContent = lineReady(s) ? 'Frachter · Kernsektor · Kernleitung kappen' : `Frachter · Kämpfe ${beaten}/${packs.length} · Team: ${team.join(', ') || '–'}`;
   }
   else $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${coreTaken ? ' · Energiekern geholt' : challengeDone ? ' · Energiekern frei' : ''}`;
   $('t-res').replaceChildren(resourceBar(s));
@@ -342,6 +352,21 @@ function goTo(x: number, z: number, node: TerrainNode | null): void {
     view!.flyRoute(path, node);
     return;
   }
+  // Kernleitung (Schritt 7): erst nach Saboto
+  if (node && node.kind === 'coreLine') {
+    if (!lineReady(s)) {
+      toast('Der Kernsektor ist noch bewacht.');
+      return;
+    }
+    const path = findPath(map!, nav!, from, node, d, { reach: 3 });
+    if (!path) {
+      toast('Da kommt das Schiff nicht hin');
+      return;
+    }
+    $('t-hint').hidden = true;
+    view!.flyRoute(path, node);
+    return;
+  }
   if (node && node.kind === 'pack' && node.gated) {
     toast('Die Schranke ist zu. Übernimm zuerst an der Station einen ARC.');
     return;
@@ -388,6 +413,7 @@ function arrive(n: TerrainNode | null): void {
   // Bei einem Rudel: stehen bleiben – es hat das Schiff gesehen und kommt heran (Sichtweite)
   if (n?.kind === 'conduit') coreConduit(n);
   else if (n?.kind === 'station') stationPrompt(n);
+  else if (n?.kind === 'coreLine' && lineReady(s)) coreLinePrompt();
   else if (n?.kind === 'cache' && n.locked && !view!.canCollect(n)) cachePrompt(n);
 }
 
@@ -650,7 +676,7 @@ function tutorialFight(n: PackNode): void {
           h('p', { class: 'muted' }, `Kampfdauer ${(battle.ms / 1000).toFixed(0)} s`),
           won ? h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Beute'), h('div', { class: 'sub' }, costText(loot)))) : h('p', {}, 'Der Weg ist frei.'),
           h('p', { class: 'muted' }, 'Die Naniten des Frachters reparieren dein Team vollständig.'),
-          h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), refreshHud(), beat(`clear:${n.id}`, () => n.alpha && freighterEnd())) }, 'Weiter')),
+          h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), refreshHud(), beat(`clear:${n.id}`, () => n.alpha && toast('Flieg zur Kernleitung am Reaktor und kappe sie'))) }, 'Weiter')),
         );
         return;
       }
@@ -666,16 +692,63 @@ function tutorialFight(n: PackNode): void {
   });
 }
 
+/** Kernleitung anfliegbar: Saboto (Kernsektor, letzter Kampf) ist besiegt. */
+function lineReady(s: GameState): boolean {
+  return map?.def.layout === 'frachter' && progress(s, FREIGHTER).cleared.includes(FREIGHTER_FIGHTS[FREIGHTER_FIGHTS.length - 1]!.id);
+}
+
 /**
- * Nach Saboto (Ende von Schritt 6): Kernleitung kappen, Absturz und Übergang zur Akt-Karte kommen mit Schritt 7.
- * Bis dahin sagt ein Hinweis, wie es weitergeht; der Frachter bleibt offen.
+ * Kernleitung (Tutorial Schritt 7, Skript A5): der Monarc hält den Befehl „Cut its power supply“ für seinen. Kappen
+ * beschädigt den Energiekern → Alarm, Durchsage „Core failure“, Absturz.
  */
-function freighterEnd(): void {
+function coreLinePrompt(): void {
   openModal(
-    h('h3', {}, 'Kernsektor gesichert'),
-    h('p', {}, 'Saboto ist besiegt. Als Nächstes folgt die letzte Durchsage, das Kappen der Kernleitung und der Absturz auf Solaria (Tutorial Schritt 7, noch nicht im Spiel).'),
-    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), returnToHangar()) }, 'Zum Hangar')),
+    h('h3', {}, 'Kernleitung'),
+    h('p', {}, 'Die Leitung führt vom Reaktor zum Kern. Hier zieht der Eindringling seine Energie ab – sagt jedenfalls der Bordcomputer.'),
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Später'), h('button', { class: 'primary', onclick: () => (closeModal(), cutCoreLine()) }, 'Leitung kappen')),
   );
+}
+
+function cutCoreLine(): void {
+  view!.cutCoreLine();
+  const alarm = h('div', { class: 'alarm' });
+  document.body.append(alarm);
+  setTimeout(() => beat('cut', () => crash(alarm)), 900);
+}
+
+/**
+ * Absturz (Schritt 7): Bild wackelt und wird schwarz, dann Bruchlandung auf Solaria. Das Tutorial-Team kommt in den
+ * Hangar, der Frachter ist erledigt (einmalig), weiter auf der Akt-Karte.
+ */
+function crash(alarm: HTMLElement): void {
+  const s = game();
+  const fade = h('div', { class: 'crash-fade' });
+  document.body.append(fade);
+  $('terrain').classList.add('shake');
+  setTimeout(() => {
+    const team = tutorialTeam(picksOf(s));
+    const r = finishFreighter(s);
+    save();
+    $('terrain').classList.remove('shake');
+    alarm.remove();
+    leaveTerrain(); // zurück auf die Akt-Karte
+    openLockedModal(
+      h('h3', {}, 'Bruchlandung auf Solaria'),
+      h('p', {}, 'Der Frachter ist abgestürzt. Der Kiel hat es überstanden, und dein Team auch.'),
+      h('div', { class: 'list' }, ...team.map((t) => {
+        const def = arcById(t.arcId);
+        return h('div', { class: 'card' }, h('div', { class: 'grow' },
+          h('div', { class: 'title' }, def.name),
+          h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), r.owned.includes(t.arcId) ? ' war schon im Hangar' : ' jetzt im Hangar')));
+      })),
+      h('p', { class: 'muted' }, 'Absturzstelle und Außenposten sind als Missionen noch nicht im Spiel. Es geht vorerst im freien Flug nach dem Außenposten weiter: Exploration und Fangen sind offen.'),
+      h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'Weiter')),
+    );
+    // Schwarz bleibt kurz stehen, dann blendet die Akt-Karte hinter der Meldung auf
+    fade.classList.add('out');
+    requestAnimationFrame(() => requestAnimationFrame(() => fade.classList.add('gone')));
+    setTimeout(() => fade.remove(), 2200);
+  }, 2400);
 }
 
 /** Ein Rudel hat das Schiff erreicht: sofort Kampf, kein Abdrehen (7.12.2026). */

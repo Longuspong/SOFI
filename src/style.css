@@ -267,4 +267,13 @@ input.nick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 .chk .muted { text-align: right; font-size: 14px; }
 .chk-next { opacity: 0; animation: chk-in .3s ease-out forwards; }
 @keyframes chk-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .glitch { animation-duration: .3s; } .chk, .chk-next { animation-delay: 0s !important; } }
+/* Tutorial Schritt 7: Alarm (rotes Pulsieren), Absturz (Wackeln, Abblende) */
+.alarm { position: fixed; inset: 0; z-index: 9; pointer-events: none; background: radial-gradient(ellipse at center, transparent 35%, rgba(224, 64, 42, .55) 100%); animation: alarm .8s ease-in-out infinite alternate; }
+@keyframes alarm { from { opacity: .25; } to { opacity: 1; } }
+.crash-fade { position: fixed; inset: 0; z-index: 9; pointer-events: auto; background: var(--ink); opacity: 0; animation: crash-in 2.2s ease-in forwards; }
+.crash-fade.out { animation: none; opacity: 1; transition: opacity 1.6s ease-out .3s; }
+.crash-fade.out.gone { opacity: 0; }
+@keyframes crash-in { 0% { opacity: 0; } 55% { opacity: .2; } 100% { opacity: 1; } }
+#terrain.shake { animation: shake .18s linear infinite; }
+@keyframes shake { 0% { transform: translate(0, 0); } 25% { transform: translate(-6px, 3px); } 50% { transform: translate(5px, -4px); } 75% { transform: translate(-3px, -2px); } 100% { transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) { .glitch { animation-duration: .3s; } .alarm, #terrain.shake { animation: none; } .chk, .chk-next { animation-delay: 0s !important; } }

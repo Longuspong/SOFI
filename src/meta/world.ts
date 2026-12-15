@@ -10,7 +10,7 @@ import { shipFleet, type EnemyShip } from './ship-fight';
 import { LOCKED_CACHE_PM } from './conduit';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
 import { securityKinds } from './freighter-fight';
-import { deckBlocked, planFreighter, unchosenOf, FREIGHTER_FIGHTS, FREIGHTER_FINDS, FREIGHTER_STATIONS, type DeckPlan, type FreighterPicks, type StationRole } from './freighter';
+import { deckBlocked, planFreighter, unchosenOf, FREIGHTER_CORE_LINE, FREIGHTER_FIGHTS, FREIGHTER_FINDS, FREIGHTER_STATIONS, type DeckPlan, type FreighterPicks, type StationRole } from './freighter';
 
 export interface FactionInfo {
   id: Faction;
@@ -269,6 +269,11 @@ export type TerrainNode = NodeBase &
      * (Kern-Rudel bzw. Wellenrudel besiegt) holt ihn der Traktorstrahl.
      */
     | { kind: 'energyCore' }
+    /**
+     * Kernleitung im Kernsektor des Frachters (Tutorial Schritt 7): Verteiler an der Leitung zum Reaktor. Nach Saboto
+     * und der letzten Durchsage fliegt das Schiff hin, die ARCs kappen sie → Absturz.
+     */
+    | { kind: 'coreLine' }
     /** Übernahme-Station im Frachter (Tutorial): zwei Kapseln mit je einem ARC der Rolle. */
     | {
         kind: 'station';
@@ -565,6 +570,7 @@ export function generateFreighter(def: ArealDef, seed: number, picks: FreighterP
     if (f.kind === 'cache') nodes.push({ id: f.id, x: f.x, z: f.z, zone: 1, kind: 'cache', tier: 'normal', locked: true });
     else nodes.push({ id: f.id, x: f.x, z: f.z, zone: 1, kind: 'scrap', amount: f.amount ?? 10 });
   }
+  nodes.push({ id: FREIGHTER_CORE_LINE.id, x: FREIGHTER_CORE_LINE.x, z: FREIGHTER_CORE_LINE.z, zone: 3, kind: 'coreLine' });
   return { def, seed, deck, nodes, start: { ...deck.entry } };
 }
 

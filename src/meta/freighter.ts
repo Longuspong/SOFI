@@ -173,6 +173,12 @@ export function picksNeeded(fightId: string): number {
   return Math.min(3, i + 1);
 }
 
+/**
+ * Kernleitung (Schritt 7): Verteiler vorn links am Reaktor, auf der Leitung zur Säule (−10, 104). Erst nach Saboto
+ * (f6) anfliegbar. Lage PH.
+ */
+export const FREIGHTER_CORE_LINE = { id: 'kl', x: -6, z: 107 } as const;
+
 /** Optionaler verschlüsselter Cache im Frachtraum (F7, Quadrat-Rätsel) und Schrott (F8). */
 export const FREIGHTER_FINDS: { id: string; x: number; z: number; kind: 'cache' | 'scrap'; amount?: number }[] = [
   { id: 'c1', x: -16.5, z: 38, kind: 'cache' },

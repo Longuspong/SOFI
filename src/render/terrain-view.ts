@@ -137,6 +137,21 @@ export class TerrainView {
   /** Andock-Zustand des Kiel (Frachter): 1 = angedockt, 0 = frei; dockTarget ändert, dock folgt animiert. */
   private dock = 0;
   private dockTarget = 0;
+  /** Frachter: Kernleitung gekappt (Schritt 7). */
+  private lineCut = false;
+  /** Kernleitung kappen: Lampe rot, Leitung dunkel, Reaktor flackert rot. */
+  cutCoreLine(): void {
+    this.lineCut = true;
+    (this.island as DeckModel | null)?.setCut?.(true);
+    for (const v of this.nodes) {
+      if (v.node.kind !== 'coreLine') continue;
+      const lamp = v.obj.getObjectByName('lineLamp') as THREE.Mesh | undefined;
+      const cable = v.obj.getObjectByName('lineCable') as THREE.Mesh | undefined;
+      (lamp?.material as THREE.MeshBasicMaterial | undefined)?.color.setHex(0xe0402a);
+      (cable?.material as THREE.MeshBasicMaterial | undefined)?.color.setHex(0x2a2f36);
+      lamp?.scale.setScalar(1.4);
+    }
+  }
   /** Angedockt setzen (sofort) bzw. abdocken (animiert). */
   setDocked(on: boolean, instant = false): void {
     this.dockTarget = on ? 1 : 0;
@@ -246,6 +261,7 @@ export class TerrainView {
     this.nodes = [];
     this.shipNodes = [];
     this.map = map;
+    this.lineCut = false;
     // Frachter: dunkler Raum um das Deck statt Himmel
     const bg = 'deck' in map ? DECK_COL.space : 0x9fc4e0;
     (this.scene.background as THREE.Color).setHex(bg);
@@ -456,6 +472,28 @@ export class TerrainView {
       panel.rotation.x = -0.5;
       panel.name = 'conduitPanel';
       g.add(base, col, panel);
+    } else if (n.kind === 'coreLine') {
+      // Kernleitung (Tutorial Schritt 7): Verteilerkasten mit Warnlampe, dicke Leitung zum Reaktor
+      const box = withHull(new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 1.2), toon(hex('model-frame'))));
+      box.position.y = 1.1;
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.3, 1.24), toon(0xe0b020));
+      stripe.position.y = 1.7;
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: hex('shield') }));
+      lamp.position.y = 2.45;
+      lamp.name = 'lineLamp';
+      g.add(box, stripe, lamp);
+      if (this.map && 'deck' in this.map) {
+        // Leitung bis an den Reaktorsockel
+        const r = this.map.deck.reactor;
+        const dx = r.x - n.x;
+        const dz = r.z - n.z;
+        const len = Math.max(0.5, Math.hypot(dx, dz) - r.r);
+        const cable = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, len), new THREE.MeshBasicMaterial({ color: hex('shield') }));
+        cable.rotation.y = Math.atan2(dx, dz);
+        cable.position.set((dx / Math.hypot(dx, dz)) * (len / 2 + 0.6), 0.2, (dz / Math.hypot(dx, dz)) * (len / 2 + 0.6));
+        cable.name = 'lineCable';
+        g.add(cable);
+      }
     } else if (n.kind === 'station') {
       // Übernahme-Station (Tutorial): Sockel mit zwei Kapseln, in jeder ein ARC der Rolle; Konsole dazwischen
       const base = withHull(new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.5, 2.6), toon(hex('model-frame'))));
@@ -524,7 +562,7 @@ export class TerrainView {
     let best = Infinity;
     for (const v of this.nodes) {
       const d = Math.hypot(v.node.x - hit.point.x, v.node.z - hit.point.z);
-      const r = v.node.kind === 'pack' || v.node.kind === 'station' ? 3 : 2;
+      const r = v.node.kind === 'pack' || v.node.kind === 'station' || v.node.kind === 'coreLine' ? 3 : 2;
       if (d < r && d < best) {
         best = d;
         node = v.node;
@@ -604,6 +642,12 @@ export class TerrainView {
       if (n.kind === 'station') {
         // ARCs in den Kapseln schauen sich langsam um (keine Ressource: nichts einsammeln)
         for (const m of v.members) m.obj.rotation.y = m.yaw + Math.sin(this.time * 0.5 + m.phase) * 0.5;
+        continue;
+      }
+      if (n.kind === 'coreLine') {
+        // Warnlampe pulsiert; gekappt (cutCoreLine) bleibt sie rot
+        const lamp = v.obj.getObjectByName('lineLamp') as THREE.Mesh | undefined;
+        if (lamp && !this.lineCut) lamp.scale.setScalar(1 + 0.25 * Math.sin(this.time * 4));
         continue;
       }
       if (n.kind === 'conduit') {

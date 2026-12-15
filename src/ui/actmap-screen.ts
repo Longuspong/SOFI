@@ -1,6 +1,6 @@
 // Akt-Karte Solaria (story.md 7b): Story-Knoten von unten (Absturz) nach oben (Höhle), Exploration-Zugänge seitlich.
-// Exploration führt in die Insel-Areale; Story-Missionen gibt es noch nicht (Stand siehe STORY_PROGRESS).
-import { ACT1_EXPLORE, ACT1_STORY, arealById, arealOpen, STORY_PROGRESS } from '../meta/act';
+// Exploration führt in die Insel-Areale; Story-Missionen gibt es noch nicht (Stand siehe storyProgress, src/meta/act.ts).
+import { ACT1_EXPLORE, ACT1_STORY, arealById, arealOpen, freighterOpen, OUTPOST, storyProgress } from '../meta/act';
 import { ActMapView, type ActPick } from '../render/actmap-view';
 import { STORY_NODES, type ExploreState } from '../render/storymap/storymap.js';
 import { $, closeModal, h, openModal } from './dom';
@@ -34,11 +34,11 @@ export function initActMap(back: () => void): void {
 export function openActMap(): void {
   const s = game();
   if (!view) {
-    view = new ActMapView($<HTMLCanvasElement>('actmap-view'), STORY_PROGRESS, exploreState());
+    view = new ActMapView($<HTMLCanvasElement>('actmap-view'), storyProgress(s), exploreState());
     view.onPick = (p) => showNode(p);
     $('actmap-view').addEventListener('pointerdown', () => ($('a-hint').hidden = true), { once: true });
-    view.focus({ kind: 'story', id: ACT1_STORY[STORY_PROGRESS]! });
-  } else view.setState(STORY_PROGRESS, exploreState());
+  } else view.setState(storyProgress(s), exploreState());
+  view.focus({ kind: 'story', id: ACT1_STORY[storyProgress(s)]! });
   // Läuft ein Einsatz, steht die Karte auf seinem Zugang
   const running = Object.entries(ACT1_EXPLORE).find(([, id]) => id === s.mission?.arealId);
   if (running) view.focus({ kind: 'explore', key: running[0] });
@@ -78,17 +78,24 @@ function showNode(p: ActPick): void {
   }
   const n = STORY_NODES.find((x) => x.id === p.id)!;
   const i = ACT1_STORY.indexOf(p.id as (typeof ACT1_STORY)[number]);
-  const state = i < STORY_PROGRESS ? 'erledigt' : i === STORY_PROGRESS ? 'aktueller Ort' : 'noch nicht erreicht';
+  const prog = storyProgress(s);
+  const state = i < prog ? 'erledigt' : i === prog ? 'aktueller Ort' : 'noch nicht erreicht';
+  const isFreighter = p.id === 'freighter';
+  const canFreighter = isFreighter && freighterOpen(s);
+  let note: string;
+  if (isFreighter && canFreighter)
+    note = `Tutorial: Im Frachter kämpft nur das Team, das du an den Stationen übernimmst. Am Ende kommt es in deinen Hangar. Der Frachter ist nur einmal spielbar.${s.mission && s.mission.arealId !== FREIGHTER.id ? ' Ein laufender Einsatz endet dabei.' : ''}`;
+  else if (isFreighter) note = 'Der Frachter ist abgestürzt und nicht mehr spielbar; sein Wrack liegt an der Absturzstelle.';
+  else if (prog < OUTPOST) note = 'Erst den Frachter durchspielen.';
+  else note = 'Story-Missionen nach dem Frachter sind noch nicht im Spiel; nach dem Absturz geht es vorerst im freien Flug nach dem Außenposten weiter (Exploration, Fangen).';
   openModal(
     h('h3', {}, `${n.n ? `${n.n}. ` : ''}${n.name}`),
-    h('p', { class: 'muted' }, `${n.kind === 'story' ? 'Story-Mission' : 'Ort ohne Kampf'} · ${state}`),
+    h('p', { class: 'muted' }, `${n.kind === 'story' ? 'Story-Mission' : 'Ort ohne Kampf'} · ${isFreighter && !canFreighter ? 'erledigt' : state}`),
     h('p', {}, n.text),
-    h('p', { class: 'muted' }, p.id === 'freighter'
-      ? `Tutorial: Im Frachter kämpft nur das Team, das du an den Stationen übernimmst; dein Aufgebot bleibt im Hangar. Spielbar bis Saboto, das Ende (Kernleitung, Absturz) folgt.${s.mission && s.mission.arealId !== FREIGHTER.id ? ' Ein laufender Einsatz endet dabei.' : ''}`
-      : 'Story-Missionen sind noch nicht im Spiel; das Spiel beginnt vorerst nach dem Außenposten (freier Flug, Fangen).'),
+    h('p', { class: 'muted' }, note),
     h('div', { class: 'actions' },
       h('button', { onclick: closeModal }, 'Zurück'),
-      p.id === 'freighter' ? h('button', { class: 'primary', onclick: () => (closeModal(), hooks.enterAreal(FREIGHTER)) }, s.mission?.arealId === FREIGHTER.id ? 'Fortsetzen' : 'Frachter betreten') : null),
+      canFreighter ? h('button', { class: 'primary', onclick: () => (closeModal(), hooks.enterAreal(FREIGHTER)) }, s.mission?.arealId === FREIGHTER.id ? 'Fortsetzen' : 'Frachter betreten') : null),
   );
 }
 

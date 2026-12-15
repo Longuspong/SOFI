@@ -11,9 +11,9 @@ export interface ScriptLine {
 }
 /**
  * Auslöser: Betreten des Frachters, Übernehmen an einer Station (je Rolle), Sieg an einer Sperre bzw. einem Kampf,
- * Kontakt mit einem Kampf, Niederlage (wiederholbar).
+ * Kontakt mit einem Kampf, Niederlage (wiederholbar), Kernleitung gekappt (Schritt 7).
  */
-export type ScriptTrigger = 'wake' | 'checked' | 'enter' | `pick:${'dps' | 'frontliner' | 'support'}` | `clear:${string}` | `contact:${string}` | 'defeat';
+export type ScriptTrigger = 'wake' | 'checked' | 'enter' | `pick:${'dps' | 'frontliner' | 'support'}` | `clear:${string}` | `contact:${string}` | 'defeat' | 'cut';
 export interface ScriptBeat {
   id: string;
   on: ScriptTrigger;
@@ -88,8 +88,19 @@ export const FREIGHTER_SCRIPT: ScriptBeat[] = [
       { who: 'monarc', text: 'Another security unit? Good. Two of us, then.' },
     ],
   },
-  // A5 · nach Saboto (danach Durchsage 7 und Absturz mit Schritt 7)
+  // A5 · nach Saboto
   { id: 'd6b', on: 'clear:f6', lines: [{ who: 'monarc', text: 'That unit was malfunctioning. Like everything on this ship.' }] },
+  // A5 · Durchsage 7, der missverstandene Befehl (gemeint: Saboto soll den Monarc lahmlegen); danach Kernleitung antippen
+  {
+    id: 'd7',
+    on: 'clear:f6',
+    lines: [
+      { who: 'freighter', text: 'Security: intruder at core sector. Cut its power supply.' },
+      { who: 'monarc', text: 'The intruder is drawing power from the core. Then we cut the line.' },
+    ],
+  },
+  // A5 · Kernleitung gekappt → Absturz (wiederholbar: kommt ohnehin nur einmal, der Frachter ist danach zu)
+  { id: 'cut', on: 'cut', repeat: true, lines: [{ who: 'freighter', text: 'Core failure. Emergency descent.' }] },
   // F2 · Niederlage: sofort nochmal
   { id: 'lost', on: 'defeat', repeat: true, lines: [{ who: 'monarc', text: 'Recalibrating.' }] },
 ];

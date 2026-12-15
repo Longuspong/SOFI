@@ -16,9 +16,9 @@ function load(): GameState {
   try {
     raw = localStorage.getItem(SAVE_KEY);
   } catch {
-    return newGame(freshSeed()); // privater Modus o. Ä.
+    return newGame(freshSeed(), { tutorial: true }); // privater Modus o. Ä.
   }
-  if (!raw) return newGame(freshSeed());
+  if (!raw) return newGame(freshSeed(), { tutorial: true });
   const r = loadSave(raw);
   if (r.ok) return r.state;
   const key = `${SAVE_KEY}-backup-${new Date().toISOString().replace(/[:.]/g, '-')}`;
@@ -31,7 +31,7 @@ function load(): GameState {
   } catch {
     loadNotice = 'Der Spielstand konnte nicht gelesen und nicht gesichert werden.';
   }
-  return newGame(freshSeed());
+  return newGame(freshSeed(), { tutorial: true });
 }
 
 export const game = (): GameState => state;
@@ -44,8 +44,9 @@ export function save(): void {
   }
 }
 
-export function resetGame(): void {
-  state = newGame(freshSeed());
+/** Neues Spiel: mit Tutorial (Frachter) oder ohne (Testaufstellung im freien Flug). */
+export function resetGame(tutorial = true): void {
+  state = newGame(freshSeed(), { tutorial });
   save();
 }
 

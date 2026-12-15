@@ -757,3 +757,20 @@ Befund für den Balancing-Durchgang: Verluste gibt es kaum; das Problem sind **P
 | Akt-Karte: Text zum Frachter auf den jetzigen Stand gebracht; Skript-Gerüst Abschnitt 3 korrigiert (Team ≠ Aufgebot) | Bereinigung |
 
 Simulation: siehe `docs/tutorial-frachter.md` 5 (Schritt 6). Befund für den Balancing-Durchgang: Saboto als Endgegner ist mit 26–42 s nicht schwerer als die Bodenkämpfe; der Frachtraum gegen Molok dauert am längsten.
+
+## 15.12.2026 – Tutorial Schritt 7: Kernleitung, Absturz, Übergabe (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Neues Spiel beginnt im Frachter mit leerem Hangar; Story-Stand im Spielstand (`GameState.story`, optional, v6 bleibt) | story.md Akt 1 (Start-ARCs werden übernommen); Auslegung Claude |
+| „Neues Spiel ohne Tutorial“ in den Optionen: Testaufstellung (fünf F10-ARCs) im freien Flug | zum Testen und Playtesten; Vorschlag Claude |
+| Kernleitung = Verteilerkasten vorn links am Reaktor, erst nach Saboto; Kappen per Abfrage | Skript A5 („Der Spieler tippt die Kernleitung an“) |
+| Absturz: Alarm, „Core failure. Emergency descent.“, Wackeln, Abblende, Meldung „Bruchlandung auf Solaria“ auf der Akt-Karte | Skript A5 |
+| Übergabe: Tutorial-Team in den Hangar und alle leeren Squads; jeden ARC nur einmal, Bauplan desselben ARCs entfällt | 3.2 (jeder ARC nur einmal) |
+| Frachter danach erledigt (einmalig, `tutorialDone`) | story.md 7b |
+| Story-Stand springt nach dem Absturz auf den Außenposten [PH] | Absturzstelle/Außenposten sind noch keine Missionen; sonst wäre alles gesperrt |
+| Kiel-Zustand „beschädigt“ noch nicht sichtbar | game-design 4.2: Zustand vorerst „repariert“ |
+| Ältere Spielstände: gelten als Außenposten erreicht; Frachter einmal spielbar, Übergabe nur fehlender ARCs | Spielstand-Verträglichkeit |
+| Behoben beim Testen: Bedienhinweis lag im Intro unter der Funkbox (jetzt erst nach dem Abdocken); „Frachter verlassen“ meldete „Zurück im Hangar“ | Bereinigung |
+
+Offen für später: Story-Missionen Absturzstelle und Außenposten (dort lernt man das Fangen); Kiel-Zustände sichtbar machen.

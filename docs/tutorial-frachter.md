@@ -90,7 +90,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 
 - **Kapsel-Fang / Rebond-Impuls:** Antenne offline; Fangen lernt man am Außenposten.
 - **Abdrehen, Schiffskampf, Kernschmelze:** kommen im Frachter nicht vor (Rückzug nach 240 s bleibt als Notbremse).
-- **Hangar/Squad-Verwaltung:** gibt es im Frachter nicht. Die übernommenen ARCs bilden das **Tutorial-Team** (nicht das Aufgebot); das Schiff-Menü zeigt im Frachter nur dieses Team. In den Hangar kommen sie mit Schritt 7.
+- **Hangar/Squad-Verwaltung:** gibt es im Frachter nicht. Die übernommenen ARCs bilden das **Tutorial-Team** (nicht das Aufgebot); das Schiff-Menü zeigt im Frachter nur dieses Team. Beim Absturz (Schritt 7) kommen sie in den Hangar.
 
 ## 4. Fragen (alle angenommen, 15.12.2026)
 
@@ -117,7 +117,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 | 4 | Durchsagen als Textboxen | **im Spiel (15.12.2026)**, siehe unten |
 | 5 | Nickname und Schiffs-Check (Kiel angedockt → abgedockt) | **im Spiel (15.12.2026)**, siehe unten |
 | 6 | Frachtraum (Bodenkämpfe) und Saboto | **im Spiel (15.12.2026)**, siehe unten |
-| 7 | Kernleitung kappen, Absturz, Übergang zur Akt-Karte; Frachter wird zur Absturzstelle | offen |
+| 7 | Kernleitung kappen, Absturz, Übergang zur Akt-Karte; Frachter wird zur Absturzstelle | **im Spiel (15.12.2026)**, siehe unten |
 
 **Schritt 1 im Spiel:**
 - Plan: `src/meta/freighter.ts` (Räume A0–A5 als Rechtecke, Gänge 9 Einheiten breit, Kisten, Säulen, Reaktor; Stationen `FREIGHTER_STATIONS`, Kämpfe `FREIGHTER_FIGHTS`, Funde `FREIGHTER_FINDS`). Maße PH.
@@ -130,7 +130,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 **Schritt 2 im Spiel:**
 - Station anfliegen → Fenster mit **zwei Kapseln** (Ganzkörperbild des ARCs, geschlossen blass). Antippen **öffnet** die Kapsel und zeigt die Details (Klasse, Typ, Grundwerte, Typ- und ARC-Passive, Waffe und Fähigkeit, wie in der Sammlung); „*Name* übernehmen“ bestätigt, oder man tippt die andere Kapsel an. „Später“ schließt ohne Wahl.
 - Übernommen: Die Kapsel steht auf der Karte offen und leer, die andere bleibt zu. Die Wahl ist endgültig.
-- Gespeichert als **Tutorial-Team** `ArealProgress.picks` (Rolle → ARC) im Fortschritt des Frachters, **nicht im Aufgebot**; optionales Feld, Spielstand bleibt v6. Die Tutorial-Kämpfe (Schritt 3, 6) nutzen dieses Team. Wann die drei ARCs in den Hangar kommen, folgt mit Schritt 7 (Neues Spiel).
+- Gespeichert als **Tutorial-Team** `ArealProgress.picks` (Rolle → ARC) im Fortschritt des Frachters, **nicht im Aufgebot**; optionales Feld, Spielstand bleibt v6. Die Tutorial-Kämpfe (Schritt 3, 6) nutzen dieses Team. Beim Absturz kommen die drei ARCs in den Hangar (Schritt 7).
 - **Sperren brauchen ARCs:** Sperre 1 erst nach Station 1 (DPS), Sperre 2 nach Station 2 (Frontliner), ab Sperre 3 alle drei. Sonst Hinweis und das Schiff dreht ab (`picksNeeded`, nur noch Rückfallebene).
 - **Schranken (Nutzer, 15.12.2026):** Vor jeder Security-Sperre steht eine **Schranke** quer über dem Gang (zwei Pfosten mit Signallampe, Schlagbaum schwarz-gelb, rotes Sperrfeld). Sie ist **zu, bis an der Station davor gewählt ist** (DPS → Schranke 1, Frontliner → 2, Support → 3), blockiert den Flug, und die Drohnen dahinter sehen das Schiff nicht. Antippen der Drohnen: „Die Schranke ist zu. Übernimm zuerst an der Station einen ARC.“ Nach dem Übernehmen fährt der Baum in 1,4 s hoch, Lampen grün. Code: `DeckPlan.gates` (`planFreighter(picks)`), `deckBlocked`, Knoten `gated`, Darstellung `buildGate` in `deck3d.ts`.
 - Frachtraum: Der Gegner-ARC ist sofort der nicht gewählte ARC der Rolle (F3, `unchosenOf`).
@@ -146,18 +146,27 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - **Funkbox** (`src/ui/comm.ts`): Platte unten über dem Schiff-Knopf, oben der Sprecher („Frachter · Bordcomputer“ mit schwarz-gelbem Rand, „Monarc“ mit blauem Rand), der Text läuft ein (45 Zeichen/s, PH). Antippen (überall) zeigt erst den ganzen Satz, dann den nächsten. Solange sie offen ist, ruhen die Rudel und Tippen fliegt nicht.
 - **Skript als Daten** (`src/data/freighter-script.ts`): Texte wie oben in Abschnitt 2 (englische Arbeitsfassung, F10). Jede Durchsage kommt einmal je Durchgang (`ArealProgress.seen`), „Recalibrating.“ bei jeder Niederlage.
 - **Auslöser:** Betreten des Frachters → Durchsage 1 · Übernehmen DPS → 2 · Frontliner → 3 · Support → 4 · Sieg an Sperre 3 → 5 · Kontakt mit dem ersten Bodenkampf → „… or not.“ · nach dem zweiten Bodenkampf → 6 · Niederlage → „Recalibrating.“ (danach Nochmal/Zurück).
-- Noch nicht: Satz nach Saboto und Durchsage 7 (Schritt 6/7).
+- Satz nach Saboto (Schritt 6) und Durchsage 7 (Schritt 7) sind inzwischen auch im Spiel.
 
 **Schritt 5 im Spiel:**
 - Ablauf beim ersten Betreten (`freighterIntro` in `terrain-screen.ts`): **Kurzschluss** (Bildschirm flackert 1,2 s) → Monarc: „…startup protocol … error. Who am I? …“ → **Nickname** (Fenster „Wer bist du?“, höchstens 16 Zeichen, PH; lässt sich nicht wegtippen) → **Schiffs-Check · Kiel** (Punkte erscheinen nacheinander: Naniten ✓ „Versorgung durch den Frachter“, Triebwerke ✓, Traktorstrahl ✓, Hangar ✗ „0 / 5 · keine ARCs an Bord“, Rebond-Antenne ✗ „offline“) → Monarc: „No ARCs. Then I'll have to find some.“ → **Durchsage 1** → **Abdocken**.
 - **Angedockt:** Der Kiel sitzt tief zwischen den Andockklammern, Tippen fliegt nicht. Beim Abdocken fahren die Klammern auseinander und der Kiel steigt in 1,6 s auf Flughöhe. Gemerkt als `seen: 'undock'`; wird das Intro unterbrochen, beginnt es beim nächsten Betreten von vorn.
 - Der Nickname steht im Spielstand (`GameState.nickname`, optional, v6) und erscheint in der Funkbox („*Name* · Monarc“).
-- Die Schiffs-Anzeige unten zeigt noch das jetzige Aufgebot (Tutorial im Aufbau; mit Schritt 7 startet das Tutorial als neues Spiel).
+- *Damals:* Die Schiffs-Anzeige zeigte das Aufgebot; seit Schritt 6 zeigt sie im Frachter das Tutorial-Team, seit Schritt 7 beginnt ein neues Spiel im Frachter.
 
 **Schritt 6 im Spiel:**
 - **Alle sechs Kämpfe** laufen über denselben Tutorial-Kampf (`tutorialFight` in `terrain-screen.ts`): nur das Tutorial-Team, immer voll repariert, freies Setzen in der Arena mit Frachtkisten, kein Fang, keine Kernschmelze; Niederlage = „Recalibrating.“ und Nochmal/Zurück; Zeitlimit = Gegner zieht sich zurück, Weg frei, keine Beute.
 - **Frachtraum (Kampf 4 und 5):** Rudel aus dem **nicht gewählten** DPS bzw. Frontliner + 2 Drohnen nach seinem Drohnen-Kern (35 %-Regel), ohne Verschleiß; das Rudel sieht das Schiff und kommt näher. Beute wie im Rudelkampf (ARC + Drohnen).
-- **Kernsektor (Kampf 6):** **Saboto** + Schützer- und Fernkampf-Drohne (sein Drohnen-Kern), ohne Verschleiß. Danach sagt der Monarc „That unit was malfunctioning. Like everything on this ship.“ und ein Hinweis nennt Schritt 7 (Kernleitung, Absturz), der noch fehlt.
+- **Kernsektor (Kampf 6):** **Saboto** + Schützer- und Fernkampf-Drohne (sein Drohnen-Kern), ohne Verschleiß. Danach sagt der Monarc „That unit was malfunctioning. Like everything on this ship.“ danach geht es mit Schritt 7 weiter (Kernleitung).
 - **Simulation (15.12.2026, 6 Kämpfe je Team-Kombination, einfache Aufstellung):** alle 8 Team-Kombinationen schaffen Kampf 4–6 (143 von 144 Kämpfen gewonnen, ein Verlust: Hysterio + Molok + Trombus gegen Kaliber). Dauer 15–79 s; am längsten der Frachtraum gegen Molok (44–79 s).
 - **Bereinigt:** Schiff-Knopf zeigt im Frachter „Schiff · Team x/3“, das Schiff-Menü das Tutorial-Team (Leben 100 %) mit „Weiterfliegen“ / „Frachter verlassen“; der Text auf der Akt-Karte sagt, dass nur das übernommene Team kämpft und das Ende noch folgt; der alte Sperren-Platzhalter ist weg (nur noch der Hinweis, wenn ARCs fehlen).
+
+**Schritt 7 im Spiel:**
+- **Neues Spiel = Tutorial:** Ein neues Spiel beginnt mit leerem Hangar direkt im Frachter (Story-Stand `GameState.story` = 0, Frachter). Akt-Karte und Menü sind erreichbar („Frachter verlassen“), Explorationen sind bis zum Absturz zu. In den Optionen gibt es „Neues Spiel“ **mit Tutorial** oder **ohne Tutorial** (Testaufstellung: fünf F10-ARCs im freien Flug wie bisher, zum Testen).
+- **Nach Saboto:** Satz des Monarc, dann **Durchsage 7** („Security: intruder at core sector. Cut its power supply.“ / „The intruder is drawing power from the core. Then we cut the line.“). Im Kernsektor steht vorn links am Reaktor die **Kernleitung** (Verteilerkasten mit Leitung zum Reaktor); vor Saboto ist sie gesperrt.
+- **Kappen:** Schiff fliegt hin, Abfrage „Leitung kappen“ → Leitungen dunkel, Reaktorkern flackert rot, roter Alarm am Bildrand, Durchsage „Core failure. Emergency descent.“ → Bild wackelt und wird schwarz → **Bruchlandung auf Solaria** (Meldung auf der Akt-Karte mit dem Team).
+- **Übergabe:** Das Tutorial-Team kommt in den **Hangar** und in alle leeren Squads (jeden ARC nur einmal: wer ihn schon hat, bekommt ihn nicht doppelt; ein Bauplan desselben ARCs entfällt). Der Frachter ist danach **erledigt** (einmalig, `GameState.tutorialDone`); sein Knoten auf der Akt-Karte sagt, dass das Wrack an der Absturzstelle liegt.
+- **Story-Stand nach dem Absturz [PH]:** Absturzstelle und Außenposten sind noch keine Missionen. Deshalb springt der Stand auf den **Außenposten** (freier Flug, Exploration und Fangen offen, wie bisher). Die Meldung sagt das dem Spieler.
+- **Kiel „beschädigt“:** noch nicht sichtbar (game-design 4.2: Zustand vorerst immer „repariert“).
+- **Ältere Spielstände** (ohne Story-Stand) gelten als „Außenposten erreicht“; der Frachter bleibt für sie einmal spielbar, die Übergabe gibt nur fehlende ARCs dazu.
 

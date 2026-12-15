@@ -3,7 +3,9 @@ import { battleTick, openBattle } from './ui/battle-screen';
 import { hideMenu, hooks, initTabs, render, showMenu } from './ui/menus';
 import { enterAreal, initTerrain, terrainTick } from './ui/terrain-screen';
 import { actMapTick, closeActMap, initActMap, openActMap } from './ui/actmap-screen';
-import { loadNotice, save } from './ui/store';
+import { game, loadNotice, save } from './ui/store';
+import { freighterOpen, OUTPOST, storyProgress } from './meta/act';
+import { FREIGHTER } from './meta/world';
 import { toast } from './ui/dom';
 import { debugFrame } from './render/debug-stats';
 import { initServiceWorker } from './ui/update';
@@ -22,6 +24,11 @@ hooks.enterAreal = (def) => {
   closeActMap();
   enterAreal(def);
 };
+hooks.startTutorial = () => {
+  hideMenu();
+  closeActMap();
+  enterAreal(FREIGHTER);
+};
 hooks.simFight = (f) => {
   hideMenu();
   openBattle({ ...f, rebondReady: f.wild, onEnd: () => showMenu('settings') });
@@ -34,8 +41,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') save();
 });
 save(); // neuer Spielstand sofort sichern
-showMenu('map');
-render();
+// Neues Spiel bzw. Tutorial noch nicht durch: direkt in den Frachter (Story beginnt dort), sonst Hauptmenü
+if (storyProgress(game()) < OUTPOST && freighterOpen(game())) hooks.startTutorial();
+else {
+  showMenu('map');
+  render();
+}
 if (loadNotice) toast(loadNotice);
 initServiceWorker();
 

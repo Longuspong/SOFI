@@ -116,6 +116,13 @@ export interface GameState {
   storyRead: number;
   /** Name, den sich der Monarc im Tutorial gibt (Frachter, 15.12.2026). Optional, Spielstand bleibt v6. */
   nickname?: string;
+  /**
+   * Story-Stand (Index in ACT1_STORY, src/meta/act.ts; Tutorial Schritt 7, 15.12.2026). Fehlt in älteren Ständen =
+   * Außenposten erreicht (freier Flug wie bisher). Ein neues Spiel mit Tutorial beginnt bei 0 (Frachter).
+   */
+  story?: number;
+  /** Frachter (Tutorial) durchgespielt: der Frachter ist einmalig (danach Absturzstelle). Optional, Spielstand bleibt v6. */
+  tutorialDone?: boolean;
 }
 
 export const START_ARCS: string[] = ['f10-molok', 'f10-kingx', 'f10-kaliber', 'f10-hysterio', 'f10-trombus'];
@@ -126,7 +133,12 @@ export const START_ARCS: string[] = ['f10-molok', 'f10-kingx', 'f10-kaliber', 'f
 export const HANGAR = 5;
 export const SQUAD_SLOTS = 3;
 
-export function newGame(seed: number): GameState {
+/**
+ * Neuer Spielstand. Mit tutorial (Standard im Spiel, 15.12.2026): Hangar leer, Story-Stand Frachter; die Start-ARCs
+ * sind die drei im Frachter übernommenen (finishFreighter). Ohne tutorial: Testaufstellung START_ARCS im freien Flug
+ * nach dem Außenposten (Tests, „Neues Spiel ohne Tutorial“ in den Einstellungen).
+ */
+export function newGame(seed: number, opts: { tutorial?: boolean } = {}): GameState {
   const s: GameState = {
     version: 6,
     seed: seed >>> 0,
@@ -146,6 +158,11 @@ export function newGame(seed: number): GameState {
     areals: {},
     storyRead: 0,
   };
+  if (opts.tutorial) {
+    s.story = 0;
+    for (let i = 0; i < SQUAD_SLOTS; i++) s.squads.push({ name: `Squad ${String.fromCharCode(65 + i)}`, formation: [] });
+    return s;
+  }
   for (const arcId of START_ARCS) s.arcs.push({ uid: s.nextUid++, arcId });
   const uids = s.arcs.map((a) => a.uid);
   for (let i = 0; i < SQUAD_SLOTS; i++) s.squads.push({ name: `Squad ${String.fromCharCode(65 + i)}`, formation: autoSlots(s, uids) });

@@ -8,6 +8,10 @@ import { beatsFor, FREIGHTER_SCRIPT } from '../src/data/freighter-script';
 import { ALL_ARCS, arcById } from '../src/data/index';
 import { createBattle, runToEnd } from '../src/sim/battle';
 import { packPlacements } from '../src/meta/pack-fight';
+import { newGame } from '../src/meta/state';
+import { startMission } from '../src/meta/mission';
+import { finishFreighter } from '../src/meta/tutorial';
+import { ACT1_EXPLORE, arealById, arealOpen, freighterOpen, OUTPOST, storyProgress } from '../src/meta/act';
 
 const map = generateMap(FREIGHTER, 1);
 /** Alle Kapseln gewählt: alle Schranken offen (für die Weg-Tests). */
@@ -218,5 +222,47 @@ describe('Frachter: Frachtraum und Saboto (Schritt 6)', () => {
     const mine = tutorialTeam(ALL).map((t, i) => ({ arc: arcById(t.arcId), col: 0, row: 0, x: Math.round(cx + ((cx - ex) / dl) * 3000 + (i - 1) * 1500), y: Math.round(cy + ((cy - ey) / dl) * 3000) }));
     const b = createBattle({ seed: 1, wild: true, arena, meltdown: false, traits: [true, false], sides: [mine, enemy] });
     expect(runToEnd(b)).toBe('victory');
+  });
+});
+
+describe('Frachter: Kernleitung, Absturz, Übergabe (Schritt 7)', () => {
+  it('Kernleitung steht im Kernsektor, frei anfliegbar, und ist kein Kampf', () => {
+    const kl = open.nodes.find((n) => n.kind === 'coreLine')!;
+    expect(kl).toBeDefined();
+    expect(blockedAt(open, kl.x, kl.z, 0.5)).toBe(false);
+    const nav = buildNav(open);
+    expect(findPath(open, nav, open.start, kl, new Set(FREIGHTER_FIGHTS.map((f) => f.id)), { reach: 3 })).not.toBeNull();
+    // nach Saboto: Durchsage 7, Monarc deutet den Befehl um; beim Kappen „Core failure“
+    expect(beatsFor('clear:f6', []).map((b) => b.id)).toEqual(['d6b', 'd7']);
+    expect(beatsFor('cut', []).flatMap((b) => b.lines.map((l) => l.text))).toEqual(['Core failure. Emergency descent.']);
+  });
+
+  it('neues Spiel: Team kommt in den Hangar und alle Squads, Frachter einmalig, Story beim Außenposten', () => {
+    const s = newGame(5, { tutorial: true });
+    expect(freighterOpen(s)).toBe(true);
+    startMission(s, FREIGHTER.id);
+    s.areals[FREIGHTER.id] = { run: 0, cleared: FREIGHTER_FIGHTS.map((f) => f.id), collected: [], picks: { ...ALL } };
+    s.blueprints.push('f10-rotor');
+    const r = finishFreighter(s);
+    expect(r.added).toEqual(['f10-kaliber', 'f10-kingx', 'f10-rotor']); // Stationsreihenfolge DPS → Frontliner → Support
+    expect(s.arcs.map((a) => a.arcId)).toEqual(r.added);
+    expect(s.blueprints).not.toContain('f10-rotor');
+    for (const q of s.squads) expect(q.formation.map((f) => f.uid).sort()).toEqual(s.arcs.map((a) => a.uid).sort());
+    expect(s.mission).toBeNull();
+    expect(freighterOpen(s)).toBe(false);
+    expect(storyProgress(s)).toBe(OUTPOST);
+    for (const id of Object.values(ACT1_EXPLORE).slice(0, 2)) expect(arealOpen(s, arealById(id))).toBe(true);
+  });
+
+  it('älterer Spielstand: vorhandene ARCs nicht doppelt, Squads bleiben', () => {
+    const s = newGame(5); // Testaufstellung mit Kaliber und Kingx
+    const before = s.squads.map((q) => q.formation.map((f) => f.uid));
+    s.areals[FREIGHTER.id] = { run: 0, cleared: [], collected: [], picks: { ...ALL } };
+    const r = finishFreighter(s);
+    expect(r.owned).toEqual(['f10-kaliber', 'f10-kingx']);
+    expect(r.added).toEqual(['f10-rotor']);
+    expect(s.arcs.filter((a) => a.arcId === 'f10-kaliber')).toHaveLength(1);
+    expect(s.squads.map((q) => q.formation.map((f) => f.uid))).toEqual(before);
+    expect(s.tutorialDone).toBe(true);
   });
 });
