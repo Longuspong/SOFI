@@ -201,7 +201,7 @@ Ergänzt game-design.md 3.1 (Areale, Einsatz mit Abnutzung) und 4.2 (Mutterschif
 - Akt 2 (Factory 10) im Detail, analog zu Akt 1.
 - Syndikat genauer: Wer gehört dazu, wie nutzen sie die wilden ARCs?
 - Wann und wie trifft der Spieler in Akt 3 auf Allianz und Syndikat?
-- Tutorial konkret: Ablauf steht seit 15.12.2026 (Akt 1, Schritt 1), das Skript folgt. Endgegner, Drohnen, Übernehmen, Naniten und Einmaligkeit geklärt (15.12.2026). Befehl und Drohnen-Zuordnung geklärt (15.12.2026, siehe Akt 1, Schritt 1). Als Nächstes: Skript-Gerüst der Frachter-Karte.
+- Tutorial konkret: Ablauf steht seit 15.12.2026 (Akt 1, Schritt 1), das Skript folgt. Endgegner, Drohnen, Übernehmen, Naniten und Einmaligkeit geklärt (15.12.2026). Befehl und Drohnen-Zuordnung geklärt (15.12.2026, siehe Akt 1, Schritt 1). Skript-Gerüst der Frachter-Karte: `docs/tutorial-frachter.md` (15.12.2026, offene Fragen F1–F10).
 - Endgame: Wie offen bleibt das Ende, gibt es mehrere Abschlüsse?
 
 ---

@@ -24,7 +24,7 @@
 | Punkt | Entscheidung |
 |---|---|
 | Twist | Ursprungs-ARC verworfen; der Spieler ist ein **Monarc**, der nächste Meilenstein |
-| Start | Tutorial: je Rolle einer von zwei F10-ARCs zur Wahl, Kampf gegen den anderen (mit Verschleiß) |
+| Start | Tutorial: je Rolle einer von zwei F10-ARCs zur Wahl, Kampf gegen den anderen (mit Verschleiß). **Geändert 15.12.2026:** Kämpfe gegen Security-Drohnen, siehe „15.12.2026 – Tutorial-Ablauf“ |
 | Elemente | gibt es schon vor Akt 3; Ferronova schaltet die **Elementar-Anpassung** frei |
 | Name | **Ferronova** bleibt |
 | Schiff | Der Frachter trug mehrere Mutterschiffe, eines gehört dem Monarc; Reparatur im Außenposten |
@@ -652,7 +652,7 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 |---|---|
 | Nach jeder Wahl kämpft man gegen **Drohnen der passenden Rolle**, nicht gegen den nicht gewählten ARC | symmetrische Kämpfe (Molok gegen Kingx usw.) ergeben keinen Sinn |
 | Reihenfolge **Frontliner → Support → DPS**; Kampfgröße wächst 1 → 2 → 3 eigene ARCs, danach normale Bodenkämpfe (z. B. Kaliber + 2 Drohnen) | Nutzer; bisher „erst ein DPS, dann drei“ |
-| **Frachter = spielbares, lineares Story-Areal**, mit dem Kiel normal beflogen; am Ende Kampf gegen einen ARC (welcher: offen), danach ist der Energiekern des Frachters beschädigt → Absturz | Nutzer |
+| **Frachter = spielbares, lineares Story-Areal**, mit dem Kiel normal beflogen; am Ende Kampf gegen **Saboto + Drohnen** (siehe unten), danach ist der Energiekern des Frachters beschädigt → Absturz | Nutzer |
 | Einstieg: **Schiffs-Check** des Kiel durch den Monarc (Naniten, Squad-Plätze), dann meldet der Frachter-Computer ungewöhnliche Aktivität und schickt eine Security-Einheit in den Sektor → Beginn des Missverständnisses | Nutzer |
 | Nickname **vor** dem Schiffs-Check | Nutzer |
 | Endgegner des Frachters: **Saboto + Drohnen** | Nutzer |

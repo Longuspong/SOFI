@@ -1,0 +1,106 @@
+# Tutorial: Frachter – Skript-Gerüst
+
+> Stand: 15.12.2026 · Grundlage: story.md, Akt 1, Schritt 1 (Ablauf vom Nutzer, 15.12.2026).
+> Markierungen wie im Game Design Doc. Alles, was nicht im Ablauf des Nutzers steht, ist **Vorschlag Claude [ENTWURF]** und wartet auf Zustimmung.
+> Spieltexte sind englisch (Arbeitsfassung); die deutsche Zeile daneben sagt, was gemeint ist. Das endgültige Skript kommt später in Ink (story.md 7a).
+
+---
+
+## 1. Rahmen
+
+| Punkt | Stand |
+|---|---|
+| Art | **Story-Areal, linear**, mit dem Kiel normal beflogen [FEST, Nutzer 15.12.2026] |
+| Einmalig | nur einmal spielbar; danach wird der Knoten auf der Akt-Karte zur **Absturzstelle** [Nutzer] |
+| Naniten | **unbegrenzt** (Versorgung durch den Frachter) [Nutzer] |
+| Gegner | **Security-Drohnen** der gewählten Rolle; Werte nach einem gedachten Durchschnitts-ARC von Factory 10 (PH) [Nutzer] |
+| Kampfgröße | wächst 1 → 2 → 3 eigene ARCs; Gegner spiegeln die eigene Aufstellung [Nutzer + Vorschlag Claude, angenommen] |
+| Endgegner | **Saboto + Drohnen** [Nutzer] |
+| Leitmotiv | Der Frachter-Computer spricht die ganze Zeit zu „der Security-Einheit“, der Monarc bezieht jede Durchsage auf sich [angenommen] |
+| Länge (Vorschlag) | 6 Kämpfe, etwa 10–15 Minuten |
+
+## 2. Ablauf nach Abschnitten
+
+Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei Kapseln (Übernehmen). **Sperre** = Kampf, der den Weg blockiert (wie ein Pass-Wächter: sichtbar, ohne Kontakt kommt man nicht vorbei).
+
+### A0 · Ladedeck, Kiel angedockt
+
+1. **Kurzschluss** (Bildschirm flackert, Porträt des Monarc baut sich auf).
+   - *Monarc:* „…startup protocol … error. Who am I? … Doesn't matter. I'll give myself a name.“ → **Nickname eingeben** [Nutzer: vor dem Schiffs-Check].
+2. **Schiffs-Check** [Nutzer]: Checkliste im Schiff-Menü, Punkt für Punkt abgehakt.
+   - Naniten: ✓ *(„Supplied by freighter“ – unbegrenzt)*
+   - Hangar: **0 / 5** ✗ *(„No ARCs on board.“)*
+   - Triebwerke: ✓ · Traktorstrahl: ✓
+   - **Rebond-Antenne: offline** ✗ *(Vorschlag Claude: Foreshadowing; sie wird am Außenposten repariert → dort lernt man das Fangen)*
+   - *Monarc:* „No ARCs. Then I'll have to find some.“
+3. **Durchsage 1** (Auslöser des Missverständnisses) [Nutzer]:
+   - *Frachter:* „Unusual activity detected in cargo deck C. Dispatching security unit.“ (ungewöhnliche Aktivität, Security wird geschickt)
+   - *Monarc:* „Cargo deck C … that's where I am. Security unit – that must be me. Let's go.“
+4. **Abdocken** (kurze Kamerafahrt), danach freie Steuerung des Kiel.
+- **Lernziel:** Kiel steuern (Tippen zum Fliegen), Schiff-Menü.
+
+### A1 · Station 1 – Frontliner
+
+- **Übernehmen** [Nutzer]: Station mit zwei Kapseln **Molok | Kingx**. Antippen öffnet die Kapsel und zeigt die Details (Rolle, Passiven, Waffe); bestätigen oder die andere Kapsel antippen.
+- **Durchsage 2:** „Alert: cargo ARC activated without authorization. Security unit, respond.“ (ein ARC wurde unerlaubt aktiviert)
+  - *Monarc:* „Someone's tampering with the cargo? Good thing I've got a frontliner now.“
+- **Sperre 1:** 1 eigener Frontliner gegen **1 Schützer-Drohne**.
+- **Lernziel:** ARC setzen (freies Setzen, siehe Frage F4), der Kampf läuft von allein, 2× Tempo.
+
+### A2 · Station 2 – Support
+
+- **Übernehmen:** **Trombus | Rotor**.
+- **Durchsage 3:** „Intruder has taken control of cargo ARCs. Security unit, neutralize.“ (Eindringling hat ARCs übernommen) – story.md Schritt 2
+  - *Monarc:* „An intruder? On this ship? Then we hunt it down.“
+- **Sperre 2:** Frontliner + Support gegen **Schützer + Reparatur-Drohne**.
+- **Lernziel:** Integrität (Leben + Schild), Reparatur-Naniten nach dem Kampf (Anzeige oben rechts).
+
+### A3 · Station 3 – DPS
+
+- **Übernehmen:** **Kaliber | Hysterio**.
+- **Durchsage 4:** „Security unit engaged. Intruder still active.“
+  - *Monarc:* „Still active? We'll see about that.“
+- **Sperre 3:** 3 eigene gegen **Schützer + Reparatur + Nahkampf-Drohne** (bei Hysterio) bzw. **Fernkampf-Drohne** (bei Kaliber).
+- **Lernziel:** Aufstellung (Frontliner vorn, DPS dahinter), Timepuls/Attackpuls und Fähigkeiten; Trait-Zeile (Serienfertigung bei 3 F10-ARCs).
+
+### A4 · Frachtraum – Bodenkämpfe
+
+- **Durchsage 5:** „Reactivating cargo units for security support.“ (der Computer weckt Fracht-ARCs als Verstärkung)
+  - *Monarc:* „Reinforcements. Finally, some help.“ – dann greifen sie ihn an. *Monarc:* „… or not.“
+- **Kampf 4 und 5** [Nutzer: „normale Bodenkämpfe mit 3 ARCs, z. B. ein Kaliber mit 2 Drohnen“]: je **1 ARC + 2 Drohnen** wie ein Rudel (kommt in Sichtweite näher).
+  - Vorschlag Claude: die Gegner-ARCs sind die **nicht gewählten** Fracht-ARCs (z. B. bei Wahl Hysterio ein Kaliber). Sie tauchen später verwildert an der Absturzstelle wieder auf (story.md 7b). Die Drohnen nach dem Drohnen-Kern des ARCs (35 %-Regel).
+- **Optional (Vorschlag Claude):** ein **verschlüsselter Cache** (Quadrat-Leitungsrätsel, F10: Zahnrad-Ketten) abseits des Weges. Scheitern schließt nur den Cache, nicht den Weg.
+- **Lernziel:** Rudel auf der Karte (Sicht, Leine), Beute (Schrott), optional Rätsel.
+
+### A5 · Kernsektor – Saboto
+
+- **Durchsage 6:** „Intruder approaching core sector. Deploying security unit S-10.“
+  - *Monarc:* „Another security unit? Good. Two of us, then.“
+- **Kampf 6 (Endgegner):** **Saboto + Drohnen** [Nutzer]. Vorschlag Claude: Saboto ohne Verschleiß mit seinem Drohnen-Kern (Schützer + Fernkampf), Werte PH. Saboto ist die eigentliche Security-Einheit (Störsender, Funkstille) – dass sie gegen ihn kämpft, hält der Monarc für eine Fehlfunktion.
+  - *Monarc nach dem Sieg:* „That unit was malfunctioning. Like everything on this ship.“
+- **Durchsage 7 – der missverstandene Befehl** [angenommen]:
+  - *Frachter:* „Security: intruder at core sector. Cut its power supply.“ (gemeint: Saboto soll den Monarc lahmlegen)
+  - *Monarc:* „The intruder is drawing power from the core. Then we cut the line.“
+  - Der Spieler tippt die **Kernleitung** an, die ARCs kappen sie → **Energiekern beschädigt**.
+- **Absturz:** Alarm, Licht rot, Durchsage „Core failure. Emergency descent.“ → Bruchlandung auf Solaria (Textbox-Sequenz, Kiel im Zustand **beschädigt**) → **Akt-Karte**, der Frachter-Knoten wird zur **Absturzstelle**.
+
+## 3. Was im Tutorial ausgeblendet ist (Vorschlag Claude)
+
+- **Kapsel-Fang / Rebond-Impuls:** Antenne offline; Fangen lernt man am Außenposten.
+- **Abdrehen, Schiffskampf, Kernschmelze:** kommen im Frachter nicht vor (Rückzug nach 240 s bleibt als Notbremse).
+- **Hangar/Squad-Verwaltung:** alle drei übernommenen ARCs sind automatisch im Aufgebot.
+
+## 4. Offene Fragen
+
+| # | Frage | Vorschlag Claude |
+|---|---|---|
+| **F1** | **Energiekern:** Story-Areale geben beim ersten Mal einen Energiekern (game-design 3.1). Hier wird der Kern beschädigt. Gibt es einen? | Nein, bewusste Ausnahme: der Kern des Frachters geht kaputt (die Ressource bekommt man erst in den Arealen). |
+| **F2** | **Niederlage** im Tutorial | Kampf sofort wiederholen, ARCs voll repariert (Naniten unbegrenzt), Text des Monarc („Recalibrating.“). |
+| **F3** | **Gegner der Bodenkämpfe** (A4) | Die nicht gewählten Fracht-ARCs, je 1 ARC + 2 Drohnen. Kein Spiegelkampf wie früher (Molok gegen Kingx), weil man mit 3 ARCs gegen 1 ARC + Drohnen kämpft. |
+| **F4** | **Setzen im Tutorial:** Laut 13.12.2026 gilt das Aufstellungsraster „nur noch für Schiffskämpfe und das Tutorial“; Schiffskampf setzt inzwischen aber frei. | **Freies Setzen** wie im Rudelkampf, damit das Tutorial lehrt, was später gilt; Arena 16 mit Frachtkisten als Hindernissen. |
+| **F5** | **Kiel im Frachter:** game-design 4.2 nennt für den Frachter den Zustand „angedockt“. | Start angedockt, nach dem Schiffs-Check **abgedockt** im großen Laderaum; Zustand „beschädigt“ ab dem Absturz. |
+| **F6** | **Rebond-Antenne offline** beim Schiffs-Check | wie oben (Foreshadowing für den Außenposten). |
+| **F7** | **Verschlüsselter Cache** im Frachtraum | ja, einer, optional. |
+| **F8** | **Beute** im Tutorial | wie sonst: Drohnen und ARCs droppen Schrott (lehrt Ressourcen). |
+| **F9** | **Form der Karte:** kein runder Insel-Plan, sondern ein langer Schlauch (Decks hintereinander) | Ladedeck → Gang → Stationen → Frachtraum → Kernsektor, von unten nach oben im Bild wie die Akt-Karte. |
+| **F10** | **Durchsagen-Texte** | Arbeitsfassung oben; Feinschliff mit dem Ink-Skript. |

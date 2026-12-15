@@ -185,5 +185,8 @@
 | **Monarc** | **Monarc** | Aufgestiegener Super-ARC, der selbst ein Mutterschiff steuert und Einheiten delegiert; die Spielfigur. | ENTWURF |
 | **Clean-Code-Rebound** | **Clean Code Rebound** | Lore des Rebond-Impulses: Neuverbindung eines ARCs mit einem neuen Mainframe, ursprünglich ein Exploit zum Abschalten. | ENTWURF |
 | **Story-Areal** | **Story Area** | Areal einer Mission mit linearen Wegen; wird nacheinander freigeschaltet. | ENTWURF |
+| **Frachter** | **Freighter** | Factory-10-Frachtschiff, Tutorial-Areal (linear, nur einmal spielbar); stürzt über Solaria ab, danach Knoten **Absturzstelle**. | ENTWURF |
+| **Übernehmen** | **Take Over** | Wahl der Start-ARCs im Tutorial: an einer Station zwei Kapseln, eine wird bestätigt. Kein Fangen. | ENTWURF |
+| **Security-Drohne** | **Security Drone** | Drohne des Frachters im Tutorial; Rolle passend zur Wahl, Werte nach einem gedachten F10-Durchschnitts-ARC. | ENTWURF |
 | **Exploration-Areal** | **Exploration Area** | Optionales, prozedurales Areal zum freien Erkunden, Fangen und Sammeln. | ENTWURF |
 | **Elementar-Anpassung** | **Element Tuning** | Waffen und ihr Element anpassen und modifizieren; ab Ferronova (Akt 3). | ENTWURF |
