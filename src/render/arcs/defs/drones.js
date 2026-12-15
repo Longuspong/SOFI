@@ -139,19 +139,20 @@ const f10Ranged = base('ranged', 'f10', {
   build(ctx) {
     const { seg, H, FR, RC, A, CH } = ctx;
     const hips = seg('hips', null, [0, .62, 0]);
-    hips.soup.add(lathe({ prof: [[0, -.12], [.2, -.1], [.27, -.02], [.25, .06], [.12, .12], [0, .13]], n: 10, col: H, cols: [FR, H, H, A, A, A] }));
-    hips.soup.add(torus(.38, .45, .06, FR, { n: 12 }), M([0, .06, 0]));
-    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; hips.soup.add(block({ w: .1, h: .05, d: .18, col: RC, c: .01 }), M([Math.sin(a) * .32, .06, Math.cos(a) * .32], [0, a, 0])); }
-    const rot = seg('rotor', hips, [0, .1, 0]);
-    rot.soup.add(block({ w: .8, h: .025, d: .1, col: CH, c: .01 }));
-    rot.soup.add(block({ w: .1, h: .025, d: .8, col: CH, c: .01 }));
-    pulseRing(ctx, hips, .02, .27);
-    const gun = seg('gun', hips, [0, -.14, .04]);
-    gun.soup.add(block({ w: .16, h: .14, d: .2, col: FR, c: .02 }));
-    gun.soup.add(prism({ r: .04, h: .32, n: 6, col: RC }), M([0, 0, .2], XZ));
-    gun.soup.add(prism({ r: .06, h: .1, n: 6, col: A }), M([0, 0, .32], XZ));
-    ctx.glow(gun, 'eye', ball(.045, ctx.Wt, 6), M([0, .07, .1]));
-    ctx.anchor(gun, 'muzzle', [0, 0, .4]);
+    hips.soup.add(lathe({ prof: [[0, -.18], [.24, -.16], [.33, -.04], [.32, .08], [.18, .16], [0, .17]], n: 10, col: H, cols: [FR, H, H, A, A, A] }));
+    hips.soup.add(torus(.36, .48, .11, FR, { n: 12 }), M([0, .06, 0]));
+    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; hips.soup.add(block({ w: .16, h: .09, d: .2, col: RC, c: .015 }), M([Math.sin(a) * .34, .06, Math.cos(a) * .34], [0, a, 0])); }
+    const rot = seg('rotor', hips, [0, .14, 0]);
+    rot.soup.add(block({ w: .82, h: .05, d: .17, col: CH, c: .015 }));
+    rot.soup.add(block({ w: .17, h: .05, d: .82, col: CH, c: .015 }));
+    rot.soup.add(prism({ r: .08, h: .08, n: 8, col: A }), M([0, .02, 0]));
+    pulseRing(ctx, hips, .02, .33);
+    const gun = seg('gun', hips, [0, -.2, .04]);
+    gun.soup.add(block({ w: .26, h: .2, d: .28, col: FR, c: .03 }));
+    gun.soup.add(prism({ r: .07, h: .3, n: 6, col: RC }), M([0, 0, .22], XZ));
+    gun.soup.add(prism({ r: .095, h: .12, n: 6, col: A }), M([0, 0, .34], XZ));
+    ctx.glow(gun, 'eye', ball(.06, ctx.Wt, 6), M([0, .1, .12]));
+    ctx.anchor(gun, 'muzzle', [0, 0, .42]);
   },
   pose: hover(0),
   update(X, dt) {
@@ -192,23 +193,23 @@ const f10Repair = base('repair', 'f10', {
   build(ctx) {
     const { seg, H, FR, RC, A, CH } = ctx;
     const hips = seg('hips', null, [0, .6, 0]);
-    hips.soup.add(ball(.22, H, 10));
-    hips.soup.add(torus(.2, .24, .08, A, { n: 12 }), M([0, .02, 0]));
-    pulseRing(ctx, hips, .07, .23);
+    hips.soup.add(ball(.29, H, 10), M([0, 0, 0], [0, 0, 0], [1.05, .9, 1]));
+    hips.soup.add(torus(.27, .32, .12, A, { n: 12 }), M([0, .02, 0]));
+    pulseRing(ctx, hips, .1, .29);
     for (const x of [-1, 1]) {
-      hips.soup.add(block({ w: .32, h: .06, d: .08, col: FR, c: .01 }), M([x * .3, .06, 0]));
-      hips.soup.add(torus(.13, .17, .06, RC, { n: 10 }), M([x * .46, .08, 0]));
-      const r = seg('rotor' + (x < 0 ? 'L' : 'R'), hips, [x * .46, .12, 0]);
-      r.soup.add(block({ w: .28, h: .02, d: .06, col: CH, c: .005 }));
+      hips.soup.add(block({ w: .3, h: .11, d: .14, col: FR, c: .02 }), M([x * .36, .06, 0]));
+      hips.soup.add(torus(.13, .2, .1, RC, { n: 10 }), M([x * .52, .08, 0]));
+      const r = seg('rotor' + (x < 0 ? 'L' : 'R'), hips, [x * .52, .15, 0]);
+      r.soup.add(block({ w: .34, h: .04, d: .1, col: CH, c: .01 }));
     }
     // Schweißkreuz (Reparatur-Zeichen) oben
-    hips.soup.add(block({ w: .16, h: .05, d: .05, col: PAL.repair, c: .01 }), M([0, .23, 0]));
-    hips.soup.add(block({ w: .05, h: .05, d: .16, col: PAL.repair, c: .01 }), M([0, .23, 0]));
-    const torch = seg('torch', hips, [0, -.08, .14]);
-    torch.soup.add(block({ w: .1, h: .1, d: .24, col: FR, c: .02 }), M([0, 0, .1]));
-    torch.soup.add(prism({ r: .035, r2: .06, h: .14, n: 6, col: RC }), M([0, 0, .27], XZ));
-    ctx.glow(torch, 'tip', ball(.04, ctx.Wt, 6), M([0, 0, .35]));
-    ctx.anchor(torch, 'muzzle', [0, 0, .37]);
+    hips.soup.add(block({ w: .2, h: .07, d: .07, col: PAL.repair, c: .015 }), M([0, .27, 0]));
+    hips.soup.add(block({ w: .07, h: .07, d: .2, col: PAL.repair, c: .015 }), M([0, .27, 0]));
+    const torch = seg('torch', hips, [0, -.1, .2]);
+    torch.soup.add(block({ w: .16, h: .15, d: .24, col: FR, c: .03 }), M([0, 0, .1]));
+    torch.soup.add(prism({ r: .06, r2: .09, h: .14, n: 6, col: RC }), M([0, 0, .27], XZ));
+    ctx.glow(torch, 'tip', ball(.055, ctx.Wt, 6), M([0, 0, .36]));
+    ctx.anchor(torch, 'muzzle', [0, 0, .39]);
   },
   pose: hover(1.3, .035, 2.2),
   update(X, dt) {
@@ -254,16 +255,17 @@ const solRanged = base('ranged', 'sol', {
   build(ctx) {
     const { seg, H, FR, RC, A, AD } = ctx;
     const hips = seg('hips', null, [0, .62, 0]);
-    ctx.glow(hips, 'float', torus(.12, .17, .02, ctx.Wt, { n: 10 }), M([0, -.5, 0]));
+    ctx.glow(hips, 'float', torus(.14, .21, .03, ctx.Wt, { n: 10 }), M([0, -.5, 0]));
     const pod = seg('pod', hips, [0, 0, 0]);
-    pod.soup.add(lathe({ prof: [[0, -.3], [.12, -.24], [.17, -.06], [.15, .14], [.07, .3], [0, .4]], n: 10, col: H, cols: [FR, H, H, A, A, AD] }), M([0, 0, 0], XZ));
+    pod.soup.add(lathe({ prof: [[0, -.28], [.17, -.22], [.25, -.05], [.23, .12], [.13, .27], [0, .34]], n: 10, col: H, cols: [FR, H, H, A, A, AD] }), M([0, 0, 0], XZ));
+    pod.soup.add(torus(.22, .27, .07, FR, { n: 10 }), M([0, 0, .02], XZ));
     for (let i = 0; i < 3; i++) {
       const a = i / 3 * TAU + Math.PI / 2;
-      pod.soup.add(leaf(.42, .2, .025, i ? A : AD, { rib: false }), M([Math.cos(a) * .12, Math.sin(a) * .12, -.12], [0, 0, a - Math.PI / 2]).multiply(M([0, 0, 0], [-1.8, 0, 0])));
+      pod.soup.add(leaf(.4, .28, .04, i ? A : AD, { rib: false }), M([Math.cos(a) * .17, Math.sin(a) * .17, -.12], [0, 0, a - Math.PI / 2]).multiply(M([0, 0, 0], [-1.8, 0, 0])));
     }
-    for (let i = 0; i < PULSE.max; i++) { const a = (i + .5) / PULSE.max * TAU; ctx.led(pod, 'pulse', [Math.cos(a) * .16, Math.sin(a) * .16, .06], [.05, .05, .05]); }
-    ctx.glow(pod, 'tip', ball(.045, ctx.Wt, 6), M([0, 0, .4]));
-    ctx.anchor(pod, 'muzzle', [0, 0, .44]);
+    for (let i = 0; i < PULSE.max; i++) { const a = (i + .5) / PULSE.max * TAU; ctx.led(pod, 'pulse', [Math.cos(a) * .24, Math.sin(a) * .24, .07], [.06, .06, .06]); }
+    ctx.glow(pod, 'tip', ball(.07, ctx.Wt, 6), M([0, 0, .34]));
+    ctx.anchor(pod, 'muzzle', [0, 0, .4]);
   },
   pose: hover(.7, .04, 2),
   update(X) {
@@ -308,12 +310,13 @@ const solRepair = base('repair', 'sol', {
   build(ctx) {
     const { seg, H, FR, RC, A, AD } = ctx;
     const hips = seg('hips', null, [0, .52, 0]);
-    hips.soup.add(lathe({ prof: [[0, -.26], [.08, -.22], [.17, -.08], [.2, .04], [.14, .14], [.1, .17]], n: 10, col: H, cols: [FR, H, H, H, A, A] }));
-    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; hips.soup.add(leaf(.3, .16, .02, i % 2 ? A : AD, { rib: false }), M([Math.sin(a) * .14, .08, Math.cos(a) * .14], [0, a, 0]).multiply(M([0, 0, 0], [-.6, 0, 0]))); }
-    pulseRing(ctx, hips, -.06, .19);
-    for (const x of [-1, 1]) hips.soup.add(block({ w: .03, h: .2, d: .03, col: FR, c: 0 }), M([x * .06, .26, 0], [0, 0, -x * .3]));
-    const top = seg('pollen', hips, [0, .32, 0]);
-    ctx.glow(top, 'pollen', ball(.11, ctx.Wt, 8));
+    hips.soup.add(lathe({ prof: [[0, -.26], [.13, -.23], [.25, -.1], [.28, .03], [.21, .14], [.14, .18]], n: 10, col: H, cols: [FR, H, H, H, A, A] }));
+    hips.soup.add(torus(.24, .29, .07, FR, { n: 10 }), M([0, -.04, 0]));
+    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; hips.soup.add(leaf(.3, .22, .035, i % 2 ? A : AD, { rib: false }), M([Math.sin(a) * .19, .08, Math.cos(a) * .19], [0, a, 0]).multiply(M([0, 0, 0], [-.6, 0, 0]))); }
+    pulseRing(ctx, hips, -.06, .27);
+    for (const x of [-1, 1]) hips.soup.add(block({ w: .06, h: .2, d: .06, col: FR, c: .01 }), M([x * .07, .26, 0], [0, 0, -x * .3]));
+    const top = seg('pollen', hips, [0, .34, 0]);
+    ctx.glow(top, 'pollen', ball(.15, ctx.Wt, 8));
     ctx.anchor(top, 'muzzle', [0, 0, .08]);
   },
   pose: hover(2.1, .03, 2.4),
