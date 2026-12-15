@@ -5,10 +5,10 @@ import { breakOffCost, nextEnemyPlacement, setOrder, SHIP_DELUXE_PM, SHIP_FIGHT_
 import { sideTraits, TRAIT_NAMES } from '../sim/traits';
 import { crashWaves, WAVE_PAUSE_MS, waveArena, wavePlacements } from '../meta/wave-fight';
 import { arcById } from '../data/index';
-import { addCache, applyFight, gain, type FightRewards } from '../meta/economy';
+import { addCache, addCost, applyFight, gain, PACK_LOOT_PER_ARC, PACK_LOOT_PER_DRONE, type Cost, type FightRewards } from '../meta/economy';
 import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, spendNanites, startMission, type NaniteRepair } from '../meta/mission';
 import { arcPortrait } from '../render/arc-portrait';
-import { metaRng, ownedArc, type CacheTier, type GameState } from '../meta/state';
+import { HANGAR, metaRng, ownedArc, type CacheTier, type GameState } from '../meta/state';
 import { exemplarLabel } from '../meta/exemplar';
 import { takeEnergyCore, type EnergyCoreResult } from '../meta/energy-core';
 import { CONDUIT_CORE_SIZE, CONDUIT_TIME_S, conduitFailCost, conduitSeed, conduitSquareSize, generateConduit } from '../meta/conduit';
@@ -24,10 +24,12 @@ import {
   energyCoreId,
   PACK_SQUAD,
   findPath,
-  generateAreal,
+  generateMap,
   packCount,
   REVIER,
   SIGHT,
+  STORY_AREALS,
+  FREIGHTER,
   ZONE_LOOT_PM,
   type ArealDef,
   type ArealMap,
@@ -35,9 +37,14 @@ import {
   type TerrainNode,
 } from '../meta/world';
 import { TerrainView } from '../render/terrain-view';
+import { FREIGHTER_CORE_LINE, FREIGHTER_FIGHTS, picksNeeded, type FreighterPicks, type StationRole } from '../meta/freighter';
+import { freighterArena, securityKinds, securityPlacements, tutorialTeam } from '../meta/freighter-fight';
 import { openBattle, type RosterArc } from './battle-screen';
-import { $, closeModal, h, openModal, toast } from './dom';
-import { CLASS_NAMES, costText } from './labels';
+import { beatsFor, type ScriptTrigger } from '../data/freighter-script';
+import { commOpen, say, setMonarcName } from './comm';
+import { finishFreighter } from '../meta/tutorial';
+import { $, closeModal, h, openLockedModal, openModal, toast } from './dom';
+import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } from './labels';
 import { resourceBar } from './menus';
 import { game, save } from './store';
 
@@ -52,7 +59,7 @@ let onLeave: () => void = () => {};
 
 export function initTerrain(leave: () => void): void {
   onLeave = leave;
-  $('t-back').addEventListener('click', () => shipMenu());
+  $('t-back').addEventListener('click', () => { if (!commOpen() && !crashing) shipMenu(); });
   const canvas = $<HTMLCanvasElement>('terrain-view');
   let down: { x: number; y: number } | null = null;
   canvas.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
@@ -62,7 +69,7 @@ export function initTerrain(leave: () => void): void {
     const p = view.pick(e.clientX, e.clientY);
     if (p) goTo(p.x, p.z, p.node);
   });
-  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view, enter: (id: string) => { const d = AREALS.find((a) => a.id === id); if (d) enterAreal(d); } };
+  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__terrain = { goTo, map: () => map, view: () => view, state: () => game(), save, enter: (id: string) => { const d = [...AREALS, ...STORY_AREALS].find((a) => a.id === id); if (d) enterAreal(d); } };
 }
 
 function progress(s: GameState, def: ArealDef) {
@@ -91,13 +98,123 @@ export function enterAreal(def: ArealDef): void {
   }
   if (!s.mission || s.mission.arealId !== def.id) startMission(s, def.id);
   progress(s, def);
-  map = generateAreal(def, arealSeed(s, def));
+  map = generateMap(def, arealSeed(s, def), progress(s, def).picks);
   nav = buildNav(map);
   // Gespeicherte Position nicht mehr flugfähig (z. B. Areal neu erzeugt): zurück zum Einstieg
   const at = s.mission!.ship;
   view.setMap(map, done(s), at && !blockedAt(map, at.x, at.z) ? at : map.start);
   save();
   showTerrain();
+  if (def.layout === 'frachter') freighterIntro();
+  else view.setDocked(false, true);
+}
+
+/** Längster Nickname (Zeichen, PH). */
+const NICK_MAX = 16;
+
+/**
+ * Anfang des Frachters (Tutorial Schritt 5, Skript A0): Kurzschluss → Nickname → Schiffs-Check → Durchsage 1 → Abdocken.
+ * Bis zum Abdocken ist der Kiel angedockt und fliegt nicht; danach (gemerkt als seen 'undock') startet er frei.
+ */
+function freighterIntro(): void {
+  const s = game();
+  setMonarcName(s.nickname);
+  const p = progress(s, FREIGHTER);
+  if (p.seen?.includes('undock')) {
+    view!.setDocked(false, true);
+    beat('enter'); // nur falls noch nicht gesehen
+    return;
+  }
+  view!.setDocked(true);
+  $('t-hint').hidden = true; // Bedienhinweis erst nach dem Abdocken (liegt sonst unter der Funkbox)
+  glitch(() =>
+    beat('wake', () =>
+      nicknamePrompt(() =>
+        shipCheck(() =>
+          beat('checked', () =>
+            beat('enter', () => {
+              view!.setDocked(false);
+              (p.seen ??= []).push('undock');
+              save();
+              $('t-hint').hidden = false;
+              toast('Abgedockt – Ziel antippen, das Schiff fliegt hin');
+            }),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/** Kurzschluss: der Bildschirm flackert (1,2 s), dann geht es weiter. */
+function glitch(then: () => void): void {
+  const el = h('div', { class: 'glitch' });
+  document.body.append(el);
+  setTimeout(() => {
+    el.remove();
+    then();
+  }, 1200);
+}
+
+/** Nickname eingeben (Skript A0, vor dem Schiffs-Check, Nutzer 15.12.2026). */
+function nicknamePrompt(then: () => void): void {
+  const s = game();
+  const input = h('input', { type: 'text', maxlength: NICK_MAX, placeholder: 'Name', value: s.nickname ?? '', 'aria-label': 'Name des Monarc', autocomplete: 'off', class: 'nick' }) as HTMLInputElement;
+  const ok = h('button', { class: 'primary' }, 'Bestätigen') as HTMLButtonElement;
+  const check = () => (ok.disabled = input.value.trim().length === 0);
+  input.addEventListener('input', check);
+  check();
+  const confirm = () => {
+    const name = input.value.trim().slice(0, NICK_MAX);
+    if (!name) return;
+    s.nickname = name;
+    setMonarcName(name);
+    save();
+    closeModal();
+    then();
+  };
+  ok.addEventListener('click', confirm);
+  input.addEventListener('keydown', (e) => e.key === 'Enter' && confirm());
+  openLockedModal(h('h3', {}, 'Wer bist du?'), h('p', { class: 'muted' }, `Gib dir einen Namen (höchstens ${NICK_MAX} Zeichen).`), input, h('div', { class: 'actions' }, ok));
+  setTimeout(() => input.focus(), 50);
+}
+
+/**
+ * Schiffs-Check des Kiel (Skript A0): Punkte erscheinen nacheinander und werden abgehakt. Hangar 0/5 und die
+ * Rebond-Antenne (offline, F6: Fangen lernt man am Außenposten) sind die beiden roten Punkte.
+ */
+function shipCheck(then: () => void): void {
+  const items: [string, string, boolean][] = [
+    ['Naniten', 'Versorgung durch den Frachter', true],
+    ['Triebwerke', 'bereit', true],
+    ['Traktorstrahl', 'bereit', true],
+    ['Hangar', `0 / ${HANGAR} · keine ARCs an Bord`, false],
+    ['Rebond-Antenne', 'offline', false],
+  ];
+  const rows = items.map(([name, note, ok], i) =>
+    h('div', { class: `chk ${ok ? 'ok' : 'bad'}`, style: `--i:${i}` }, h('span', { class: 'mark', 'aria-label': ok ? 'in Ordnung' : 'Fehler' }, ok ? '✓' : '✗'), h('b', {}, name), h('span', { class: 'muted' }, note)),
+  );
+  const next = h('button', { class: 'primary', onclick: () => (closeModal(), then()) }, 'Weiter') as HTMLButtonElement;
+  next.style.animationDelay = `${items.length * 0.45}s`;
+  next.classList.add('chk-next');
+  openLockedModal(h('h3', {}, 'Schiffs-Check · Kiel'), h('div', { class: 'checklist' }, ...rows), h('div', { class: 'actions' }, next));
+}
+
+/**
+ * Frachter (Tutorial Schritt 4): Durchsagen und Sätze zu einem Auslöser zeigen (jede einmal je Durchgang, gemerkt in
+ * ArealProgress.seen); then danach bzw. sofort, wenn nichts zu sagen ist.
+ */
+function beat(on: ScriptTrigger, then?: () => void): void {
+  const s = game();
+  if (map?.def.layout !== 'frachter') {
+    then?.();
+    return;
+  }
+  const p = progress(s, map.def);
+  const beats = beatsFor(on, p.seen ?? []);
+  for (const b of beats) if (!b.repeat) (p.seen ??= []).push(b.id);
+  if (beats.length) save();
+  say(beats.flatMap((b) => b.lines), then);
 }
 
 function showTerrain(): void {
@@ -115,6 +232,13 @@ function leaveTerrain(): void {
 
 function returnToHangar(): void {
   const s = game();
+  if (map?.def.layout === 'frachter') {
+    endMission(s);
+    save();
+    leaveTerrain();
+    toast('Frachter verlassen – der Fortschritt bleibt');
+    return;
+  }
   const hurt = roster(s).some((uid) => isDown(s, uid) || hpPmOf(s, uid) < 1000);
   endMission(s);
   save();
@@ -130,10 +254,15 @@ function refreshHud(): void {
   const beaten = packs.filter((n) => p.cleared.includes(n.id)).length;
   const coreTaken = p.collected.includes(energyCoreId(map!));
   const challengeDone = p.cleared.includes(coreId(map!));
-  $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${coreTaken ? ' · Energiekern geholt' : challengeDone ? ' · Energiekern frei' : ''}`;
+  if (def.layout === 'frachter') {
+    const team = Object.values(p.picks ?? {}).map((id) => arcById(id).name);
+    $('t-title').textContent = lineReady(s) ? 'Frachter · Kernsektor · Kernleitung kappen' : `Frachter · Kämpfe ${beaten}/${packs.length} · Team: ${team.join(', ') || '–'}`;
+  }
+  else $('t-title').textContent = `${def.name} · Rudel ${beaten}/${packs.length}${coreTaken ? ' · Energiekern geholt' : challengeDone ? ' · Energiekern frei' : ''}`;
   $('t-res').replaceChildren(resourceBar(s));
   const r = roster(s);
-  $('t-back').textContent = `Schiff · ${ready(s).length}/${r.length} bereit`;
+  // Frachter: es kämpft nur das Tutorial-Team, immer voll repariert
+  $('t-back').textContent = def.layout === 'frachter' ? `Schiff · Team ${Object.keys(p.picks ?? {}).length}/3` : `Schiff · ${ready(s).length}/${r.length} bereit`;
 }
 
 function nanitePct(s: GameState): number {
@@ -144,6 +273,24 @@ function nanitePct(s: GameState): number {
 /** Schiff-Menü im Areal: Zustand der ARCs im Einsatz, Rückkehr zum Hangar. */
 function shipMenu(): void {
   const s = game();
+  // Frachter (Tutorial): das Tutorial-Team statt des Aufgebots; Naniten unbegrenzt
+  if (map!.def.layout === 'frachter') {
+    const team = tutorialTeam(picksOf(s));
+    openModal(
+      h('h3', {}, 'Schiff · Frachter'),
+      h('p', { class: 'muted' }, 'Die Naniten des Frachters reparieren dein Team nach jedem Kampf vollständig. Der Fortschritt im Frachter bleibt, wenn du ihn verlässt.'),
+      h('div', { class: 'list' }, ...(team.length
+        ? team.map((t) => {
+          const def = arcById(t.arcId);
+          return h('div', { class: 'card' }, h('div', { class: 'grow' },
+            h('div', { class: 'title' }, `${def.name} · ${def.weapons.signature.name}`),
+            h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), ' Leben 100 %')));
+        })
+        : [h('p', {}, 'Noch keine ARCs an Bord. Übernimm an der Station einen.')])),
+      h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), returnToHangar()) }, 'Frachter verlassen')),
+    );
+    return;
+  }
   const rows = roster(s).map((uid) => {
     const a = ownedArc(s, uid);
     if (!a) return h('span', {});
@@ -174,6 +321,7 @@ function shipMenu(): void {
 /** Freier Flug: Ziel antippen. Bergkämme und Flüsse werden umflogen; Reviere unbesiegter Rudel möglichst auch,
  *  sie sperren aber nicht (7.12.2026: mit Tempo zwischen Rudeln durchschlängeln). */
 function goTo(x: number, z: number, node: TerrainNode | null): void {
+  if (view!.docked || crashing) return; // Frachter: noch angedockt (Intro) bzw. Absturz läuft
   const s = game();
   const from = view!.shipXZ;
   const d = done(s);
@@ -191,6 +339,36 @@ function goTo(x: number, z: number, node: TerrainNode | null): void {
     }
     $('t-hint').hidden = true;
     view!.flyRoute(path, node);
+    return;
+  }
+  // Übernahme-Station (Tutorial): hinfliegen, dort öffnet sich die Station
+  if (node && node.kind === 'station') {
+    const path = findPath(map!, nav!, from, node, d, { reach: 3 });
+    if (!path) {
+      toast('Da kommt das Schiff nicht hin');
+      return;
+    }
+    $('t-hint').hidden = true;
+    view!.flyRoute(path, node);
+    return;
+  }
+  // Kernleitung (Schritt 7): erst nach Saboto
+  if (node && node.kind === 'coreLine') {
+    if (!lineReady(s)) {
+      toast('Der Kernsektor ist noch bewacht.');
+      return;
+    }
+    const path = findPath(map!, nav!, from, node, d, { reach: 3 });
+    if (!path) {
+      toast('Da kommt das Schiff nicht hin');
+      return;
+    }
+    $('t-hint').hidden = true;
+    view!.flyRoute(path, node);
+    return;
+  }
+  if (node && node.kind === 'pack' && node.gated) {
+    toast('Die Schranke ist zu. Übernimm zuerst an der Station einen ARC.');
     return;
   }
   if (node && node.kind === 'pack') {
@@ -234,6 +412,8 @@ function arrive(n: TerrainNode | null): void {
   save();
   // Bei einem Rudel: stehen bleiben – es hat das Schiff gesehen und kommt heran (Sichtweite)
   if (n?.kind === 'conduit') coreConduit(n);
+  else if (n?.kind === 'station') stationPrompt(n);
+  else if (n?.kind === 'coreLine' && lineReady(s) && !crashing) coreLinePrompt();
   else if (n?.kind === 'cache' && n.locked && !view!.canCollect(n)) cachePrompt(n);
 }
 
@@ -264,7 +444,7 @@ function coreConduit(n: TerrainNode, confirmed = false): void {
     openModal(
       h('h3', {}, `${def.name} · Kern-Rätsel`),
       h('p', {}, `${N.med} vom ${N.src} aus leiten, bis alle ${N.tgt} versorgt sind. Zeit ${mmss(CONDUIT_TIME_S.hex)} min, Züge frei. Läuft die Zeit ab, kostet das ${costPct} % der Naniten; danach kommt sofort ein neues Rätsel.`),
-      h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => coreConduit(n, true) }, 'Rätsel starten')),
+      h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), coreConduit(n, true)) }, 'Rätsel starten')),
     );
     return;
   }
@@ -296,7 +476,7 @@ function coreConduit(n: TerrainNode, confirmed = false): void {
         h('p', {}, `Naniten −${Math.round((used * 100) / Math.max(1, max))} % (Vorrat jetzt ${nanitePct(s)} %). ${again ? 'Sofort folgt ein neu erzeugtes Rätsel.' : 'Für einen weiteren Versuch reicht der Vorrat nicht – erst zurück zum Hangar.'}`),
         h('div', { class: 'actions' },
           h('button', { onclick: closeModal }, again ? 'Später' : 'OK'),
-          again ? h('button', { class: 'primary', onclick: () => coreConduit(n, true) }, 'Neues Rätsel') : null),
+          again ? h('button', { class: 'primary', onclick: () => (closeModal(), coreConduit(n, true)) }, 'Neues Rätsel') : null),
       );
     },
   });
@@ -313,7 +493,7 @@ function cachePrompt(n: CacheNode): void {
   openModal(
     h('h3', {}, 'Verschlüsselter Cache'),
     h('p', {}, `Ein Leitungs-Rätsel sichert diesen Loot-Cache: ${N.med} vom ${N.src} aus leiten, bis alle ${N.locks} versorgt sind. Zeit ${mmss(CONDUIT_TIME_S.square)} min, Züge frei. Nur ein Versuch je Durchgang – scheitert er, bleibt der Cache zu.`),
-    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => cacheConduit(n) }, 'Rätsel starten')),
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Weiterfliegen'), h('button', { class: 'primary', onclick: () => (closeModal(), cacheConduit(n)) }, 'Rätsel starten')),
   );
 }
 
@@ -342,12 +522,254 @@ function cacheConduit(n: CacheNode): void {
   });
 }
 
+const ROLE_NAMES: Record<StationRole, string> = { frontliner: 'Frontliner', support: 'Support', dps: 'DPS' };
+
+/** Übernommene ARCs des Tutorials (Frachter). */
+function picksOf(s: GameState): FreighterPicks {
+  return (progress(s, FREIGHTER).picks ??= {});
+}
+
+/**
+ * Übernahme-Station im Frachter (Tutorial, Schritt 2, Nutzer 15.12.2026): zwei Kapseln mit je einem ARC.
+ * Antippen öffnet die Kapsel und zeigt die Details; „Übernehmen“ bestätigt, oder man tippt die andere Kapsel an.
+ * Übernommene ARCs gehören zum Tutorial-Team (ArealProgress.picks), nicht zum Aufgebot.
+ */
+function stationPrompt(n: Extract<TerrainNode, { kind: 'station' }>): void {
+  const s = game();
+  if (n.picked) {
+    openModal(
+      h('h3', {}, `Station · ${ROLE_NAMES[n.role]}`),
+      h('p', {}, `${arcById(n.picked).name} ist an Bord. Die zweite Kapsel bleibt verschlossen.`),
+      h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'Weiter')),
+    );
+    return;
+  }
+  let chosen: string | null = null;
+  const detail = h('div', { class: 'takeover-detail' }, h('p', { class: 'muted' }, 'Tippe eine Kapsel an, um sie zu öffnen.'));
+  const confirm = h('button', { class: 'primary', disabled: true }, 'Übernehmen') as HTMLButtonElement;
+  const pods = n.options.map((id) => {
+    const def = arcById(id);
+    const pic = arcPortrait(id, 112, 112, true);
+    const pod = h('button', { class: 'pod', 'aria-label': def.name }, pic ?? h('span', {}, '?'), h('b', {}, def.name)) as HTMLButtonElement;
+    pod.addEventListener('click', () => {
+      chosen = id;
+      for (const p of pods) p.classList.toggle('open', p === pod);
+      confirm.disabled = false;
+      confirm.textContent = `${def.name} übernehmen`;
+      detail.replaceChildren(...arcInfo(id));
+    });
+    return pod;
+  });
+  confirm.addEventListener('click', () => {
+    if (!chosen) return;
+    picksOf(s)[n.role] = chosen;
+    closeModal();
+    // Karte neu: Kapsel offen, Gegner im Frachtraum = der nicht gewählte ARC (F3)
+    map = generateMap(map!.def, map!.seed, picksOf(s));
+    nav = buildNav(map); // Schranke offen: neue Wege
+    view!.setMap(map, done(s), view!.shipXZ);
+    s.mission!.ship = view!.shipXZ;
+    save();
+    refreshHud();
+    toast(`${arcById(chosen).name} übernommen · die Schranke öffnet sich`);
+    beat(`pick:${n.role}`);
+  });
+  openModal(
+    h('h3', {}, `Station · ${ROLE_NAMES[n.role]}`),
+    h('p', {}, `Zwei Kapseln, ein ${ROLE_NAMES[n.role]}. Nur einen kannst du übernehmen.`),
+    h('div', { class: 'pods' }, ...pods),
+    detail,
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Später'), confirm),
+  );
+}
+
+/** Details eines ARCs in der Kapsel: Klasse, Typ, Grundwerte, Passiven, Waffe (wie in der Sammlung). */
+function arcInfo(id: string): Node[] {
+  const def = arcById(id);
+  const st = def.stats;
+  const w = def.weapons.signature;
+  return [
+    h('div', {}, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), ` ${def.type.name}`),
+    h('p', {}, `Integrität ${st.integrity} · Tempo ${st.speed} · Rüstung ${st.armor} · Power ${(st.power / 10).toFixed(0)} %`),
+    h('p', {}, `Typ-Passive: ${PASSIVE_NAMES[def.type.passive.kind]} · ARC-Passive: ${ARC_PASSIVE_NAMES[def.arcPassive.kind]}`),
+    h('p', {}, `Waffe: ${w.name} (${w.damageType === 'kinetic' ? 'kinetisch' : 'Energie'}, Reichweite ${w.range / 1000}) · Fähigkeit ${abilityName(w)}`),
+  ];
+}
+
+/**
+ * Sperre ohne genug ARCs (Rückfallebene; die Schranken lassen das eigentlich nicht zu): Hinweis, das Schiff dreht ab.
+ */
+function teamMissing(n: PackNode): void {
+  const need = picksNeeded(n.id);
+  const have = Object.keys(picksOf(game())).length;
+  openModal(
+    h('h3', {}, n.security ? 'Security-Sperre' : 'Gesperrt'),
+    h('p', {}, have === 0 ? 'Ohne ARCs an Bord kommst du hier nicht vorbei. Übernimm zuerst an der Station einen ARC.' : `Dafür brauchst du ${need} ARCs an Bord. Übernimm an der Station den nächsten.`),
+    h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), retreat(n)) }, 'Zurück')),
+  );
+}
+
+/** Titel eines Frachter-Kampfs (Sperre, Frachtraum, Kernsektor). */
+function freighterFightTitle(n: PackNode): string {
+  const i = FREIGHTER_FIGHTS.findIndex((f) => f.id === n.id);
+  if (n.security) return `Frachter · Security-Sperre ${i + 1}`;
+  if (n.alpha) return `Frachter · Kernsektor · ${arcById(n.members[0]!.arcId).name}`;
+  return `Frachter · Frachtraum · ${arcById(n.members[0]!.arcId).name}`;
+}
+
+/**
+ * Kampf im Frachter (Tutorial Schritt 3 und 6, 15.12.2026), für alle sechs Kämpfe gleich: nur das Tutorial-Team
+ * (ArealProgress.picks), immer voll repariert (Naniten unbegrenzt), freies Setzen in der Arena mit Frachtkisten (F4),
+ * kein Fang (Rebond-Antenne offline, F6), keine Kernschmelze.
+ * Gegner: Security-Drohnen (Sperren 1–3) bzw. ein Rudel aus 1 ARC + Drohnen (Frachtraum: der nicht gewählte ARC, F3;
+ * Kernsektor: Saboto), ohne Verschleiß.
+ * Sieg: Weg frei, Schrott (F8). Niederlage: sofort nochmal, voll repariert (F2). Zeitlimit (240 s): der Gegner zieht sich
+ * zurück, der Weg ist frei, keine Beute (das Tutorial hängt nie fest).
+ */
+function tutorialFight(n: PackNode): void {
+  const s = game();
+  const picks = picksOf(s);
+  const team = tutorialTeam(picks);
+  const seed = packSeed(n);
+  const arena = freighterArena(seed);
+  const enemy = n.security ? securityPlacements(securityKinds(n.security, picks), arena) : packPlacements(n, arena, seed ^ 0x9e37);
+  const rosterArcs: RosterArc[] = team.map((t, i) => ({ key: i, arc: arcById(t.arcId), hpPm: 1000, col: i, row: 0 }));
+  active = false;
+  $('terrain').hidden = true;
+  openBattle({
+    mine: [],
+    enemy,
+    roster: rosterArcs,
+    fielded: [],
+    fieldMax: team.length,
+    free: true,
+    locked: true,
+    wild: true,
+    noCatch: true, // Rebond-Antenne offline (F6)
+    traits: [true, false],
+    arena,
+    meltdown: false,
+    rebondReady: false,
+    title: freighterFightTitle(n),
+    onEnd: ({ battle, retreated }) => {
+      showTerrain();
+      if (retreated) {
+        retreat(n);
+        return;
+      }
+      const won = battle.outcome === 'victory';
+      const timeout = battle.outcome === 'retreat';
+      if (won || timeout) {
+        let loot: Cost = {};
+        if (won) {
+          for (let i = 0; i < n.members.length; i++) loot = addCost(loot, PACK_LOOT_PER_ARC('factory10'));
+          for (let i = 0; i < n.drones.length; i++) loot = addCost(loot, PACK_LOOT_PER_DRONE);
+          gain(s, loot);
+        }
+        progress(s, map!.def).cleared.push(n.id);
+        view!.removeNode(n.id);
+        s.mission!.ship = view!.shipXZ;
+        save();
+        const foe = n.security ? 'Die Drohnen ziehen' : `${arcById(n.members[0]!.arcId).name} zieht`;
+        openModal(
+          h('h3', {}, won ? 'Sieg' : `${foe} sich zurück`),
+          h('p', { class: 'muted' }, `Kampfdauer ${(battle.ms / 1000).toFixed(0)} s`),
+          won ? h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Beute'), h('div', { class: 'sub' }, costText(loot)))) : h('p', {}, 'Der Weg ist frei.'),
+          h('p', { class: 'muted' }, 'Die Naniten des Frachters reparieren dein Team vollständig.'),
+          h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), refreshHud(), beat(`clear:${n.id}`, () => n.alpha && toast('Flieg zur Kernleitung am Reaktor und kappe sie'))) }, 'Weiter')),
+        );
+        return;
+      }
+      // Niederlage: sofort wiederholen, voll repariert (F2); erst der Satz des Monarc
+      beat('defeat', () => openModal(
+        h('h3', {}, 'Niederlage'),
+        h('p', {}, 'Die Naniten des Frachters reparieren dein Team vollständig. Versuch es gleich noch einmal, vielleicht mit einer anderen Aufstellung.'),
+        h('div', { class: 'actions' },
+          h('button', { onclick: () => (closeModal(), retreat(n)) }, 'Zurück'),
+          h('button', { class: 'primary', onclick: () => (closeModal(), tutorialFight(n)) }, 'Nochmal')),
+      ));
+    },
+  });
+}
+
+/** Kernleitung anfliegbar: Saboto (Kernsektor, letzter Kampf) ist besiegt. */
+function lineReady(s: GameState): boolean {
+  return map?.def.layout === 'frachter' && progress(s, FREIGHTER).cleared.includes(FREIGHTER_FIGHTS[FREIGHTER_FIGHTS.length - 1]!.id);
+}
+
+/**
+ * Kernleitung (Tutorial Schritt 7, Skript A5): der Monarc hält den Befehl „Cut its power supply“ für seinen. Kappen
+ * beschädigt den Energiekern → Alarm, Durchsage „Core failure“, Absturz.
+ */
+function coreLinePrompt(): void {
+  openModal(
+    h('h3', {}, 'Kernleitung'),
+    h('p', {}, 'Die Leitung führt vom Reaktor zum Kern. Hier zieht der Eindringling seine Energie ab – sagt jedenfalls der Bordcomputer.'),
+    h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Später'), h('button', { class: 'primary', onclick: () => (closeModal(), cutCoreLine()) }, 'Leitung kappen')),
+  );
+}
+
+/** Absturz läuft (Kernleitung gekappt): keine Eingaben mehr im Frachter, nichts doppelt. */
+let crashing = false;
+
+function cutCoreLine(): void {
+  if (crashing) return;
+  crashing = true;
+  view!.cutCoreLine();
+  const alarm = h('div', { class: 'alarm' });
+  document.body.append(alarm);
+  setTimeout(() => beat('cut', () => crash(alarm)), 900);
+}
+
+/**
+ * Absturz (Schritt 7): Bild wackelt und wird schwarz, dann Bruchlandung auf Solaria. Das Tutorial-Team kommt in den
+ * Hangar, der Frachter ist erledigt (einmalig), weiter auf der Akt-Karte.
+ */
+function crash(alarm: HTMLElement): void {
+  const s = game();
+  const fade = h('div', { class: 'crash-fade' });
+  document.body.append(fade);
+  $('terrain').classList.add('shake');
+  setTimeout(() => {
+    const team = tutorialTeam(picksOf(s));
+    const r = finishFreighter(s);
+    save();
+    $('terrain').classList.remove('shake');
+    alarm.remove();
+    crashing = false;
+    leaveTerrain(); // zurück auf die Akt-Karte
+    openLockedModal(
+      h('h3', {}, 'Bruchlandung auf Solaria'),
+      h('p', {}, 'Der Frachter ist abgestürzt. Der Kiel hat es überstanden, und dein Team auch.'),
+      h('div', { class: 'list' }, ...team.map((t) => {
+        const def = arcById(t.arcId);
+        return h('div', { class: 'card' }, h('div', { class: 'grow' },
+          h('div', { class: 'title' }, def.name),
+          h('div', { class: 'sub' }, h('span', { class: `chip cls-${def.type.arcClass}` }, CLASS_NAMES[def.type.arcClass]), r.owned.includes(t.arcId) ? ' war schon im Hangar' : ' jetzt im Hangar')));
+      })),
+      h('p', { class: 'muted' }, 'Absturzstelle und Außenposten sind als Missionen noch nicht im Spiel. Es geht vorerst im freien Flug nach dem Außenposten weiter: Exploration und Fangen sind offen.'),
+      h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: closeModal }, 'Weiter')),
+    );
+    // Schwarz bleibt kurz stehen, dann blendet die Akt-Karte hinter der Meldung auf
+    fade.classList.add('out');
+    requestAnimationFrame(() => requestAnimationFrame(() => fade.classList.add('gone')));
+    setTimeout(() => fade.remove(), 2200);
+  }, 2400);
+}
+
 /** Ein Rudel hat das Schiff erreicht: sofort Kampf, kein Abdrehen (7.12.2026). */
 function contact(n: TerrainNode): void {
   if (n.kind !== 'pack') return;
   const s = game();
   s.mission!.ship = view!.shipXZ;
   save();
+  if (map!.def.layout === 'frachter') {
+    beat(`contact:${n.id}`, () => {
+      if (Object.keys(picksOf(s)).length >= picksNeeded(n.id)) tutorialFight(n);
+      else teamMissing(n);
+    });
+    return;
+  }
   if (ready(s).length === 0) return; // kann nicht vorkommen: ohne Einsatzbereite endet der Einsatz
   if (n.ship) shipPrompt(n);
   else fight(n);
@@ -545,7 +967,8 @@ function fight(n: PackNode): void {
   const sq = s.squads[s.activeSquad]!;
   const seed = packSeed(n);
   // Wellenrudel (14.12.2026): Kern der Absturzstelle, drei Wellen im Gelände ums Wrack, ohne Zaun, ohne Fang
-  const waves = n.alpha && map!.def.coreChallenge === 'waves' ? crashWaves(map!, n, seed ^ 0x51ed) : null;
+  const m = map!;
+  const waves = n.alpha && m.def.coreChallenge === 'waves' && 'plan' in m ? crashWaves(m, n, seed ^ 0x51ed) : null;
   const arena = waves ? waveArena(map!, n) : packArena(seed, map!.def.terrain === 'grove' ? 3 : map!.def.terrain === 'dunes' ? 2 : 0);
   const enemy = waves ? wavePlacements(waves, arena, seed ^ 0x9e37) : packPlacements(n, arena, seed ^ 0x9e37);
   const size = PACK_SQUAD;
@@ -716,7 +1139,7 @@ export function showNanites(r: NaniteRepair): void {
 
 export function terrainTick(now: number, dt: number): void {
   if (active && view) {
-    view.paused = !$('modal').hidden; // Menü offen: Rudel warten
+    view.paused = !$('modal').hidden || commOpen(); // Menü oder Funkbox offen: Rudel warten
     view.render(dt, now);
   }
 }

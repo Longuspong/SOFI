@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACT1_EXPLORE, ACT1_STORY, arealById, arealOpen, STORY_PROGRESS } from '../src/meta/act';
+import { ACT1_EXPLORE, ACT1_STORY, arealById, arealOpen, OUTPOST, storyProgress } from '../src/meta/act';
 import { newGame } from '../src/meta/state';
 import { AREALS, arealPool } from '../src/meta/world';
 import { STORY_NODES } from '../src/render/storymap/storymap.js';
@@ -9,7 +9,16 @@ describe('Akt-Karte Solaria', () => {
   it('Story-Knoten und Exploration-Zugänge passen zur Karte und zu den Arealen', () => {
     expect(STORY_NODES.map((n) => n.id)).toEqual([...ACT1_STORY]);
     for (const id of Object.values(ACT1_EXPLORE)) expect(AREALS.some((a) => a.id === id)).toBe(true);
-    expect(ACT1_STORY[STORY_PROGRESS]).toBe('outpost');
+    expect(ACT1_STORY[OUTPOST]).toBe('outpost');
+    // ältere Spielstände ohne Story-Stand: Außenposten erreicht (freier Flug wie bisher)
+    expect(storyProgress(newGame(1))).toBe(OUTPOST);
+  });
+  it('Neues Spiel mit Tutorial: Hangar leer, Story beim Frachter, alle Explorationen zu', () => {
+    const s = newGame(1, { tutorial: true });
+    expect(s.arcs).toEqual([]);
+    expect(s.squads.every((q) => q.formation.length === 0)).toBe(true);
+    expect(ACT1_STORY[storyProgress(s)]).toBe('freighter');
+    for (const id of Object.values(ACT1_EXPLORE)) expect(arealOpen(s, arealById(id))).toBe(false);
   });
   it('Freischaltung: Absturzstelle ab dem Außenposten, Solaris-Areale nacheinander', () => {
     const s = newGame(1);

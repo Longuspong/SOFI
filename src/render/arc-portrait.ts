@@ -7,7 +7,7 @@ import { ARC_MODELS, buildStaticArc, U } from './arcs/index.js';
 
 const cache = new Map<string, HTMLCanvasElement>();
 
-function render(id: string, w: number, h: number): HTMLCanvasElement | null {
+function render(id: string, w: number, h: number, full: boolean): HTMLCanvasElement | null {
   const renderer = sharedRenderer();
   const def = ARC_MODELS[id];
   if (!renderer || !def) return null;
@@ -25,9 +25,11 @@ function render(id: string, w: number, h: number): HTMLCanvasElement | null {
   model.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(model);
   const size = bb.getSize(new THREE.Vector3());
-  // Oberes Drittel = Kopf/Kanzel; leicht von vorn-seitlich
-  const focus = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y - size.y * 0.16, (bb.min.z + bb.max.z) / 2);
-  const span = Math.max(size.y * 0.22, size.x * 0.2);
+  // Oberes Drittel = Kopf/Kanzel; leicht von vorn-seitlich. full: ganzer ARC (Kapseln im Tutorial)
+  const focus = full
+    ? bb.getCenter(new THREE.Vector3())
+    : new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y - size.y * 0.16, (bb.min.z + bb.max.z) / 2);
+  const span = full ? Math.max(size.y, size.x, size.z) * 0.62 : Math.max(size.y * 0.22, size.x * 0.2);
   const cam = new THREE.PerspectiveCamera(30, pw / ph, 0.05, 100);
   const R = span / Math.tan((15 * Math.PI) / 180);
   cam.position.set(focus.x + R * 0.35, focus.y + R * 0.15, focus.z + R * 0.92);
@@ -56,12 +58,12 @@ function render(id: string, w: number, h: number): HTMLCanvasElement | null {
   return c;
 }
 
-/** Kopf eines ARCs als neue Zeichenfläche (w × h CSS-Pixel); null ohne Grafikkontext. */
-export function arcPortrait(id: string, w: number, h: number): HTMLCanvasElement | null {
-  const key = `${id}|${w}x${h}`;
+/** Kopf eines ARCs (full: ganzer ARC) als neue Zeichenfläche (w × h CSS-Pixel); null ohne Grafikkontext. */
+export function arcPortrait(id: string, w: number, h: number, full = false): HTMLCanvasElement | null {
+  const key = `${id}|${w}x${h}${full ? '|full' : ''}`;
   let src = cache.get(key) ?? null;
   if (!src) {
-    src = render(id, w, h);
+    src = render(id, w, h, full);
     if (!src) return null;
     cache.set(key, src);
   }

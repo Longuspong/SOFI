@@ -24,7 +24,7 @@
 | Punkt | Entscheidung |
 |---|---|
 | Twist | Ursprungs-ARC verworfen; der Spieler ist ein **Monarc**, der nächste Meilenstein |
-| Start | Tutorial: je Rolle einer von zwei F10-ARCs zur Wahl, Kampf gegen den anderen (mit Verschleiß) |
+| Start | Tutorial: je Rolle einer von zwei F10-ARCs zur Wahl, Kampf gegen den anderen (mit Verschleiß). **Geändert 15.12.2026:** Kämpfe gegen Security-Drohnen, siehe „15.12.2026 – Tutorial-Ablauf“ |
 | Elemente | gibt es schon vor Akt 3; Ferronova schaltet die **Elementar-Anpassung** frei |
 | Name | **Ferronova** bleibt |
 | Schiff | Der Frachter trug mehrere Mutterschiffe, eines gehört dem Monarc; Reparatur im Außenposten |
@@ -645,3 +645,154 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | Kürzeste Lösung: der Generator rechnet auch die beste Zuordnung der Ablage-Stücke zu den Lücken (der Köder kann zufällig passen). Test: 480 Rätsel (40 je Fraktion und Größe) werden mit genau dieser Zugzahl gelöst | im Prototyp war die Zahl manchmal zu hoch |
 | **Zeitbegrenzung statt Zugzahl** (Nutzer: „Diese Zugbegrenzung bestraft Ausprobieren … man soll ausprobieren können“; „relativ hoch ansetzen, es soll nur ein Side-Feature sein“): Sechseck 5:00 min, Quadrat 2:30 min (PH), Züge frei. Die Uhr läuft im Overlay; je Bild zählen höchstens 250 ms, Zeit im Hintergrund zählt also nicht. Ablauf = Scheitern (Kern: Naniten, neues Rätsel; Cache: für den Durchgang zu). Bisher: Zuggrenze = kürzeste Lösung + 6 bzw. + 4 | Nutzer |
 | **Abfrage vor dem Rätsel** (Nutzer: „die Auswahl, ob man es jetzt öffnen oder weiterfliegen will … sonst ist die Loot Cache weg“): am verschlüsselten Cache und an der Kern-Konsole erst „Rätsel starten“ oder „Weiterfliegen“ (mit Zeit und Folgen des Scheiterns). Weiterfliegen kostet nichts, der Cache bleibt verschlüsselt liegen und fragt beim nächsten Antippen erneut. Nach einem gescheiterten Kern-Rätsel startet das neue Rätsel direkt per Knopf. Überfliegen löst nie ein Rätsel aus (nur gezieltes Anfliegen) | Nutzer; Kern-Konsole gleich behandelt (Auslegung Claude) |
+
+## 15.12.2026 – Tutorial-Ablauf (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| Nach jeder Wahl kämpft man gegen **Drohnen der passenden Rolle**, nicht gegen den nicht gewählten ARC | symmetrische Kämpfe (Molok gegen Kingx usw.) ergeben keinen Sinn |
+| Reihenfolge **Frontliner → Support → DPS** (*später am Tag geändert: DPS → Frontliner → Support, siehe unten*); Kampfgröße wächst 1 → 2 → 3 eigene ARCs, danach normale Bodenkämpfe (z. B. Kaliber + 2 Drohnen) | Nutzer; bisher „erst ein DPS, dann drei“ |
+| **Frachter = spielbares, lineares Story-Areal**, mit dem Kiel normal beflogen; am Ende Kampf gegen **Saboto + Drohnen** (siehe unten), danach ist der Energiekern des Frachters beschädigt → Absturz | Nutzer |
+| Einstieg: **Schiffs-Check** des Kiel durch den Monarc (Naniten, Squad-Plätze), dann meldet der Frachter-Computer ungewöhnliche Aktivität und schickt eine Security-Einheit in den Sektor → Beginn des Missverständnisses | Nutzer |
+| Nickname **vor** dem Schiffs-Check | Nutzer |
+| Endgegner des Frachters: **Saboto + Drohnen** | Nutzer |
+| Security-Drohnen der **gewählten Rolle**; Werte nach einem **gedachten Durchschnitts-ARC von Factory 10** | Drohnen begleiten hier keinen ARC (35-%-Regel greift nicht) |
+| **Übernehmen:** Station mit zwei Kapseln, antippen öffnet und zeigt Details, bestätigen oder andere Kapsel antippen | Nutzer |
+| **Naniten im Tutorial unbegrenzt** (Frachter versorgt) | Nutzer |
+| **Frachter nur einmal spielbar**, danach wird der Knoten zur Absturzstelle | Nutzer; Ausnahme von „Story-Areale wiederholbar“ |
+| Drohnen-Zuordnung: Frontliner → Schützer, Support → Reparatur, DPS → Nahkampf (Hysterio) / Fernkampf (Kaliber); Gegner spiegeln die eigene Aufstellung (1 → 2 → 3 Drohnen) | Vorschlag Claude, Nutzer: „passt so“ |
+| **Missverstandener Befehl:** letzte Durchsage nach Saboto „Intruder at core sector. Cut its power supply.“ → der Monarc kappt die Kernleitung selbst → Energiekern beschädigt → Absturz | Vorschlag Claude, Nutzer: „passt so“; erfüllt „durch den eigenen Befehl besiegt“ (story.md Akt 1, Schritt 2) |
+
+## 15.12.2026 – Tutorial: Skript-Gerüst angenommen, Schritt 1 im Spiel (Nutzer)
+
+| Entscheidung | Begründung / Wo |
+|---|---|
+| Alle Vorschläge aus `docs/tutorial-frachter.md` angenommen: kein Energiekern im Frachter (F1), Niederlage = sofort wiederholen, voll repariert (F2), Bodenkämpfe gegen die nicht gewählten ARCs (F3), **freies Setzen** wie im Rudelkampf, Arena mit Frachtkisten (F4), Kiel startet angedockt (F5), Rebond-Antenne offline bis zum Außenposten (F6), ein optionaler verschlüsselter Cache (F7), Schrott als Beute (F8), Karte als Schlauch aus Decks (F9), Durchsagen als Arbeitsfassung (F10) | Nutzer: „Passt alles so, fang mit Schritt 1 an“ |
+| *Bisher (13.12.2026):* „Das Squad-Aufstellungsraster gilt nur noch für Schiffskämpfe und das Tutorial“. Jetzt setzt man auch im Tutorial frei (F4) | F4 |
+| **Schritt 1 im Spiel:** Frachter als festes Deck (`src/meta/freighter.ts`, `src/render/deck3d.ts`), nicht prozedural | lineares Tutorial: Ablauf und Lernziele sind fest geplant |
+| Gänge 9 Einheiten breit, Sperre in der Mitte: ohne Kontakt kommt man nicht vorbei (wie Pass-Wächter, getestet) | Auslegung Claude |
+| Karten sind jetzt **Insel oder Deck** (`IslandMap` / `DeckMap`); der Frachter steht in `STORY_AREALS`, nicht in `AREALS` (Insel-Areale der Akt-Karte bleiben unverändert) | Auslegung Claude |
+| Zugang vorerst über den Story-Knoten **Frachter** auf der Akt-Karte, mit dem jetzigen Aufgebot; Stationen und Sperren sind Platzhalter, bis Übernehmen (Schritt 2) und Kämpfe (Schritt 3, 6) da sind | zum Ausprobieren auf dem Handy |
+
+## 15.12.2026 – Tutorial Schritt 2: Übernehmen (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Station: zwei Kapseln nebeneinander, antippen öffnet und zeigt Details, bestätigen mit „*Name* übernehmen“; die Wahl ist endgültig, die gewählte Kapsel steht danach offen und leer | Nutzer (15.12.2026); `stationPrompt` in `terrain-screen.ts` |
+| Details = dieselben Angaben wie in der Sammlung (keine neuen Beschreibungstexte) | Auslegung Claude |
+| Übernommene ARCs bilden ein eigenes **Tutorial-Team** (`ArealProgress.picks`), nicht das Aufgebot; die Tutorial-Kämpfe nutzen nur dieses Team | Auslegung Claude: funktioniert unabhängig vom Spielstand; Übergabe in den Hangar mit Schritt 7 |
+| Sperren erst mit genug ARCs (1 → 2 → 3), sonst dreht das Schiff ab | Auslegung Claude: Kampfgröße wächst mit jeder Station |
+| Porträt in Ganzkörper-Ansicht für die Kapseln (`arcPortrait(…, full)`) | Lesbarkeit |
+
+## 15.12.2026 – Schranken im Frachter, Sichtweite, Warnzeichen (Nutzer, Playtest)
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| **Schranken:** Die Wege zu den Security-Drohnen öffnen sich erst nach der Kapselwahl. Je eine Schranke vor Sperre 1–3, zu bis Frontliner / Support / DPS übernommen ist; zu = blockiert den Flug, Drohnen dahinter bemerken das Schiff nicht; nach der Wahl fährt der Schlagbaum sichtbar hoch | Nutzer; `freighter.ts` (`DeckGate`), `deck3d.ts` (`buildGate`), `terrain-view.ts` |
+| *Bisher (Schritt 2):* Man konnte bis an die Drohnen fliegen und bekam erst dort den Hinweis, dass ARCs fehlen | bleibt nur als Rückfallebene |
+| **Sichtweite wilder Rudel +50 %:** 7,5 → 11,25 Felder (`SIGHT`). Das Verteilen der Rudel und Funde rechnet weiter mit dem alten Maß (`PLACE_SIGHT` = 7,5), damit die Inseln gleich bleiben; dadurch überlappen sich Sichtkreise öfter, Durchschlängeln wird schwerer | Nutzer; Auslegung Claude für die Verteilung |
+| **Warnzeichen „!“ kleiner:** 60 % der bisherigen Größe (`SIGN_SCALE`) | Nutzer |
+
+## 15.12.2026 – Tutorial Schritt 3: Security-Drohnen und die drei ersten Kämpfe (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Security-Drohne = F10-Drohne der Art, Werte aus dem **gedachten F10-Durchschnitts-ARC** (Mittel aus Integrität, Rüstung, Schaden je Sekunde aller F10-ARCs) × `SECURITY_SHARE_PM`; Art-Abweichungen wie bei allen Drohnen | Nutzer („Durchschnitts-ARC“); Auslegung Claude: Mittelwert über alle sieben F10-ARCs |
+| `SECURITY_SHARE_PM` = **50 % (PH)** | Auslegung Claude nach Simulation (siehe unten); **Balancing beim Nutzer** |
+| Kampf nur mit dem Tutorial-Team, immer voll repariert; freies Setzen, Arena 16 mit 3 Frachtkisten; kein Fang, keine Kernschmelze | F2, F4, F6 |
+| Zeitlimit (240 s) im Tutorial = Drohnen ziehen sich zurück, Weg frei, keine Beute | Auslegung Claude: das Tutorial darf nicht festhängen |
+| Niederlage: „Nochmal“ (voll repariert) oder „Zurück“ | F2 |
+| `makeDrone` hat einen optionalen Anteil (`sharePm`, Standard 35 %); Rudel-Drohnen unverändert | Code |
+
+**Simulation (15.12.2026, je 8 Kämpfe, einfache Aufstellung: Frontliner vorn, Rest dahinter; Sieg / Ø Dauer; „Patt“ = Zeitlimit 240 s):**
+
+| Anteil | Sperre 1 Molok | Sperre 1 Kingx | Sperre 2 (4 Kombinationen) | Sperre 3 (8 Kombinationen) |
+|---|---|---|---|---|
+| 100 % | 0/8 (Patt) | 8/8, 125 s | Kingx+Rotor 0/8, alle anderen 0/8 (Patt) | 6–8/8, 48–128 s |
+| 70 % | 8/8, 206 s | 8/8, 100 s | nur Kingx+Rotor 8/8, sonst 0–1/8 (Patt) | 6–8/8, 44–87 s |
+| **50 % (gewählt)** | 8/8, 146 s | 8/8, 75 s | 6–8/8, 67–135 s (Molok+Rotor 2× Patt) | 6–8/8, 28–76 s (Molok+Rotor+Kaliber 2× Patt) |
+| 35 % (wie Rudel-Drohnen) | 8/8, 105 s | 8/8, 53 s | 6–8/8, 40–97 s (Molok+Rotor 2× Patt) | 6–8/8, 20–71 s |
+
+Befund für den Balancing-Durchgang: Verluste gibt es kaum; das Problem sind **Patts**, weil die Reparatur-Drohne den Schützer schneller heilt, als schwache Teams (Molok, Molok + Rotor) Schaden machen. Molok allein braucht gegen eine Schützer-Drohne über 2 Minuten.
+
+## 15.12.2026 – Tutorial: Reihenfolge DPS → Frontliner → Support (Nutzer)
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| Stationen in der Reihenfolge **DPS (Kaliber/Hysterio) → Frontliner (Molok/Kingx) → Support (Trombus/Rotor)**; *bisher Frontliner → Support → DPS* | Nutzer; `FREIGHTER_STATIONS`, Schranken folgen der Station davor |
+| Security-Drohnen spiegeln weiter die eigene Aufstellung: Sperre 1 Schadens-Drohne, Sperre 2 + Schützer, Sperre 3 + Reparatur; die Schadens-Drohne richtet sich nach dem gewählten DPS | Auslegung Claude (Zuordnung Rolle → Drohne wie angenommen) |
+| Bodenkämpfe im Frachtraum unverändert (nicht gewählter DPS, dann nicht gewählter Frontliner) | unverändert |
+
+**Simulation mit der neuen Reihenfolge (50 % PH, je 8 Kämpfe, Frontliner vorn):** alle Kombinationen 8/8 Siege, keine Patts. Sperre 1: Kaliber 9 s, Hysterio 20 s; Sperre 2: 28–39 s; Sperre 3: 21–38 s. Die Patts der alten Reihenfolge (Molok allein gegen Schützer, Molok + Rotor gegen Schützer + Reparatur) fallen weg, weil jetzt immer ein DPS dabei ist und die Reparatur-Drohne erst kommt, wenn das Team vollständig ist.
+
+## 15.12.2026 – Tutorial Schritt 4: Durchsagen als Textboxen (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Funkbox unten mit Sprecher und einlaufendem Text, Antippen = weiter; Karte ruht, solange sie offen ist | `src/ui/comm.ts`; Auslegung Claude |
+| Texte in Englisch wie im Skript-Gerüst (Arbeitsfassung, F10) | F10 |
+| Skript datengetrieben (`FREIGHTER_SCRIPT`: Auslöser → Sätze), jede Durchsage einmal je Durchgang (`ArealProgress.seen`, optional, Spielstand bleibt v6) | Auslegung Claude |
+| Zeitpunkte: Durchsage 2–4 direkt nach dem Übernehmen, 5 nach Sperre 3, „… or not.“ beim Kontakt mit dem ersten Fracht-ARC, 6 nach dem zweiten Bodenkampf, „Recalibrating.“ bei Niederlage | Auslegung Claude nach Skript-Gerüst |
+
+## 15.12.2026 – Tutorial Schritt 5: Nickname und Schiffs-Check (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Intro: Kurzschluss (Flackern) → Satz des Monarc → Nickname → Schiffs-Check → „No ARCs …“ → Durchsage 1 → Abdocken | Skript A0; `freighterIntro` |
+| Nickname höchstens 16 Zeichen (PH), Fenster lässt sich nicht wegtippen; gespeichert als `GameState.nickname` (optional, v6), in der Funkbox als „*Name* · Monarc“ | Auslegung Claude |
+| Schiffs-Check als Fenster (Punkte erscheinen nacheinander), nicht im Schiff-Menü selbst | Auslegung Claude: das Schiff-Menü gibt es im Terrain noch nicht als eigenen Bildschirm |
+| Angedockt: Kiel tief zwischen den Klammern, fliegt nicht; Abdocken = Klammern fahren auseinander, Kiel steigt auf (keine eigene Kamerafahrt) | F5; Auslegung Claude |
+| Wird das Intro unterbrochen, beginnt es beim nächsten Betreten von vorn (nur Durchsage 1 kommt nicht doppelt) | Auslegung Claude |
+| Fenster, die man nicht überspringen darf: `openLockedModal` (Tippen daneben schließt nicht) | Code |
+
+## 15.12.2026 – Tutorial Schritt 6: Frachtraum und Saboto (im Spiel) und Bereinigung
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Ein gemeinsamer Tutorial-Kampf für alle sechs Kämpfe (Sperren, Frachtraum, Kernsektor) | `tutorialFight`; Auslegung Claude |
+| Frachtraum: nicht gewählter DPS (Kampf 4) bzw. Frontliner (Kampf 5) + 2 Drohnen nach Drohnen-Kern, Verschleiß 0 | F3; Skript A4 |
+| Saboto + Drohnen-Kern (Schützer, Fernkampf), Verschleiß 0; danach Satz des Monarc, dann Hinweis auf Schritt 7 | Skript A5 |
+| Zeitlimit im Frachter für alle Kämpfe: Gegner zieht sich zurück, Weg frei, keine Beute | wie Schritt 3 |
+| Schiff-Knopf und Schiff-Menü zeigen im Frachter das Tutorial-Team statt des Aufgebots, „Frachter verlassen“ statt „Zum Hangar“ | Bereinigung (Nutzer: „alle Ungereimtheiten beseitigen“) |
+| Akt-Karte: Text zum Frachter auf den jetzigen Stand gebracht; Skript-Gerüst Abschnitt 3 korrigiert (Team ≠ Aufgebot) | Bereinigung |
+
+Simulation: siehe `docs/tutorial-frachter.md` 5 (Schritt 6). Befund für den Balancing-Durchgang: Saboto als Endgegner ist mit 26–42 s nicht schwerer als die Bodenkämpfe; der Frachtraum gegen Molok dauert am längsten.
+
+## 15.12.2026 – Tutorial Schritt 7: Kernleitung, Absturz, Übergabe (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Neues Spiel beginnt im Frachter mit leerem Hangar; Story-Stand im Spielstand (`GameState.story`, optional, v6 bleibt) | story.md Akt 1 (Start-ARCs werden übernommen); Auslegung Claude |
+| „Neues Spiel ohne Tutorial“ in den Optionen: Testaufstellung (fünf F10-ARCs) im freien Flug | zum Testen und Playtesten; Vorschlag Claude |
+| Kernleitung = Verteilerkasten vorn links am Reaktor, erst nach Saboto; Kappen per Abfrage | Skript A5 („Der Spieler tippt die Kernleitung an“) |
+| Absturz: Alarm, „Core failure. Emergency descent.“, Wackeln, Abblende, Meldung „Bruchlandung auf Solaria“ auf der Akt-Karte | Skript A5 |
+| Übergabe: Tutorial-Team in den Hangar und alle leeren Squads; jeden ARC nur einmal, Bauplan desselben ARCs entfällt | 3.2 (jeder ARC nur einmal) |
+| Frachter danach erledigt (einmalig, `tutorialDone`) | story.md 7b |
+| Story-Stand springt nach dem Absturz auf den Außenposten [PH] | Absturzstelle/Außenposten sind noch keine Missionen; sonst wäre alles gesperrt |
+| Kiel-Zustand „beschädigt“ noch nicht sichtbar | game-design 4.2: Zustand vorerst „repariert“ |
+| Ältere Spielstände: gelten als Außenposten erreicht; Frachter einmal spielbar, Übergabe nur fehlender ARCs | Spielstand-Verträglichkeit |
+| Behoben beim Testen: Bedienhinweis lag im Intro unter der Funkbox (jetzt erst nach dem Abdocken); „Frachter verlassen“ meldete „Zurück im Hangar“ | Bereinigung |
+
+Offen für später: Story-Missionen Absturzstelle und Außenposten (dort lernt man das Fangen); Kiel-Zustände sichtbar machen.
+
+**Fehler-Durchsicht nach Schritt 7 (behoben):**
+- Während des Absturzes (0,9 s bis zur Durchsage) ließ sich die Kernleitung ein zweites Mal kappen bzw. das Schiff-Menü öffnen → Übergabe und Meldung doppelt. Jetzt sperrt der Absturz alle Eingaben im Frachter.
+- Übergabe: ein ARC in Solaris-Optik zählte als der übernommene F10-ARC (dann fehlte der F10-ARC). Jetzt zählt nur dasselbe Exemplar.
+- Akt-Karte: bei älteren Spielständen stand am Frachter „erledigt“ und zugleich „Frachter betreten“. Jetzt „noch nicht gespielt“ bzw. „begonnen“, nach dem Absturz „erledigt“.
+- Leitungs-Rätsel: die Abfrage „Rätsel starten“ blieb unter dem Rätsel offen. Jetzt schließt sie vorher.
+- Security-Drohnen: das Grundgerüst des Durchschnitts-ARCs ist jetzt ausdrücklich Molok (`AVERAGE_F10_BASE`), statt vom ersten F10-ARC in den Daten abzuhängen (Werte unverändert).
+
+## 15.12.2026 – Startbildschirm mit drei Spielständen (im Spiel)
+
+Nutzer: „3 Spielstände. Erster ist ein frischer, gemockt frisch. Zweiter ist ggf. der, den man immer übernimmt, falls man vorher gespielt hat. Dritter ist auch gemockt, bereits beim Außenposten und hat jeden ARC einmal. Die Spielstände zeigen jeweils den Namen des Monarc, den aktuellen Squad als Profilbilder der ARCs, die gesamte Spielzeit und den neuesten Story-Knoten.“
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Startbildschirm vor allem anderen, jedes Mal | `src/ui/start-screen.ts`, `main.ts` |
+| Platz 1 „Frisch · Test“: neues Spiel mit Tutorial; wird beim ersten Start angelegt, Fortschritt darin wird gespeichert, „Zurücksetzen“ stellt den frischen Stand wieder her | `src/meta/mock-saves.ts` `freshSave`; Auslegung Claude (gemockt = Vorlage, die man zurücksetzen kann) |
+| Platz 2 „Eigener Spielstand“: derselbe Speicherschlüssel wie bisher, ein vorhandener Spielstand ist also automatisch hier; leer = „Neues Spiel“ (Tutorial); „Löschen“ leert ihn | `src/ui/store.ts` |
+| Platz 3 „Außenposten · Test“: Story beim Außenposten, Frachter erledigt, jeder der 14 ARCs einmal; Squad A = Molok, Kaliber, Trombus, Baobab, Zenith, Squad B/C = die übrigen; Nickname „Testpilot“ (PH) | `outpostSave` |
+| Karte je Platz: Name des Monarc (sonst „Noch ohne Namen“), aktueller Squad als Porträts (im Tutorial das übernommene Team), Story-Knoten (Name wie auf der Akt-Karte), Spielzeit; „zuletzt“ markiert den zuletzt gespielten Platz | Porträts gibt es für alle 14 ARCs (aus den Modellen gerendert) |
+| Spielzeit `GameState.playMs` (optional, v6 bleibt): zählt nur bei sichtbarer Seite nach der Wahl, wird alle 30 s gesichert | `main.ts` |
+| Optionen: „Spielstand wechseln“ (speichert und zeigt den Startbildschirm) | `menus.ts` |
+| Nicht lesbarer Platz: wird wie bisher vor dem Überschreiben gesichert | `chooseSlot` |

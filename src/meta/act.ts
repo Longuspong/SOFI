@@ -8,11 +8,22 @@ import { AREALS, arealsOf, type ArealDef } from './world';
 export const ACT1_STORY = ['freighter', 'crash', 'outpost', 'alpha7', 'road', 'hegra', 'lab', 'radar', 'trail', 'cave'] as const;
 export type StoryNodeId = (typeof ACT1_STORY)[number];
 
+/** Index des Außenpostens: ab hier sind die Exploration-Zugänge offen und das Fangen frei. */
+export const OUTPOST = ACT1_STORY.indexOf('outpost');
+
 /**
- * Stand der Story im Spiel [PH, 13.12.2026]: Die Story-Missionen gibt es noch nicht. Das Spiel spielt im freien Flug
- * nach dem Außenposten (Schiff repariert, Fangen frei), deshalb gilt der Außenposten als erreicht.
+ * Stand der Story im Spiel (15.12.2026): aus dem Spielstand (GameState.story). Ältere Stände ohne Feld gelten als
+ * „Außenposten erreicht“ (freier Flug wie bisher). Story-Missionen nach dem Frachter gibt es noch nicht: nach dem
+ * Absturz springt der Stand auf den Außenposten [PH, bis Absturzstelle und Außenposten als Missionen im Spiel sind].
  */
-export const STORY_PROGRESS: number = ACT1_STORY.indexOf('outpost');
+export function storyProgress(s: GameState): number {
+  return s.story ?? OUTPOST;
+}
+
+/** Ist der Frachter (Tutorial) noch spielbar? Einmalig: nach dem Absturz nicht mehr (story.md 7b). */
+export function freighterOpen(s: GameState): boolean {
+  return !s.tutorialDone;
+}
 
 /** Exploration-Zugänge der Akt-Karte Solaria → Areal-ID. */
 export const ACT1_EXPLORE: Record<string, string> = {
@@ -30,7 +41,7 @@ export const arealById = (id: string): ArealDef => {
 
 /** Ist ein Areal offen? Exploration öffnet ab dem Außenposten; Ketten-Areale zusätzlich nach dem vorherigen Kern. */
 export function arealOpen(s: GameState, def: ArealDef): boolean {
-  if (STORY_PROGRESS < ACT1_STORY.indexOf('outpost')) return false;
+  if (storyProgress(s) < OUTPOST) return false;
   if (def.unlock === 'outpost') return true;
   const i = arealsOf(def.faction).filter((a) => a.unlock === 'chain').indexOf(def);
   return i < (s.unlocked[def.faction] ?? 0);

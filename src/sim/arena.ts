@@ -28,6 +28,8 @@ export interface ArenaDef {
   /** Elektrozaun des Mutterschiffs (wilde Rudel können nicht entkommen, 3.3). */
   fence: boolean;
   encounter: Encounter;
+  /** Nur Darstellung: Hindernisse als Felsen (Standard) oder Frachtkisten (Frachter, Tutorial). Die Simulation ignoriert es. */
+  look?: 'rock' | 'crate';
 }
 
 /** Bisherige längliche Arena, frontal, ohne Hindernisse: 7 × 14 Aufstellungsfelder (10,5 × 21 Felder). */

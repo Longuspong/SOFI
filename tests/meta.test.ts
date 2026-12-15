@@ -276,7 +276,7 @@ describe('Welt', () => {
         expect(m.nodes.some((n) => n.kind === 'pack' && n.zone === 0 && findPath(m, nav, m.start, n, new Set(), { reach: REVIER + 1.3, packs: 'block' }))).toBe(true);
       }
     }
-  });
+  }, 20_000); // prüft viele Inseln (Wegsuche), dauert gut 5 s
 });
 
 describe('Einsatz', () => {

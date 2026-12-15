@@ -7,6 +7,7 @@ import { hex } from '../design/palette';
 import { CAPSULE_SHAKE_MS, TICK_MS, catchable, rebondAvailable, pulseFractionPm, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { DEPLOY_CELLS, RECT_ARENA, SLOT, slotPos, type ArenaDef } from '../sim/arena';
 import { UnitBars } from './unit-bars';
+import { DECK_COL } from './deck3d';
 import { SilhouetteOutline } from './silhouette';
 import { OUTLINE_REF_PX } from './terrain-view';
 import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
@@ -143,7 +144,7 @@ export class ArenaView {
     const floorGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: false });
     floorGeo.rotateX(-Math.PI / 2); // Form liegt in x/−z, Dicke nach unten
     floorGeo.translate(0, -0.2, 0);
-    const floor = new THREE.Mesh(floorGeo, new THREE.MeshToonMaterial({ color: hex('arena-floor') }));
+    const floor = new THREE.Mesh(floorGeo, new THREE.MeshToonMaterial({ color: a.look === 'crate' ? DECK_COL.floor : hex('arena-floor') }));
     this.arenaGroup.add(floor);
     const edgePts = [...pts, pts[0]!].map((p) => new THREE.Vector3(p.x, 0.01, p.y));
     this.arenaGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(edgePts), new THREE.LineBasicMaterial({ color: hex('line-strong') })));
@@ -174,6 +175,30 @@ export class ArenaView {
     // Hindernisse: Felsen (Low-Poly, Flat Shading, Umriss)
     const rockMat = new THREE.MeshToonMaterial({ color: hex('line-strong') });
     const hullMat = new THREE.MeshBasicMaterial({ color: hex('ink'), side: THREE.BackSide });
+    // Frachter (Tutorial): Frachtkisten statt Felsen, zwei Lagen mit Spannband
+    if (a.look === 'crate') {
+      const crateMat = new THREE.MeshToonMaterial({ color: DECK_COL.crate });
+      const bandMat = new THREE.MeshToonMaterial({ color: DECK_COL.crateBand });
+      a.obstacles.forEach((o, i) => {
+        const w = o.r * S * 1.6;
+        const g = new THREE.Group();
+        const low = new THREE.Mesh(new THREE.BoxGeometry(w, w * 0.6, w), crateMat);
+        low.position.y = w * 0.3;
+        const band = new THREE.Mesh(new THREE.BoxGeometry(w * 1.03, w * 0.08, w * 1.03), bandMat);
+        band.position.y = w * 0.32;
+        const top = new THREE.Mesh(new THREE.BoxGeometry(w * 0.6, w * 0.45, w * 0.6), crateMat);
+        top.position.set(-w * 0.1, w * 0.6 + w * 0.225, w * 0.08);
+        for (const m of [low, top]) {
+          const hull = new THREE.Mesh(m.geometry, hullMat);
+          hull.scale.setScalar(1.05);
+          m.add(hull);
+        }
+        g.add(low, band, top);
+        g.rotation.y = (i * 0.7) % 1.2;
+        g.position.set(o.x * S, 0, -o.y * S);
+        this.arenaGroup.add(g);
+      });
+    } else
     a.obstacles.forEach((o, i) => {
       const geo = new THREE.DodecahedronGeometry(o.r * S, 0);
       const rock = new THREE.Mesh(geo, rockMat);
