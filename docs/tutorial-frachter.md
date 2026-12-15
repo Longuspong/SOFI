@@ -111,7 +111,7 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 |---|---|---|
 | 1 | Story-Areal „Frachter“ als Deck-Karte mit Stationen und Sperren | **im Spiel (15.12.2026)**, siehe unten |
 | 2 | Übernehmen an der Kapsel-Station | **im Spiel (15.12.2026)**, siehe unten |
-| 3 | Security-Drohnen und die drei ersten Kämpfe | offen |
+| 3 | Security-Drohnen und die drei ersten Kämpfe | **im Spiel (15.12.2026)**, siehe unten |
 | 4 | Durchsagen als Textboxen | offen |
 | 5 | Nickname und Schiffs-Check (Kiel angedockt → abgedockt) | offen |
 | 6 | Frachtraum (Bodenkämpfe) und Saboto | offen |
@@ -133,3 +133,10 @@ Jeder Abschnitt ist ein Stück des linearen Weges. **Station** = Knoten mit zwei
 - **Schranken (Nutzer, 15.12.2026):** Vor jeder Security-Sperre steht eine **Schranke** quer über dem Gang (zwei Pfosten mit Signallampe, Schlagbaum schwarz-gelb, rotes Sperrfeld). Sie ist **zu, bis an der Station davor gewählt ist** (Frontliner → Schranke 1, Support → 2, DPS → 3), blockiert den Flug, und die Drohnen dahinter sehen das Schiff nicht. Antippen der Drohnen: „Die Schranke ist zu. Übernimm zuerst an der Station einen ARC.“ Nach dem Übernehmen fährt der Baum in 1,4 s hoch, Lampen grün. Code: `DeckPlan.gates` (`planFreighter(picks)`), `deckBlocked`, Knoten `gated`, Darstellung `buildGate` in `deck3d.ts`.
 - Frachtraum: Der Gegner-ARC ist sofort der nicht gewählte ARC der Rolle (F3, `unchosenOf`).
 - Titelzeile zeigt das Team („Team: Kingx, Rotor“).
+
+**Schritt 3 im Spiel:**
+- **Security-Drohnen** (`src/meta/freighter-fight.ts`): Factory-10-Drohnen (Modelle wie sonst) mit den Werten eines **gedachten F10-Durchschnitts-ARCs** (`averageF10`: Mittel aus Integrität, Rüstung und Schaden je Sekunde aller sieben F10-ARCs), davon `SECURITY_SHARE_PM` = **50 % (PH)**; die Abweichungen je Art (Schützer mehr Integrität, weniger Schaden) gelten wie bei allen Drohnen. Die dritte Drohne an Sperre 3 richtet sich nach dem gewählten DPS (Kaliber → Fernkampf, Hysterio → Nahkampf).
+- **Kampf** (`securityFight` in `terrain-screen.ts`): nur das Tutorial-Team, immer voll repariert (Naniten unbegrenzt), **freies Setzen** in der Arena 16 mit **drei Frachtkisten** als Hindernissen (F4, `ArenaDef.look: 'crate'`, Boden in Deck-Farbe), Drohnen stehen in der oberen Hälfte (Schützer vorn). Kein Fang (Rebond-Antenne offline, F6), keine Kernschmelze, Fraktions-Traits wie sonst.
+- **Sieg:** Weg frei, Schrott je Drohne (F8). **Niederlage:** „Nochmal“ (voll repariert, F2) oder „Zurück“. **Zeitlimit (240 s):** die Drohnen ziehen sich zurück, der Weg ist frei, keine Beute (damit das Tutorial nie festhängt).
+- Bodenkämpfe und Saboto bleiben Platzhalter bis Schritt 6.
+

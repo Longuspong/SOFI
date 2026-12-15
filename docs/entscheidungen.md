@@ -692,3 +692,25 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | *Bisher (Schritt 2):* Man konnte bis an die Drohnen fliegen und bekam erst dort den Hinweis, dass ARCs fehlen | bleibt nur als Rückfallebene |
 | **Sichtweite wilder Rudel +50 %:** 7,5 → 11,25 Felder (`SIGHT`). Das Verteilen der Rudel und Funde rechnet weiter mit dem alten Maß (`PLACE_SIGHT` = 7,5), damit die Inseln gleich bleiben; dadurch überlappen sich Sichtkreise öfter, Durchschlängeln wird schwerer | Nutzer; Auslegung Claude für die Verteilung |
 | **Warnzeichen „!“ kleiner:** 60 % der bisherigen Größe (`SIGN_SCALE`) | Nutzer |
+
+## 15.12.2026 – Tutorial Schritt 3: Security-Drohnen und die drei ersten Kämpfe (im Spiel)
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Security-Drohne = F10-Drohne der Art, Werte aus dem **gedachten F10-Durchschnitts-ARC** (Mittel aus Integrität, Rüstung, Schaden je Sekunde aller F10-ARCs) × `SECURITY_SHARE_PM`; Art-Abweichungen wie bei allen Drohnen | Nutzer („Durchschnitts-ARC“); Auslegung Claude: Mittelwert über alle sieben F10-ARCs |
+| `SECURITY_SHARE_PM` = **50 % (PH)** | Auslegung Claude nach Simulation (siehe unten); **Balancing beim Nutzer** |
+| Kampf nur mit dem Tutorial-Team, immer voll repariert; freies Setzen, Arena 16 mit 3 Frachtkisten; kein Fang, keine Kernschmelze | F2, F4, F6 |
+| Zeitlimit (240 s) im Tutorial = Drohnen ziehen sich zurück, Weg frei, keine Beute | Auslegung Claude: das Tutorial darf nicht festhängen |
+| Niederlage: „Nochmal“ (voll repariert) oder „Zurück“ | F2 |
+| `makeDrone` hat einen optionalen Anteil (`sharePm`, Standard 35 %); Rudel-Drohnen unverändert | Code |
+
+**Simulation (15.12.2026, je 8 Kämpfe, einfache Aufstellung: Frontliner vorn, Rest dahinter; Sieg / Ø Dauer; „Patt“ = Zeitlimit 240 s):**
+
+| Anteil | Sperre 1 Molok | Sperre 1 Kingx | Sperre 2 (4 Kombinationen) | Sperre 3 (8 Kombinationen) |
+|---|---|---|---|---|
+| 100 % | 0/8 (Patt) | 8/8, 125 s | Kingx+Rotor 0/8, alle anderen 0/8 (Patt) | 6–8/8, 48–128 s |
+| 70 % | 8/8, 206 s | 8/8, 100 s | nur Kingx+Rotor 8/8, sonst 0–1/8 (Patt) | 6–8/8, 44–87 s |
+| **50 % (gewählt)** | 8/8, 146 s | 8/8, 75 s | 6–8/8, 67–135 s (Molok+Rotor 2× Patt) | 6–8/8, 28–76 s (Molok+Rotor+Kaliber 2× Patt) |
+| 35 % (wie Rudel-Drohnen) | 8/8, 105 s | 8/8, 53 s | 6–8/8, 40–97 s (Molok+Rotor 2× Patt) | 6–8/8, 20–71 s |
+
+Befund für den Balancing-Durchgang: Verluste gibt es kaum; das Problem sind **Patts**, weil die Reparatur-Drohne den Schützer schneller heilt, als schwache Teams (Molok, Molok + Rotor) Schaden machen. Molok allein braucht gegen eine Schützer-Drohne über 2 Minuten.

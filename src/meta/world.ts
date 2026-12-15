@@ -9,6 +9,7 @@ import { ENCOUNTERS, encounterPool, type EncounterTable, type EncounterWhere, ty
 import { shipFleet, type EnemyShip } from './ship-fight';
 import { LOCKED_CACHE_PM } from './conduit';
 import { islandBlocked, planIsland, type IslandLayoutKey, type IslandPlan, type SectionKey } from './island';
+import { securityKinds } from './freighter-fight';
 import { deckBlocked, planFreighter, unchosenOf, FREIGHTER_FIGHTS, FREIGHTER_FINDS, FREIGHTER_STATIONS, type DeckPlan, type FreighterPicks, type StationRole } from './freighter';
 
 export interface FactionInfo {
@@ -552,7 +553,7 @@ export function generateFreighter(def: ArealDef, seed: number, picks: FreighterP
   FREIGHTER_FIGHTS.forEach((f, i) => {
     const zone = Math.min(3, Math.floor(i / 2)) as Zone;
     const base = { id: f.id, x: f.x, z: f.z, zone, kind: 'pack' as const, formation: 'spread' as const, wear: 0, role: 'guard' as const, heading: facing };
-    if (f.kind === 'security') nodes.push({ ...base, members: [], drones: f.drones.map((k) => ({ kind: k === 'dps' ? 'melee' : k, lead: -1 })), alpha: false, security: f.drones, ...(gated.has(f.id) ? { gated: true } : {}) });
+    if (f.kind === 'security') nodes.push({ ...base, members: [], drones: securityKinds(f.drones, picks).map((kind) => ({ kind, lead: -1 })), alpha: false, security: f.drones, ...(gated.has(f.id) ? { gated: true } : {}) });
     else if (f.kind === 'ground') {
       // Bodenkampf: der nicht gewählte ARC der Rolle (F3); bis zur Wahl der Platzhalter
       const arcId = unchosenOf(f.unchosen, picks) ?? f.placeholder;

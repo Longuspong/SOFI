@@ -2,6 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { blockedAt, buildNav, CONTACT_REACH, coreId, energyCoreId, findPath, FREIGHTER, generateMap, STORY_AREALS, AREALS } from '../src/meta/world';
 import { FREIGHTER_FIGHTS, FREIGHTER_STATIONS, picksNeeded, planFreighter, unchosenOf } from '../src/meta/freighter';
+import { averageF10, freighterArena, SECURITY_SHARE_PM, securityDrone, securityKinds, securityPlacements, tutorialTeam } from '../src/meta/freighter-fight';
+import { makeDrone } from '../src/data/drones';
+import { ALL_ARCS, arcById } from '../src/data/index';
+import { createBattle, runToEnd } from '../src/sim/battle';
 
 const map = generateMap(FREIGHTER, 1);
 /** Alle Kapseln gewählt: alle Schranken offen (für die Weg-Tests). */
@@ -111,5 +115,49 @@ describe('Frachter: Schranken vor den Security-Sperren', () => {
     expect(reach({ frontliner: 'f10-molok', support: 'f10-trombus' }, 'f3')).toBe(false);
     expect(reach(ALL, 'f3')).toBe(true);
     expect(open.nodes.some((n) => n.kind === 'pack' && n.gated)).toBe(false);
+  });
+});
+
+describe('Frachter: Security-Drohnen (Schritt 3)', () => {
+  it('Drohnen-Arten: dritte Drohne nach dem gewählten DPS', () => {
+    expect(securityKinds(['guard', 'repair', 'dps'], { dps: 'f10-hysterio' })).toEqual(['guard', 'repair', 'melee']);
+    expect(securityKinds(['guard', 'repair', 'dps'], { dps: 'f10-kaliber' })).toEqual(['guard', 'repair', 'ranged']);
+    const m = generateMap(FREIGHTER, 1, ALL);
+    const f3 = m.nodes.find((n) => n.id === 'f3');
+    expect(f3?.kind === 'pack' && f3.drones.map((d) => d.kind)).toEqual(['guard', 'repair', 'ranged']);
+  });
+
+  it('Werte aus dem F10-Durchschnitts-ARC mit SECURITY_SHARE_PM, nicht aus einem begleitenden ARC', () => {
+    const avg = averageF10();
+    const f10 = ALL_ARCS.filter((a) => a.faction === 'factory10');
+    expect(avg.stats.integrity).toBe(Math.round(f10.reduce((s, a) => s + a.stats.integrity, 0) / f10.length));
+    expect(securityDrone('melee').stats.integrity).toBe(makeDrone('melee', 'factory10', avg, 0, SECURITY_SHARE_PM).stats.integrity);
+    expect(securityDrone('guard').faction).toBe('factory10');
+  });
+
+  it('Arena mit Frachtkisten; Drohnen stehen frei in der oberen Hälfte', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const arena = freighterArena(seed);
+      expect(arena.look).toBe('crate');
+      expect(arena.fence).toBe(false);
+      const ps = securityPlacements(['guard', 'repair', 'melee'], arena);
+      for (const p of ps) {
+        expect(p.y!).toBeGreaterThan(arena.h / 2);
+        for (const o of arena.obstacles) expect(Math.hypot(o.x - p.x!, o.y - p.y!)).toBeGreaterThan(o.r + p.arc.type.radius);
+      }
+    }
+  });
+
+  it('Tutorial-Team in Rollen-Reihenfolge, nur Gewählte', () => {
+    expect(tutorialTeam({ dps: 'f10-kaliber', frontliner: 'f10-molok' }).map((t) => t.arcId)).toEqual(['f10-molok', 'f10-kaliber']);
+  });
+
+  it('Sperre 1 ist mit beiden Frontlinern zu schaffen (Simulation, einfache Aufstellung)', () => {
+    for (const id of ['f10-molok', 'f10-kingx']) {
+      const arena = freighterArena(7);
+      const enemy = securityPlacements(['guard'], arena);
+      const b = createBattle({ seed: 1, wild: true, arena, meltdown: false, traits: [true, false], sides: [[{ arc: arcById(id), col: 0, row: 0, x: arena.w / 2, y: arena.h / 2 - 3000 }], enemy] });
+      expect(runToEnd(b), id).toBe('victory');
+    }
   });
 });

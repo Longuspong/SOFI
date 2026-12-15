@@ -5,7 +5,7 @@ import { breakOffCost, nextEnemyPlacement, setOrder, SHIP_DELUXE_PM, SHIP_FIGHT_
 import { sideTraits, TRAIT_NAMES } from '../sim/traits';
 import { crashWaves, WAVE_PAUSE_MS, waveArena, wavePlacements } from '../meta/wave-fight';
 import { arcById } from '../data/index';
-import { addCache, applyFight, gain, type FightRewards } from '../meta/economy';
+import { addCache, addCost, applyFight, gain, PACK_LOOT_PER_DRONE, type Cost, type FightRewards } from '../meta/economy';
 import { endMission, hpPmOf, isDown, nanitesOf, ready, recordFight, repairWithNanites, roster, spendNanites, startMission, type NaniteRepair } from '../meta/mission';
 import { arcPortrait } from '../render/arc-portrait';
 import { metaRng, ownedArc, type CacheTier, type GameState } from '../meta/state';
@@ -37,7 +37,8 @@ import {
   type TerrainNode,
 } from '../meta/world';
 import { TerrainView } from '../render/terrain-view';
-import { picksNeeded, type FreighterPicks, type StationRole } from '../meta/freighter';
+import { FREIGHTER_FIGHTS, picksNeeded, type FreighterPicks, type StationRole } from '../meta/freighter';
+import { freighterArena, securityKinds, securityPlacements, tutorialTeam } from '../meta/freighter-fight';
 import { openBattle, type RosterArc } from './battle-screen';
 import { $, closeModal, h, openModal, toast } from './dom';
 import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } from './labels';
@@ -478,6 +479,73 @@ function freighterPlaceholder(n: PackNode): void {
   );
 }
 
+/**
+ * Security-Sperre im Frachter (Tutorial Schritt 3, 15.12.2026): nur das Tutorial-Team (ArealProgress.picks), immer voll
+ * repariert (Naniten unbegrenzt), freies Setzen in der Arena mit Frachtkisten (F4), kein Fang. Sieg: Weg frei, Schrott (F8).
+ * Niederlage: sofort nochmal, voll repariert (F2). Zeitlimit: die Drohnen ziehen sich zurück, der Weg ist frei, keine Beute.
+ */
+function securityFight(n: PackNode): void {
+  const s = game();
+  const picks = picksOf(s);
+  const team = tutorialTeam(picks);
+  const seed = packSeed(n);
+  const arena = freighterArena(seed);
+  const enemy = securityPlacements(securityKinds(n.security!, picks), arena);
+  const rosterArcs: RosterArc[] = team.map((t, i) => ({ key: i, arc: arcById(t.arcId), hpPm: 1000, col: i, row: 0 }));
+  active = false;
+  $('terrain').hidden = true;
+  openBattle({
+    mine: [],
+    enemy,
+    roster: rosterArcs,
+    fielded: [],
+    fieldMax: team.length,
+    free: true,
+    locked: true,
+    wild: true,
+    noCatch: true, // Rebond-Antenne offline (F6)
+    traits: [true, false],
+    arena,
+    meltdown: false,
+    rebondReady: false,
+    title: `Frachter · Security-Sperre ${FREIGHTER_FIGHTS.findIndex((f) => f.id === n.id) + 1}`,
+    onEnd: ({ battle, retreated }) => {
+      showTerrain();
+      if (retreated) {
+        retreat(n);
+        return;
+      }
+      const won = battle.outcome === 'victory';
+      const timeout = battle.outcome === 'retreat';
+      if (won || timeout) {
+        let loot: Cost = {};
+        if (won) for (let i = 0; i < n.drones.length; i++) loot = addCost(loot, PACK_LOOT_PER_DRONE);
+        gain(s, loot);
+        progress(s, map!.def).cleared.push(n.id);
+        view!.removeNode(n.id);
+        s.mission!.ship = view!.shipXZ;
+        save();
+        openModal(
+          h('h3', {}, won ? 'Sieg' : 'Die Drohnen ziehen sich zurück'),
+          h('p', { class: 'muted' }, `Kampfdauer ${(battle.ms / 1000).toFixed(0)} s`),
+          won ? h('div', { class: 'card' }, h('div', { class: 'grow' }, h('div', { class: 'title' }, 'Beute'), h('div', { class: 'sub' }, costText(loot)))) : h('p', {}, 'Der Weg ist frei.'),
+          h('p', { class: 'muted' }, 'Die Naniten des Frachters reparieren dein Team vollständig.'),
+          h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => (closeModal(), refreshHud()) }, 'Weiter')),
+        );
+        return;
+      }
+      // Niederlage: sofort wiederholen, voll repariert (F2)
+      openModal(
+        h('h3', {}, 'Niederlage'),
+        h('p', {}, 'Die Naniten des Frachters reparieren dein Team vollständig. Versuch es gleich noch einmal, vielleicht mit einer anderen Aufstellung.'),
+        h('div', { class: 'actions' },
+          h('button', { onclick: () => (closeModal(), retreat(n)) }, 'Zurück'),
+          h('button', { class: 'primary', onclick: () => (closeModal(), securityFight(n)) }, 'Nochmal')),
+      );
+    },
+  });
+}
+
 /** Ein Rudel hat das Schiff erreicht: sofort Kampf, kein Abdrehen (7.12.2026). */
 function contact(n: TerrainNode): void {
   if (n.kind !== 'pack') return;
@@ -485,7 +553,8 @@ function contact(n: TerrainNode): void {
   s.mission!.ship = view!.shipXZ;
   save();
   if (map!.def.layout === 'frachter') {
-    freighterPlaceholder(n);
+    if (n.security && Object.keys(picksOf(s)).length >= picksNeeded(n.id)) securityFight(n);
+    else freighterPlaceholder(n);
     return;
   }
   if (ready(s).length === 0) return; // kann nicht vorkommen: ohne Einsatzbereite endet der Einsatz
