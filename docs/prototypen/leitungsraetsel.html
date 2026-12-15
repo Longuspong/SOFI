@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leitungs-Rätsel Prototyp</title>
-<meta name="claude:search" content="Spielbarer Prototyp für ein Leitungs-Rätsel mit zwei Varianten: ein großes Sechseck-Raster als Kern-Herausforderung und ein kleines Quadrat-Raster als verschlüsselter Cache oder Türöffner. Man dreht Kacheln und setzt fehlende Stücke aus einer Ablage ein, bis Strom oder Kühlflüssigkeit alle Ziele erreicht, mit begrenzter Zugzahl. Jedes Rätsel wird zufällig neu erzeugt. Ähnlich wie klassische Rohr- und Netzwerk-Puzzles.">
+<meta name="claude:search" content="Spielbarer Prototyp für ein Leitungs-Rätsel mit zwei Varianten: ein großes Sechseck-Raster als Kern-Herausforderung und ein kleines Quadrat-Raster als verschlüsselter Cache oder Türöffner. Man dreht Kacheln und füllt Lücken (Factory 10 mit Ablage und gekoppelten Zahnrad-Ketten, Solaris mit Samen, die zur Saft-Seite wachsen), bis Strom oder Kühlflüssigkeit alle Ziele erreicht, mit begrenzter Zugzahl. Jedes Rätsel wird zufällig neu erzeugt. Ähnlich wie klassische Rohr- und Netzwerk-Puzzles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -50,6 +50,14 @@ svg#sv{display:block;width:100%;height:auto;max-height:68vh;touch-action:manipul
 .srcdot{fill:var(--flow);stroke:var(--flow2);stroke-width:3}
 .rcv{fill:var(--bd);stroke:var(--pipe);stroke-width:4}
 .on .rcv{fill:var(--flow);stroke:var(--flow2)}
+.gear{fill:none;stroke-width:5;stroke-dasharray:3 3}
+.cog{stroke-width:4;stroke-dasharray:3 2.6;fill:var(--bd)}
+.cell.seed .tl{fill:none;stroke:var(--flow);stroke-dasharray:5 5;opacity:.7}
+.seedk{fill:#c9a36a;stroke:#6b4a22;stroke-width:2}
+.badge .core{stroke:var(--flow);opacity:.55}.badge .cas,.badge .fl{display:none}.badge .hub{fill:var(--flow);opacity:.55;stroke:none}
+.cell.grown{cursor:default}.cell.grown .tl{fill:var(--tl);stroke:var(--flow);stroke-opacity:.5}
+.new .gr{animation:sprout .4s ease-out}
+@keyframes sprout{from{transform:scale(.2);opacity:.2}to{transform:scale(1);opacity:1}}
 .lbl{fill:#eef1f7;font:700 12px "Chakra Petch",sans-serif;text-anchor:middle;pointer-events:none}
 .tray{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 6px 2px}
 .tray b{font-family:"Chakra Petch",sans-serif;font-size:14px;color:#c8d0e0;margin-right:4px}
@@ -78,7 +86,7 @@ aside{display:grid;gap:16px}
 .note{font-size:13px;color:var(--mut);margin:0}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.rot,.bar i{transition:none}.on .fl{animation:none}}
+@media(prefers-reduced-motion:reduce){.rot,.bar i{transition:none}.on .fl,.new .gr{animation:none}}
 </style>
 </head>
 <body class="sol">
@@ -164,7 +172,7 @@ function makeGrid(type, size) {
   return { type, n: 6, step: 60, cells, size, ed: s * S3 / 2, t: s - 2, ang: [0, 60, 120, 180, 240, 300], nb: (c, d) => cells.get((c.q + D[d][0]) + ',' + (c.r + D[d][1])) };
 }
 
-function generate(mode, size, seed) {
+function generate(mode, size, seed, fac) {
   const n = mode === 'hex' ? 6 : 4;
   for (let tries = 0; tries < 60; tries++) {
     const R = rng(seed * 7919 + tries), g = makeGrid(mode, size), cl = [...g.cells.values()];
@@ -206,6 +214,9 @@ function generate(mode, size, seed) {
         }
       }
     }
+    // Richtung zur Quelle (für Samen: der Stamm zeigt dorthin)
+    { const q = [src]; src.par = -1; const seen = new Set([src]);
+      while (q.length) { const c = q.shift(); for (let d = 0; d < n; d++) if (c.sol >> d & 1) { const b = g.nb(c, d); if (b && !seen.has(b)) { seen.add(b); b.par = (d + n / 2) % n; q.push(b); } } } }
     for (const c of cl) {
       if (c.kind === 'empty' && inT.has(c)) c.kind = 'pipe';
       if (c.kind === 'pipe' || c.kind === 'tgt') c.base = c.sol;
@@ -223,17 +234,60 @@ function generate(mode, size, seed) {
     let min = 0;
     for (const c of cand) {
       c.kind = 'slot'; c.base = null;
+      if (fac === 'sol') { c.seed = true; continue; } // Solaris: Samen statt Ablage, wachsen von selbst
       const pb = rotM(c.sol, Math.floor(R() * n), n);
       tray.push({ base: pb }); min += 1 + minRot(pb, c.sol, n);
     }
-    const dm = R() < .5 ? (1 | 1 << (1 + Math.floor(R() * (n / 2)))) : (1 | 2 | 1 << (2 + Math.floor(R() * (n - 3))));
-    tray.push({ base: dm });
-    tray.sort(() => R() - .5);
+    if (fac !== 'sol') {
+      const dm = R() < .5 ? (1 | 1 << (1 + Math.floor(R() * (n / 2)))) : (1 | 2 | 1 << (2 + Math.floor(R() * (n - 3))));
+      tray.push({ base: dm });
+      tray.sort(() => R() - .5);
+    }
     // verdrehen
     for (const c of cl) if (c.kind === 'pipe' || c.kind === 'tgt' || c.kind === 'decoy') c.rot = Math.floor(R() * n);
-    for (const c of cl) if (c.kind === 'pipe' || c.kind === 'tgt') min += minRot(rotM(c.base, c.rot, n), c.sol, n);
+    // Factory 10: Zahnrad-Ketten (2–3 benachbarte Kacheln; Tippen dreht die Kachel und ihre direkten Partner)
+    const chains = [];
+    if (fac === 'f10') {
+      const K = mode === 'sq' ? (size >= 6 ? 3 : 2) : (size >= 4 ? 4 : size === 3 ? 3 : 2);
+      const ok = c => c && (c.kind === 'pipe' || c.kind === 'tgt') && !c.links;
+      const pool = cl.filter(ok).sort(() => R() - .5);
+      for (const st0 of pool) {
+        if (chains.length >= K) break;
+        if (!ok(st0)) continue;
+        const ch = [st0], L = 2 + (R() < .5 ? 1 : 0);
+        while (ch.length < L) {
+          const last = ch[ch.length - 1], opts = [];
+          for (let d = 0; d < n; d++) { const b = g.nb(last, d); if (ok(b) && !ch.includes(b)) opts.push(b); }
+          if (!opts.length) break;
+          ch.push(opts[Math.floor(R() * opts.length)]);
+        }
+        if (ch.length < 2) continue;
+        ch.forEach(c => c.links = []);
+        for (let i = 0; i + 1 < ch.length; i++) { ch[i].links.push(ch[i + 1]); ch[i + 1].links.push(ch[i]); }
+        ch.forEach(c => c.chain = chains.length);
+        // aus dem gelösten Zustand mit Kettenzügen verdrehen, damit es lösbar bleibt
+        ch.forEach(c => c.rot = 0);
+        for (const c of ch) { const t = Math.floor(R() * n); c.rot += t; c.links.forEach(o => o.rot += t); }
+        chains.push(ch);
+      }
+    }
+    for (const c of cl) if ((c.kind === 'pipe' || c.kind === 'tgt') && !c.links) min += minRot(rotM(c.base, c.rot, n), c.sol, n);
+    for (const ch of chains) {
+      // kleinste Zugzahl je Kette durch Ausprobieren (höchstens 6^3 Fälle)
+      let best = 99; const m = ch.length, t = new Array(m).fill(0);
+      const rec = i => {
+        if (i === m) {
+          const sum = t.reduce((a, b) => a + b, 0); if (sum >= best) return;
+          if (ch.every((c, k) => rotM(c.base, c.rot + t[k] + c.links.reduce((a, o) => a + t[ch.indexOf(o)], 0), n) === c.sol)) best = sum;
+          return;
+        }
+        for (let v = 0; v < n; v++) { t[i] = v; rec(i + 1); }
+      };
+      rec(0); min += best;
+    }
+    if (min === 0) continue;
     const slack = CFG[mode].slack;
-    return { g, src, tg, tray, min, limit: min + slack };
+    return { g, src, tg, tray, min, limit: min + slack, chains, seeds: cand.length };
   }
   return null;
 }
@@ -257,6 +311,7 @@ function power() {
 }
 
 const f = v => Math.round(v * 10) / 10;
+const CHAIN = ['#ff8a3d', '#4fd1ff', '#ff5fa2', '#c7f25a'];
 function tile(g, t, cls) {
   if (g.type === 'sq') return `<rect class="${cls}" x="${-t}" y="${-t}" width="${2 * t}" height="${2 * t}" rx="6"/>`;
   const p = []; for (let i = 0; i < 6; i++) { const a = (60 * i - 30) * Math.PI / 180; p.push(f(Math.cos(a) * t) + ',' + f(Math.sin(a) * t)); }
@@ -280,28 +335,71 @@ function cellSvg(c) {
   let inner = '', cls = c.kind;
   if (c.kind === 'block') inner = tile(g, t, 'tl') + `<path class="ht" d="M${-t * .35},${-t * .35}L${t * .35},${t * .35}M${t * .35},${-t * .35}L${-t * .35},${t * .35}"/>`;
   else if (c.kind === 'src') inner = tile(g, t, 'tl') + pipes(g, c.sol) + `<circle class="srcdot" r="${f(t * .42)}"/>`;
+  else if (c.seed && c.base == null) {
+    // Samen: Form klein als Hinweis, Stamm zeigt nach unten
+    cls = 'seed';
+    const down = g.type === 'sq' ? 2 : 2;
+    inner = tile(g, t - 2, 'tl') + `<g class="badge" transform="translate(0 ${f(-t * .12)}) scale(.42)">${pipes(g, rotM(c.sol, down - c.par, g.n))}</g><ellipse class="seedk" cx="0" cy="${f(t * .5)}" rx="9" ry="6"/>`;
+  }
   else if (c.kind === 'slot' && c.base == null) { cls += ' open' + (st.sel != null ? ' target' : ''); inner = tile(g, t - 2, 'tl') + `<path class="plus" d="M-9,0H9M0,-9V9"/>`; }
   else {
-    if (c.kind === 'slot') cls += ' fill';
-    inner = tile(g, t, 'tl') + `<g class="rot" style="transform:rotate(${c.rot * g.step}deg)">${pipes(g, c.base)}</g>`;
+    if (c.seed) { cls = 'grown' + (c.fresh ? ' new' : ''); c.fresh = false; }
+    else if (c.kind === 'slot') cls += ' fill';
+    const col = c.links ? CHAIN[c.chain % CHAIN.length] : '';
+    inner = tile(g, t, 'tl') + `<g class="rot" style="transform:rotate(${c.rot * g.step}deg)"><g class="gr">${pipes(g, c.base)}${c.links ? `<circle class="gear" r="${f(t * .62)}" stroke="${col}"/>` : ''}</g></g>`;
     if (c.kind === 'tgt') inner += `<circle class="rcv" r="${f(t * .36)}"/>`;
   }
   return `<g class="cell ${cls}" data-k="${c.key}" transform="translate(${f(c.cx)} ${f(c.cy)})">${inner}</g>`;
 }
 
+function cogs() {
+  // kleines Zahnrad auf der gemeinsamen Kante zweier gekoppelter Kacheln
+  let s = '';
+  for (const ch of st.p.chains || []) for (let i = 0; i + 1 < ch.length; i++) {
+    const a = ch[i], b = ch[i + 1], col = CHAIN[a.chain % CHAIN.length];
+    s += `<circle class="cog" cx="${f((a.cx + b.cx) / 2)}" cy="${f((a.cy + b.cy) / 2)}" r="8" stroke="${col}" pointer-events="none"/>`;
+  }
+  return s;
+}
+function renderSvg() {
+  const { g } = st.p, cl = [...g.cells.values()], src = st.p.src;
+  $('#sv').innerHTML = cl.map(cellSvg).join('') + cogs() + (g.type === 'hex' ? `<text class="lbl" x="${f(src.cx)}" y="${f(src.cy + g.t + 14)}">${NAMES[st.fac].src}</text>` : '');
+}
+// Solaris: Samen wachsen, sobald eine versorgte Leitung in sie zeigt; verliert der Stamm den Saft, welken sie
+function grow() {
+  if (st.fac !== 'sol') return false;
+  const g = st.p.g, n = g.n; let changed = false;
+  for (let it = 0; it < 30; it++) {
+    let ch = false; const on = power();
+    for (const c of g.cells.values()) if (c.seed) {
+      if (c.base != null) {
+        const b = g.nb(c, c.from);
+        if (!(b && on.has(b) && (cur(b) >> ((c.from + n / 2) % n) & 1))) { c.base = null; ch = true; }
+      } else {
+        for (let d = 0; d < n; d++) {
+          const b = g.nb(c, d);
+          if (b && on.has(b) && (cur(b) >> ((d + n / 2) % n) & 1)) { c.base = rotM(c.sol, d - c.par, n); c.rot = 0; c.from = d; c.fresh = true; ch = true; break; }
+        }
+      }
+    }
+    if (!ch) break; changed = true;
+  }
+  return changed;
+}
 function draw() {
   const { g } = st.p, cl = [...g.cells.values()], t = g.t + 4;
   const xs = cl.map(c => c.cx), ys = cl.map(c => c.cy);
   const x0 = Math.min(...xs) - t, y0 = Math.min(...ys) - t, x1 = Math.max(...xs) + t, y1 = Math.max(...ys) + t + 18;
   const sv = $('#sv');
   sv.setAttribute('viewBox', `${f(x0)} ${f(y0)} ${f(x1 - x0)} ${f(y1 - y0)}`);
-  const src = st.p.src;
-  sv.innerHTML = cl.map(cellSvg).join('') + (g.type === 'hex' ? `<text class="lbl" x="${f(src.cx)}" y="${f(src.cy + g.t + 14)}">${NAMES[st.fac].src}</text>` : '');
+  grow();
+  renderSvg();
   drawTray();
   update();
 }
 function drawTray() {
   const g = st.p.g, tr = st.p.tray, box = $('#tray');
+  box.hidden = st.fac === 'sol';
   const vb = g.type === 'sq' ? '-34 -34 68 68' : '-36 -36 72 72';
   box.innerHTML = `<b>Ablage</b>` + (tr.length ? tr.map((p, i) => `<button data-i="${i}" aria-pressed="${st.sel === i}" aria-label="Stück ${i + 1}"><svg viewBox="${vb}"><g class="cell">${tile(g, g.t, 'tl')}${pipes(g, p.base)}</g></svg></button>`).join('') : '<em>leer</em>');
 }
@@ -341,14 +439,17 @@ function finish(res) {
 
 function newPuzzle(seed) {
   st.seed = seed ?? Math.floor(Math.random() * 90000) + 10000;
-  st.p = generate(st.mode, st.size[st.mode], st.seed);
+  st.p = generate(st.mode, st.size[st.mode], st.seed, st.fac);
   st.moves = 0; st.sel = null; st.over = null;
   $('#over').classList.remove('show');
   const N = NAMES[st.fac];
   if (st.mode === 'hex') { $('#bTitle').textContent = 'Baumkrone · Kern-Herausforderung'; $('#bSub').textContent = `${N.src} → alle ${N.tgt} mit ${N.med} versorgen`; }
   else { $('#bTitle').textContent = st.kind === 'cache' ? 'Verschlüsselter Cache' : 'Türöffner'; $('#bSub').textContent = `${N.src} → ${st.kind === 'cache' ? 'alle Schlösser' : 'alle Riegel'} (${N.med})`; }
   const P = st.p, C = CFG[st.mode];
-  $('#params').textContent = `Platzhalter: Raster ${st.mode === 'hex' ? 'Radius ' + st.size.hex + ' (' + P.g.cells.size + ' Felder)' : st.size.sq + ' × ' + st.size.sq}, ${P.tg.length} Ziele, ${P.tray.length - 1 === 1 ? '1 fehlendes Stück' : (P.tray.length - 1) + ' fehlende Stücke'} + 1 Köder.`;
+  $('#params').textContent = `Platzhalter: Raster ${st.mode === 'hex' ? 'Radius ' + st.size.hex + ' (' + P.g.cells.size + ' Felder)' : st.size.sq + ' × ' + st.size.sq}, ${P.tg.length} Ziele, ${st.fac === 'sol' ? P.seeds + (P.seeds === 1 ? ' Samen' : ' Samen') : (P.tray.length - 1 === 1 ? '1 fehlendes Stück' : (P.tray.length - 1) + ' fehlende Stücke') + ' + 1 Köder, ' + P.chains.length + ' Zahnrad-Ketten'}.`;
+  $('#hint').textContent = st.fac === 'sol'
+    ? 'Tippen dreht eine Kachel im Uhrzeigersinn (1 Zug). Samen wachsen von selbst, sobald eine versorgte Leitung in sie zeigt; ihr Stamm zeigt dabei zur Saft-Seite. Verliert der Stamm den Saft, welkt der Trieb wieder.'
+    : 'Tippen dreht eine Kachel im Uhrzeigersinn (1 Zug). Farbig umrandete Kacheln hängen an einer Zahnrad-Kette: Ihre direkten Nachbarn in der Kette drehen mit. Stück aus der Ablage wählen, dann eine Lücke antippen (1 Zug).';
   $('#minNote').textContent = `Ohne Zugbegrenzung. Kürzeste Lösung etwa ${P.min} Züge (Balken = Züge im Vergleich dazu).`;
   draw();
 }
@@ -377,9 +478,14 @@ $('#sv').addEventListener('click', e => {
     c.base = p.base; c.rot = 0; st.sel = null; st.moves++;
     draw(); return;
   }
-  if (c.kind === 'pipe' || c.kind === 'tgt' || c.kind === 'decoy' || (c.kind === 'slot' && c.base != null)) {
-    c.rot++; st.moves++;
-    el.querySelector('.rot').style.transform = `rotate(${c.rot * g.step}deg)`;
+  if (c.kind === 'pipe' || c.kind === 'tgt' || c.kind === 'decoy' || (c.kind === 'slot' && c.base != null && !c.seed)) {
+    st.moves++;
+    for (const o of [c, ...(c.links || [])]) {
+      o.rot++;
+      const r = document.querySelector(`#sv .cell[data-k="${o.key}"] .rot`);
+      if (r) r.style.transform = `rotate(${o.rot * g.step}deg)`;
+    }
+    if (grow()) renderSvg();
     update();
   }
 });
@@ -405,9 +511,10 @@ $('#reroll').addEventListener('click', () => newPuzzle());
 const RULES = [
   'Sechseck = schwere Kern-Herausforderung (Exploration, vereinzelt Story). Quadrat = leicht, zwischendurch als verschlüsselter Cache oder Türöffner.',
   'Jedes Rätsel wird je Durchgang neu erzeugt und ist immer lösbar.',
-  'Kacheln drehen und fehlende Stücke aus der Ablage einsetzen; ein Köder-Stück passt nirgends sinnvoll.',
+  'Kacheln drehen und Lücken füllen.',
+  'Factory 10 (Strom): fehlende Stücke aus der Ablage einsetzen, ein Köder-Stück liegt dabei. Twist Zahnrad-Ketten: gekoppelte Kacheln drehen ihre Nachbarn in der Kette mit.',
+  'Solaris (Kühlflüssigkeit): keine Ablage. Twist Samen: Lücken sind Samen, die wachsen, sobald Saft sie erreicht; der Stamm zeigt zur Saft-Seite. Kommt der Saft von der falschen Seite, wächst der Trieb schief.',
   'Im Spiel geplant: maximale Zugzahl (Kern: Scheitern kostet Naniten, sofort neues Rätsel; Quadrat: für den Durchgang zu). In diesem Prototyp abgeschaltet.',
-  'Medium je Fraktion, nur Optik: Solaris Kühlflüssigkeit, Factory 10 Strom.',
 ];
 $('#rules').innerHTML = RULES.map(r => `<li>${r}</li>`).join('');
 

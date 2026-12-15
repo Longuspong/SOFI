@@ -630,3 +630,5 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | **Drehen + fehlende Stücke** in einem Rätsel | Nutzerwahl |
 | **Maximale Zugzahl** als Druck. Kern: Scheitern kostet Naniten, sofort neues Rätsel. Quadrat: keine Strafe, kein zweiter Versuch, Cache/Tür bleibt für den Durchgang zu | Nutzer |
 | Medium je Fraktion (Solaris Kühlflüssigkeit, F10 Strom), nur Optik; reines Rätsel ohne Kampf; 2D-Overlay | Nutzerwahl (Overlay war Empfehlung Claude: Lesbarkeit im Hochformat) |
+| **Twist je Fraktion:** Factory 10 = Zahnrad-Ketten, Solaris = Samen wachsen nach (statt Ablage) | Nutzer wünschte einen spielerischen Unterschied je Fraktion; aus je drei Vorschlägen gewählt (verworfen: Kurzschluss, Schaltkreise / Lebende Triebe, Verwurzeln). Zahnrad-Ketten werden aus dem gelösten Zustand mit Kettenzügen verdreht, damit jedes Rätsel lösbar bleibt |
+| Prototyp **ohne Zugbegrenzung** (Nutzer: „sonst krieg ich nicht raus, wie das gemeint ist“); Zugzahl bleibt für das Spiel geplant | Prototyp `docs/prototypen/leitungsraetsel.html` |

@@ -87,7 +87,10 @@ Basis / Hangar ◄── Loot, Ressourcen ◄── Terrain erkunden (prozedural
     - **Zwei Stufen:** **Sechseck-Rätsel** (größer, schwerer) nur als **Kern-Herausforderung in Explorations-Arealen** (z. B. Baumkrone der Lichtung) und vereinzelt in **Story-Missionen**. **Quadrat-Rätsel** (kleiner, einfacher, häufiger) zwischendurch als **verschlüsselter Cache** oder **Türöffner** (Zugang zu einem Ort mit Ressourcen).
     - **Prozedural:** jedes Rätsel wird je Durchgang neu erzeugt (Seed), immer lösbar; bestimmte Bausteine können fest eingebaut werden (z. B. Pflichtstücke, Sperrfelder).
     - **Mechanik:** **Kacheln drehen und fehlende Stücke einsetzen** (beides im selben Rätsel).
-    - **Medium je Fraktion (nur Optik):** Solaris-Areale Kühlflüssigkeit/Saft, Factory-10-Areale Strom.
+    - **Medium je Fraktion:** Solaris-Areale Kühlflüssigkeit/Saft, Factory-10-Areale Strom.
+    - **Twist je Fraktion [FEST: Prinzip, 15.12.2026, Nutzer; im Prototyp `docs/prototypen/leitungsraetsel.html`]:**
+      - **Factory 10 – Zahnrad-Ketten:** 2–3 benachbarte Kacheln sind per Zahnrad gekoppelt (farbiger Ring, kleines Zahnrad auf der gemeinsamen Kante). Dreht man eine, drehen ihre direkten Nachbarn in der Kette mit. Fehlende Stücke kommen aus der Ablage (mit einem Köder).
+      - **Solaris – Samen wachsen nach:** keine Ablage. Lücken sind Samen (Form als kleiner Hinweis). Sobald eine versorgte Leitung in einen Samen zeigt, wächst das Stück; sein Stamm zeigt zu dieser Saft-Seite. Kommt der Saft von der falschen Seite, wächst es schief; verliert der Stamm den Saft, welkt es und kann neu wachsen. Gewachsene Stücke lassen sich nicht drehen.
     - **Druck:** **maximale Zugzahl**. Kern (Sechseck): Scheitern **kostet Naniten**, danach **sofort ein neu erzeugtes Rätsel** (beliebig oft, solange Naniten da sind). Zwischendurch (Quadrat): keine Strafe, aber **kein zweiter Versuch** – Cache bzw. Tür bleibt für diesen Durchgang zu (erst ein neuer Durchgang des Areals bringt ein neues Rätsel).
     - **Reines Rätsel**, kein Kampf dabei. **Darstellung:** **2D-Overlay** über der Szene (Hochformat, Fluss leuchtet durch die Leitungen). Belohnung am Kern: Energiekern wie bei den anderen Kern-Herausforderungen.
     - **[OFFEN]:** Rastergrößen, Zugzahl, Naniten-Kosten (PH bei der Umsetzung), Inhalt der verschlüsselten Caches.
