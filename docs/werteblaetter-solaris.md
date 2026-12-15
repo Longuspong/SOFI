@@ -25,7 +25,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - **Sonne, Pflanzen, Kollektoren:** runde und gewachsene Formen, Blattflächen als flache Platten, Kollektorscheiben. Weniger Kanten als Factory 10.
 - Waffen sind erkennbar **Energiegeräte** (Linsen, Spulen, Emitter) oder **Ranken/Wurzeln**; die Waffe ist auch hier ein eigenes Modul am Anbaupunkt.
 - Leuchtende Teile nur als Farbflächen (Emission), nicht als Geometrie.
-- Bauweise im Modell: facettierte Drehkörper (Eiform, Kuppel, Ring) und Blattplatten; Akzent `faction-solaris` an Blättern, Kopfkamm, Scheibenrand und Waffe. Referenz ist Zenith (unten).
+- Bauweise im Modell: facettierte Drehkörper (Eiform, Kuppel, Ring) und Blattplatten; Akzent `faction-solaris` an Blättern, Kopfkamm, Scheibenrand und Waffe. Referenz war das alte Zenith-Modell; seit 15.12.2026 haben Chlora und Zenith eigene Modelle nach Konzeptbildern des Nutzers (feste Farben Creme, Gold, Blattgrün, Graphit).
 
 ## Übersicht
 
@@ -106,7 +106,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 **Typ Heliostat**
 - Passive *Aufheizen:* je Sekunde ununterbrochen auf demselben Ziel +5 % Schaden (max. +40 % nach 8 s); verfällt bei Zielwechsel.
 - Verhalten: Zielwahl Ziel mit der meisten max. Integrität; wechselt nur bei Neubewertung.
-- Körper: humanoid, aufrecht. Typ-Aufbau: Spiegel-/Kollektorscheibe hinter dem Kopf (glüht mit dem Aufheizen). Anbaupunkt: **beide Hände** (Zweihandmodul).
+- Körper **[FEST, 15.12.2026, Nutzer: Konzeptbild]:** kein Humanoid, **Laufgeschütz**: Topf-Rumpf auf vier kurzen, kräftigen Spinnenbeinen, Blätter wachsen aus dem Topf, ein Gelenkhals trägt die **Sonnenscheibe**. Die Scheibe ist die Waffe (Linse in der Mitte, zielt). (Bisher: humanoid, Kollektorscheibe hinter dem Kopf, Zweihand-Linsenkanone.)
 
 **Battleframes – alter Stand, verworfen** (DPS)
 
@@ -124,7 +124,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - Modul: Linsenkanone mit großer Sammellinse vorn.
 - **ARC-Passive „Glutkern“ [FEST, 9.12.2026, Nutzer]:** Solange Zenith **voll aufgeheizt** ist (+40 %), legen seine Treffer **doppelte Feuer-Belastung** an (Synergie mit Flare).
 - **Verworfene Waffe „Brennglas“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** langsamer, schwerer Normalangriff; das Aufheizen bleibt beim **Zielwechsel erhalten**, bis es entladen wird. Fähigkeit **Sonnenschlag:** verbraucht das ganze Aufheizen für einen schweren Strahl (z. B. bis ca. ×3 bei +40 %) auf das Ziel mit der **wenigsten Integrität** in Reichweite; danach Aufheizen 0. Lädt am Tank auf, entlädt auf die Backline; mit Glutkern meist sofort Burnout.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Zenith“) – Kollektorscheibe mit 8 Spiegelblättern, je 5 % Aufheizen glüht ein Blatt mehr (hell → Gelb → Feuerrot), Spulen, Linse und Brustkern glühen mit; Timepuls als 10 Bogensegmente auf dem Scheibenrand; Brennpunkt bündelt die Blätter und feuert 3 s einen dicken Strahl. Beide Arme greifen per IK an die Kanone.
+- Modell im Spiel **[FEST, 15.12.2026]:** „Laufgeschütz“ (`src/render/arcs/defs/zenith.js`) – Sonnenscheibe mit Goldrand und **8 sechseckigen Glühblättern**, je 5 % Aufheizen glüht ein Blatt mehr (kalt Gold → hell → Gelb → Feuerrot), die Linse glüht mit; Timepuls als 10 Segmente auf dem Goldrand; Brennpunkt bündelt die Blätter nach vorn, Zenith stemmt sich in den Boden und feuert 3 s einen dicken Strahl aus der Linse. Erkennungsteil Kampfstufe: Scheibe ×1,2. Farben: Creme, Gold, Blattgrün, Graphit. (Bisher: humanoides Referenzmodell aus dem Designsystem, Seite „Zenith“.)
 
 **Stärke:** Frontliner und lange Duelle; Feuer liefert Status für Flare. **Schwäche:** erzwungener Zielwechsel (Provokation, Bastion, sterbende Ziele); Rüstung wirkt bei Energie nur über die Matrix.
 
@@ -165,7 +165,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 **Typ Sustainer [FEST, 9.12.2026]** (früher Medic; die periodische Reparatur alle 4 s entfällt)
 - Passive **Feldversorgung** (game-design 6): Angriffe können statt Gegnern Verbündete um die Hälfte des Rohschadens reparieren. Ihre Waffen sind **kinetisch** → Heilschüsse geben **Leben** (10.12.2026).
 - Verhalten: bleibt hinter der Frontlinie, in Reichweite der meisten Verbündeten.
-- Körper: humanoid, kompakt. Typ-Aufbau: Blattfächer am Rücken. Anbaupunkt: **rechte Hand** (Einhandmodul).
+- Körper **[FEST, 15.12.2026, Nutzer: Konzeptbild]:** kleiner, knubbeliger Läufer mit großem **Kugelkopf** (ein gelb leuchtendes Auge), riesigem **Blattfächer** hinter dem Kopf (Erkennungszeichen, darf nicht wegfallen), kurzen runden Beinen. Waffe: **Samenkanone im rechten Unterarm** (goldene Blütenmündung). (Bisher: humanoid, kompakt, Pistole in der rechten Hand.)
 
 **Battleframes – alter Stand, verworfen** (Support, wie Trombus)
 
@@ -188,7 +188,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - kinetisch · Reichweite 2
 - Fähigkeit **Aufplatzen:** eine Samenkapsel schlägt ein und platzt; **Burst-Heilung in der Fläche**, sofort; insgesamt **etwas weniger** als die Regeneration (relativ).
 
-- Referenzmodell **[FEST, Look abgenommen; Waffe veraltet]:** im Designsystem (Seite „Chlora“) – kompakt, Blattfächer am Rücken; die Photonenpistole muss durch Samenschleuder bzw. Kapselwerfer ersetzt werden.
+- Modell im Spiel **[FEST, 15.12.2026]:** „Fächerkopf“ (`src/render/arcs/defs/chlora.js`) – sieben große Blätter, grün mit gelbem Rand und leuchtenden Adern (atmen), öffnen sich bei Photosynthese; Brust mit goldener Blüte und Leuchtkern; Samenkanone schießt leuchtende Samen (steht für Samenschleuder und Kapselwerfer), Puls als 5 Leuchten am Mündungsring; linke Hand Klaue mit Goldspitzen. Erkennungsteile Kampfstufe: Fächer ×1,25, Kopf ×1,15. (Bisher: Referenzmodell aus dem Designsystem mit Photonenpistole.)
 
 **Stärke:** lange Kämpfe, verteilter Schaden, Gruppen. **Schwäche:** Burst, Reparaturblockade, Flächenschaden (steht mit Reichweite 2 näher an der Front).
 
@@ -234,7 +234,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - Idee: Distel/Schmarotzerpflanze. Kontert **Schilde** (Trombus, Solaris allgemein). Fangbar in den Solaris-Arealen.
 - **Grundwerte [11.12.2026, Platzhalter, Nutzer abgenommen]:** Integrität 1550 (50 % Schild → 775 Leben / 775 Schild), Rüstung 15, Recovery 150, Tempo 115, Power ×1,00.
 - **Verhalten [FEST, 11.12.2026]:** hintere Reihe (Reichweite 3). Befall zielt bevorzugt auf den Gegner mit dem **meisten Schild** (Gegenstück zu Saboto, der auf Reparatur zielt).
-- **Modell [ENTWURF, 11.12.2026]:** Distel-Bot mit stacheligem Kopf und Sporensäcken auf dem Rücken, chlorophyllgrün mit **violetten Distelblüten** als Blumenakzent (Fraktionsmaterial Solaris).
+- **Modell [FEST, 15.12.2026, Nutzer]:** „Distelkugel“ (`src/render/arcs/defs/distolio.js`) – kein Humanoid: eine stachelige grüne Kugel rollt über den Boden, obendrauf fest der **violette Distelschopf** mit Hüllblättern und drei Sporensäcken (glühen mit dem Attackpuls und beim Schuss). Der Saugdorn schießt aus dem Schopf; Befall wie bisher. Erkennungsteil Kampfstufe: Schopf ×1,15. (Bisher: Distel-Bot mit stacheligem Kopf, Entwurf 11.12.2026, Modell 14.12.2026.)
 
 **Signaturwaffe „Saugdorn“** – Energie · Reichweite 3 · **Attackpuls 5**
 - Fähigkeit **Befall:** Einzelziel, **EMP** (Schild aus, keine Schildgabe).

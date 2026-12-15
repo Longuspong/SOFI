@@ -67,7 +67,9 @@ export class ArcRig {
     this.scene = o.scene;
     this.root = new THREE.Group(); // Ort der Einheit (dreht nicht)
     this.world = new THREE.Group(); // Teile in Weltkoordinaten (Kolben, freie Effekte)
-    this.Z = buildArcModel(def, frameKey, o.lod ?? 1);
+    this.Z = buildArcModel(def, frameKey, o.lod ?? 1, { slim: !!o.slim });
+    // Erkennungsteil der Kampfstufe (14.12.2026, Nutzer): ein vorhandenes Teil vergrößert (def.slim.scale: Segment → Faktor)
+    if (o.slim) for (const [k, v] of Object.entries(def.slim?.scale ?? {})) { const ob = this.Z.S[k]?.obj; if (ob) Array.isArray(v) ? ob.scale.set(...v) : ob.scale.setScalar(v); }
     // Spiel: Darstellungsgröße im Kampf (o.scale). Modell, Bodenring und Zusatzobjekte hängen an body.
     this.k = o.scale ?? 1;
     this.body = new THREE.Group(); this.body.scale.setScalar(this.k); this.root.add(this.body);
@@ -128,6 +130,13 @@ export class ArcRig {
     // Spiel (Review B3): Teile je Material zusammenfassen, Bewegung über Segment-Matrizen im Shader. o.skin === false = alte Darstellung (Vergleich)
     this.skin = o.skin === false ? null : new RigSkin([this.Z.model, this.Z.pistonGroup], this.world);
     this.skin?.sync([this.root, this.world]);
+    // Spiel (14.12.2026): schlanke Kampfstufe – Körper und Leuchten zusätzlich auf Ebene 1, daraus zeichnet die Arena den Umriss
+    //   (ohne Bodenring, Schatten, Umriss-/Linien-Meshes und durchscheinende Effekte)
+    if (o.slim) for (const r of [this.body, this.world]) r.traverse(m => {
+      if (!m.isMesh || m === this.ring || m.renderOrder < 1 || m.renderOrder === 1 || m.renderOrder >= 3) return;
+      if (m.material === shadowMat || m.material === outlineMat || m.material.transparent || m.geometry.getAttribute('pB')) return;
+      m.layers.enable(1);
+    });
   }
 
   attach(scene) { scene.add(this.root, this.world); }

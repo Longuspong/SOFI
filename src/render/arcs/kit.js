@@ -45,9 +45,23 @@ let MAT_HULL = null, MAT_CODE = 0;
 /* Mutterschiffe: mehrere Werkstoffe in einem Modell (Farbe → Code). null = aus. */
 let MAT_MAP = null;
 export const setMaterialMap = (map) => { MAT_MAP = map; };
+/* Schlanke Kampfstufe (14.12.2026, Nutzer): Bauteile unter SLIM_MIN (Feld, Modellmaß) fallen weg,
+   keine Umrisse je Teil und keine Plattenlinien. Den Umriss um den ganzen ARC zeichnet die Arena (silhouette.ts). */
+let SLIM = false;
+export const SLIM_MIN = 0.09;
+const _v = new THREE.Vector3();
+function tooSmall(shape, m) {
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+  for (const p of shape.polys) for (const v of p.pts) {
+    _v.copy(v).applyMatrix4(m);
+    if (_v.x < x0) x0 = _v.x; if (_v.x > x1) x1 = _v.x; if (_v.y < y0) y0 = _v.y; if (_v.y > y1) y1 = _v.y; if (_v.z < z0) z0 = _v.z; if (_v.z > z1) z1 = _v.z;
+  }
+  return Math.max(x1 - x0, y1 - y0, z1 - z0) < SLIM_MIN;
+}
 export class Soup {
   constructor() { this.P = []; this.N = []; this.O = []; this.C = []; this.E = []; this.Mt = []; this.L = []; this.tris = 0; this.lk = new Set(); }
   add(shape, m = new THREE.Matrix4()) {
+    if (SLIM && !this.keep && tooSmall(shape, m)) return this;
     const nm = new THREE.Matrix3().getNormalMatrix(m);
     const polys = shape.polys.map(p => ({ ...p, pts: p.pts.map(v => v.clone().applyMatrix4(m)), dir: p.dir ? p.dir.clone().applyMatrix3(nm).normalize() : null }));
     const all = polys.flatMap(p => p.pts), cen = all.reduce((a, v) => a.add(v), V(0, 0, 0)).multiplyScalar(1 / all.length);
@@ -297,8 +311,8 @@ export function finalize(soup, obj, opts = {}) {
   g.setAttribute('mat', new THREE.Float32BufferAttribute(soup.Mt, 1));
   const mat = opts.mat || TOON;
   const mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 2; obj.add(mesh);
-  const out = new THREE.Mesh(g, outlineMat); out.renderOrder = 1; obj.add(out);
-  if (soup.L.length) { const l = new THREE.Mesh(lineGeometry(soup.L), crease); l.frustumCulled = false; l.renderOrder = 3; obj.add(l); }
+  if (!SLIM) { const out = new THREE.Mesh(g, outlineMat); out.renderOrder = 1; obj.add(out); }
+  if (!SLIM && soup.L.length) { const l = new THREE.Mesh(lineGeometry(soup.L), crease); l.frustumCulled = false; l.renderOrder = 3; obj.add(l); }
   if (opts.shadow !== false) { const s = new THREE.Mesh(g, shadowMat); s.renderOrder = 0; s.frustumCulled = false; obj.add(s); }
   STATS.tris += soup.tris; STATS.parts++;
   return mesh;
@@ -564,7 +578,11 @@ export function solArm(ctx, sd, o) {
 }
 
 /* ---------- Bauen ---------- */
-export function buildArcModel(def, frameKey, lod) {
+export function buildArcModel(def, frameKey, lod, opts = {}) {
+  SLIM = !!opts.slim;
+  try { return buildArcModelInner(def, frameKey, lod); } finally { SLIM = false; }
+}
+function buildArcModelInner(def, frameKey, lod) {
   const V2 = !!def.v2;
   DETAIL = lod === 0; LOD1PLUS = V2; STATS = { tris: 0, parts: 0 };
   const F0 = FRAME_DEF[frameKey], A = FACTION[def.faction].accent, HV = HULL_V2[def.faction];
@@ -586,7 +604,7 @@ export function buildArcModel(def, frameKey, lod) {
     },
     anchor(s, name, p) { const a = new THREE.Object3D(); a.position.set(...p); s.obj.add(a); anchors[name] = a; return a; },
     glow(s, key, shape, m = new THREE.Matrix4()) {
-      const soup = new Soup(); soup.add(shape, m);
+      const soup = new Soup(); soup.keep = true; soup.add(shape, m);
       const o = new THREE.Group(); s.obj.add(o);
       const mat = new THREE.MeshBasicMaterial({ color: LED_OFF.clone() });
       finalize(soup, o, { mat, shadow: false }); (leds[key] ||= []).push({ mat, o }); return o;
@@ -610,6 +628,8 @@ export function buildArcModel(def, frameKey, lod) {
   // Waffenmodul am Anbaupunkt
   const Wp = WEAPONS[def.weapon];
   ctx.building = 'weapon'; Wp.build(ctx, mounts); ctx.building = null;
+  // Erkennungsteil der Kampfstufe (14.12.2026): eigene Zusatzteile, z. B. Trombus' großer Schirm
+  if (SLIM) def.slim?.build?.(ctx);
   for (const k in S) finalize(S[k].soup, S[k].obj);
   MAT_HULL = null; MAT_CODE = 0;
   const pistonGroup = new THREE.Group();

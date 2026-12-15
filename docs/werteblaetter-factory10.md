@@ -154,7 +154,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 **Typ Lancer**
 - Passive *Bündelung:* Trifft ein Angriff mehrere Gegner, ist jeder seiner Treffer um +10 % je weiterem getroffenen Gegner verstärkt (max. +40 %). Greift direkt in Linienangriff und Dauerschnitt.
 - Verhaltensmodifikator: sucht eine Position, aus der möglichst viele Gegner in einer Linie stehen.
-- Körper: humanoid, hoch und schmal. Typ-Aufbau: Kühlrippen am Rücken. Anbaupunkt: **Schulter** (Schultermodul).
+- Körper **[14.12.2026, Nutzer]:** **Schneidskorpion**: flacher Panzerleib auf sechs Beinen, der Schwanz biegt sich über den Rücken und trägt den Laserkopf (Lancer = Stachel). Kühlrippen auf den Schwanzgliedern glühen beim Feuern. Waffe eingebaut (kein Schultermodul). *Bisher: humanoid, hoch und schmal, Kühlrippen am Rücken, Laser auf der Schulter.*
 
 **Battleframes – alter Stand, verworfen** (DPS)
 
@@ -172,7 +172,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - **ARC-Passive „Aufschneiden“ [FEST, 9.12.2026, Nutzer; Werte Platzhalter]:** Jeder Tick seiner Fähigkeit legt einen Stapel **Korrosion** an (−5 Rüstung je Stapel, gilt für alle Angreifer; bei Rüstung 0 Gebrochen). Korrosion ist an keinen Typ gebunden. Macht die Energie-Ausnahme zum Türöffner für das kinetische Factory-10-Squad.
 - **Verworfene Waffe „Plasmabrenner“ [FEST, 9.12.2026]:** **Kegel** statt Linie, Reichweite begrenzt (ca. 3 Felder, Platzhalter), breiter; Fähigkeit **Brennfächer** (breiter, schwenkender Schnitt über den Kegel). Antwort auf verteilte Aufstellungen; steht näher an der Front.
 - Modul: Laserkopf auf der Schulter. Optik **[FEST, 6.12.2026]:** Normalangriff als **Energiekugel** (lädt 0,4 s an der Linse, fliegt dann schnell zum Ziel; keine Bodenlinie mehr). Dauerschnitt als **dicker Dauerstrahl in Orange** statt Rot.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Hysterio“) – hoch und schmal, Kühlrippen am Rücken, Schneidlaser als Schultermodul; Dauerschnitt als Dauerstrahl. *(6.12.2026: Bodenlinie und dünner Normalstrahl ersetzt durch Energiekugel, siehe Modul.)*
+- *Altes* Referenzmodell (bis 14.12.2026, ersetzt durch den Schneidskorpion): im Designsystem (Seite „Hysterio“) – hoch und schmal, Kühlrippen am Rücken, Schneidlaser als Schultermodul; Dauerschnitt als Dauerstrahl. *(6.12.2026: Bodenlinie und dünner Normalstrahl ersetzt durch Energiekugel, siehe Modul.)*
 
 **Stärke:** Gruppen und Linien; Burnout blockiert die Schild-Regeneration. **Schwäche:** verteilte Aufstellungen, runde Arenen, Dives.
 
@@ -246,7 +246,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - Idee: Saboteur aus der Fabrik. Kontert **Reparatur** (Leben). Fangbar im Exploration-Areal Absturzstelle.
 - **Grundwerte [11.12.2026, Platzhalter, Nutzer abgenommen]:** Integrität 1600 (30 % Schild → 1120 Leben / 480 Schild), Rüstung 25, Recovery 90, Tempo 110, Power ×1,00.
 - **Verhalten [FEST, 11.12.2026]:** hintere Reihe (Reichweite 3). Lockout zielt bevorzugt auf den Gegner, der **zuletzt repariert** wurde (Leben durch Reparatur erhalten); gibt es keinen, auf den nächsten Gegner. So kontert er Sustainer gezielt.
-- **Modell [ENTWURF, 11.12.2026]:** schlanker Fabrik-Techniker-Bot, Antenne auf dem Rücken (Störsender), Absperrband-Streifen (Fraktionsmaterial Factory 10).
+- **Modell [14.12.2026, Nutzer]:** **Einrad-Saboteur**: Schaltschrank auf einem großen Rad, Zyklopen-Visier, Absperrband als Gurt, hoher Störsender-Mast hinten mit blinkender Spitze, kurze Nietdüse unter dem Visier (Waffe eingebaut). Lehnt sich beim Fahren vor. *Bisher: schlanker Techniker-Bot auf zwei Beinen.*
 
 **Signaturwaffe „Sperrnieter“** – kinetisch · Reichweite 3 · **Attackpuls 5**
 - Fähigkeit **Lockout:** Einzelziel, **Reparaturblockade** + **1 Stapel Verwundbar**.

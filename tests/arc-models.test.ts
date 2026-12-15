@@ -16,7 +16,8 @@ describe('ARC-Modelle', () => {
       for (const f of FRAMES) {
         const z = buildArcModel(ARC_MODELS[id]!, f, 1);
         expect(z.stats.tris, `${id} ${f}`).toBeLessThanOrEqual(4000);
-        expect(z.stats.tris, `${id} ${f}`).toBeGreaterThan(800);
+        // Drohnen (14.12.2026): eigene, bewusst schlichte Geräte mit wenigen großen Teilen
+        expect(z.stats.tris, `${id} ${f}`).toBeGreaterThan(id.startsWith('drone-') ? 150 : 800);
       }
     }
   });
@@ -26,7 +27,7 @@ describe('ARC-Modelle', () => {
       const lod0 = buildArcModel(ARC_MODELS[id]!, 'balanced', 0).stats.tris;
       const lod1 = buildArcModel(ARC_MODELS[id]!, 'balanced', 1).stats.tris;
       // Stilfassung 2: die Kampfstufe behält Fasen und rundere Drehkörper, daher ist der Abstand kleiner
-      expect(lod0, id).toBeGreaterThan(lod1 * 1.5);
+      expect(lod0, id).toBeGreaterThan(lod1 * (id.startsWith('drone-') ? 1 : 1.5));
     }
   });
 
@@ -36,7 +37,19 @@ describe('ARC-Modelle', () => {
       z.model.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(z.model);
       expect(box.min.y, id).toBeGreaterThan(-0.15);
-      expect(box.min.y, id).toBeLessThan(0.15);
+      expect(box.min.y, id).toBeLessThan(id.startsWith('drone-') ? 0.6 : 0.15); // Schwebe-Drohnen schweben höher
+    }
+  });
+
+  it('schlanke Kampfstufe: weniger Teile, keine Umrisse je Teil (14.12.2026)', () => {
+    for (const id of Object.keys(ARC_MODELS)) {
+      const full = buildArcModel(ARC_MODELS[id]!, 'balanced', 1);
+      const slim = buildArcModel(ARC_MODELS[id]!, 'balanced', 1, { slim: true });
+      expect(slim.stats.tris, id).toBeLessThanOrEqual(full.stats.tris);
+      expect(slim.stats.tris, id).toBeGreaterThan(100);
+      let outlines = 0;
+      slim.model.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).renderOrder === 1) outlines++; });
+      expect(outlines, id).toBe(0);
     }
   });
 

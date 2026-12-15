@@ -37,6 +37,14 @@ export default {
   id: 'f10-trombus',
   name: 'Trombus', code: 'F10-02', faction: 'f10', type: 'Shielder', klass: 'Support', weapon: 'nietpistole', v2: true, size: [.92, .86, .92],
   abilityName: 'Abdichten',
+  // Erkennungsteil Kampf (14.12.2026): großer gelber Schirm auf hohem Mast über dem Rücken
+  slim: { build(ctx) {
+    const d = ctx.seg('identDish', ctx.S.torso, [0, 1.02, -.46], [-.35, 0, 0]);
+    d.soup.add(prism({ r: .05, h: .34, n: 8, col: ctx.FR }), M([0, -.17, 0]));
+    d.soup.add(prism({ r: .1, r2: .5, h: .12, n: 14, col: ctx.A, c: .01, cap: ctx.RC }), M([0, .04, 0]));
+    d.soup.add(prism({ r: .52, h: .04, n: 14, col: ctx.A, c: .006 }), M([0, .11, 0]));
+    ctx.glow(d, 'dish', torus(.36, .44, .03, ctx.Wt, { n: 16 }), M([0, .14, 0]));
+  } },
   pulse: { kind: 'time', max: 10, start: 4 },
   targets: [{ kind: 'enemy', x: .5, z: 3.0 }, { kind: 'ally', x: -1.1, z: 1.7 }],
   view: { at: [-.2, .8, .9], span: 4.0 },

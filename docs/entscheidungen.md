@@ -253,7 +253,7 @@ Auftrag des Nutzers: „Setze bitte alles neue erstmal um. Anpassungen nehme ich
 | Meta | Fang liefert **Bauplan**; **Bauen** (Sammlung); jeden ARC nur einmal; doppelter Bauplan wird **direkt recycelt** (Ressourcen); Waffenvariante mit Ressourcen **freischalten**, danach frei wählen (Sammlung → Details) |
 | Spielstand | Version 3; Migration: je ARC bleibt der erste Eintrag (Signaturwaffe), Doppelte verlassen Squads/Einsatz, Wracks und Baupläne noch nicht gebauter ARCs werden zu Bauplänen, der Rest verfällt |
 | Werkzeuge | Kampfsimulator: Schalter **Waffe** (Signatur/Variante/Gemischt) statt Battleframe; Galerie ohne Battleframe-Schalter; `npm run balance` prüft Waffen statt Battleframes; Excel neu aufgebaut (`docs/balancing/arc-werte-2026-12-12.xlsx`: ein Blatt je ARC-Grundwerte, Typ- und ARC-Passive, beide Waffen, beide Fähigkeiten mit allen Parametern) |
-| Modelle | Saboto und Distolio haben **Platzhalter-Modelle** (Körper von Trombus bzw. Chlora), eigene Modelle aus dem Designsystem folgen |
+| Modelle | Saboto und Distolio haben **Platzhalter-Modelle** (Körper von Trombus bzw. Chlora), eigene Modelle aus dem Designsystem folgen (erledigt 14.12.2026, siehe unten) |
 
 **Auslegungen bei der Umsetzung** (wo die Docs nichts sagen; jederzeit änderbar, bitte prüfen)
 
@@ -569,3 +569,52 @@ Alle Auslegungen dieses Abschnitts vom Nutzer bestätigt (14.12.2026: „passt a
 | Arena wie im Rudelkampf (Sechseck 16, Hindernisse nach Gelände) | Auslegung Claude („16 rund wie im Rudelkampf“) |
 | Beute (PH): je gegnerischem ARC 6 Schrott + 3 Bauteile, mal Zonen-Faktor, mal 2; Deluxe-Cache mit 25 %, sonst beim Harpunier ein großer Cache (wie Kern-Rudel) | `SHIP_LOOT_PER_ARC`, `SHIP_LOOT_PM`, `SHIP_DELUXE_PM` |
 | Niederlage: das eigene Schiff dreht ab (aus der Sichtweite), Verschleiß bleibt, Naniten reparieren wie nach jedem Kampf; alle ausgefallen → Hangar | wie Rudelkampf |
+
+## 14.12.2026 – Kampfoptik der ARCs und eigene Drohnen-Modelle (Nutzer, im Spiel)
+
+Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen Umriss hatte. Mehrere Runden Vorschläge im Design-Canvas „ARC-Modelle Kampfansicht – Vorschläge“ (Runde 1–2: neue, vereinfachte Modelle mit Hauptfarben, abgelehnt: „erkennt man kaum wieder“, „Farben furchtbar“). Abgenommen wurde **Runde 3** („So hätte ich mir das gedacht. Setze das so für alle ARCs um.“).
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| **Schlanke Kampfstufe** für alle ARCs: die Originalmodelle in Originalfarben, aber Bauteile kleiner als **0,09 Feld** (größte Kantenlänge) fallen weg; Leuchten (Puls-LEDs, Glühteile) bleiben immer | `kit.js`: `buildArcModel(def, frame, lod, { slim })`, `SLIM_MIN`; `ArcRig` Option `slim` |
+| **Keine Umrisse je Bauteil und keine Plattenlinien** mehr im Kampf, stattdessen **ein Umriss nur um die ganze Silhouette** (Tinte, ≈ 1,6 px, mit der Feldgröße skaliert) | `src/render/silhouette.ts`: Maske der ARCs (Ebene 1) → normales Bild → Vollbild-Pass mit verbreiterter Maske |
+| ARCs im Kampf **kleiner: Faktor 0,66** (Molok ≈ 85 px breit). Kollision und Aufstellungsfelder bleiben unverändert (nur Darstellung) | `arena-view.ts` `SLIM_SCALE` |
+| **Drohnen mit eigener Optik** statt ARC-Körpern (Nutzer: „nicht ARC-Replikate“): Geräte statt Läufer. Factory 10: **Sägekrabbler** (Nahkampf), **Rotorschütze** (Fernkampf), **Rammbock** (Schützer), **Schweißhelfer** (Reparatur). Solaris: **Dornkäfer**, **Samenkapsel**, **Borkenpanzer**, **Pollenknolle** | `src/render/arcs/defs/drones.js` (eigene Waffenmodule, einfache Fähigkeits-Effekte); Entwurf Claude, Namen der Modelle Vorschlag |
+| Drohnen sind schon in Drohnengröße gebaut: `modelScale` 0,62 → **1** (nur Darstellung, keine Spielwerte) | `src/data/drones.ts` |
+| Noch nicht umgestellt: ARCs auf der Areal-Karte (wilde Rudel), Hangar und Galerie zeigen weiter die volle Detailstufe | `terrain-view.ts`, `galerie.ts` |
+
+## 14.12.2026 – Erkennbarkeit im Kampf: Erkennungsteile statt Leuchtfarben (Nutzer)
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| In Kampfgröße (≈ 30–45 px) sind die mittelgroßen ARCs je Fraktion schwer zu unterscheiden. Lösung: je ARC ein **Erkennungsteil**, also ein vorhandenes Teil deutlich vergrößert | Nutzer: „Erkennungsteil reicht“ |
+| **Keine eigenen Leuchtfarben je ARC** (Kennlicht) | Nutzer: „die Leuchten sind too much“ |
+| Vorschlag (Vorschau im Design-Canvas, Runde 6, noch nicht im Spiel): Kingx Trennschleifer ×1,8; Trombus großer gelber Schirm auf hohem Mast statt kleiner Projektorschale; Kaliber Bolzengewehr länger ×1,9 / dicker ×1,35; Hysterio Laserkopf ×2,1; Rotor Schwungrad ×1,6; Flare Spulenkranz ×1,35; Chlora Blattfächer ×1,7; Bloom Blütenkelch ×1,7. Molok, Baobab, Tendril, Zenith bleiben. Saboto und Distolio brauchen zuerst eigene Modelle | Entwurf Claude, vom Nutzer abgenommen („Passt“), **im Spiel** (nur Kampfstufe): `def.slim.scale` bzw. `def.slim.build` (Trombus) |
+
+## 14.12.2026 – Eigene Modelle für Saboto und Distolio (Nutzer, im Spiel)
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| **Saboto** (F10): schlanker Fabrik-Techniker, Kappe mit gelbem Schirm, Werkzeuggürtel, Absperrband-Schärpe (Gelb/Tinte) quer über die Brust; **Erkennungsteil: hoher Störsender-Mast** auf dem Rücken (drei Querstreben, blinkende rote Spitze). Waffe **Sperrnieter** mit Schloss-Magazin; Lockout = große Sperrniete, roter Ring am Ziel | `defs/saboto.js`; Modell-Entwurf aus Werteblatt (Techniker-Bot, Antenne, Absperrband), Ausführung Claude |
+| **Distolio** (Solaris): schlanker Distel-Bot, Dornen an den Flanken, drei Sporensäcke auf dem Rücken (leuchten mit dem Puls); **Erkennungsteil: großer Distelkopf** (stachelige grüne Kugel, violetter Blütenschopf). Waffe **Saugdorn** (langer Dorn, violette Saugkammer); Befall = violetter Blitz, Welle und Hülle am Ziel | `defs/distolio.js`; Distelviolett `#8f5bc4` als Modellfarbe (kein Token im Designsystem) |
+| Beide sind keine Platzhalter mehr; große Detailstufe (Hangar) und schlanke Kampfstufe aus demselben Modell | Vorschau Design-Canvas Runde 7 |
+
+## 14.12.2026 – Hysterio und Saboto weniger humanoid (Nutzer)
+
+| Entscheidung | Begründung |
+|---|---|
+| **Hysterio = Schneidskorpion**: flacher Panzerleib auf sechs Beinen, Schwanz über dem Rücken trägt den Laserkopf (zielt), Kühlrippen auf den Schwanzgliedern glühen beim Feuern. Waffe eingebaut, Schuss und Dauerschnitt unverändert | Nutzer: Kaliber, Hysterio und Saboto zu humanoid; „mehr Identität, weniger humanoid, nicht jeder braucht eine Waffe“ (Regel vom 12./13.12.2026). Aus Runde 8 (Design-Leinwand) Variante B gewählt („spitze“) |
+| **Saboto = Einrad-Saboteur**: Schaltschrank auf großem Rad, Zyklopen-Visier, Absperrband-Gurt, Störsender-Mast hinten, Nietdüse unter dem Visier (zielt); lehnt sich beim Fahren vor | wie oben, Variante B |
+| **Kaliber bleibt humanoid** | Nutzer: „dass Kaliber humanoid ist, ist klar“ |
+| Verworfen: Hysterio als schwebender Prisma-Pylon (A), Saboto als Funkschnecke mit Kabeltrommel (A) | Nutzer wählte B |
+| Technik: Waffen `schneidlaser`/`sperrnieter` bauen keine eigenen Teile mehr (`build() {}`), Zielsegment `laserYoke` bzw. `riveter` gehört zum Körper (`aim: 'shoulder'`). Erkennungsteil Kampf Hysterio: Laserkopf ×1,8 | Regel „Waffe nie in den Körper eingebaut“ (tech-and-style) für diese beiden aufgehoben |
+
+## 15.12.2026 – Chlora und Zenith nach Konzeptbildern des Nutzers (Nutzer)
+
+- **Anlass:** Der Nutzer hat mit Bild-Prompts eigene Konzeptbilder erzeugt; daraus wurden Vorschläge in der Galerie (Design-Leinwand, Runde 10) gebaut und vom Nutzer abgenommen („Ja, übernimm beide ins Spiel“).
+- **Chlora = „Fächerkopf“:** kleiner Läufer mit Kugelkopf (ein Auge), großer Blattfächer hinter dem Kopf (bleibt Erkennungszeichen, Nutzer 14.12.2026), auf Wunsch **knubbelige Beine** (kurz, rund, große Füße), Samenkanone im rechten Unterarm. Bleibt bewusst leicht humanoid (Bild des Nutzers).
+- **Zenith = „Laufgeschütz“ (zweites Bild):** kein Humanoid; Topf auf vier Spinnenbeinen, auf Wunsch **chunky Unterbau** (kurze, dicke Beine, große Gelenke und Panzerplatten), Blätter aus dem Topf, Gelenkhals mit Sonnenscheibe als Waffe. Die erste Fassung „Sonnenscheibe“ (humanoid, Zenith C) bleibt nur Vorschlag.
+- **Auslegung bei der Umsetzung:** Spiellogik unverändert (Reparatur, Photosynthese, Aufheizen, Brennpunkt mit Dauerstrahl). Zenith: 8 Glühblätter zeigen das Aufheizen (je 5 %), 10 Randsegmente den Timepuls. Chloras Samenkanone steht optisch für beide Waffen (Samenschleuder, Kapselwerfer). Die Photonenpistole als Modellwaffe entfällt (Trombus nutzt seine eigene Nietpistole).
+- **Farben:** feste Farben je Modell (Creme, Gold, Blattgrün, Graphit) wie in den Konzeptbildern, nicht die Fraktions-Rumpffarbe des Baukastens.
+- **Distolio = „Distelkugel“ (Nutzer: „Übernimm die Distelkugel ins Spiel“):** Vorschlag aus Runde 9 ersetzt den humanoiden Distel-Bot. Spiellogik unverändert; der Saugdorn sitzt jetzt im Schopf (kein Arm mehr), die Sporensäcke zeigen Attackpuls und Schuss.
+- **Fliegende Drohnen chunkier (15.12.2026, Nutzer):** Rotorschütze, Schweißhelfer, Samenkapsel und Pollenknolle haben dickere Rümpfe, breitere Rotoren und Blätter und kräftigere Waffen bzw. Leuchtteile (`src/render/arcs/defs/drones.js`); Form und Animation unverändert.

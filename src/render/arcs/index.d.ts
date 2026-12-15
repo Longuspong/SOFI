@@ -13,6 +13,8 @@ export interface ArcModelDef {
   give?: (X: ArcRigContext, amount: number, big?: boolean) => void;
   repair?: (X: ArcRigContext, k: number) => void;
   bloom?: (X: ArcRigContext) => void;
+  /** Erkennungsteil der schlanken Kampfstufe (14.12.2026): Segmente vergrößern bzw. Zusatzteile bauen. */
+  slim?: { scale?: Record<string, number | [number, number, number]>; build?: (ctx: unknown) => void };
 }
 
 /** Ziel- oder Partner-Stellvertreter: g.position = Weltposition am Boden. */
@@ -57,7 +59,7 @@ export interface ArcFX {
 export class ArcRig {
   /** o.scale: Darstellungsgröße (1 = Referenzgröße). */
   /** o.skin: false = Teile einzeln zeichnen (nur für Vergleiche). */
-  constructor(def: ArcModelDef, frame: Battleframe, o: { fx: ArcFX; scene: THREE.Scene; lod?: 0 | 1; scale?: number; skin?: boolean });
+  constructor(def: ArcModelDef, frame: Battleframe, o: { fx: ArcFX; scene: THREE.Scene; lod?: 0 | 1; scale?: number; skin?: boolean; slim?: boolean });
   readonly def: ArcModelDef;
   readonly root: THREE.Group;
   /** Modell, Bodenring und Zusatzobjekte, skaliert mit o.scale. */
@@ -81,7 +83,7 @@ export const ARC_MODELS: Record<string, ArcModelDef>;
 export const U: { uRes: { value: THREE.Vector2 }; uTime: { value: number } };
 export const outlineMat: THREE.RawShaderMaterial & { uniforms: { uW: { value: number } } };
 export const PAL: Record<string, THREE.Color>;
-export function buildArcModel(def: ArcModelDef, frame: Battleframe, lod: 0 | 1): { model: THREE.Group; stats: { tris: number; parts: number } };
+export function buildArcModel(def: ArcModelDef, frame: Battleframe, lod: 0 | 1, opts?: { slim?: boolean }): { model: THREE.Group; stats: { tris: number; parts: number } };
 /** Unbewegtes Modell (Kampfstufe) ohne Bodenschatten, optional mit Bodenring in Teamfarbe. */
 /** Unbewegter ARC (Karte); Teile je Material zusammengefügt. `merge: false` nur für Vergleiche. */
 export function buildStaticArc(def: ArcModelDef, frame: Battleframe, ring?: THREE.Color | null, opts?: { merge?: boolean }): THREE.Group;

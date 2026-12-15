@@ -56,6 +56,7 @@ export default {
   id: 'f10-kingx',
   name: 'Kingx', code: 'F10-05', faction: 'f10', type: 'Berserker', klass: 'Frontliner', weapon: 'trennschleifer', v2: true, size: [1.16, 1.06, 1.16],
   abilityName: 'Überdrehen',
+  slim: { scale: { grinderL: 1.8, grinderR: 1.8 } }, // Erkennungsteil Kampf (14.12.2026): Trennschleifer
   pulse: { kind: 'attack', max: 5, start: 2 },
   targets: [{ kind: 'enemy', x: .1, z: 1.25 }],
   view: { at: [0, .78, .45], span: 3.5 }, ring: 1.05,
