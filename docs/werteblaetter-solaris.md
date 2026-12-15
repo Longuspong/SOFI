@@ -234,7 +234,7 @@ Regeln: Factory 10 tendiert zu Leben und Rüstung, Solaris zu Schild. Alle Werte
 - Idee: Distel/Schmarotzerpflanze. Kontert **Schilde** (Trombus, Solaris allgemein). Fangbar in den Solaris-Arealen.
 - **Grundwerte [11.12.2026, Platzhalter, Nutzer abgenommen]:** Integrität 1550 (50 % Schild → 775 Leben / 775 Schild), Rüstung 15, Recovery 150, Tempo 115, Power ×1,00.
 - **Verhalten [FEST, 11.12.2026]:** hintere Reihe (Reichweite 3). Befall zielt bevorzugt auf den Gegner mit dem **meisten Schild** (Gegenstück zu Saboto, der auf Reparatur zielt).
-- **Modell [ENTWURF, 11.12.2026]:** Distel-Bot mit stacheligem Kopf und Sporensäcken auf dem Rücken, chlorophyllgrün mit **violetten Distelblüten** als Blumenakzent (Fraktionsmaterial Solaris).
+- **Modell [FEST, 15.12.2026, Nutzer]:** „Distelkugel“ (`src/render/arcs/defs/distolio.js`) – kein Humanoid: eine stachelige grüne Kugel rollt über den Boden, obendrauf fest der **violette Distelschopf** mit Hüllblättern und drei Sporensäcken (glühen mit dem Attackpuls und beim Schuss). Der Saugdorn schießt aus dem Schopf; Befall wie bisher. Erkennungsteil Kampfstufe: Schopf ×1,15. (Bisher: Distel-Bot mit stacheligem Kopf, Entwurf 11.12.2026, Modell 14.12.2026.)
 
 **Signaturwaffe „Saugdorn“** – Energie · Reichweite 3 · **Attackpuls 5**
 - Fähigkeit **Befall:** Einzelziel, **EMP** (Schild aus, keine Schildgabe).
