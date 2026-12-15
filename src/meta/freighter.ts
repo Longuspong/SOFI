@@ -33,6 +33,21 @@ export interface DeckPlan {
   entry: { x: number; z: number };
   /** Ausdehnung aller Räume (für Wegsuche und Kamera). */
   bounds: Rect;
+  /** Schranken vor den Security-Sperren: zu, bis an der Station davor ein ARC übernommen ist. */
+  gates: DeckGate[];
+}
+
+/**
+ * Schranke quer über einen Gang vor einer Security-Sperre [Nutzer 15.12.2026: „Erst nach der Kapselwahl die Schranken
+ * zur Security-Drohne öffnen“]. Geschlossen blockiert sie den Flug, und die Drohnen dahinter sehen das Schiff nicht.
+ */
+export interface DeckGate extends Rect {
+  id: string;
+  /** Diese Rolle muss übernommen sein (Station direkt davor). */
+  role: StationRole;
+  /** Der Kampf hinter der Schranke. */
+  fightId: string;
+  open: boolean;
 }
 
 /** Freier Saum an den Wänden (Welt-Einheiten): so nah fliegt das Schiff nicht heran. */
@@ -46,7 +61,7 @@ const box = (kind: 'crate' | 'pillar', x: number, z: number, w: number, d: numbe
  * Gänge sind 9 Einheiten breit: eine Sperre in der Mitte deckt sie mit Sichtweite und Leine ganz ab
  * (ohne Kontakt kommt man nicht vorbei, wie die Pass-Wächter der Inseln). Maße PH.
  */
-export function planFreighter(): DeckPlan {
+export function planFreighter(picks: FreighterPicks = {}): DeckPlan {
   const rooms: DeckRoom[] = [
     room('a0', 'Ladedeck', -14, 14, -112, -86),
     room('g1', 'Gang', -4.5, 4.5, -86, -74, true),
@@ -74,9 +89,13 @@ export function planFreighter(): DeckPlan {
   ];
   const xs = rooms.flatMap((r) => [r.x0, r.x1]);
   const zs = rooms.flatMap((r) => [r.z0, r.z1]);
+  // Schranken kurz hinter dem Anfang der Sperren-Gänge (Raumseite, frei vom Bodenstreifen), quer über die ganze Breite (dünn, PH)
+  const gate = (id: string, z: number, role: StationRole, fightId: string): DeckGate => ({ id, x0: -4.5, x1: 4.5, z0: z - 0.3, z1: z + 0.3, role, fightId, open: !!picks[role] });
+  const gates = [gate('t1', -53.5, 'frontliner', 'f1'), gate('t2', -21.5, 'support', 'f2'), gate('t3', 10.5, 'dps', 'f3')];
   return {
     rooms,
     obstacles,
+    gates,
     reactor: { x: 0, z: 113, r: 4.5 },
     entry: { x: 0, z: -100 },
     bounds: { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) },
@@ -95,7 +114,8 @@ export function inDeck(P: DeckPlan, x: number, z: number, m = 0): boolean {
 /** Kann das Schiff hier nicht hin? Außerhalb des Decks bzw. an der Wand, in einer Kiste oder Säule, im Reaktor. */
 export function deckBlocked(P: DeckPlan, x: number, z: number, margin = 0.7): boolean {
   if (!inDeck(P, x, z, DECK_WALL_MARGIN + margin)) return true;
-  if (P.obstacles.some((o) => x > o.x0 - margin && x < o.x1 + margin && z > o.z0 - margin && z < o.z1 + margin)) return true;
+  const hit = (o: Rect) => x > o.x0 - margin && x < o.x1 + margin && z > o.z0 - margin && z < o.z1 + margin;
+  if (P.obstacles.some(hit) || P.gates.some((g) => !g.open && hit(g))) return true;
   return Math.hypot(x - P.reactor.x, z - P.reactor.z) < P.reactor.r + margin;
 }
 

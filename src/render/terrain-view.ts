@@ -8,7 +8,7 @@ import { rendererFor } from './gl';
 import { hex } from '../design/palette';
 import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SHIP_SPEED, SIGHT, type ArealMap, type PackMember, type TerrainNode } from '../meta/world';
 import { buildAreal, type ArealModel } from './areal3d/areal.js';
-import { buildDeck, DECK_COL } from './deck3d';
+import { buildDeck, DECK_COL, type DeckModel } from './deck3d';
 import { arcById } from '../data/index';
 import { droneId } from '../data/drones';
 import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
@@ -54,6 +54,9 @@ interface NodeView {
   ring: THREE.Mesh | null;
   leaderY: number;
 }
+
+/** Größe des Ausrufezeichens über einem Rudel, das das Schiff sieht (15.12.2026, Nutzer: kleiner; vorher 1). */
+const SIGN_SCALE = 0.6;
 
 /** Mutterschiff im Terrain: Modell (Kartenstufe) + Seitenring auf dem Boden (game-design 4.2). */
 interface ShipView {
@@ -234,6 +237,8 @@ export class TerrainView {
     (this.scene.background as THREE.Color).setHex(bg);
     this.scene.fog?.color.setHex(bg);
     this.buildIsland(map, hidden);
+    // Frachter: Schranken nach dem Stand der Karte (eben geöffnete fahren hoch)
+    if ('deck' in map) (this.island as DeckModel).setGates(map.deck.gates);
     this.buildCruisers(map);
     for (const n of map.nodes) {
       if (hidden.has(n.id)) continue;
@@ -292,7 +297,7 @@ export class TerrainView {
     this.world.add(island.root);
   }
 
-  /** Warnzeichen: Ausrufezeichen in Gegnerfarbe mit Umriss. */
+  /** Warnzeichen: Ausrufezeichen in Gegnerfarbe mit Umriss (Größe SIGN_SCALE). */
   private buildSign(): THREE.Object3D {
     const g = new THREE.Group();
     const mat = toon(hex('team-enemy'));
@@ -629,7 +634,7 @@ export class TerrainView {
       if (n.kind !== 'pack') continue;
       const dShip = Math.hypot(gx - n.x, gz - n.z);
       const ignoring = (this.ignoreUntil.get(n.id) ?? 0) > this.time;
-      const sees = !this.paused && !ignoring && dShip < SIGHT;
+      const sees = !this.paused && !ignoring && !n.gated && dShip < SIGHT; // hinter einer geschlossenen Schranke: sieht nichts
       // Ziel des Versatzes: Richtung Schiff, höchstens LEASH vom Revier-Mittelpunkt; sonst zurück
       let tx = 0;
       let tz = 0;
@@ -676,7 +681,7 @@ export class TerrainView {
       }
       if (v.sign) {
         v.sign.visible = v.alert > 0.05;
-        v.sign.scale.setScalar(0.4 + 0.6 * v.alert + (sees ? Math.sin(this.time * 8) * 0.08 : 0));
+        v.sign.scale.setScalar(SIGN_SCALE * (0.4 + 0.6 * v.alert + (sees ? Math.sin(this.time * 8) * 0.08 : 0)));
         v.sign.position.y = v.leaderY + 0.6 + Math.sin(this.time * 4) * 0.12;
       }
       if (v.ring) {

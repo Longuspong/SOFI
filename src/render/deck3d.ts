@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hex } from '../design/palette';
-import { inDeck, type DeckPlan } from '../meta/freighter';
+import { inDeck, type DeckGate, type DeckPlan } from '../meta/freighter';
 import type { ArealModel } from './areal3d/areal.js';
 
 /* Deck-Töne Frachter (Vorschlag, noch keine Tokens): Fabrikstahl wie die F10-ARCs, Absperrband schwarz-gelb */
@@ -74,7 +74,53 @@ function wallSegments(P: DeckPlan): { x0: number; z0: number; x1: number; z1: nu
   return out;
 }
 
-export function buildDeck(P: DeckPlan): ArealModel {
+/** Deck-Modell: wie die Insel, dazu die Schranken (öffnen sich, sobald an der Station davor gewählt ist). */
+export interface DeckModel extends ArealModel {
+  /** Schranken-Stand übernehmen; eine eben geöffnete Schranke fährt sichtbar hoch. */
+  setGates(gates: DeckGate[]): void;
+}
+
+/**
+ * Schranke (Nutzer 15.12.2026): zwei Pfosten mit Signallampe, Schlagbaum im Absperrmuster, darunter ein rotes
+ * Sperrfeld. Offen: Baum senkrecht, Feld aus, Lampen grün. k = 0 zu … 1 offen.
+ */
+function buildGate(g: DeckGate): { obj: THREE.Group; set(k: number): void } {
+  const obj = new THREE.Group();
+  obj.position.set(0, 0, (g.z0 + g.z1) / 2);
+  const half = (g.x1 - g.x0) / 2 - 0.55;
+  const cx = (g.x0 + g.x1) / 2;
+  const posts = merged([boxAt(0.5, 2.6, 0.5, cx - half, 1.3, 0), boxAt(0.5, 2.6, 0.5, cx + half, 1.3, 0)], DECK_COL.clamp)!;
+  const lampMat = new THREE.MeshBasicMaterial({ color: hex('team-enemy') });
+  const lamps = merged([boxAt(0.36, 0.36, 0.56, cx - half, 2.75, 0), boxAt(0.36, 0.36, 0.56, cx + half, 2.75, 0)], lampMat)!;
+  // Schlagbaum: Drehpunkt am linken Pfosten, Streifen gelb/schwarz
+  const boom = new THREE.Group();
+  boom.position.set(cx - half, 1.5, 0);
+  const len = half * 2;
+  const n = 8;
+  const yel: THREE.BufferGeometry[] = [];
+  const blk: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < n; i++) (i % 2 ? blk : yel).push(boxAt(len / n, 0.45, 0.55, (i + 0.5) * (len / n), 0, 0));
+  boom.add(merged(yel, hex('faction-f10'))!, merged(blk, hex('ink'))!);
+  const fieldMat = new THREE.MeshBasicMaterial({ color: hex('team-enemy'), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+  const field = new THREE.Mesh(new THREE.PlaneGeometry(len - 0.5, 1.25), fieldMat);
+  field.position.set(cx, 0.68, 0);
+  // Leuchtstreifen am Boden unter dem Feld (von oben gut sichtbar)
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(len - 0.5, 0.05, 1.1), fieldMat);
+  glow.position.set(cx, 0.04, 0);
+  obj.add(posts, lamps, boom, field, glow);
+  return {
+    obj,
+    set(k: number) {
+      const e = k * k * (3 - 2 * k);
+      boom.rotation.z = e * Math.PI * 0.47;
+      fieldMat.opacity = 0.55 * (1 - Math.min(1, k * 2.5));
+      field.visible = glow.visible = k < 0.4;
+      lampMat.color.setHex(hex(k >= 1 ? 'team-player' : 'team-enemy'));
+    },
+  };
+}
+
+export function buildDeck(P: DeckPlan): DeckModel {
   const root = new THREE.Group();
   const ground = new THREE.Group();
   ground.name = 'ground';
@@ -185,6 +231,14 @@ export function buildDeck(P: DeckPlan): ArealModel {
   }
   const clampMesh = merged(clamps, DECK_COL.clamp);
   if (clampMesh) root.add(clampMesh);
+  // Schranken vor den Security-Sperren
+  const gates = P.gates.map((g) => {
+    const v = buildGate(g);
+    root.add(v.obj);
+    const k = g.open ? 1 : 0;
+    v.set(k);
+    return { id: g.id, v, k, target: k };
+  });
   // Keine Lichtsäule (kein Energiekern zum Holen, F1); Platzhalter für die gemeinsame Schnittstelle
   const pillar = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
   pillar.visible = false;
@@ -202,7 +256,15 @@ export function buildDeck(P: DeckPlan): ArealModel {
     height: () => 0,
     pillar,
     tris: Math.round(tris),
-    update(t: number) {
+    setGates(list: DeckGate[]) {
+      for (const g of gates) g.target = list.find((q) => q.id === g.id)?.open ? 1 : 0;
+    },
+    update(t: number, dt: number) {
+      for (const g of gates) {
+        if (g.k === g.target) continue;
+        g.k = g.target > g.k ? Math.min(g.target, g.k + dt / 1.4) : g.target; // hoch in 1,4 s, zu sofort
+        g.v.set(g.k);
+      }
       core.rotation.y = t * 0.7;
       coreMat.color.setHex(hex('overshield')).multiplyScalar(0.85 + 0.15 * Math.sin(t * 3));
       rings[0]!.rotation.z = t * 0.5;

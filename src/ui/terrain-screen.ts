@@ -211,6 +211,10 @@ function goTo(x: number, z: number, node: TerrainNode | null): void {
     view!.flyRoute(path, node);
     return;
   }
+  if (node && node.kind === 'pack' && node.gated) {
+    toast('Die Schranke ist zu. Übernimm zuerst an der Station einen ARC.');
+    return;
+  }
   if (node && node.kind === 'pack') {
     // Bis an den Rand des Reviers, dann Rudel ansehen
     const path = findPath(map!, nav!, from, node, d, { reach: REVIER + 1.3 });
@@ -406,11 +410,12 @@ function stationPrompt(n: Extract<TerrainNode, { kind: 'station' }>): void {
     closeModal();
     // Karte neu: Kapsel offen, Gegner im Frachtraum = der nicht gewählte ARC (F3)
     map = generateMap(map!.def, map!.seed, picksOf(s));
+    nav = buildNav(map); // Schranke offen: neue Wege
     view!.setMap(map, done(s), view!.shipXZ);
     s.mission!.ship = view!.shipXZ;
     save();
     refreshHud();
-    toast(`${arcById(chosen).name} übernommen`);
+    toast(`${arcById(chosen).name} übernommen · die Schranke öffnet sich`);
   });
   openModal(
     h('h3', {}, `Station · ${ROLE_NAMES[n.role]}`),

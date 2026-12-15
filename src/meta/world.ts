@@ -240,6 +240,8 @@ export type TerrainNode = NodeBase &
         security?: ('guard' | 'repair' | 'dps')[];
         /** Bodenkampf im Frachter: ARC = der nicht gewählte ARC dieser Rolle (bis zur Wahl Platzhalter in members). */
         unchosen?: StationRole;
+        /** Frachter: hinter einer geschlossenen Schranke (sieht das Schiff nicht, nicht anfliegbar). */
+        gated?: boolean;
         /** Blickrichtung (Bogenmaß um die Hochachse; 0 = zum Landeplatz). */
         heading: number;
         /**
@@ -378,8 +380,13 @@ export const REVIER = 3;
 export const COLLECT_RANGE = 4.5;
 /** Abstand des Energiekerns von der Mitte des Kernstücks (Welt-Einheiten): innerhalb des Sperrkreises (5), in Traktorreichweite. */
 export const ENERGY_CORE_OFFSET = 3;
-/** Sichtweite eines Rudels (vom Revier-Mittelpunkt): darin bemerkt es das Schiff und kommt näher [ENTWURF]. */
-export const SIGHT = 7.5;
+/**
+ * Sichtweite eines Rudels (vom Revier-Mittelpunkt): darin bemerkt es das Schiff und kommt näher [ENTWURF].
+ * 15.12.2026 (Nutzer, Playtest): um 50 % erhöht, 7,5 → 11,25.
+ */
+export const SIGHT = 11.25;
+/** Abstands-Maß beim Verteilen der Rudel und Funde: die alte Sichtweite, damit die Inseln gleich bleiben. */
+const PLACE_SIGHT = 7.5;
 /** So weit folgt ein Rudel dem Schiff höchstens (vom Revier-Mittelpunkt). */
 export const LEASH = 5;
 /** Erreicht ein Rudel das Schiff auf diesen Abstand, kommt es zum Kampf. */
@@ -474,17 +481,17 @@ export function generateAreal(def: ArealDef, seed: number): IslandMap {
   };
   for (const k of [0, 1, 2] as Zone[]) {
     for (let i = 0; i < ROAM_PER_ZONE[k]!; i++) {
-      const p = free(k, SIGHT * 2 + 2);
+      const p = free(k, PLACE_SIGHT * 2 + 2);
       if (p) pack(p.x, p.z, 'roam', rnd() * Math.PI * 2, k);
     }
   }
   for (const k of [0, 1, 2] as Zone[]) {
     for (let i = 0; i < FINDS_PER_ZONE[k]!; i++) {
-      const q = free(k, SIGHT + 2);
+      const q = free(k, PLACE_SIGHT + 2);
       // tiefere Zonen: der erste Fund ist ein großer Cache
       if (q) resource(q.x, q.z, k, { big: k > 0 && i === 0 });
     }
-    const sl = free(k, SIGHT + 2);
+    const sl = free(k, PLACE_SIGHT + 2);
     if (sl) resource(sl.x, sl.z, k, { slot: true });
   }
   // Kern: zwei Funde im Schutz des Kern-Rudels
@@ -534,7 +541,8 @@ export function generateAreal(def: ArealDef, seed: number): IslandMap {
  * Wächter (versperren den Gang); Saboto ist die Kern-Herausforderung (alpha). Kein Energiekern (F1, 15.12.2026).
  */
 export function generateFreighter(def: ArealDef, seed: number, picks: FreighterPicks = {}): DeckMap {
-  const deck = planFreighter();
+  const deck = planFreighter(picks);
+  const gated = new Set(deck.gates.filter((g) => !g.open).map((g) => g.fightId));
   const nodes: TerrainNode[] = [];
   const facing = Math.PI; // Blick zum Ladedeck (−z), dem Schiff entgegen
   for (const st of FREIGHTER_STATIONS) {
@@ -544,7 +552,7 @@ export function generateFreighter(def: ArealDef, seed: number, picks: FreighterP
   FREIGHTER_FIGHTS.forEach((f, i) => {
     const zone = Math.min(3, Math.floor(i / 2)) as Zone;
     const base = { id: f.id, x: f.x, z: f.z, zone, kind: 'pack' as const, formation: 'spread' as const, wear: 0, role: 'guard' as const, heading: facing };
-    if (f.kind === 'security') nodes.push({ ...base, members: [], drones: f.drones.map((k) => ({ kind: k === 'dps' ? 'melee' : k, lead: -1 })), alpha: false, security: f.drones });
+    if (f.kind === 'security') nodes.push({ ...base, members: [], drones: f.drones.map((k) => ({ kind: k === 'dps' ? 'melee' : k, lead: -1 })), alpha: false, security: f.drones, ...(gated.has(f.id) ? { gated: true } : {}) });
     else if (f.kind === 'ground') {
       // Bodenkampf: der nicht gewählte ARC der Rolle (F3); bis zur Wahl der Platzhalter
       const arcId = unchosenOf(f.unchosen, picks) ?? f.placeholder;

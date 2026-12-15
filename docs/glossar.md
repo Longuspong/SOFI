@@ -57,7 +57,7 @@
 | **Pass** | **Pass** | Lücke in einem Bergring; einziger Weg in die nächste Zone, oft von einem Rudel bewacht. 3 / 2 / 1 Pässe von außen nach innen. | FEST |
 | **Engstelle** | **Choke Point** | Schmaler Durchgang (z. B. zwischen Fluss und Bergwand), den ein Rudel Rücken an Rücken versperrt: kämpfen oder woanders hin. | ENTWURF |
 | **Revier** | **Territory** | Bereich um ein unbesiegtes Rudel (≈ 3 Felder), durch den das Schiff nicht fliegt. | ENTWURF |
-| **Sichtweite** | **Sight Range** | Abstand (≈ 7,5 Felder), ab dem ein Rudel das Schiff bemerkt („!“ und Sichtkreis) und an der Leine heranrückt. Erreicht es das Schiff: sofort Kampf. | ENTWURF |
+| **Sichtweite** | **Sight Range** | Abstand (≈ 11,25 Felder, seit 15.12.2026; vorher 7,5), ab dem ein Rudel das Schiff bemerkt („!“ und Sichtkreis) und an der Leine heranrückt. Erreicht es das Schiff: sofort Kampf. | ENTWURF |
 | **Schiffskampf** | **Ship Battle** | Kampf gegen ein gegnerisches Mutterschiff: 5 gegen 5 ARCs, abwechselnd sichtbar setzen (Gegner beginnt), Kernschmelze an, Traits auf beiden Seiten, kein Fang. In Akt 1: Patrouille (Schrottkutter) in der Tiefe, Kern-Herausforderung Sonnenfeld (Harpunier). | FEST (Werte Platzhalter) |
 | **Abdrehen** | **Break Off** | Einem gegnerischen Schiff ausweichen, statt zu kämpfen. Nur bei Schiffskämpfen; bei wilden Rudeln gibt es kein Abdrehen (7.12.2026). Abfrage vor dem Kontakt mit einer Patrouille, kostet 10 % des Naniten-Vorrats (PH, 14.12.2026). | FEST |
 | **Anführer** | **Pack Leader** | Ein ARC je Rudel, auf der Areal-Karte größer dargestellt (Lesbarkeit). | ENTWURF |

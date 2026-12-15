@@ -683,3 +683,12 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 | Übernommene ARCs bilden ein eigenes **Tutorial-Team** (`ArealProgress.picks`), nicht das Aufgebot; die Tutorial-Kämpfe nutzen nur dieses Team | Auslegung Claude: funktioniert unabhängig vom Spielstand; Übergabe in den Hangar mit Schritt 7 |
 | Sperren erst mit genug ARCs (1 → 2 → 3), sonst dreht das Schiff ab | Auslegung Claude: Kampfgröße wächst mit jeder Station |
 | Porträt in Ganzkörper-Ansicht für die Kapseln (`arcPortrait(…, full)`) | Lesbarkeit |
+
+## 15.12.2026 – Schranken im Frachter, Sichtweite, Warnzeichen (Nutzer, Playtest)
+
+| Entscheidung | Wo / Auslegung |
+|---|---|
+| **Schranken:** Die Wege zu den Security-Drohnen öffnen sich erst nach der Kapselwahl. Je eine Schranke vor Sperre 1–3, zu bis Frontliner / Support / DPS übernommen ist; zu = blockiert den Flug, Drohnen dahinter bemerken das Schiff nicht; nach der Wahl fährt der Schlagbaum sichtbar hoch | Nutzer; `freighter.ts` (`DeckGate`), `deck3d.ts` (`buildGate`), `terrain-view.ts` |
+| *Bisher (Schritt 2):* Man konnte bis an die Drohnen fliegen und bekam erst dort den Hinweis, dass ARCs fehlen | bleibt nur als Rückfallebene |
+| **Sichtweite wilder Rudel +50 %:** 7,5 → 11,25 Felder (`SIGHT`). Das Verteilen der Rudel und Funde rechnet weiter mit dem alten Maß (`PLACE_SIGHT` = 7,5), damit die Inseln gleich bleiben; dadurch überlappen sich Sichtkreise öfter, Durchschlängeln wird schwerer | Nutzer; Auslegung Claude für die Verteilung |
+| **Warnzeichen „!“ kleiner:** 60 % der bisherigen Größe (`SIGN_SCALE`) | Nutzer |
