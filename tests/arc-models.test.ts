@@ -16,8 +16,9 @@ describe('ARC-Modelle', () => {
       for (const f of FRAMES) {
         const z = buildArcModel(ARC_MODELS[id]!, f, 1);
         expect(z.stats.tris, `${id} ${f}`).toBeLessThanOrEqual(4000);
-        // Drohnen (14.12.2026): eigene, bewusst schlichte Geräte mit wenigen großen Teilen
-        expect(z.stats.tris, `${id} ${f}`).toBeGreaterThan(id.startsWith('drone-') ? 150 : 800);
+        // Untergrenze fängt leere Modelle ab. Drohnen (14.12.2026) und Rotor „Kreisel“ (15.12.2026) sind bewusst
+        // schlichte Formen mit wenigen großen Teilen.
+        expect(z.stats.tris, `${id} ${f}`).toBeGreaterThan(id.startsWith('drone-') ? 150 : 500);
       }
     }
   });

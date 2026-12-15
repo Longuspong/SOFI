@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leitungs-Rätsel Prototyp</title>
+<meta name="claude:search" content="Spielbarer Prototyp für ein Leitungs-Rätsel mit zwei Varianten: ein großes Sechseck-Raster als Kern-Herausforderung und ein kleines Quadrat-Raster als verschlüsselter Cache oder Türöffner. Man dreht Kacheln und füllt Lücken (Factory 10 mit Ablage und gekoppelten Zahnrad-Ketten, Solaris mit Samen, die zur Saft-Seite wachsen), bis Strom oder Kühlflüssigkeit alle Ziele erreicht, mit begrenzter Zugzahl. Jedes Rätsel wird zufällig neu erzeugt. Ähnlich wie klassische Rohr- und Netzwerk-Puzzles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf8ef,#111725);--sur:light-dark(#ffffff,#1a2235);--sunk:light-dark(#f3ecdf,#151c2c);--ink:light-dark(#1f2a44,#eef1f7);--mut:light-dark(#5a6480,#a5adc2);--line:light-dark(#e2d8c6,#2c3650);--blue:#2563d9;--blueInk:light-dark(#1f56c2,#8fb3ff);--danger:#c43d3d;--ok:#2f7d4f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+body.sol{--flow:#5fd08a;--flow2:#d6ffe4;--bd:#12302a;--tile:#1c4238;--tl:#2b5a4b;--blk:#0b1f1a;--pipe:#5f7f73;--cas:#0a1c17}
+body.f10{--flow:#f5c52e;--flow2:#fff6cf;--bd:#1b2540;--tile:#28355a;--tl:#3a4a78;--blk:#121a2e;--pipe:#6d7894;--cas:#0d1322}
+h1,h2,.tab,.seg button,.btn,.big{font-family:"Chakra Petch","Trebuchet MS",system-ui,sans-serif}
+header{padding:20px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab,.seg button,.btn{min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--sur);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.tab[aria-pressed=true],.seg button[aria-pressed=true],.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible{outline:3px solid var(--blueInk);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;padding:8px max(4vw,16px) 32px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.board{position:relative;background:var(--bd);padding:14px;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);color:#eef1f7}
+.bhead{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:baseline;padding:2px 6px 8px}
+.bhead h2{margin:0;font-size:20px;font-weight:700}
+.bhead span{font-size:14px;color:#c8d0e0}
+svg#sv{display:block;width:100%;height:auto;max-height:68vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cell{cursor:pointer}
+.cell .tl{fill:var(--tile);stroke:var(--tl);stroke-width:2}
+.cell.block{cursor:default}.cell.block .tl{fill:var(--blk);stroke:var(--blk)}
+.cell.block .ht{stroke:var(--tile);stroke-width:3;stroke-linecap:round}
+.cell.src{cursor:default}.cell.src .tl{fill:var(--tl)}
+.cell.slot.open .tl{fill:none;stroke:var(--flow);stroke-dasharray:5 5;opacity:.75}
+.cell.slot.open .plus{stroke:var(--flow);stroke-width:3;opacity:.75}
+.cell.slot.fill .tl{stroke:var(--flow);stroke-opacity:.55}
+.cell.slot.open.target .tl{opacity:1;stroke-width:3}
+.cas{stroke:var(--cas);stroke-linecap:round}
+.core{stroke:var(--pipe);stroke-linecap:round}
+.fl{stroke:transparent;stroke-linecap:round}
+.hub{fill:var(--pipe);stroke:var(--cas);stroke-width:2}
+.on .core{stroke:var(--flow)}.on .hub{fill:var(--flow)}
+.on .fl{stroke:var(--flow2);stroke-dasharray:3 9;animation:flow .7s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.rot{transition:transform .16s ease-out}
+.srcdot{fill:var(--flow);stroke:var(--flow2);stroke-width:3}
+.rcv{fill:var(--bd);stroke:var(--pipe);stroke-width:4}
+.on .rcv{fill:var(--flow);stroke:var(--flow2)}
+.gear{fill:none;stroke-width:5;stroke-dasharray:3 3}
+.cog{stroke-width:4;stroke-dasharray:3 2.6;fill:var(--bd)}
+.cell.seed .tl{fill:none;stroke:var(--flow);stroke-dasharray:5 5;opacity:.7}
+.seedk{fill:#c9a36a;stroke:#6b4a22;stroke-width:2}
+.badge .core{stroke:var(--flow);opacity:.55}.badge .cas,.badge .fl{display:none}.badge .hub{fill:var(--flow);opacity:.55;stroke:none}
+.cell.grown{cursor:default}.cell.grown .tl{fill:var(--tl);stroke:var(--flow);stroke-opacity:.5}
+.new .gr{animation:sprout .4s ease-out}
+@keyframes sprout{from{transform:scale(.2);opacity:.2}to{transform:scale(1);opacity:1}}
+.lbl{fill:#eef1f7;font:700 12px "Chakra Petch",sans-serif;text-anchor:middle;pointer-events:none}
+.tray{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 6px 2px}
+.tray b{font-family:"Chakra Petch",sans-serif;font-size:14px;color:#c8d0e0;margin-right:4px}
+.tray button{width:64px;height:64px;padding:4px;background:transparent;border:2px solid #ffffff33;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.tray button[aria-pressed=true]{border-color:var(--flow);background:#ffffff14}
+.tray svg{width:100%;height:100%}
+.tray em{font-style:normal;font-size:14px;color:#c8d0e0}
+.over{position:absolute;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--bd) 72%,transparent);padding:16px}
+.over.show{display:grid}
+.card{background:var(--sur);color:var(--ink);max-width:360px;padding:20px 22px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);display:grid;gap:10px}
+.card h3{margin:0;font:700 24px/1.1 "Chakra Petch",sans-serif}
+.card p{margin:0}
+.card.win h3{color:var(--ok)}.card.lose h3{color:var(--danger)}
+aside{display:grid;gap:16px}
+.panel{background:var(--sur);border:1px solid var(--line);padding:16px;display:grid;gap:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat small{display:block;color:var(--mut);font-size:13px}
+.big{font-size:30px;font-weight:700;line-height:1.1}
+.big.warn{color:var(--danger)}
+.bar{height:8px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .2s}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:6px 12px;font-size:14px}
+.panel h2{margin:0;font-size:17px}
+.panel ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+.note{font-size:13px;color:var(--mut);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.rot,.bar i{transition:none}.on .fl,.new .gr{animation:none}}
+</style>
+</head>
+<body class="sol">
+<header>
+  <div>
+    <h1>Leitungs-Rätsel</h1>
+    <p>Prototyp · jedes Rätsel neu erzeugt · alle Zahlen sind Platzhalter</p>
+  </div>
+  <div class="tabs" role="group" aria-label="Rätsel">
+    <button class="tab" id="tHex" aria-pressed="true">Kern · Sechseck</button>
+    <button class="tab" id="tSq" aria-pressed="false">Zwischendurch · Quadrat</button>
+  </div>
+</header>
+<main>
+  <section class="board" aria-label="Spielfeld">
+    <div class="bhead"><h2 id="bTitle">Baumkrone</h2><span id="bSub"></span></div>
+    <svg id="sv" role="img" aria-label="Leitungsraster"></svg>
+    <div class="tray" id="tray"></div>
+    <div class="over" id="over"><div class="card" id="card"></div></div>
+  </section>
+  <aside>
+    <div class="panel">
+      <div class="stats">
+        <div class="stat"><small>Züge</small><div class="big" id="sMoves">0</div></div>
+        <div class="stat" id="nanBox" hidden><small>Naniten</small><div class="big" id="sNan">100</div></div>
+        <div class="stat"><small>Ziele versorgt</small><div class="big" id="sTg">0/0</div></div>
+        <div class="stat"><small>Seed</small><div class="big" id="sSeed" style="font-size:20px">0</div></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="mBar"></i></div>
+      <p class="note" id="minNote"></p>
+      <p class="note" id="hint">Tippen dreht eine Kachel im Uhrzeigersinn (1 Zug). Stück aus der Ablage wählen, dann eine Lücke antippen (1 Zug).</p>
+    </div>
+    <div class="panel">
+      <h2>Einstellungen</h2>
+      <div class="seg" role="group" aria-label="Fraktion">
+        <button id="fSol" aria-pressed="true">Solaris · Kühlflüssigkeit</button>
+        <button id="fF10" aria-pressed="false">Factory 10 · Strom</button>
+      </div>
+      <div class="seg" role="group" aria-label="Größe" id="sizeSeg"></div>
+      <div class="seg" role="group" aria-label="Art" id="kindSeg" hidden>
+        <button id="kCache" aria-pressed="true">Verschlüsselter Cache</button>
+        <button id="kDoor" aria-pressed="false">Türöffner</button>
+      </div>
+      <div class="row"><button class="btn" id="reroll">Neu würfeln (Test)</button></div>
+      <p class="note" id="params"></p>
+    </div>
+    <div class="panel">
+      <h2>Regeln (Stand 15.12.2026)</h2>
+      <ul id="rules"></ul>
+    </div>
+  </aside>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const S3 = Math.sqrt(3);
+const CFG = {
+  hex: { sizes: [[2, 'Klein'], [3, 'Mittel'], [4, 'Groß']], slack: 6, cost: 15 },
+  sq: { sizes: [[4, 'Klein'], [5, 'Mittel'], [6, 'Groß']], slack: 4 },
+};
+const NAMES = {
+  sol: { med: 'Kühlflüssigkeit', src: 'Wurzel', tgt: 'Blüten' },
+  f10: { med: 'Strom', src: 'Generator', tgt: 'Verbraucher' },
+};
+const st = { mode: 'hex', fac: 'sol', size: { hex: 3, sq: 5 }, kind: 'cache', nan: 100, seed: 0, p: null, moves: 0, sel: null, over: null, fails: 0 };
+
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rotM = (m, k, n) => { k = ((k % n) + n) % n; let r = 0; for (let d = 0; d < n; d++) if (m >> d & 1) r |= 1 << ((d + k) % n); return r; };
+const bits = (m, n) => { let c = 0; for (let d = 0; d < n; d++) if (m >> d & 1) c++; return c; };
+const minRot = (cur, sol, n) => { for (let k = 0; k < n; k++) if (rotM(cur, k, n) === sol) return k; return 0; };
+
+function makeGrid(type, size) {
+  const cells = new Map();
+  if (type === 'sq') {
+    const S = 60;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) cells.set(x + ',' + y, { key: x + ',' + y, x, y, cx: (x + .5) * S, cy: (y + .5) * S });
+    const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    return { type, n: 4, step: 90, cells, size, ed: S / 2, t: S / 2 - 3, ang: [-90, 0, 90, 180], nb: (c, d) => cells.get((c.x + D[d][0]) + ',' + (c.y + D[d][1])) };
+  }
+  const s = 34;
+  for (let r = -size; r <= size; r++) for (let q = -size; q <= size; q++) { if (Math.abs(q + r) > size) continue; cells.set(q + ',' + r, { key: q + ',' + r, q, r, cx: s * S3 * (q + r / 2), cy: s * 1.5 * r }); }
+  const D = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+  return { type, n: 6, step: 60, cells, size, ed: s * S3 / 2, t: s - 2, ang: [0, 60, 120, 180, 240, 300], nb: (c, d) => cells.get((c.q + D[d][0]) + ',' + (c.r + D[d][1])) };
+}
+
+function generate(mode, size, seed, fac) {
+  const n = mode === 'hex' ? 6 : 4;
+  for (let tries = 0; tries < 60; tries++) {
+    const R = rng(seed * 7919 + tries), g = makeGrid(mode, size), cl = [...g.cells.values()];
+    cl.forEach(c => { c.sol = 0; c.kind = 'empty'; c.base = 0; c.rot = 0; });
+    let src, tg = [];
+    if (mode === 'sq') {
+      src = g.cells.get('0,' + Math.floor(size / 2));
+      const T = size >= 6 ? 3 : 2;
+      for (let i = 0; i < T; i++) tg.push(g.cells.get((size - 1) + ',' + Math.round((i + .5) * size / T - .5)));
+    } else {
+      src = g.cells.get((-Math.round(size / 2)) + ',' + size);
+      const ring = cl.filter(c => Math.max(Math.abs(c.q), Math.abs(c.r), Math.abs(c.q + c.r)) === size && c.r < 0)
+        .sort((a, b) => Math.atan2(a.cy, a.cx) - Math.atan2(b.cy, b.cx));
+      const T = size >= 4 ? 5 : size === 3 ? 4 : 3;
+      for (let i = 0; i < T; i++) tg.push(ring[Math.round(i * (ring.length - 1) / (T - 1))]);
+    }
+    tg = [...new Set(tg)];
+    src.kind = 'src'; tg.forEach(t => t.kind = 'tgt');
+    // zufälliger Spannbaum ab der Quelle (Ziele verzweigen nicht weiter, höchstens 3 Anschlüsse je Kachel)
+    const inT = new Set([src]), deg = c => bits(c.sol, n), fr = [];
+    const addF = c => { for (let d = 0; d < n; d++) { const b = g.nb(c, d); if (b && !inT.has(b)) fr.push([c, d, b]); } };
+    addF(src);
+    while (fr.length) {
+      const i = Math.floor(R() * fr.length), [a, d, b] = fr[i]; fr[i] = fr[fr.length - 1]; fr.pop();
+      if (inT.has(b) || deg(a) >= 3) continue;
+      inT.add(b); a.sol |= 1 << d; b.sol |= 1 << ((d + n / 2) % n);
+      if (b.kind !== 'tgt') addF(b);
+    }
+    if (tg.some(t => !inT.has(t))) continue;
+    // Sackgassen abschneiden: übrig bleiben nur Wege von der Quelle zu den Zielen
+    let ch = true;
+    while (ch) {
+      ch = false;
+      for (const c of inT) {
+        if (c.kind === 'src' || c.kind === 'tgt') continue;
+        if (deg(c) <= 1) {
+          if (deg(c) === 1) { let d = 0; while (!(c.sol >> d & 1)) d++; const b = g.nb(c, d); b.sol &= ~(1 << ((d + n / 2) % n)); }
+          c.sol = 0; inT.delete(c); ch = true;
+        }
+      }
+    }
+    // Richtung zur Quelle (für Samen: der Stamm zeigt dorthin)
+    { const q = [src]; src.par = -1; const seen = new Set([src]);
+      while (q.length) { const c = q.shift(); for (let d = 0; d < n; d++) if (c.sol >> d & 1) { const b = g.nb(c, d); if (b && !seen.has(b)) { seen.add(b); b.par = (d + n / 2) % n; q.push(b); } } } }
+    for (const c of cl) {
+      if (c.kind === 'empty' && inT.has(c)) c.kind = 'pipe';
+      if (c.kind === 'pipe' || c.kind === 'tgt') c.base = c.sol;
+    }
+    // freie Felder: Sperrfelder oder Köder-Stücke
+    for (const c of cl) if (c.kind === 'empty') {
+      if (R() < .3) c.kind = 'block';
+      else { c.kind = 'decoy'; c.base = 1 | 1 << (1 + Math.floor(R() * (n / 2))); }
+    }
+    // fehlende Stücke
+    const M = mode === 'sq' ? (size >= 6 ? 2 : 1) : (size >= 4 ? 3 : 2);
+    const cand = cl.filter(c => c.kind === 'pipe' && deg(c) >= 2).sort(() => R() - .5).slice(0, M);
+    if (cand.length < 1) continue;
+    const tray = [];
+    let min = 0;
+    for (const c of cand) {
+      c.kind = 'slot'; c.base = null;
+      if (fac === 'sol') { c.seed = true; continue; } // Solaris: Samen statt Ablage, wachsen von selbst
+      const pb = rotM(c.sol, Math.floor(R() * n), n);
+      tray.push({ base: pb }); min += 1 + minRot(pb, c.sol, n);
+    }
+    if (fac !== 'sol') {
+      const dm = R() < .5 ? (1 | 1 << (1 + Math.floor(R() * (n / 2)))) : (1 | 2 | 1 << (2 + Math.floor(R() * (n - 3))));
+      tray.push({ base: dm });
+      tray.sort(() => R() - .5);
+    }
+    // verdrehen
+    for (const c of cl) if (c.kind === 'pipe' || c.kind === 'tgt' || c.kind === 'decoy') c.rot = Math.floor(R() * n);
+    // Factory 10: Zahnrad-Ketten (2–3 benachbarte Kacheln; Tippen dreht die Kachel und ihre direkten Partner)
+    const chains = [];
+    if (fac === 'f10') {
+      const K = mode === 'sq' ? (size >= 6 ? 3 : 2) : (size >= 4 ? 4 : size === 3 ? 3 : 2);
+      const ok = c => c && (c.kind === 'pipe' || c.kind === 'tgt') && !c.links;
+      const pool = cl.filter(ok).sort(() => R() - .5);
+      for (const st0 of pool) {
+        if (chains.length >= K) break;
+        if (!ok(st0)) continue;
+        const ch = [st0], L = 2 + (R() < .5 ? 1 : 0);
+        while (ch.length < L) {
+          const last = ch[ch.length - 1], opts = [];
+          for (let d = 0; d < n; d++) { const b = g.nb(last, d); if (ok(b) && !ch.includes(b)) opts.push(b); }
+          if (!opts.length) break;
+          ch.push(opts[Math.floor(R() * opts.length)]);
+        }
+        if (ch.length < 2) continue;
+        ch.forEach(c => c.links = []);
+        for (let i = 0; i + 1 < ch.length; i++) { ch[i].links.push(ch[i + 1]); ch[i + 1].links.push(ch[i]); }
+        ch.forEach(c => c.chain = chains.length);
+        // aus dem gelösten Zustand mit Kettenzügen verdrehen, damit es lösbar bleibt
+        ch.forEach(c => c.rot = 0);
+        for (const c of ch) { const t = Math.floor(R() * n); c.rot += t; c.links.forEach(o => o.rot += t); }
+        chains.push(ch);
+      }
+    }
+    for (const c of cl) if ((c.kind === 'pipe' || c.kind === 'tgt') && !c.links) min += minRot(rotM(c.base, c.rot, n), c.sol, n);
+    for (const ch of chains) {
+      // kleinste Zugzahl je Kette durch Ausprobieren (höchstens 6^3 Fälle)
+      let best = 99; const m = ch.length, t = new Array(m).fill(0);
+      const rec = i => {
+        if (i === m) {
+          const sum = t.reduce((a, b) => a + b, 0); if (sum >= best) return;
+          if (ch.every((c, k) => rotM(c.base, c.rot + t[k] + c.links.reduce((a, o) => a + t[ch.indexOf(o)], 0), n) === c.sol)) best = sum;
+          return;
+        }
+        for (let v = 0; v < n; v++) { t[i] = v; rec(i + 1); }
+      };
+      rec(0); min += best;
+    }
+    if (min === 0) continue;
+    const slack = CFG[mode].slack;
+    return { g, src, tg, tray, min, limit: min + slack, chains, seeds: cand.length };
+  }
+  return null;
+}
+
+const cur = c => {
+  const n = st.p.g.n;
+  if (c.kind === 'src') return c.sol;
+  if (c.kind === 'block' || c.kind === 'empty' || (c.kind === 'slot' && c.base == null)) return 0;
+  return rotM(c.base, c.rot, n);
+};
+function power() {
+  const { g, src } = st.p, n = g.n, on = new Set([src]), q = [src];
+  while (q.length) {
+    const c = q.pop(), m = cur(c);
+    for (let d = 0; d < n; d++) if (m >> d & 1) {
+      const b = g.nb(c, d);
+      if (b && !on.has(b) && (cur(b) >> ((d + n / 2) % n) & 1)) { on.add(b); q.push(b); }
+    }
+  }
+  return on;
+}
+
+const f = v => Math.round(v * 10) / 10;
+const CHAIN = ['#ff8a3d', '#4fd1ff', '#ff5fa2', '#c7f25a'];
+function tile(g, t, cls) {
+  if (g.type === 'sq') return `<rect class="${cls}" x="${-t}" y="${-t}" width="${2 * t}" height="${2 * t}" rx="6"/>`;
+  const p = []; for (let i = 0; i < 6; i++) { const a = (60 * i - 30) * Math.PI / 180; p.push(f(Math.cos(a) * t) + ',' + f(Math.sin(a) * t)); }
+  return `<polygon class="${cls}" points="${p.join(' ')}"/>`;
+}
+function pipes(g, m, k = 1) {
+  const w = g.type === 'sq' ? 16 : 13; let s = '';
+  for (let d = 0; d < g.n; d++) if (m >> d & 1) {
+    const a = g.ang[d] * Math.PI / 180, x = f(Math.cos(a) * g.ed), y = f(Math.sin(a) * g.ed);
+    s += `<line class="cas" x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="${w * k + 6}"/>`;
+  }
+  for (let d = 0; d < g.n; d++) if (m >> d & 1) {
+    const a = g.ang[d] * Math.PI / 180, x = f(Math.cos(a) * g.ed), y = f(Math.sin(a) * g.ed);
+    s += `<line class="core" x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="${w * k}"/><line class="fl" x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="${w * k * .35}"/>`;
+  }
+  if (m) s += `<circle class="hub" r="${f(w * k * .72)}"/>`;
+  return s;
+}
+function cellSvg(c) {
+  const g = st.p.g, t = g.t;
+  let inner = '', cls = c.kind;
+  if (c.kind === 'block') inner = tile(g, t, 'tl') + `<path class="ht" d="M${-t * .35},${-t * .35}L${t * .35},${t * .35}M${t * .35},${-t * .35}L${-t * .35},${t * .35}"/>`;
+  else if (c.kind === 'src') inner = tile(g, t, 'tl') + pipes(g, c.sol) + `<circle class="srcdot" r="${f(t * .42)}"/>`;
+  else if (c.seed && c.base == null) {
+    // Samen: Form klein als Hinweis, Stamm zeigt nach unten
+    cls = 'seed';
+    const down = g.type === 'sq' ? 2 : 2;
+    inner = tile(g, t - 2, 'tl') + `<g class="badge" transform="translate(0 ${f(-t * .12)}) scale(.42)">${pipes(g, rotM(c.sol, down - c.par, g.n))}</g><ellipse class="seedk" cx="0" cy="${f(t * .5)}" rx="9" ry="6"/>`;
+  }
+  else if (c.kind === 'slot' && c.base == null) { cls += ' open' + (st.sel != null ? ' target' : ''); inner = tile(g, t - 2, 'tl') + `<path class="plus" d="M-9,0H9M0,-9V9"/>`; }
+  else {
+    if (c.seed) { cls = 'grown' + (c.fresh ? ' new' : ''); c.fresh = false; }
+    else if (c.kind === 'slot') cls += ' fill';
+    const col = c.links ? CHAIN[c.chain % CHAIN.length] : '';
+    inner = tile(g, t, 'tl') + `<g class="rot" style="transform:rotate(${c.rot * g.step}deg)"><g class="gr">${pipes(g, c.base)}${c.links ? `<circle class="gear" r="${f(t * .62)}" stroke="${col}"/>` : ''}</g></g>`;
+    if (c.kind === 'tgt') inner += `<circle class="rcv" r="${f(t * .36)}"/>`;
+  }
+  return `<g class="cell ${cls}" data-k="${c.key}" transform="translate(${f(c.cx)} ${f(c.cy)})">${inner}</g>`;
+}
+
+function cogs() {
+  // kleines Zahnrad auf der gemeinsamen Kante zweier gekoppelter Kacheln
+  let s = '';
+  for (const ch of st.p.chains || []) for (let i = 0; i + 1 < ch.length; i++) {
+    const a = ch[i], b = ch[i + 1], col = CHAIN[a.chain % CHAIN.length];
+    s += `<circle class="cog" cx="${f((a.cx + b.cx) / 2)}" cy="${f((a.cy + b.cy) / 2)}" r="8" stroke="${col}" pointer-events="none"/>`;
+  }
+  return s;
+}
+function renderSvg() {
+  const { g } = st.p, cl = [...g.cells.values()], src = st.p.src;
+  $('#sv').innerHTML = cl.map(cellSvg).join('') + cogs() + (g.type === 'hex' ? `<text class="lbl" x="${f(src.cx)}" y="${f(src.cy + g.t + 14)}">${NAMES[st.fac].src}</text>` : '');
+}
+// Solaris: Samen wachsen, sobald eine versorgte Leitung in sie zeigt; verliert der Stamm den Saft, welken sie
+function grow() {
+  if (st.fac !== 'sol') return false;
+  const g = st.p.g, n = g.n; let changed = false;
+  for (let it = 0; it < 30; it++) {
+    let ch = false; const on = power();
+    for (const c of g.cells.values()) if (c.seed) {
+      if (c.base != null) {
+        const b = g.nb(c, c.from);
+        if (!(b && on.has(b) && (cur(b) >> ((c.from + n / 2) % n) & 1))) { c.base = null; ch = true; }
+      } else {
+        for (let d = 0; d < n; d++) {
+          const b = g.nb(c, d);
+          if (b && on.has(b) && (cur(b) >> ((d + n / 2) % n) & 1)) { c.base = rotM(c.sol, d - c.par, n); c.rot = 0; c.from = d; c.fresh = true; ch = true; break; }
+        }
+      }
+    }
+    if (!ch) break; changed = true;
+  }
+  return changed;
+}
+function draw() {
+  const { g } = st.p, cl = [...g.cells.values()], t = g.t + 4;
+  const xs = cl.map(c => c.cx), ys = cl.map(c => c.cy);
+  const x0 = Math.min(...xs) - t, y0 = Math.min(...ys) - t, x1 = Math.max(...xs) + t, y1 = Math.max(...ys) + t + 18;
+  const sv = $('#sv');
+  sv.setAttribute('viewBox', `${f(x0)} ${f(y0)} ${f(x1 - x0)} ${f(y1 - y0)}`);
+  grow();
+  renderSvg();
+  drawTray();
+  update();
+}
+function drawTray() {
+  const g = st.p.g, tr = st.p.tray, box = $('#tray');
+  box.hidden = st.fac === 'sol';
+  const vb = g.type === 'sq' ? '-34 -34 68 68' : '-36 -36 72 72';
+  box.innerHTML = `<b>Ablage</b>` + (tr.length ? tr.map((p, i) => `<button data-i="${i}" aria-pressed="${st.sel === i}" aria-label="Stück ${i + 1}"><svg viewBox="${vb}"><g class="cell">${tile(g, g.t, 'tl')}${pipes(g, p.base)}</g></svg></button>`).join('') : '<em>leer</em>');
+}
+function update() {
+  const P = st.p, on = power(), n = P.g.n;
+  document.querySelectorAll('#sv .cell').forEach(el => el.classList.toggle('on', on.has(P.g.cells.get(el.dataset.k))));
+  const got = P.tg.filter(t => on.has(t)).length;
+  $('#sMoves').textContent = st.moves;
+  $('#mBar').style.width = Math.min(100, st.moves / P.min * 100) + '%';
+  $('#sTg').textContent = got + '/' + P.tg.length;
+  $('#sNan').textContent = st.nan;
+  $('#sSeed').textContent = st.seed;
+  if (!st.over) {
+    if (got === P.tg.length) finish('win');
+  }
+}
+
+function finish(res) {
+  st.over = res;
+  const N = NAMES[st.fac], hex = st.mode === 'hex', cost = CFG.hex.cost;
+  let h, p, b;
+  if (hex && res === 'win') { h = 'Baumkrone versorgt'; p = `Die ${N.med} erreicht alle ${N.tgt}. Der Energiekern löst sich und wird per Traktorstrahl geborgen.`; b = '<button class="btn pri" id="go">Nächster Durchgang</button>'; }
+  else if (hex) {
+    if (st.nan >= cost) { st.nan -= cost; st.fails++; h = 'Keine Züge mehr'; p = `−${cost} Naniten. Sofort folgt ein neu erzeugtes Rätsel.`; b = '<button class="btn pri" id="go">Neues Rätsel</button>'; }
+    else { h = 'Zu wenige Naniten'; p = `Ein neuer Versuch kostet ${cost} Naniten. Zurück zum Schiff und reparieren (Demo: auffüllen).`; b = '<button class="btn pri" id="refill">Naniten auffüllen (Demo)</button>'; }
+  }
+  else if (res === 'win') { h = st.kind === 'cache' ? 'Cache entschlüsselt' : 'Tür offen'; p = st.kind === 'cache' ? 'Der Cache öffnet sich (Beute noch offen).' : 'Der Zugang zum Ressourcenraum ist frei.'; b = '<button class="btn pri" id="go">Weiter</button>'; }
+  else { h = st.kind === 'cache' ? 'Cache bleibt verschlüsselt' : 'Tür bleibt zu'; p = 'Kein zweiter Versuch und keine Strafe. Erst ein neuer Durchgang des Areals bringt ein neues Rätsel.'; b = '<button class="btn pri" id="go">Neuer Durchgang (Demo)</button>'; }
+  $('#card').className = 'card ' + res;
+  $('#card').innerHTML = `<h3>${h}</h3><p>${p}</p><div class="row">${b}</div>`;
+  $('#over').classList.add('show');
+  $('#sNan').textContent = st.nan;
+  $('#go')?.addEventListener('click', () => newPuzzle());
+  $('#refill')?.addEventListener('click', () => { st.nan = 100; newPuzzle(); });
+  $('#go, #refill')?.focus();
+}
+
+function newPuzzle(seed) {
+  st.seed = seed ?? Math.floor(Math.random() * 90000) + 10000;
+  st.p = generate(st.mode, st.size[st.mode], st.seed, st.fac);
+  st.moves = 0; st.sel = null; st.over = null;
+  $('#over').classList.remove('show');
+  const N = NAMES[st.fac];
+  if (st.mode === 'hex') { $('#bTitle').textContent = 'Baumkrone · Kern-Herausforderung'; $('#bSub').textContent = `${N.src} → alle ${N.tgt} mit ${N.med} versorgen`; }
+  else { $('#bTitle').textContent = st.kind === 'cache' ? 'Verschlüsselter Cache' : 'Türöffner'; $('#bSub').textContent = `${N.src} → ${st.kind === 'cache' ? 'alle Schlösser' : 'alle Riegel'} (${N.med})`; }
+  const P = st.p, C = CFG[st.mode];
+  $('#params').textContent = `Platzhalter: Raster ${st.mode === 'hex' ? 'Radius ' + st.size.hex + ' (' + P.g.cells.size + ' Felder)' : st.size.sq + ' × ' + st.size.sq}, ${P.tg.length} Ziele, ${st.fac === 'sol' ? P.seeds + (P.seeds === 1 ? ' Samen' : ' Samen') : (P.tray.length - 1 === 1 ? '1 fehlendes Stück' : (P.tray.length - 1) + ' fehlende Stücke') + ' + 1 Köder, ' + P.chains.length + ' Zahnrad-Ketten'}.`;
+  $('#hint').textContent = st.fac === 'sol'
+    ? 'Tippen dreht eine Kachel im Uhrzeigersinn (1 Zug). Samen wachsen von selbst, sobald eine versorgte Leitung in sie zeigt; ihr Stamm zeigt dabei zur Saft-Seite. Verliert der Stamm den Saft, welkt der Trieb wieder.'
+    : 'Tippen dreht eine Kachel im Uhrzeigersinn (1 Zug). Farbig umrandete Kacheln hängen an einer Zahnrad-Kette: Ihre direkten Nachbarn in der Kette drehen mit. Stück aus der Ablage wählen, dann eine Lücke antippen (1 Zug).';
+  $('#minNote').textContent = `Ohne Zugbegrenzung. Kürzeste Lösung etwa ${P.min} Züge (Balken = Züge im Vergleich dazu).`;
+  draw();
+}
+
+function setMode(m) {
+  st.mode = m;
+  $('#tHex').setAttribute('aria-pressed', m === 'hex'); $('#tSq').setAttribute('aria-pressed', m === 'sq');
+  $('#kindSeg').hidden = m !== 'sq';
+  $('#nanBox').style.opacity = m === 'hex' ? 1 : .45;
+  const sizes = CFG[m].sizes;
+  $('#sizeSeg').innerHTML = sizes.map(([v, l]) => `<button data-v="${v}" aria-pressed="${st.size[m] === v}">${l}</button>`).join('');
+  newPuzzle();
+}
+function setFac(fc) {
+  st.fac = fc; document.body.className = fc;
+  $('#fSol').setAttribute('aria-pressed', fc === 'sol'); $('#fF10').setAttribute('aria-pressed', fc === 'f10');
+  newPuzzle(st.seed);
+}
+
+$('#sv').addEventListener('click', e => {
+  const el = e.target.closest('.cell'); if (!el || st.over) return;
+  const P = st.p, g = P.g, c = g.cells.get(el.dataset.k); if (!c) return;
+  if (st.sel != null && c.kind === 'slot') {
+    const p = P.tray.splice(st.sel, 1)[0];
+    if (c.base != null) P.tray.push({ base: rotM(c.base, c.rot, g.n) });
+    c.base = p.base; c.rot = 0; st.sel = null; st.moves++;
+    draw(); return;
+  }
+  if (c.kind === 'pipe' || c.kind === 'tgt' || c.kind === 'decoy' || (c.kind === 'slot' && c.base != null && !c.seed)) {
+    st.moves++;
+    for (const o of [c, ...(c.links || [])]) {
+      o.rot++;
+      const r = document.querySelector(`#sv .cell[data-k="${o.key}"] .rot`);
+      if (r) r.style.transform = `rotate(${o.rot * g.step}deg)`;
+    }
+    if (grow()) renderSvg();
+    update();
+  }
+});
+$('#tray').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b || st.over) return;
+  const i = +b.dataset.i; st.sel = st.sel === i ? null : i;
+  draw();
+});
+$('#sizeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  st.size[st.mode] = +b.dataset.v;
+  $('#sizeSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  newPuzzle();
+});
+$('#tHex').addEventListener('click', () => setMode('hex'));
+$('#tSq').addEventListener('click', () => setMode('sq'));
+$('#fSol').addEventListener('click', () => setFac('sol'));
+$('#fF10').addEventListener('click', () => setFac('f10'));
+$('#kCache').addEventListener('click', () => { st.kind = 'cache'; $('#kCache').setAttribute('aria-pressed', true); $('#kDoor').setAttribute('aria-pressed', false); newPuzzle(); });
+$('#kDoor').addEventListener('click', () => { st.kind = 'door'; $('#kDoor').setAttribute('aria-pressed', true); $('#kCache').setAttribute('aria-pressed', false); newPuzzle(); });
+$('#reroll').addEventListener('click', () => newPuzzle());
+
+const RULES = [
+  'Sechseck = schwere Kern-Herausforderung (Exploration, vereinzelt Story). Quadrat = leicht, zwischendurch als verschlüsselter Cache oder Türöffner.',
+  'Jedes Rätsel wird je Durchgang neu erzeugt und ist immer lösbar.',
+  'Kacheln drehen und Lücken füllen.',
+  'Factory 10 (Strom): fehlende Stücke aus der Ablage einsetzen, ein Köder-Stück liegt dabei. Twist Zahnrad-Ketten: gekoppelte Kacheln drehen ihre Nachbarn in der Kette mit.',
+  'Solaris (Kühlflüssigkeit): keine Ablage. Twist Samen: Lücken sind Samen, die wachsen, sobald Saft sie erreicht; der Stamm zeigt zur Saft-Seite. Kommt der Saft von der falschen Seite, wächst der Trieb schief.',
+  'Im Spiel geplant: maximale Zugzahl (Kern: Scheitern kostet Naniten, sofort neues Rätsel; Quadrat: für den Durchgang zu). In diesem Prototyp abgeschaltet.',
+];
+$('#rules').innerHTML = RULES.map(r => `<li>${r}</li>`).join('');
+
+function start(d) {
+  if (d && typeof d.nan === 'number') st.nan = d.nan;
+  if (d && d.fac) { st.fac = d.fac; document.body.className = d.fac; $('#fSol').setAttribute('aria-pressed', d.fac === 'sol'); $('#fF10').setAttribute('aria-pressed', d.fac === 'f10'); }
+  setMode(d && d.mode === 'sq' ? 'sq' : 'hex');
+}
+window.claude?.hot?.snapshot?.(() => ({ nan: st.nan, fac: st.fac, mode: st.mode }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

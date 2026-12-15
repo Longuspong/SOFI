@@ -618,3 +618,17 @@ Anlass: Im Kampf wirkten die ARCs zu dunkel, weil jedes Bauteil einen schwarzen 
 - **Farben:** feste Farben je Modell (Creme, Gold, Blattgrün, Graphit) wie in den Konzeptbildern, nicht die Fraktions-Rumpffarbe des Baukastens.
 - **Distolio = „Distelkugel“ (Nutzer: „Übernimm die Distelkugel ins Spiel“):** Vorschlag aus Runde 9 ersetzt den humanoiden Distel-Bot. Spiellogik unverändert; der Saugdorn sitzt jetzt im Schopf (kein Arm mehr), die Sporensäcke zeigen Attackpuls und Schuss.
 - **Fliegende Drohnen chunkier (15.12.2026, Nutzer):** Rotorschütze, Schweißhelfer, Samenkapsel und Pollenknolle haben dickere Rümpfe, breitere Rotoren und Blätter und kräftigere Waffen bzw. Leuchtteile (`src/render/arcs/defs/drones.js`); Form und Animation unverändert.
+- **Rotor = „Kreisel“, Trombus = „Schildwagen“ (15.12.2026, Nutzer: „setz die neuen Modelle um“):** die beiden letzten Vorschläge aus Runde 9 (Design-Leinwand) sind im Spiel. Rotor: Scheibe mit gelbem Rand auf einer Spitze, Kuppel mit Sehschlitz und Antenne; dreht schneller mit dem Attackpuls (+ im Fähigkeitsmoment), Treffer und Zentrifugalschlag als Rammstoß; Aura-Ring wie bisher. Trombus: Kettenwanne, Photonen-Turm vorn (zielt), Mast mit großer gelber Projektorschale (Schildgabe-Strahl startet dort), drei Tank-Segmente für den 5-s-Takt. Spiellogik unverändert.
+- **Auslegung bei der Umsetzung:** Waffen im Körper (`schwungrad` ohne Teile, `photonenpistole` zielt mit dem Turm `gunT`); Schnellnagler und Nietpistole als Modellwaffen entfallen. Erkennungsteil Kampf Trombus: Schale ×1,15; Rotor braucht keins (die Scheibe ist der Körper). Die Untergrenze im Modelltest sinkt für ARCs von 800 auf 500 Dreiecke (Kreisel: 634 in der Kampfstufe), sie fängt nur leere Modelle ab.
+
+## 15.12.2026 – Leitungs-Rätsel geklärt (Nutzer, Rückfrage-Dialog)
+
+| Entscheidung | Begründung |
+|---|---|
+| **Zwei Stufen:** Sechseck = schwere Kern-Herausforderung in Explorations-Arealen, vereinzelt in Story-Missionen; Quadrat = leichtes Rätsel zwischendurch (verschlüsselter Cache, Türöffner zu Ressourcen) | Nutzer: „die schwereren Hexagon-Rätsel nur Kernherausforderungen … die einfacheren mit Quadraten zwischendurch“ |
+| **Prozedural** je Durchgang (Seed), feste Bausteine möglich | Nutzer: „jedes Mal neu … bestimmte Features fest einbauen“ |
+| **Drehen + fehlende Stücke** in einem Rätsel | Nutzerwahl |
+| **Maximale Zugzahl** als Druck. Kern: Scheitern kostet Naniten, sofort neues Rätsel. Quadrat: keine Strafe, kein zweiter Versuch, Cache/Tür bleibt für den Durchgang zu | Nutzer |
+| Medium je Fraktion (Solaris Kühlflüssigkeit, F10 Strom), nur Optik; reines Rätsel ohne Kampf; 2D-Overlay | Nutzerwahl (Overlay war Empfehlung Claude: Lesbarkeit im Hochformat) |
+| **Twist je Fraktion:** Factory 10 = Zahnrad-Ketten, Solaris = Samen wachsen nach (statt Ablage) | Nutzer wünschte einen spielerischen Unterschied je Fraktion; aus je drei Vorschlägen gewählt (verworfen: Kurzschluss, Schaltkreise / Lebende Triebe, Verwurzeln). Zahnrad-Ketten werden aus dem gelösten Zustand mit Kettenzügen verdreht, damit jedes Rätsel lösbar bleibt |
+| Prototyp **ohne Zugbegrenzung** (Nutzer: „sonst krieg ich nicht raus, wie das gemeint ist“); Zugzahl bleibt für das Spiel geplant | Prototyp `docs/prototypen/leitungsraetsel.html` |

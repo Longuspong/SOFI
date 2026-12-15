@@ -201,7 +201,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - **ARC-Passive „Schild nach Bedarf“ [FEST, 10.12.2026, Nutzer; Werte Platzhalter]:** Alle Schildgaben von Trombus (Heilschüsse und Fähigkeiten, beide Waffen) werden stärker, wenn die **Integrität** des Ziels (Leben + Schild zusammen in %, bestätigt 10.12.2026) **unter 50 %** liegt: linear bis **+50 %** bei 0 % Integrität (Platzhalter). Darüber normal.
 - **Verworfene Waffe „Phasenschweißer“ [FEST, 10.12.2026]:** Energie, Flächen-Schildwaffe; Fähigkeit **Funkenschirm** (Name FEST, 10.12.2026): **kleiner Schild auf alle Verbündeten um ihn herum** und **4 s mehr Lauftempo**. Werte (Schildmenge, Radius, Tempo-Bonus, Trombus selbst eingeschlossen?) offen. Wahl: ein Ziel retten ↔ Gruppe schützen und umpositionieren.
 - Modul: kurze, klobige Pistole.
-- Referenzmodell **[FEST, Look abgenommen]:** im Designsystem (Seite „Trombus“) – kompakt, Schildprojektor als Rückentank (5-s-Takt als Leuchten), Nietpistole als Einhandmodul; Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle.
+- Modell **„Schildwagen“ [im Spiel seit 15.12.2026, Nutzer]:** Kettenfahrzeug ohne Oberkörper, vorn ein kleiner Photonen-Turm (zielt, Photonenpistole eingebaut), hinten auf hohem Mast die große gelbe Projektorschale, von der die Schilde springen; drei Leuchtsegmente am Tank zeigen den 5-s-Takt. Schildgabe als Strahl mit Schildhülle, Abdichten mit großer Hülle. ~~Bisher: kompakter Läufer mit Rückentank und Nietpistole.~~
 
 **Stärke:** rettet stark angeschlagene Ziele (unter 50 % Integrität), hält Assault-Frontliner oben. **Schwäche:** Schildbrecher, EMP, Schaden direkt aufs Leben; repariert kein Leben.
 
@@ -233,7 +233,7 @@ Ein ARC = **Typ** + **Fraktion** + **eigene Werte** (früher Battleframes) + **S
 - Puls: **Attackpuls 6**
 - Fähigkeit **Verwundumschlag** (Wortspiel aus „rundum“ und „verwunden“): **dreht das Klingenrad einmal um sich herum**, trifft alle Gegner im Umkreis und legt bei jedem **einmal Leakage** an.
 
-- Referenzmodell **[FEST, Look abgenommen; Waffe veraltet]:** im Designsystem (Seite „Rotor“) – schlanker Läufer, Schwungrad dreht im Takt; der Schnellnagler muss durch Schwungrad bzw. Klingenrad ersetzt werden.
+- Modell **„Kreisel“ [im Spiel seit 15.12.2026, Nutzer]:** der ganze Körper ist das Schwungrad, eine Scheibe mit gelbem Rand auf einer Spitze, oben eine Kuppel mit Sehschlitz; dreht schneller, je voller der Attackpuls (Randsegmente zeigen ihn). Nahkampf als Rammstoß, Zentrifugalschlag als großer Rammstoß. Keine sichtbare Waffe (Schwungrad ist der Körper). ~~Bisher: schlanker Läufer mit Schwungrad auf dem Rücken und Schnellnagler.~~
 
 **Stärke:** beschleunigt das Squad und bereitet Ziele vor (Verwundbar bzw. Leakage). **Schwäche:** Verbündete stehen dicht → Flächenschaden; als Nahkämpfer exponiert.
 
