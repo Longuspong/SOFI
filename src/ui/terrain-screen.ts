@@ -58,7 +58,7 @@ let onLeave: () => void = () => {};
 
 export function initTerrain(leave: () => void): void {
   onLeave = leave;
-  $('t-back').addEventListener('click', () => shipMenu());
+  $('t-back').addEventListener('click', () => { if (!commOpen()) shipMenu(); });
   const canvas = $<HTMLCanvasElement>('terrain-view');
   let down: { x: number; y: number } | null = null;
   canvas.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
