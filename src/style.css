@@ -295,3 +295,9 @@ input.nick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px;
 .slot-pic canvas { width: 52px; height: 52px; display: block; }
 .slot-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--ink-muted); }
 .slot-actions { display: flex; justify-content: flex-end; gap: 8px; }
+/* ARC-Profilbilder (15.12.2026): Gesicht aus dem Hangar-Modell in Karten und Details */
+.face { flex: none; outline: 2px solid var(--ink); background: var(--surface-sunk); display: grid; place-items: center; overflow: hidden; font: 700 18px/1 var(--font-display); }
+.face canvas { display: block; }
+.card.locked .face canvas { filter: grayscale(1) brightness(.35) contrast(.8); }
+.arc-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+.arc-head h3 { margin: 0; }

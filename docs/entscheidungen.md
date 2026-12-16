@@ -796,3 +796,16 @@ Nutzer: „3 Spielstände. Erster ist ein frischer, gemockt frisch. Zweiter ist 
 | Spielzeit `GameState.playMs` (optional, v6 bleibt): zählt nur bei sichtbarer Seite nach der Wahl, wird alle 30 s gesichert | `main.ts` |
 | Optionen: „Spielstand wechseln“ (speichert und zeigt den Startbildschirm) | `menus.ts` |
 | Nicht lesbarer Platz: wird wie bisher vor dem Überschreiben gesichert | `chooseSlot` |
+
+## 15.12.2026 – ARC-Profilbilder aus dem Hangar-Modell (Nutzer: „Profilbilder mit dem Gesicht der ARCs … vom großen 3D-Modell ausgehend“)
+
+| Entscheidung | Begründung |
+|---|---|
+| Profilbilder (`src/render/arc-portrait.ts`) werden aus dem **Hangar-Modell (LOD0)** gerendert, nicht mehr aus der Kampfstufe (LOD1) und nicht mehr aus dem „oberen Drittel“ der Umgebungsbox. `buildStaticArc` kann dafür `lod: 0` und `focus` (Segmente, Leuchten oder Anbaupunkte; nur deren eigene Teile) | Nutzer; die Kampfstufe ist für Erkennbarkeit auf Distanz gebaut, das Porträt soll Details zeigen |
+| **Bildausschnitt je ARC** (Tabelle `FRAMING`): Kopf-ARCs zeigen den Kopf mit etwas Schulter (Molok, Kingx, Kaliber, Chlora); Solaris-Kuppelköpfe (Baobab, Tendril, Flare, Bloom) weiter gefasst, damit Kopfschmuck und Schultern sie unterscheiden; ohne Kopf das Erkennungsteil: Hysterio Körper + Laserkopf (schräg von oben), Trombus Schüssel + Photonenpistole, Rotor Kuppel, Saboto Gehäuse mit Sehschlitz, Zenith Sonnenscheibe, Distolio Distelkugel | Auslegung Claude („gut erkennen, welcher ARC welcher ist“); nach Bildern auf der Prüfseite eingestellt |
+| Profilbilder jetzt auch in den **ARC-Karten** (Squad, Sammlung, Baupläne, „Noch nicht gefunden“ als dunkle Silhouette) und groß in den **Details**; weiter in der Naniten-Anzeige | Nutzer: „und auch an anderen Stellen“; Silhouette für nicht gefundene ARCs = Auslegung Claude |
+| Kleine Bilder (< 96 Pixel) werden doppelt so groß gerendert und verkleinert (Hangar-Details flimmern sonst); je ARC und Größe einmal, danach aus dem Zwischenspeicher | Leistung auf dem Zielgerät |
+| Prüfseite **`/portraets.html`** (alle 14 Profilbilder groß und in HUD-Größe; `?size=` für die Größe), nicht Teil des Spiels | zum Nachjustieren |
+| Exemplare in fremder Optik (`arcId@fraktion`) zeigen vorerst das Profilbild in der eigenen Fraktionsoptik | Auslegung Claude, einfach nachrüstbar |
+| Zusammengeführt mit dem Startbildschirm/Tutorial-Stand: `arcPortrait(…, full)` (Ganzkörper für die Kapseln) bleibt, rendert jetzt ebenfalls aus dem Hangar-Modell | Zusammenführung 16.12.2026 |
+| **Regel (Nutzer, 16.12.2026): jedes ARC-Modell hat Detailversion (LOD0), Kampfversion (LOD1) und Profilbild.** Profilbild = Eintrag in `FRAMING` (jetzt eigene Datei `src/render/arc-portrait-framing.ts`) + PNG `docs/profilbilder/<arc-id>.png`; `npm run profilbilder` erzeugt die PNGs und `uebersicht.png`, `docs/profilbilder/README.md` zeigt sie im Repo; `tests/arc-models.test.ts` prüft alle drei Fassungen je ARC | Nutzer: „im Repo direkt erkenntlich … auch als Regel hinterlegen“ |

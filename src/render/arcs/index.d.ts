@@ -86,4 +86,6 @@ export const PAL: Record<string, THREE.Color>;
 export function buildArcModel(def: ArcModelDef, frame: Battleframe, lod: 0 | 1, opts?: { slim?: boolean }): { model: THREE.Group; stats: { tris: number; parts: number } };
 /** Unbewegtes Modell (Kampfstufe) ohne Bodenschatten, optional mit Bodenring in Teamfarbe. */
 /** Unbewegter ARC (Karte); Teile je Material zusammengefügt. `merge: false` nur für Vergleiche. */
-export function buildStaticArc(def: ArcModelDef, frame: Battleframe, ring?: THREE.Color | null, opts?: { merge?: boolean }): THREE.Group;
+/** `lod`: 0 = Hangar (groß, Porträt), 1 = Kampf (Standard). `focus`: Segmente/Leuchten/Anbaupunkte, deren Umgebungsbox
+ *  (Raum des ARCs) als `userData.focus` (THREE.Box3) mitkommt – für Porträts. */
+export function buildStaticArc(def: ArcModelDef, frame: Battleframe, ring?: THREE.Color | null, opts?: { merge?: boolean; lod?: 0 | 1; focus?: string[] }): THREE.Group;

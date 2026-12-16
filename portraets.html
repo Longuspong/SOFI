@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>xARC · ARC-Profilbilder</title>
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      body { overflow: auto; padding: 16px; }
+      #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .p { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; }
+      .p canvas { border: 2px solid var(--ink); }
+      .small { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <h2>ARC-Profilbilder</h2>
+    <div id="grid"></div>
+    <div class="small" id="small"></div>
+    <script type="module" src="/src/portraets.ts"></script>
+  </body>
+</html>

@@ -277,7 +277,7 @@ export class ArcRig {
  * @param ring Teamfarbe des Bodenrings oder null
  */
 export function buildStaticArc(def, frameKey, ring = null, opts = {}) {
-  const Z = buildArcModel(def, frameKey, 1);
+  const Z = buildArcModel(def, frameKey, opts.lod ?? 1);
   const g = new THREE.Group();
   g.add(Z.model, Z.pistonGroup);
   Z.model.updateMatrixWorld(true);
@@ -288,9 +288,27 @@ export function buildStaticArc(def, frameKey, ring = null, opts = {}) {
     p.ho.scale.setScalar(Z.frame.scale[0]); p.ro.scale.set(Z.frame.scale[0], len, Z.frame.scale[0]);
   }
   g.traverse(o => { if (o.material === shadowMat) o.visible = false; });
+  const focus = opts.focus ? focusBox(Z, g, opts.focus) : null;
   const out = opts.merge === false ? g : mergeStatic(g);
   if (ring) { const r = makeRing(.62, .8, new THREE.MeshBasicMaterial({ color: ring })); r.scale.setScalar(Z.frame.scale[0] * (def.ring ?? 1)); out.add(r); }
+  if (focus) out.userData.focus = focus;
   return out;
+}
+
+/* Porträt (15.12.2026): Umgebungsbox der genannten Segmente im Raum des ARCs. Nur die eigenen Teile eines Segments
+   zählen, nicht angehängte Kind-Segmente (sonst wäre „hips“ der ganze ARC). Ein Name kann auch eine Leuchte
+   (Z.leds) oder ein Anbaupunkt (Z.anchors) sein. */
+function focusBox(Z, g, names) {
+  g.updateMatrixWorld(true);
+  const segObjs = new Set(Object.values(Z.S).map(x => x.obj));
+  const box = new THREE.Box3();
+  const own = (o) => { for (const c of o.children) if (!segObjs.has(c)) { if (c.isMesh && c.visible) box.expandByObject(c); own(c); } };
+  for (const n of names) {
+    if (Z.S[n]) own(Z.S[n].obj);
+    for (const l of Z.leds[n] || []) box.expandByObject(l.o);
+    if (Z.anchors[n]) box.expandByPoint(Z.anchors[n].getWorldPosition(V(0, 0, 0)));
+  }
+  return box.isEmpty() ? null : box;
 }
 
 /* Spiel (Review B2): Ein unbewegter ARC besteht aus vielen Segmenten mit je Körper, Umriss und Linien
