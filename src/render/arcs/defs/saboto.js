@@ -84,7 +84,10 @@ export default {
     const st = X.state, tg = X.abTarget || X.target();
     if (!st.abHit.go) {
       st.abHit.go = true; X.flash = .2;
-      if (tg) {
+      if (X.abKind === 'radioSilence') {
+        // Funkstille (16.12.2026): Störsender sendet rundum (Wellen; Blitze auf die Getroffenen: ability-fx.js)
+        const j = X.world('jammer'); X.FX.flash(j, PAL.f10, .25, .2); X.FX.wave(X.self(), PAL.ink, ((X.abDef?.radius ?? 2000) / 1000) * .6, .5);
+      } else if (tg) {
         const mz = X.world('muzzle'), hp = X.hitPoint(tg);
         X.FX.flash(mz, PAL.f10, .12, .12);
         X.FX.bolt(mz, hp, { col: PAL.f10, speed: 10, size: .06, len: 1.6, hit: p => {

@@ -27,7 +27,17 @@ WEAPONS.schneidlaser = {
     if (!L) return;
     L.t += dt;
     const mz = X.world('muzzle'), t0 = X.target(); if (!t0) { X.laser = null; return; }
-    const end = X.hitPoint(t0);
+    let end = X.hitPoint(t0);
+    // Fähigkeit (16.12.2026): Dauerschnitt schneidet als Linie über das Ziel hinaus (Länge aus der Simulation),
+    // Brennfächer schwenkt den Strahl im Fächer hin und her (Winkel und Reichweite aus der Simulation)
+    if (L.sustain && X.abDef) {
+      const a = X.abDef, dir = end.clone().sub(mz); dir.y = 0; dir.normalize();
+      if (X.abKind === 'fanBeam') {
+        const half = (a.angleDeg ?? 90) / 2 * Math.PI / 180, ang = Math.sin(Math.max(0, L.t - .4) * 2.4) * half;
+        dir.applyAxisAngle(V(0, 1, 0), ang);
+        end = mz.clone().addScaledVector(dir, (a.range ?? 3000) / 1000); end.y = Math.max(.15, end.y - .4);
+      } else if (X.abKind === 'beam') { end = mz.clone().addScaledVector(dir, (a.length ?? 16000) / 1000); end.y = mz.y * .5; }
+    }
     if (!L.sustain) {
       // Aufladen: Kugel wächst an der Mündung
       if (L.t < .3) X.FX.flash(mz, L.t < .15 ? ORANGE : PAL.light, .03 + .07 * (L.t / .3), .05);
@@ -47,6 +57,7 @@ WEAPONS.schneidlaser = {
       if (!L.fired || (L.t - L.fired) >= .5) {
         L.fired = L.t;
         X.hit(t0, ORANGE, 1); X.FX.sparks(end, [ORANGE, PAL.electro, PAL.light], 8, 1.2);
+        for (const f of X.abFoes || []) X.FX.sparks(X.hitPoint(f), [ORANGE, PAL.light], 6, 1.1);
         X.flash = .15; X.shake(.2);
       }
     }
@@ -125,7 +136,7 @@ export default {
   },
   onState(X) { let n = 0; X.targets.forEach(t => { if (t.kind === 'enemy') t.g.visible = n++ < X.state.line; }); },
   ability(X, t) {
-    if (!X.laser || !X.laser.sustain) X.laser = { t: .0, dur: 3.4, sustain: true, w: .08 };
+    if (!X.laser || !X.laser.sustain) X.laser = { t: .0, dur: 3.4, sustain: true, w: X.abKind === 'fanBeam' ? .06 : .08 };
     return t < 3.45;
   },
   pose(P, X) {

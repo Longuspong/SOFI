@@ -250,6 +250,13 @@ export default {
   scene(X) { X.puffT = 0; },
   // Stanzschlag: Ausholen 0–0,45 s, Schlag 0,45–0,58 s, Erholen bis 1,5 s
   ability(X, t) {
+    // Rundumschwung (Abrissbirne, 16.12.2026): Arm weit zur Seite, Molok dreht sich zweimal (Drehung, Funkenkreis,
+    // Treffer und Provokation: ability-fx.js)
+    if (X.abKind === 'wreckingSpin') {
+      if (!X.state.abHit.go) { X.state.abHit.go = true; X.flash = .4; }
+      if (Math.random() < X.dt * 20) X.FX.puff(X.world('impact').setY(.1), V(0, .3, 0), .8);
+      return t < 1.2;
+    }
     if (t >= .58 && !X.state.abHit.impact) {
       X.state.abHit.impact = true;
       const p = X.world('impact'); p.y = 0;
@@ -263,7 +270,10 @@ export default {
   pose(P, X) {
     const st = X.state;
     let armRX = 0, foreRX = 0, lean = 0, crouch = 0;
-    if (st.ab >= 0) {
+    if (st.ab >= 0 && X.abKind === 'wreckingSpin') {
+      const k = Math.min(1, st.ab * 6, Math.max(0, 1.2 - st.ab) * 5);
+      P.arm.R[2] = (P.arm.R[2] ?? 0) - 1.3 * k; armRX += -.4 * k; lean = -.1 * k; crouch = .05 * k;
+    } else if (st.ab >= 0) {
       const t = st.ab;
       if (t < .45) { const k = ease(t / .45); armRX += -2.1 * k; foreRX += .35 * k; lean = -.16 * k; crouch = .02 * k; }
       else if (t < .58) { const k = easeIn((t - .45) / .13); armRX += -2.1 + 2.55 * k; foreRX += .35 - .55 * k; lean = -.16 + .44 * k; crouch = .02 + .1 * k; }
@@ -275,7 +285,7 @@ export default {
       else if (t < .2) { const k = easeIn((t - .14) / .06); armRX += -1.1 + 1.4 * k; foreRX += .2 - .35 * k; lean = -.06 + .16 * k; crouch = .04 * k; }
       else { const k = ease(clamp((t - .2) / .45)); armRX += .3 * (1 - k); foreRX += -.15 * (1 - k); lean = .1 * (1 - k); crouch = .04 * (1 - k); }
     }
-    X.ramY = st.ab >= .45 && st.ab < 1.5 ? -.16 * (st.ab < .58 ? easeIn((st.ab - .45) / .13) : 1 - ease(clamp((st.ab - .7) / .8))) : 0;
+    X.ramY = X.abKind !== 'wreckingSpin' && st.ab >= .45 && st.ab < 1.5 ? -.16 * (st.ab < .58 ? easeIn((st.ab - .45) / .13) : 1 - ease(clamp((st.ab - .7) / .8))) : 0;
     P.hipY -= crouch;
     P.torso[0] += lean;
     P.head[0] += -lean * .6; if (st.ab >= 0) P.head[1] = 0;

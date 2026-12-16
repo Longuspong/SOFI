@@ -2,30 +2,47 @@
 // 15.12.2026 ins Spiel übernommen; ersetzt den Läufer mit Schwungrad auf dem Rücken): der ganze Körper ist das
 // Schwungrad, eine Scheibe mit gelbem Rand auf einer Spitze, oben eine Kuppel mit Sehschlitz. Dreht schneller, je
 // voller der Attackpuls; Nahkampf und Zentrifugalschlag als Rammstoß. Waffe im Körper (keine sichtbare Waffe).
-import { PAL, LED_OFF, W, M, DETAIL, WEAPONS, block, prism, lathe, ball, decal, sevenSeg, clamp, lerp } from '../kit.js';
+import { PAL, LED_OFF, V, W, M, DETAIL, WEAPONS, block, prism, lathe, ball, decal, sevenSeg, clamp, lerp, ease, easeIn } from '../kit.js';
 
 const TAU = Math.PI * 2;
 
-/* Waffenmodul „Schwungrad“ (Nahkampf, Attackpuls 6): der Kreisel rammt das Ziel; Teile baut der Körper. */
+/* Waffenmodul „Schwungrad“ (Nahkampf, Attackpuls 6): der Kreisel rammt das Ziel; Teile baut der Körper.
+   Angriff (Nutzer 16.12.2026): dreht hoch wie ein Kampfkreisel, schießt zum Ziel vor und prallt wieder zurück. */
 WEAPONS.schwungrad = {
   name: 'Schwungrad', mountLabel: 'Körper', aim: 'none', speed: 60,
   build() { },
-  fire(X, t) {
-    X.lunge = 0;
-    const hp = X.hitPoint(t);
-    X.FX.sparks(hp, [PAL.boost, PAL.light, PAL.f10], 10, 1.4);
-    X.FX.flash(hp, PAL.boost, .1, .1);
-    X.hit(t, PAL.boost, .8);
-  },
+  fire(X, t) { startDash(X, t, { dur: .5, col: PAL.boost, sparks: 10, k: .8 }); },
 };
 
-/** Rammstoß: Körper kurz nach vorn und zurück (0,3 s). */
-function lungePose(X, k = .2) {
-  if (X.lunge == null) return;
-  X.lunge += X.dt;
-  const u = X.lunge / .3;
-  if (u > 1) { X.lunge = null; X.Z.S.hips.obj.position.z = 0; return; }
-  X.Z.S.hips.obj.position.z = Math.sin(u * Math.PI) * k;
+/**
+ * Vorstoß des Kreisels: hinaus zum Ziel (beschleunigt), Aufprall bei 40 %, zurück an den Platz (abbremsend).
+ * Der Körper (Segment hips) bewegt sich im Raum des Modells; die Einheit selbst bleibt, wo die Simulation sie hat.
+ */
+function startDash(X, t, o) { if (t) X.dash = { t: 0, tgt: t, hit: false, ...o }; }
+const _p = V(0, 0, 0);
+function dashPose(X) {
+  const hips = X.Z.S.hips.obj, d = X.dash;
+  if (!d) { hips.position.x = 0; hips.position.z = 0; return 0; }
+  d.t += X.dt;
+  const u = d.t / d.dur;
+  if (u >= 1 || !d.tgt) { X.dash = null; hips.position.x = 0; hips.position.z = 0; return 0; }
+  // Ziel im Raum des Modells; Abstand bis zur Berührung (eigener Rand + halbe Breite des Ziels)
+  const par = hips.parent, sc = par.getWorldScale(_p).x;
+  const L = par.worldToLocal(d.tgt.g.position.clone());
+  const dist = Math.hypot(L.x, L.z), reach = Math.max(0, dist - (.46 + (d.tgt.w ?? .45) / sc * .9));
+  const k = u < .4 ? easeIn(u / .4) : 1 - ease((u - .4) / .6);
+  if (dist > 1e-4) { hips.position.x = L.x / dist * reach * k; hips.position.z = L.z / dist * reach * k; }
+  if (!d.hit && u >= .4) {
+    d.hit = true;
+    const hp = X.hitPoint(d.tgt);
+    X.FX.sparks(hp, [d.col, PAL.light, PAL.f10], d.sparks, 1.6);
+    X.FX.flash(hp, d.col, .12 * (d.big ? 2 : 1), .14);
+    X.hit(d.tgt, d.col, d.k);
+    if (d.big) { X.FX.wave(V(hp.x, 0, hp.z), d.col, .9, .45); X.FX.sparks(hp, [PAL.danger, PAL.light], 14, 2.2); }
+  }
+  // Schleifspur am Boden, solange er unterwegs ist
+  if (k > .1 && Math.random() < X.dt * 40) { hips.getWorldPosition(_p); _p.y = .05; X.FX.sparks(_p, [PAL.boost, PAL.light], 1, .8, .4); }
+  return k;
 }
 
 export default {
@@ -64,23 +81,25 @@ export default {
     X.aura = X.make(s => { for (let i = 0; i < 24; i++) { const a0 = i / 24 * Math.PI * 2, a1 = a0 + Math.PI / 24; s.add(decal([[[[Math.cos(a0) * 2.42, Math.sin(a0) * 2.42], [Math.cos(a1) * 2.42, Math.sin(a1) * 2.42], [Math.cos(a1) * 2.5, Math.sin(a1) * 2.5], [Math.cos(a0) * 2.5, Math.sin(a0) * 2.5]], W]], 0), M([0, .01, 0], [-Math.PI / 2, 0, 0])); } }, { glow: true, col: PAL.boost, range: true }); // Spiel: Reichweite in Feldern, skaliert nicht mit
   },
   ability(X, t) {
-    // Zentrifugalschlag: Rammstoß aufs Ziel, Funken im Boost-Gelb
-    const tg = X.abTarget || X.target();
+    // Zentrifugalschlag: großer Vorstoß aufs Ziel (Verwundbar, rot); Verwundumschlag: Wirbel an Ort und Stelle
+    // (die Drehung des ganzen Körpers und der Funkenkreis kommen aus ability-fx.js)
+    const tg = X.abFoes?.[0] || X.abTarget || X.target();
     if (!X.state.abHit.go) {
-      X.state.abHit.go = true; X.lunge = 0; X.flash = .15;
-      X.FX.wave(X.self(), PAL.boost, 1.2, .5);
-      if (tg) { const hp = X.hitPoint(tg); X.FX.sparks(hp, [PAL.boost, PAL.light, PAL.f10], 18, 2); X.FX.flash(hp, PAL.boost, .2, .2); X.hit(tg, PAL.boost, 1); }
+      X.state.abHit.go = true; X.flash = .3;
+      if (X.abKind !== 'bladeSpin') startDash(X, tg, { dur: .75, col: PAL.danger, sparks: 18, k: 1, big: true });
     }
-    return t < .6;
+    return t < .8;
   },
   pose(P, X) {
     const st = X.state, k = st.pulse / X.Z.ctx.def.pulse.max;
-    const v = 6 + 10 * k + (st.ab >= 0 ? 14 : 0) + (st.auto && st.atk < .1 ? 6 : 0);
-    X.wv = lerp(X.wv ?? v, v, 1 - Math.exp(-X.dt * 4));
+    const dk = dashPose(X);
+    const v = 6 + 10 * k + (st.ab >= 0 ? 14 : 0) + (X.dash ? 30 : 0);
+    X.wv = lerp(X.wv ?? v, v, 1 - Math.exp(-X.dt * (X.dash ? 12 : 4)));
     X.spin = (X.spin ?? 0) + X.dt * X.wv; X.Z.S.wheel.obj.rotation.y = X.spin;
     // Kreisel taumelt leicht, beim Fahren stärker nach vorn geneigt
-    P.hip[0] = Math.sin(X.T * 3) * .05 + (st.walk ? .12 : 0); P.hip[2] = Math.cos(X.T * 3) * .05;
-    lungePose(X);
+    // beim Vorstoß kippt er nach vorn und taumelt schneller (Kampfkreisel)
+    const wob = 1 + dk * 2;
+    P.hip[0] = Math.sin(X.T * 3 * wob) * .05 * wob + (st.walk ? .12 : 0) + dk * .22; P.hip[2] = Math.cos(X.T * 3 * wob) * .05 * wob;
   },
   update(X, dt) {
     const st = X.state, k = st.pulse / X.Z.ctx.def.pulse.max, ab = st.ab >= 0;

@@ -34,18 +34,27 @@ WEAPONS.trennschleifer = {
       ctx.anchor(d, 'edge' + L, [0, -.2, 0]);
     }
   },
+  // Schlagfolge (16.12.2026): abwechselnd links/rechts. Der nächste Arm holt während des Ausholens der Simulation
+  // aus (st.windup), schlägt beim Treffer nieder und federt zurück; beide Arme folgen weich (keine Sprünge).
   fire(X, t) {
-    X.swing = X.swing === 'L' ? 'R' : 'L'; X.swingHit = false;
+    const arm = X.nextArm ?? 'L';
+    X.strike = { arm, t: 0, hit: false, tgt: t };
+    X.nextArm = arm === 'L' ? 'R' : 'L';
   },
   update(X, dt) {
     const S = X.Z.S, st = X.state;
     X.discSpin = lerp(X.discSpin ?? 6, (st.auto ? 26 : 6) * (X.speed > 1 ? 2.2 : 1), 1 - Math.exp(-dt * 3));
     for (const L of ['L', 'R']) if (S['disc' + L]) S['disc' + L].obj.rotation.z -= dt * X.discSpin * (L === 'L' ? 1 : -1);
-    const t = X.target();
-    if (t && X.swing && !X.swingHit && st.atk > .2) {
-      X.swingHit = true;
-      const p = X.world('edge' + X.swing);
-      X.hit(t, PAL.light, 1); X.FX.sparks(p, [PAL.electro, PAL.light, PAL.fire], 16, 1.6); X.shake(.25);
+    const t = X.target(), sk = X.strike;
+    if (sk) {
+      sk.t += dt;
+      if (!sk.hit && sk.t > .07) {
+        sk.hit = true;
+        const p = X.world('edge' + sk.arm), tg = sk.tgt || t;
+        if (tg) X.hit(tg, PAL.light, 1);
+        X.FX.sparks(p, [PAL.electro, PAL.light, PAL.fire], 16, 1.6); X.FX.flash(p, PAL.light, .1, .1);
+      }
+      if (sk.t > .5) X.strike = null;
     }
     if (st.auto && st.module && t && Math.random() < dt * (X.speed > 1 ? 30 : 8)) X.FX.sparks(X.world('edge' + (Math.random() < .5 ? 'L' : 'R')), [PAL.electro, PAL.light], 1, .9);
   },
@@ -55,12 +64,12 @@ WEAPONS.trennschleifer = {
 export default {
   id: 'f10-kingx',
   name: 'Kingx', code: 'F10-05', faction: 'f10', type: 'Berserker', klass: 'Frontliner', weapon: 'trennschleifer', v2: true, size: [1.16, 1.06, 1.16],
-  abilityName: 'Überdrehen',
+  abilityName: 'Drehangriff',
   slim: { scale: { grinderL: 1.8, grinderR: 1.8 } }, // Erkennungsteil Kampf (14.12.2026): Trennschleifer
   pulse: { kind: 'attack', max: 5, start: 2 },
   targets: [{ kind: 'enemy', x: .1, z: 1.25 }],
   view: { at: [0, .78, .45], span: 3.5 }, ring: 1.05,
-  note: 'Blutrausch: je weniger Leben, desto heller glühen die Abluftschlitze und desto schneller drehen die Scheiben. Überdrehen kostet 8 % Leben.',
+  note: 'Blutrausch: je weniger Leben, desto heller glühen die Abluftschlitze und desto schneller drehen die Scheiben. Drehangriff: Arme auseinander, zwei Umdrehungen, Funkenkreis im Radius.',
   states: [{ key: 'life', label: 'Leben', min: 10, max: 100, step: 10, value: 100, thumb: 'danger', fmt: v => `${v} % · Blutrausch +${Math.round((100 - v) / 90 * 60)} %` }],
   build(ctx) {
     const { seg, anchor, H, FR, RC, A, F } = ctx;
@@ -113,10 +122,12 @@ export default {
   },
   scene(X) { X.puffT = 0; },
   onState(X) { },
+  // Drehangriff / Rundumschlag: Kingx reißt die Arme auseinander und wirbelt zweimal um sich (Drehung, Funkenkreis,
+  // Treffer: ability-fx.js); Scheiben drehen voll auf
   ability(X, t) {
-    if (t < .02 && !X.state.abHit.cost) { X.state.abHit.cost = true; X.state.life = Math.max(10, Math.round(X.state.life * .92)); X.FX.flash(X.world('stack1'), PAL.fire, .12); X.uiSync(); }
-    X.speed = 1.5;
-    return t < 4;
+    X.speed = 2;
+    if (!X.state.abHit.go) { X.state.abHit.go = true; X.strike = null; for (const x of [-1, 1]) X.FX.flash(X.world('stack' + x), PAL.fire, .12); }
+    return t < .65;
   },
   pose(P, X) {
     const st = X.state, T = X.T;
@@ -124,13 +135,32 @@ export default {
     P.head[1] *= .5;
     const rage = (100 - st.life) / 90;
     P.torso[0] += Math.sin(T * (4 + rage * 6)) * .012 * (1 + rage);
-    // Schwung: Arm holt aus und schlägt nach vorn-unten
-    for (const L of ['L', 'R']) { P.arm[L][0] += -.15 + Math.sin(T * 1.7 + (L === 'L' ? 0 : 2)) * .04; P.fore[L] += -.25; }
-    if (st.auto && X.swing && st.module) {
-      const t = st.atk, k = t < .12 ? ease(t / .12) : t < .24 ? 1 - easeIn((t - .12) / .12) * 1.4 : -.4 * (1 - ease(clamp((t - .24) / .35)));
-      P.arm[X.swing][0] += -1.1 * k - .2; P.fore[X.swing] += -.5 * Math.max(0, k);
-      P.torso[1] += (X.swing === 'L' ? -1 : 1) * .2 * Math.max(0, -k + .3);
-      const other = X.swing === 'L' ? 'R' : 'L'; P.arm[other][0] -= .5; P.fore[other] -= .4;
+    // Schlagfolge: Zielwinkel je Arm, weich nachgeführt (Ausholen → Niederschlag → zurück in die Grundhaltung)
+    const sk = X.strike, wu = st.module && !st.walk ? st.windup ?? 0 : 0, dt = X.dt;
+    X.armA ??= { L: 0, R: 0 }; X.armF ??= { L: 0, R: 0 };
+    let twist = 0;
+    for (const L of ['L', 'R']) {
+      let tgt = 0, fore = 0, rate = 8;
+      if (sk && sk.arm === L && sk.t < .12) { tgt = .55; fore = .15; rate = 45; }
+      else if (sk && sk.arm === L && sk.t < .5) { tgt = .2 * (1 - sk.t / .5); rate = 9; }
+      else if (wu > 0 && (X.nextArm ?? 'L') === L) { tgt = -1.5 * ease(wu); fore = -.55 * wu; rate = 22; }
+      else if (wu > 0 || sk) { tgt = .15; rate = 10; } // der andere Arm geht zur Deckung nach unten
+      const k = 1 - Math.exp(-dt * rate);
+      X.armA[L] += (tgt - X.armA[L]) * k; X.armF[L] += (fore - X.armF[L]) * k;
+      twist += (L === 'L' ? -1 : 1) * Math.min(0, X.armA[L]) * -.12 + (L === 'L' ? 1 : -1) * Math.max(0, X.armA[L]) * .25;
+    }
+    for (const L of ['L', 'R']) { P.arm[L][0] += -.15 + Math.sin(T * 1.7 + (L === 'L' ? 0 : 2)) * .04 + X.armA[L]; P.fore[L] += -.25 + X.armF[L]; }
+    P.torso[1] += twist;
+    // Ausfallschritt: beim Ausholen kurz zurück, beim Niederschlag nach vorn (von oben gut lesbar)
+    const lunge = sk && sk.t < .45 ? .16 * Math.sin(Math.min(1, sk.t / .45) * Math.PI) : 0;
+    X.lungeZ = lerp(X.lungeZ ?? 0, lunge - .05 * wu, 1 - Math.exp(-dt * 25));
+    X.Z.S.hips.obj.position.z = X.Z.S.hips.base.p.z + X.lungeZ;
+    P.torso[0] += Math.max(X.armA.L, X.armA.R, 0) * .12;
+    // Rundum-Fähigkeiten: Arme weit zur Seite, die Scheiben bilden einen Kreis (die Drehung selbst: ability-fx.js)
+    if (st.ab >= 0 && X.spinFx) {
+      const k = Math.min(1, X.spinFx.t * 8, (X.spinFx.dur - X.spinFx.t) * 8);
+      for (const [L, sd] of [['L', 1], ['R', -1]]) { P.arm[L][0] += -1.2 * k; P.arm[L][2] = (P.arm[L][2] ?? 0) + sd * .9 * k; P.fore[L] += .35 * k; }
+      P.torso[0] -= .25 * k; P.hipY -= .04 * k;
     }
   },
   update(X, dt) {

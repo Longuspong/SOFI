@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>xARC · Animationen</title>
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      body { overflow: hidden; }
+      #bar { position: fixed; left: 0; right: 0; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; align-items: center; font-size: 13px; background: rgba(255, 255, 255, .85); }
+      #bar select, #bar button { font: inherit; padding: 4px 8px; }
+      #info { position: fixed; left: 6px; bottom: 6px; z-index: 2; font-size: 13px; background: rgba(255, 255, 255, .85); padding: 4px 8px; }
+      #view { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+      .gl-surface { z-index: 0 !important; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="bar">
+      <select id="arc"></select>
+      <select id="slot"><option value="signature">Signaturwaffe</option><option value="variant">Variante</option></select>
+      <select id="speed"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select>
+      <label><input type="checkbox" id="auto" checked /> Fähigkeit alle 4 s</label>
+      <button id="now">Fähigkeit jetzt</button>
+      <button id="restart">Neu</button>
+    </div>
+    <div id="info"></div>
+    <script type="module" src="/src/animationen.ts"></script>
+  </body>
+</html>

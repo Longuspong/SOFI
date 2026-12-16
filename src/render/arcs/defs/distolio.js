@@ -62,7 +62,11 @@ export default {
     const st = X.state, tg = X.abTarget || X.target();
     if (!st.abHit.go) {
       st.abHit.go = true; X.flash = .2;
-      if (tg) {
+      if (X.abKind === 'mildew') {
+        // Mehltau (16.12.2026): Sporenballen fliegt in die Fläche (Wolke und Treffer: ability-fx.js)
+        const to = X.abFoes?.length ? X.hitPoint(X.abFoes[0]) : tg ? X.hitPoint(tg) : null;
+        if (to) X.FX.bolt(X.world('muzzle'), to, { col: THISTLE, speed: 8, size: .1, len: 1.1, arc: .8 });
+      } else if (tg) {
         const hp = X.hitPoint(tg);
         X.FX.zap(X.world('muzzle'), hp, THISTLE, 5, .4, .14, 8);
         X.FX.wave(tg.g.position, THISTLE, 1, .6);
@@ -70,7 +74,7 @@ export default {
         X.hit(tg, THISTLE, 1);
       }
     }
-    if (tg && st.abHit.go && !st.abHit.b && t > .25) { st.abHit.b = true; X.FX.shell(tg.g.position.clone().setY((tg.h ?? 1.2) / 2), .5, THISTLE, .5, tg.g); }
+    if (tg && X.abKind !== 'mildew' && st.abHit.go && !st.abHit.b && t > .25) { st.abHit.b = true; X.FX.shell(tg.g.position.clone().setY((tg.h ?? 1.2) / 2), .5, THISTLE, .5, tg.g); }
     return t < 1;
   },
   pose(P, X) {
