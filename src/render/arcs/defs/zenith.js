@@ -112,15 +112,20 @@ export default {
   ability(X, t) {
     if (t >= .55 && !X.state.abHit.ignite) {
       X.state.abHit.ignite = true;
-      const tg = X.target();
-      if (tg) { const p = X.hitPoint(tg); X.FX.wave(V(p.x, 0, p.z), PAL.fire, 1.6, .8); X.FX.sparks(p, [PAL.electro, PAL.fire], 24, 1.8); }
+      const tg = X.abTarget || X.target();
+      if (tg) {
+        const p = X.hitPoint(tg); X.FX.wave(V(p.x, 0, p.z), PAL.fire, 1.6, .8); X.FX.sparks(p, [PAL.electro, PAL.fire], 24, 1.8);
+        // Sonnenschlag (16.12.2026): ein einzelner, gewaltiger Einschlag statt Dauerstrahl
+        if (X.abKind === 'sunStrike') { X.FX.flash(p, PAL.light, .55, .3); X.FX.wave(V(p.x, 0, p.z), PAL.boost, 1, .5); X.FX.sparks(p, [PAL.boost, PAL.light, PAL.fire], 30, 2.6); X.hit(tg, PAL.fire, 1); }
+      }
       X.flash = .8;
     }
-    return t < 4.15;
+    return t < (X.abKind === 'sunStrike' ? 1.3 : 4.15);
   },
   pose(P, X) {
     const S = X.Z.S, st = X.state, t = st.ab, w = st.walk ? 1 : 0;
-    const thick = t >= .55 && t < 3.55 ? 1 : 0;
+    const end = X.abKind === 'sunStrike' ? .9 : 3.55; X.abEnd = end;
+    const thick = t >= .55 && t < end ? 1 : 0;
     X.thick = thick; X.beamOn = thick || X.T < X.beamUntil;
     // Spinnenbeine staksen versetzt; beim dicken Strahl stemmt er sich in den Boden
     X.Z.ctx.legs.forEach((n, i) => { const s = S[n]; s.obj.rotation.x = s.base.r.x + Math.sin(X.T * 12 + i * 1.6) * .22 * w - thick * .06; s.obj.position.y = s.base.p.y + Math.max(0, Math.sin(X.T * 12 + i * 1.6)) * .03 * w; });
@@ -129,7 +134,7 @@ export default {
   },
   update(X, dt) {
     const S = X.Z.S, st = X.state, T = X.T, t = st.ab;
-    const focus = t < 0 ? 0 : t < .55 ? ease(t / .55) : t < 3.55 ? 1 : 1 - ease(clamp((t - 3.55) / .6));
+    const end = X.abEnd ?? 3.55, focus = t < 0 ? 0 : t < .55 ? ease(t / .55) : t < end ? 1 : 1 - ease(clamp((t - end) / .4));
     const thick = X.thick, beamOn = X.beamOn;
     // Spiel: Aufheizen aus der Simulation (0–40 %); Brennpunkt heizt sofort voll auf
     const heat = Math.max(st.heat ?? 0, 40 * focus), hk = heat / 40;
@@ -141,11 +146,11 @@ export default {
     (X.Z.leds.heat || []).forEach((l, i) => { l.mat.color.copy(i < hn ? hc : cold); if (full) l.mat.color.lerp(W, (Math.sin(T * 6 + i * .7) * .5 + .5) * .25); });
     const flick = beamOn ? (Math.sin(T * (thick ? 60 : 30)) * .5 + .5) : 0;
     (X.Z.leds.lens || []).forEach(l => l.mat.color.copy(PAL.light).lerp(hc, .35 + .65 * Math.max(hk, beamOn ? .5 : 0)).lerp(W, flick * .3));
-    // Strahl mit Glut am Ziel
-    const tg = X.target();
+    // Strahl mit Glut am Ziel (während der Fähigkeit: deren Ziel aus der Simulation)
+    const tg = (st.ab >= 0 && X.abTarget) || X.target();
     if (beamOn && tg) {
       const a = X.world('muzzle'), b = X.hitPoint(tg);
-      const r = (thick ? .062 : .03) * (1 + .18 * Math.sin(T * (thick ? 55 : 35)));
+      const r = (thick ? (X.abKind === 'sunStrike' ? .13 : .062) : .03) * (1 + .18 * Math.sin(T * (thick ? 55 : 35)));
       X.FX.beam(0, a, b, r, hc, PAL.light.clone().lerp(W, .5));
       X.FX.flash(a, PAL.light.clone().lerp(hc, .3), (thick ? .2 : .12) * (1 + .25 * Math.sin(T * 40)), .05);
       X.emberT -= dt;

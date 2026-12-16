@@ -49,12 +49,19 @@ export interface ArcRigInput {
   pulse: number;
   ready: boolean;
   states: Record<string, number | boolean>;
+  /** Ausholen des nächsten Angriffs (0..1, 0 = keins). */
+  windup?: number;
 }
 
 export interface ArcFX {
   begin(): void;
   end(dt: number): void;
+  /** Linie durch Weltpunkte; key = dauerhafte Linie (jedes Bild neu setzen). */
+  line(pts: THREE.Vector3[], col: THREE.Color, width?: number, dur?: number, key?: string | null, alpha?: number): void;
+  motes(pos: THREE.Vector3, col: THREE.Color, n?: number, spread?: number, rise?: number): void;
 }
+/** Farbe der Wirkung einer Fähigkeit (ability-fx.js). */
+export function abilityColor(kind: string): THREE.Color;
 
 export class ArcRig {
   /** o.scale: Darstellungsgröße (1 = Referenzgröße). */
@@ -73,7 +80,8 @@ export class ArcRig {
   setVisible(v: boolean): void;
   setTeamColor(c: THREE.Color): void;
   fire(target: ArcProxy | null, opts?: { perfect?: boolean }): void;
-  ability(): void;
+  /** Fähigkeit aus der Simulation; kind = AbilityDef.kind, info siehe ability-fx.js. */
+  ability(kind?: string | null, info?: { def?: object; foes?: ArcProxy[]; friends?: ArcProxy[]; at?: THREE.Vector3 | null; spread?: ArcProxy[] }): void;
   update(dt: number, input: ArcRigInput): void;
 }
 

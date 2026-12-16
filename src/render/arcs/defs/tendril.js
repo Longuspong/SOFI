@@ -34,7 +34,14 @@ WEAPONS.rankenhaken = {
     if (!W0) { h.obj.visible = true; if (X.hookObj) X.hookObj.visible = false; return; }
     if (!X.hookObj) X.hookObj = X.make(s => { s.add(lathe({ prof: [[0, .04], [.03, .02], [.035, -.04], [0, -.08]], n: 8, col: PAL.hullB || PAL.chrome, sz: .8 })); s.add(leaf(.16, .07, .02, PAL.sol, { rib: false }), M([.02, -.08, 0], [0, Math.PI / 2, Math.PI + .6])); }, { world: true });
     W0.t += dt;
-    const a = X.world('vine0'), tp = X.hitPoint(W0.tgt);
+    const a = X.world('vine0');
+    let tp = W0.tgt ? X.hitPoint(W0.tgt) : a.clone();
+    // Dornenpeitsche (16.12.2026): die Ranke fegt einmal im Kreis um Tendril, so weit wie der Radius der Fähigkeit
+    if (W0.sweep) {
+      const u = clamp((W0.t - W0.out * .5) / W0.sweep.dur), ang = X.facing + u * Math.PI * 2, c = X.self();
+      tp = V(c.x + Math.sin(ang) * W0.sweep.r, .45, c.z + Math.cos(ang) * W0.sweep.r);
+      if (u > 0 && u < 1 && Math.random() < dt * 30) X.FX.sparks(tp, [PAL.danger, PAL.sol, PAL.light], 2, .9);
+    }
     const hold = W0.hold ?? 0;
     const k = W0.t < W0.out ? easeOut(W0.t / W0.out) : W0.t < W0.out + hold ? 1 : 1 - easeIn(clamp((W0.t - W0.out - hold) / W0.back));
     const end = a.clone().lerp(tp, k);
@@ -42,7 +49,7 @@ WEAPONS.rankenhaken = {
     const pts = []; for (let i = 0; i <= 8; i++) { const u = i / 8; pts.push(a.clone().lerp(end, u).add(V(0, -Math.sin(u * Math.PI) * .12 * (1 - k * .5), 0))); }
     X.FX.line(pts, PAL.sol, W0.pull ? 5 : 3.5, 1, 'vine');
     h.obj.visible = false; X.hookObj.visible = true; X.hookObj.position.copy(end); X.hookObj.lookAt(a); X.hookObj.rotateX(-Math.PI / 2);
-    if (!W0.hit && W0.t >= W0.out) { W0.hit = true; X.hit(W0.tgt, PAL.light, 1); X.FX.sparks(tp, [PAL.sol, PAL.light, PAL.ink], 8, 1); X.shake(.15); }
+    if (!W0.hit && W0.t >= W0.out && W0.tgt && !W0.sweep) { W0.hit = true; X.hit(W0.tgt, PAL.light, 1); X.FX.sparks(tp, [PAL.sol, PAL.light, PAL.ink], 8, 1); X.shake(.15); }
     if (W0.t > W0.out + hold + W0.back) { X.whip = null; }
   },
 };
@@ -107,6 +114,11 @@ export default {
   onState(X) { const a = X.targets.find(t => t.kind === 'ally'); a.g.visible = X.state.partner; },
   ability(X, t) {
     // Spiel: das Ziel des Einholens kommt aus der Simulation; die Bewegung macht die Simulation.
+    if (X.abKind === 'thornWhip') {
+      // Dornenpeitsche: Ranke peitscht im Kreis (Treffer und Verwundbar: ability-fx.js)
+      if (!X.state.abHit.go) { X.state.abHit.go = true; X.whip = { t: 0, tgt: null, out: .3, back: .3, hold: .55, sweep: { r: (X.abDef?.radius ?? 3000) / 1000, dur: .6 } }; X.flash = .2; }
+      return t < 1.2;
+    }
     const far = X.abTarget || X.target(); if (!far) return false;
     if (!X.state.abHit.go) { X.state.abHit.go = true; X.whip = { t: 0, tgt: far, out: .3, back: .25, hold: .7, pull: true }; X.flash = .1; }
     if (!X.state.abHit.land && t > 1) { X.state.abHit.land = true; X.FX.wave(far.g.position, PAL.danger, .9, .5); X.shake(.3); X.hit(far, PAL.danger, 1); }

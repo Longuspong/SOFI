@@ -90,7 +90,20 @@ export default {
     X.targets.filter(t => t.kind === 'ally').forEach(a => { if (a.g.position.distanceTo(X.self()) > 3) return; X.hit(a, PAL.time, 1); X.FX.motes(a.g.position.clone().add(V(0, .9, 0)), PAL.time, 4, .2, .6); X.FX.line([p, a.g.position.clone().add(V(0, .9, 0))], PAL.time, 2.5, .35); });
     X.pulseAdd(1);
   },
-  ability(X, t) { if (!X.state.abHit.go) { X.state.abHit.go = true; this.bloom(X); X.flash = .2; X.shake(.2); } return t < .8; },
+  ability(X, t) {
+    if (!X.state.abHit.go) {
+      X.state.abHit.go = true; X.flash = .2; X.burst = 1;
+      if (X.abKind === 'wither') {
+        // Verwelken (16.12.2026): Pollenstoß aufs Ziel, der Puls fließt sichtbar vom Ziel ab
+        const tg = X.abFoes?.[0] || X.target();
+        if (tg) { const p = X.world('pollen'), hp = X.hitPoint(tg);
+          X.FX.bolt(p, hp, { col: PAL.time, speed: 9, size: .08, len: 1.5, arc: .4, hit: q => { X.hit(tg, PAL.time, 1); X.FX.flash(q, PAL.time, .25, .25); X.FX.sparks(q, [PAL.time, PAL.ink, PAL.light], 14, 1.3); X.FX.wave(tg.g.position, PAL.time, .8, .6); } }); }
+      } else this.bloom(X);
+    }
+    const tg = X.abKind === 'wither' ? (X.abFoes?.[0] || X.target()) : null;
+    if (tg && t > .3 && t < .8 && Math.random() < X.dt * 25) X.FX.motes(X.hitPoint(tg), PAL.time, 1, .15, -.2);
+    return t < .8;
+  },
   pose(P, X) { if (P.aimK) { P.torso[1] -= .15; P.arm.L[0] -= .15; P.fore.L -= .4; } },
   update(X, dt) {
     const k = clamp((X.chg ?? 0) / 6), b = X.burst = Math.max(0, (X.burst ?? 0) - dt * 1.6);

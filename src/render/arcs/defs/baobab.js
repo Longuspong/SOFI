@@ -125,6 +125,6 @@ export default {
       for (let k = 0; k <= 10; k++) { const u = k / 10; pts.push(ch.clone().lerp(mid, u).lerp(mid.clone().lerp(p, u), u)); }
       X.FX.line(pts, PAL.sol, r > 0 ? 4 : 2, 1, 'wall' + i);
     });
-    if (st.ab >= 0 && !st.abHit.shell) { st.abHit.shell = true; X.FX.shell(X.self().add(V(0, .8, 0)), 1.05, PAL.sol, 4.2); X.FX.wave(X.self(), PAL.sol, 1.2, .6); X.shake(.4); }
+    if (st.ab >= 0 && !st.abHit.shell) { st.abHit.shell = true; const c = X.abDef?.mode === 'reflect' ? PAL.danger : PAL.sol; X.FX.shell(X.self().add(V(0, .8, 0)), 1.05, c, 4.2); X.FX.wave(X.self(), c, 1.2, .6); X.FX.sparks(X.self().add(V(0, .2, 0)), [PAL.sol, PAL.ink, PAL.light], 18, 1.6); X.shake(.4); }
   },
 };

@@ -88,7 +88,12 @@ export default {
     X.hit(ally, PAL.shield, 1); X.FX.flash(a, PAL.shield, .1, .2);
   },
   ability(X, t) {
-    if (!X.state.abHit.go) { X.state.abHit.go = true; this.give(X, 180, true); X.FX.wave(X.shieldTarget ? X.shieldTarget.g.position : X.self(), PAL.shield, 1, .6); X.flash = .2; }
+    if (!X.state.abHit.go) {
+      X.state.abHit.go = true; X.flash = .2;
+      // Funkenschirm (16.12.2026): Schild an alle Verbündeten im Radius (Ziele aus der Simulation), sonst Abdichten am Einzelziel
+      if (X.abKind === 'sparkScreen' && X.abFriends?.length) { const keep = X.shieldTarget; for (const f of X.abFriends) { X.shieldTarget = f; this.give(X, 80, false); } X.shieldTarget = keep; }
+      else { this.give(X, 180, true); X.FX.wave(X.shieldTarget ? X.shieldTarget.g.position : X.self(), PAL.shield, 1, .6); }
+    }
     return t < 1.2;
   },
   pose(P, X) {

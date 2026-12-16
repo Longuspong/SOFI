@@ -139,7 +139,8 @@ export default {
     X.FX.shell(a.g.position.clone().add(V(0, .45, 0)), k > 1 ? .5 : .4, PAL.shield, k > 1 ? 1.4 : .8, a.g);
   },
   ability(X, t) {
-    if (!X.state.abHit.go) { X.state.abHit.go = true; this.repair(X, 1.5); X.FX.wave(X.self(), PAL.repair, 1.4, .6); X.flash = .2; }
+    // Aussaat: Samen fliegen in die Fläche (ability-fx.js, Fläche zeichnet die Arena); Aufplatzen: Heilstoß auf die Getroffenen
+    if (!X.state.abHit.go) { X.state.abHit.go = true; X.fanKick = 1; if (X.abKind !== 'sowing') this.repair(X, 1.5); X.flash = .2; }
     return t < 1;
   },
   pose(P, X) {

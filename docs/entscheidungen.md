@@ -809,3 +809,33 @@ Nutzer: „3 Spielstände. Erster ist ein frischer, gemockt frisch. Zweiter ist 
 | Exemplare in fremder Optik (`arcId@fraktion`) zeigen vorerst das Profilbild in der eigenen Fraktionsoptik | Auslegung Claude, einfach nachrüstbar |
 | Zusammengeführt mit dem Startbildschirm/Tutorial-Stand: `arcPortrait(…, full)` (Ganzkörper für die Kapseln) bleibt, rendert jetzt ebenfalls aus dem Hangar-Modell | Zusammenführung 16.12.2026 |
 | **Regel (Nutzer, 16.12.2026): jedes ARC-Modell hat Detailversion (LOD0), Kampfversion (LOD1) und Profilbild.** Profilbild = Eintrag in `FRAMING` (jetzt eigene Datei `src/render/arc-portrait-framing.ts`) + PNG `docs/profilbilder/<arc-id>.png`; `npm run profilbilder` erzeugt die PNGs und `uebersicht.png`, `docs/profilbilder/README.md` zeigt sie im Repo; `tests/arc-models.test.ts` prüft alle drei Fassungen je ARC | Nutzer: „im Repo direkt erkenntlich … auch als Regel hinterlegen“ |
+
+## 16.12.2026 – Lesbare Animationen für alle Fähigkeiten (Nutzer: „alle Fähigkeiten brauchen eine gut lesbare Animation“)
+
+Nutzer: Rotors Angriff soll wie ein Kampfkreisel nach vorn und wieder zurück gehen, Kingx braucht bei aufeinanderfolgenden Angriffen eine bessere Animation, seine Fähigkeit sah man nicht; alle Animationen überarbeiten.
+
+**Befund:** Die Simulation meldete zwar, *welche* Fähigkeit ausgelöst wurde (`ability`-Ereignis mit `kind`), die Modelle bekamen das aber nicht. Jedes Modell zeigte deshalb für beide Waffen dieselbe, oft veraltete Animation aus dem Designsystem (Kingx z. B. „Überdrehen“ = nur schneller drehende Scheiben). Radien waren Schätzwerte, Betroffene wurden nicht gezeigt, die Aussaat-Fläche gar nicht.
+
+| Umsetzung | Wo / Auslegung |
+|---|---|
+| Modell erfährt Art und Werte der Fähigkeit sowie die **tatsächlich Betroffenen** (Treffer, Schild, Reparatur, Zug, Bereinigen aus den Ereignissen desselben Schritts), Mittelpunkt einer Aussaat, Ziele eines Streufeuers | `ArcRig.ability(kind, info)`, `ArenaView.abilityInfo` |
+| **Gemeinsame Lesbarkeits-Ebene** je Art über der Modell-Animation: Ansage (ARC leuchtet auf, Ring in der Wirkungsfarbe), Flächen im **echten Radius** (Welle bzw. Ring für die Wirkdauer), jedes getroffene Ziel aufblitzen lassen, Provokation als rote Linie zum Verursacher, Zielmarke (schrumpfender Ring) bei Einzelziel-Fähigkeiten bis zum Treffer, Strahl-Wirkbereich am Boden (Linie bzw. Fächer) | `src/render/arcs/ability-fx.js` |
+| Wirkungsfarben: Schaden/Debuff rot, Verwundbar rot, Schild blau, Reparatur grün, Buff gelb, Puls violett, Virus/Befall Virusfarbe, F10-Störung F10-Farbe | `COL` in `ability-fx.js` (Auslegung Claude) |
+| **Name der Fähigkeit** steigt beim Auslösen kurz über dem ARC auf (1,4 s, weißes Schild mit Farbstreifen der Wirkung) | `src/render/ability-label.ts` |
+| Rundum-Fähigkeiten (Rundumschwung, Drehangriff, Rundumschlag, Verwundumschlag): der ganze ARC dreht sich (2–3 Umdrehungen), Funkenkreis im Radius | `SPIN` in `ability-fx.js` |
+| Aussaat-Flächen der Simulation werden jetzt gezeichnet (Ring im Radius, aufsteigende Funken, solange sie wirken) | `ArenaView.drawZones` |
+| **Rotor**: Normalangriff = Kreisel dreht hoch, schießt bis zur Berührung zum Ziel vor, prallt ab und fährt zurück (0,5 s), Schleifspur; Zentrifugalschlag = größerer Vorstoß mit rotem Aufprall; Verwundumschlag = Wirbel an Ort und Stelle | `defs/rotor.js` |
+| **Kingx**: Schlagfolge abwechselnd links/rechts; der nächste Arm holt während des Ausholens der Simulation aus (`windup`, neu im Modell-Eingang), schlägt beim Treffer nieder und federt zurück, mit Ausfallschritt; beide Arme folgen weich (keine Sprünge bei schnellen Folgen). Drehangriff/Rundumschlag: Arme weit auseinander, zwei Umdrehungen | `defs/kingx.js`, `ArcRigInput.windup` |
+| **Molok** Rundumschwung: Arm zur Seite, zwei Umdrehungen, Staub | `defs/molok.js` |
+| **Hysterio** Dauerschnitt: Strahl über das Ziel hinaus in der Länge der Simulation, Linie am Boden; Brennfächer: Strahl schwenkt im Fächer (Winkel, Reichweite aus der Simulation), Fächer am Boden | `defs/hysterio.js` |
+| **Zenith** Sonnenschlag: ein kurzer, dicker Einschlag statt 3-s-Dauerstrahl (der bleibt beim Brennpunkt), Ziel aus der Simulation | `defs/zenith.js` |
+| **Tendril** Dornenpeitsche: die Ranke fegt einmal im Kreis (Radius der Fähigkeit) | `defs/tendril.js` |
+| **Baobab** Dornenschild rot, Wurzeln schlagen grün; Provokationsradius bleibt für die Wirkdauer sichtbar | `defs/baobab.js`, `ability-fx.js` |
+| **Trombus** Funkenschirm: Schildhülle an jedem Verbündeten im Radius | `defs/trombus.js` |
+| **Chlora** Aussaat: Samen fliegen in die Fläche; Aufplatzen: Heilstoß auf alle Reparierten | `defs/chlora.js`, `ability-fx.js` |
+| **Bloom** Verwelken: Pollenstoß aufs Ziel, Puls fließt sichtbar ab (bisher dieselbe Animation wie Pulsieren) | `defs/bloom.js` |
+| **Saboto** Funkstille: Störsender sendet rundum, Blitze auf alle Getroffenen (bisher Einzelschuss wie Lockout) | `defs/saboto.js` |
+| **Distolio** Mehltau: Sporenballen fliegt in die Fläche, Sporenwolke im Radius (bisher Einzelblitz wie Befall) | `defs/distolio.js` |
+| Prüfseite **`/animationen.html`**: ARC oder Drohne mit Waffe nach Wahl im echten Kampf, Fähigkeit alle 4 s oder auf Knopfdruck, Zeitlupe; `?manual` für Prüfläufe mit fester Zeit (`window.advanceMs`) | `src/animationen.ts`, nicht Teil des Spiels |
+
+Nur Darstellung: Simulation, Werte und Balancing unverändert.

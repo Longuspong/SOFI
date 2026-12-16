@@ -11,11 +11,14 @@ import { DECK_COL } from './deck3d';
 import { SilhouetteOutline } from './silhouette';
 import { OUTLINE_REF_PX } from './terrain-view';
 import { SHIPS, buildShip, type ShipModel } from './ships/index.js';
-import { ARC_MODELS, ArcRig, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
+import { ARC_MODELS, ArcRig, abilityColor, createFX, outlineMat, U, type ArcFX, type ArcProxy, type ArcRigInput } from './arcs/index.js';
+import { AbilityLabels } from './ability-label';
+import { abilityName } from '../ui/labels';
 
 const S = 1 / 1000; // Milli-Felder → Welt-Einheiten (1 Feld = 1)
 const TEAM_COLORS = [new THREE.Color(hex('team-player')), new THREE.Color(hex('team-enemy'))] as const;
 const MARK_COLOR = new THREE.Color(hex('boost'));
+const ZONE_COLOR = new THREE.Color(hex('repair'));
 /** Verbündete in diesem Umkreis (Felder) sehen die Modelle für Auren, Schutzwall und Puls-Ladung. */
 const ALLY_RADIUS = 3;
 /** Darstellungsgröße der ARCs im Kampf (1 = Referenzgröße aus der ARC-Galerie). */
@@ -93,6 +96,8 @@ export class ArenaView {
   static readonly LANDING_MS = 1500;
   private selected: number | null = null;
   private selRing: THREE.Mesh;
+  /** Ansage der Fähigkeiten (Name über dem ARC, 16.12.2026). */
+  private labels: AbilityLabels;
   /** Gegnerisches Mutterschiff hinter der Gegnerseite (Kampf gegen ein Mutterschiff, game-design 4.2). */
   private enemyShip: ShipModel | null = null;
 
@@ -107,6 +112,7 @@ export class ArenaView {
     this.scene.add(this.deployGrid);
     this.buildArena(RECT_ARENA);
     this.fx = createFX(this.scene);
+    this.labels = new AbilityLabels(this.scene);
     this.selRing = new THREE.Mesh(new THREE.RingGeometry(0.86, 0.94, 40), new THREE.MeshBasicMaterial({ color: hex('ink') }));
     this.selRing.rotation.x = -Math.PI / 2;
     this.selRing.visible = false;
@@ -539,6 +545,7 @@ export class ArenaView {
     this.outcomeWall = null;
     for (const v of this.units.values()) v.rig.detach();
     this.units.clear();
+    this.labels.clear();
     this.eventCursor = 0;
     this.battle = b;
     this.selected = null;
@@ -593,9 +600,11 @@ export class ArenaView {
         if (v) v.rig.hitFlash = Math.max(v.rig.hitFlash, 0.5);
       } else if (e.t === 'ability') {
         const v = this.units.get(e.unitId);
-        if (v) {
-          v.rig.ability();
+        const u = b.units[e.unitId];
+        if (v && u) {
+          v.rig.ability(e.kind, this.abilityInfo(i, u));
           v.abilityMs = e.ms;
+          this.labels.show(abilityName(u.weapon), abilityColor(e.kind), v.rig.root, v.barY + 0.35, this.lastWallMs ?? 0);
         }
       } else if (e.t === 'chain') {
         const v = this.units.get(e.attackerId);
@@ -649,6 +658,57 @@ export class ArenaView {
     }
   }
 
+  /**
+   * Betroffene einer Fähigkeit (Lesbarkeit, 16.12.2026): Ereignisse desselben Schritts mit dieser Einheit als Quelle
+   * (Treffer, Schild, Reparatur, Zug, Bereinigen) sowie Werte der Fähigkeit und der Mittelpunkt einer Aussaat.
+   */
+  private abilityInfo(i: number, u: Unit): NonNullable<Parameters<ArcRig['ability']>[1]> {
+    const b = this.battle!;
+    const ev = b.events;
+    const ms = ev[i]!.ms;
+    const foes = new Set<number>();
+    const friends = new Set<number>();
+    let j = i;
+    while (j > 0 && ev[j - 1]!.ms === ms) j--;
+    for (; j < ev.length && ev[j]!.ms === ms; j++) {
+      const f = ev[j]!;
+      if (f.t === 'hit' && f.attackerId === u.id) foes.add(f.targetId);
+      else if ((f.t === 'pull' || f.t === 'purge') && f.sourceId === u.id) foes.add(f.targetId);
+      else if ((f.t === 'repair' || f.t === 'shield') && f.sourceId === u.id) friends.add(f.targetId);
+    }
+    const proxies = (ids: Iterable<number>, ally: boolean): ArcProxy[] =>
+      [...ids].map((id) => this.units.get(id)).filter((x): x is UnitView => !!x).map((x) => (ally ? x.asAlly : x.asEnemy));
+    const zone = [...b.zones].reverse().find((z) => z.ownerId === u.id);
+    const spread = u.burst ? proxies(u.burst.ids, false) : [];
+    return {
+      def: u.weapon.ability,
+      foes: proxies(foes, false),
+      friends: proxies(friends, true),
+      at: zone ? new THREE.Vector3(zone.x * S, 0, -zone.y * S) : null,
+      spread,
+    };
+  }
+
+  /** Flächen der Simulation (Aussaat): Ring im echten Radius, solange sie wirken. */
+  private drawZones(b: Battle): void {
+    b.zones.forEach((z, i) => {
+      if (b.ms >= z.untilMs) return;
+      const left = (z.untilMs - b.ms) / 1000;
+      const r = z.radius * S;
+      const pts: THREE.Vector3[] = [];
+      for (let k = 0; k <= 48; k++) {
+        const a = (k / 48) * Math.PI * 2 + b.ms / 2000;
+        pts.push(new THREE.Vector3(z.x * S + Math.cos(a) * r, 0.03, -z.y * S + Math.sin(a) * r));
+      }
+      this.fx.line(pts, ZONE_COLOR, 3, 1, 'zone' + i, 0.8 * Math.min(1, left * 2));
+      if (Math.random() < 0.25) {
+        const a = Math.random() * Math.PI * 2;
+        const d = Math.sqrt(Math.random()) * r;
+        this.fx.motes(new THREE.Vector3(z.x * S + Math.cos(a) * d, 0.1, -z.y * S + Math.sin(a) * d), ZONE_COLOR, 1, 0.05, 0.6);
+      }
+    });
+  }
+
   /** Zustand eines ARCs aus der Simulation für sein Modell (Puls, Zustände am Modell). */
   private rigInput(b: Battle, u: Unit, v: UnitView, walk: boolean): ArcRigInput {
     const max = v.rig.def.pulse.max;
@@ -685,7 +745,9 @@ export class ArenaView {
       if (u.periodicTimerMs > v.prevPeriodic + TICK_MS && v.abilityMs !== b.ms) v.rig.def.bloom?.(v.rig.X);
       v.prevPeriodic = u.periodicTimerMs;
     }
-    return { walk, target, targets, pulse: Math.max(0, Math.min(max, pulse)), ready: u.abilityReady, states };
+    // Ausholen des nächsten Angriffs (0..1), damit Modelle vor dem Treffer ausholen können (Kingx, 16.12.2026)
+    const wu = u.windup && u.weapon.windupMs > 0 ? Math.min(1, Math.max(0, 1 - (u.windup.endMs - b.ms) / u.weapon.windupMs)) : 0;
+    return { walk, target, targets, pulse: Math.max(0, Math.min(max, pulse)), ready: u.abilityReady, states, windup: wu };
   }
 
   /** alpha: Anteil (0..1) des laufenden Schritts für die Interpolation. */
@@ -777,6 +839,8 @@ export class ArenaView {
       // Nach Kampfende läuft die Simulationszeit nicht weiter: Kapseln in Wanduhrzeit fortsetzen
       if (b.outcome && this.outcomeWall === null) this.outcomeWall = wallMs;
       this.updateCapsules(b.ms + (this.outcomeWall === null ? 0 : (wallMs - this.outcomeWall) * this.animSpeed));
+      this.drawZones(b);
+      this.labels.update(wallMs);
       this.fx.end(dt);
     }
     // Umriss- und Linienbreite der ARC-Modelle in Bildpunkten (Kampfstufe)

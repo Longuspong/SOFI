@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RigSkin } from './skin.js';
+import { abilityStart, abilityTick } from './ability-fx.js';
 import {
   PAL, LED_OFF, V, W, PULSE, WEAPONS, Soup, finalize, setDetail, DETAIL, buildArcModel, clamp, lineGeometry, lineMaterial, shadowMat, outlineMat,
 } from './kit.js';
@@ -105,6 +106,7 @@ export class ArcRig {
       state, FX, T: 0, dt: 0, flash: 0, speed: 1,
       get Z() { return rig.Z; },
       get targets() { return rig.targets; },
+      get facing() { return rig.facing; },
       world(name, out = V(0, 0, 0)) { return rig.Z.anchors[name].getWorldPosition(out); },
       self() { return rig.root.getWorldPosition(V(0, 0, 0)).setY(0); },
       hitPoint(t) { return t.g.position.clone().add(V(0, t.hy ?? .64, 0)); },
@@ -159,10 +161,17 @@ export class ArcRig {
     Wp.fire(this.X, target, { ...base, perfect: !!(base.perfect || opts.perfect) });
     def.onAttack?.(this.X, target);
   }
-  /** Fähigkeit aus der Simulation (Ereignis „ability“). */
-  ability() {
-    const st = this.state;
-    st.ab = 0; st.abHit = {};
+  /**
+   * Fähigkeit aus der Simulation (Ereignis „ability“).
+   * @param kind Art der Fähigkeit (AbilityDef.kind), info: Werte der Fähigkeit (abDef), Betroffene (foes, friends),
+   *   Mittelpunkt (at), Ziele eines Streufeuers (spread) – siehe ability-fx.js
+   */
+  ability(kind = null, info = {}) {
+    const st = this.state, X = this.X;
+    st.ab = 0; st.abHit = {}; X.abOwnDone = false;
+    X.abKind = kind; X.abDef = info.def || {}; X.abFoes = info.foes || []; X.abFriends = info.friends || [];
+    X.abAt = info.at || null; X.abTarget = X.abFoes[0] || null; X.abSpread = info.spread || []; X.abTaunt = false; X.abFxOn = !!kind;
+    if (kind) abilityStart(X);
   }
 
   /**
@@ -186,12 +195,21 @@ export class ArcRig {
     const rate = input.speed === undefined ? 1 : clamp(input.speed / .9, .45, 1.8);
     this.wph = (this.wph ?? 0) + dt * 5.4 * rate * (this.walkK > .02 ? 1 : 0);
     st.ready = input.ready;
+    st.windup = input.windup ?? 0;
     if (st.ab < 0) st.pulse = input.pulse;
     Object.assign(st, input.states);
-    Z.model.rotation.y = this.facing;
-    // Fähigkeit läuft als Ablauf, solange def.ability true liefert
+    // X.spinY: Drehung des ganzen Körpers (Rundum-Fähigkeiten, ability-fx.js; Kreisel-Angriffe)
+    Z.model.rotation.y = this.facing + (X.spinY ?? 0);
+    // Fähigkeit läuft als Ablauf, solange def.ability oder die Lesbarkeits-Ebene (ability-fx.js) true liefert
     X.speed = 1;
-    if (st.ab >= 0) { st.ab += dt; X.abT = st.ab; const alive = def.ability(X, st.ab, dt); if (!alive) { st.ab = -1; st.pulse = 0; X.abChain = null; X.abTarget = null; } }
+    if (st.ab >= 0) {
+      st.ab += dt; X.abT = st.ab;
+      const own = X.abOwnDone ? false : def.ability(X, st.ab, dt);
+      if (!own) X.abOwnDone = true;
+      const fx = X.abFxOn ? abilityTick(X, st.ab, dt) : false;
+      if (!fx) X.abFxOn = false;
+      if (!own && !fx) { st.ab = -1; st.pulse = 0; X.abChain = null; X.abTarget = null; X.abKind = null; X.abOwnDone = false; X.spinY = 0; }
+    }
     const tgt = this.target;
     st.atk += dt;
     // Grundpose
