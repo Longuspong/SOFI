@@ -839,3 +839,11 @@ Nutzer: Rotors Angriff soll wie ein Kampfkreisel nach vorn und wieder zurück ge
 | Prüfseite **`/animationen.html`**: ARC oder Drohne mit Waffe nach Wahl im echten Kampf, Fähigkeit alle 4 s oder auf Knopfdruck, Zeitlupe; `?manual` für Prüfläufe mit fester Zeit (`window.advanceMs`) | `src/animationen.ts`, nicht Teil des Spiels |
 
 Nur Darstellung: Simulation, Werte und Balancing unverändert.
+
+## 16.12.2026 – Monarc: Büsten (SVG) und 3D-Schaumodell (Nutzer: „Büsten-Generator“, „Dr.-Doom-mäßiger Kapuzenroboter, satteres Blau, hochdetailliert, Regeln ignorieren, Performance egal“)
+
+- **Aussehen des Monarc:** humanoide Robotermaske in leichter Dreiviertelansicht unter einer **gepanzerten Robo-Kapuze** (Haube mit Goldsaum und Mittelkamm), Visierschlitz mit zwei Augen, Nasengrat, Kinn mit senkrechten Gitterschlitzen, Hörmodule mit Antennen, hoher Ringkragen, dreilagige Schulterpanzer, Umhang. Farbe sattes Blau mit Gold, Gesicht poliertes Silber, Augen hellblau (Befreit gelb, Wütend rot, Startfehler violett).
+- **Bewusste Ausnahme vom Stil (Nutzer):** Der Monarc ist kein ARC und folgt nicht den Regeln aus tech-and-style (kein Toon, keine Umrisse, Verläufe und Glanz erlaubt, keine Performance-Grenze).
+- **Emotionen** (beide Fassungen gleich): Neutral, Neugierig, Entschlossen, Überrascht, Wütend, Zweifelnd, Befreit, Startfehler; jeweils Mund zu (Sprach-LED) und auf (Kiefer fährt herab, Sprechgitter leuchtet). Liste ist ein Vorschlag von Claude.
+- **SVG-Büsten** für die Funkbox: Design-Canvas „Büsten-Generator Monarc & Bordcomputer“ (Generator, Übersichten, SVG-Export). Bordcomputer des Frachters als Hologramm über einem F10-Projektor mit fünf Zuständen (Bereit, Analyse, Alarm, Befehl, Störung). Noch nicht im Spiel.
+- **3D-Schaumodell:** `src/render/monarc/model.js` (physikalische Materialien, Klarlack, Umgebungsspiegelung, Bloom), Schauseite `/monarc.html` (`src/monarc.js`, Parameter `emotion`, `mouth`, `yaw`, `still`, `nobloom`). Nicht Teil des Spiels.
