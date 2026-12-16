@@ -19,7 +19,13 @@ const modal = () => $('modal');
 export function openModal(...content: (Node | string)[]): void {
   const sheet = modal().querySelector('.sheet')!;
   sheet.replaceChildren(...content);
+  delete modal().dataset.locked;
   modal().hidden = false;
+}
+/** Wie openModal, aber Tippen daneben schließt nicht (Schritte, die man nicht überspringen darf, z. B. Nickname). */
+export function openLockedModal(...content: (Node | string)[]): void {
+  openModal(...content);
+  modal().dataset.locked = '1';
 }
 export function closeModal(): void {
   modal().hidden = true;

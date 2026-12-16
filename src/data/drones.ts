@@ -57,14 +57,14 @@ const dps = (w: WeaponDef): number => (w.damage * (w.hitsPerAttack ?? 1) * w.att
 
 /**
  * Drohne zu einem ARC. wearPm = Verschleiß des begleitenden ARCs: die Drohne nimmt 35 % seiner
- * verschlissenen Werte, hat aber selbst keinen Verschleiß.
+ * verschlissenen Werte, hat aber selbst keinen Verschleiß. sharePm: anderer Anteil (Security-Drohnen im Frachter).
  */
-export function makeDrone(kind: DroneKind, faction: Faction, base: ArcDef, wearPm = 0): ArcDef {
+export function makeDrone(kind: DroneKind, faction: Faction, base: ArcDef, wearPm = 0, sharePm = DRONE_SHARE_PM): ArcDef {
   const keep = 1000 - Math.max(0, Math.min(900, wearPm));
   const [intK, dmgK] = KIND_SCALE[kind];
-  const integrity = Math.max(100, Math.round((base.stats.integrity * keep * DRONE_SHARE_PM * intK) / 1e9));
+  const integrity = Math.max(100, Math.round((base.stats.integrity * keep * sharePm * intK) / 1e9));
   const baseDps = (dps(base.weapons.signature) * keep) / 1000;
-  const myDps = (baseDps * DRONE_SHARE_PM * dmgK) / 1e6;
+  const myDps = (baseDps * sharePm * dmgK) / 1e6;
   const as = ATTACK_SPEED[kind];
   const damage = Math.max(1, Math.round((myDps * 100) / as));
   const sol = faction === 'solaris';

@@ -8,6 +8,7 @@ import { rendererFor } from './gl';
 import { hex } from '../design/palette';
 import { APPROACH_SPEED, COLLECT_RANGE, CONTACT, LEASH, SHIP_SPEED, SIGHT, type ArealMap, type PackMember, type TerrainNode } from '../meta/world';
 import { buildAreal, type ArealModel } from './areal3d/areal.js';
+import { buildDeck, DECK_COL, type DeckModel } from './deck3d';
 import { arcById } from '../data/index';
 import { droneId } from '../data/drones';
 import { ARC_MODELS, buildStaticArc, outlineMat, U } from './arcs/index.js';
@@ -53,6 +54,9 @@ interface NodeView {
   ring: THREE.Mesh | null;
   leaderY: number;
 }
+
+/** Größe des Ausrufezeichens über einem Rudel, das das Schiff sieht (15.12.2026, Nutzer: kleiner; vorher 1). */
+const SIGN_SCALE = 0.6;
 
 /** Mutterschiff im Terrain: Modell (Kartenstufe) + Seitenring auf dem Boden (game-design 4.2). */
 interface ShipView {
@@ -130,6 +134,35 @@ export class TerrainView {
   canCollect: (n: TerrainNode) => boolean = () => true;
   /** Ein Rudel hat das Schiff erreicht → Kampf. */
   onContact: ((n: TerrainNode) => void) | null = null;
+  /** Andock-Zustand des Kiel (Frachter): 1 = angedockt, 0 = frei; dockTarget ändert, dock folgt animiert. */
+  private dock = 0;
+  private dockTarget = 0;
+  /** Frachter: Kernleitung gekappt (Schritt 7). */
+  private lineCut = false;
+  /** Kernleitung kappen: Lampe rot, Leitung dunkel, Reaktor flackert rot. */
+  cutCoreLine(): void {
+    this.lineCut = true;
+    (this.island as DeckModel | null)?.setCut?.(true);
+    for (const v of this.nodes) {
+      if (v.node.kind !== 'coreLine') continue;
+      const lamp = v.obj.getObjectByName('lineLamp') as THREE.Mesh | undefined;
+      const cable = v.obj.getObjectByName('lineCable') as THREE.Mesh | undefined;
+      (lamp?.material as THREE.MeshBasicMaterial | undefined)?.color.setHex(0xe0402a);
+      (cable?.material as THREE.MeshBasicMaterial | undefined)?.color.setHex(0x2a2f36);
+      lamp?.scale.setScalar(1.4);
+    }
+  }
+  /** Angedockt setzen (sofort) bzw. abdocken (animiert). */
+  setDocked(on: boolean, instant = false): void {
+    this.dockTarget = on ? 1 : 0;
+    if (instant || on) {
+      this.dock = this.dockTarget;
+      if (this.map && 'deck' in this.map) (this.island as DeckModel | null)?.setDock(this.dock);
+    }
+  }
+  get docked(): boolean {
+    return this.dock > 0;
+  }
   /** Angehalten (Menü offen): Rudel bewegen sich nicht auf das Schiff zu. */
   paused = false;
   /** Rudel ignorieren das Schiff bis zu dieser Zeit (s), z. B. beim Abdrehen. */
@@ -171,6 +204,7 @@ export class TerrainView {
   private buildCruisers(map: ArealMap): void {
     for (const c of this.cruisers) this.scene.remove(c.view.obj, c.view.ring);
     this.cruisers = [];
+    if ('deck' in map) return; // im Frachter keine Kulisse draußen
     const add = (id: string, k: number, dir: 1 | -1) => {
       const view = shipView(id);
       this.scene.add(view.obj, view.ring);
@@ -227,7 +261,17 @@ export class TerrainView {
     this.nodes = [];
     this.shipNodes = [];
     this.map = map;
+    this.lineCut = false;
+    // Frachter: dunkler Raum um das Deck statt Himmel
+    const bg = 'deck' in map ? DECK_COL.space : 0x9fc4e0;
+    (this.scene.background as THREE.Color).setHex(bg);
+    this.scene.fog?.color.setHex(bg);
     this.buildIsland(map, hidden);
+    // Frachter: Schranken nach dem Stand der Karte (eben geöffnete fahren hoch), Klammern nach dem Andock-Zustand
+    if ('deck' in map) {
+      (this.island as DeckModel).setGates(map.deck.gates);
+      (this.island as DeckModel).setDock(this.dock);
+    } else this.dock = this.dockTarget = 0;
     this.buildCruisers(map);
     for (const n of map.nodes) {
       if (hidden.has(n.id)) continue;
@@ -274,7 +318,7 @@ export class TerrainView {
       return;
     }
     const t0 = performance.now();
-    const island = buildAreal(
+    const island = 'deck' in map ? buildDeck(map.deck) : buildAreal(
       { ...map.plan, packs: [], finds: [], slots: map.nodes.filter((n) => n.slot), corePos: core ? { x: core.x, z: core.z } : undefined },
       { lod: ISLAND_LOD, tile: ISLAND_TILE, content: false, ship: false, clear: [...map.nodes, map.start] },
     );
@@ -286,7 +330,7 @@ export class TerrainView {
     this.world.add(island.root);
   }
 
-  /** Warnzeichen: Ausrufezeichen in Gegnerfarbe mit Umriss. */
+  /** Warnzeichen: Ausrufezeichen in Gegnerfarbe mit Umriss (Größe SIGN_SCALE). */
   private buildSign(): THREE.Object3D {
     const g = new THREE.Group();
     const mat = toon(hex('team-enemy'));
@@ -333,7 +377,8 @@ export class TerrainView {
       const facOf = (m: PackMember | undefined) => (m ? (m.faction ?? arcById(m.arcId).faction) : undefined);
       const ids = [
         ...n.members.map((m) => m.arcId),
-        ...n.drones.map((d) => droneId(d.kind, facOf(n.members[d.lead] ?? n.members[0])!)),
+        // Security-Drohnen des Frachters begleiten keinen ARC: Factory 10
+        ...n.drones.map((d) => droneId(d.kind, facOf(n.members[d.lead] ?? n.members[0]) ?? 'factory10')),
       ];
       const facs = [...n.members.map((m) => m.faction), ...n.drones.map(() => undefined)];
       const arcCount = n.members.length;
@@ -368,8 +413,9 @@ export class TerrainView {
         }
         const yaw = n.role === 'roam' ? ((i * 1.7 + n.x) % (Math.PI * 2)) : n.heading + ((i * 0.37) % 0.5) - 0.25;
         // Anführer-ARC auf der Karte deutlich größer (Lesbarkeit); die übrigen etwas kleiner
-        const isLeader = mi === 0;
-        const sc = isLeader ? (n.alpha ? 2.6 : 2.2) : mi < arcCount ? (n.alpha ? 1.6 : 1.4) : n.alpha ? 0.8 : 0.65;
+        const isLeader = mi === 0 && arcCount > 0;
+        // Security-Drohnen (Frachter) ohne ARC: so groß wie sonst ein ARC im Rudel, damit die Sperre lesbar ist
+        const sc = isLeader ? (n.alpha ? 2.6 : 2.2) : mi < arcCount ? (n.alpha ? 1.6 : 1.4) : arcCount === 0 ? 1.4 : n.alpha ? 0.8 : 0.65;
         model.scale.setScalar(sc);
         if (isLeader) leaderY = 2.2 * sc;
         model.position.set(ox, 0, oz);
@@ -426,6 +472,61 @@ export class TerrainView {
       panel.rotation.x = -0.5;
       panel.name = 'conduitPanel';
       g.add(base, col, panel);
+    } else if (n.kind === 'coreLine') {
+      // Kernleitung (Tutorial Schritt 7): Verteilerkasten mit Warnlampe, dicke Leitung zum Reaktor
+      const box = withHull(new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 1.2), toon(hex('model-frame'))));
+      box.position.y = 1.1;
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.3, 1.24), toon(0xe0b020));
+      stripe.position.y = 1.7;
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: hex('shield') }));
+      lamp.position.y = 2.45;
+      lamp.name = 'lineLamp';
+      g.add(box, stripe, lamp);
+      if (this.map && 'deck' in this.map) {
+        // Leitung bis an den Reaktorsockel
+        const r = this.map.deck.reactor;
+        const dx = r.x - n.x;
+        const dz = r.z - n.z;
+        const len = Math.max(0.5, Math.hypot(dx, dz) - r.r);
+        const cable = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, len), new THREE.MeshBasicMaterial({ color: hex('shield') }));
+        cable.rotation.y = Math.atan2(dx, dz);
+        cable.position.set((dx / Math.hypot(dx, dz)) * (len / 2 + 0.6), 0.2, (dz / Math.hypot(dx, dz)) * (len / 2 + 0.6));
+        cable.name = 'lineCable';
+        g.add(cable);
+      }
+    } else if (n.kind === 'station') {
+      // Übernahme-Station (Tutorial): Sockel mit zwei Kapseln, in jeder ein ARC der Rolle; Konsole dazwischen
+      const base = withHull(new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.5, 2.6), toon(hex('model-frame'))));
+      base.position.y = 0.25;
+      g.add(base);
+      const console = withHull(new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.1, 0.6), toon(hex('model-recess'))));
+      console.position.set(0, 1, 0.6);
+      g.add(console);
+      n.options.forEach((id, i) => {
+        const sx = i ? 1.4 : -1.4;
+        const taken = n.picked === id;
+        const pod = new THREE.Group();
+        pod.position.set(sx, 0.5, 0);
+        const ring = withHull(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 0.35, 12), toon(hex('faction-f10'))));
+        ring.position.y = 0.18;
+        const cap = withHull(new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.3, 12), toon(hex('model-frame'))));
+        cap.position.y = 3.1;
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.6, 12, 1, true), new THREE.MeshBasicMaterial({ color: hex('shield'), transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
+        glass.position.y = 1.65;
+        const arc = buildStaticArc(arcModelFor(id)!, 'balanced', new THREE.Color(hex('team-player')));
+        arc.scale.setScalar(1.15);
+        arc.position.y = 0.35;
+        arc.rotation.y = Math.PI; // zum Ladedeck, dem ankommenden Schiff entgegen
+        if (taken) {
+          // übernommen: Kapsel offen (Deckel oben, kein Glas), der ARC ist an Bord des Kiel
+          cap.position.y = 3.9;
+          pod.add(ring, cap);
+        } else {
+          pod.add(ring, arc, glass, cap);
+          members.push({ obj: arc, ox: 0, oz: 0, yaw: Math.PI, phase: i * 1.7 + n.z });
+        }
+        g.add(pod);
+      });
     } else {
       const big = n.tier === 'large';
       const crate = withHull(new THREE.Mesh(new THREE.BoxGeometry(big ? 1.4 : 1, big ? 1 : 0.8, big ? 1.1 : 0.8), toon(hex('boost'))));
@@ -461,7 +562,7 @@ export class TerrainView {
     let best = Infinity;
     for (const v of this.nodes) {
       const d = Math.hypot(v.node.x - hit.point.x, v.node.z - hit.point.z);
-      const r = v.node.kind === 'pack' ? 3 : 2;
+      const r = v.node.kind === 'pack' || v.node.kind === 'station' || v.node.kind === 'coreLine' ? 3 : 2;
       if (d < r && d < best) {
         best = d;
         node = v.node;
@@ -519,7 +620,13 @@ export class TerrainView {
     const gx = this.shipPos.x;
     const gz = this.shipPos.y;
     const gy = this.height(gx, gz);
-    const shipY = gy + 3 + Math.sin(wallMs / 500) * 0.15;
+    // Frachter: angedockt sitzt der Kiel tief zwischen den Klammern; Abdocken hebt ihn in 1,6 s an (Tutorial Schritt 5)
+    if (this.dock !== this.dockTarget) {
+      this.dock = this.dockTarget < this.dock ? Math.max(this.dockTarget, this.dock - dtMs / 1600) : this.dockTarget;
+      if (this.map && 'deck' in this.map) (this.island as DeckModel | null)?.setDock(this.dock);
+    }
+    const dk = this.dock * this.dock * (3 - 2 * this.dock);
+    const shipY = gy + 3 - dk * 1.9 + Math.sin(wallMs / 500) * 0.15 * (1 - dk);
     this.ship.obj.position.set(gx, shipY - (SHIPS.kiel!.hover ?? 1.4) * SHIP_SCALE, gz);
     this.ship.ring.position.set(gx, gy + 0.06, gz);
     this.ship.model.update(this.time, dtMs / 1000);
@@ -532,6 +639,17 @@ export class TerrainView {
     for (const v of [...this.nodes]) {
       const n = v.node;
       if (n.kind === 'pack') continue;
+      if (n.kind === 'station') {
+        // ARCs in den Kapseln schauen sich langsam um (keine Ressource: nichts einsammeln)
+        for (const m of v.members) m.obj.rotation.y = m.yaw + Math.sin(this.time * 0.5 + m.phase) * 0.5;
+        continue;
+      }
+      if (n.kind === 'coreLine') {
+        // Warnlampe pulsiert; gekappt (cutCoreLine) bleibt sie rot
+        const lamp = v.obj.getObjectByName('lineLamp') as THREE.Mesh | undefined;
+        if (lamp && !this.lineCut) lamp.scale.setScalar(1 + 0.25 * Math.sin(this.time * 4));
+        continue;
+      }
       if (n.kind === 'conduit') {
         const pn = v.obj.getObjectByName('conduitPanel');
         if (pn) pn.rotation.y = this.time * 0.6;
@@ -583,7 +701,7 @@ export class TerrainView {
       if (n.kind !== 'pack') continue;
       const dShip = Math.hypot(gx - n.x, gz - n.z);
       const ignoring = (this.ignoreUntil.get(n.id) ?? 0) > this.time;
-      const sees = !this.paused && !ignoring && dShip < SIGHT;
+      const sees = !this.paused && !ignoring && !n.gated && dShip < SIGHT; // hinter einer geschlossenen Schranke: sieht nichts
       // Ziel des Versatzes: Richtung Schiff, höchstens LEASH vom Revier-Mittelpunkt; sonst zurück
       let tx = 0;
       let tz = 0;
@@ -630,7 +748,7 @@ export class TerrainView {
       }
       if (v.sign) {
         v.sign.visible = v.alert > 0.05;
-        v.sign.scale.setScalar(0.4 + 0.6 * v.alert + (sees ? Math.sin(this.time * 8) * 0.08 : 0));
+        v.sign.scale.setScalar(SIGN_SCALE * (0.4 + 0.6 * v.alert + (sees ? Math.sin(this.time * 8) * 0.08 : 0)));
         v.sign.position.y = v.leaderY + 0.6 + Math.sin(this.time * 4) * 0.12;
       }
       if (v.ring) {

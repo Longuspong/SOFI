@@ -37,7 +37,7 @@ import { abilityName, ARC_PASSIVE_NAMES, CLASS_NAMES, costText, PASSIVE_NAMES } 
 import { simulatorView, type SimFight } from './simulator';
 import { KIEL_STATE, shipSnapshot } from '../render/ship-preview';
 import { arcPortrait } from '../render/arc-portrait';
-import { exportSave, game, importSave, resetGame, save } from './store';
+import { currentSlot, exportSave, game, importSave, resetGame, save } from './store';
 
 export type Tab = 'map' | 'squad' | 'collection' | 'storage' | 'ship' | 'settings';
 let tab: Tab = 'map';
@@ -52,6 +52,8 @@ export const hooks = {
   simFight: (_f: SimFight) => {},
   /** Akt-Karte eines Planeten öffnen (bisher nur Solaria, Akt 1). */
   openActMap: () => {},
+  /** Neues Spiel: direkt in den Frachter (Tutorial). */
+  startTutorial: () => {},
 };
 
 export function showMenu(t: Tab = tab): void {
@@ -100,7 +102,7 @@ export function initTabs(): void {
     }),
   );
   $('modal').addEventListener('click', (e) => {
-    if (e.target === $('modal')) closeModal();
+    if (e.target === $('modal') && !$('modal').dataset.locked) closeModal();
   });
 }
 
@@ -491,15 +493,19 @@ function settingsTab(s: GameState): Node[] {
     h('h2', {}, 'Kampfsimulator'),
     ...simulatorView((f) => hooks.simFight(f), render),
     h('h2', {}, 'Spielstand'),
-    h('p', { class: 'muted' }, `Kämpfe: ${s.fights} · gespeichert im Browser. Exportieren sichert ihn als Datei (Backup, anderes Gerät).`),
+    h('p', { class: 'muted' }, `Spielstand ${(currentSlot() ?? 0) + 1} · Kämpfe: ${s.fights} · gespeichert im Browser. Exportieren sichert ihn als Datei (Backup, anderes Gerät).`),
     h('button', {
       onclick: () =>
         openModal(
           h('h3', {}, 'Spielstand zurücksetzen?'),
-          h('p', {}, 'Alle Fortschritte gehen verloren.'),
-          h('div', { class: 'actions' }, h('button', { onclick: closeModal }, 'Abbrechen'), h('button', { onclick: () => (resetGame(), closeModal(), (mapView = 'stars'), render()) }, 'Zurücksetzen')),
+          h('p', {}, 'Alle Fortschritte gehen verloren. Ein neues Spiel beginnt mit dem Tutorial im Frachter; ohne Tutorial startest du mit der Testaufstellung (fünf Factory-10-ARCs) im freien Flug.'),
+          h('div', { class: 'actions' },
+            h('button', { onclick: closeModal }, 'Abbrechen'),
+            h('button', { onclick: () => (resetGame(false), closeModal(), (mapView = 'stars'), render()) }, 'Ohne Tutorial'),
+            h('button', { class: 'primary', onclick: () => (resetGame(true), closeModal(), (mapView = 'stars'), hooks.startTutorial()) }, 'Mit Tutorial')),
         ),
     }, 'Zurücksetzen'),
+    h('button', { onclick: () => (save(), location.reload()) }, 'Spielstand wechseln'),
     h('button', { onclick: exportSave }, 'Exportieren'),
     h('button', { onclick: pickImportFile }, 'Importieren'),
   ];

@@ -3,12 +3,28 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { ARC_MODELS, buildArcModel, buildStaticArc } from '../src/render/arcs/index.js';
 import { ALL_ARCS } from '../src/data/index';
+import { FRAMING } from '../src/render/arc-portrait-framing';
+import { existsSync } from 'node:fs';
 
 const FRAMES = ['heavy', 'balanced', 'assault'] as const;
 
 describe('ARC-Modelle', () => {
   it('jeder ARC der Spieldaten hat ein Modell', () => {
     for (const a of ALL_ARCS) expect(ARC_MODELS[a.id], a.id).toBeDefined();
+  });
+
+  // Regel (Nutzer, 16.12.2026): jeder ARC braucht Detailstufe (LOD0), Kampfstufe (LOD1) und Profilbild.
+  it('jeder ARC hat Detailstufe, Kampfstufe und Profilbild (Bildausschnitt + PNG in docs/profilbilder)', () => {
+    for (const a of ALL_ARCS) {
+      const def = ARC_MODELS[a.id]!;
+      expect(buildArcModel(def, 'balanced', 0).stats.tris, `${a.id} Detailstufe`).toBeGreaterThan(0);
+      expect(buildArcModel(def, 'balanced', 1).stats.tris, `${a.id} Kampfstufe`).toBeGreaterThan(0);
+      const fr = FRAMING[a.id];
+      expect(fr, `${a.id}: Eintrag in FRAMING (src/render/arc-portrait-framing.ts)`).toBeDefined();
+      const g = buildStaticArc(def, 'balanced', null, { lod: 0, focus: fr!.focus });
+      expect(g.userData.focus, `${a.id}: Gesicht ${fr!.focus.join(', ')} gibt es im Modell nicht`).toBeDefined();
+      expect(existsSync(`docs/profilbilder/${a.id}.png`), `${a.id}: docs/profilbilder/${a.id}.png fehlt (npm run profilbilder)`).toBe(true);
+    }
   });
 
   it('Kampfstufe bleibt im Budget (≤ 4 k Dreiecke je ARC, Stilfassung 2, tech-and-style 7)', () => {
