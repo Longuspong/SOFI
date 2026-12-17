@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createBattle, runToEnd, step, type Battle, type BattleEvent, type Placement, type Unit } from '../src/sim/battle';
+import { ABILITY_PAUSE_MS, createBattle, runToEnd, step, type Battle, type BattleEvent, type Placement, type Unit } from '../src/sim/battle';
 import { HYSTERIO, KALIBER, KINGX, MOLOK, ROTOR, TROMBUS } from '../src/data/factory10';
 import type { ArcDef, WeaponSlot } from '../src/sim/defs';
 
@@ -136,6 +136,23 @@ describe('Pulse und Fähigkeiten', () => {
       expect(molok.windup).toBeNull();
       expect([molok.x, molok.y]).toEqual([x, y]);
     }
+    expect(b.events.slice(seen).some((e) => e.t === 'fire' && e.attackerId === 0)).toBe(false);
+  });
+
+  it('Puls voll: laufender Angriff endet, dann kurze Pause ohne Bewegung und Angriff, dann die Fähigkeit (5.3)', () => {
+    const b = createBattle({ seed: 1, sides: [[at(MOLOK)], [at(KINGX)]] });
+    const molok = b.units[0]!;
+    runUntil(b, () => molok.abilityReady);
+    const readyMs = b.ms;
+    runUntil(b, () => molok.abilityPauseUntilMs > 0);
+    const pauseFrom = b.ms;
+    const x = molok.x, y = molok.y;
+    const seen = b.events.length;
+    runUntil(b, () => b.events.some((e) => e.t === 'ability' && e.unitId === 0));
+    const castMs = b.events.find((e) => e.t === 'ability' && e.unitId === 0)!.ms;
+    expect(castMs).toBeGreaterThanOrEqual(readyMs + ABILITY_PAUSE_MS);
+    expect(castMs - pauseFrom).toBeGreaterThanOrEqual(ABILITY_PAUSE_MS - 50);
+    expect([molok.x, molok.y]).toEqual([x, y]);
     expect(b.events.slice(seen).some((e) => e.t === 'fire' && e.attackerId === 0)).toBe(false);
   });
 
