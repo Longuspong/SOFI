@@ -101,6 +101,7 @@
 - **Fähigkeiten lesbar (16.12.2026):** jede Fähigkeit zeigt ihren Namen über dem ARC, ihre Fläche im echten Radius und jedes betroffene Ziel (gemeinsame Ebene `src/render/arcs/ability-fx.js`, Modell-Animation je Art der Fähigkeit). Neue Fähigkeiten brauchen dort einen Eintrag; Prüfseite `/animationen.html`.
 - **Terrain, Arenen, Effekte:** prozedural (Noise, Shader, Partikel).
 - **2D:** UI, Icons, Embleme als SVG (auch über die Design-Oberfläche).
+- **Ausnahme Funkbox-Porträts [17.12.2026, Nutzer]:** Die Porträts im Ink-Textblock sind **KI-generierte Bilder** des Nutzers, keine Code-Modelle. Animiert wird nur der Mund (ausgeschnittene Kinnplatte, Sprechlicht, SVG ohne WebGL). Regeln: `docs/portraet-prompts.md`, Prototyp: `docs/prototypen/funkbox-portraet/`.
 - **Lesbarkeitsregeln:** siehe Game Design Doc, Kapitel 9.
 
 **Teamfarben [FEST]:** Spieler **Blau**, Gegner **Orange** (bleibt bei Rot-Grün-Schwäche unterscheidbar). Die Teamfarbe erscheint am Bodenring und an der HP-Füllung der Lebensleiste und hat immer Vorrang.

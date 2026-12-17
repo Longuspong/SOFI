@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp: Funkbox-Porträt monARC</title>
+<style>
+body{margin:0;padding:24px;background:#fdf8ef;color:#1f2a44;font-family:'Atkinson Hyperlegible',system-ui,sans-serif}
+h1{font-family:'Chakra Petch',sans-serif;margin:0 0 6px}
+p{margin:0 0 16px;color:#5a6480;max-width:760px;line-height:1.45}
+.row{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.card{display:flex;flex-direction:column;gap:8px}
+.view{width:360px;height:310px}
+button{min-height:44px;border:2px solid #1f2a44;background:#fff;color:#1f2a44;font:600 14px 'Chakra Petch',sans-serif;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;padding:0 14px}
+button[aria-pressed=true]{background:#1f2a44;color:#fff}
+.box{display:flex;gap:16px;align-items:stretch;max-width:900px}
+.portrait{width:200px;height:200px;flex-shrink:0;border:2px solid #1f2a44}
+.text{flex:1;background:#fff;border:2px solid #1f2a44;padding:16px;display:flex;flex-direction:column;gap:10px}
+.text p{color:#1f2a44;font-size:18px;min-height:84px;margin:0}
+</style>
+</head>
+<body>
+<h1>Funkbox-Porträt monARC</h1>
+<p>Stand 17.12.2026: KI-Bild (Referenz des Nutzers, freigestellt) mit reiner Mundbewegung. Die Kinnplatte ist ausgeschnitten und fährt im Silbentakt herab, dahinter leuchtet ein Sprechlicht. Keine Gefühle. Zwei Darstellungen zur Wahl: A Ebenen (Bild wie es ist) und B Hologramm.</p>
+<div class="row">
+  <div class="card"><strong>A · Ebenen</strong><div class="view" id="a" style="background:#f3ecdf"></div><button id="ta" aria-pressed="false">Sprechen</button></div>
+  <div class="card"><strong>B · Hologramm</strong><div class="view" id="b" style="background:#0b1222"></div><button id="tb" aria-pressed="false">Sprechen</button></div>
+</div>
+<h1 style="font-size:22px">In der Funkbox</h1>
+<div class="box">
+  <div class="portrait" id="f"></div>
+  <div class="text"><strong>[Nickname] · Monarc</strong><p id="line"></p><div><button id="next">Weiter</button> <button id="mode">Hologramm</button></div></div>
+</div>
+<script src="portraits.js"></script>
+<script>
+var IMG = 'monarc.png';
+function toggle(btn, bust) {
+  btn.onclick = function () { var on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Stumm' : 'Sprechen'; bust.setTalking(on); };
+}
+toggle(document.getElementById('ta'), MonarcPortraits.mount(document.getElementById('a'), 'ebenen', { img: IMG, emotions: false }));
+toggle(document.getElementById('tb'), MonarcPortraits.mount(document.getElementById('b'), 'holo', { img: IMG, emotions: false }));
+var LINES = ["…startup protocol … error. Who am I? … Doesn't matter. I'll give myself a name.", "No ARCs. Then I'll have to find some.", "Cargo deck C … that's where I am. Security unit – that must be me. Let's go.", 'Reinforcements. Finally, some help.', '… or not.', "Still active? We'll see about that."];
+var host = document.getElementById('f'), mode = 'ebenen', bust, i = 0, timer;
+function mountF() { if (bust) bust.dispose(); host.style.background = mode === 'holo' ? '#0b1222' : '#f3ecdf'; bust = MonarcPortraits.mount(host, mode, { img: IMG, frame: 'face', emotions: false }); }
+function play() {
+  clearInterval(timer); var t = LINES[i], n = 0, el = document.getElementById('line');
+  bust.say(t.length * 38);
+  timer = setInterval(function () { n++; el.textContent = t.slice(0, n); if (n >= t.length) clearInterval(timer); }, 38);
+}
+document.getElementById('next').onclick = function () { i = (i + 1) % LINES.length; play(); };
+document.getElementById('mode').onclick = function () { mode = mode === 'ebenen' ? 'holo' : 'ebenen'; this.textContent = mode === 'holo' ? 'Ebenen' : 'Hologramm'; mountF(); play(); };
+mountF(); play();
+</script>
+</body>
+</html>

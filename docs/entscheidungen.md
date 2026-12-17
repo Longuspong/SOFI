@@ -839,3 +839,21 @@ Nutzer: Rotors Angriff soll wie ein Kampfkreisel nach vorn und wieder zurück ge
 | Prüfseite **`/animationen.html`**: ARC oder Drohne mit Waffe nach Wahl im echten Kampf, Fähigkeit alle 4 s oder auf Knopfdruck, Zeitlupe; `?manual` für Prüfläufe mit fester Zeit (`window.advanceMs`) | `src/animationen.ts`, nicht Teil des Spiels |
 
 Nur Darstellung: Simulation, Werte und Balancing unverändert.
+
+## 17.12.2026 – monARC-Porträt: KI-Bild statt 3D-Büste, nur Mundbewegung (Nutzer)
+
+Ziel war eine Büste des monARC für die Funkbox (story.md 7a), mit Sprechen und Gefühlen als Animation. Arbeitsstand in der Galerie „monARC – Köpfe-Galerie“ (Design-Canvas, https://claude.ai/artifact/Sx5Tm5xEfZj7vtXmuPBv6A).
+
+| Schritt | Ergebnis |
+|---|---|
+| 10 Büsten-Vorschläge als 3D-Code (Low-Poly, Toon, Umriss), Gefühle + Sprechen | Nutzer: zu clownig, dann „zu Schrottplatz“, nicht „hochentwickelte neue Form der Super-Roboter“ |
+| monARC nach dem Referenzbild des Nutzers (Gemini) in 3D nachgebaut | kommt nicht an die Referenz heran |
+| Vier Ansätze ohne 3D: A Ebenen-Porträt (Referenzbild, Teile ausgeschnitten), B Hologramm, C Vektor (nachgezeichnet), D Signal (nur Visierband und Wellenform) | **A und B sehen am besten aus**; C und D verworfen |
+| Gefühle über schräge oder hochgezogene Brauenplatten und Visierform | Nutzer: „sieht komisch aus, dann lieber nur Mundbewegung“ |
+
+**Entscheidung:** Funkbox-Porträts sind **KI-Bilder**, die der Nutzer erzeugt. Im Spiel bewegt sich **nur der Mund**: Die Kinnplatte ist ausgeschnitten und fährt im Silbentakt herab, dahinter leuchtet ein Sprechlicht. Keine Gefühle. Ausnahme vom Grundsatz „alle Assets als Code“ (tech-and-style 7).
+
+**Offen:** Darstellung A · Ebenen oder B · Hologramm. Weitere Porträts entstehen nach `docs/portraet-prompts.md`.
+
+**Im Repo:** `docs/portraet-prompts.md` (Regeln + Prompt-Vorlage), Prototyp `docs/prototypen/funkbox-portraet/` (`index.html`, `portraits.js`, `monarc.png` = Referenz des Nutzers, freigestellt). Die Modi `vektor` und `signal` sowie die Gefühls-Rigs stehen nur noch zum Vergleich im Prototyp. Noch nicht im Spiel eingebaut.
+
