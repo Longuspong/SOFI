@@ -167,7 +167,7 @@ Der Spieler hilft der **Allianz** oder dem **Syndikat**. Beide Wege verzweigen n
 ## 7a. Erzählform [FEST, 6.12.2026]
 
 - Story als **Funk-Dialoge in Textboxen mit Porträt** (kein Video, keine großen Zwischensequenzen).
-- Texte in **Ink** (`inkjs`), Porträts aus einem **Büsten-Generator** im Stil der ARC-Modelle, mit Varianten je Gefühl und ggf. offenem Mund/Visier zum Sprechen (Look wird vorher abgenommen).
+- Texte in **Ink** (`inkjs`). **Porträts [17.12.2026, Nutzer]:** KI-generierte Bilder (Regeln und Prompt-Vorlage: `docs/portraet-prompts.md`), im Spiel bewegt sich **nur der Mund** (Kinnplatte + Sprechlicht), keine Gefühlsvarianten. Darstellung A · Ebenen oder B · Hologramm **[OFFEN]**. Bisher war ein Büsten-Generator im Stil der ARC-Modelle mit Gefühlsvarianten geplant.
 
 ## 8. Kampf und Begegnungen aus Story-Sicht [ENTWURF]
 
