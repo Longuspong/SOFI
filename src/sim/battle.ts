@@ -20,6 +20,8 @@ const CAP_ATTACK_SPEED = 300;
 const CAP_SLOW_PM = -500;
 const OVERSHIELD_PM = 500;
 const CONTROL_IMMUNITY_MS = 5000;
+/** Puls voll: laufender Angriff bzw. Schritt endet, dann steht der ARC so lange still, bevor die Fähigkeit auslöst (5.3, PH, 17.12.2026). */
+export const ABILITY_PAUSE_MS = 400;
 const BUILDUP_DECAY_DELAY_MS = 3000;
 // Burnout (5.4, Werte Platzhalter)
 const BURNOUT_TICK_MS = 250;
@@ -226,6 +228,8 @@ export interface Unit {
   /** Bis hierhin (ms) läuft die Fähigkeit: kein Angriff, keine Bewegung, kein Puls (5.3). */
   abilityAnimUntilMs: number;
   abilityReady: boolean;
+  /** Puls voll und Fähigkeit möglich: bis dahin kurze Pause vor dem Auslösen (keine Bewegung, kein Angriff); 0 = keine. */
+  abilityPauseUntilMs: number;
   /** Anzahl Fähigkeits-Einsätze (Dreiblatt). */
   abilityCasts: number;
   nextAttackPerfect: boolean;
@@ -587,6 +591,7 @@ function takePulse(u: Unit, sharePm: number): void {
   const max = pulseMax(u.weapon);
   let cur = u.abilityReady ? max : u.pulse;
   u.abilityReady = false;
+  u.abilityPauseUntilMs = 0;
   if (u.weapon.pulse.kind === 'attack') {
     const seg = Math.trunc(cur / 1000);
     cur -= Math.ceil((seg * sharePm) / 1000) * 1000;
@@ -713,6 +718,7 @@ export function createBattle(setup: BattleSetup): Battle {
         pulseAfterCast: 0,
         abilityAnimUntilMs: 0,
         abilityReady: false,
+        abilityPauseUntilMs: 0,
         abilityCasts: 0,
         nextAttackPerfect: false,
         lastShotTargetId: null,
@@ -1146,7 +1152,7 @@ function phaseTargetsAndMove(b: Battle, now: number): void {
   }
   const moves: { u: Unit; dx: number; dy: number }[] = [];
   for (const u of b.units) {
-    if (!u.alive || u.windup || u.channel || u.burst || now < u.abilityAnimUntilMs || now < u.stunUntilMs) continue;
+    if (!u.alive || u.windup || u.channel || u.burst || u.abilityPauseUntilMs > 0 || now < u.abilityAnimUntilMs || now < u.stunUntilMs) continue;
     const goal = moveGoal(b, u);
     if (!goal) continue;
     const d = dist(u.x, u.y, goal.x, goal.y);
@@ -1561,8 +1567,15 @@ function phaseAttacks(b: Battle, now: number, hits: Hit[]): void {
       continue;
     }
 
-    // Fähigkeit auslösen, sobald kein Angriff läuft (kein Animation-Cancel, 5.3)
-    if (u.abilityReady && !u.windup && tryCastAbility(b, u, now, hits)) {
+    // Puls voll (5.3, 17.12.2026): erst endet der laufende Angriff (Ausholen bis zum Auslösen) bzw. Schritt,
+    // dann steht der ARC kurz still (ABILITY_PAUSE_MS), erst dann löst die Fähigkeit aus (kein Animation-Cancel)
+    if (u.abilityReady && !u.windup && u.abilityPauseUntilMs === 0 && canCastAbility(b, u, now)) {
+      u.abilityPauseUntilMs = now + ABILITY_PAUSE_MS;
+    }
+    if (u.abilityPauseUntilMs > 0 && now < u.abilityPauseUntilMs) continue;
+    const pauseDone = u.abilityPauseUntilMs > 0;
+    u.abilityPauseUntilMs = 0;
+    if (u.abilityReady && pauseDone && tryCastAbility(b, u, now, hits)) {
       u.abilityReady = false;
       u.pulse = u.pulseAfterCast;
       u.pulseAfterCast = 0;
@@ -1685,6 +1698,60 @@ function abilityTarget(b: Battle, u: Unit, now: number): Unit | null {
   }
   void now;
   return cur && inReach(b, u, cur) ? cur : null;
+}
+
+/**
+ * Könnte die Fähigkeit jetzt wirken? Gleiche Bedingungen wie tryCastAbility, ohne etwas zu verändern
+ * (startet die Pause vor dem Auslösen nur, wenn danach voraussichtlich etwas passiert).
+ */
+function canCastAbility(b: Battle, u: Unit, now: number): boolean {
+  const a = u.weapon.ability;
+  const w = u.weapon;
+  const anyInReach = () => b.units.some((e) => e.alive && e.side !== u.side && inReach(b, u, e));
+  const cur = () => {
+    const t = byId(b, u.targetId);
+    return !!t && edgeDist(u, t) <= w.range;
+  };
+  switch (a.kind) {
+    case 'punchPush':
+    case 'stunStrike':
+    case 'strikeVulnerable':
+    case 'lockout':
+    case 'radioSilence':
+    case 'wither':
+    case 'infest':
+    case 'mildew':
+      return !!abilityTarget(b, u, now);
+    case 'wreckingSpin':
+    case 'spinAttack':
+    case 'spinVulnerable':
+    case 'bladeSpin':
+    case 'thornWhip':
+      return enemiesInCircle(b, u, u.x, u.y, a.radius + u.radius).length > 0;
+    case 'scatterFire':
+    case 'sunStrike':
+      return anyInReach();
+    case 'beam':
+    case 'fanBeam':
+    case 'focalPoint':
+    case 'chain':
+      return cur();
+    case 'rootDown': {
+      const t = byId(b, u.targetId);
+      return !!t && edgeDist(u, t) <= w.range + 1000;
+    }
+    case 'sealShield':
+      return b.units.some((al) => al.alive && al.side === u.side && !empActive(al, now) && !repairBlocked(al, now));
+    case 'reelIn':
+      return b.units.some((e) => e.alive && e.side !== u.side);
+    case 'nextAttackPerfect':
+    case 'sparkScreen':
+    case 'selfShield':
+    case 'sowing':
+    case 'burstHeal':
+    case 'pulsate':
+      return true;
+  }
 }
 
 /** Verwendet die Fähigkeit. Liefert false, wenn sie gerade nicht sinnvoll wirken kann (Puls bleibt voll). */
@@ -2540,6 +2607,7 @@ function stagger(b: Battle, now: number, t: Unit): void {
   t.burst = null;
   t.attackProgress = 0;
   t.pounce = null;
+  t.abilityPauseUntilMs = 0;
   if (t.abilityAnimUntilMs > now) t.abilityAnimUntilMs = now;
   b.events.push({ t: 'stagger', ms: now, targetId: t.id });
 }

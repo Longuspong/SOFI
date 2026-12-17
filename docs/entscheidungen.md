@@ -857,3 +857,25 @@ Ziel war eine Büste des monARC für die Funkbox (story.md 7a), mit Sprechen und
 
 **Im Repo:** `docs/portraet-prompts.md` (Regeln + Prompt-Vorlage), Prototyp `docs/prototypen/funkbox-portraet/` (`index.html`, `portraits.js`, `monarc.png` = Referenz des Nutzers, freigestellt). Die Modi `vektor` und `signal` sowie die Gefühls-Rigs stehen nur noch zum Vergleich im Prototyp. Noch nicht im Spiel eingebaut.
 
+
+## 17.12.2026 – Pause vor dem Auslösen der Fähigkeit (Nutzer: „füllt sich die Pulsanzeige, wird erst die jeweilige Angriffs- oder Bewegungsanimation ausgeführt, dann kurz gewartet und erst dann die Fähigkeit ausgelöst“)
+
+Rückfrage: gemeint ist die **laufende** Angriffs- bzw. Bewegungsanimation (nicht ein neuer Ansatz der Fähigkeit selbst).
+
+| Auslegung | Umsetzung |
+|---|---|
+| Laufender Angriff endet | Wie bisher: ein begonnenes Ausholen löst noch aus; mit vollem Puls beginnt danach kein neuer Angriff mehr | `phaseAttacks` |
+| Kurze Pause | `ABILITY_PAUSE_MS` = 400 ms (PH): keine Bewegung, kein Angriff, kein Puls; danach erst die Fähigkeit (`Unit.abilityPauseUntilMs`). In der Pause klingt die Angriffsanimation (Rückstoß, Nachschwung) aus und das Laufen blendet aus | `src/sim/battle.ts` |
+| Nur wenn die Fähigkeit wirken kann | `canCastAbility` prüft dieselben Bedingungen wie das Auslösen (Ziel in Reichweite, Gegner im Radius …), ohne etwas zu verändern. Sonst kein Stillstand: der ARC läuft und kämpft weiter, bis es passt | `canCastAbility` |
+| Ziel stirbt in der Pause | Fähigkeit löst nicht aus, Puls bleibt voll, ARC macht normal weiter |  |
+| Abbruch | Erschütterung (Terra-Beben) und Verwelken (Puls genommen) beenden die Pause |  |
+| Für alle | Simulation, gilt für jeden ARC und jede Drohne; Darstellung unverändert (die Fähigkeitsanimation startet weiterhin mit dem Auslösen) |  |
+
+**Folge fürs Balancing:** Jede Fähigkeit kommt 0,4 s später, in dieser Zeit greift der ARC nicht an. Wert ist ein Platzhalter für den Nutzer.
+
+## 17.12.2026 – Arena 13 für alle Rudelkämpfe, Kamera ohne Zoom (Nutzer, Screenshot aus dem Simulator)
+
+| Entscheidung | Umsetzung |
+|---|---|
+| **Arena 13** (Sechseck) für alle Rudelkämpfe, bisher 16 (Grund damals: Hysterio-Strahl Länge 16) | `PACK_ARENA_SIZE` = 13 000 (`src/meta/pack-fight.ts`); damit auch Schiffskampf und Frachter-Tutorial. Wellenkampf: Kreis 13 (`WAVE_ARENA_SIZE`, Auslegung Claude: „alle Rudelkämpfe“). Folge: Das Wrack der Absturzstelle liegt nicht mehr in der Wellen-Arena, sie hat dort keine Gelände-Hindernisse mehr |
+| **Kamera bleibt im Abstand der Aufstellung**, kein Zoom, nur leichter Schwenk nach links/rechts | `follow` in `src/render/arena-view.ts`: Abstand und Höhe aus dem frontalen Aufstellungsbereich (auch beim freien Setzen), im Kampf seitlicher Schwenk auf die Mitte der lebenden Einheiten, höchstens bis 0,4 Felder über den Arenarand (`CAM_PAN_EDGE`, PH); während der Aufstellung kein Schwenk |
