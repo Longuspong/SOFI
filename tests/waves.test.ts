@@ -36,13 +36,12 @@ describe('Wellenrudel (14.12.2026)', () => {
     }
   });
 
-  it('Arena aus dem Gelände: Kreis 16, kein Zaun, Hindernisse wo die Insel gesperrt ist', () => {
+  it('Arena aus dem Gelände: Kreis 13, kein Zaun, Hindernisse höchstens wo die Insel gesperrt ist', () => {
     const { map, n } = setup();
     const arena = waveArena(map, n);
     expect(arena.h).toBe(WAVE_ARENA_SIZE);
     expect(arena.fence).toBe(false);
-    // das Wrack liegt nah: es gibt gesperrte Stellen, aber nicht die ganze Arena
-    expect(arena.obstacles.length).toBeGreaterThan(0);
+    // seit der Arena 13 (17.12.2026) liegt das Wrack außerhalb: keine oder wenige gesperrte Stellen, nie die ganze Arena
     expect(arena.obstacles.length).toBeLessThan(150);
   });
 

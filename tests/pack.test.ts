@@ -10,7 +10,7 @@ import { KALIBER, MOLOK, TROMBUS } from '../src/data/factory10';
 describe('Rudelkampf (13.12.2026)', () => {
   const spec = { members: [{ arcId: 'sol-tendril' }], drones: [{ kind: 'melee', lead: 0 }, { kind: 'guard', lead: 0 }, { kind: 'repair', lead: 0 }], wear: 30 } as const;
 
-  it('Arena 16; jede Aufstellung liegt in der Arena und überlappt nicht', () => {
+  it('Arena 13; jede Aufstellung liegt in der Arena und überlappt nicht', () => {
     const arena = packArena(11, 2);
     expect(arena.h).toBe(PACK_ARENA_SIZE);
     for (const formation of ['spread', 'corner', 'surround'] as const) {

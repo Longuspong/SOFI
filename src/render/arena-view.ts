@@ -26,9 +26,9 @@ const UNIT_SCALE = 1; // 7.12.2026: volle Größe, Kollision und Aufstellungsfel
 /** Schlanke Kampfstufe (14.12.2026, Nutzer): Modelle kleiner, kleine Teile weg, nur ein Umriss um die Silhouette. */
 const SLIM_SCALE = 0.66;
 /** Kamera im Kampf: Rand um die ARCs (Felder), kleinster Ausschnitt, Nachführtempo. */
-const CAM_MARGIN = 0.9;
-const CAM_MIN_SPAN = 4.5;
 const CAM_FOLLOW = 2.2;
+/** Seitlicher Schwenk: so weit über den Arenarand hinaus (Felder) darf der Bildrand höchstens gehen. */
+const CAM_PAN_EDGE = 0.4;
 interface Cam {
   /** Blickpunkt am Boden, Abstand, vertikale Bildverschiebung (NDC). */
   x: number;
@@ -143,6 +143,7 @@ export class ArenaView {
     if (key === this.arenaKey) return;
     this.arenaKey = key;
     this.arena = a;
+    this.fixed = null;
     this.arenaGroup.clear();
     const pts = this.outline(a);
     // Boden: Platte in Arenaform
@@ -317,7 +318,8 @@ export class ArenaView {
     const ch = window.innerHeight;
     if (cw === 0 || ch === 0) return;
     this.camera.aspect = cw / ch;
-    this.cam = this.fit(this.freeDeploy ? this.arenaPts() : this.deployPts());
+    this.fixed = this.fit(this.deployPts('frontal'));
+    this.cam = { ...this.fixed };
     this.applyCam(this.cam);
   }
 
@@ -330,14 +332,15 @@ export class ArenaView {
    * Aufstellung: beide Aufstellungsbereiche plus Rand, nicht die ganze Arena (7.12.2026: ARCs gut
    * erkennbar). Gegnerische Felder statt Gegner-Positionen, damit die blinde Aufstellung nichts verrät.
    */
-  private deployPts(): THREE.Vector2[] {
+  private deployPts(encounter?: ArenaDef['encounter']): THREE.Vector2[] {
+    const arena = encounter ? { ...this.arena, encounter } : this.arena;
     let x0 = Infinity;
     let x1 = -Infinity;
     let z0 = Infinity;
     let z1 = -Infinity;
     for (const side of [0, 1] as const)
       for (const { col, row } of DEPLOY_CELLS) {
-        const p = slotPos(this.arena, side, col, row);
+        const p = slotPos(arena, side, col, row);
         x0 = Math.min(x0, p.x * S);
         x1 = Math.max(x1, p.x * S);
         z0 = Math.min(z0, -p.y * S);
@@ -345,30 +348,6 @@ export class ArenaView {
       }
     const m = (0.6 * SLOT) / 1000;
     return [new THREE.Vector2(x0 - m, z0 - m), new THREE.Vector2(x1 + m, z0 - m), new THREE.Vector2(x1 + m, z1 + m), new THREE.Vector2(x0 - m, z1 + m)];
-  }
-
-  /** Lebende ARCs plus Rand; mindestens CAM_MIN_SPAN breit und tief. */
-  private unitPts(b: Battle): THREE.Vector2[] {
-    let x0 = Infinity;
-    let x1 = -Infinity;
-    let z0 = Infinity;
-    let z1 = -Infinity;
-    for (const u of b.units) {
-      if (!u.alive) continue;
-      x0 = Math.min(x0, u.x * S);
-      x1 = Math.max(x1, u.x * S);
-      z0 = Math.min(z0, -u.y * S);
-      z1 = Math.max(z1, -u.y * S);
-    }
-    if (x0 === Infinity) return this.arenaPts();
-    const grow = (lo: number, hi: number): [number, number] => {
-      const c = (lo + hi) / 2;
-      const half = Math.max(CAM_MIN_SPAN / 2, (hi - lo) / 2 + CAM_MARGIN);
-      return [c - half, c + half];
-    };
-    const [gx0, gx1] = grow(x0, x1);
-    const [gz0, gz1] = grow(z0, z1);
-    return [new THREE.Vector2(gx0, gz0), new THREE.Vector2(gx1, gz0), new THREE.Vector2(gx1, gz1), new THREE.Vector2(gx0, gz1)];
   }
 
   /**
@@ -455,18 +434,46 @@ export class ArenaView {
     this.place(c, true);
   }
 
-  /** Kamera weich nachführen: Aufstellung = beide Aufstellungsbereiche, Kampf = Bereich der lebenden ARCs. */
+  /** Feste Kamera (Nutzer, 17.12.2026): Abstand wie in der Aufstellung (beide Aufstellungsbereiche, frontal), kein Zoom. */
+  private fixed: Cam | null = null;
+
+  /**
+   * Kamera weich nachführen (17.12.2026): Abstand und Höhe bleiben fest, im Kampf schwenkt sie nur seitlich
+   * (entlang der Bildschirm-x-Achse) auf die Mitte der lebenden Einheiten, höchstens bis an den Arenarand.
+   */
   private follow(b: Battle, realDt: number): void {
-    const goal = this.fit(
-      this.freeDeploy ? this.arenaPts() : this.deployGrid.visible || this.landingStart !== null ? this.deployPts() : this.unitPts(b),
-    );
+    const base = this.fixed ?? this.fit(this.deployPts('frontal'));
+    this.fixed = base;
+    const deploying = this.freeDeploy || this.deployGrid.visible || this.landingStart !== null;
+    const goal: Cam = { ...base };
+    if (!deploying) {
+      const yaw = (CAM_YAW_DEG * Math.PI) / 180;
+      const rx = Math.cos(yaw);
+      const rz = -Math.sin(yaw);
+      const along = (x: number, z: number) => (x - base.x) * rx + (z - base.z) * rz;
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const u of b.units) {
+        if (!u.alive) continue;
+        const a = along(u.x * S, -u.y * S);
+        lo = Math.min(lo, a);
+        hi = Math.max(hi, a);
+      }
+      let edge = 0;
+      for (const p of this.arenaPts()) edge = Math.max(edge, Math.abs(along(p.x, p.y)));
+      const visHalf = base.d * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect;
+      const maxPan = Math.max(0, edge - visHalf + CAM_PAN_EDGE);
+      const off = lo === Infinity ? 0 : Math.max(-maxPan, Math.min(maxPan, (lo + hi) / 2));
+      goal.x += rx * off;
+      goal.z += rz * off;
+    }
     const cur = this.cam ?? goal;
     const k = 1 - Math.exp(-realDt * CAM_FOLLOW);
     this.cam = {
       x: cur.x + (goal.x - cur.x) * k,
       z: cur.z + (goal.z - cur.z) * k,
-      d: cur.d + (goal.d - cur.d) * k,
-      shift: cur.shift + (goal.shift - cur.shift) * k,
+      d: goal.d,
+      shift: goal.shift,
     };
     this.applyCam(this.cam);
   }

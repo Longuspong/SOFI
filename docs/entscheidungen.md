@@ -872,3 +872,10 @@ Rückfrage: gemeint ist die **laufende** Angriffs- bzw. Bewegungsanimation (nich
 | Für alle | Simulation, gilt für jeden ARC und jede Drohne; Darstellung unverändert (die Fähigkeitsanimation startet weiterhin mit dem Auslösen) |  |
 
 **Folge fürs Balancing:** Jede Fähigkeit kommt 0,4 s später, in dieser Zeit greift der ARC nicht an. Wert ist ein Platzhalter für den Nutzer.
+
+## 17.12.2026 – Arena 13 für alle Rudelkämpfe, Kamera ohne Zoom (Nutzer, Screenshot aus dem Simulator)
+
+| Entscheidung | Umsetzung |
+|---|---|
+| **Arena 13** (Sechseck) für alle Rudelkämpfe, bisher 16 (Grund damals: Hysterio-Strahl Länge 16) | `PACK_ARENA_SIZE` = 13 000 (`src/meta/pack-fight.ts`); damit auch Schiffskampf und Frachter-Tutorial. Wellenkampf: Kreis 13 (`WAVE_ARENA_SIZE`, Auslegung Claude: „alle Rudelkämpfe“). Folge: Das Wrack der Absturzstelle liegt nicht mehr in der Wellen-Arena, sie hat dort keine Gelände-Hindernisse mehr |
+| **Kamera bleibt im Abstand der Aufstellung**, kein Zoom, nur leichter Schwenk nach links/rechts | `follow` in `src/render/arena-view.ts`: Abstand und Höhe aus dem frontalen Aufstellungsbereich (auch beim freien Setzen), im Kampf seitlicher Schwenk auf die Mitte der lebenden Einheiten, höchstens bis 0,4 Felder über den Arenarand (`CAM_PAN_EDGE`, PH); während der Aufstellung kein Schwenk |

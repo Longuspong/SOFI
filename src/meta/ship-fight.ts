@@ -1,5 +1,5 @@
 // Schiffskampf (Nutzer 14.12.2026, game-design 7.2): ein gegnerisches Mutterschiff (Rogue) stellt 5 ARCs,
-// gemischt aus Factory 10 und Solaris, in voller Stärke. 5 gegen 5 in der Arena 16 wie im Rudelkampf; beide Seiten
+// gemischt aus Factory 10 und Solaris, in voller Stärke. 5 gegen 5 in der Arena 13 wie im Rudelkampf; beide Seiten
 // setzen abwechselnd und sichtbar, der Gegner beginnt. Kernschmelze an, kein Fang, Traits auf beiden Seiten.
 // Rein und deterministisch; Längen in Milli-Feldern. Alle Zahlen PH.
 import { ALL_ARCS, arcById } from '../data/index';

@@ -1,4 +1,4 @@
-// Rudelkampf (13.12.2026): Aufstellung eines wilden Rudels (1–2 ARCs + Drohnen) in der Arena 16.
+// Rudelkampf (13.12.2026): Aufstellung eines wilden Rudels (1–2 ARCs + Drohnen) in der Arena 13 (17.12.2026, bisher 16).
 // Rein und deterministisch; Längen in Milli-Feldern.
 import { arcById } from '../data/index';
 import { makeDrone } from '../data/drones';
@@ -7,8 +7,8 @@ import { contain, innerRadius, roundArena, withObstacles, type ArenaDef } from '
 import type { Placement } from '../sim/battle';
 import type { PackDrone, PackFormation, PackMember } from './world';
 
-/** Rudelkämpfe: Sechseck mit 16 Feldern zwischen den flachen Kanten (13.12.2026, Hysterio-Strahl Länge 16). */
-export const PACK_ARENA_SIZE = 16_000;
+/** Rudelkämpfe: Sechseck mit 13 Feldern zwischen den flachen Kanten (Nutzer 17.12.2026; bisher 16 = Hysterio-Strahl). */
+export const PACK_ARENA_SIZE = 13_000;
 /** Zusätzlicher Abstand zwischen zwei Einheiten beim Setzen (reservierter Platz, PH). */
 export const PLACE_GAP = 150;
 

@@ -12,8 +12,8 @@ import { blockedAt, placeOf, rollPack, type DeckMap, type IslandMap, type Terrai
 
 type PackNode = Extract<TerrainNode, { kind: 'pack' }>;
 
-/** Arena des Wellenkampfs: Kreis mit 16 Feldern Durchmesser (wie das Rudel-Sechseck), ohne Zaun. */
-export const WAVE_ARENA_SIZE = 16_000;
+/** Arena des Wellenkampfs: Kreis mit 13 Feldern Durchmesser (wie das Rudel-Sechseck, 17.12.2026), ohne Zaun. */
+export const WAVE_ARENA_SIZE = 13_000;
 /** Pause zwischen zwei Wellen (ms, PH; Wert in der Simulation). */
 export const WAVE_PAUSE_MS = WAVE_BREAK_MS;
 /** Abstand der Gelände-Proben für Hindernisse (Milli-Felder). */
