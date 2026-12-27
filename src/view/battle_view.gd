@@ -346,8 +346,10 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 	var v := moved.length() / maxf(dt, 0.0001) if dt > 0.0 else 0.0
 	a.speed = lerpf(a.speed, clampf(v / 1.6, 0.0, 1.5), minf(1.0, dt * 9.0))
 	s.speed = a.speed if a.speed > 0.08 else 0.0
-	s.stride += moved.length() * 3.6 / a.scale
+	_step_legs(a, moved, dt)
 	var want := a.yaw
+	# Dorthin will die Figur schauen, auch wenn sie gerade woanders hinläuft
+	var look := a.yaw
 	var home := PI if a.side == 0 else 0.0
 	var u := a.unit
 	if u and running:
@@ -362,10 +364,8 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 			face = Vector2(u.channel_dx, -u.channel_dy)
 		elif tgt and tgt.unit.alive:
 			face = tgt.pos - a.pos
-		if face.length() > 0.01 and (busy or v < 0.25):
-			want = atan2(face.x, face.y)
-		elif v > 0.25:
-			want = atan2(moved.x, moved.y)
+		look = atan2(face.x, face.y) if face.length() > 0.01 else home
+		want = look if busy or v < 0.25 else walk_yaw(atan2(moved.x, moved.y), look, a.back)
 		s.aiming = move_toward(s.aiming, 1.0 if busy else 0.0, dt * 6.0)
 		if u.windup_end_ms >= 0 and u.weapon.windup_ms > 0:
 			s.windup = clampf(1.0 - (u.windup_end_ms - now) / float(u.weapon.windup_ms), 0.0, 1.0)
@@ -377,10 +377,8 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 		s.heat = move_toward(s.heat, _heat_of(u, now), dt * 1.8)
 		_status_fx(a, u, now, dt)
 	else:
-		if moved.length() > 0.002:
-			want = atan2(moved.x, moved.y)
-		else:
-			want = home
+		look = home
+		want = walk_yaw(atan2(moved.x, moved.y), home, a.back) if moved.length() > 0.002 else home
 		s.aiming = move_toward(s.aiming, 0.0, dt * 4.0)
 		s.windup = 0.0
 		s.charge = lerpf(s.charge, 0.25, minf(1.0, dt * 3.0))
@@ -388,12 +386,33 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 	var step := turn * minf(1.0, dt * 10.0)
 	a.yaw = wrapf(a.yaw + step, -PI, PI)
 	s.turn = step / maxf(dt, 0.001) if dt > 0.0 else 0.0
-	s.aim = clampf(turn, -0.7, 0.7) * 0.5
+	# Der Oberkörper bleibt beim Ziel, auch wenn die Beine quer laufen
+	s.aim = clampf(wrapf(look - a.yaw, -PI, PI), -0.7, 0.7) * 0.8
 	if a.capsule_t >= 0.0:
 		_drive_capsule(a, dt)
 	_place(a)
 	if dt > 0.0:
 		a.rig.advance(dt)
+
+
+## Wohin sich der Körper beim Laufen dreht (go = Laufrichtung, look = Richtung zum Ziel).
+## Geht es ungefähr zum Ziel, läuft die Figur vorwärts. Weicht sie zurück, behält sie das Ziel im Blick und geht rückwärts.
+static func walk_yaw(go: float, look: float, back: bool) -> float:
+	var off := wrapf(go - look, -PI, PI)
+	if absf(off) < (1.4 if back else 1.8):
+		return go
+	return look + clampf(wrapf(off + PI, -PI, PI), -0.6, 0.6)
+
+
+## Beine nach der Strecke bewegen. Läuft der Körper gegen seine Blickrichtung, läuft auch der Takt zurück.
+func _step_legs(a: Actor, moved: Vector2, dt: float) -> void:
+	var s := a.rig.state
+	var len := moved.length()
+	if len > 0.0005:
+		var along := cos(atan2(moved.x, moved.y) - a.yaw)
+		a.back = along < (0.15 if a.back else -0.15)
+		s.stride += len * 3.6 / a.scale * (-1.0 if a.back else 1.0)
+	s.back = move_toward(s.back, 1.0 if a.back and len > 0.0005 else 0.0, dt * 6.0)
 
 
 func _heat_of(u: Unit, now: float) -> float:

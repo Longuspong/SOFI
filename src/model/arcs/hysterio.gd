@@ -120,7 +120,7 @@ func _pose(r: Rig, s: RigState) -> void:
 	var beam := s.ability_wave()
 	var hit := s.recoil(6.0)
 	var charge := s.windup
-	r.rot[r.seg(&"tail1")] = Vector3(sin(s.t * 1.3) * 0.05 * idle + 0.10 * s.speed - 0.14 * charge, s.aim * 0.35 + sin(s.t * 0.8) * 0.12 * idle, 0)
+	r.rot[r.seg(&"tail1")] = Vector3(sin(s.t * 1.3) * 0.05 * idle + 0.10 * s.lean() - 0.14 * charge, s.aim * 0.35 + sin(s.t * 0.8) * 0.12 * idle, 0)
 	r.rot[r.seg(&"tail2")] = Vector3(sin(s.t * 1.3 + 0.8) * 0.06 * idle - 0.12 * charge + 0.10 * hit, s.aim * 0.3, 0)
 	r.rot[r.seg(&"tail3")] = Vector3(sin(s.t * 1.3 + 1.6) * 0.07 * idle + 0.10 * hit, s.aim * 0.2, 0)
 	r.rot[r.seg(&"laser")] = Vector3(0.16 * idle + 0.12 * s.aiming - 0.20 * hit + sin(s.t * 60.0) * 0.012 * beam, s.aim * 0.15, 0)

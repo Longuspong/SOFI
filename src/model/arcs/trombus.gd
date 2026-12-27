@@ -103,7 +103,7 @@ func _build(k: Kit) -> void:
 func _pose(r: Rig, s: RigState) -> void:
 	var hull := r.seg(&"hull")
 	r.pos[hull] = Vector3(0, sin(s.t * 14.0) * 0.004 + sin(s.stride * 2.0) * 0.012 * s.speed, 0)
-	r.rot[hull] = Vector3(-0.05 * s.speed + sin(s.stride) * 0.02 * s.speed, 0, 0)
+	r.rot[hull] = Vector3(-0.05 * s.lean() + sin(s.stride) * 0.02 * s.speed, 0, 0)
 	r.rot[r.seg(&"turret")] = Vector3(0, s.aim + sin(s.t * 0.7) * 0.3 * (1.0 - s.aiming), 0)
 	r.pos[r.seg(&"gun")] = Vector3(0, 0, -0.10 * s.recoil(10.0))
 	var w := s.ability_wave()

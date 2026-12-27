@@ -124,7 +124,7 @@ func _pose(r: Rig, s: RigState) -> void:
 		var p := s.stride + i * TAU * 0.4
 		r.rot[r.seg(StringName("root%d" % i))] = Vector3(-0.28 * maxf(0.0, sin(p)) * go + 0.16 * w, sin(p) * 0.18 * go, 0)
 	var trunk := r.seg(&"trunk")
-	r.rot[trunk] = Vector3(0.05 * go + sin(s.t * 1.1) * 0.015, s.aim * 0.4, sin(s.stride) * 0.07 * go + sin(s.t * 0.8) * 0.02)
+	r.rot[trunk] = Vector3(0.05 * s.lean() + sin(s.t * 1.1) * 0.015, s.aim * 0.4, sin(s.stride) * 0.07 * go + sin(s.t * 0.8) * 0.02)
 	r.pos[trunk] = Vector3(0, absf(sin(s.stride)) * 0.035 * go - 0.07 * w, 0)
 	r.rot[r.seg(&"crown")] = Vector3(-0.03 * go, sin(s.t * 0.7) * 0.05, -sin(s.stride - 0.6) * 0.08 * go + sin(s.t * 0.9) * 0.03)
 	r.scl[r.seg(&"crown")] = Vector3(1.0 + 0.12 * w, 1.0 - 0.05 * w, 1.0 + 0.12 * w)

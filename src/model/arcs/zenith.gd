@@ -95,6 +95,6 @@ func _pose(r: Rig, s: RigState) -> void:
 	var fire := maxf(s.aiming * float(s.fire < 0.5), w)
 	r.pos[pot] = Vector3(0, sin(s.t * 1.8) * 0.012 + absf(sin(s.stride)) * 0.03 * s.speed - 0.05 * w, 0)
 	r.rot[pot] = Vector3(0, 0, sin(s.stride) * 0.06 * s.speed)
-	r.rot[r.seg(&"neck")] = Vector3(sin(s.t * 1.1) * 0.05 * (1.0 - s.aiming) + 0.10 * s.speed, s.aim * 0.4, 0)
+	r.rot[r.seg(&"neck")] = Vector3(sin(s.t * 1.1) * 0.05 * (1.0 - s.aiming) + 0.10 * s.lean(), s.aim * 0.4, 0)
 	r.rot[r.seg(&"gun")] = Vector3(-0.12 * (1.0 - s.aiming) + sin(s.t * 50.0) * 0.010 * fire, s.aim * 0.6 + sin(s.t * 0.7) * 0.22 * (1.0 - s.aiming), sin(s.t * 0.5) * 0.05 + s.t * 0.0)
 	r.scl[r.seg(&"gun")] = Vector3.ONE * (1.0 + 0.10 * w)

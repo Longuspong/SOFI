@@ -128,10 +128,10 @@ func _pose(r: Rig, s: RigState) -> void:
 	var hit := s.recoil(8.0)
 	r.rot[r.seg(&"wheel")] = Vector3(s.stride * 1.25, 0, 0)
 	# balanciert auf dem Rad
-	r.rot[body] = Vector3(0.20 * s.speed + sin(s.t * 1.9) * 0.035 - 0.10 * hit, 0, sin(s.t * 1.4) * 0.03 - s.turn * 0.04)
+	r.rot[body] = Vector3(0.20 * s.lean() + sin(s.t * 1.9) * 0.035 - 0.10 * hit, 0, sin(s.t * 1.4) * 0.03 - s.turn * 0.04)
 	r.rot[r.seg(&"box")] = Vector3(0, s.aim * 0.8 + sin(s.t * 0.7) * 0.2 * (1.0 - s.aiming), 0)
 	r.pos[r.seg(&"nozzle")] = Vector3(0, 0, -0.08 * hit + 0.02 * s.windup)
-	r.rot[r.seg(&"mast")] = Vector3(sin(s.t * 3.0) * 0.05 + 0.1 * s.speed, 0, sin(s.t * 2.3) * 0.05)
+	r.rot[r.seg(&"mast")] = Vector3(sin(s.t * 3.0) * 0.05 + 0.1 * s.lean(), 0, sin(s.t * 2.3) * 0.05)
 	r.scl[r.seg(&"mast")] = Vector3(1.0 + 0.2 * w, 1.0 + 0.35 * w, 1.0 + 0.2 * w)
 	for sd: int in [1, -1]:
 		var n := "L" if sd > 0 else "R"

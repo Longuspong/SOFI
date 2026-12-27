@@ -66,7 +66,7 @@ func _pose(r: Rig, s: RigState) -> void:
 	var up := Parts.ease_out(s.windup)
 	var hit := s.recoil(5.0)
 	var wob := 0.05 + 0.05 * s.speed
-	r.rot[body] = Vector3(sin(s.t * 3.1) * wob + 0.22 * s.speed - 0.24 * up + 0.38 * hit, 0, cos(s.t * 3.1) * wob)
+	r.rot[body] = Vector3(sin(s.t * 3.1) * wob + 0.22 * s.lean() - 0.24 * up + 0.38 * hit, 0, cos(s.t * 3.1) * wob)
 	r.pos[body] = Vector3(0, 0.03 + absf(sin(s.t * 3.1)) * 0.015 + 0.10 * w, -0.14 * up + 0.42 * hit)
 	r.rot[r.seg(&"disc")] = Vector3(0, s.t * 9.0 + s.stride * 0.6 + Parts.ease_io(s.ability / maxf(s.ability_len, 0.01)) * TAU * 3.0 * float(s.ability_on()), 0)
 	r.rot[r.seg(&"dome")] = Vector3(0, s.aim + sin(s.t * 0.9) * 0.35 * (1.0 - s.aiming), 0)

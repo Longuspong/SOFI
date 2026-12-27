@@ -111,7 +111,7 @@ static func biped(r: Rig, s: RigState, amp := 0.55, bob := 0.05, body := &"hips"
 		r.turn_seg("shin" + n, Vector3((lift * 0.95 + 0.12) * amp * go * 1.25, 0, 0))
 	var i := r.seg(body)
 	r.pos[i] += Vector3(sin(ph) * bob * 0.5 * go, absf(sin(ph)) * bob * go, 0)
-	r.rot[i] += Vector3(0.10 * go, -sin(ph) * 0.10 * go, sin(ph) * 0.05 * go)
+	r.rot[i] += Vector3(0.10 * go * (1.0 - 1.5 * s.back), -sin(ph) * 0.10 * go, sin(ph) * 0.05 * go)
 	# Atmen im Stand
 	r.pos[i].y += sin(s.t * 2.0) * 0.010 * (1.0 - minf(go, 1.0))
 
@@ -157,7 +157,7 @@ static func _along(dir: Vector3, axis: Vector3) -> Basis:
 static func hover(r: Rig, s: RigState, name: StringName, amount := 0.05, lean := 0.16) -> void:
 	var i := r.seg(name)
 	r.pos[i].y += sin(s.t * 2.2) * amount
-	r.rot[i] += Vector3(s.speed * lean, 0, clampf(-s.turn * 0.05, -0.2, 0.2) + sin(s.t * 1.7) * 0.02)
+	r.rot[i] += Vector3(s.lean() * lean, 0, clampf(-s.turn * 0.05, -0.2, 0.2) + sin(s.t * 1.7) * 0.02)
 
 
 static func ease_out(x: float) -> float:

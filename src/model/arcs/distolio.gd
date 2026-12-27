@@ -70,7 +70,7 @@ func _pose(r: Rig, s: RigState) -> void:
 	var hit := s.recoil(7.0)
 	r.rot[r.seg(&"ball")] = Vector3(s.stride * 1.15, 0, 0)
 	r.pos[r.seg(&"body")] = Vector3(0, absf(sin(s.stride * 1.3)) * 0.04 * s.speed, 0)
-	r.rot[r.seg(&"tuft")] = Vector3(0.14 * s.speed - 0.16 * hit + 0.05 * sin(s.t * 1.6), s.aim * 0.8 + sin(s.t * 0.8) * 0.25 * (1.0 - s.aiming), sin(s.t * 1.2) * 0.05)
+	r.rot[r.seg(&"tuft")] = Vector3(0.14 * s.lean() - 0.16 * hit + 0.05 * sin(s.t * 1.6), s.aim * 0.8 + sin(s.t * 0.8) * 0.25 * (1.0 - s.aiming), sin(s.t * 1.2) * 0.05)
 	r.scl[r.seg(&"tuft")] = Vector3(1.0 + 0.10 * hit, 1.0 - 0.12 * hit, 1.0 + 0.10 * hit)
 	r.scl[r.seg(&"crest")] = Vector3(1.0 + 0.45 * w, 1.0 + 0.12 * w, 1.0 + 0.45 * w)
 	r.rot[r.seg(&"crest")] = Vector3(0, w * 3.0, sin(s.t * 1.9) * 0.05)

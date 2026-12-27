@@ -110,7 +110,7 @@ func _pose(r: Rig, s: RigState) -> void:
 	var hit := s.recoil(8.0)
 	r.rot[r.seg(&"torso")] = Vector3(0.02 - 0.08 * hit, sin(s.stride) * 0.08 * s.speed, 0)
 	r.rot[r.seg(&"head")] = Vector3(-0.10 * w, s.aim * 0.7 + sin(s.t * 0.9) * 0.28 * (1.0 - s.aiming), sin(s.t * 0.6) * 0.10 * (1.0 - s.aiming))
-	r.rot[r.seg(&"fan")] = Vector3(0.05 * sin(s.t * 1.5) - 0.12 * s.speed, 0, sin(s.t * 1.1) * 0.04 + sin(s.stride) * 0.06 * s.speed)
+	r.rot[r.seg(&"fan")] = Vector3(0.05 * sin(s.t * 1.5) - 0.12 * s.lean(), 0, sin(s.t * 1.1) * 0.04 + sin(s.stride) * 0.06 * s.speed)
 	r.scl[r.seg(&"fan")] = Vector3.ONE * (1.0 + 0.16 * w + 0.02 * sin(s.t * 1.5))
 	r.rot[r.seg(&"armL")] = Vector3(sin(s.stride) * 0.4 * s.speed - 1.5 * w, 0, 0.5 * w)
 	r.rot[r.seg(&"armR")] = Vector3(0.5 * (1.0 - s.aiming) - sin(s.stride) * 0.3 * s.speed + 0.25 * hit - 0.5 * w, s.aim * 0.8, 0)

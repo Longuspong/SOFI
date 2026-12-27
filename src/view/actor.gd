@@ -16,6 +16,8 @@ var goal := Vector2.ZERO
 var yaw := 0.0
 var aim_yaw := 0.0
 var speed := 0.0
+## Geht gerade rückwärts
+var back := false
 var last_action := -9.0
 var fx_t := 0.0
 var gone := false

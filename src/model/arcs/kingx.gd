@@ -143,7 +143,7 @@ func _build(k: Kit) -> void:
 
 func _pose(r: Rig, s: RigState) -> void:
 	Parts.biped(r, s, 0.5, 0.05)
-	r.rot[r.seg(&"torso")] = Vector3(0.06 * s.speed + sin(s.t * 2.4) * 0.015, sin(s.stride) * 0.10 * s.speed, 0)
+	r.rot[r.seg(&"torso")] = Vector3(0.06 * s.lean() + sin(s.t * 2.4) * 0.015, sin(s.stride) * 0.10 * s.speed, 0)
 	r.rot[r.seg(&"head")] = Vector3(0, s.aim * 0.6 + sin(s.t * 0.9) * 0.14 * (1.0 - s.aiming), 0)
 	var spin := s.t * (3.0 + 30.0 * maxf(s.aiming, s.ability_wave()))
 	r.rot[r.seg(&"sawL")] = Vector3(0, spin, 0)

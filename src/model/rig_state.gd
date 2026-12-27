@@ -5,7 +5,8 @@ extends RefCounted
 var t := 0.0          ## laufende Zeit (s), je Figur versetzt
 var dt := 0.0
 var speed := 0.0      ## 0 = steht, 1 = normales Tempo
-var stride := 0.0     ## Schritt-Takt (rad), wächst mit der zurückgelegten Strecke
+var stride := 0.0     ## Schritt-Takt (rad), wächst mit der zurückgelegten Strecke, rückwärts läuft er zurück
+var back := 0.0       ## 0 = läuft vorwärts … 1 = geht rückwärts
 var turn := 0.0       ## Drehgeschwindigkeit (rad/s), für Schräglage
 var aim := 0.0        ## Zielrichtung relativ zum Körper (rad)
 var aiming := 0.0     ## 0 locker … 1 im Anschlag
@@ -22,6 +23,11 @@ var guard := 0.0      ## Deckung 0 … 1
 var stun := 0.0       ## 0 … 1
 var dead := -1.0      ## Sekunden seit dem Ausfall, −1 = lebt
 var joy := 9.0        ## Sekunden seit Beginn eines Freudensprungs
+
+
+## Neigung beim Laufen: vorwärts nach vorn, rückwärts etwas nach hinten
+func lean() -> float:
+	return speed * (1.0 - 1.5 * back)
 
 
 ## 0 → 1 → 0 über die Dauer der Fähigkeit

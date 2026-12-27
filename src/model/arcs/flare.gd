@@ -89,9 +89,9 @@ func _pose(r: Rig, s: RigState) -> void:
 	Parts.hover(r, s, &"body", 0.045, 0.22)
 	r.pos[r.seg(&"body")].y += 0.12 * w
 	r.rot[r.seg(&"body")].x -= 0.10 * hit
-	r.rot[r.seg(&"coil")] = Vector3(sin(s.t * 1.4) * 0.06 - 0.10 * s.speed, s.t * 0.5 + 6.0 * w, cos(s.t * 1.1) * 0.06)
+	r.rot[r.seg(&"coil")] = Vector3(sin(s.t * 1.4) * 0.06 - 0.10 * s.lean(), s.t * 0.5 + 6.0 * w, cos(s.t * 1.1) * 0.06)
 	r.scl[r.seg(&"coil")] = Vector3.ONE * (1.0 + 0.10 * w)
 	r.rot[r.seg(&"head")] = Vector3(0, s.aim * 0.8 + sin(s.t * 0.8) * 0.25 * (1.0 - s.aiming), 0)
-	r.rot[r.seg(&"tail")] = Vector3(-0.35 * s.speed + sin(s.t * 1.9) * 0.10, 0, sin(s.t * 1.5) * 0.12)
+	r.rot[r.seg(&"tail")] = Vector3(-0.35 * s.lean() + sin(s.t * 1.9) * 0.10, 0, sin(s.t * 1.5) * 0.12)
 	r.rot[r.seg(&"armL")] = Vector3(sin(s.t * 1.6) * 0.10 - 1.1 * w, 0, 0.6 * w)
 	r.rot[r.seg(&"armR")] = Vector3(0.45 * (1.0 - s.aiming) + 0.30 * s.windup - 0.35 * hit - 0.9 * w, s.aim, 0)

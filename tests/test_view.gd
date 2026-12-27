@@ -29,10 +29,22 @@ func _wrong(v: BattleView, a: Actor, down: Dictionary) -> String:
 	return ""
 
 
+## Wer zurückweicht, behält sein Ziel im Blick und geht rückwärts (Nutzer, 27.12.2026)
+func _turns_back(v: BattleView, a: Actor, before: Vector2) -> bool:
+	var tgt := v.actor(a.unit.target_id)
+	var go := a.pos - before
+	if not a.unit.alive or tgt == null or not tgt.unit.alive or go.length() < 0.06 or a.unit.stun_until_ms > v.battle.ms:
+		return false
+	var look := atan2(tgt.pos.x - a.pos.x, tgt.pos.y - a.pos.y)
+	return absf(wrapf(atan2(go.x, go.y) - look, -PI, PI)) > 2.2 and absf(wrapf(a.yaw - look, -PI, PI)) > 1.6
+
+
 func test_everyone_in_a_fight_is_seen() -> void:
 	Game.write = false
 	var list: Array = await Fights.collect()
 	var waves := 0
+	var turned := 0
+	var steps := 0
 	for i in list.size():
 		if not t.mine(i):
 			continue
@@ -62,9 +74,13 @@ func test_everyone_in_a_fight_is_seen() -> void:
 			n += 1
 			if b.battle.can_throw_capsule():
 				b._throw()
+			var before := b.view.actors.map(func(a: Actor) -> Vector2: return a.pos)
 			b.view._process(0.1)
 			b._process(0.1)
-			for a in b.view.actors:
+			for k in b.view.actors.size():
+				var a := b.view.actors[k]
+				steps += 1
+				turned += 1 if _turns_back(b.view, a, before[k]) else 0
 				var w := _wrong(b.view, a, down)
 				if w != "" and bad == "":
 					bad = "%s: %s %s (Welle %d, %.1f s)" % [f.key, a.def.name, w, b.battle.wave + 1, b.battle.ms / 1000.0]
@@ -88,6 +104,7 @@ func test_everyone_in_a_fight_is_seen() -> void:
 				t.ok(w == "", "%s, zweiter Versuch: %s %s" % [f.key, a.def.name, w])
 		waves += 1 if b.battle.waves > 1 else 0
 		b.free()
+	t.ok(turned <= steps / 500, "Beim Zurückweichen dreht keiner dem Ziel den Rücken zu (%d von %d Bildern)" % [turned, steps])
 	# Godot räumt am Ende eines Bildes auf
 	await t.process_frame
 	await t.process_frame
