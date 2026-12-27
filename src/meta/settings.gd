@@ -36,6 +36,8 @@ static func save() -> void:
 static func open(parent: Control) -> Modal:
 	var m := Modal.open(parent, "Einstellungen")
 	for e: Array in [["sound", "Töne", &"sound"], ["music", "Musik", &"sound"]]:
+		if e[0] == "music" and not Sound.has_music():
+			continue
 		var r := UI.row(10)
 		r.add_child(Glyph.create(e[2], 24, UI.INK))
 		var l := UI.label(e[1], 18, UI.INK, "bold")

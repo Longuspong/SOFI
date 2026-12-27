@@ -36,6 +36,7 @@ var _pitch := deg_to_rad(52.0)
 var _cam_at := Vector2.ZERO
 var _trail := PackedVector2Array()
 var _dust := 0.0
+var _stride := 0.0     ## Strecke seit dem letzten Schrittgeräusch
 var _near_t := 0.0
 var _shake := 0.0
 var _dist := DIST
@@ -339,6 +340,10 @@ func _move_hero(dt: float) -> void:
 	else:
 		hero.step(Vector2.ZERO, dt)
 	if moved > 0.0:
+		_stride += moved
+		if _stride > 0.85:
+			_stride = 0.0
+			Sound.play("step_metal" if zone.biome == &"deck" else "step", randf_range(0.88, 1.12))
 		_dust -= dt
 		if _dust <= 0.0:
 			_dust = 0.26

@@ -25,6 +25,7 @@ func _ready() -> void:
 	wipe.theme = UI.theme()
 	top.add_child(wipe)
 	get_tree().auto_accept_quit = true
+	Sound.setup(self)
 	Settings.apply(get_viewport())
 	if _wants_start():
 		show_start()
@@ -106,6 +107,7 @@ func show_start() -> void:
 		world = null
 	_show(StartScreen.new())
 	Sound.music("title")
+	Sound.ambient(&"forest")
 
 
 ## Spielstand n weiterspielen (oder neu beginnen)
@@ -137,11 +139,13 @@ func fight(req: Dictionary) -> Dictionary:
 	var b := BattleScreen.create(req)
 	_show(b)
 	Sound.music("boss" if req.get("kind", "") in ["rival", "wave"] else "battle")
+	Sound.ambient(StringName(req.get("biome", "forest")), true)
 	await open_wipe()
 	var r: Dictionary = await b.finished
 	await close_wipe()
 	_show(world)
 	Sound.music("world")
+	Sound.ambient(world.view.zone.biome)
 	await open_wipe()
 	return r
 

@@ -53,6 +53,7 @@ func _enter(id: String, at: Variant) -> void:
 	Game.s.zone = id
 	Game.zone(id).seen = true
 	view = WorldView.create(id, at)
+	Sound.ambient(view.zone.biome)
 	add_child(view)
 	move_child(view, 0)
 	view.frame(size if size.y > 10.0 else Vector2(540, 1170))
