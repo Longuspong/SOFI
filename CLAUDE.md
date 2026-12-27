@@ -25,7 +25,7 @@
 
 - **Umbau fertig, Akt 1 in Godot durchspielbar** (Frachter bis Kristallhöhle, 43 Kämpfe, alle 14 ARCs fangbar).
 - **Neues Spieldesign ist ein Vorschlag:** `docs/design-diagnose.md` (Fehler und warum), `docs/game-design.md` (wie es jetzt ist). Der Nutzer hat es noch **nicht** angenommen. **Offene Fragen D1–D7** in der Diagnose.
-- **Nächste Schritte:** 1. Rückmeldung des Nutzers nach dem Spielen, 2. Bildrate auf dem echten Handy (Einstellungen → „Bildrate anzeigen“), 3. Werte der ARCs durch den Nutzer (Kaliber zu stark, Flare und Tendril zu schwach, `docs/messungen.md`), 4. Musik mit BeepBox, 5. Porträts der übrigen Figuren, 6. Akt 2.
+- **Nächste Schritte:** 1. Rückmeldung des Nutzers nach dem Spielen, 2. Bildrate in der Welt auf dem echten Handy (im Kampf gemessen: 59, tiefster Wert 30), 3. Werte der ARCs durch den Nutzer (Kaliber zu stark, Flare und Tendril zu schwach, `docs/messungen.md`), 4. Musik mit BeepBox, 5. Porträts der übrigen Figuren, 6. Akt 2.
 - **Noch offen aus der Zeit davor:** Funkbox-Darstellung A · Ebenen oder B · Hologramm (im Spiel vorläufig A).
 - **Excel-Durchgang des Nutzers:** Kommt eine ausgefüllte Tabelle (`docs/balancing/arc-werte-2026-12-12.xlsx`), nur seine Änderungen nach `src/data/arc_data.gd` übernehmen, danach `tools/handbook.gd` laufen lassen.
 - Die alte Web-Fassung steht in Git (`b594fae`), ihre Docs in `docs/archiv/`.
@@ -37,7 +37,8 @@
 - **Nach jeder Änderung** `tools/check.sh` (mit `--import`, wenn eine Datei mit `class_name` dazukam), vor dem Hochladen `bash tests/run.sh`.
 - `tests/golden/*.json` sind die Ergebnisse der Web-Fassung. `test_parity` vergleicht damit. Diese Dateien nie anpassen und nie mit grep durchsuchen (riesig). Abweichungen vom alten Verhalten laufen über `PlanData.RULES`.
 - **Nach Änderungen an Werten oder Regeln:** `bash tools/fights.sh 10` und `docs/messungen.md` nachziehen; `tools/handbook.gd` erzeugt `docs/arcs.md` neu.
-- **Nach Änderungen an Welt oder Story:** `tools/bot.gd` einmal durchspielen lassen.
+- **Nach Änderungen an Welt oder Story:** `tools/bot.gd` einmal durchspielen lassen. Er meldet auch, was da ist, aber nicht zu sehen („UNSICHTBAR“).
+- **Rechnen reicht als Prüfung nicht:** `tests/test_view.gd` spielt jeden Kampf mit dem echten Kampfbildschirm, auch den zweiten Versuch. Neue Kampfregeln, die man sehen muss, gehören dort mit hinein.
 - Ein fehlerhaftes Skript lässt Werkzeuge hängen: Aufrufe mit `&&` an `tools/check.sh` hängen und mit `timeout` begrenzen.
 - GDScript: `:=` mit einem Variant rechts schlägt fehl, dann den Typ ausschreiben.
 

@@ -1,8 +1,10 @@
 extends SceneTree
 ## Spielt Akt 1 von selbst durch, mit der echten Hauptszene: laufen, reden, kämpfen, fangen, Rätsel, Werkstatt.
-## Findet Sackgassen und zu schwere Kämpfe. Aufruf (ohne Bild, eine Partie dauert ein bis zwei Minuten):
+## Findet Sackgassen, zu schwere Kämpfe und alles, was da ist, aber nicht zu sehen (Zeile „UNSICHTBAR“).
+## Aufruf (ohne Bild, eine Partie dauert ein bis zwei Minuten):
 ##   godot --headless --path . --fixed-fps 60 -s tools/bot.gd -- <art> <seed> [start]
-## art: neu    = lässt Aufstellung und Taktik, wie sie sind, und formt seine ARCs erst, wenn der Bericht es nach zwei Niederlagen rät
+## art: neu    = lässt Aufstellung und Taktik, wie sie sind, und formt seine ARCs erst, wenn der Bericht es nach zwei Niederlagen rät.
+##               Nach vier Niederlagen im selben Kampf probiert er irgendeine andere Aufstellung.
 ##      normal = wählt die empfohlene Aufstellung, verteilt Punkte, steckt passende Charger
 ## start: "" (Frachter) oder crash. Ausgabe: je Kampf eine Zeile, am Ende eine Übersicht.
 
@@ -21,6 +23,7 @@ var losses := 0
 var lost_row := 0
 var shop_n := 0
 var trace: Array[String] = []
+var unseen := {}
 
 
 func _initialize() -> void:
@@ -57,10 +60,11 @@ func _run() -> void:
 				print("  ", t)
 			quit(1)
 			return
+		_watch()
 		if cool <= 0.0:
 			_act()
 	_summary()
-	quit(0 if Story.step() == "free" else 1)
+	quit(0 if Story.step() == "free" and unseen.is_empty() else 1)
 
 
 func _where() -> String:
@@ -68,6 +72,39 @@ func _where() -> String:
 	if c is WorldScreen:
 		return "Welt %s, wartet %d, Ziel %s" % [c.view.hero.pos, c._holds, c.overlay.goal]
 	return "%s" % c.get_script().get_global_name()
+
+
+## Der Automat läuft nach Daten, ein Mensch nach dem Bild. Also: Ist alles zu sehen, was da ist?
+func _watch() -> void:
+	var c := Main.it.current
+	if c is BattleScreen and c.mode == "fight":
+		for a: Actor in c.view.actors:
+			if a.unit and a.unit.alive and a.unit.capsule_end_ms < 0 and not a.shown():
+				_miss("%s im Kampf „%s“, Welle %d" % [a.def.name, c.req.get("title", ""), c.battle.wave + 1])
+	elif c is WorldScreen and c._holds == 0:
+		var v: WorldView = c.view
+		var box := v.get_viewport().get_visible_rect()
+		if not v.hero.rig.visible or not box.has_point(v.screen(v._at3(v.hero.pos))):
+			_miss("Monarc in %s" % v.zone.id)
+		if v.party.size() != Game.team_arcs(3).size():
+			_miss("Begleiter fehlen in %s" % v.zone.id)
+		for w in v.party:
+			if not w.rig.visible or w.pos.distance_to(v.hero.pos) > 9.0:
+				_miss("Begleiter %s in %s" % [w.id, v.zone.id])
+		for k: String in v.folks:
+			var w: Walker = v.folks[k].walker
+			if w.pos.distance_to(v.hero.pos) < 7.0 and not w.rig.visible:
+				_miss("%s in %s" % [k, v.zone.id])
+		for p in v.packs:
+			for w: Walker in p.list:
+				if w.pos.distance_to(v.hero.pos) < 7.0 and not w.rig.visible:
+					_miss("Rudel %s in %s" % [p.data.id, v.zone.id])
+
+
+func _miss(what: String) -> void:
+	if not unseen.has(what):
+		unseen[what] = true
+		print("UNSICHTBAR nach %s: %s" % [_mmss(clock), what])
 
 
 func note(t: String) -> void:
@@ -144,6 +181,9 @@ func _battle(b: BattleScreen) -> void:
 			tries[id] = tries.get(id, 0) + 1
 			if kind != "neu" or tries[id] > 2:
 				_make_plan(b)
+			if tries[id] > 4 and b.req.get("simple", 0) != 1:
+				# Viermal verloren: Wer dann noch immer dasselbe versucht, ist kein Mensch
+				b._set_formation(StringName(Game.s.formations[rng.randi() % Game.s.formations.size()]))
 			b._begin()
 			cool = 1.0
 		"fight":

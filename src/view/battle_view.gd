@@ -222,6 +222,22 @@ func _spawn(def: Dictionary, side: int, at: Vector2) -> Actor:
 func _drop(a: Actor) -> void:
 	a.rig.queue_free()
 	a.ring.queue_free()
+	if a.capsule and is_instance_valid(a.capsule):
+		a.capsule.queue_free()
+
+
+## Nach einem Kampf aufräumen. Beim nächsten Versuch kommen alle Figuren frisch aufs Feld:
+## Wer besiegt oder gefangen war, bliebe sonst unsichtbar.
+func reset() -> void:
+	for a in actors:
+		_drop(a)
+	actors.clear()
+	fx.clear_all()
+	_sums.clear()
+	_shake = 0.0
+	_slow = 0.0
+	battle = null
+	running = false
 
 
 func _place(a: Actor) -> void:
@@ -318,7 +334,8 @@ func _finish() -> void:
 ## Haltung einer Figur aus Einheit und Zeit
 func _drive(a: Actor, dt: float, alpha: float) -> void:
 	var s := a.rig.state
-	if a.gone:
+	# Wer in Reserve steht, lebt noch nicht, ist aber auch nicht besiegt: Er wartet unsichtbar auf seine Welle
+	if a.gone or (a.unit and a.unit.reserve_wave > 0):
 		return
 	var old := a.pos
 	if a.unit and running:
@@ -581,7 +598,8 @@ func _event(e: Dictionary) -> void:
 		&"overheat":
 			banner.emit("Überhitzung", "Alle machen immer mehr Schaden", UI.DANGER)
 		&"wave_break":
-			banner.emit("Welle %d von %d" % [e.next, e.total], "Gleich geht es weiter", UI.INK)
+			# next zählt ab 0, die erste Welle ist also 0
+			banner.emit("Welle %d von %d" % [e.next + 1, e.total], "Gleich geht es weiter", UI.INK)
 		&"wave":
 			for a in actors:
 				if a.unit.alive and not a.rig.visible and not a.gone:

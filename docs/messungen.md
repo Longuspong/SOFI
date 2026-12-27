@@ -59,6 +59,8 @@ Siegquote der eigenen Aufstellung (Spalte) gegen die gegnerische (Zeile), in Kä
 
 **Ergebnis:** Der empfohlene Konter ist immer die beste Wahl oder gleichauf mit ihr. Keine Aufstellung ist insgesamt besser.
 
+**Zange mit nur einem Frontkämpfer** (5 gegen 5, 374 zufällige Kämpfe gegen den Fächer): Zange 78 %, Fächer 51 %, Keil 47 %, Wall 29 %. Stünde der Frontkämpfer auf der Flanke statt in der Mitte, wären es 85 %. Einzelne Teams weichen stark davon ab, siehe Thessa unten.
+
 ## Taktiken
 
 Im Schnitt über alle Gegner: 3 gegen 3 Instinkt 43, Fokus 46, Jagd 42, Leibwache 48, Salve 42 %. 5 gegen 5: 47, 40, 38, 44, 48 %. Sie liegen nah beieinander. Der Unterschied entsteht durch das Team, nicht durch die Taktik allein.
@@ -113,6 +115,8 @@ Der Automat läuft, kämpft, fängt, skillt und löst Rätsel wie ein Spieler, l
 
 Kein Lauf blieb stecken. Am Ende sind 8 bis 13 ARCs in der Sammlung.
 
+**Nachtrag 27.12.2026, abends:** Der Automat prüft jetzt in Kampf und Welt auch, ob alles zu sehen ist, was da ist (Zeile „UNSICHTBAR“). Anlass war die unsichtbare zweite Welle am Nordtor. Sieben weitere Läufe kamen damit ganz durch, ohne Fund. Ein Lauf blieb vorher bei Thessa hängen: zwölf Niederlagen mit immer derselben Aufstellung (Zange) und Blitz-Chargern gegen Holz. Mit Wall, Keil oder Fächer gewann dasselbe Team 60 bis 100 %, mit Feuer statt Blitz auch in der Zange 80 %. Seitdem probiert der Automat nach vier Niederlagen eine andere Aufstellung, wie ein Mensch.
+
 Der schlechteste Lauf verlor siebenmal, davon fünfmal gegen **Thessa**: ein einziger Schadens-ARC im Fünfer-Team und stures Wiederholen. Durchgekommen ist er, als er einen zweiten mitnahm, genau wie es der Tipp nach der Niederlage rät. Thessa ist damit die härteste Stelle auf dem Pflichtweg.
 
 ## Leistung
@@ -128,4 +132,4 @@ Gemessen in dieser Umgebung (ohne Grafikkarte), **nicht auf dem Handy**:
 | APK | 30 MB |
 | Web, erster Aufruf | rund 36 MB (davon Godot selbst 32 MB; der Server packt es kleiner) |
 
-**[OFFEN]** Bildrate auf dem Nothing Phone 2a (Ziel ≥ 30, besser 60). Das geht nur auf dem echten Handy: Einstellungen (Zahnrad) → „Bildrate anzeigen“. Links steht der Schnitt der letzten Sekunde, rechts der schlechteste Moment der letzten fünf Sekunden.
+**Vom echten Handy** (Bildschirmfoto des Nutzers, 27.12.2026, 1080 × 2412): Im Kampf 5 gegen 5 am Nordtor **59 Bilder je Sekunde**, schlechtester Moment **30**. Das Ziel (≥ 30) ist dort erreicht. **[OFFEN]** ist noch die Bildrate in der Welt. Selbst messen: Einstellungen (Zahnrad) → „Bildrate anzeigen“. Links steht der Schnitt der letzten Sekunde, rechts der schlechteste Moment der letzten fünf Sekunden.

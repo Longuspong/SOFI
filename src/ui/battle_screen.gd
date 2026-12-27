@@ -172,8 +172,8 @@ func _preview() -> void:
 
 func show_plan() -> void:
 	mode = "plan"
-	view.running = false
-	view.battle = null
+	if view.battle:
+		view.reset()
 	view.speed = 1.0
 	overlay.show_bars = false
 	_pick = -1
@@ -213,10 +213,10 @@ func _foe_card() -> Control:
 	var waves := _waves()
 	if waves > 1:
 		c.add_child(_wave_rows(waves))
+		return card
 	var r2 := UI.row(6)
-	if waves == 1:
-		for i in foe_defs.size():
-			r2.add_child(_foe_tile(i, 54.0))
+	for i in foe_defs.size():
+		r2.add_child(_foe_tile(i, 54.0))
 	r2.add_child(UI.spacer(true))
 	var facts := UI.col(4)
 	facts.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -226,9 +226,8 @@ func _foe_card() -> Control:
 			seen[d.faction] = true
 			var m: Dictionary = ElementData.MATERIAL.get(d.faction, {})
 			facts.add_child(UI.chip("%s: %s wirkt" % [m.name, ElementData.INFO[m.weak].name], UI.INK, Color.WHITE, m.weak, 14))
-	if waves == 1:
-		r2.add_child(facts)
-		c.add_child(r2)
+	r2.add_child(facts)
+	c.add_child(r2)
 	return card
 
 
@@ -662,8 +661,6 @@ func _pause() -> void:
 
 
 func _restart() -> void:
-	view.running = false
-	view.fx.clear_all()
 	show_plan()
 
 

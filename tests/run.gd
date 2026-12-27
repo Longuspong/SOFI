@@ -15,6 +15,11 @@ func mine(i: int) -> bool:
 
 
 func _initialize() -> void:
+	# Erst wenn der Baum steht, damit Tests auch ganze Bildschirme hineinhängen können
+	_run.call_deferred()
+
+
+func _run() -> void:
 	var part := OS.get_environment("SHARD")
 	if part.contains("/"):
 		shard = int(part.get_slice("/", 0))
@@ -41,7 +46,7 @@ func _initialize() -> void:
 			count += 1
 			var before := failed.size()
 			var t1 := Time.get_ticks_msec()
-			obj.call(m.name)
+			await obj.call(m.name)
 			print("%s %s.%s (%d ms)" % ["ok  " if failed.size() == before else "FEHL", f.get_basename(), m.name, Time.get_ticks_msec() - t1])
 	print("%d Tests, %d Prüfungen, %d Fehler, %d ms" % [count, checks, failed.size(), Time.get_ticks_msec() - t0])
 	for e in failed:
