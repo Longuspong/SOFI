@@ -7,36 +7,36 @@
 
 | Frage | Befehl |
 |---|---|
-| Wie schwer ist jeder Kampf in Akt 1? | `bash tools/fights.sh 10` |
+| Wie schwer ist jeder Kampf in Akt 1? | `bash tools/fights.sh 10` (grob), `LIMIT=290 bash tools/fights.sh 40` (genau, 2 Minuten) |
 | Welche Aufstellung schlägt welche? | `bash tools/matrix.sh forms 3` |
 | Welche Taktik taugt wofür? | `bash tools/matrix.sh tactics 3` |
-| Welche Teams kommen gegen die Rivalen durch? | `bash tools/teams.sh 60` |
-| Sind ARCs, Charger, Wesenszüge, Eigenarten fair? | `bash tools/balance.sh arcs` (auch `chargers`, `branches`, `quirks`, `length`) |
+| Welche Teams kommen gegen die Rivalen durch? | `bash tools/teams.sh 120 "" -1` (eine Stufe schwächer als der Gegner) |
+| Sind ARCs, Charger, Wesenszüge, Eigenarten fair? | `bash tools/balance.sh arcs` (auch `chargers`, `branches`, `quirks`, `length`; einzelne ARCs: `ARC=bloom bash tools/balance.sh branches`) |
 | Sind die drei Knoten einer Reihe gleich viel wert? | `ROW=0 bash tools/balance.sh nodes 280` (Reihe 0 bis 3, je etwa 3 Minuten) |
 | Kommt man durch Akt 1, ohne stecken zu bleiben? | `godot --headless --path . --fixed-fps 60 -s tools/bot.gd -- normal 1` |
 
 ## Akt 1, Kampf für Kampf
 
-„Klug“ = Konter-Aufstellung, passender Charger, gepflegtes Team. „Halb“ = nur ein Teil davon. „Stur“ = immer derselbe Plan. Siegquote und Dauer, je 10 Kämpfe:
+„Klug“ = Konter-Aufstellung, passender Charger, gepflegtes Team. „Halb“ = nur ein Teil davon. „Stur“ = immer derselbe Plan. Siegquote und Dauer, je 40 Kämpfe:
 
 | Kampf | klug | halb | stur |
 |---|---|---|---|
-| Frachter, 6 Kämpfe | 100 %, 9–34 s | 100 % | 100 % |
-| Absturzstelle, 4 Rudel | 100 %, 22–45 s | 100 % | 100 % |
-| Absturzstelle, Reaktor (3 Wellen) | 100 %, 56 s | 100 % | 100 % |
-| Außenposten, 4 Rudel | 90–100 %, 13–34 s | 80–100 % | 70–100 % |
-| Außenposten, Tor (3 Wellen) | 100 %, 56 s | 80 % | 90 % |
-| **Rusk**, 5 gegen 5 | 100 %, 19 s | 80 % | 60 % |
-| Wurzelhain, 6 Rudel | 100 %, 21–30 s | 100 % | 70–100 % |
-| Schlachtfeld, 5 Rudel | 100 %, 17–26 s | 40–100 % | 10–100 % |
-| **Nadir**, 5 gegen 5 | 100 %, 28 s | 90 % | 70 % |
-| Hegrakolios, 4 Rudel | 100 %, 16–32 s | 90–100 % | 80–100 % |
-| **Thessa**, 5 gegen 5 | 90 %, 32 s | 40 % | 20 % |
-| Altes Labor, 5 Rudel | 100 %, 14–41 s | 70–100 % | 10–100 % |
-| Kristallhöhle, 3 Rudel | 70–100 %, 17–35 s | 30–90 % | 0–40 % |
-| **Alpha-Rudel** | 100 %, 23 s | 80 % | 50 % |
+| Frachter, 6 Kämpfe | 100 %, 9–39 s | 100 % | 100 % |
+| Absturzstelle, 4 Rudel | 100 %, 21–52 s | 100 % | 100 % |
+| Absturzstelle, Reaktor (3 Wellen) | 100 %, 54 s | 100 % | 100 % |
+| Außenposten, 4 Rudel | 92–100 %, 13–29 s | 52–100 % | 62–100 % |
+| Außenposten, Tor (3 Wellen) | 97 %, 68 s | 82 % | 75 % |
+| **Rusk**, 5 gegen 5 | 100 %, 27 s | 55 % | 40 % |
+| Wurzelhain, 6 Rudel | 100 %, 20–31 s | 95–100 % | 72–100 % |
+| Schlachtfeld, 5 Rudel | 100 %, 21–26 s | 70–100 % | 27–100 % |
+| **Nadir**, 5 gegen 5 | 97 %, 28 s | 70 % | 35 % |
+| Hegrakolios, 4 Rudel | 100 %, 16–30 s | 92–100 % | 75–100 % |
+| **Thessa**, 5 gegen 5 | 95 %, 31 s | 52 % | 5 % |
+| Altes Labor, 5 Rudel | 97–100 %, 16–35 s | 52–95 % | 10–100 % |
+| Kristallhöhle, 3 Rudel | 92–100 %, 20–27 s | 30–92 % | 10–55 % |
+| **Alpha-Rudel** | 80 %, 30 s | 50 % | 25 % |
 
-Bei je 10 Kämpfen schwanken einzelne Werte um etwa 10 bis 15 Punkte. Im Ganzen bleibt die Reihenfolge klug, halb, stur stabil.
+Bei je 40 Kämpfen schwankt ein einzelner Wert um etwa 5 bis 8 Punkte. **Bei nur 10 Kämpfen sind es bis zu 25:** Thessa stand einmal bei 70 % für „klug“, mit 60 Kämpfen waren es 96 %. Bevor ein Kampf geändert wird, also erst mit mehr Kämpfen nachmessen: `bash tools/fights.sh 60 sun/thessa`.
 
 ## Aufstellungen
 
@@ -44,63 +44,96 @@ Siegquote der eigenen Aufstellung (Spalte) gegen die gegnerische (Zeile), in Kä
 
 | 3 gegen 3 | Wall | Keil | Zange | Fächer |
 |---|---|---|---|---|
-| gegen Wall | 55 | 40 | 45 | **70** |
-| gegen Keil | **65** | 40 | 28 | 50 |
-| gegen Zange | 45 | **62** | 42 | 35 |
-| gegen Fächer | 32 | 52 | **82** | 55 |
-| **im Schnitt** | 49 | 49 | 49 | 52 |
+| gegen Wall | 48 | 33 | 48 | **70** |
+| gegen Keil | **63** | 38 | 17 | 50 |
+| gegen Zange | 47 | **60** | 42 | 25 |
+| gegen Fächer | 37 | 52 | **60** | 57 |
+| **im Schnitt** | 49 | 46 | 42 | 50 |
 
 | 5 gegen 5 | Wall | Keil | Zange | Fächer |
 |---|---|---|---|---|
-| gegen Wall | 61 | 28 | 72 | **72** |
-| gegen Keil | **72** | 61 | 17 | 44 |
-| gegen Zange | 50 | **89** | 50 | 39 |
-| gegen Fächer | 39 | 56 | **78** | 50 |
-| **im Schnitt** | 56 | 58 | 54 | 51 |
+| gegen Wall | 59 | 33 | 56 | **70** |
+| gegen Keil | **81** | 67 | 7 | 56 |
+| gegen Zange | 48 | **81** | 48 | 26 |
+| gegen Fächer | 37 | 44 | **78** | 67 |
+| **im Schnitt** | 56 | 56 | 47 | 55 |
 
-**Ergebnis:** Der empfohlene Konter ist immer die beste Wahl oder gleichauf mit ihr. Keine Aufstellung ist insgesamt besser.
-
-**Zange mit nur einem Frontkämpfer** (5 gegen 5, 374 zufällige Kämpfe gegen den Fächer): Zange 78 %, Fächer 51 %, Keil 47 %, Wall 29 %. Stünde der Frontkämpfer auf der Flanke statt in der Mitte, wären es 85 %. Einzelne Teams weichen stark davon ab, siehe Thessa unten.
+**Ergebnis:** Der empfohlene Konter ist immer die beste Wahl. Im Schnitt liegen die vier nah beieinander, die Zange etwas darunter: Gegen den Keil verliert sie fast immer, gegen den Fächer ist sie dafür klar vorn.
 
 ## Taktiken
 
-Im Schnitt über alle Gegner: 3 gegen 3 Instinkt 43, Fokus 46, Jagd 42, Leibwache 48, Salve 42 %. 5 gegen 5: 47, 40, 38, 44, 48 %. Sie liegen nah beieinander. Der Unterschied entsteht durch das Team, nicht durch die Taktik allein.
+Im Schnitt über alle Gegner: 3 gegen 3 Instinkt 42, Fokus 49, Jagd 45, Leibwache 49, Salve 45 %. 5 gegen 5: 51, 46, 44, 50, 48 %. Sie liegen nah beieinander. Der Unterschied entsteht durch das Team, nicht durch die Taktik allein.
 
 ## Teams
 
-Entscheidend ist, dass genug Schaden im Team ist. Knappe Kämpfe 5 gegen 5, zufällige Teams:
+Zufällige Teams gegen die drei Rivalen, mit Absicht eine Stufe schwächer als der Gegner (`bash tools/teams.sh 120 "" -1`):
 
-| DPS-ARCs im Team | Siege |
-|---|---|
-| 0 | 10–28 % |
-| 1 | 45–70 % |
-| 2 | 50–86 % |
+| Schadens-ARCs im Team | Rusk | Nadir | Thessa |
+|---|---|---|---|
+| 0 | 80 % | **14 %** | 85 % |
+| 1 | 100 % | 78 % | 94 % |
+| 2 | 97 % | 100 % | 83 % |
 
-Deshalb zeigt das Spiel einen Hinweis, wenn Schaden fehlt.
+Ein Schadens-ARC gehört also ins Team, gegen Nadir besser zwei. Deshalb zeigt das Spiel einen Hinweis, wenn Schaden fehlt. Gleiche Stufe wie der Gegner: 90 bis 100 % ab einem Schadens-ARC.
 
 ## Charger
 
-Gegen passendes Material rund 97 % Siege, neutral 71–76 %, gegen zähes Material 64–69 % (ohne Charger 50 %).
+Ein Team, in dem jeder denselben Charger trägt, gegen dasselbe Team ohne (3 gegen 3, je 600 Kämpfe). 50 % hieße: bringt nichts.
+
+| Charger | gegen Stahl | gegen Holz | im Schnitt |
+|---|---|---|---|
+| Feuer | 67 % | **97 %** | 82 % |
+| Blitz | **99 %** | 70 % | 84 % |
+| Erde | 77 % | 78 % | 78 % |
+| Chaos | 79 % | 79 % | 79 % |
+
+Alle vier lohnen sich insgesamt gleich. Feuer und Blitz muss man passend einsetzen, Erde und Chaos passen immer. Vor 0.3.0 löste der Erde-Charger bei einem einzelnen ARC praktisch nie aus.
+
+## Skilltree-Knoten
+
+Aus jeder Reihe lernt ein ARC genau einen von drei Knoten. Das ist nur dann eine echte Wahl, wenn alle drei ungefähr gleich viel bringen. Gemessen: ein ARC mit genau einem Knoten gegen denselben ARC ohne, sonst gleiche Teams, 120 bis 200 Kämpfe je Knoten.
+
+| | Siegquote der Knoten | im Schnitt | Bester gegen schlechtesten einer Reihe |
+|---|---|---|---|
+| Reihe 1 bis 3 (126 Knoten) | 54–80 % | 65 % | im Schnitt 8 Punkte, höchstens 16 |
+| Schlüsselknoten (42) | 60–84 % | 72 % | im Schnitt 11 Punkte, höchstens 15 |
+
+Ein einzelner Wert schwankt um etwa 7 bis 10 Punkte, ein Teil des Abstands ist also Zufall. Vor dem Angleichen lagen manche Reihen bis zu 35 Punkte auseinander, und einige Knoten brachten gar nichts. Schlüsselknoten sind mit Absicht stärker: Sie kosten einen Energiekern.
 
 ## Wesenszüge
 
-Ein voller Wesenszug gegen denselben ARC ohne Knoten gewinnt meist 75–94 %.
+Ein ganzer Wesenszug (alle vier Knoten einer Spalte) gegen denselben ARC ohne Knoten, je 120 Kämpfe: **75 bis 98 % Siege, im Schnitt 87 %.** Vor 0.3.0 waren es 50 bis 100 %.
 
-- **Zu schwach:** Bloom *Wurzelfunk* 50 %, Hysterio *Schneidbrenner* 62 %, Tendril *Würger* 62 %.
-- **Zu stark:** Molok *Mauer* 100 %, Rotor *Standfest* 100 %.
+- **Am stärksten:** Rotor *Standfest* 98 %, Kingx *Dauerläufer* 97 %, Bloom *Aufputscher* 97 %, Bloom *Wurzelfunk* 96 %, Molok *Vorarbeiter* 96 %.
+- **Am schwächsten:** Hysterio *Reihenmacher* 75 %, Trombus *Rammwagen* 75 %, Chlora *Unkraut*, Tendril *Würger*, Kingx *Wüterich* und Flare *Überspannung* je 78 %.
+
+Gemessen ohne Charger. Wesenszüge, die von Bränden und Schwächungen leben (*Überspannung*, *Unkraut*), sind mit Charger besser als hier.
+
+## Eigenarten
+
+Ein ganzes Team mit derselben Eigenart gegen dasselbe Team ohne, je 240 Kämpfe. Bei einem einzelnen ARC ist der Unterschied nur etwa ein Drittel so groß.
+
+| Eigenart | Siege | Eigenart | Siege |
+|---|---|---|---|
+| Nachtragend | 68 % | Stur | 56 % |
+| Hitzig | 66 % | Ausgeglichen | 48 % |
+| Zappelig | 65 % | Funkensprüher | 44 % |
+| Vorsichtig | 62 % | Wuchtig | 43 % |
+| Wach | 61 % | Neugierig | 35 %, lernt dafür schneller |
 
 ## Grundwerte der ARCs (nicht geändert, zur Kenntnis)
 
-Siegquote, wenn der ARC in einem sonst gleichen Team steht:
+Siegquote, wenn der ARC in einem sonst gleichen Team steht (ohne Knoten und Charger, je 900 bis 1400 Kämpfe):
 
 | ARC | Siege | |
 |---|---|---|
-| **Kaliber** | 81 % | deutlich zu stark |
-| Zenith | 45 % | |
-| Rotor | 43 % | |
-| **Tendril** | 38 % | zu schwach |
-| **Flare** | 23 % | deutlich zu schwach |
-| alle anderen | 48–54 % | in Ordnung |
+| **Kaliber** | 80 % | deutlich zu stark |
+| Molok | 57 % | |
+| Trombus, Bloom, Baobab | 53–54 % | in Ordnung |
+| Distolio, Zenith | 50–51 % | in Ordnung |
+| Kingx, Hysterio, Rotor, Saboto, Chlora | 47–48 % | in Ordnung |
+| **Tendril** | 42 % | etwas zu schwach |
+| **Flare** | 22 % | deutlich zu schwach |
 
 Das sind deine Werte aus den Werteblättern. Ich habe sie nicht angefasst. Anpassen kann man sie in `src/data/arc_data.gd`.
 
@@ -110,15 +143,13 @@ Der Automat läuft, kämpft, fängt, skillt und löst Rätsel wie ein Spieler, l
 
 | Spieler | Spielzeit | Kämpfe | verloren |
 |---|---|---|---|
-| normal (9 Läufe) | 16–23 min | 14–20 | 0–3 |
-| neu (8 Läufe) | 16–32 min | 15–25 | 0–7 |
-| normal, ohne Tutorial (1 Lauf) | 15 min | 12 | 0 |
+| normal (6 Läufe) | 17–22 min | 16–18 | 0 |
+| neu (6 Läufe) | 18–26 min | 18–21 | 0–4 |
 
-Kein Lauf blieb stecken. Am Ende sind 8 bis 13 ARCs in der Sammlung.
+Alle zwölf Läufe kamen bis zum Ende von Akt 1, keiner blieb stecken. Am Ende sind 8 bis 11 ARCs in der Sammlung. Ein Kampf dauert im Mittel 19 bis 43 s.
 
-**Nachtrag 27.12.2026, abends:** Der Automat prüft jetzt in Kampf und Welt auch, ob alles zu sehen ist, was da ist (Zeile „UNSICHTBAR“). Anlass war die unsichtbare zweite Welle am Nordtor. Sieben weitere Läufe kamen damit ganz durch, ohne Fund. Ein Lauf blieb vorher bei Thessa hängen: zwölf Niederlagen mit immer derselben Aufstellung (Zange) und Blitz-Chargern gegen Holz. Mit Wall, Keil oder Fächer gewann dasselbe Team 60 bis 100 %, mit Feuer statt Blitz auch in der Zange 80 %. Seitdem probiert der Automat nach vier Niederlagen eine andere Aufstellung, wie ein Mensch.
-
-Der schlechteste Lauf verlor siebenmal, davon fünfmal gegen **Thessa**: ein einziger Schadens-ARC im Fünfer-Team und stures Wiederholen. Durchgekommen ist er, als er einen zweiten mitnahm, genau wie es der Tipp nach der Niederlage rät. Thessa ist damit die härteste Stelle auf dem Pflichtweg.
+- **Verloren wurde nur gegen Nadir und Thessa**, immer mit einem unpassenden Plan (Wall gegen Nadirs Zange, Wall oder Keil gegen Thessas Fächer). Mit einer anderen Aufstellung hat dasselbe Team gewonnen.
+- Der Automat prüft in Kampf und Welt auch, ob alles zu sehen ist, was da ist (Zeile „UNSICHTBAR“). Anlass war die unsichtbare zweite Welle am Nordtor. Kein Fund.
 
 ## Leistung
 

@@ -48,6 +48,7 @@ tests/         Automatische Tests
 |---|---|
 | Werte eines ARCs ändern | `src/data/arc_data.gd` |
 | einen Skilltree-Knoten ändern | `src/data/skill_data.gd` |
+| den Satz zu einer Knoten-Wirkung ändern | `src/data/skill_text.gd` |
 | Charger, Elemente, Material ändern | `src/data/element_data.gd` |
 | Aufstellungen, Taktiken ändern | `src/data/plan_data.gd` |
 | eine Gegend umbauen, Rudel versetzen | `src/world/zone_data.gd` |

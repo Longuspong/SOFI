@@ -4,7 +4,7 @@ Was sich in jeder Version geändert hat. Der Abschnitt zur neuesten Version ersc
 
 ## 0.3.0 (27.12.2026)
 
-- **Kampf:** Jede Fähigkeit wird angesagt, in der Farbe des Teams. Umrisse und Schüsse zeigen, wer zu wem gehört.
+- **Kampf:** Jede Fähigkeit wird angesagt, in der Farbe des Teams. Umrisse und Schüsse zeigen, wer zu wem gehört, ein grüner Pfeil, wer gerade gestärkt ist.
 - **Kampf:** ARCs halten Abstand und gehen rückwärts, statt sich umzudrehen.
 - **Charger:** In der Werkstatt führt jeder ARC vor, was sein Charger macht.
 - **Charger:** Bei allen vieren gilt jetzt: Sechseck voll, dann passiert etwas.

@@ -180,9 +180,10 @@ func _nodes(rng: Rng, size: int, i: int) -> void:
 				_note("%s %d.%d %s" % [id, row, br, SkillData.node(id, nid)[0]], b.outcome == (&"victory" if swap == 0 else &"defeat"), b.ms, false, _lead(b, swap))
 
 
-## Ein ARC mit vollem Wesenszug gegen denselben ARC ohne Knoten, Rest gleich
+## Ein ARC mit vollem Wesenszug gegen denselben ARC ohne Knoten, Rest gleich. Umgebung ARC=bloom,kingx misst nur diese.
 func _branches(rng: Rng, size: int, i: int) -> void:
-	var id: String = ALL[i % ALL.size()]
+	var some := OS.get_environment("ARC").split(",", false)
+	var id: String = some[i % some.size()] if not some.is_empty() else ALL[i % ALL.size()]
 	var ids := _team(rng, size)
 	while ids.has(id):
 		ids.erase(id)

@@ -224,15 +224,15 @@ const TREES := {
 	],
 	"bloom": [
 		{name = "Aufputscher", text = "Eine Nase voll und alle wollen los.", nodes = [
-			["Kräftiger Duft", [["mul", "weapon.ability.power_pm", 1300]]],
+			["Kräftiger Duft", [["mul", "weapon.ability.power_pm", 1200]]],
 			["Frühblüher", [["perk", "start_pulse_pm", 750]]],
 			["Lange Blüte", [["mul", "weapon.ability.duration_ms", 1200]]],
-			["Zweite Blüte", [["perk", "double_cast_every", 2], ["mul", "weapon.ability.power_pm", 1200]]]]},
+			["Zweite Blüte", [["perk", "double_cast_every", 3], ["mul", "weapon.ability.power_pm", 1200]]]]},
 		{name = "Wurzelfunk", text = "Hält alle Fähigkeiten im Fluss.", nodes = [
-			["Schnelle Wurzeln", [["mul", "arc_passive.interval_ms", 600]]],
-			["Tiefes Netz", [["mul", "arc_passive.attack", 2000], ["mul", "arc_passive.time_ms", 2000], ["mul", "arc_passive.combat", 2000], ["perk", "team_heal_pm", 40]]],
+			["Schnelle Wurzeln", [["mul", "arc_passive.interval_ms", 700]]],
+			["Tiefes Netz", [["mul", "arc_passive.attack", 2000], ["mul", "arc_passive.time_ms", 2000], ["mul", "arc_passive.combat", 2000], ["perk", "team_heal_pm", 30]]],
 			["Mitwachsen", [["perk", "team_speed_pm", 200]]],
-			["Gleichklang", [["perk", "ally_cast_pulse_pm", 450], ["perk", "team_shield", 45]]]]},
+			["Gleichklang", [["perk", "ally_cast_pulse_pm", 300], ["perk", "team_shield", 30]]]]},
 		{name = "Giftblüte", text = "Hübsch anzusehen, ungesund zu berühren.", nodes = [
 			["Schwere Knollen", [["mul", "weapon.damage", 1250]]],
 			["Klebriger Pollen", [["perk", "slow_hit_pm", 150]]],

@@ -44,7 +44,7 @@ func _run() -> void:
 			for k in n:
 				var b := fight(f, who, k, plus)
 				win += 1 if b.outcome == &"victory" else 0
-				draw += 1 if b.outcome != &"victory" and b.ms >= PlanData.RULES.time_limit_ms else 0
+				draw += 1 if b.outcome == &"retreat" else 0
 				ms += b.ms
 			print("R\t%02d %s\t%s\t%d\t%d\t%d\t%d\t%s" % [i, f.key, who, n, win, ms / 100, draw, _foes(f.req.foes)])
 	quit()

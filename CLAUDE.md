@@ -42,10 +42,10 @@
 ## Arbeiten im Code
 
 - **Simulation strikt getrennt von Darstellung.** `src/sim/` rechnet in ganzen Zahlen, 50-ms-Schritten und mit eigenem Zufall (`Rng`). Nichts aus `src/view/` oder `src/ui/` darf dort hinein.
-- **Inhalte sind Daten** (`src/data/`, `src/world/zone_data.gd`, `src/meta/story.gd`). Texte zu Skilltree-Knoten entstehen aus der Wirkung.
+- **Inhalte sind Daten** (`src/data/`, `src/world/zone_data.gd`, `src/meta/story.gd`). Texte zu Skilltree-Knoten entstehen aus der Wirkung und nennen den Wert vorher und nachher (`src/data/skill_text.gd`), ohne Fachwörter.
 - **Nach jeder Änderung** `tools/check.sh` (mit `--import`, wenn eine Datei mit `class_name` dazukam), vor dem Hochladen `bash tests/run.sh`.
 - `tests/golden/*.json` sind die Ergebnisse der Web-Fassung. `test_parity` vergleicht damit. Diese Dateien nie anpassen und nie mit grep durchsuchen (riesig). Abweichungen vom alten Verhalten laufen über `PlanData.RULES`.
-- **Nach Änderungen an Werten oder Regeln:** `bash tools/fights.sh 10` und `docs/messungen.md` nachziehen; `tools/handbook.gd` erzeugt `docs/arcs.md` neu.
+- **Nach Änderungen an Werten oder Regeln:** `bash tools/fights.sh 10` und `docs/messungen.md` nachziehen; `tools/handbook.gd` erzeugt `docs/arcs.md` neu. 10 Kämpfe sind nur ein grober Blick (bis zu 25 Punkte daneben): Vor einer Änderung an einem Gegner mit 60 nachmessen, `bash tools/fights.sh 60 sun/thessa`.
 - **Skilltree:** Die drei Knoten einer Reihe sollen ungefähr gleich viel bringen (Konzept des Nutzers, 13.12.2026). Messen: `ROW=0 bash tools/balance.sh nodes 280` oder einzelne mit `NODES=molok.0,flare.3.1`.
 - **Kampfbild:** Fähigkeiten werden angesagt, bevor sie wirken, laufen nacheinander und tragen die Farbe des Teams. Neue Effekte halten sich daran (`docs/game-design.md` 3.4).
 - **Nach Änderungen an Welt oder Story:** `tools/bot.gd` einmal durchspielen lassen. Er meldet auch, was da ist, aber nicht zu sehen („UNSICHTBAR“).

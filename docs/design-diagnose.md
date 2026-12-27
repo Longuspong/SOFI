@@ -70,7 +70,7 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 **Warum das wehtut:** Freies Setzen klingt nach mehr Freiheit, gibt aber weniger Bedeutung. Ohne feste Seiten gibt es kein vorn und hinten. Dann schützt niemand niemanden, und eine Position ist so gut wie die andere. Freiheit ohne Folgen ist keine Entscheidung. Und dein Wunsch „Teamaufstellungen, die bestimmte Ziele verfolgen, und verschiedene Taktiken“ kam im Spiel schlicht nicht vor.
 
 **Jetzt:** Jedes Team hat einen Plan aus zwei Teilen.
-- **Aufstellung** (Ziel): *Wall* hält aus, *Keil* bricht durch, *Zange* umgeht, *Fächer* hält Abstand. Sie kontern sich im Kreis: Wall schlägt Keil, Keil schlägt Zange, Zange schlägt Fächer, Fächer schlägt Wall. Gemessen in sonst ausgeglichenen Kämpfen gewinnt der richtige Konter 62 bis 89 %, die falsche Aufstellung oft nur 17 bis 40 %: deutlich spürbar, aber kein Selbstläufer.
+- **Aufstellung** (Ziel): *Wall* hält aus, *Keil* bricht durch, *Zange* umgeht, *Fächer* hält Abstand. Sie kontern sich im Kreis: Wall schlägt Keil, Keil schlägt Zange, Zange schlägt Fächer, Fächer schlägt Wall. Gemessen in sonst ausgeglichenen Kämpfen gewinnt der richtige Konter 60 bis 81 %, die gekonterte Aufstellung nur 7 bis 37 %: deutlich spürbar, aber kein Selbstläufer.
 - **Taktik** (wen, wann): *Instinkt, Fokus, Jagd, Leibwache, Salve*. Im Kampf umschalten geht auch (danach 8 s Pause).
 - Du siehst den Plan des Gegners vorher. „Der spielt Zange? Dann nehme ich den Keil“ ist genau der Moment, den du dir wünschst.
 
