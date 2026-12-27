@@ -8,3 +8,4 @@ export_credentials.cfg
 *.log
 .DS_Store
 /test-results/
+/node_modules/
