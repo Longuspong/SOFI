@@ -220,7 +220,7 @@ func _place_cam(k: float) -> void:
 
 
 func screen(p: Vector3) -> Vector2:
-	return cam.unproject_position(p)
+	return cam.unproject_position(p) if cam.is_inside_tree() else Vector2(-9999, -9999)
 
 
 ## Bildpunkt → Boden

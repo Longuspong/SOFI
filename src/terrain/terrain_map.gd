@@ -7,6 +7,7 @@ const STEP := 0.9        ## Höhe einer Stufe
 const BED := -0.55       ## Grund des Wassers
 const WATER_Y := -0.20
 const NAV := 2           ## Teilung der Lauffläche je Feld
+const WALK_R := 0.2      ## Körperradius beim Laufen, kleiner als eine halbe Zelle
 
 var w: int
 var h: int
@@ -287,10 +288,13 @@ func open_at(x: float, z: float) -> bool:
 
 
 ## Bewegt einen Kreis und lässt ihn an Hindernissen entlanggleiten.
-func slide(from: Vector2, step: Vector2, r := 0.24) -> Vector2:
+## r muss kleiner als eine halbe Zelle (0,25) sein: Wege laufen über Zellmitten, auch direkt an Wänden entlang.
+func slide(from: Vector2, step: Vector2, r := WALK_R) -> Vector2:
 	var to := from + step
 	if _free(to, r):
 		return to
+	if not _free(from, r) and open_at(to.x, to.y):
+		return to   # steht zu nah an einer Kante: darf sich lösen
 	var a := Vector2(from.x + step.x, from.y)
 	var b := Vector2(from.x, from.y + step.y)
 	if absf(step.x) >= absf(step.y):
@@ -353,16 +357,16 @@ func _smooth(p: PackedVector2Array) -> PackedVector2Array:
 	var i := 0
 	while i < p.size() - 1:
 		var j := mini(p.size() - 1, i + 14)
-		while j > i + 1 and not _clear_line(p[i], p[j]):
+		while j > i + 1 and not clear_line(p[i], p[j]):
 			j -= 1
 		out.append(p[j])
 		i = j
 	return out
 
 
-func _clear_line(a: Vector2, b: Vector2) -> bool:
+func clear_line(a: Vector2, b: Vector2) -> bool:
 	var n := ceili(a.distance_to(b) / 0.3)
 	for i in n + 1:
-		if not _free(a.lerp(b, float(i) / maxi(1, n)), 0.2):
+		if not _free(a.lerp(b, float(i) / maxi(1, n)), WALK_R + 0.02):
 			return false
 	return true

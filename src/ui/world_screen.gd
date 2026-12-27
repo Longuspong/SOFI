@@ -187,7 +187,6 @@ func _refresh_dot() -> void:
 
 
 func _process(dt: float) -> void:
-	Game.s.play_ms += int(dt * 1000.0)
 	if view == null:
 		return
 	var v := Vector2.ZERO
@@ -329,11 +328,17 @@ func _ship(_t: Dictionary) -> void:
 func _trial(t: Dictionary) -> void:
 	if not await ask("Der Reaktor", "Der Schiffsreaktor tropft Energie, und die Wilden wittern sie. Drei Wellen, dann lässt sich der Kern bergen.\n\nEmpfohlen ab Stufe 3.", "Kern bergen"):
 		return
-	var foes := Story._foes(2, "rotor melee ranged") + Story._foes(2, "molok melee melee", 1) + Story._foes(3, "kaliber trombus guard", 2)
-	var r := await fight({kind = "wave", title = "Der Reaktor", biome = "wreck", seed = 55, count = 3, can_catch = false, foes = foes, plan = {formation = "pincer", tactic = "instinct"},
-		reward = {cores = 1, scrap = 20}, tip = "Drei Wellen ohne Pause zum Reparieren."})
+	var r := await fight(reactor())
 	if r.outcome == &"victory":
 		finish_thing(t)
+
+
+static func reactor() -> Dictionary:
+	return {
+		kind = "wave", title = "Der Reaktor", biome = "wreck", seed = 55, count = 3, can_catch = false, plan = {formation = "pincer", tactic = "instinct"},
+		xp_pm = 600, foes = Story._foes(2, "melee melee") + Story._foes(2, "rotor melee", 0, 1) + Story._foes(3, "trombus guard melee", 0, 2),
+		reward = {cores = 1, scrap = 20}, tip = "Drei Wellen ohne Pause zum Reparieren.",
+	}
 
 
 # ---------------------------------------------------------------- Kämpfe

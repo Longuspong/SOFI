@@ -10,7 +10,7 @@ var yaw := 0.0
 var want_yaw := 0.0
 var top_speed := 4.6
 var size := 1.0
-var radius := 0.26
+var radius := TerrainMap.WALK_R
 var path := PackedVector2Array()
 var path_i := 0
 var ghost := false     ## läuft durch Hindernisse (Begleiter auf der Spur des Monarc)
@@ -41,7 +41,8 @@ func place(p: Vector2, p_yaw: float) -> void:
 
 func go(to: Vector2) -> bool:
 	path = map.find_path(pos, to)
-	path_i = 1
+	# Wer neben der Mitte seiner Zelle steht, geht nur dann direkt los, wenn der Weg frei ist
+	path_i = 1 if path.size() > 1 and map.clear_line(pos, path[1]) else 0
 	return path.size() > 1
 
 
@@ -68,23 +69,29 @@ func step(dir: Vector2, dt: float) -> float:
 	return dist
 
 
-## Folgt dem Weg; true, wenn angekommen
+## Folgt dem Weg; true, wenn angekommen. Läuft genau auf der geprüften Linie, damit niemand an Ecken hängen bleibt
 func follow(dt: float) -> bool:
 	if not walking():
 		step(Vector2.ZERO, dt)
 		return true
-	var to := path[path_i]
-	var d := to - pos
-	if d.length() < 0.16 + top_speed * dt:
-		path_i += 1
-		if not walking():
-			return true
-		d = path[path_i] - pos
-	if step(d.normalized(), dt) < top_speed * dt * 0.08:
-		# hängt fest: neu ansetzen
-		path_i = path.size()
-		return true
-	return false
+	var left := top_speed * dt
+	var dir := Vector2.ZERO
+	while left > 0.0 and walking():
+		var d := path[path_i] - pos
+		var l := d.length()
+		if l > 0.001:
+			dir = d
+		if l <= left:
+			pos = path[path_i]
+			path_i += 1
+			left -= l
+		else:
+			pos += d / l * left
+			left = 0.0
+	if dir != Vector2.ZERO:
+		want_yaw = atan2(dir.x, dir.y)
+	moving = lerpf(moving, clampf(top_speed / 4.0, 0.0, 1.3), minf(1.0, dt * 10.0))
+	return not walking()
 
 
 func face(p: Vector2) -> void:
@@ -105,6 +112,8 @@ func update(dt: float) -> void:
 
 
 func _apply() -> void:
+	if rig == null:
+		return   # Tests laufen ohne Figur
 	rig.position = Vector3(pos.x, y, pos.y)
 	rig.rotation.y = yaw
 	rig.set_ground(y)

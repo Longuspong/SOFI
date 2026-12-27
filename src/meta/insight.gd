@@ -97,6 +97,28 @@ static func of(b: Battle) -> Array:
 	return out
 
 
+## Was am Team selbst noch brachliegt: freie Punkte, leere Fassungen. {} = nichts. tab = Seite in der Werkstatt, uid = wer
+static func build_tip(team: Array) -> Dictionary:
+	if Workshop.open_tab("skill"):
+		var open := team.filter(func(a: Dictionary) -> bool: return Game.points(a) > 0)
+		if not open.is_empty():
+			var n := 0
+			for a: Dictionary in open:
+				n += Game.points(a)
+			var who := String(open[0].name) if open.size() == 1 else "Deine ARCs"
+			return {glyph = &"star", tone = 0, tab = "skill", uid = open[0].uid,
+				text = "%s: noch %s im Skilltree." % [who, "ein freier Punkt" if n == 1 else "%d freie Punkte" % n]}
+	if Workshop.open_tab("charger"):
+		var bare := team.filter(func(a: Dictionary) -> bool: return a.charger == "")
+		var stock := 0
+		for k: String in Game.s.chargers:
+			stock += int(Game.s.chargers[k])
+		if not bare.is_empty() and (stock > 0 or (Workshop.open_tab("craft") and Game.s.scrap >= Game.CHARGER_COST)):
+			return {glyph = &"charger", tone = 0, tab = "charger" if stock > 0 else "craft", uid = bare[0].uid,
+				text = "%s kämpft ohne Charger. %s" % [bare[0].name, "Du hast noch welche." if stock > 0 else "Du hast genug Schrott für einen."]}
+	return {}
+
+
 static func best_unit(b: Battle) -> Unit:
 	var best: Unit = null
 	for u in b.units:

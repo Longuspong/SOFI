@@ -285,6 +285,12 @@ static func chip(text: String, bg := SUNK, ink := INK, glyph := &"", size := 14)
 	return p
 
 
+## Fläche zeichnen, aber Splitter auslassen, die beim Zuschneiden entstehen (Godot meldet sie sonst als Fehler)
+static func poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
+	if pts.size() >= 3 and not Geometry2D.triangulate_polygon(pts).is_empty():
+		ci.draw_colored_polygon(pts, col)
+
+
 static func clear(node: Node) -> void:
 	for c in node.get_children():
 		node.remove_child(c)

@@ -3,30 +3,31 @@ extends RefCounted
 ## Der Plan eines Teams: Aufstellung (wo stehen wir, welches Ziel verfolgen wir) + Taktik (wen greifen wir an, wann zünden wir).
 ##
 ## Kreislauf der Aufstellungen: Wall schlägt Keil, Keil schlägt Zange, Zange schlägt Fächer, Fächer schlägt Wall.
-## Wer im Vorteil ist, macht in den ersten 15 Sekunden mehr Schaden (edge_pm, im 3 gegen 3 und im 5 gegen 5). Alle Zahlen PH.
-## Gemessen mit tools/balance.sh formations: gleiche Teams, der Vorteil bringt etwa 60 bis 70 % Siege.
+## Wer im Vorteil ist, macht den ganzen Kampf über mehr Schaden (edge_pm) und nimmt weniger (edge_dr_pm), je im 3 gegen 3
+## und im 5 gegen 5. Alle Zahlen PH. Ziel: Der passende Plan gewinnt einen knappen Kampf in etwa 70 % der Fälle, der falsche
+## in 10 bis 35 %, und keine Aufstellung ist insgesamt besser. Gemessen mit tools/matrix.sh forms (echte Gegner aus Akt 1).
 
 const FORMATIONS: Array[StringName] = [&"wall", &"wedge", &"pincer", &"fan"]
 const TACTICS: Array[StringName] = [&"instinct", &"focus", &"hunt", &"guard", &"volley"]
 
 const FORMATION := {
 	&"wall": {
-		name = "Wall", goal = "Aushalten", beats = &"wedge", edge_pm = [150, 80],
+		name = "Wall", goal = "Aushalten", beats = &"wedge", edge_pm = [150, 120], edge_dr_pm = [200, 120],
 		text = "Die Front hält eine Linie und lässt den Gegner kommen. Dahinter wird geschossen.",
 		why = "Ein Keil läuft sich an der Linie fest.",
 	},
 	&"wedge": {
-		name = "Keil", goal = "Durchbrechen", beats = &"pincer", edge_pm = [400, 650],
+		name = "Keil", goal = "Durchbrechen", beats = &"pincer", edge_pm = [350, 420], edge_dr_pm = [100, 160],
 		text = "Alle stürmen schnell durch die Mitte und stürzen sich auf die hintere Reihe.",
 		why = "Eine Zange ist in der Mitte dünn, dort bricht der Keil durch.",
 	},
 	&"pincer": {
-		name = "Zange", goal = "Umgehen", beats = &"fan", edge_pm = [250, 550],
+		name = "Zange", goal = "Umgehen", beats = &"fan", edge_pm = [350, 350], edge_dr_pm = [150, 150],
 		text = "Zwei laufen außen herum und fallen dem Gegner in den Rücken. Die Mitte lockt.",
 		why = "Ein weiter Fächer kann seine Schützen nicht schützen.",
 	},
 	&"fan": {
-		name = "Fächer", goal = "Abstand halten", beats = &"wall", edge_pm = [200, 120],
+		name = "Fächer", goal = "Abstand halten", beats = &"wall", edge_pm = [200, 250], edge_dr_pm = [100, 100],
 		text = "Weit auseinander. Schützen weichen zurück, wenn ihnen jemand zu nahe kommt.",
 		why = "Ein Wall steht still und lässt sich aus der Ferne zerlegen.",
 	},
@@ -42,7 +43,7 @@ const TACTIC := {
 		tip = "Gut gegen Heiler und dicke Panzer.",
 	},
 	&"hunt": {
-		name = "Jagd", text = "Erst die Unterstützer, dann die Schützen, zuletzt die Front.",
+		name = "Jagd", text = "Erst die Unterstützer, dann die Schützen: mehr Schaden an ihnen, aber offene Deckung.",
 		tip = "Gut mit schnellen ARCs oder großer Reichweite.",
 	},
 	&"guard": {
@@ -65,13 +66,19 @@ const SLOTS_3 := {
 const SLOTS_5 := {
 	&"wall": [[&"front", -2700, 2600], [&"front", 0, 2300], [&"front", 2700, 2600], [&"back", -1500, 5000], [&"back", 1500, 5000]],
 	&"wedge": [[&"tip", 0, 2100], [&"front", -1700, 3400], [&"front", 1700, 3400], [&"back", -1000, 5300], [&"back", 1000, 5300]],
-	&"pincer": [[&"flank_l", -4300, 2400], [&"flank_r", 4300, 2400], [&"front", 0, 4500], [&"flank_l", -4300, 4600], [&"back", 1600, 5600]],
+	&"pincer": [[&"flank_l", -4300, 2400], [&"flank_r", 4300, 2400], [&"front", 0, 4100], [&"back", -1700, 5600], [&"back", 1700, 5600]],
 	&"fan": [[&"front", 0, 2500], [&"front", -2400, 3700], [&"front", 2400, 3700], [&"back", -4000, 5500], [&"back", 4000, 5500]],
 }
 
 ## Regeln, mit denen im Spiel gekämpft wird (Tests und Werkzeuge nutzen dieselben). Zahlen PH.
 ## damage_pm: Kämpfe sollen 25 bis 45 s dauern, nicht 60 bis 80 wie bisher.
 const RULES := {matchups = true, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000}
+
+## „+15 % Schaden, 20 % Schutz“: was der Vorteil dieser Aufstellung bringt
+static func edge_text(f: StringName, count: int) -> String:
+	var i := 0 if count <= 3 else 1
+	return "+%d %% Schaden, %d %% Schutz" % [FORMATION[f].edge_pm[i] / 10, FORMATION[f].edge_dr_pm[i] / 10]
+
 
 ## Kampffläche (Breite, Höhe) in Milli-Feldern.
 const ARENA_3 := Vector2i(9000, 13000)

@@ -410,7 +410,7 @@ static func _oren(stage: Object, now: String) -> void:
 			await stage.say([["oren", "Fünf. Gut. … Hörst du das? Sie sind da."]])
 			var r: Dictionary = await stage.fight({
 				kind = "wave", title = "Angriff aufs Nordtor", biome = "meadow", seed = 77, count = 5, can_catch = false, plan = {formation = "wedge", tactic = "instinct"},
-				foes = _foes(3, "molok melee melee ranged ranged", 0) + _foes(3, "kingx tendril melee ranged", 1) + _foes(3, "baobab kingx kaliber chlora", 2),
+				xp_pm = 600, foes = _foes(3, "molok melee melee ranged ranged") + _foes(3, "kingx tendril melee ranged", 0, 1) + _foes(3, "baobab kingx kaliber chlora", 0, 2),
 				reward = {scrap = 30, cores = 1}, tip = "Drei Wellen. Deine ARCs behalten ihren Schaden, bis alles vorbei ist. Unterstützer sind hier Gold wert.",
 			})
 			if r.outcome != &"victory":
@@ -437,7 +437,7 @@ static func _rusk(stage: Object) -> void:
 			["monarc", "Du hast sie auf den Außenposten gehetzt."], ["rusk", "Gehetzt? Ich? Junge, ich bin Pirat, kein Hirte!"]])
 	var r: Dictionary = await stage.fight({
 		kind = "rival", who = "rusk", title = "Kapitän Rusk", biome = "meadow", seed = 101, count = 5, can_catch = false, plan = {formation = "wedge", tactic = "hunt"},
-		foes = _foes(3, "kingx molok hysterio kaliber trombus", 0, {"kingx": {charger = "fire", nodes = ["0.0", "0.1"]}}),
+		foes = _foes(3, "kingx:0:fire molok:0 hysterio:0 rotor:1 trombus:2", 2),
 		reward = {cores = 1, charger = "electro", tactic = "hunt", scrap = 20}, tip = "Fünf gegen fünf. Rusk stürmt im [b]Keil[/b], und seine ARCs sind aus Stahl.",
 	})
 	if r.outcome != &"victory":
@@ -503,7 +503,7 @@ static func _nadir(stage: Object, now: String) -> void:
 			["nadir", "Jemand, der pünktlich zahlt und nie sein Gesicht zeigt. Mehr will ich gar nicht wissen. Fünf gegen fünf?"]])
 	var r: Dictionary = await stage.fight({
 		kind = "rival", who = "nadir", title = "Nadir", biome = "field", seed = 202, count = 5, can_catch = false, plan = {formation = "pincer", tactic = "volley"},
-		foes = _foes(4, "saboto rotor flare distolio tendril", 0, {"flare": {charger = "electro", nodes = ["0.0", "0.1"]}, "saboto": {charger = "chaos", nodes = ["0.0", "0.1"]}}),
+		foes = _foes(5, "saboto:0:chaos rotor:1 flare:0:electro distolio:0 tendril:0:chaos", 4),
 		reward = {cores = 1, formation = "pincer", tactic = "volley", scrap = 25}, tip = "Nadir kommt in der [b]Zange[/b]. Und spart die Fähigkeiten für einen großen Schlag auf.",
 	})
 	if r.outcome != &"victory":
@@ -552,7 +552,7 @@ static func _thessa(stage: Object, now: String) -> void:
 			await stage.say([["thessa", "Ich bin die Wache. Keine Sorge: Ich mache nichts kaputt, was ich nicht auch reparieren kann."]])
 		var r: Dictionary = await stage.fight({
 			kind = "rival", who = "thessa", title = "Thessa", biome = "ruins", seed = 303, count = 5, can_catch = false, plan = {formation = "fan", tactic = "guard"},
-			foes = _foes(5, "baobab zenith chlora bloom flare", 0, {"zenith": {charger = "fire", nodes = ["0.0", "0.1", "0.2"]}, "baobab": {charger = "terra", nodes = ["0.0", "0.1"]}}),
+			foes = _foes(6, "baobab:1:terra zenith:0:fire chlora:0 bloom:0 flare:1", 2),
 			reward = {cores = 1, tactic = "guard", charger = "terra", scrap = 30}, tip = "Thessa steht im [b]Fächer[/b] und schützt ihren Schützen. Ihre ARCs sind aus Holz.",
 		})
 		if r.outcome != &"victory":
@@ -582,21 +582,16 @@ static func _sparring(stage: Object) -> void:
 		var is_front: bool = ArcData.arc(id).arc_class == &"frontliner"
 		if foes.size() < 5 and (not is_front or front < 2) and (is_front or foes.size() - front < 3 or front >= 2):
 			front += 1 if is_front else 0
-			var b := randi() % 3
-			var nodes: Array = []
-			for k in mini(lv, 3):
-				nodes.append(SkillData.node_id(b, k))
-			foes.append({arc = id, level = lv, quirk = QuirkData.ids()[randi() % QuirkData.ids().size()], nodes = nodes, charger = ["fire", "electro", "terra", "chaos"][randi() % 4]})
+			foes.append({arc = id, level = lv, quirk = QuirkData.ids()[randi() % QuirkData.ids().size()], nodes = SkillData.path(randi() % 3, lv), charger = ["fire", "electro", "terra", "chaos"][randi() % 4]})
 	await stage.fight({kind = "rival", who = "thessa", title = "Übungskampf", biome = "ruins", seed = randi() % 9999, count = 5, can_catch = false,
 		plan = {formation = String(f), tactic = String(PlanData.TACTICS[randi() % 5])}, foes = foes, reward = {scrap = 15}})
 
 
-## „kingx melee“ → Gegnerliste; extra: Zusätze je ARC
-static func _foes(lv: int, who: String, wave := 0, extra := {}) -> Array:
+## „kingx:0:fire melee“ → Gegnerliste (Schreibweise: Zone.foe). skill: gelernte Knoten je ARC
+static func _foes(lv: int, who: String, skill := 0, wave := 0) -> Array:
 	var out: Array = []
 	for w in who.split(" ", false):
-		var f := {drone = w, level = lv} if Zone.DRONES.has(w) else {arc = w, level = lv, quirk = "fair"}
-		f.merge(extra.get(w, {}), true)
+		var f := Zone.foe(w, lv, skill)
 		if wave > 0:
 			f.wave = wave
 		out.append(f)

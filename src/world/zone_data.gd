@@ -14,7 +14,7 @@ const INFO := {
 	"field": {title = "Schlachtfeld", at = Vector2(0.59, 0.47), links = ["outpost", "forest", "sun"], text = "Was der Angriff übrig ließ.", wild = ["kingx", "molok", "kaliber", "flare", "hysterio", "trombus", "zenith", "chlora"], lv = [4, 5]},
 	"sun": {title = "Hegrakolios", at = Vector2(0.40, 0.29), links = ["field", "ruins"], text = "Sonnenfelder und die Hauptstadt.", wild = ["zenith", "flare", "chlora", "baobab", "tendril", "bloom", "rotor", "kingx"], lv = [5, 5]},
 	"ruins": {title = "Altes Labor", at = Vector2(0.76, 0.27), links = ["sun", "cave"], text = "Hier wurde geforscht. Jetzt wohnt hier niemand. Fast.", wild = ["distolio", "saboto", "kaliber", "hysterio", "rotor", "kingx", "zenith", "tendril"], lv = [6, 6]},
-	"cave": {title = "Kristallhöhle", at = Vector2(0.72, 0.10), links = ["ruins"], text = "Dunkel, still, und jemand hat aufgeräumt.", wild = ["saboto", "trombus", "distolio", "tendril", "kaliber", "rotor"], lv = [7, 7]},
+	"cave": {title = "Kristallhöhle", at = Vector2(0.72, 0.10), links = ["ruins"], text = "Dunkel, still, und jemand hat aufgeräumt.", wild = ["saboto", "trombus", "kingx", "distolio", "tendril", "zenith", "kaliber", "rotor"], lv = [7, 7]},
 }
 
 
@@ -332,7 +332,7 @@ static func _forest() -> Zone:
 	z.pack("tendril", 36.0, 34.6, 3, "tendril ranged melee", "pincer", {sight = 5.0})
 	z.pack("baobab", 25.0, 14.0, 3, "baobab ranged repair", "wall")
 	z.pack("bloom", 20.0, 38.6, 3, "bloom melee ranged", "fan")
-	z.pack("thistle", 10.6, 15.4, 4, "distolio tendril guard", "pincer/hunt")
+	z.pack("thistle", 10.6, 15.4, 4, "distolio:0 tendril:0 guard", "pincer/hunt", {skill = 2})
 	z.pack("chlora2", 44.0, 39.6, 3, "chlora zenith guard", "fan")
 	z.pack("nest", 7.6, 56.0, 3, "baobab bloom melee", "wall/focus", {once = true, sight = 6.5, title = "Das Nest", reward = {cores = 1, charger = "fire"}, show = func() -> bool: return S("wood")})
 	z.folk("tavi", "tavi", "Tavi", 5.0, 58.4, 1.2, {show = func() -> bool: return S("wood") and not S("back")})
@@ -385,11 +385,11 @@ static func _field() -> Zone:
 	for p: Array in [[25.4, 50, 0], [16.6, 44, 0], [28, 33, 0]]:
 		l.put(&"banner", p[0], p[1], {v = 0, near = true, block = 0.25, layer = "low", rot = 0.4})
 	z.beacon("beacon", 21.0, 41.6, "Schlachtfeld")
-	z.pack("kingx", 28.6, 53.4, 4, "kingx melee ranged", "wedge", {sight = 5.0})
-	z.pack("molok", 14.0, 41.0, 4, "molok kaliber repair", "wall")
-	z.pack("flare", 28.4, 34.6, 4, "flare hysterio guard", "fan/focus", {sight = 5.0})
-	z.pack("rush", 20.4, 22.6, 5, "kingx trombus ranged", "wedge/hunt")
-	z.pack("top", 37.4, 27.2, 5, "zenith chlora guard", "fan/guard")
+	z.pack("kingx", 28.6, 53.4, 4, "kingx:0 melee melee", "wedge", {sight = 5.0, skill = 2})
+	z.pack("molok", 14.0, 41.0, 4, "molok kaliber repair", "wall", {wear = 180})
+	z.pack("flare", 28.4, 34.6, 4, "flare:0 hysterio:0 guard", "fan/focus", {sight = 5.0, skill = 2})
+	z.pack("rush", 20.4, 22.6, 5, "kingx:1 trombus:0 ranged", "wedge/hunt", {skill = 3})
+	z.pack("top", 37.4, 27.2, 5, "zenith:0 chlora:0 guard", "fan/guard", {skill = 3})
 	z.cache("pit_box", 36.6, 46.0, {scrap = 30, capsules = 1}, {rot = -0.8})
 	z.cache("hill_box", 39.4, 22.6, {charger = "terra", scrap = 20}, {lock = "quad", rot = -0.5})
 	z.cache("west_box", 6.8, 32.4, {scrap = 25, cores = 1}, {rot = 0.7})
@@ -478,10 +478,10 @@ static func _sun() -> Zone:
 	z.thing("radar", "console", 7.0, 42.4, {verb = "Daten holen", glyph = &"puzzle", shape = "hex", level = 3, opens = "", need = "errands", why = "Das Radar gehört der Stadt. Frag erst Rahrion."})
 	l.put(&"radio", 5.8, 41.0, {near = true, s = 1.2, block = 0.6, layer = "low"})
 	z.things["radar"].node = l.single(&"console", 7.0, 42.4, {s = 1.2, block = 0.45, rot = 0.4})
-	z.pack("twins", 37.0, 47.0, 5, "zenith flare guard", "fan", {sight = 4.6})
-	z.pack("shade", 17.0, 36.6, 5, "chlora baobab ranged", "wall/guard")
-	z.pack("thorn", 45.4, 39.2, 5, "tendril bloom melee", "pincer")
-	z.pack("wheel", 14.6, 63.4, 5, "rotor kingx ranged", "wedge")
+	z.pack("twins", 37.0, 47.0, 5, "zenith:1 flare:0 guard", "fan", {sight = 4.6, skill = 3})
+	z.pack("shade", 17.0, 36.6, 5, "chlora:0 baobab:1 ranged", "wall/guard", {skill = 3})
+	z.pack("thorn", 45.4, 39.2, 5, "tendril:0 bloom:0 melee", "pincer", {skill = 3})
+	z.pack("wheel", 14.6, 63.4, 5, "rotor:0 kingx:2 ranged", "wedge", {skill = 3})
 	z.cache("hill_box", 46.0, 59.0, {cores = 1, scrap = 20}, {rot = -0.6})
 	z.cache("lake_box", 43.4, 33.0, {scrap = 30, capsules = 2}, {rot = -0.7})
 	z.cache("city_box", 6.4, 17.0, {scrap = 30, charger = "fire"}, {lock = "quad", rot = 0.4})
@@ -537,11 +537,11 @@ static func _ruins() -> Zone:
 		t.node = l.single(&"crystal", p[1], p[2], {v = 1, s = 0.95, block = 0.3})
 		t.node.visible = not t.done
 	z.beacon("beacon", 24.0, 32.6, "Altes Labor")
-	z.pack("quiet", 13.4, 40.0, 6, "distolio saboto guard", "pincer/hunt", {sight = 5.0})
-	z.pack("lens", 29.0, 26.0, 6, "kaliber hysterio guard", "fan/focus")
-	z.pack("mill", 40.0, 48.0, 6, "rotor kingx repair", "wedge/volley")
-	z.pack("roof", 39.4, 25.4, 6, "zenith tendril ranged", "fan/hunt")
-	z.pack("keeper", 18.0, 14.0, 6, "trombus molok melee", "wall/guard", {once = true, sight = 4.0})
+	z.pack("quiet", 13.4, 40.0, 6, "distolio:0 saboto:1 guard", "pincer/hunt", {sight = 5.0, skill = 4})
+	z.pack("lens", 29.0, 26.0, 6, "kaliber hysterio:0 guard", "fan/focus", {skill = 2})
+	z.pack("mill", 40.0, 48.0, 6, "rotor:0 kingx:0 repair", "wedge/volley", {skill = 4})
+	z.pack("roof", 39.4, 25.4, 6, "zenith:0 tendril:0 ranged", "fan/hunt", {skill = 4})
+	z.pack("keeper", 18.0, 14.0, 6, "trombus:0 molok:0 hysterio:2", "wall/guard", {once = true, sight = 4.0, skill = 4})
 	z.cache("roof_box", 41.4, 20.4, {cores = 1, charger = "chaos"}, {lock = "quad", rot = -0.4})
 	z.cache("hill_box", 10.0, 55.4, {scrap = 35, capsules = 2}, {rot = 0.5})
 	z.cache("river_box", 43.4, 53.4, {scrap = 40}, {rot = -0.8})
@@ -581,10 +581,10 @@ static func _cave() -> Zone:
 	for p: Array in [[16.4, 57.4], [24.0, 34.6], [18.0, 14.8], [9.2, 40.0]]:
 		l.put(&"shroom", p[0], p[1], {v = 1, near = true, s = 1.8, layer = "low"})
 	z.beacon("beacon", 19.0, 51.4, "Kristallhöhle")
-	z.pack("deep1", 12.4, 43.6, 7, "saboto trombus guard", "wall/focus", {sight = 5.0})
-	z.pack("deep2", 28.6, 28.4, 7, "distolio tendril ranged", "pincer/hunt", {sight = 5.0})
-	z.pack("side", 32.6, 49.2, 7, "kaliber rotor repair", "fan/guard")
-	z.pack("alpha", 21.6, 9.8, 7, "kingx+1 zenith+1 chlora+1", "fan/focus", {once = true, sight = 6.0, title = "Alpha-Rudel", reward = {cores = 2, scrap = 60}, show = func() -> bool: return S("cave")})
+	z.pack("deep1", 12.4, 43.6, 7, "saboto:0 trombus:0 kingx:1", "wall/focus", {sight = 5.0, skill = 5})
+	z.pack("deep2", 28.6, 28.4, 7, "distolio:0 tendril:0 zenith:1", "pincer/hunt", {sight = 5.0, skill = 5})
+	z.pack("side", 32.6, 49.2, 7, "kaliber rotor:0 repair", "fan/guard", {skill = 3})
+	z.pack("alpha", 21.6, 9.8, 7, "kingx:0+1 zenith:0+1 chlora:0+1", "pincer/hunt", {once = true, sight = 6.0, skill = 6, title = "Alpha-Rudel", reward = {cores = 2, scrap = 60}, show = func() -> bool: return S("cave")})
 	z.cache("pool_box", 34.4, 45.2, {cores = 1, scrap = 30}, {rot = -0.5})
 	z.cache("dark_box", 8.0, 23.2, {charger = "chaos", scrap = 30}, {lock = "quad", rot = 0.2})
 	z.thing("crates", "look", 34.6, 9.4, {verb = "Untersuchen", glyph = &"info", reach = 2.4})

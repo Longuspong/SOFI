@@ -42,8 +42,9 @@ func _draw() -> void:
 	var reach := (w * 0.5 + lean) * amount
 	var edge := Color("ff9a2e") if hot else Color("6fa8ff")
 	for s: float in [-1.0, 1.0]:
-		var x0 := -lean if s < 0.0 else w + lean
-		var x1 := x0 - s * (reach + lean * 0.5 * amount)
+		# Außenkante weit genug weg, damit sich die Platte beim Aufgehen nicht selbst überschlägt
+		var x0 := -lean * 2.0 if s < 0.0 else w + lean * 2.0
+		var x1 := x0 - s * (lean + reach + lean * 0.5 * amount)
 		var top := x1 + lean * 0.5
 		var low := x1 - lean * 0.5
 		var pts := PackedVector2Array([Vector2(x0, 0), Vector2(top, 0), Vector2(low, h), Vector2(x0, h)])

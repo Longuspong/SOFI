@@ -80,8 +80,8 @@ const CAPSULE_SHAKE_MS := 600
 const CAPSULE_RECOVER_MS := 700
 
 # Plan (Werte PH)
-## Vorteil der besseren Aufstellung: so lange mehr Schaden (wie viel, steht je Aufstellung in PlanData).
-const EDGE_MS := 15000
+## Vorteil der besseren Aufstellung: den ganzen Kampf über mehr Schaden (wie viel, steht je Aufstellung in PlanData).
+const EDGE_MS := NEVER
 const TACTIC_COOLDOWN_MS := 8000
 const VOLLEY_WAIT_MS := 5000
 const VOLLEY_OPEN_MS := 1600
@@ -93,16 +93,17 @@ const WEDGE_SPEED_PM := 1450
 const PINCER_SPEED_PM := 1750
 const PINCER_WAY_MS := 6000
 ## Zange: Wer im Rücken ankommt, schlägt so lange härter zu.
-const PINCER_SURPRISE_PM := 550
+const PINCER_SURPRISE_PM := 450
 const PINCER_SURPRISE_MS := 8000
 ## Zange: Flanken treffen Schützen und Unterstützer den ganzen Kampf über härter.
 const PINCER_PREY_PM := 250
-## Zange: So viel weniger Schaden nehmen die Flanken auf dem Weg.
+## Zange: So viel weniger Schaden nehmen die Flanken auf dem Weg und solange die Überraschung wirkt.
 const PINCER_DODGE_PM := 400
 const GUARD_LEASH := 3200
-## Instinkt: kleiner fester Bonus. Jagd: offene Deckung. Leibwache: Schutz und Vergeltung.
+## Instinkt: kleiner fester Bonus. Jagd: mehr Schaden an Schützen und Unterstützern, dafür offene Deckung. Leibwache: Schutz und Vergeltung.
 const INSTINCT_POWER_PM := 80
-const HUNT_EXPOSED_PM := 160
+const HUNT_EXPOSED_PM := 60
+const HUNT_PREY_PM := 180
 const GUARD_DR_PM := 250
 const GUARD_NEAR := 3000
 const GUARD_ALERT := 3500
@@ -177,6 +178,7 @@ var tactic: Array[StringName] = [&"", &""]
 var edge_side: int = -1
 var edge_until_ms: int = 0
 var edge_pm: int = 0
+var edge_dr_pm: int = 0
 var ward_id: Array[int] = [-1, -1]
 var focus_id: Array[int] = [-1, -1]
 var wall_released: Array[bool] = [false, false]
@@ -243,6 +245,9 @@ func _setup(s: Dictionary) -> void:
 			_add_unit(p, side, series)
 		formation[side] = plans[side].get("formation", &"")
 		tactic[side] = plans[side].get("tactic", &"")
+	# Ein Plan braucht die Plan-KI: Nur sie löst den Wall auf und lenkt Fokus, Jagd und Leibwache.
+	if formation[0] != &"" or formation[1] != &"":
+		ai = &"plan"
 	waves = 1
 	for u in units:
 		waves = maxi(waves, 1 + u.reserve_wave)
@@ -602,6 +607,7 @@ func _setup_plans() -> void:
 			if u.side == edge_side and not u.is_drone:
 				own += 1
 		edge_pm = PlanData.FORMATION[formation[edge_side]].edge_pm[0 if own <= 3 else 1]
+		edge_dr_pm = PlanData.FORMATION[formation[edge_side]].edge_dr_pm[0 if own <= 3 else 1]
 		events.append({t = &"edge", ms = 0, side = edge_side, formation = formation[edge_side], against = formation[1 - edge_side]})
 	for side in 2:
 		if ward_id[side] < 0:
@@ -836,7 +842,9 @@ func _flankers_out(side: int) -> bool:
 
 ## Anteil des Plans an der Schadensreduktion (negativ = offene Deckung).
 func _plan_dr(u: Unit) -> int:
-	var dr := PINCER_DODGE_PM if u.way_active else 0
+	var dr := PINCER_DODGE_PM if u.way_active or (formation[u.side] == &"pincer" and _surprising(u)) else 0
+	if u.side == edge_side:
+		dr += edge_dr_pm
 	match tactic[u.side]:
 		&"hunt":
 			if not u.is_drone:
@@ -2329,6 +2337,9 @@ func _damage_boost_pm(h: Hit, now: int) -> int:
 	match tactic[a.side]:
 		&"instinct":
 			boost += INSTINCT_POWER_PM
+		&"hunt":
+			if t.arc_class != &"frontliner":
+				boost += HUNT_PREY_PM
 		&"guard":
 			if a.id == ward_id[a.side]:
 				boost += GUARD_WARD_PM

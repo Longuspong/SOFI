@@ -10,8 +10,9 @@ const SQUAD := 5
 const CAPSULES_MAX := 5
 
 ## Erfahrung von Stufe n auf n + 1
-const XP_NEXT: Array[int] = [0, 30, 50, 80, 120, 170, 230, 300]
+const XP_NEXT: Array[int] = [0, 40, 70, 110, 150, 200, 250, 300]
 const BENCH_PM := 500
+const XP_STEP_PM := 280
 
 ## Werkstatt-Preise in Schrott
 const CHARGER_COST := 40
@@ -397,11 +398,27 @@ static func fight_scrap(foes: Array) -> int:
 	return n
 
 
+## Stufe des stärksten Gegners
+static func foe_level(foes: Array) -> int:
+	var lv := 1
+	for f: Dictionary in foes:
+		lv = maxi(lv, f.get("level", 1))
+	return lv
+
+
+## Wer unter dem Gegner steht, lernt mehr, wer darüber steht, weniger. So bleibt jedes Team nah an der Stufe der Gegend:
+## Neue ARCs holen auf, und niemand muss (oder kann) sich durch leichte Kämpfe hochschrauben.
+static func xp_factor_pm(level: int, foe_lv: int) -> int:
+	return clampi(1000 + (foe_lv - level) * XP_STEP_PM, 150, 1800)
+
+
 ## Verteilt die Erfahrung. Ergebnis je ARC: {uid, before, level, xp, up}
-static func share_xp(fighters: Array, amount: int) -> Array:
+static func share_xp(fighters: Array, amount: int, foe_lv := 0) -> Array:
 	var out: Array = []
 	for a: Dictionary in s.arcs:
 		var part := amount if fighters.has(a.uid) else amount * BENCH_PM / 1000
+		if foe_lv > 0:
+			part = part * xp_factor_pm(a.level, foe_lv) / 1000
 		var row := {uid = a.uid, before = a.level, xp_before = a.xp, gain = part}
 		row.up = give_xp(a, part)
 		out.append(row)

@@ -75,7 +75,7 @@ func _p(at: Vector2, up := 0.0) -> Vector2:
 
 
 func _draw() -> void:
-	if view == null or view.cam == null:
+	if view == null or view.cam == null or not view.cam.is_inside_tree():
 		return
 	_exits()
 	if not quiet:
@@ -93,11 +93,13 @@ func _draw() -> void:
 
 ## Winkel auf dem Boden, zeigt in Richtung dir
 func _chevron(at: Vector2, dir: Vector2, half: float, col: Color, thick := 0.24) -> void:
+	if dir == Vector2.ZERO:
+		return
 	var side := Vector2(-dir.y, dir.x)
 	var pts := PackedVector2Array()
 	for q: Vector2 in [side * half - dir * half * 0.8, Vector2.ZERO, side * -half - dir * half * 0.8, side * -half - dir * (half * 0.8 + thick), dir * -thick, side * half - dir * (half * 0.8 + thick)]:
 		pts.append(_p(at + q, 0.05))
-	draw_colored_polygon(pts, col)
+	UI.poly(self, pts, col)
 
 
 func _exits() -> void:
@@ -107,6 +109,10 @@ func _exits() -> void:
 			continue
 		var from: Vector2 = view.zone.spawns.get("from_" + e.to, e.at)
 		var dir: Vector2 = (e.at - from)
+		if dir.length() < 0.1:
+			# Kein Ankunftspunkt hinterlegt: Der Pfeil zeigt zum nächsten Rand
+			var m := view.zone.map
+			dir = (e.at / Vector2(m.w, m.h) - Vector2(0.5, 0.5))
 		dir = Vector2(signf(dir.x), 0) if absf(dir.x) > absf(dir.y) else Vector2(0, signf(dir.y))
 		for i in 3:
 			var k := fposmod(_t * 0.7 + i / 3.0, 1.0)

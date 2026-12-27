@@ -59,6 +59,33 @@ func test_same_seed_same_fight() -> void:
 	t.eq([a.outcome, a.ms, a.units.map(func(u): return u.hp)], [b.outcome, b.ms, b.units.map(func(u): return u.hp)], "Gleicher Startwert, gleicher Kampf")
 
 
+## Mit einem Plan gilt immer die Plan-KI. Und: Niemand steht lange untätig herum, solange ein Gegner lebt.
+func test_nobody_idles() -> void:
+	var forced := fight(1, ["molok"], ["kingx"], {formation = &"wall", tactic = &"focus"}, {formation = &"wedge", tactic = &"hunt"}, {ai = &"natural"})
+	t.eq(forced.ai, &"plan", "Ein Plan erzwingt die Plan-KI")
+	var teams := [["hysterio", "kingx", "rotor"], ["kaliber", "molok", "trombus"], ["zenith", "baobab", "chlora"], ["flare", "tendril", "bloom"], ["saboto", "distolio", "kaliber"]]
+	for i in 20:
+		var fa: StringName = PlanData.FORMATIONS[i % 4]
+		var fb: StringName = PlanData.FORMATIONS[(i / 4) % 4]
+		var b := fight(40 + i, teams[i % 5], teams[(i + 1 + i / 5) % 5], {formation = fa, tactic = PlanData.TACTICS[i % 5]}, {formation = fb, tactic = PlanData.TACTICS[(i + 2) % 5]})
+		var last := {}
+		var worst := 0
+		var who := ""
+		while b.outcome == &"":
+			var before: Array = b.units.map(func(u: Unit) -> Array: return [u.x, u.y, u.damage_dealt, u.ability_ready])
+			b.step()
+			for u in b.units:
+				var was: Array = before[u.id]
+				if not u.alive or absi(u.x - was[0]) + absi(u.y - was[1]) > 8 or u.damage_dealt != was[2] or u.windup_end_ms >= 0 or b.ms < u.stun_until_ms or u.channel_end_ms >= 0:
+					last[u.id] = b.ms
+				var idle: int = b.ms - last.get(u.id, 0)
+				if idle > worst:
+					worst = idle
+					who = "%s auf Seite %d" % [u.def.id, u.side]
+		t.ok(worst <= 13000, "Kampf %d (%s gegen %s): %s steht %.1f s untätig" % [i, fa, fb, who, worst / 1000.0])
+		t.ok(b.ms < PlanData.RULES.time_limit_ms, "Kampf %d endet vor dem Zeitlimit" % i)
+
+
 func test_edge_goes_to_better_formation() -> void:
 	var b := fight(1, ["molok", "kingx", "kaliber"], ["molok", "kingx", "kaliber"], {formation = &"wall", tactic = &"instinct"}, {formation = &"wedge", tactic = &"instinct"})
 	t.eq(b.edge_side, 0, "Wall ist gegen Keil im Vorteil")

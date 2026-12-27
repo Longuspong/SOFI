@@ -223,3 +223,23 @@ func _puzzle(a: PackedStringArray) -> void:
 	root.add_child(p)
 	await skip(0.5)
 	await snap()
+
+
+## Alles lange laufen lassen, Fehler beim Zeichnen fallen dann auf: Logo, Bildschirmwechsel, Karte
+func _soak(_a: PackedStringArray) -> void:
+	main_scene()
+	Main.it.show_start()
+	RenderingServer.render_loop_enabled = true
+	for i in 240:
+		await process_frame
+	Game.start_new(0, "lab")
+	Main.it.enter_world()
+	for i in 40:
+		await process_frame
+	await Main.it.close_wipe("Kampf", true)
+	await Main.it.open_wipe()
+	var m := MapScreen.new()
+	root.add_child(m)
+	for i in 60:
+		await process_frame
+	await snap()

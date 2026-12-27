@@ -334,8 +334,40 @@ func _plan_sheet() -> Control:
 		tx.custom_minimum_size.y = 40
 		_plan_buttons["tactic_text"] = tx
 		c.add_child(tx)
-	c.add_child(UI.button("Kampf!", _begin, "Primary", &"sword", 58))
+	var go := UI.row(8)
+	if simple == 0 or simple == 3:
+		var fix := UI.button("", _to_workshop, "", &"gear", 58)
+		fix.custom_minimum_size.x = 62
+		go.add_child(fix)
+	var start := UI.button("Kampf!", _begin, "Primary", &"sword", 58)
+	start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	go.add_child(start)
+	c.add_child(go)
 	return card
+
+
+## Zwischen Plan und Kampf umbauen: Werkstatt auf, danach steht der Plan wieder da
+func _to_workshop(tip := {}) -> void:
+	var team := own()
+	if tip.is_empty():
+		tip = Insight.build_tip(team)
+	await Main.it.workshop(tip.get("uid", team[0].uid if not team.is_empty() else -1), tip.get("tab", "skill" if Workshop.open_tab("skill") else "team"))
+
+
+func _enter_tree() -> void:
+	if is_node_ready() and mode == "plan":
+		_assign()
+		show_plan()
+
+
+## Zurück-Taste
+func back() -> void:
+	match mode:
+		"plan":
+			if req.get("can_leave", true):
+				_leave()
+		"fight":
+			_pause()
 
 
 func _formation_text() -> Control:
@@ -352,9 +384,9 @@ func _write_formation(l: RichTextLabel) -> void:
 	var m := PlanData.matchup(formation, StringName(foe_plan.formation))
 	var t := "[b]%s:[/b] %s" % [F.goal, F.text]
 	if m > 0:
-		t = "[color=#2f7d4f][b]Vorteil gegen %s.[/b][/color] %s" % [e.name, F.why]
+		t = "[color=#2f7d4f][b]Vorteil gegen %s: %s.[/b][/color] %s" % [e.name, PlanData.edge_text(formation, count), F.why]
 	elif m < 0:
-		t = "[color=#c43d3d][b]Nachteil gegen %s.[/b][/color] %s" % [e.name, e.why]
+		t = "[color=#c43d3d][b]Nachteil: %s bekommt %s.[/b][/color] %s" % [e.name, PlanData.edge_text(StringName(foe_plan.formation), count), e.why]
 	l.text = t
 
 
@@ -514,7 +546,7 @@ func _begin() -> void:
 	_tries += 1
 	var catch_on: bool = req.get("can_catch", false)
 	var setup := {
-		seed = int(req.get("seed", 1)) * 31 + _tries * 7, wild = catch_on, arena = view.arena, ai = &"natural",
+		seed = int(req.get("seed", 1)) * 31 + _tries * 7, wild = catch_on, arena = view.arena,
 		capsules = Game.s.capsules if catch_on else 0, traits = [true, true],
 		plans = [{formation = formation, tactic = tactic}, {formation = StringName(foe_plan.formation), tactic = StringName(foe_plan.tactic)}],
 		sides = [PlanData.placements(_own_entries(), formation, 0, view.arena, count), _foe_placements()],
@@ -715,6 +747,7 @@ func _on_ended(outcome: StringName) -> void:
 
 func _report(outcome: StringName) -> void:
 	var win := outcome == &"victory"
+	mode = "report"
 	overlay.show_bars = false
 	Game.s.fights += 1
 	var caught: Array = []
@@ -739,7 +772,7 @@ func _report(outcome: StringName) -> void:
 		if best and not Game.arc(best.tag).is_empty():
 			Game.arc(best.tag).mvp += 1
 		var amount := Game.fight_xp(req.foes, req.kind == "rival") * int(req.get("xp_pm", 1000)) / 1000
-		xp_rows = Game.share_xp(fighters, amount)
+		xp_rows = Game.share_xp(fighters, amount, Game.foe_level(req.foes))
 		gains = give_reward(req.get("reward", {}), Game.fight_scrap(req.foes))
 	Game.save()
 	_result = {outcome = outcome, caught = caught}
@@ -793,7 +826,13 @@ func _report_card(win: bool, fighters: Array, xp_rows: Array, gains: Array, caug
 	var c := UI.col(9)
 	card.add_child(c)
 	# Warum?
-	for i: Dictionary in Insight.of(battle):
+	var why := Insight.of(battle)
+	var build := {}
+	if not win:
+		build = Insight.build_tip(fighters.map(func(uid: int) -> Dictionary: return Game.arc(uid)).filter(func(a: Dictionary) -> bool: return not a.is_empty()))
+		if not build.is_empty():
+			why = why.filter(func(x: Dictionary) -> bool: return x.tone != 0) + [build]
+	for i: Dictionary in why:
 		var tone: int = i.tone
 		var row := UI.row(9)
 		var bg: Color = [UI.GOLD_SOFT, UI.SUCCESS_SOFT, UI.DANGER_SOFT][tone if tone >= 0 else 2]
@@ -829,6 +868,10 @@ func _report_card(win: bool, fighters: Array, xp_rows: Array, gains: Array, caug
 		if req.get("can_leave", true):
 			var b := UI.button("Gehen", func() -> void: finished.emit(_result), "", &"back", 56)
 			r.add_child(b)
+		if not build.is_empty():
+			r.add_child(UI.button("Umbauen", func() -> void:
+				_restart()
+				_to_workshop(build), "", &"gear", 56))
 		var again := UI.button("Neuer Plan", _restart, "Primary", &"swap", 56)
 		again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(again)

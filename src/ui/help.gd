@@ -36,7 +36,7 @@ static func _text(box: Node, t: String) -> void:
 
 
 static func _formation(box: Node) -> void:
-	_text(box, "Die [b]Aufstellung[/b] ist das Ziel deines Teams. Jede schlägt genau eine andere. Wer im Vorteil ist, trifft in den ersten 15 Sekunden härter.")
+	_text(box, "Die [b]Aufstellung[/b] ist das Ziel deines Teams. Jede schlägt genau eine andere. Wer im Vorteil ist, trifft den ganzen Kampf über härter und steckt mehr weg.")
 	box.add_child(Wheel.new())
 	for f: StringName in PlanData.FORMATIONS:
 		var i: Dictionary = PlanData.FORMATION[f]

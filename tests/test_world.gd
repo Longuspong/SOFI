@@ -42,6 +42,38 @@ func test_every_place_is_reachable() -> void:
 		z.land.free()
 
 
+## Wirklich hinlaufen, nicht nur einen Weg finden: Die Figur darf an keiner Ecke hängen bleiben
+func test_walking_arrives() -> void:
+	Game.write = false
+	for id: String in ZoneData.ORDER:
+		Game.s = Game.fresh()
+		var z := ZoneData.build(id)
+		_all_open(z)
+		var to := {}
+		for e in z.exits:
+			to["Ausgang " + e.to] = [e.at, maxf(e.half.x, e.half.y) + 0.4]
+		for k: String in z.things:
+			if z.things[k].kind != "gate":
+				to[k] = [z.things[k].at, z.things[k].reach]
+		for p in z.packs:
+			to["Rudel " + p.id] = [p.at, 1.0]
+		for k: String in z.folks:
+			to[k] = [z.folks[k].at, 1.6]
+		for dt: float in [1.0 / 60.0, 1.0 / 24.0]:
+			var w := Walker.new()
+			w.map = z.map
+			w.place(z.spawns.start, 0.0)
+			for k: String in to:
+				var goal: Vector2 = to[k][0]
+				w.go(goal)
+				var left := 90.0
+				while w.pos.distance_to(goal) > to[k][1] and w.walking() and left > 0.0:
+					w.follow(dt)
+					left -= dt
+				t.ok(w.pos.distance_to(goal) <= to[k][1] + 0.05, "%s: zu Fuß zu %s (bleibt bei %s stehen, Ziel %s)" % [id, k, w.pos, goal])
+		z.land.free()
+
+
 ## Geschlossene Tore halten wirklich zu
 func test_gates_block() -> void:
 	Game.write = false

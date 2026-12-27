@@ -180,20 +180,31 @@ func folk(key: String, model: String, name: String, x: float, z: float, yaw := 0
 
 
 ## Wildes Rudel. who: „rotor ranged melee“ (ARCs und Drohnen), „rotor+1“ = eine Stufe höher
+## „kingx:0:fire+1“ → Gegner: ARC, Ast im Skilltree, Charger, Stufe obendrauf. skill: so viele Knoten hat er gelernt.
+static func foe(word: String, lv: int, skill := 0) -> Dictionary:
+	if word.contains("+"):
+		lv += int(word.get_slice("+", 1))
+		word = word.get_slice("+", 0)
+	var p := word.split(":")
+	if DRONES.has(p[0]):
+		return {drone = p[0], level = lv}
+	var f := {arc = p[0], level = mini(Build.MAX_LEVEL, lv), quirk = "fair"}
+	if p.size() > 1 and skill > 0:
+		f.nodes = SkillData.path(int(p[1]), mini(skill, f.level))
+	if p.size() > 2:
+		f.charger = p[2]
+	return f
+
+
+## who: „kingx:0 melee ranged“, plan: „wall/focus“, o.skill: gelernte Knoten der wilden ARCs
 func pack(pid: String, x: float, z: float, lv: int, who: String, plan := "wedge", o := {}) -> void:
 	var foes: Array = []
 	var lead := ""
 	for w in who.split(" ", false):
-		var plus := 0
-		if w.contains("+"):
-			plus = int(w.get_slice("+", 1))
-			w = w.get_slice("+", 0)
-		if DRONES.has(w):
-			foes.append({drone = w, level = lv + plus})
-		else:
-			if lead == "":
-				lead = w
-			foes.append({arc = w, level = mini(Build.MAX_LEVEL, lv + plus), quirk = "fair"})
+		var f := foe(w, lv, o.get("skill", 0))
+		if lead == "" and f.has("arc"):
+			lead = f.arc
+		foes.append(f)
 	var p := {
 		id = pid, at = Vector2(x, z), foes = foes, lead = lead, plan = {formation = plan.get_slice("/", 0), tactic = plan.get_slice("/", 1) if plan.contains("/") else "instinct"},
 		once = o.get("once", false), show = o.get("show", Callable()), title = o.get("title", ""), sight = o.get("sight", 4.6), can_catch = o.get("can_catch", true), reward = o.get("reward", {}), wear = o.get("wear", 0),

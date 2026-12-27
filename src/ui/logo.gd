@@ -74,11 +74,11 @@ func _edge(p: PackedVector2Array, w: float) -> void:
 ## untere Hälfte etwas dunkler
 func _shade(p: PackedVector2Array, y: float, h: float, col: Color) -> void:
 	for q in Geometry2D.intersect_polygons(p, PackedVector2Array([Vector2(-50, y + h * 0.56), Vector2(3000, y + h * 0.44), Vector2(3000, y + h * 1.2), Vector2(-50, y + h * 1.2)])):
-		draw_colored_polygon(q, col)
+		UI.poly(self, q, col)
 
 
 ## wandernder Lichtstreif
 func _gleam(p: PackedVector2Array, _x: float, y: float, h: float, k: float) -> void:
 	var c := size.x * k
 	for q in Geometry2D.intersect_polygons(p, PackedVector2Array([Vector2(c, y), Vector2(c + 26, y), Vector2(c - 20, y + h), Vector2(c - 46, y + h)])):
-		draw_colored_polygon(q, Color(1, 1, 1, 0.65))
+		UI.poly(self, q, Color(1, 1, 1, 0.65))

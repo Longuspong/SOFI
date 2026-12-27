@@ -38,6 +38,12 @@ func _wants_start() -> bool:
 	return autostart
 
 
+## Spielzeit läuft überall mit, auch im Kampf und in der Werkstatt
+func _process(dt: float) -> void:
+	if world and is_instance_valid(world):
+		Game.s.play_ms += int(dt * 1000.0)
+
+
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -47,9 +53,9 @@ func _notification(what: int) -> void:
 			_back()
 
 
-## Zurück-Taste am Handy: oberstes Fenster schließen, sonst Menü
+## Zurück-Taste am Handy: oberstes Fenster schließen, sonst eins zurück, in der Welt das Menü
 func _back() -> void:
-	if current == null:
+	if current == null or wipe.amount > 0.0:
 		return
 	for i in range(current.get_child_count() - 1, -1, -1):
 		var c := current.get_child(i)
@@ -57,16 +63,24 @@ func _back() -> void:
 			if c.closable:
 				c.close()
 			return
-	if current == world:
+		if c is MapScreen:
+			c.close()
+			return
+	if current is Workshop:
+		current.finished.emit()
+	elif current == world:
 		world.open_menu()
+	elif current is BattleScreen:
+		current.back()
 
 
 # ---------------------------------------------------------------- Bildschirme tauschen
 
-func _show(c: Control) -> void:
+## keep: Der bisherige Bildschirm kommt gleich wieder (Werkstatt aus dem Kampfplan heraus)
+func _show(c: Control, keep := false) -> void:
 	if current and is_instance_valid(current):
 		remove_child(current)
-		if current != world:
+		if current != world and not keep:
 			current.queue_free()
 	current = c
 	add_child(c)
@@ -145,13 +159,14 @@ func puzzle(shape: String, level: int, biome: StringName) -> bool:
 
 
 func workshop(uid: int, tab: String) -> void:
+	var back := current
 	await close_wipe("")
 	var w := Workshop.create(uid, tab)
-	_show(w)
+	_show(w, true)
 	await open_wipe()
 	await w.finished
 	await close_wipe("")
-	_show(world)
+	_show(back)
 	await open_wipe()
 
 

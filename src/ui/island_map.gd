@@ -150,7 +150,7 @@ func _draw() -> void:
 	for id: String in REGION:
 		var r: Array = REGION[id]
 		for q in Geometry2D.intersect_polygons(_blob(_p(r[0]), _p(r[1]), id.length() + ZoneData.ORDER.find(id)), land):
-			draw_colored_polygon(q, r[2])
+			UI.poly(self, q, r[2])
 	_river(land)
 	_paths()
 	_details()

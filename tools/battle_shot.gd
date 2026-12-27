@@ -47,7 +47,7 @@ func _run() -> void:
 	v.banner.connect(func(t: String, s: String, _c: Color) -> void: print("[%5d] %s – %s" % [v.battle.ms if v.battle else 0, t, s]))
 	v.preview(sides, [pl[0].formation, pl[1].formation])
 	var img := Image.create(540 * times.size(), 1170, false, Image.FORMAT_RGBA8)
-	var setup := {seed = 5, wild = true, arena = ar, ai = &"natural", capsules = 3, plans = pl, sides = [PlanData.placements(sides[0], pl[0].formation, 0, ar, count), PlanData.placements(sides[1], pl[1].formation, 1, ar, count)]}
+	var setup := {seed = 5, wild = true, arena = ar, capsules = 3, plans = pl, sides = [PlanData.placements(sides[0], pl[0].formation, 0, ar, count), PlanData.placements(sides[1], pl[1].formation, 1, ar, count)]}
 	setup.merge(PlanData.RULES)
 	for i in 12:
 		v._process(0.05)

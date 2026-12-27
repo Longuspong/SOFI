@@ -263,6 +263,17 @@ static func node_id(branch: int, step: int) -> String:
 	return "%d.%d" % [branch, step]
 
 
+## Die ersten n Knoten, wenn jemand Ast b bis zum Ende lernt und dann den nächsten (nur ein Schlüsselknoten)
+static func path(b: int, n: int) -> Array:
+	var out: Array = []
+	for k in BRANCHES * NODES:
+		if out.size() >= n:
+			break
+		if k < NODES or k % NODES != NODES - 1:
+			out.append(node_id((b + k / NODES) % BRANCHES, k % NODES))
+	return out
+
+
 static func branch_of(id: String) -> int:
 	return int(id.get_slice(".", 0))
 
