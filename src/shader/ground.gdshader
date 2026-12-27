@@ -70,12 +70,8 @@ void fragment() {
 			col = mix(mix(c_base, c_alt, step(0.5, hash21(floor(p * 0.5)))), c_cliff, clamp(seam, 0.0, 1.0) * 0.65);
 			vec2 r = abs(fract(p * 0.5) - 0.5);
 			col = mix(col, c_cliff, (1.0 - smoothstep(0.018, 0.03, length(r - vec2(0.42)))) * 0.6);
-			// Warnstreifen auf Wegen
-			float st = step(0.5, fract((p.x + p.y) * 1.1));
-			way = mix(c_path, c_tint, 0.0);
-			float edge = smoothstep(0.40, 0.42, UV2.x) * (1.0 - smoothstep(0.58, 0.60, UV2.x));
-			col = mix(col, way, smoothstep(0.58, 0.60, UV2.x));
-			col = mix(col, mix(vec3(0.16, 0.19, 0.28), c_tint, st), edge);
+			// Laufspur: nur die helle Fläche, die Warnstreifen legt Landscape.lane darüber
+			col = mix(col, c_path, smoothstep(0.49, 0.51, UV2.x));
 			w = 0.0;
 		} else if (pattern == 2) {
 			vec2 q = p * 0.72;
@@ -109,7 +105,7 @@ void fragment() {
 		}
 	}
 	if (haze.y != haze.x) {
-		col = mix(col, c_sky, clamp((v_w.z - haze.x) / (haze.y - haze.x), 0.0, 1.0) * 0.85);
+		col = mix(col, c_sky, clamp((v_w.z - haze.x) / (haze.y - haze.x), 0.0, 1.0));
 	}
 	ALBEDO = mix(col, vec3(0.09, 0.11, 0.18), dim);
 }

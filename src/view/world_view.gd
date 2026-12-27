@@ -215,8 +215,9 @@ func _place_cam(k: float) -> void:
 	var sh := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.12
 	cam.position = c + Vector3(0, sin(_pitch), cos(_pitch)) * _dist + sh
 	cam.look_at_from_position(cam.position, c + sh)
-	var far := maxf(_cam_at.y - 21.0, 0.0)
-	zone.land.set_haze(far + 8.0, far)
+	# Am Nordrand muss der Dunst dicht sein, bevor das Gelände aufhört
+	var far := maxf(_cam_at.y - 22.4, 1.5 - Zone.EDGE)
+	zone.land.set_haze(far + 9.4, far)
 	zone.land.set_focus(Vector3(hero.pos.x, hero.y + 0.7, hero.pos.y), 1.7)
 
 

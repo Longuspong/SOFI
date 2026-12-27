@@ -71,6 +71,81 @@ func _ground(pad: int) -> void:
 		mi.rotation.y = atan2(-dir.x, -dir.y)
 
 
+## Warnstreifen rund um eine Laufspur (Schiffsdeck). Eigenes Netz statt Bodenfarbe: Die Streifen folgen dem Weg sauber.
+func lane(way: Array, half := 0.9, width := 0.30, stripe := 0.40) -> void:
+	# Umriss: links vor, Halbkreis, rechts zurück, Halbkreis
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in way.size():
+		var d: Vector2 = (way[mini(i + 1, way.size() - 1)] - way[maxi(i - 1, 0)]).normalized()
+		var side := Vector2(-d.y, d.x) * half
+		left.append(way[i] + side)
+		right.append(way[i] - side)
+	var out := left.duplicate()
+	_cap(out, way[-1], (left[-1] - way[-1]).angle(), -1.0, half)
+	right.reverse()
+	out.append_array(right)
+	_cap(out, way[0], (right[-1] - way[0]).angle(), -1.0, half)
+	out.append(out[0])
+	var total := 0.0
+	for i in out.size() - 1:
+		total += out[i].distance_to(out[i + 1])
+	var n := int(total / stripe / 2.0) * 2
+	var step := total / n
+	# Punkte in gleichem Abstand auf dem Umriss, dazu die Richtung nach außen
+	var at := PackedVector2Array()
+	var nrm := PackedVector2Array()
+	var seg := 0
+	var gone := 0.0
+	for k in n * 2:
+		var want := k * step * 0.5
+		while seg < out.size() - 2 and gone + out[seg].distance_to(out[seg + 1]) < want:
+			gone += out[seg].distance_to(out[seg + 1])
+			seg += 1
+		var len := out[seg].distance_to(out[seg + 1])
+		at.append(out[seg].lerp(out[seg + 1], (want - gone) / len if len > 0.0 else 0.0))
+	for k in at.size():
+		var d := (at[(k + 1) % at.size()] - at[k - 1]).normalized()
+		nrm.append(Vector2(-d.y, d.x) * width * 0.5)
+	var v := PackedVector3Array()
+	var c := PackedColorArray()
+	var m := at.size()
+	for k in n:
+		var a := k * 2
+		var quad := [at[a] - nrm[a], at[(a + 2) % m] - nrm[(a + 2) % m], at[(a + 3) % m] + nrm[(a + 3) % m], at[(a + 1) % m] + nrm[(a + 1) % m]]
+		var col: Color = Pal.YELLOW if k % 2 == 0 else Pal.BLACK
+		for t: int in [0, 1, 2, 0, 2, 3]:
+			var p: Vector2 = quad[t]
+			v.append(Vector3(p.x, map.height_at(p.x, p.y) + 0.014, p.y))
+			c.append(col)
+	# Beide Umlaufrichtungen sind möglich: Dreiecke nach oben drehen
+	for t in v.size() / 3:
+		if (v[t * 3 + 1] - v[t * 3]).cross(v[t * 3 + 2] - v[t * 3]).y > 0.0:
+			var h := v[t * 3 + 1]
+			v[t * 3 + 1] = v[t * 3 + 2]
+			v[t * 3 + 2] = h
+	var up := PackedVector3Array()
+	up.resize(v.size())
+	up.fill(Vector3.UP)
+	var uv := PackedVector2Array()
+	uv.resize(v.size())
+	uv.fill(Vector2(0, 1))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = up
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_add_mesh(mesh, low_mat)
+
+
+static func _cap(out: PackedVector2Array, c: Vector2, a0: float, turn: float, r: float) -> void:
+	for i in range(1, 6):
+		out.append(c + Vector2.from_angle(a0 + turn * PI * i / 6.0) * r)
+
+
 func _add_mesh(m: Mesh, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
@@ -206,5 +281,5 @@ func set_focus(p: Vector3, radius := 1.5) -> void:
 
 
 func set_haze(from: float, to: float) -> void:
-	for mat: ShaderMaterial in [ground_mat, water_mat, tall_mat, low_mat, near_mat]:
+	for mat: ShaderMaterial in [ground_mat, water_mat, tall_mat, low_mat, near_mat, shadow_mat, pre_shadow_mat]:
 		mat.set_shader_parameter("haze", Vector2(from, to))

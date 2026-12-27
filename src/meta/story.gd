@@ -175,7 +175,7 @@ static func use(stage: Object, t: Dictionary) -> bool:
 			if step() != "cut":
 				await stage.say([["monarc", "Eine dicke Leitung. Summt. Die lasse ich lieber in Ruhe."]])
 				return true
-			await _crash(stage)
+			await _crash(stage, t)
 			return true
 		"radio":
 			if step() == "radio":
@@ -277,7 +277,14 @@ static func _station(stage: Object, t: Dictionary) -> void:
 	stage.goal_changed()
 
 
-static func _crash(stage: Object) -> void:
+static func _crash(stage: Object, line: Dictionary) -> void:
+	# Die Leitung reißt sichtbar, der Kern geht aus
+	stage.view.zone.swap_mesh(line, &"power_line_cut")
+	line.core.mesh = Props.mesh(&"reactor", 1, true)
+	line.done = true
+	var at := Vector3(line.at.x, 0.8, line.at.y - 0.8)
+	stage.view.fx.sparks(at, Color("9be8ff"), 26, 5.0, 0.10)
+	stage.view.fx.puff(at, Color("cfd6e6"), 10, 0.5)
 	stage.shake(1.2)
 	await stage.say([["freighter", "Kernausfall. Notabstieg eingeleitet."], ["monarc", "Eindringling erledigt. Gern geschehen."]])
 	stage.shake(2.5)

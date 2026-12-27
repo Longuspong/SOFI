@@ -71,6 +71,20 @@ static func _pass(m: TerrainMap, c: Vector2, half := 1.9) -> void:
 
 # ================================================================ Frachter
 
+## Ecken eines Weges abrunden
+static func _smooth(way: Array, rounds := 2) -> Array:
+	for n in rounds:
+		var out: Array = [way[0]]
+		for i in way.size() - 1:
+			var a: Vector2 = way[i]
+			var b: Vector2 = way[i + 1]
+			out.append(a.lerp(b, 0.25))
+			out.append(a.lerp(b, 0.75))
+		out.append(way[-1])
+		way = out
+	return way
+
+
 static func _freighter() -> Zone:
 	var z := Zone.start("freighter", "Frachter", &"deck", 24, 150, 5)
 	var m := z.map
@@ -95,12 +109,19 @@ static func _freighter() -> Zone:
 		var c: Vector2 = mid.call(k)
 		if not way.is_empty() and way[-1].x != c.x and k.begins_with("c"):
 			way.append(Vector2(c.x, rooms[k].end.y + 1.5))
+		if k == "a4":
+			# Im Frachtraum führt die Spur um die Container herum
+			for p: Vector2 in [Vector2(10, 19.4), Vector2(13.6, 17.4), Vector2(13.8, 14.0), Vector2(12.2, 12.0), Vector2(8.2, 10.4), Vector2(7.4, 7.0), Vector2(7.8, 3.6)]:
+				way.append(rooms[k].position + p)
+			continue
 		way.append(c)
+	way = _smooth(way)
 	m.road(way, 0.9, 0.0)
 	for k: String in ["c1", "c1b", "c2", "c2b", "c3", "c3b", "c4"]:
 		m.patch(mid.call(k), Vector2(2.4, 1.6), 0.0)
 	z.ground()
 	var l := z.land
+	l.lane(way)
 	# A0 Ladedeck mit dem Kiel in den Klammern
 	var a0: Vector2 = mid.call("a0")
 	z.spawn("start", a0.x + 4.5, a0.y + 4.5)
@@ -109,9 +130,9 @@ static func _freighter() -> Zone:
 	m.blocks.append(Vector3(a0.x - 4.0, a0.y + 3.0, 1.8))
 	m.blocks.append(Vector3(a0.x - 4.0, a0.y - 2.2, 1.8))
 	z.mark("kiel", a0.x - 1.2, a0.y + 0.5)
-	for i in 4:
-		l.put(&"lamp", a0.x - 8.2 + i * 5.4, a0.y - 7.6, {near = true, rot = -PI / 2, layer = "low"})
-	for p: Vector3 in [Vector3(7.6, 6.4, 0), Vector3(7.9, 4.6, 1), Vector3(7.2, -5.8, 0.4), Vector3(7.8, -3.9, 0)]:
+	for x: float in [-8.0, -3.6, 0.5, 5.5]:
+		l.put(&"lamp", a0.x + x, a0.y - 7.6, {v = 1, near = true, rot = -PI / 2, layer = "low"})
+	for p: Vector3 in [Vector3(7.6, 6.4, 0), Vector3(7.9, 4.6, 1), Vector3(7.7, -5.9, 0), Vector3(7.4, -3.1, 0.3)]:
 		l.put(&"container" if p.z < 0.5 else &"crate", a0.x + p.x, a0.y + p.y, {v = int(p.y) & 1, near = true, rot = p.z, block = 1.1 if p.z < 0.5 else 0.45, layer = "low"})
 	# Stationen
 	for i in 3:
@@ -124,8 +145,8 @@ static func _freighter() -> Zone:
 			l.put(&"capsule", c.x - 2.2 + k * 4.4, c.y - 1.4, {near = true, s = 1.6, block = 0.7, layer = "low", v = k})
 		for k in 4:
 			l.put(&"crate", r.position.x + 0.8 + (k % 2) * (r.size.x - 1.6), r.position.y + 1.2 + (k / 2) * (r.size.y - 2.4), {near = true, rot = k * 0.4, s = 1.2, block = 0.5, layer = "low"})
-		l.put(&"lamp", r.position.x + 0.7, c.y, {near = true, layer = "low"})
-		l.put(&"lamp", r.end.x - 0.7, c.y, {near = true, rot = PI, layer = "low"})
+		l.put(&"lamp", r.position.x + 0.7, c.y, {v = 1, near = true, layer = "low"})
+		l.put(&"lamp", r.end.x - 0.7, c.y, {v = 1, near = true, rot = PI, layer = "low"})
 	# Sperren: Tor A öffnet nach der Wahl, Tor B nach dem Kampf
 	for i in 3:
 		var a: Vector2 = mid.call("c%d" % (i + 1))
@@ -138,12 +159,12 @@ static func _freighter() -> Zone:
 		z.pack("sec%d" % (i + 1), c.x, c.y - 1.0, 1, kinds[i], ["wedge", "wedge", "pincer"][i], {once = true, can_catch = false, sight = 5.4, title = "Security-Drohnen"})
 		for k in 3:
 			var r: Rect2 = rooms["s%d" % (i + 1)]
-			l.put(&"container", r.position.x + 1.0 + k * (r.size.x - 2.0) / 2.0 if k != 1 else r.position.x + 1.0, r.end.y - 2.0 - k * 1.2, {v = k % 2, near = true, block = 1.0, layer = "low"})
+			l.put(&"container", r.position.x + 1.0 if k < 2 else r.end.x - 1.0, r.end.y - [2.0, 4.6, 4.2][k], {v = k % 2, near = true, block = 1.0, layer = "low"})
 	# Frachtraum: zwei Fracht-ARCs, die nicht gewählt wurden
 	var a4: Rect2 = rooms["a4"]
 	z.pack("cargo1", a4.position.x + 14.5, a4.end.y - 6.5, 1, Story.unpicked("dps") + " melee ranged", "wedge", {once = true, can_catch = false, wear = 200})
 	z.pack("cargo2", a4.position.x + 6.0, a4.position.y + 6.0, 1, Story.unpicked("frontliner") + " ranged repair", "wall", {once = true, can_catch = false, wear = 200})
-	var stack := [Vector2(3, 17), Vector2(5, 17), Vector2(3, 14), Vector2(10, 15.5), Vector2(10, 12.5), Vector2(12, 9.5), Vector2(14, 9.5), Vector2(17.5, 11), Vector2(17.5, 14), Vector2(1.6, 8), Vector2(10, 5), Vector2(12, 5), Vector2(17.5, 3.5), Vector2(15.5, 3.5), Vector2(5, 10.5)]
+	var stack := [Vector2(3, 17), Vector2(5, 17), Vector2(3, 14), Vector2(10, 15.6), Vector2(10, 13.4), Vector2(12, 9.5), Vector2(14, 9.5), Vector2(17.5, 11), Vector2(17.5, 14), Vector2(1.6, 8), Vector2(10, 5), Vector2(12, 5), Vector2(17.5, 3.5), Vector2(15.5, 3.5), Vector2(5, 10.5)]
 	for i in stack.size():
 		l.put(&"container", a4.position.x + stack[i].x, a4.position.y + stack[i].y, {v = i % 2, near = true, block = 1.0, layer = "low", rot = PI / 2 if i % 4 == 3 else 0.0})
 	z.cache("cargo_box", a4.end.x - 2.0, a4.position.y + 8.5, {scrap = 20, charger = "terra"}, {lock = "quad", rot = -PI / 2})
@@ -152,13 +173,14 @@ static func _freighter() -> Zone:
 	var c5 := a5.get_center()
 	z.gate("gate_core", mid.call("c4").x, mid.call("c4").y, {text = "Dahinter summt der Kern. Erst die Fracht beruhigen.", block = 1.8})
 	z.pack("saboto", c5.x, c5.y + 1.0, 2, "saboto guard ranged", "wedge/focus", {once = true, can_catch = false, sight = 6.0, title = "Security-Einheit S-10"})
-	z.thing("core_line", "line", c5.x, a5.position.y + 3.2, {verb = "Leitung kappen", glyph = &"electro", reach = 2.4})
-	for k in 5:
-		l.put(&"crystal", c5.x - 1.2 + k * 0.6, a5.position.y + 1.7 + absf(k - 2) * 0.25, {v = 1, near = true, s = 1.5 - absf(k - 2) * 0.25, block = 0.6, layer = "low"})
-	l.put(&"pillar", c5.x - 3.2, a5.position.y + 2.0, {near = true, block = 0.6, layer = "low"})
-	l.put(&"pillar", c5.x + 3.2, a5.position.y + 2.0, {near = true, block = 0.6, layer = "low"})
+	var line := z.thing("core_line", "line", c5.x, a5.position.y + 4.6, {verb = "Leitung kappen", glyph = &"electro", reach = 2.4})
+	line.core = l.single(&"reactor", c5.x, a5.position.y + 1.7, {block = 1.6})
+	line.node = l.single(&"power_line", c5.x, a5.position.y + 4.6, {block = 0.7})
+	for s: float in [-1.0, 1.0]:
+		l.put(&"coil", c5.x + s * 3.4, a5.position.y + 1.6, {near = true, block = 0.6, layer = "low"})
+		l.put(&"coil", c5.x + s * 5.2, a5.position.y + 1.6, {near = true, block = 0.6, layer = "low"})
 	for k in 4:
-		l.put(&"lamp", a5.position.x + 0.8 + (k % 2) * (a5.size.x - 1.6), a5.position.y + 4.0 + (k / 2) * 6.0, {near = true, rot = PI * (k % 2), layer = "low"})
+		l.put(&"lamp", a5.position.x + 0.8 + (k % 2) * (a5.size.x - 1.6), a5.position.y + 4.0 + (k / 2) * 6.0, {v = 1, near = true, rot = PI * (k % 2), layer = "low"})
 	z.finish(0.0)
 	return z
 

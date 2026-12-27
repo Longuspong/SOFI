@@ -125,7 +125,9 @@ func cache(tid: String, x: float, z: float, loot: Dictionary, o := {}) -> void:
 ## Tor quer zum Weg. rot: Drehung, block: halbe Breite
 func gate(tid: String, x: float, z: float, o := {}) -> void:
 	var t := thing(tid, "gate", x, z, {rot = o.get("rot", 0.0), block = o.get("block", 1.6), open = Game.done(id, tid), text = o.get("text", "Das Tor ist zu."), verb = "", glyph = &"lock", passive = true})
-	t.node = land.single(&"gate_open" if t.open else &"gate", x, z, {rot = t.rot, s = o.get("s", 1.0)})
+	# Auf dem Schiff schließen Schotts, draußen Wurzeltore
+	t.look = "bulkhead" if biome == &"deck" else "gate"
+	t.node = land.single(StringName(t.look + ("_open" if t.open else "")), x, z, {rot = t.rot, s = o.get("s", 1.0)})
 
 
 func _block_gate(g: Dictionary, open: bool) -> void:
@@ -142,7 +144,7 @@ func open_gate(tid: String) -> void:
 	g.open = true
 	Game.set_done(id, tid)
 	_block_gate(g, true)
-	swap_mesh(g, &"gate_open")
+	swap_mesh(g, StringName(g.look + "_open"))
 
 
 func swap_mesh(t: Dictionary, name: StringName, v := 0) -> void:

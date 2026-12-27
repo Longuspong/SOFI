@@ -40,7 +40,7 @@ void fragment() {
 	float spark = smoothstep(0.80, 0.84, vnoise(vec2(p.x * 0.9, p.y * 3.4) + vec2(TIME * 0.12, TIME * 0.35)));
 	col = mix(col, c_foam, spark * 0.35 * step(0.3, d));
 	if (haze.y != haze.x) {
-		col = mix(col, c_sky, clamp((v_w.z - haze.x) / (haze.y - haze.x), 0.0, 1.0) * 0.85);
+		col = mix(col, c_sky, clamp((v_w.z - haze.x) / (haze.y - haze.x), 0.0, 1.0));
 	}
 	ALBEDO = col;
 }

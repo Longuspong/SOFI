@@ -58,7 +58,7 @@ void fragment() {
 		col = look(v_col.rgb, id, v_n, view, UV.y, v_local, detail);
 	}
 	if (haze.y != haze.x) {
-		col = mix(col, c_sky, clamp((v_w.z - haze.x) / (haze.y - haze.x), 0.0, 1.0) * 0.85);
+		col = mix(col, c_sky, clamp((v_w.z - haze.x) / (haze.y - haze.x), 0.0, 1.0));
 	}
 	col = mix(col, flash.rgb, flash.a);
 	ALBEDO = col;

@@ -43,7 +43,7 @@ static func create(ids: Array) -> TitleView:
 	env.environment.background_mode = Environment.BG_COLOR
 	env.environment.background_color = Color("a9dcf2")
 	v.add_child(env)
-	land.set_haze(19.0, -6.0)
+	land.set_haze(19.0, -10.4)
 	# Reihenfolge: Monarc, dann die drei ARCs des Teams; alle nebeneinander, damit niemand jemanden verdeckt
 	var spots := [[16.70, 31.7, 0.12], [15.15, 32.7, 0.42], [18.95, 32.9, -0.42], [17.82, 32.2, -0.12]]
 	for i in mini(4, ids.size() + 1):

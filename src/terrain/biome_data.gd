@@ -31,7 +31,7 @@ const INFO := {
 	},
 	&"cave": {
 		name = "Höhle", base = "7682a3", alt = "6a7596", path = "929cb8", tint = "5f8f95", cliff = "545d7e", cliff2 = "434b69", lip = "8a95b5", sky = "39405e", pattern = 3,
-		tall = {&"rock_big": 5, &"crystal": 1}, low = {&"rock": 4, &"crystal": 2, &"shroom": 2, &"crate": 1}, tiny = {&"pebbles": 5},
+		tall = {&"rock_cave_big": 5, &"crystal": 1}, low = {&"rock_cave": 4, &"crystal": 2, &"shroom": 2, &"crate": 1}, tiny = {&"pebbles_cave": 5},
 	},
 	&"deck": {
 		name = "Frachter", base = "b4bdcd", alt = "a8b2c4", path = "c7cedb", tint = "e8b923", cliff = "6b7790", cliff2 = "56627b", lip = "8e99ae", sky = "2b3348", pattern = 1,

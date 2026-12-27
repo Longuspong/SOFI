@@ -81,7 +81,8 @@ func _build_land(p_seed: int) -> void:
 		m.ridge([Vector2(0, c.y - ah * 0.5 - 5.5), Vector2(w, c.y - ah * 0.5 - 6.5)], 2.6, 1.0, 1.6)
 		if r.randf() < 0.6 and biome != &"cave":
 			m.lake(Vector2(c.x + (aw * 0.5 + 4.6) * (1 if r.randf() < 0.5 else -1), c.y + ah * 0.42), Vector2(2.8, 3.2))
-	m.road([Vector2(c.x + r.randf_range(-2, 2), h), Vector2(c.x, c.y + ah * 0.5), Vector2(c.x, c.y - ah * 0.5), Vector2(c.x + r.randf_range(-3, 3), 0)], 1.3)
+	if not deck:
+		m.road([Vector2(c.x + r.randf_range(-2, 2), h), Vector2(c.x, c.y + ah * 0.5), Vector2(c.x, c.y - ah * 0.5), Vector2(c.x + r.randf_range(-3, 3), 0)], 1.3)
 	for i in 3:
 		m.patch(c + Vector2(r.randf_range(-aw, aw), r.randf_range(-ah, ah) * 0.7), Vector2(r.randf_range(1.5, 3.0), r.randf_range(1.2, 2.4)))
 	# Kampffläche samt Rand flach und frei halten
@@ -120,8 +121,8 @@ func _build_land(p_seed: int) -> void:
 			land.put(BiomeData.pick(BiomeData.INFO[biome].low, r.randf()), c.x + side * (hx + r.randf_range(0.3, 1.0)), c.y + r.randf_range(-hz, hz), {v = r.randi() % 3, rot = r.randf() * TAU, layer = "low"})
 	land.flush()
 	land.position = Vector3(-c.x, 0, -c.y)
-	land.ground_mat.set_shader_parameter("haze", Vector2(-hz - 4.0, -hz - 13.0))
-	land.water_mat.set_shader_parameter("haze", Vector2(-hz - 4.0, -hz - 13.0))
+	land.ground_mat.set_shader_parameter("haze", Vector2(-hz - 4.0, -hz - 14.6))
+	land.water_mat.set_shader_parameter("haze", Vector2(-hz - 4.0, -hz - 14.6))
 	add_child(land)
 
 

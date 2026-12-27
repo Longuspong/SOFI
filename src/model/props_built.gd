@@ -91,7 +91,151 @@ static func build(k: Kit, name: StringName, v: int, r: RandomNumberGenerator) ->
 			k.push(Vector3(0, 0.26, 0), Vector3(0.4, 0.3, 0.2))
 			k.cyl(0.07, 0.07, 0.24, Pal.ORANGE, {"n": 7, "c": 0.015})
 			k.pop()
+		&"bulkhead", &"bulkhead_open":
+			# Schott auf dem Frachter: zwei Pfosten, Schiebetür mit Warnstreifen, Leuchte rot oder grün
+			var shut := name == &"bulkhead"
+			k.push(Vector3(0, 0.03, 0))
+			k.box(Vector3(3.3, 0.08, 1.0), Pal.GRAPHITE, {"c": 0.02})
+			k.push(Vector3(0, 0.042, 0), Vector3(-PI / 2, 0, 0))
+			k.hazard(2.9, 0.62, 0.17)
+			k.pop()
+			k.pop()
+			for s: float in [-1.0, 1.0]:
+				k.push(Vector3(s * 1.74, 0.88, 0))
+				k.box(Vector3(0.60, 1.80, 0.84), Pal.STEEL_MID, {"c": 0.07})
+				k.push(Vector3(0, 0.95, 0))
+				k.box(Vector3(0.74, 0.22, 0.98), Pal.YELLOW, {"c": 0.05})
+				k.pop()
+				k.push(Vector3(0, -0.72, 0))
+				k.box(Vector3(0.74, 0.30, 0.98), Pal.GRAPHITE, {"c": 0.04})
+				k.pop()
+				k.push(Vector3(0, 0.26, 0.43))
+				k.plate(Kit.chamfer_rect(0.34, 0.62, 0.06), 0.05, Pal.GRAPHITE, {"c": 0.012})
+				k.push(Vector3(0, 0, 0.035))
+				k.plate(Kit.chamfer_rect(0.20, 0.46, 0.05), 0.03, Pal.glow("ff6b57" if shut else "7df0a8"), {"c": 0.0})
+				k.pop()
+				k.pop()
+				var w := 1.44 if shut else 0.20
+				k.push(Vector3(-s * (0.30 + w * 0.5), -0.14, 0))
+				k.box(Vector3(w, 1.42, 0.30), Pal.STEEL, {"c": 0.05})
+				if shut:
+					for x: float in [-0.46, 0.0, 0.46]:
+						k.push(Vector3(x, -0.38, 0))
+						k.box(Vector3(0.12, 0.56, 0.38), Pal.STEEL_DARK, {"c": 0.02})
+						k.pop()
+					k.push(Vector3(0, 0.36, 0.152))
+					k.hazard(1.30, 0.30, 0.15)
+					k.pop()
+				k.pop()
+				k.pop()
+			if shut:
+				k.push(Vector3(0, 1.10, 0.17))
+				k.plate(Kit.hexagon(0.32), 0.12, Pal.GRAPHITE, {"c": 0.025})
+				k.push(Vector3(0, 0, 0.07))
+				k.plate(Kit.hexagon(0.17), 0.04, Pal.glow("ff6b57"), {"c": 0.0})
+				k.pop()
+				k.pop()
+		&"reactor":
+			# Kern des Frachters. v 0 = läuft, 1 = ausgefallen
+			var on := v == 0
+			k.push(Vector3(0, 0.14, 0))
+			k.cyl(1.55, 1.42, 0.34, Pal.GRAPHITE, {"n": 14, "c": 0.06})
+			k.pop()
+			k.push(Vector3(0, 0.38, 0))
+			k.cyl(1.14, 1.02, 0.22, Pal.YELLOW, {"n": 14, "c": 0.04})
+			k.pop()
+			k.push(Vector3(0, 1.45, 0))
+			var core_col: Color = Pal.glow("8fe9ff") if on else Pal.c("4a5a78", Pal.M.METAL)
+			var core_mid: Color = Pal.glow("d9f8ff") if on else Pal.c("39465f", Pal.M.METAL)
+			k.lathe([Vector2(0.56, -1.0), Vector2(0.68, -0.45), Vector2(0.68, 0.45), Vector2(0.56, 1.0)], [core_col, core_mid, core_col], {"n": 12})
+			k.pop()
+			k.around(6, func(_i: int) -> void:
+				k.push(Vector3(0, 1.45, 0.80))
+				k.box(Vector3(0.17, 2.14, 0.22), Pal.STEEL_MID, {"c": 0.03})
+				k.pop())
+			for y: float in [0.92, 1.98]:
+				k.push(Vector3(0, y, 0))
+				k.torus(0.88, 0.10, Pal.STEEL_DARK)
+				k.pop()
+			k.push(Vector3(0, 2.62, 0))
+			k.cyl(1.05, 0.84, 0.30, Pal.STEEL, {"n": 14, "c": 0.06})
+			k.push(Vector3(0, 0.20, 0))
+			k.cyl(0.52, 0.46, 0.14, Pal.YELLOW, {"n": 12, "c": 0.03})
+			k.pop()
+			k.pop()
+			for s: float in [-1.0, 1.0]:
+				k.tube([Vector3(s * 1.0, 0.55, 0), Vector3(s * 1.7, 0.75, -0.1), Vector3(s * 2.3, 0.30, -0.2), Vector3(s * 2.9, 0.18, -0.2)], [0.17], [Pal.GRAPHITE], {"n": 8})
+				k.push(Vector3(s * 1.66, 0.735, -0.09), Vector3(0, 0, -s * 0.12))
+				k.push(Vector3.ZERO, Vector3(0, 0, PI / 2))
+				k.cyl(0.215, 0.215, 0.16, Pal.YELLOW, {"n": 8, "c": 0.02})
+				k.pop()
+				k.pop()
+		&"coil":
+			# Spule neben dem Kern
+			k.push(Vector3(0, 0.12, 0))
+			k.cyl(0.60, 0.54, 0.26, Pal.GRAPHITE, {"n": 10, "c": 0.04})
+			k.pop()
+			k.push(Vector3(0, 0.95, 0))
+			k.cyl(0.26, 0.26, 1.5, Pal.STEEL_MID, {"n": 9, "c": 0.02})
+			k.pop()
+			for i in 4:
+				k.push(Vector3(0, 0.48 + i * 0.30, 0))
+				k.torus(0.36, 0.11, Pal.ORANGE if i % 2 == 0 else Pal.YELLOW)
+				k.pop()
+			k.push(Vector3(0, 1.80, 0))
+			k.ball(Vector3(0.27, 0.22, 0.27), Pal.glow("8fe9ff"), {"n": 9, "m": 5})
+			k.pop()
+		&"power_line", &"power_line_cut":
+			# Dicke Leitung vom Kern zum Verteiler: genau das Ding, das man nicht kappen sollte
+			var cut := name == &"power_line_cut"
+			k.push(Vector3(0, 0.34, 0.30))
+			k.box(Vector3(1.10, 0.66, 0.56), Pal.STEEL_MID, {"c": 0.06})
+			k.push(Vector3(0, 0.36, 0))
+			k.box(Vector3(1.20, 0.12, 0.66), Pal.GRAPHITE, {"c": 0.03})
+			k.pop()
+			k.push(Vector3(0, -0.02, 0.284))
+			k.hazard(0.90, 0.30, 0.13)
+			k.pop()
+			k.pop()
+			var hot: Color = Pal.glow("8fe9ff") if not cut else Pal.c("5b6780", Pal.M.METAL)
+			for x: float in [-0.30, 0.30]:
+				if cut:
+					k.tube([Vector3(x, 0.55, 0.10), Vector3(x * 1.1, 0.95, -0.25), Vector3(x * 1.7, 0.80, -0.62)], [0.17, 0.17, 0.15], [Pal.GRAPHITE], {"n": 8})
+					k.push(Vector3(x * 1.72, 0.78, -0.66))
+					k.ball(Vector3(0.13, 0.13, 0.13), Pal.glow("ffb45a"), {"n": 7, "m": 4})
+					k.pop()
+					k.tube([Vector3(x, 0.55, -2.3), Vector3(x * 1.1, 0.85, -1.9), Vector3(x * 1.5, 0.35, -1.5)], [0.17, 0.17, 0.15], [Pal.GRAPHITE], {"n": 8})
+					k.push(Vector3(x * 1.52, 0.33, -1.46))
+					k.ball(Vector3(0.13, 0.13, 0.13), Pal.glow("ffb45a"), {"n": 7, "m": 4})
+					k.pop()
+				else:
+					k.tube([Vector3(x, 0.55, 0.10), Vector3(x, 1.02, -0.45), Vector3(x, 1.02, -1.5), Vector3(x, 0.60, -2.3)], [0.17], [Pal.GRAPHITE], {"n": 8})
+					for z: float in [-0.55, -0.98, -1.41]:
+						k.push(Vector3(x, 1.03, z), Vector3(PI / 2, 0, 0))
+						k.cyl(0.225, 0.225, 0.15, hot, {"n": 8, "c": 0.02})
+						k.pop()
 		# ------------------------------------------------ Solaris
+		&"lamp" when v == 1:
+			# Deckleuchte auf dem Frachter: Pfosten aus Stahl mit Warnband und Lichtbalken
+			k.push(Vector3(0, 0.05, 0))
+			k.box(Vector3(0.34, 0.12, 0.34), Pal.GRAPHITE, {"c": 0.03})
+			k.pop()
+			k.push(Vector3(0, 0.62, 0))
+			k.box(Vector3(0.11, 1.10, 0.11), Pal.STEEL_MID, {"c": 0.02})
+			k.pop()
+			for i in 3:
+				k.push(Vector3(0, 0.24 + i * 0.12, 0))
+				k.box(Vector3(0.15, 0.12, 0.15), Pal.YELLOW if i % 2 == 0 else Pal.BLACK, {"c": 0.012})
+				k.pop()
+			k.push(Vector3(0.17, 1.17, 0))
+			k.box(Vector3(0.50, 0.12, 0.20), Pal.GRAPHITE, {"c": 0.03})
+			k.push(Vector3(0.05, -0.075, 0))
+			k.box(Vector3(0.34, 0.05, 0.14), Pal.glow("ffe9a0"), {"c": 0.01})
+			k.pop()
+			k.push(Vector3(0.262, 0.0, 0))
+			k.box(Vector3(0.03, 0.07, 0.14), Pal.glow("ffe9a0"), {"c": 0.0})
+			k.pop()
+			k.pop()
 		&"lamp":
 			k.tube([Vector3(0, -0.1, 0), Vector3(0.02, 0.6, 0), Vector3(0.10, 1.12, 0), Vector3(0.34, 1.30, 0), Vector3(0.46, 1.16, 0)], [0.06, 0.045, 0.038, 0.032, 0.022], [Props.LEAF_D, Props.LEAF_C], {"n": 6})
 			k.push(Vector3(0.46, 1.03, 0))

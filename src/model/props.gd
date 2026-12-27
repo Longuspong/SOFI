@@ -22,6 +22,11 @@ static var ROCK := Pal.c("b9b6ae", Pal.M.STONE)
 static var ROCK_LIGHT := Pal.c("d3cfc3", Pal.M.STONE)
 static var ROCK_DARK := Pal.c("948f92", Pal.M.STONE)
 static var MOSS := Pal.c("8fbf6b", Pal.M.LEAF)
+# In der Höhle: Stein in der Farbe der Wände, damit Figuren und Kristalle herausstechen
+static var CAVE := Pal.c("8590b0", Pal.M.STONE)
+static var CAVE_LIGHT := Pal.c("9ca6c4", Pal.M.STONE)
+static var CAVE_DARK := Pal.c("666f90", Pal.M.STONE)
+static var CAVE_MOSS := Pal.c("5fa3a0", Pal.M.LEAF)
 static var RUIN := Pal.c("cfc5ad", Pal.M.STONE)
 static var RUIN_DARK := Pal.c("a99f8c", Pal.M.STONE)
 
@@ -174,23 +179,28 @@ static func _build(k: Kit, name: StringName, v: int) -> void:
 					k.pop()
 				k.pop()
 				k.pop()
-		&"rock", &"rock_big", &"rock_moss":
-			var s := 0.42 if name != &"rock_big" else 0.95
-			var n := 2 if name != &"rock_big" else 3
+		&"rock", &"rock_big", &"rock_moss", &"rock_cave", &"rock_cave_big":
+			var big := name == &"rock_big" or name == &"rock_cave_big"
+			var cave := String(name).begins_with("rock_cave")
+			var tone := [CAVE, CAVE_LIGHT, CAVE_DARK] if cave else [ROCK, ROCK_LIGHT, ROCK_DARK]
+			var s := 0.95 if big else 0.42
+			var n := 3 if big else 2
 			for i in n:
 				var q := s * (1.0 if i == 0 else r.randf_range(0.45, 0.65))
 				var a := r.randf() * TAU
 				var p := Vector3.ZERO if i == 0 else Vector3(cos(a) * s * 0.85, 0, sin(a) * s * 0.85)
 				k.push(p + Vector3(0, q * 0.32, 0), Vector3(r.randf_range(-0.25, 0.25), r.randf() * TAU, r.randf_range(-0.25, 0.25)))
-				var c0: Color = [ROCK, ROCK_LIGHT, ROCK_DARK][(i + v) % 3]
-				k.lathe([Vector2(q * 0.75, -q * 0.6), Vector2(q * 0.95, -q * 0.1), Vector2(q * 0.72, q * 0.42), Vector2(q * 0.30, q * 0.62)], [ROCK_DARK, c0, ROCK_LIGHT], {"n": 7, "sx": r.randf_range(0.85, 1.15), "top": MOSS if name == &"rock_moss" or v % 3 == 2 else ROCK_LIGHT})
+				var c0: Color = tone[(i + v) % 3]
+				var moss := CAVE_MOSS if cave else MOSS
+				k.lathe([Vector2(q * 0.75, -q * 0.6), Vector2(q * 0.95, -q * 0.1), Vector2(q * 0.72, q * 0.42), Vector2(q * 0.30, q * 0.62)], [tone[2], c0, tone[1]], {"n": 7, "sx": r.randf_range(0.85, 1.15), "top": moss if name == &"rock_moss" or v % 3 == 2 else tone[1]})
 				k.pop()
-		&"pebbles":
+		&"pebbles", &"pebbles_cave":
+			var tone := [CAVE, CAVE_LIGHT, CAVE_DARK] if name == &"pebbles_cave" else [ROCK, ROCK_LIGHT, ROCK_DARK]
 			for i in 4:
 				var a := r.randf() * TAU
 				var d := r.randf_range(0.05, 0.30)
 				k.push(Vector3(cos(a) * d, 0.02, sin(a) * d), Vector3(0, a, 0))
-				k.ball(Vector3(r.randf_range(0.05, 0.09), 0.045, r.randf_range(0.05, 0.08)), [ROCK, ROCK_LIGHT, ROCK_DARK][i % 3], {"n": 5, "m": 3})
+				k.ball(Vector3(r.randf_range(0.05, 0.09), 0.045, r.randf_range(0.05, 0.08)), tone[i % 3], {"n": 5, "m": 3})
 				k.pop()
 		&"stump":
 			k.lathe([Vector2(0.36, -0.1), Vector2(0.27, 0.05), Vector2(0.25, 0.30)], [TRUNK_DARK, TRUNK], {"n": 9, "top": Pal.WOOD_LIGHT})
