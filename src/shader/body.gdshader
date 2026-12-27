@@ -12,6 +12,7 @@ uniform float heat = 0.0;
 uniform float alert = 0.0;
 uniform vec4 flash = vec4(1.0, 1.0, 1.0, 0.0);
 uniform vec4 tint = vec4(1.0, 1.0, 1.0, 0.0);
+uniform vec4 charger = vec4(1.0, 1.0, 1.0, 0.0);  // Farbe des Chargers für alle Lichter außer Augen und Warnlicht
 
 varying vec3 v_n;
 varying vec3 v_w;
@@ -37,14 +38,15 @@ void fragment() {
 	if (id >= 16) {
 		int ch = id - 16;
 		float on = 1.0;
-		vec3 off = v_col.rgb * 0.34 + vec3(0.03, 0.04, 0.09);
+		vec3 glow = ch == 1 || ch == 4 ? v_col.rgb : mix(v_col.rgb, charger.rgb, charger.a);
+		vec3 off = glow * 0.34 + vec3(0.03, 0.04, 0.09);
 		if (ch == 1) on = eye;
 		else if (ch == 2) on = charge;
 		else if (ch == 3) { on = heat; off = vec3(0.27, 0.24, 0.31); }
 		else if (ch == 4) on = alert;
 		else if (ch >= 5) on = smoothstep(float(ch - 5) / 8.0 + 0.02, float(ch - 4) / 8.0, charge);
 		float facing = clamp(dot(v_n, view), 0.0, 1.0);
-		col = mix(off, v_col.rgb * 1.04 + 0.10 * facing, on);
+		col = mix(off, glow * 1.04 + 0.10 * facing, on);
 	} else {
 		col = look(v_col.rgb, id, v_n, view, UV.y, v_local, detail);
 	}

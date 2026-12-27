@@ -140,3 +140,12 @@ func test_capsule_catches_or_breaks() -> void:
 		if b.units[3].captured:
 			t.eq(b.outcome, &"victory", "Letzter Gegner gefangen: Sieg")
 	t.ok(caught > 8 and broke > 3, "Kapseln gelingen und platzen (%d / %d)" % [caught, broke])
+
+
+func test_every_arc_counts_once() -> void:
+	# Zwei F10 + ein Solaris: Serienfertigung ja, Solaris Unite nein (die alte Adapter-Regel ist im Spiel aus)
+	var b := fight(3, ["molok", "kaliber", "chlora"], ["molok", "kaliber", "chlora"], {formation = &"wall", tactic = &"instinct"}, {formation = &"wall", tactic = &"instinct"}, {traits = [true, true]})
+	t.eq(Traits.stage_of(b.traits[0], &"factory10"), 1, "zwei F10-ARCs geben Stufe 1")
+	t.eq(Traits.stage_of(b.traits[0], &"solaris"), 0, "ein einzelner Solaris-ARC gibt keinen Verbund")
+	var shown := Traits.side_traits([{def = Build.compile("molok"), faction = &"factory10"}, {def = Build.compile("kaliber"), faction = &"factory10"}, {def = Build.compile("chlora"), faction = &"solaris"}])
+	t.eq(shown[&"solaris"].effective, 1, "die Anzeige zählt genauso")

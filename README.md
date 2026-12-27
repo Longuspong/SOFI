@@ -1,38 +1,96 @@
 # xARC
 
-Taktischer 3D-Squad-Autobattler für Web/PWA (Hochformat, Touch first), später Android.
-Der Spieler erkundet mit seinem Mutterschiff prozedurale Areale und schickt seine ARCs in deterministische Arena-Kämpfe.
+Autobattler trifft Monster-Fänger, im Hochformat fürs Handy.
 
-**Status:** MVP-Schritt 2 umgesetzt (alle Screens, Solaris mit 3 Arealen). Nächstes Ziel: **Vertical Slice** = Akt 1 vom Tutorial bis zum Ende von Solaria, auf dem Nothing Phone 2a mit ≥ 30 fps (siehe `docs/entscheidungen.md`).
+> Du läufst als Monarc durch Solaria, fängst wilde ARCs, formst jeden zu einem eigenen Charakter und gewinnst mit dem besseren Plan.
 
-```
-npm install
-npm run dev    # Kampf im Browser (Hochformat)
-npm run sim    # Kampf headless auf der Konsole
-npm test       # Tests (Simulation, Spielstand, Modelle)
-npm run typecheck
-npm run balance  # Balancing-Prüfung (Dominanz, Ausreißer)
-```
+**Stand 27.12.2026:** komplett in **Godot 4.8** neu gebaut. Akt 1 ist von Anfang bis Ende spielbar. Alle neuen Regeln und Zahlen sind Vorschläge zum Ausprobieren.
 
-## Auf dem Handy messen
+## Spielen
 
-1. Die Vercel-Vorschau des Pull Requests (oder die Hauptseite) auf dem Handy öffnen und **`?debug`** an die Adresse hängen, z. B. `https://…vercel.app/?debug`. Die Anzeige bleibt gemerkt; `?debug=0` schaltet sie aus.
-2. Unten links stehen: Bilder pro Sekunde (fps), mittlere und längste Bildzeit, Zeichenaufrufe, Dreiecke, Auflösung.
-3. Messen: Kampf 5 gegen 5 im Kampfsimulator (Optionen) und ein Areal. Jeweils ca. 30 s laufen lassen und die Werte notieren. Referenz ist das Nothing Phone 2a (Ziel: stabil ≥ 30 fps).
-4. Werte in `docs/messungen.md` eintragen (oder Claude schicken).
+| Wo | Wie |
+|---|---|
+| **Android** | App-Datei (APK) installieren, siehe unten |
+| **Browser** | Vercel-Vorschau des Pull Requests öffnen |
+| **Rechner** | Projektordner in Godot 4.8 öffnen, F5 drücken |
 
-## ARC-Galerie
+**Steuerung:** Finger irgendwo auflegen und ziehen, um zu laufen. Rudel antippen, um sie anzusehen. Am Rechner: WASD oder Pfeiltasten, Leertaste, Maus.
 
-`/galerie.html` (lokal `http://localhost:5173/galerie.html`, auch in der Vercel-Vorschau) zeigt alle zwölf ARC-Modelle aus dem Spiel-Code: Battleframe, Detailstufe, Angriff und Fähigkeit.
+**Testlabor:** Auf dem Startbildschirm „Neues Spiel“ → „Testlabor“. Dort hat man alle ARCs, Charger und Pläne sofort.
 
 ## Dokumente
 
-- [Game Design Doc](docs/game-design.md) – Spielablauf, Ebenenmodell, Kampfsystem, Klassen, Fraktionen, MVP
-- [Tech- und Style-Doc](docs/tech-and-style.md) – Stack, Architektur, Grafikstil, Bedienung
-- [Glossar](docs/glossar.md) – verbindliche Begriffe
-- [Story und Progression](docs/story.md) – Akte, Fraktionen, Twist, offene Konflikte
-- [Entscheidungen](docs/entscheidungen.md) – datiertes Log
-- [Ideen-Parkplatz](docs/ideen.md) – Ideen bis zum Vertical Slice
-- [Messungen](docs/messungen.md) – Performance- und Balancing-Messungen
-- [Werteblätter Factory 10](docs/werteblaetter-factory10.md) – MVP-ARCs (Entwurf)
-- [Werteblätter Solaris](docs/werteblaetter-solaris.md) – MVP-ARCs (Entwurf)
+| Dokument | Inhalt |
+|---|---|
+| **[Design-Diagnose](docs/design-diagnose.md)** | Was am alten Spiel nicht stimmte und warum. **Hier anfangen.** |
+| [Game Design](docs/game-design.md) | Wie das Spiel jetzt funktioniert |
+| [ARCs](docs/arcs.md) | Alle ARCs, Skilltrees, Charger, Pläne (aus den Spieldaten erzeugt) |
+| [Story](docs/story.md) | Handlung, Figuren, Akte |
+| [Technik und Stil](docs/tech-and-style.md) | Aufbau, Grafikregeln, Ton |
+| [Glossar](docs/glossar.md) | Begriffe |
+| [Entscheidungen](docs/entscheidungen.md) | Was wann warum entschieden wurde |
+| [Messungen](docs/messungen.md) | Schwierigkeit, Balance, Leistung |
+| [Ideen](docs/ideen.md) | Parkplatz |
+| [Archiv](docs/archiv/) | Dokumente der Web-Fassung |
+
+## Entwickeln
+
+Gebraucht wird nur [Godot 4.8](https://godotengine.org/download) (Standard, nicht .NET), als `godot` im Pfad.
+
+```bash
+tools/check.sh --import      # alle Skripte prüfen, wenige Sekunden
+bash tests/run.sh            # alle Tests, etwa 20 Sekunden
+godot --path .               # Spiel starten
+```
+
+### Messen
+
+```bash
+bash tools/fights.sh 10            # jeder Kampf aus Akt 1: klug, halb, stur gespielt
+bash tools/matrix.sh forms 3       # Aufstellungen gegeneinander, 3 Kämpfe je Paarung
+bash tools/matrix.sh tactics 3     # Taktiken gegeneinander
+bash tools/balance.sh arcs         # ARCs im Vergleich (auch: chargers, branches, quirks, length)
+bash tools/teams.sh 60             # zufällige Teams gegen die Rivalen
+godot --headless --path . --fixed-fps 60 -s tools/bot.gd -- normal 1   # spielt ganz Akt 1 von selbst
+```
+
+### Erzeugen
+
+```bash
+godot --headless --path . -s tools/handbook.gd                          # docs/arcs.md aus den Spieldaten
+godot --path . --rendering-driver opengl3 -s tools/portraits.gd         # Porträts nach einer Modelländerung
+python3 tools/ton.py                                                    # alle Geräusche (braucht numpy, scipy, ffmpeg)
+```
+
+### Web-Fassung bauen
+
+```bash
+bash tools/build_web.sh      # Ergebnis in build/web; lädt Godot selbst, wenn es fehlt
+```
+
+Vercel führt genau dieses Skript bei jedem Push aus.
+
+### Android-App bauen
+
+Einmalig: in Godot unter *Editor → Exportvorlagen verwalten* die Vorlagen laden, Android-SDK und Java 17 einrichten ([Anleitung](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html)). Dann:
+
+```bash
+export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/pfad/zum/schluessel.keystore
+export GODOT_ANDROID_KEYSTORE_RELEASE_USER=name
+export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=passwort
+godot --headless --path . --export-release Android build/xarc.apk
+```
+
+**Zum Schlüssel:** Android nimmt ein Update nur an, wenn es mit demselben Schlüssel signiert ist. Die bisher verschickten Test-Apps haben einen Wegwerf-Schlüssel. Kommt eine neue Test-App mit anderem Schlüssel, muss man die alte vorher deinstallieren, dabei geht der Spielstand verloren. Für den Play Store braucht es einen eigenen Schlüssel, den man sicher aufbewahrt. **Schlüssel und Passwörter gehören nicht ins Repository.**
+
+## Die alte Web-Fassung
+
+Das frühere Spiel (TypeScript, Three.js) steckt vollständig in der Git-Geschichte, letzter Stand ist Commit `b594fae`:
+
+```bash
+git worktree add ../xarc-web b594fae && cd ../xarc-web && npm install && npm run dev
+```
+
+## Schriften
+
+Chakra Petch und Atkinson Hyperlegible, beide unter der SIL Open Font License. Lizenztexte liegen in `assets/fonts/`.

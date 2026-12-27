@@ -1,5 +1,7 @@
 # Tutorial: Frachter – Skript-Gerüst
 
+> **Stand 27.12.2026 (Godot):** Der Ablauf ist umgesetzt, die Handlung unverändert. Anders ist: Der Monarc läuft zu Fuß statt mit dem Kiel zu fliegen, Schiffs-Check und Naniten entfallen, die Texte sind zum Testen deutsch. Im Spiel: `src/meta/story.gd` (Texte) und `src/world/zone_data.gd` (Karte). Dateinamen in diesem Dokument gehören zur Web-Fassung.
+
 > Stand: 15.12.2026 · Grundlage: story.md, Akt 1, Schritt 1 (Ablauf vom Nutzer, 15.12.2026).
 > Markierungen wie im Game Design Doc. Was nicht im Ablauf des Nutzers stand, war Vorschlag Claude; **alle Vorschläge und F1–F10 vom Nutzer angenommen (15.12.2026: „Passt alles so“)**.
 > Spieltexte sind englisch (Arbeitsfassung); die deutsche Zeile daneben sagt, was gemeint ist. Das endgültige Skript kommt später in Ink (story.md 7a).

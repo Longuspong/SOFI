@@ -1,7 +1,30 @@
 # Ideen-Parkplatz
 
-> Neue Ideen bis zum Vertical Slice landen hier, nicht im Game Design Doc (Entscheidung 6.12.2026, C3).
-> Nach dem Slice wird gemeinsam entschieden, was davon in die Spezifikation kommt.
+> Neue Ideen landen hier, nicht im Game Design Doc. **Prüffrage:** *Macht sie das Fangen, das Formen oder den Plan besser?*
+
+## Stand 27.12.2026: was aus diesem Parkplatz schon im Spiel ist
+
+| Idee von hier | Jetzt |
+|---|---|
+| Aufstellung wichtiger machen | im Spiel: vier Aufstellungen mit Ziel |
+| Skilltree statt Waffenvarianten, Keynode mit Energiekern | im Spiel, ab Akt 1, kostenlos umlernbar (statt fünf Stufen mit Chips) |
+| Kapsel-Fang, Drohnen als Begleiter | im Spiel, höchstens zwei Drohnen je Rudel |
+| Animalischere, abstraktere Modelle | im Spiel |
+| KI „natürlich“ | im Spiel als Grundverhalten, darüber liegen die Taktiken |
+| Reparatur-Naniten, Ausdauer über 20 bis 30 Kämpfe | entfällt (design-diagnose, Punkt 8) |
+| Schiff-Aufrüstung je Akt | offen, der Kiel ist im Moment Schnellreise |
+
+## Für später vorgemerkt (Claude, 27.12.2026)
+
+- **Weitere Elemente** aus der alten Doku: **Frost** (verlangsamt), **Virus** (Gift, springt über), **Flooded** (schwächt Waffen). Passen zu Ferronova und Iskaria in Akt 3.
+- **Alphas fangen:** Ein Alpha hat zwei Eigenarten. Selten, gut sichtbar, ein Grund für Akt 4.
+- **Tiefe Wälder:** gewürfelte Zusatzgegend neben der festen Welt, für alle, die nach Akt 1 weiter ausprobieren wollen (Frage D6).
+- **Pläne speichern:** zwei bis drei eigene Kombinationen aus Team, Aufstellung und Taktik auf Knopfdruck.
+- **Spielstand sichern** als Datei, wie in der Web-Fassung.
+
+---
+
+# Ältere Einträge (Web-Fassung, bis 17.12.2026)
 
 - Aufstellung wichtiger machen über Mobilitätsfähigkeiten, Passiven und Waffenmerkmale (game-design 11, Punkt 17; nach dem Slice)
 - Twist „der Spieler ist ein Original-ARC aus der Zeit vor allen Anpassungen (Urbauplan)“; verworfen 7.12.2026, evtl. später wieder aufgreifen

@@ -293,7 +293,9 @@ static func node(arc_id: String, id: String) -> Array:
 static func node_text(arc_id: String, id: String) -> String:
 	var out: Array[String] = []
 	for op in node(arc_id, id)[1]:
-		out.append(op_text(arc_id, op))
+		var t := op_text(arc_id, op)
+		if t != "":
+			out.append(t)
 	return " ".join(out)
 
 
@@ -349,7 +351,7 @@ static func op_text(arc_id: String, op: Array) -> String:
 		"add":
 			if op[1].ends_with("_ms"):
 				return "+%s %s." % [_sec(op[2]), PATH_TEXT.get(op[1], op[1])]
-			return "+%d %s." % [op[2], PATH_TEXT.get(op[1], op[1])]
+			return "%s%d %s." % ["+" if op[2] >= 0 else "−", absi(op[2]), PATH_TEXT.get(op[1], op[1])]
 		"set":
 			match op[1]:
 				"arc_passive.every": return "Jede zweite Fähigkeit wirkt doppelt statt jeder dritten."

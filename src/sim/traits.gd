@@ -20,8 +20,9 @@ static func stage(members: int) -> int:
 
 
 ## members: Liste von {def, faction}. Liefert {fraktion: {members, effective, stage, adapter}}.
-## Adapter: Jeder F10-ARC zählt halb für den stärksten anderen Verbund mit.
-static func side_traits(members: Array) -> Dictionary:
+## with_adapter: alte Regel der Web-Fassung, jeder F10-ARC zählt halb für den stärksten anderen Verbund mit.
+## Im Spiel aus (PlanData.RULES): Ein ARC gehört zu genau einer Fraktion.
+static func side_traits(members: Array, with_adapter := false) -> Dictionary:
 	var sets := {}
 	for m in members:
 		if m.def.drone != &"":
@@ -41,7 +42,7 @@ static func side_traits(members: Array) -> Dictionary:
 			strongest = f
 	var out := {}
 	for f in names:
-		var adapter := f10 / 2 if f == strongest else 0
+		var adapter := f10 / 2 if with_adapter and f == strongest else 0
 		var effective: int = sets[f].size() + adapter
 		out[f] = {members = sets[f].size(), effective = effective, stage = stage(effective), adapter = adapter}
 	return out

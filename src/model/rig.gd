@@ -165,6 +165,12 @@ func set_tint(color: Color, amount: float) -> void:
 	_body.set_shader_parameter("tint", Color(color.r, color.g, color.b, amount))
 
 
+## Charger eingesetzt: Alle Lichter außer den Augen leuchten in der Farbe des Elements. "" = eigene Farben.
+func set_charger(el: StringName) -> void:
+	var c := ElementData.color(el).lightened(0.18) if el != &"" else Color.WHITE
+	_body.set_shader_parameter("charger", Color(c.r, c.g, c.b, 0.0 if el == &"" else 1.0))
+
+
 func set_outline(color: Color, width := 1.7) -> void:
 	if _outline:
 		_outline.set_shader_parameter("color", color)

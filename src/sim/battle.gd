@@ -205,7 +205,7 @@ var _gspeed: int
 # ---------- Aufbau ----------
 
 ## setup: {seed, wild, arena, ai, damage_pm, overheat_ms, meltdown, meltdown_start_ms, time_limit_ms, wave_break_ms,
-##  traits: [bool, bool], plans: [{formation, tactic}, …], matchups, capsules, inputs, sides: [[…], […]]}
+##  traits: [bool, bool], adapter, plans: [{formation, tactic}, …], matchups, capsules, inputs, sides: [[…], […]]}
 ## Einheit: {def, x, y, faction, wear_pm, hp_pm, wave, slot_role, level, tag, weapon: "alt" (nur Tests)}
 static func create(setup: Dictionary) -> Battle:
 	var b := Battle.new()
@@ -239,7 +239,7 @@ func _setup(s: Dictionary) -> void:
 		var members: Array = []
 		for p in list:
 			members.append({def = p.def, faction = p.get("faction", p.def.faction)})
-		traits[side] = Traits.side_traits(members) if with_traits[side] else {}
+		traits[side] = Traits.side_traits(members, s.get("adapter", true)) if with_traits[side] else {}
 		var series: int = Traits.SERIES_BONUS_PM[Traits.stage_of(traits[side], &"factory10")]
 		for p in list:
 			_add_unit(p, side, series)

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Profilbilder aus den Modellen: assets/portraits/<id>.png (durchsichtiger Grund).
 ## godot --path . --rendering-driver opengl3 -s tools/portraits.gd -- [Übersicht.png]
-## Nach jeder Änderung an einem Modell neu ausführen (tests/test_models.gd prüft, dass jedes Bild da ist).
+## Nach jeder Änderung an einem Modell neu ausführen (tests/test_assets.gd prüft, dass jedes Bild da ist).
 
 const SIZE := 192
 

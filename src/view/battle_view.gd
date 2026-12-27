@@ -183,6 +183,10 @@ func preview(teams: Array, formations: Array) -> void:
 			if a == null:
 				a = _spawn(p.def, side, at + Vector2(0, 2.5 if side == 0 else -2.5))
 				fx.puff(a.ground() + Vector3(0, 0.3, 0), Color.WHITE, 4, 0.25)
+			else:
+				# Aus der Werkstatt zurück: derselbe ARC, aber vielleicht mit anderem Charger oder Skilltree
+				a.def = p.def
+				a.rig.set_charger(StringName(p.def.get("charger", "")))
 			a.goal = at
 			keep.append(a)
 			if side == 0 and show_slots:
@@ -206,6 +210,7 @@ func _spawn(def: Dictionary, side: int, at: Vector2) -> Actor:
 	a.scale = BASE_SCALE * (1.0 if def.drone == &"" else 1.15)
 	var model := ModelLibrary.unit(StringName(def.id))
 	a.rig = Rig.create(model, Kit.FIGHT, 1.5)
+	a.rig.set_charger(StringName(def.get("charger", "")))
 	a.yaw = PI if side == 0 else 0.0
 	a.aim_yaw = a.yaw
 	add_child(a.rig)

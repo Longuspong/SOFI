@@ -129,6 +129,7 @@ func set_party() -> void:
 		var w := Walker.create(ModelLibrary.arc(StringName(a.arc)), Kit.NEAR, zone.map, _behind((i + 1) * GAP), hero.yaw, 0.92, 1.35)
 		w.ghost = true
 		w.id = "u%d" % a.uid
+		w.rig.set_charger(StringName(a.charger))
 		add_child(w.rig)
 		party.append(w)
 		i += 1
@@ -143,6 +144,7 @@ func _spawn_pack(p: Dictionary) -> void:
 		var at := zone.map.nearest_open(p.at + _slot(i, 0.0))
 		var w := Walker.create(ModelLibrary.unit(StringName(d.id)), Kit.NEAR if d.drone == &"" else Kit.FIGHT, zone.map, at, randf() * TAU, 0.98 if d.drone == &"" else 0.92, 1.35)
 		w.top_speed = 1.4
+		w.rig.set_charger(StringName(d.get("charger", "")))
 		add_child(w.rig)
 		list.append(w)
 	packs.append({data = p, list = list, mode = "idle", t = randf() * 3.0, calm = 0.0, goal = p.at, look = 0.0, level = p.foes.map(func(f: Dictionary) -> int: return f.level).max()})

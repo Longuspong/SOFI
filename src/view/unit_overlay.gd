@@ -117,6 +117,10 @@ func _bar(a: Actor) -> void:
 		var c := clampf(view.battle.pulse_fraction_pm(u) / 1000.0, 0.0, 1.0)
 		draw_rect(Rect2(x - 2, y + h + 1, w + 4, 5), ink)
 		draw_rect(Rect2(x, y + h + 2, w * c, 3), Color("ffd23a") if c >= 1.0 else Color("a48df0"))
+		# Charger: das Element am rechten Ende der Leiste, bei Freund und Feind
+		var el := StringName(a.def.get("charger", ""))
+		if el != &"":
+			UI.charger(self, el, Vector2(x + w + 9, y + h * 0.5 + 1), 11.0)
 		# Fangbar: Kapselzeichen
 		if a.side == 1 and view.battle.capsules > 0 and view.battle.catchable(u):
 			var pulse := 1.0 + 0.12 * sin(now * 0.01)

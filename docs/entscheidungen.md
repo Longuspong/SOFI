@@ -879,3 +879,61 @@ Rückfrage: gemeint ist die **laufende** Angriffs- bzw. Bewegungsanimation (nich
 |---|---|
 | **Arena 13** (Sechseck) für alle Rudelkämpfe, bisher 16 (Grund damals: Hysterio-Strahl Länge 16) | `PACK_ARENA_SIZE` = 13 000 (`src/meta/pack-fight.ts`); damit auch Schiffskampf und Frachter-Tutorial. Wellenkampf: Kreis 13 (`WAVE_ARENA_SIZE`, Auslegung Claude: „alle Rudelkämpfe“). Folge: Das Wrack der Absturzstelle liegt nicht mehr in der Wellen-Arena, sie hat dort keine Gelände-Hindernisse mehr |
 | **Kamera bleibt im Abstand der Aufstellung**, kein Zoom, nur leichter Schwenk nach links/rechts | `follow` in `src/render/arena-view.ts`: Abstand und Höhe aus dem frontalen Aufstellungsbereich (auch beim freien Setzen), im Kampf seitlicher Schwenk auf die Mitte der lebenden Einheiten, höchstens bis 0,4 Felder über den Arenarand (`CAM_PAN_EDGE`, PH); während der Aufstellung kein Schwenk |
+
+## 27.12.2026 – Umbau auf Godot, Optik, neues Spieldesign
+
+**Auftrag des Nutzers (27.12.2026), drei Teile:** 1. komplett auf Godot umbauen, 2. die Optik glattziehen, 3. die Fehler im Spieldesign korrigieren und erklären.
+
+### Vom Nutzer entschieden
+
+| Punkt | Entscheidung | Bisher |
+|---|---|---|
+| Technik | **Godot**, vollständig. „Die Web-Variante reicht einfach nicht für ein richtiges Spiel aus.“ | TypeScript, Three.js, PWA |
+| Grundgefühl | **Autobattler verschmilzt mit Monster-Fänger**: wilde ARCs fangen, Teams bauen, ARCs stark individualisieren | zu nah an Botworld Adventure (Einschätzung des Nutzers) |
+| Charger | verändert die **Elementbelastung** | geplant ab Akt 3 |
+| Skilltree | verändert den **Charakter** (Beispiel: Feuer-Kingx mit Schaden ↔ Kingx mit Sustain und Schwächen, Chaos-Charger) | geplant ab Akt 2 |
+| Kampfgrößen | wilde ARCs: **3 eigene**, andere Protagonisten: **5 gegen 5** | 3 gegen Rudel, 5 gegen 5 im Schiffskampf |
+| Plan | **Aufstellungen mit einem Ziel** und **verschiedene Taktiken** | freies Setzen |
+| Spielwert | Taktiken ausprobieren, Welt und Geschichte entdecken, ARCs verbessern | – |
+| Optik | Was **groß** gezeigt wird, ist **detailliert**. Was **klein** gezeigt wird, bleibt **eindeutig erkennbar**. Gilt für ARCs, Schiffe, Fähigkeiten, Umgebung | ein Modell, für klein nur ausgedünnt |
+
+### Vorschläge von Claude, so umgesetzt [ENTWURF]
+
+Begründung je Punkt: `design-diagnose.md`. Alle neuen Zahlen sind PH.
+
+| Punkt | Umsetzung | Ersetzt |
+|---|---|---|
+| Drei Säulen **Fangen · Formen · Planen**, alle ab Akt 1; spätere Akte vertiefen sie | game-design 1, 10 | „jeder Akt schaltet genau eine Mechanik frei“ |
+| Vier Aufstellungen im Kreis: **Wall → Keil → Zange → Fächer → Wall** | `src/data/plan_data.gd` | freies Setzen, runde Arena |
+| Fünf Taktiken: **Instinkt, Fokus, Jagd, Leibwache, Salve**; im Kampf wechselbar | `plan_data.gd`, `battle.gd` | Zielregel je Typ (ist jetzt *Instinkt*) |
+| **Material zählt:** Holz brennt, Stahl leitet; Erde und Chaos wirken überall gleich | `src/data/element_data.gd` | Material nur Optik |
+| **Chaos** ist ein eigenes Element: reihum verwundbar, zersetzt, Reparatur gesperrt, Fähigkeit blockiert | `element_data.gd` | – (Idee „Chaos-Charger“: Nutzer) |
+| **Skilltree:** drei Wesenszüge mit je vier Knoten, der vierte ist ein Schlüsselknoten (ein Energiekern, nur einer aktiv), sonst kostenlos umlernbar | `src/data/skill_data.gd` | Upgrades 1–5 mit Chips |
+| Fang ist **sofort dein ARC**, mit Namen und **Eigenart**; mehrere vom selben Typ erlaubt; mehrere Kapseln je Kampf, solange welche da sind | `src/data/quirk_data.gd`, `src/meta/game.gd` | Bauplan, jeder ARC einmal, sieben Kämpfe Pause |
+| **Stufen 1–8** aus Erfahrung, +3 % je Stufe | `src/sim/build.gd` | – |
+| **Volle Reparatur** nach jedem Kampf, bei Niederlage kein Verlust, „Noch mal“ mit Tipp | `battle_screen.gd` | Verschleiß, Naniten |
+| **Feste, begehbare Welt** mit acht Gegenden; der Monarc läuft, drei ARCs folgen; der Kiel ist Schnellreise | `src/world/` | gewürfelte Inseln, Flug mit dem Schiff |
+| **Rivalen** Rusk, Nadir, Thessa (Namen PH) bringen einem ihre Taktik bei | `src/world/zone_data.gd`, `src/meta/story.gd` | Schiffskämpfe |
+| Höchstens zwei Drohnen je Rudel, später reine ARC-Rudel | `zone_data.gd` | 1 ARC + 2 bis 5 Drohnen |
+| Kleineres rechteckiges Feld, 25 % mehr Schaden für alle, **Überhitzung** ab 40 s | `PlanData.RULES` | Arena 13 rund, Kernschmelze |
+| Jeder ARC zählt genau für **eine** Fraktion | `src/sim/traits.gd` | fraktionsfreie Exemplare, Adapter ½ |
+| Funkbox: der Monarc in Darstellung **A · Ebenen**, vorläufig; die anderen mit Bild ihres Modells | `src/ui/comm_portrait.gd` | A oder B bleibt **[OFFEN]** (Nutzer) |
+| Texte zum Testen auf Deutsch, Ziel bleibt Englisch [FEST] | `src/meta/story.gd` | – |
+
+### Unverändert übernommen
+
+Alle 14 ARCs mit **Grundwerten, Passiven, Waffen und Fähigkeiten** des Nutzers, die Kampfregeln (Schritt für Schritt gegen die alte Simulation geprüft), Fraktionen und Materialien, die Regeln der Leitungs-Rätsel, Figuren und Geschichte, Teamfarben, Designsystem, Porträt-Regeln, „Musik entsteht in einer eigenen Sitzung mit BeepBox“.
+
+### Was mit dem alten Stand passiert ist
+
+- **Web-Code entfernt**, vollständig in Git: letzter Stand ist Commit `b594fae`. Zurückholen: `git checkout b594fae -- src index.html package.json …`
+- **Docs der Web-Fassung** (game-design, tech-and-style, glossar, messungen, story) liegen in `docs/archiv/`, inhaltlich unverändert.
+- **Alte Spielstände** passen nicht zur neuen Fassung.
+
+### Beobachtungen zu den Werten des Nutzers (nicht geändert)
+
+In sonst gleichen Teams gewinnt **Kaliber** 81 %, **Flare** 23 %, **Tendril** 38 %, Rotor 43 %, Zenith 45 %, alle anderen 48 bis 54 % (`messungen.md`).
+
+### Offene Fragen an den Nutzer
+
+D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingriffe im Kampf · Chaos-Schwächen · Kosten des Schlüsselknotens · gewürfelte Areale · Namen der Rivalen.

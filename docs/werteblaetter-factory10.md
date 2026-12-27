@@ -1,5 +1,7 @@
 # Werteblätter Factory 10 (MVP)
 
+> **Stand 27.12.2026 (Godot):** Die Grundwerte gelten unverändert, sie stehen jetzt in `src/data/arc_data.gd`. Eine Übersicht mit Skilltrees erzeugt das Spiel selbst: [`arcs.md`](arcs.md).
+
 > **Battleframes [VERWORFEN, 10.12.2026]:** Jeder ARC hat eigene Grundwerte (Tabelle unten). Die Battleframe-Tabellen weiter unten sind **alter Stand und gelten nicht mehr**. Material = Material der Fraktion.
 
 ## Grundwerte je ARC [FEST, 11.12.2026, Nutzer; Feinwerte im Excel]

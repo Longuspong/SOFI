@@ -285,6 +285,17 @@ static func chip(text: String, bg := SUNK, ink := INK, glyph := &"", size := 14)
 	return p
 
 
+## Zeichen für einen eingesetzten Charger: Sechseck in der Farbe des Elements. Überall gleich,
+## damit man es nie mit einer Schwächung verwechselt (runde dunkle Zeichen).
+static func charger(ci: CanvasItem, el: StringName, p: Vector2, r: float) -> void:
+	for k in 2:
+		var pts := PackedVector2Array()
+		for i in 6:
+			pts.append(p + Vector2.from_angle(PI / 6.0 + i * PI / 3.0) * (r if k == 0 else r - 2.0))
+		ci.draw_colored_polygon(pts, INK if k == 0 else ElementData.color(el).lightened(0.12))
+	Glyph.paint(ci, el, p, r * 1.36, INK, Color(1, 1, 1, 0.85))
+
+
 ## Fläche zeichnen, aber Splitter auslassen, die beim Zuschneiden entstehen (Godot meldet sie sonst als Fehler)
 static func poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
 	if pts.size() >= 3 and not Geometry2D.triangulate_polygon(pts).is_empty():

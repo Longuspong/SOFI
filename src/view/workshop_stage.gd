@@ -107,6 +107,7 @@ func show_arcs(list: Array, solo: bool) -> void:
 			continue
 		var model := ModelLibrary.arc(StringName(a.arc))
 		var r := Rig.create(model, Kit.NEAR, 1.2)
+		r.set_charger(StringName(a.get("charger", "")))
 		var k := 1.0
 		var at := Vector3(0, 0.266, 0)
 		if solo:
@@ -137,6 +138,8 @@ func set_element(el: StringName, burst := true) -> void:
 	_el = el
 	var col := ElementData.color(el).lightened(0.15) if el != &"" else Color("7fe6ff")
 	(_ring.material_override as ShaderMaterial).set_shader_parameter("color", col)
+	if not rigs.is_empty():
+		rigs[0].set_charger(el)
 	if burst and el != &"" and not rigs.is_empty():
 		var p := rigs[0].position + Vector3(0, 0.7, 0)
 		fx.sparks(p, col, 26, 3.6, 0.10)

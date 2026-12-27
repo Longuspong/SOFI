@@ -25,7 +25,7 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 | 7 | Zwei Spielfiguren gleichzeitig | Bin ich ein Schiff oder ein Trainer? | Du läufst als Monarc durch den Wald, deine ARCs neben dir |
 | 8 | Ausprobieren wurde bestraft | Man nimmt immer dasselbe sichere Team | Nach jedem Kampf volle Reparatur, sofort noch einmal |
 | 9 | Drohnen stehlen dem ARC die Bühne | Man kämpft gegen Kleinkram | Der wilde ARC ist der Star, höchstens zwei Drohnen |
-| 10 | Kämpfe zu lang und zu still | Eine Minute Standbild | 25 bis 45 Sekunden, Bewegung durch die Aufstellung |
+| 10 | Kämpfe zu lang und zu still | Eine Minute Standbild | meist 15 bis 45 Sekunden, Bewegung durch die Aufstellung |
 | 11 | Doppelte Bedeutungen | „Molok, aber Solaris, zählt halb“ | Eine Sache, eine Bedeutung |
 | 12 | Zahlen vor Spaß | Tabellen für etwas, das noch keiner gern gespielt hat | Erst die Schleife, dann der Feinschliff |
 
@@ -57,7 +57,7 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 
 **Entschieden war:** drei Arten, eine Fähigkeit zu laden, Leben und Schild, Rüstung, Shieldgate, Overshield, Schadensreduktion, sechs Elemente mit versteckter Aufladung, rund zehn Zustände, fünf Arten zu stapeln. Alles sauber durchdacht. Allein das Glossar hat fast 200 Zeilen.
 
-**Warum das wehtut:** Tiefe entsteht nicht dadurch, dass viel passiert. Sie entsteht, wenn der Spieler etwas *entscheidet*, die Folge *sieht* und beim nächsten Mal *anders* entscheidet. Dein Spieler entschied zwei Dinge: welche drei ARCs und wo sie stehen. Danach arbeiteten vierzig Regeln für ihn, unsichtbar. Hat er gewonnen, wusste er nicht warum. Hat er verloren, auch nicht. Dann bleibt nur: stärkere ARCs nehmen.
+**Warum das wehtut:** Tiefe entsteht nicht dadurch, dass viel passiert. Sie entsteht, wenn der Spieler etwas *entscheidet*, die Folge *sieht* und beim nächsten Mal *anders* entscheidet. Dein Spieler entschied zwei Dinge: welche drei ARCs und wo sie stehen. Danach arbeiteten vierzig Regeln für ihn, unsichtbar. Nach einem Sieg wusste er nicht warum. Nach einer Niederlage auch nicht. Dann bleibt nur: stärkere ARCs nehmen.
 
 **Merksatz:** *Eine Regel, die der Spieler nicht bemerkt, ist Arbeit für dich und nichts für ihn.*
 
@@ -70,8 +70,8 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 **Warum das wehtut:** Freies Setzen klingt nach mehr Freiheit, gibt aber weniger Bedeutung. Ohne feste Seiten gibt es kein vorn und hinten. Dann schützt niemand niemanden, und eine Position ist so gut wie die andere. Freiheit ohne Folgen ist keine Entscheidung. Und dein Wunsch „Teamaufstellungen, die bestimmte Ziele verfolgen, und verschiedene Taktiken“ kam im Spiel schlicht nicht vor.
 
 **Jetzt:** Jedes Team hat einen Plan aus zwei Teilen.
-- **Aufstellung** (Ziel): *Wall* hält aus, *Keil* bricht durch, *Zange* umgeht, *Fächer* hält Abstand. Sie kontern sich im Kreis: Wall schlägt Keil, Keil schlägt Zange, Zange schlägt Fächer, Fächer schlägt Wall. Gemessen mit gleichen Teams bringt der Vorteil etwa 60 bis 70 % Siege: spürbar, aber schlagbar.
-- **Taktik** (wen, wann): *Instinkt, Fokus, Jagd, Leibwache, Salve*. Einmal im Kampf umschalten geht auch.
+- **Aufstellung** (Ziel): *Wall* hält aus, *Keil* bricht durch, *Zange* umgeht, *Fächer* hält Abstand. Sie kontern sich im Kreis: Wall schlägt Keil, Keil schlägt Zange, Zange schlägt Fächer, Fächer schlägt Wall. Gemessen in sonst ausgeglichenen Kämpfen gewinnt der richtige Konter 62 bis 89 %, die falsche Aufstellung oft nur 17 bis 40 %: deutlich spürbar, aber kein Selbstläufer.
+- **Taktik** (wen, wann): *Instinkt, Fokus, Jagd, Leibwache, Salve*. Im Kampf umschalten geht auch (danach 8 s Pause).
 - Du siehst den Plan des Gegners vorher. „Der spielt Zange? Dann nehme ich den Keil“ ist genau der Moment, den du dir wünschst.
 
 ### 5. Die Schadensart war fast egal
@@ -120,7 +120,7 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 
 **Warum das wehtut:** Beim Autobattler ist der Kampf die Auflösung einer Wette. Wartet man zu lange auf die Auflösung, vergisst man die Wette.
 
-**Jetzt:** kleineres Feld, 25 % mehr Schaden, Bewegung durch die Aufstellung (die Zange läuft wirklich außen herum). Im Schnitt knapp 40 s. Ab 40 s greift *Überhitzung*: Der Schaden steigt für alle, damit jeder Kampf ein Ende findet.
+**Jetzt:** kleineres Feld, 25 % mehr Schaden, Bewegung durch die Aufstellung (die Zange läuft wirklich außen herum). Mit einem guten Plan dauern die meisten Kämpfe 15 bis 45 s. Ab 40 s greift *Überhitzung*: Der Schaden steigt für alle, damit jeder Kampf ein Ende findet.
 
 ### 11. Doppelte Bedeutungen
 
@@ -128,7 +128,7 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 
 **Warum das wehtut:** Der Spieler lernt: Gelb-schwarzer Stahl ist Factory 10. Dann kommt ein grüner Molok, der als Solaris zählt. Jede Ausnahme kostet Vertrauen in alles, was man gelernt hat.
 
-**Jetzt:** Ein Molok ist aus Stahl und gehört zu Factory 10, immer. Der Verbund-Bonus bleibt, aber ohne halbe Mitglieder in der Anzeige. Fraktionsfreie Varianten sind im Code noch möglich, kommen im Spiel aber erst einmal nicht vor.
+**Jetzt:** Ein Molok ist aus Stahl und gehört zu Factory 10, immer. Der Verbund-Bonus bleibt, und jeder ARC zählt genau einmal, für seine eigene Fraktion. Fraktionsfreie Varianten sind im Code noch möglich, kommen im Spiel aber erst einmal nicht vor.
 
 ### 12. Die Reihenfolge war verkehrt herum
 

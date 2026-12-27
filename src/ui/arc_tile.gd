@@ -129,8 +129,7 @@ func _paint() -> void:
 		draw_string(f, Vector2(tag.position.x + 4.5, tag.end.y - 4.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 	if charger != &"":
 		var p := Vector2(r.end.x - size.x * 0.15, r.end.y - size.x * 0.15) if hp < 0.0 else Vector2(r.end.x - size.x * 0.13, r.position.y + size.x * 0.13)
-		draw_circle(p, size.x * 0.15, UI.INK, true, -1, true)
-		Glyph.paint(self, charger, p, size.x * 0.21, ElementData.color(charger).lightened(0.25), Color(1, 1, 1, 0.8))
+		UI.charger(self, charger, p, maxf(11.0, size.x * 0.17))
 	if points > 0 and hp < 0.0:
 		var p := r.position + Vector2(size.x * 0.88, size.x * 0.13)
 		draw_circle(p, size.x * 0.13, UI.INK, true, -1, true)

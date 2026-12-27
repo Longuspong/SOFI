@@ -1,5 +1,7 @@
 # Funkbox-Porträts mit KI erstellen – Regeln für die Prompts
 
+> **Stand 27.12.2026 (Godot):** Regeln gelten weiter. Bild ins Spiel bringen: Datei nach `assets/comm/`, Umriss der Kinnplatte in `src/ui/comm_portrait.gd` (`JAW`). Der monARC ist so eingebaut (Darstellung A · Ebenen, vorläufig). Es fehlen noch Bilder für Oren, Nila, Tavi, Rahrion, Thessa, Rusk und Nadir.
+
 > Stand 17.12.2026 · gilt für alle Porträts in der Funkbox (Ink-Textblock), zuerst für den **monARC**.
 > Entscheidung und Begründung: `docs/entscheidungen.md` (17.12.2026). Prototyp: `docs/prototypen/funkbox-portraet/`.
 

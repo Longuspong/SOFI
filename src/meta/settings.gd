@@ -3,7 +3,7 @@ extends RefCounted
 ## Einstellungen, für alle Spielstände gemeinsam (user://einstellungen.json).
 
 const PATH := "user://einstellungen.json"
-static var v := {sound = 0.8, music = 0.5, smooth = true, shake = true}
+static var v := {sound = 0.8, music = 0.5, smooth = true, shake = true, fps = false}
 static var _loaded := false
 
 
@@ -23,6 +23,7 @@ static func apply(view: Viewport) -> void:
 	read()
 	view.msaa_3d = Viewport.MSAA_2X if v.smooth else Viewport.MSAA_DISABLED
 	Sound.volumes(v.sound, v.music)
+	FpsMeter.toggle(v.fps, view.get_tree())
 
 
 static func save() -> void:
@@ -62,7 +63,7 @@ static func open(parent: Control) -> Modal:
 		fill.call()
 		r.add_child(g)
 		m.body.add_child(r)
-	for e: Array in [["smooth", "Kanten glätten", "Aus = schneller auf älteren Handys"], ["shake", "Bild wackelt bei Treffern", ""]]:
+	for e: Array in [["smooth", "Kanten glätten", "Aus = schneller auf älteren Handys"], ["shake", "Bild wackelt bei Treffern", ""], ["fps", "Bildrate anzeigen", "Zum Testen, klein am unteren Rand"]]:
 		var r := UI.row(10)
 		var c := UI.col(-2)
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
