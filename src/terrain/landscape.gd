@@ -20,11 +20,11 @@ var pre_shadow_mat := ShaderMaterial.new()
 var _batches := {}
 
 
-static func create(m: TerrainMap) -> Landscape:
+static func create(m: TerrainMap, pad := 0) -> Landscape:
 	var l := Landscape.new()
 	l.map = m
 	l._materials()
-	l._ground()
+	l._ground(pad)
 	return l
 
 
@@ -44,6 +44,7 @@ func _materials() -> void:
 	for mat: ShaderMaterial in [tall_mat, low_mat, near_mat]:
 		mat.shader = PROP
 		mat.set_shader_parameter("charge", 1.0)
+		mat.set_shader_parameter("c_sky", Vector3(sky.r, sky.g, sky.b))
 	tall_mat.set_shader_parameter("sway", 1.0)
 	low_mat.set_shader_parameter("sway", 1.0)
 	near_mat.set_shader_parameter("detail", 1.0)
@@ -54,13 +55,14 @@ func _materials() -> void:
 	pre_shadow_mat.set_shader_parameter("pre", 1.0)
 
 
-func _ground() -> void:
-	var parts := TerrainMesh.ground(map)
-	_add_mesh(parts.ground, ground_mat)
+func _ground(pad: int) -> void:
+	var parts := TerrainMesh.ground(map.padded(pad) if pad > 0 else map)
+	var off := Vector3(-pad, 0, -pad)
+	_add_mesh(parts.ground, ground_mat).position = off
 	if parts.has("shadow"):
-		_add_mesh(parts.shadow, pre_shadow_mat)
+		_add_mesh(parts.shadow, pre_shadow_mat).position = off
 	if parts.has("water"):
-		_add_mesh(parts.water, water_mat)
+		_add_mesh(parts.water, water_mat).position = off
 	for s in map.stairs:
 		var mi := _add_mesh(TerrainMesh.stair_mesh(s, map.biome), low_mat)
 		var dir: Vector2 = s.dir
@@ -204,5 +206,5 @@ func set_focus(p: Vector3, radius := 1.5) -> void:
 
 
 func set_haze(from: float, to: float) -> void:
-	ground_mat.set_shader_parameter("haze", Vector2(from, to))
-	water_mat.set_shader_parameter("haze", Vector2(from, to))
+	for mat: ShaderMaterial in [ground_mat, water_mat, tall_mat, low_mat, near_mat]:
+		mat.set_shader_parameter("haze", Vector2(from, to))

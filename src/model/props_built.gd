@@ -372,5 +372,7 @@ static func build(k: Kit, name: StringName, v: int, r: RandomNumberGenerator) ->
 			k.pop()
 		&"kiel", &"schrottkutter", &"harpunier":
 			PropsShips.build(k, name, v)
+		&"podium", &"podium_wide", &"shop_floor", &"shop_wall", &"shop_shelf", &"shop_arm":
+			PropsShop.build(k, name, v)
 		_:
 			push_error("Unbekanntes Requisit: " + name)

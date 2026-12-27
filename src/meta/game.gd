@@ -39,10 +39,59 @@ static func fresh() -> Dictionary:
 	}
 
 
-static func start_new(n: int) -> void:
+## kind: "" = von vorn, "crash" = ohne Tutorial, "lab" = Testlabor mit allem
+static func start_new(n: int, kind := "") -> void:
 	slot = n
 	s = fresh()
+	match kind:
+		"crash": _skip_tutorial()
+		"lab": _open_everything()
 	save()
+
+
+## Stand nach dem Frachter: drei ARCs, zwei Taktiken, Bruchlandung
+static func _skip_tutorial() -> void:
+	s.name = "Monarc"
+	for id: String in ["kaliber", "kingx", "trombus"]:
+		add_arc(id, 2, "fair", "Frachter")
+		set_flag("picked_" + id)
+	for r: String in ["dps", "frontliner", "support"]:
+		set_flag("pick_" + r)
+		set_done("freighter", "station_" + r)
+	s.tactics = ["instinct", "focus"]
+	s.step = "radio"
+	s.zone = "crash"
+	s.home = "crash"
+	s.scrap = 20
+
+
+## Testlabor: alle ARCs, alle Pläne, volles Lager, freie Reise. Zum Ausprobieren, nicht zum Durchspielen.
+static func _open_everything() -> void:
+	_skip_tutorial()
+	s.name = "Testlabor"
+	s.arcs.clear()
+	s.team.clear()
+	s.squad.clear()
+	var quirks := QuirkData.ids()
+	for id: String in ArcData.ids():
+		add_arc(id, Build.MAX_LEVEL, quirks[s.arcs.size() % quirks.size()], "Testlabor")
+	s.formations = PlanData.FORMATIONS.map(func(f: StringName) -> String: return String(f))
+	s.tactics = PlanData.TACTICS.map(func(f: StringName) -> String: return String(f))
+	for el: StringName in ElementData.KEYS:
+		add_charger(String(el), 5)
+	s.scrap = 999
+	s.cores = 14
+	s.capsules = CAPSULES_MAX
+	s.step = "free"
+	s.zone = "outpost"
+	s.home = "outpost"
+	s.rivals = {"rusk": 1, "nadir": 1, "thessa": 1}
+	set_flag("kiel_ready")
+	for z: String in ["crash", "outpost", "forest", "field", "sun", "ruins", "cave"]:
+		zone(z).seen = true
+		s.beacons.append(z)
+	for e: Array in [["outpost", "north"], ["field", "pass"], ["ruins", "north"], ["forest", "shortcut"]]:
+		set_done(e[0], e[1])
 
 
 static func save() -> void:

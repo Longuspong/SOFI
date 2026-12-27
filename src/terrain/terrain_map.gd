@@ -44,6 +44,27 @@ func at(i: int, j: int) -> int:
 	return j * (w + 1) + i
 
 
+## Dieselbe Karte mit p Feldern Rand rundum (der Rand läuft einfach weiter). Nur fürs Bild.
+func padded(p: int) -> TerrainMap:
+	var m := TerrainMap.new()
+	m.w = w + p * 2
+	m.h = h + p * 2
+	m.biome = biome
+	var n := (m.w + 1) * (m.h + 1)
+	m.level.resize(n)
+	m.path.resize(n)
+	m.tint.resize(n)
+	for j in m.h + 1:
+		var sj := clampi(j - p, 0, h)
+		for i in m.w + 1:
+			var k := j * (m.w + 1) + i
+			var f := at(clampi(i - p, 0, w), sj)
+			m.level[k] = level[f]
+			m.path[k] = path[f]
+			m.tint[k] = tint[f]
+	return m
+
+
 # ---------------------------------------------------------------- Malen
 
 func _each(sdf: Callable, wobble: float, reach: Rect2, fn: Callable) -> void:

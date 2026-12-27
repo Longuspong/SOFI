@@ -16,8 +16,9 @@ var sp := 0.0
 var charge := 0.0
 var down := false
 var side := 0
-var caption := ""
 var points := 0
+## Noch nie gesehen: nur der Schatten
+var secret := false
 
 static var _tex := {}
 
@@ -100,7 +101,7 @@ func _paint() -> void:
 	if empty:
 		draw_colored_polygon(shape, Color(UI.SUNK, 0.8))
 		_ring(shape, UI.PLAYER if on else UI.LINE_STRONG, 3.5 if on else 2.0)
-		Glyph.paint(self, &"next" if false else &"support", size * 0.5, size.x * 0.32, UI.LINE_STRONG, UI.SUNK)
+		Glyph.paint(self, &"support", size * 0.5, size.x * 0.32, UI.LINE_STRONG, UI.SUNK)
 		return
 	draw_colored_polygon(shape, bg)
 	# schräger Streifen als Lichtkante
@@ -108,7 +109,9 @@ func _paint() -> void:
 	var tex := texture(portrait)
 	if tex:
 		var tint := Color.WHITE
-		if down:
+		if secret:
+			tint = Color(0.10, 0.13, 0.25, 0.80)
+		elif down:
 			tint = Color(0.45, 0.47, 0.55, 0.55)
 		elif disabled and side == 0 and hp < 0.0 and level > 0:
 			tint = Color(1, 1, 1, 0.5)

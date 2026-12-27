@@ -4,6 +4,7 @@ extends Control
 ##
 ## req: {kind wild|rival|tutorial, title, sub, biome, seed, count 3|5, foes: [{arc|drone, level, quirk, …}], plan: {formation, tactic},
 ##       can_catch, can_leave, tip, simple 0…3, who, reward: {scrap, cores, charger, formation, tactic}, xp_pm}
+## Wellen: Gegner mit wave = 1, 2 … stehen in Reserve und kommen erst, wenn die Welle davor besiegt ist.
 ## Ergebnis über finished: {outcome, caught: [uid], left: bool}
 
 signal finished(result: Dictionary)
@@ -135,11 +136,33 @@ func _own_entries() -> Array:
 	return out
 
 
-func _foe_entries() -> Array:
-	var f := StringName(foe_plan.formation)
+## Gegner einer Welle in der Reihenfolge ihrer Plätze
+func _foe_entries(wave := 0) -> Array:
+	var members: Array = []
+	for i in foe_defs.size():
+		if int(req.foes[i].get("wave", 0)) == wave:
+			members.append(i)
 	var out: Array = []
-	for i in PlanData.auto_assign(foe_defs, f, count):
-		out.append({def = foe_defs[i], level = req.foes[i].get("level", 1), tag = i, wear_pm = req.foes[i].get("wear", 0) if req.foes[i].has("arc") else 0} if i >= 0 else {})
+	for k in PlanData.auto_assign(members.map(func(i: int) -> Dictionary: return foe_defs[i]), StringName(foe_plan.formation), count):
+		if k < 0:
+			out.append({})
+			continue
+		var i: int = members[k]
+		out.append({def = foe_defs[i], level = req.foes[i].get("level", 1), tag = i, wave = wave, wear_pm = req.foes[i].get("wear", 0) if req.foes[i].has("arc") else 0})
+	return out
+
+
+func _waves() -> int:
+	var n := 1
+	for f: Dictionary in req.foes:
+		n = maxi(n, 1 + int(f.get("wave", 0)))
+	return n
+
+
+func _foe_placements() -> Array:
+	var out: Array = []
+	for w in _waves():
+		out.append_array(PlanData.placements(_foe_entries(w), StringName(foe_plan.formation), 1, view.arena, count))
 	return out
 
 
@@ -187,17 +210,13 @@ func _foe_card() -> Control:
 			p.add_child(UI.chip(PlanData.TACTIC[t].name, UI.ENEMY_SOFT, UI.ENEMY_INK, t, 15))
 		r.add_child(p)
 	c.add_child(r)
+	var waves := _waves()
+	if waves > 1:
+		c.add_child(_wave_rows(waves))
 	var r2 := UI.row(6)
-	for i in foe_defs.size():
-		var d: Dictionary = foe_defs[i]
-		var f: Dictionary = req.foes[i]
-		var tile := ArcTile.of_def(d, f.get("level", 1), 54.0)
-		tile.pressed.connect(func() -> void:
-			var info := {level = f.get("level", 1)}
-			if f.has("arc"):
-				info.quirk = f.get("quirk", "fair")
-			ArcInfo.show(self, d, info))
-		r2.add_child(tile)
+	if waves == 1:
+		for i in foe_defs.size():
+			r2.add_child(_foe_tile(i, 54.0))
 	r2.add_child(UI.spacer(true))
 	var facts := UI.col(4)
 	facts.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -207,9 +226,40 @@ func _foe_card() -> Control:
 			seen[d.faction] = true
 			var m: Dictionary = ElementData.MATERIAL.get(d.faction, {})
 			facts.add_child(UI.chip("%s: %s wirkt" % [m.name, ElementData.INFO[m.weak].name], UI.INK, Color.WHITE, m.weak, 14))
-	r2.add_child(facts)
-	c.add_child(r2)
+	if waves == 1:
+		r2.add_child(facts)
+		c.add_child(r2)
 	return card
+
+
+func _foe_tile(i: int, px: float) -> ArcTile:
+	var d: Dictionary = foe_defs[i]
+	var f: Dictionary = req.foes[i]
+	var tile := ArcTile.of_def(d, f.get("level", 1), px)
+	tile.pressed.connect(func() -> void:
+		var info := {level = f.get("level", 1)}
+		if f.has("arc"):
+			info.quirk = f.get("quirk", "fair")
+		ArcInfo.show(self, d, info))
+	return tile
+
+
+## Wellen nebeneinander: Nummer, darunter wer kommt
+func _wave_rows(waves: int) -> Control:
+	var g := UI.row(8)
+	for w in waves:
+		var box := UI.card("sunk")
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var c := UI.col(4)
+		c.add_child(UI.label("Welle %d" % (w + 1), 14, UI.MUTED, "bold"))
+		var tiles := UI.grid(3, 3)
+		for i in foe_defs.size():
+			if int(req.foes[i].get("wave", 0)) == w:
+				tiles.add_child(_foe_tile(i, 42.0))
+		c.add_child(tiles)
+		box.add_child(c)
+		g.add_child(box)
+	return g
 
 
 func _levels() -> String:
@@ -467,7 +517,7 @@ func _begin() -> void:
 		seed = int(req.get("seed", 1)) * 31 + _tries * 7, wild = catch_on, arena = view.arena, ai = &"natural",
 		capsules = Game.s.capsules if catch_on else 0, traits = [true, true],
 		plans = [{formation = formation, tactic = tactic}, {formation = StringName(foe_plan.formation), tactic = StringName(foe_plan.tactic)}],
-		sides = [PlanData.placements(_own_entries(), formation, 0, view.arena, count), PlanData.placements(_foe_entries(), StringName(foe_plan.formation), 1, view.arena, count)],
+		sides = [PlanData.placements(_own_entries(), formation, 0, view.arena, count), _foe_placements()],
 	}
 	setup.merge(PlanData.RULES)
 	battle = Battle.create(setup)

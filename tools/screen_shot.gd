@@ -1,9 +1,10 @@
 extends SceneTree
 ## Standbilder der Bildschirme (Entwicklung). -- <out.png> <Ablauf> [Zusatz …]
-## Abläufe: battle [3|5] [win|lose] …
+## Abläufe: battle [3|5] [win|lose] · land <ort@stelle> … · shop <seite> … · start · map · pages · world <ort@stelle> · puzzle <quad|hex> <stufe> <gegend>
+## Bildgröße über die Umgebung: SIZE=540x1170 SCALE=1
 
-const W := 540
-const H := 1170
+var W := 540
+var H := 1170
 var shots: Array[Image] = []
 
 
@@ -15,6 +16,10 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	Game.write = false
 	Game.s = Game.fresh()
+	var want := OS.get_environment("SIZE")
+	if want != "":
+		W = int(want.get_slice("x", 0))
+		H = int(want.get_slice("x", 1))
 	root.size = Vector2i(W, H)
 	await call("_" + a[1], a.slice(2))
 	var img := Image.create(W * shots.size(), H, false, Image.FORMAT_RGBA8)
@@ -92,4 +97,129 @@ func _battle(a: PackedStringArray) -> void:
 			await snap()
 			b.view.speed = 6.0
 	await skip(2.6)
+	await snap()
+
+
+## Orte der Welt ohne Bedienung: land crash@start outpost@26,30 …
+func _land(a: PackedStringArray) -> void:
+	demo_team(3)
+	Game.s.step = "catch"
+	for w in a:
+		var id := w.get_slice("@", 0)
+		var at: Variant = w.get_slice("@", 1)
+		if at.contains(","):
+			at = Vector2(float(at.get_slice(",", 0)), float(at.get_slice(",", 1)))
+		if id == "freighter":
+			Game.s.step = "wake"
+		var v := WorldView.create(id, at)
+		root.add_child(v)
+		v.frame(Vector2(W, H))
+		v.input = Vector2(0.25, -0.6)
+		await skip(1.0)
+		v.input = Vector2.ZERO
+		v.busy = true
+		await skip(0.5)
+		await snap()
+		root.remove_child(v)
+		v.free()
+
+
+## Hauptszene ohne Startbildschirm; danach entscheidet der Ablauf, was zu sehen ist
+func main_scene() -> Main:
+	var m: Main = load("res://src/main/main.tscn").instantiate()
+	m.autostart = false
+	root.add_child(m)
+	return m
+
+
+func _start(_a: PackedStringArray) -> void:
+	main_scene()
+	Main.it.show_start()
+	await skip(1.0)
+	await snap()
+	(Main.it.current as StartScreen)._new(1)
+	await skip(0.5)
+	await snap()
+
+
+## Seiten der Werkstatt: skill charger stats team team5 craft
+func _shop(a: PackedStringArray) -> void:
+	demo_team(5)
+	Game.s.step = "free"
+	Game.s.scrap = 130
+	Game.s.cores = 1
+	for p in a:
+		var w := Workshop.create(1 if not p.contains("@") else int(p.get_slice("@", 1)), p.get_slice("@", 0).trim_suffix("5"))
+		w.count = 5 if p.contains("5") else 3
+		root.add_child(w)
+		await skip(1.6)
+		await snap()
+		root.remove_child(w)
+		w.queue_free()
+
+
+func _map(a: PackedStringArray) -> void:
+	demo_team(4)
+	Game.s.step = "wood" if a.is_empty() else a[0]
+	for z: String in ["crash", "outpost"] + Array(a.slice(1)):
+		Game.zone(z).seen = true
+		Game.s.beacons.append(z)
+		Game.s.zone = z
+	for id: String in ["rotor", "saboto", "bloom"]:
+		Game.see(id)
+	if not a.is_empty():
+		Game.set_flag("kiel_ready")
+	var m := MapScreen.new()
+	root.add_child(m)
+	await skip(0.6)
+	await snap()
+	m._map.sel = "forest"
+	m._show("forest")
+	await skip(0.2)
+	await snap()
+
+
+## Fenster: Sammlung, Hilfe, Einstellungen, Abschluss
+func _pages(a: PackedStringArray) -> void:
+	demo_team(4)
+	Game.s.step = "wood"
+	for id: String in ["rotor", "saboto", "bloom", "baobab"]:
+		Game.see(id)
+	main_scene()
+	Main.it.show_start()
+	var c := Main.it.current
+	for p in a:
+		var m: Modal
+		match p:
+			"dex": m = Dex.open(c)
+			"settings": m = Settings.open(c)
+			"end":
+				m = Modal.open(c, "Akt 1 geschafft", false)
+				m.body.add_child(EndCard.build())
+				m.body.add_child(UI.button("Weiterspielen", m.close, "Primary", &"play", 56))
+			_: m = Help.open(c, p)
+		await skip(0.4)
+		await snap()
+		m.free()
+
+
+## Unterwegs mit allen Anzeigen: world outpost@beacon forest@20,30
+func _world(a: PackedStringArray) -> void:
+	demo_team(3)
+	main_scene()
+	for w in a:
+		Game.s.step = "wake" if w.begins_with("freighter") else "wood"
+		Game.s.zone = w.get_slice("@", 0)
+		var at := w.get_slice("@", 1)
+		Game.s.x = float(at.get_slice(",", 0))
+		Game.s.z = float(at.get_slice(",", 1))
+		Main.it.enter_world()
+		await skip(1.2)
+		await snap()
+
+
+func _puzzle(a: PackedStringArray) -> void:
+	var p := ConduitScreen.create(a[0], int(a[1]), StringName(a[2]))
+	root.add_child(p)
+	await skip(0.5)
 	await snap()

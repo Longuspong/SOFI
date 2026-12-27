@@ -9,3 +9,15 @@ static func ui(_name: String) -> void:
 
 static func play(_name: String, _pitch := 1.0, _volume := 0.0) -> void:
 	pass
+
+
+static func voice(_who: String) -> void:
+	pass
+
+
+static func music(_name: String) -> void:
+	pass
+
+
+static func volumes(_sound: float, _music: float) -> void:
+	pass

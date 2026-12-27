@@ -10,6 +10,8 @@ uniform vec3 focus = vec3(0.0, -1000.0, 0.0);
 uniform float focus_radius = 0.0;
 uniform float charge = 0.0;
 uniform vec4 flash = vec4(1.0, 1.0, 1.0, 0.0);
+uniform vec2 haze = vec2(0.0, 0.0);  // z-Bereich, in dem die Ferne verblasst (Anfang, Ende)
+uniform vec3 c_sky = vec3(0.8, 0.9, 1.0);
 
 varying vec3 v_n;
 varying vec3 v_w;
@@ -54,6 +56,9 @@ void fragment() {
 		col = mix(v_col.rgb * 0.36 + vec3(0.03, 0.04, 0.09), v_col.rgb * 1.04 + 0.08, on);
 	} else {
 		col = look(v_col.rgb, id, v_n, view, UV.y, v_local, detail);
+	}
+	if (haze.y != haze.x) {
+		col = mix(col, c_sky, clamp((v_w.z - haze.x) / (haze.y - haze.x), 0.0, 1.0) * 0.85);
 	}
 	col = mix(col, flash.rgb, flash.a);
 	ALBEDO = col;

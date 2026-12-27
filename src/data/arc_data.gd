@@ -29,6 +29,29 @@ static func arc(id: String) -> Dictionary:
 	return a
 
 
+## Was er im Kampf tut, in einem Satz (Auswahl, Sammlung)
+const PITCH := {
+	"kaliber": "Schießt langsam, weit und hart. Steht gern still und hinten.",
+	"hysterio": "Schneidet mit einem Strahl durch alle, die in einer Reihe stehen.",
+	"molok": "Eine Wand aus Stahl. Wird mit jedem Treffer härter.",
+	"kingx": "Springt mitten hinein und wird mit jedem Schlag schneller.",
+	"trombus": "Gibt dem Schwächsten im Team einen dicken Schild.",
+	"rotor": "Macht alle in seiner Nähe schneller.",
+	"saboto": "Sucht sich Unterstützer und sperrt ihre Reparatur.",
+	"chlora": "Repariert alle, die in ihrem Beet stehen.",
+	"zenith": "Sein Strahl wird heißer, je länger er auf dasselbe Ziel hält.",
+	"flare": "Sein Blitz springt von Gegner zu Gegner.",
+	"baobab": "Zieht Angriffe auf sich und gibt den Schaden zurück.",
+	"tendril": "Zieht Gegner aus der hinteren Reihe nach vorn.",
+	"bloom": "Lädt die Fähigkeiten der anderen schneller auf.",
+	"distolio": "Frisst Schilde und hinterlässt Dornenknospen.",
+}
+
+
+static func pitch(id: String) -> String:
+	return PITCH.get(id, "")
+
+
 static func ids() -> Array:
 	return all().keys()
 
