@@ -240,6 +240,9 @@ func _foe_tile(i: int, px: float) -> ArcTile:
 		var info := {level = f.get("level", 1)}
 		if f.has("arc"):
 			info.quirk = f.get("quirk", "fair")
+			if Workshop.open_tab("skill"):
+				info.nodes = f.get("nodes", [])
+			info.charger = String(d.get("charger", ""))
 		ArcInfo.show(self, d, info))
 	return tile
 
@@ -350,8 +353,8 @@ func _plan_sheet() -> Control:
 func _to_workshop(tip := {}) -> void:
 	var team := own()
 	if tip.is_empty():
-		tip = Insight.build_tip(team)
-	await Main.it.workshop(tip.get("uid", team[0].uid if not team.is_empty() else -1), tip.get("tab", "skill" if Workshop.open_tab("skill") else "team"))
+		tip = Insight.build_tip(team, count)
+	await Main.it.workshop(tip.get("uid", team[0].uid if not team.is_empty() else -1), tip.get("tab", "skill" if Workshop.open_tab("skill") else "team"), count)
 
 
 func _enter_tree() -> void:
@@ -387,6 +390,9 @@ func _write_formation(l: RichTextLabel) -> void:
 		t = "[color=#2f7d4f][b]Vorteil gegen %s: %s.[/b][/color] %s" % [e.name, PlanData.edge_text(formation, count), F.why]
 	elif m < 0:
 		t = "[color=#c43d3d][b]Nachteil: %s bekommt %s.[/b][/color] %s" % [e.name, PlanData.edge_text(StringName(foe_plan.formation), count), e.why]
+	var note := Insight.plan_note(slots, formation, count) if req.get("simple", 0) == 0 else ""
+	if note != "":
+		t += " [color=#a35a00][b]%s[/b][/color]" % note
 	l.text = t
 
 
@@ -426,8 +432,8 @@ func _set_formation(f: StringName) -> void:
 	for k in PlanData.FORMATIONS:
 		if _plan_buttons.has(k):
 			_plan_buttons[k].set_on(k == f)
-	_write_formation(_plan_buttons["formation_text"])
 	_assign()
+	_write_formation(_plan_buttons["formation_text"])
 	_refresh_tiles()
 	_preview()
 
@@ -829,7 +835,7 @@ func _report_card(win: bool, fighters: Array, xp_rows: Array, gains: Array, caug
 	var why := Insight.of(battle)
 	var build := {}
 	if not win:
-		build = Insight.build_tip(fighters.map(func(uid: int) -> Dictionary: return Game.arc(uid)).filter(func(a: Dictionary) -> bool: return not a.is_empty()))
+		build = Insight.build_tip(fighters.map(func(uid: int) -> Dictionary: return Game.arc(uid)).filter(func(a: Dictionary) -> bool: return not a.is_empty()), count)
 		if not build.is_empty():
 			why = why.filter(func(x: Dictionary) -> bool: return x.tone != 0) + [build]
 	for i: Dictionary in why:

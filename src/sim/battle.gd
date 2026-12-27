@@ -88,8 +88,8 @@ const VOLLEY_OPEN_MS := 1600
 const VOLLEY_POWER_PM := 400
 const WALL_RELEASE_MS := 11000
 const WALL_CONTACT := 2600
-const WEDGE_RUSH_MS := 4000
-const WEDGE_SPEED_PM := 1450
+const WEDGE_RUSH_MS := 3000
+const WEDGE_SPEED_PM := 1300
 const PINCER_SPEED_PM := 1750
 const PINCER_WAY_MS := 6000
 ## Zange: Wer im Rücken ankommt, schlägt so lange härter zu.

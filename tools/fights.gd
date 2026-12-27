@@ -120,7 +120,7 @@ func _pick(l: Array, not_in: Array) -> String:
 
 
 ## Team wie im Spiel zu dieser Zeit
-func team(f: Dictionary, who: String, plus: int) -> Array:
+func team(f: Dictionary, who: String, plus: int, fixed := []) -> Array:
 	var zone: String = f.key.get_slice("/", 0)
 	var id: String = f.key.get_slice("/", 1)
 	var size: int = f.req.count
@@ -135,6 +135,8 @@ func team(f: Dictionary, who: String, plus: int) -> Array:
 		ids = [_pick(FRONT, []), _pick(DPS, []), _pick(SUP, [])]
 		while ids.size() < size:
 			ids.append(_pick(FRONT + DPS + SUP, ids))
+	if not fixed.is_empty():
+		ids = fixed
 	var weak := &""
 	var mats := {}
 	for e: Dictionary in f.req.foes:
@@ -172,9 +174,9 @@ func team(f: Dictionary, who: String, plus: int) -> Array:
 	return out
 
 
-## force: {mine, mine_tactic, foe, foe_tactic, foe_pm} überschreibt die Vorgaben (für Messungen)
+## force: {mine, mine_tactic, foe, foe_tactic, foe_pm, team} überschreibt die Vorgaben (für Messungen)
 func fight(f: Dictionary, who: String, k: int, plus: int, force := {}) -> Battle:
-	var defs := team(f, who, plus)
+	var defs := team(f, who, plus, force.get("team", []))
 	var count: int = f.req.count
 	var arena := PlanData.arena_for(count)
 	var known := {"freighter": ["wall", "wedge"], "crash": ["wall", "wedge"], "outpost": ["wall", "wedge", "fan"], "forest": ["wall", "wedge", "fan"], "field": ["wall", "wedge", "fan"]}

@@ -162,10 +162,11 @@ func puzzle(shape: String, level: int, biome: StringName) -> bool:
 	return ok
 
 
-func workshop(uid: int, tab: String) -> void:
+func workshop(uid: int, tab: String, count := 3) -> void:
 	var back := current
 	await close_wipe("")
 	var w := Workshop.create(uid, tab)
+	w.count = count
 	_show(w, true)
 	await open_wipe()
 	await w.finished

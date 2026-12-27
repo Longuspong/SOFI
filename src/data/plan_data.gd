@@ -12,17 +12,17 @@ const TACTICS: Array[StringName] = [&"instinct", &"focus", &"hunt", &"guard", &"
 
 const FORMATION := {
 	&"wall": {
-		name = "Wall", goal = "Aushalten", beats = &"wedge", edge_pm = [150, 120], edge_dr_pm = [200, 120],
+		name = "Wall", goal = "Aushalten", beats = &"wedge", edge_pm = [150, 190], edge_dr_pm = [200, 180],
 		text = "Die Front hält eine Linie und lässt den Gegner kommen. Dahinter wird geschossen.",
 		why = "Ein Keil läuft sich an der Linie fest.",
 	},
 	&"wedge": {
-		name = "Keil", goal = "Durchbrechen", beats = &"pincer", edge_pm = [350, 420], edge_dr_pm = [100, 160],
+		name = "Keil", goal = "Durchbrechen", beats = &"pincer", edge_pm = [350, 520], edge_dr_pm = [100, 200],
 		text = "Alle stürmen schnell durch die Mitte und stürzen sich auf die hintere Reihe.",
 		why = "Eine Zange ist in der Mitte dünn, dort bricht der Keil durch.",
 	},
 	&"pincer": {
-		name = "Zange", goal = "Umgehen", beats = &"fan", edge_pm = [350, 350], edge_dr_pm = [150, 150],
+		name = "Zange", goal = "Umgehen", beats = &"fan", edge_pm = [350, 420], edge_dr_pm = [150, 200],
 		text = "Zwei laufen außen herum und fallen dem Gegner in den Rücken. Die Mitte lockt.",
 		why = "Ein weiter Fächer kann seine Schützen nicht schützen.",
 	},
@@ -122,8 +122,12 @@ static func fit(def: Dictionary, role: StringName) -> int:
 			return (1000 if front else 0) + def.stats.integrity / 10
 		&"front":
 			return (900 if front else 200 if def.movement == &"advance" else 0) + def.stats.integrity / 10
-		&"flank_l", &"flank_r":
-			return (500 if front else 300 if def.arc_class == &"dps" else 100) + def.stats.speed * 4
+		# Eine Flanke braucht Schaden, die andere darf ein Frontliner sein. Unterstützer gehen dort unter:
+		# gemessen 57 % Siege mit zwei Schadens-ARCs, 58 % mit Schaden und Front, 9 % mit Front und Unterstützer
+		&"flank_l":
+			return (900 if def.arc_class == &"dps" else 500 if front else 0) + def.stats.speed * 2
+		&"flank_r":
+			return (560 if front else 500 if def.arc_class == &"dps" else 0) + def.stats.speed * 2
 	return 0 if front else 1000 - def.stats.integrity / 10
 
 

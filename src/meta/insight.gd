@@ -97,8 +97,52 @@ static func of(b: Battle) -> Array:
 	return out
 
 
-## Was am Team selbst noch brachliegt: freie Punkte, leere Fassungen. {} = nichts. tab = Seite in der Werkstatt, uid = wer
-static func build_tip(team: Array) -> Dictionary:
+static func _class(a: Dictionary) -> StringName:
+	return ArcData.arc(a.arc).arc_class
+
+
+## Zu wenige Schadens-ARCs? Gemessen (tools/teams.sh): Im 5 gegen 5 gewinnt man knappe Kämpfe ohne zu 10 bis 25 %,
+## mit einem etwa zur Hälfte, mit zweien zu 50 bis 80 %.
+static func lacks_damage(team: Array, count: int) -> bool:
+	return team.size() >= 3 and team.filter(func(a: Dictionary) -> bool: return _class(a) == &"dps").size() < (2 if count > 3 else 1)
+
+
+## Der stärkste Schadens-ARC, der noch nicht im Team steht (auch kein gleicher Typ)
+static func spare_damage(team: Array) -> Dictionary:
+	var best := {}
+	for a: Dictionary in Game.arcs():
+		if _class(a) == &"dps" and not team.any(func(o: Dictionary) -> bool: return o.arc == a.arc) and (best.is_empty() or a.level > best.level):
+			best = a
+	return best
+
+
+## Passt die Besetzung zum Plan? "" = alles gut
+static func plan_note(slots: Array, f: StringName, count: int) -> String:
+	var team := slots.filter(func(a: Dictionary) -> bool: return not a.is_empty())
+	if f == &"pincer" and team.size() >= 3:
+		var roles := PlanData.slots(f, count)
+		var strong := 0
+		for i in slots.size():
+			if slots[i].is_empty() or not String(roles[i][0]).begins_with("flank"):
+				continue
+			var c := _class(slots[i])
+			if c != &"dps" and c != &"frontliner":
+				return "%s geht auf der Flanke unter." % slots[i].name
+			strong += 1 if c == &"dps" else 0
+		if strong == 0:
+			return "Auf deinen Flanken macht niemand richtig Schaden."
+	if lacks_damage(team, count) and not spare_damage(team).is_empty():
+		return "Wenig Schaden im Team. %s könnte helfen." % spare_damage(team).name
+	return ""
+
+
+## Was am Team selbst noch brachliegt: zu wenig Schaden, freie Punkte, leere Fassungen. {} = nichts.
+## tab = Seite in der Werkstatt, uid = wer
+static func build_tip(team: Array, count := 3) -> Dictionary:
+	if lacks_damage(team, count):
+		var d := spare_damage(team)
+		if not d.is_empty():
+			return {glyph = &"dps", tone = 0, tab = "team", uid = d.uid, text = "Euch fehlte Schaden. Nimm %s mit." % d.name}
 	if Workshop.open_tab("skill"):
 		var open := team.filter(func(a: Dictionary) -> bool: return Game.points(a) > 0)
 		if not open.is_empty():

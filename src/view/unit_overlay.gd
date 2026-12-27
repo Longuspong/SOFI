@@ -26,7 +26,29 @@ func add_text(at: Vector3, text: String, color: Color, fsize: int, kind: String)
 	for t in _texts:
 		if t.at.distance_to(at) < 0.9 and t.t < 0.30:
 			lift += t.size * 0.9
-	_texts.append({at = at, text = text, color = color, size = fsize, kind = kind, t = 0.0, dx = randf_range(-14, 14) if kind == "dmg" else 0.0, lift = minf(lift, 60.0)})
+	lift = minf(lift, 60.0)
+	if kind == "call":
+		lift = _free_place(at, text, fsize)
+	_texts.append({at = at, text = text, color = color, size = fsize, kind = kind, t = 0.0, dx = randf_range(-14, 14) if kind == "dmg" else 0.0, lift = lift})
+
+
+## Zünden mehrere gleichzeitig, rücken die Schilder übereinander, statt sich zu verdecken
+func _free_place(at: Vector3, text: String, fsize: int) -> float:
+	var p := _screen(at)
+	var w := _head.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x + 18.0
+	for k in 5:
+		var r := Rect2(p.x - w * 0.5, p.y - 58.0 - k * 27.0, w, 25.0)
+		var free := true
+		for t in _texts:
+			if t.kind == "call" and t.t < 0.95:
+				var q := _screen(t.at)
+				var v := _head.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.size).x + 18.0
+				if r.intersects(Rect2(q.x - v * 0.5, q.y - 58.0 - t.lift, v, 25.0)):
+					free = false
+					break
+		if free:
+			return k * 27.0
+	return 0.0
 
 
 func _process(dt: float) -> void:

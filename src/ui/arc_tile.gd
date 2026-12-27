@@ -48,7 +48,7 @@ static func of_arc(a: Dictionary, size_px := 76.0) -> ArcTile:
 	t.faction = d.faction
 	t.klass = d.arc_class
 	t.charger = StringName(a.charger)
-	t.points = Game.points(a)
+	t.points = Game.points(a) if Workshop.open_tab("skill") else 0
 	return t
 
 

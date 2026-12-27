@@ -134,6 +134,12 @@ func _press(n: Node) -> void:
 func _battle(b: BattleScreen) -> void:
 	match b.mode:
 		"plan":
+			if kind == "normal" and Story.reached("tree") and b.req.get("simple", 0) in [0, 3] and not b.has_meta("shop"):
+				# einmal je Kampf aus dem Plan in die Werkstatt und zurück
+				b.set_meta("shop", true)
+				b._to_workshop()
+				cool = 4.0
+				return
 			var id: String = "%s/%s" % [Story.step(), b.req.title]
 			tries[id] = tries.get(id, 0) + 1
 			if kind != "neu" or tries[id] > 2:
@@ -155,6 +161,15 @@ func _battle(b: BattleScreen) -> void:
 			var won: bool = b._result.outcome == &"victory"
 			if not won and kind == "neu" and tries.get("%s/%s" % [Story.step(), b.req.title], 0) >= 2:
 				_improve(true, true)   # der Bericht sagt, dass Punkte oder Charger brachliegen
+			if not won:
+				# „Euch fehlte Schaden. Nimm … mit.“
+				var tip := Insight.build_tip(b.own(), b.count)
+				if tip.get("tab", "") == "team":
+					var list := Game.team_arcs(b.count)
+					for i in range(list.size() - 1, -1, -1):
+						if ArcData.arc(list[i].arc).arc_class != &"dps" and (i > 0 or list.size() == 1):
+							Game.put(b.count, i, tip.uid)
+							break
 			if not won:
 				losses += 1
 				lost_row += 1
@@ -202,7 +217,12 @@ func _log(b: BattleScreen) -> void:
 	}
 	fights.append(row)
 	note("Kampf %s: %s" % [row.title, row.out])
-	print("%6s  %-9s %-9s %-18s %3d s  %3d %% übrig  %-9s %s | %s%s" % [_mmss(clock), row.step, row.zone, row.title.left(18), row.sec, roundi(row.left * 100), row.out, row.own, row.foe, "  gefangen!" if row.caught > 0 else ""])
+	print("%6s  %-9s %-9s %-18s %3d s  %3d %% übrig  %-9s %s | %s%s  (%s)" % [_mmss(clock), row.step, row.zone, row.title.left(18), row.sec, roundi(row.left * 100), row.out, row.own, row.foe, "  gefangen!" if row.caught > 0 else "", row.plan])
+	# DUMP=datei: jede Niederlage gegen einen Rivalen mit Team und Gegnern festhalten, zum Nachrechnen
+	if OS.get_environment("DUMP") != "" and row.out != &"victory" and b.req.kind == "rival":
+		var f := FileAccess.open(OS.get_environment("DUMP"), FileAccess.WRITE)
+		f.store_string(JSON.stringify({own = b.own(), foes = b.req.foes, plan = b.req.plan, count = b.count}))
+		f.close()
 
 
 # ---------------------------------------------------------------- Werkstatt

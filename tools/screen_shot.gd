@@ -1,6 +1,6 @@
 extends SceneTree
 ## Standbilder der Bildschirme (Entwicklung). -- <out.png> <Ablauf> [Zusatz …]
-## Abläufe: battle [3|5] [win|lose] · land <ort@stelle> … · shop <seite> … · start · map · pages · world <ort@stelle> · puzzle <quad|hex> <stufe> <gegend>
+## Abläufe: battle [3|5] [win|lose] · land <ort@stelle> … · foe · fit · shop <seite> … · start · map · pages · world <ort@stelle> · puzzle <quad|hex> <stufe> <gegend>
 ## Bildgröße über die Umgebung: SIZE=540x1170 SCALE=1
 
 var W := 540
@@ -97,6 +97,45 @@ func _battle(a: PackedStringArray) -> void:
 			await snap()
 			b.view.speed = 6.0
 	await skip(2.6)
+	await snap()
+
+
+## Steckbrief eines Gegners mit Skilltree und Charger
+func _foe(_a: PackedStringArray) -> void:
+	demo_team(4)
+	Game.s.step = "alpha"
+	var foes: Array = [Zone.foe("kingx:0:fire", 4, 4), Zone.foe("flare:1:chaos", 4, 2)]
+	var b := BattleScreen.create({kind = "wild", title = "Wildes Rudel", biome = "forest", seed = 3, count = 3, foes = foes, plan = {formation = "wedge", tactic = "hunt"}, can_catch = true})
+	root.add_child(b)
+	await skip(0.8)
+	for i in 2:
+		b._foe_tile(i, 54.0).pressed.emit()
+		await skip(0.5)
+		await snap()
+		for c in b.get_children():
+			if c is Modal:
+				c.free()
+
+
+## Hinweise, wenn das Team nicht zum Plan passt, und die Teamseite der Werkstatt dazu
+func _fit(_a: PackedStringArray) -> void:
+	Game.s.formations = ["wall", "wedge", "fan", "pincer"]
+	for id: String in ["kingx", "chlora", "molok", "trombus", "rotor", "zenith"]:
+		Game.add_arc(id, 5, "fair")
+	Game.s.step = "alpha"
+	var foes: Array = ["baobab", "zenith", "chlora", "bloom", "flare"].map(func(x: String) -> Dictionary: return Zone.foe(x + ":0", 6, 2))
+	var b := BattleScreen.create({kind = "rival", title = "Thessa", who = "thessa", biome = "sun", seed = 3, count = 5, foes = foes, plan = {formation = "fan", tactic = "guard"}})
+	root.add_child(b)
+	await skip(0.6)
+	b._set_formation(&"wall")
+	await snap()
+	b._set_formation(&"pincer")
+	await snap()
+	b.queue_free()
+	var w := Workshop.create(6, "team")
+	w.count = 5
+	root.add_child(w)
+	await skip(0.6)
 	await snap()
 
 

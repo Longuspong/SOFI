@@ -15,7 +15,7 @@ static func weak_chip(f: StringName) -> PanelContainer:
 	return UI.chip("schwach gegen " + ElementData.INFO[w].name, UI.INK, Color.WHITE, w)
 
 
-## def: fertige Definition, info: {level, quirk, name}
+## def: fertige Definition, info: {level, quirk, name, nodes, charger}
 static func show(parent: Node, def: Dictionary, info := {}) -> Modal:
 	var m := Modal.open(parent, info.get("name", def.name))
 	var top := UI.row(12)
@@ -39,7 +39,12 @@ static func show(parent: Node, def: Dictionary, info := {}) -> Modal:
 	m.body.add_child(top)
 	if info.has("quirk"):
 		var q := QuirkData.info(info.quirk)
-		m.body.add_child(_fact(&"star", "Eigenart: " + q.name, q.text))
+		m.body.add_child(_fact(&"heart", "Eigenart: " + q.name, q.text))
+	if not info.get("nodes", []).is_empty():
+		m.body.add_child(_build(def.id, info.nodes))
+	if info.get("charger", "") != "":
+		var el: Dictionary = ElementData.INFO[StringName(info.charger)]
+		m.body.add_child(_fact(StringName(info.charger), el.charger, el.text))
 	if def.drone == &"":
 		m.body.add_child(_fact(&"clock", def.weapon.ability.name, def.weapon.ability.text))
 		m.body.add_child(_fact(def.arc_class, def.type.passive_name, def.type.passive_text))
@@ -47,6 +52,17 @@ static func show(parent: Node, def: Dictionary, info := {}) -> Modal:
 	else:
 		m.body.add_child(UI.label("Drohnen begleiten wilde ARCs. Man kann sie nicht fangen.", 16, UI.MUTED, "text", true))
 	return m
+
+
+## Was dieser ARC gelernt hat: „Wüterich: Blutrausch, Heißlauf …“
+static func _build(id: String, nodes: Array) -> Control:
+	var count := [0, 0, 0]
+	var names: Array[String] = []
+	for n: String in nodes:
+		count[SkillData.branch_of(n)] += 1
+		names.append(SkillData.node(id, n)[0])
+	var best := count.find(count.max())
+	return _fact(&"star", "Wesen: " + SkillData.tree(id)[best].name, "Gelernt: %s." % ", ".join(names))
 
 
 static func _fact(glyph: StringName, title: String, text: String) -> Control:

@@ -482,6 +482,7 @@ func _page_team(c: VBoxContainer) -> void:
 			refresh())
 		row.add_child(t)
 	c.add_child(row)
+	c.add_child(_mix(team))
 	var chosen := arc()
 	var in_team := team.any(func(a: Dictionary) -> bool: return a.uid == uid)
 	c.add_child(UI.label("Wer soll auf diesen Platz?" if _slot >= 0 else "Tippe auf einen Platz und dann auf einen ARC. Von jedem Typ nur einer.", 15, UI.INK if _slot >= 0 else UI.MUTED, "bold" if _slot >= 0 else "text", true))
@@ -529,6 +530,23 @@ func _page_team(c: VBoxContainer) -> void:
 				refresh(), "", &"", 46))
 		ir.add_child(UI.button("Formen", func() -> void: _go("skill" if open_tab("skill") else ("charger" if open_tab("charger") else "stats")), "Primary", &"next", 46))
 		c.add_child(info)
+
+
+## Wie viele machen Schaden, halten vorn aus, helfen?
+func _mix(team: Array) -> Control:
+	var r := UI.row(6)
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	var thin := Insight.lacks_damage(team, count)
+	for e: Array in [[&"dps", "Schaden"], [&"frontliner", "Front"], [&"support", "Hilfe"]]:
+		var n := 0
+		for a: Dictionary in team:
+			var k: StringName = ArcData.arc(a.arc).arc_class
+			n += 1 if k == e[0] or (e[0] == &"support" and k != &"dps" and k != &"frontliner") else 0
+		var warn: bool = thin and e[0] == &"dps"
+		r.add_child(UI.chip("%s %d" % [e[1], n], UI.GOLD_SOFT if warn else UI.SUNK, UI.INK, e[0], 15))
+	if thin:
+		r.add_child(UI.label("Mehr Schaden wäre gut." if count > 3 else "Ohne Schaden wird es zäh.", 15, UI.INK, "bold"))
+	return r
 
 
 ## Verbund: ARCs derselben Fraktion helfen einander
