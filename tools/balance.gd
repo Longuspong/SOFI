@@ -133,10 +133,14 @@ func _tactics(rng: Rng, size: int, i: int) -> void:
 
 
 ## Team mit Charger gegen dasselbe Team ohne; Gegner in F10- oder Solaris-Material
+## Umgebung EL=terra misst nur einen Charger.
 func _chargers(rng: Rng, size: int, i: int) -> void:
 	var ids := _team(rng, size)
 	var mat: StringName = [&"factory10", &"solaris"][i % 2]
+	var only := OS.get_environment("EL")
 	for ch in ["fire", "terra", "electro", "chaos"]:
+		if only != "" and ch != only:
+			continue
 		var me := _defs(ids, {charger = ch, level = 4})
 		var foe := _defs(ids, {level = 4, faction = String(mat)})
 		var p := _plan(rng, &"instinct")

@@ -149,3 +149,32 @@ func test_every_arc_counts_once() -> void:
 	t.eq(Traits.stage_of(b.traits[0], &"solaris"), 0, "ein einzelner Solaris-ARC gibt keinen Verbund")
 	var shown := Traits.side_traits([{def = Build.compile("molok"), faction = &"factory10"}, {def = Build.compile("kaliber"), faction = &"factory10"}, {def = Build.compile("chlora"), faction = &"solaris"}])
 	t.eq(shown[&"solaris"].effective, 1, "die Anzeige zählt genauso")
+
+
+## Der Bericht sagt, was der Charger gebracht hat, und ob er zum Material passte (Nutzer, 27.12.2026: „Es ist unklar was Charger machen“)
+func test_report_tells_what_the_charger_did() -> void:
+	Game.write = false
+	Game.s = Game.fresh()
+	var plan := {formation = &"wall", tactic = &"instinct"}
+	var steel := ["molok", "kingx", "saboto"]
+	var wood := ["baobab", "chlora", "tendril"]
+	for el: StringName in ElementData.KEYS:
+		for foes: Array in [steel, wood]:
+			var own := ["kingx", "hysterio", "rotor"].map(func(id: String) -> Dictionary: return Build.compile(id, {level = 5, charger = String(el)}))
+			var b := fight(11, own, foes, plan, plan)
+			while b.outcome == &"" and b.ms < 120000:
+				b.step()
+			var name := "%s gegen %s" % [el, "Stahl" if foes == steel else "Holz"]
+			var s := Insight.charge_sum(b, el)
+			t.ok(s.n > 0, "%s: hat ausgelöst (%d-mal, %d Schaden)" % [name, s.n, s.damage])
+			t.eq(s.damage > 0, el != &"chaos", "%s: macht Schaden, nur Chaos nicht" % name)
+			var fit := ElementData.eff_pm(ElementData.KEYS.find(el), &"factory10" if foes == steel else &"solaris")
+			t.eq([s.strong > 0, s.tough > 0], [fit > 1000, fit < 1000], "%s: Material stimmt" % name)
+			t.eq(Insight.charge_sum(b, el, 1).n, 0, "%s: Die Gegner haben keinen Charger" % name)
+			if s.n >= 3:
+				var said: Array = Insight.of(b).filter(func(l: Dictionary) -> bool: return l.glyph == el and l.tone != 0)
+				t.eq(said.size(), 1, "%s: steht genau einmal im Bericht" % name)
+				var text: String = said[0].text if not said.is_empty() else ""
+				t.ok(text.contains("%d-mal" % s.n), "%s: „%s“" % [name, text])
+				t.eq(text.contains("Genau richtig"), s.strong >= 3, "%s: Lob nur beim richtigen Material" % name)
+				t.eq(text.contains("langsam"), s.tough >= 3, "%s: Hinweis nur beim falschen Material" % name)

@@ -244,3 +244,56 @@ func test_who_does_what() -> void:
 	b.free()
 	await t.process_frame
 	await t.process_frame
+
+
+## Was ein Charger macht, sieht man in der Werkstatt (Nutzer, 27.12.2026: „Es ist unklar was Charger machen“):
+## Jeder ARC lädt dort echte Übungsziele auf, bis das Element auslöst. Die Trefferzahl auf dem Knopf stimmt.
+func test_charger_demo() -> void:
+	Game.write = false
+	var ids := ArcData.ids()
+	for i in ids.size():
+		if not t.mine(i):
+			continue
+		Game.s = Game.fresh()
+		Game.s.step = "free"
+		var a := Game.add_arc(ids[i], 1 + i % 8, "fair")
+		var w := Workshop.create(a.uid, "charger")
+		t.root.add_child(w)
+		w.set_process(false)
+		w.stage.set_process(false)
+		w.stage.demo.set_process(false)
+		for k in 4:
+			var el := ElementData.KEYS[k]
+			var f: StringName = [&"factory10", &"solaris"][(i + k) % 2]
+			w._el = String(el)
+			w._against = f
+			w.refresh()
+			var d := w.stage.demo
+			var m := TestBench.measure(a, el, f)
+			t.ok(m.hits >= 1 and m.hits <= 16, "%s mit %s gegen %s: voll nach %d Treffern" % [ids[i], el, f, m.hits])
+			t.ok(d.visible and d.actors.size() == 4 and d.actors[0].def.id == ids[i], "%s steht auf der Bühne, drei Ziele dazu" % ids[i])
+			var fired := 0
+			var seen := 0
+			var popped := -1
+			while d.battle.ms < TestBench.MEASURE_MS and popped < 0:
+				d._process(0.05)
+				while seen < d.battle.events.size() and popped < 0:
+					var e: Dictionary = d.battle.events[seen]
+					seen += 1
+					if e.t == &"fire" and e.attacker == 0 and not e.heal:
+						fired += 1
+					elif e.t == &"element":
+						popped = maxi(1, fired)
+						t.ok(d.actor(e.target).pops.has(el), "Das Sechseck platzt auf")
+			t.eq(popped, m.hits, "%s, %s: Es löst nach so vielen Treffern aus, wie dransteht" % [ids[i], el])
+			for k2 in 160:
+				d._process(0.1)
+			var p := d.actors[0].pos
+			t.ok(d.battle.outcome == &"" and d.battle.units.all(func(u: Unit) -> bool: return u.alive), "Niemand fällt bei der Vorführung um")
+			t.ok(absf(p.x) < 2.3 and absf(p.y) < 1.1, "%s bleibt auf der Bühne" % ids[i])
+		w.tab = "team"
+		w.refresh()
+		t.ok(not w.stage.demo.visible and w.stage.rigs.all(func(r: Rig) -> bool: return r.visible), "Danach steht das Team wieder da")
+		w.free()
+	await t.process_frame
+	await t.process_frame

@@ -73,7 +73,11 @@ const SLOTS_5 := {
 ## Regeln, mit denen im Spiel gekämpft wird (Tests und Werkzeuge nutzen dieselben). Zahlen PH.
 ## damage_pm: Kämpfe sollen 15 bis 45 s dauern, nicht 60 bis 80 wie bisher. adapter: jeder ARC zählt nur für seine Fraktion.
 ## space_pm: Abstand, den Verbündete halten (Promille ihrer Größe). cast_gap_ms: Pause zwischen zwei Fähigkeiten einer Seite.
-const RULES := {matchups = true, adapter = false, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000, space_pm = 1800, cast_gap_ms = 700}
+## quake_stacks: so viele volle Erde-Ladungen braucht ein Beben. Mit dreien löste ein einzelner Erde-Charger so gut wie nie aus.
+const RULES := {
+	matchups = true, adapter = false, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000,
+	space_pm = 1800, cast_gap_ms = 700, quake_stacks = 1,
+}
 
 ## „+15 % Schaden, 20 % Schutz“: was der Vorteil dieser Aufstellung bringt
 static func edge_text(f: StringName, count: int) -> String:

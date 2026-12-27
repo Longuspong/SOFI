@@ -235,8 +235,8 @@ static func after_use(stage: Object, t: Dictionary) -> void:
 
 ## Der erste Charger: Nila erklärt über Funk, dann geht die Werkstatt auf
 static func _charger_lesson(stage: Object) -> void:
-	await stage.say([["nila", "Hast du ihn? Dann steck ihn in den ARC, der am meisten austeilt. Der Charger bestimmt, womit er trifft."],
-		["nila", "Blitz springt auf alle über, die eng beieinanderstehen. Und Stahl mag er besonders."]])
+	await stage.say([["nila", "Hast du ihn? Dann steck ihn in den ARC, der am meisten austeilt. Jeder Treffer lädt den Gegner dann ein Stück auf."],
+		["nila", "Ist die Ladung voll, springt ein Blitz über. Auf alle, die nah dabeistehen! Bei Stahl geht das besonders schnell."]])
 	var best: Dictionary = Game.team_arcs(3)[0]
 	for a: Dictionary in Game.team_arcs(3):
 		if ArcData.arc(a.arc).arc_class == &"dps":
@@ -475,12 +475,13 @@ static func _nila(stage: Object, now: String) -> void:
 		"tree":
 			var a: Dictionary = Game.arcs().back()
 			await stage.say([["nila", "Du hast schon einen? Das schafft sonst keiner. Fast, als wäre er freiwillig mitgekommen."],
-				["nila", "Jetzt kommt der schöne Teil. Jeder ARC hat drei Wesenszüge, und du entscheidest, was aus ihm wird. Derselbe Kingx kann ein Feuerkämpfer sein oder eine Nervensäge."]])
+				["nila", "Jetzt kommt der schöne Teil. Du entscheidest, was aus ihm wird. In jeder Reihe lernt er genau eins von drei Dingen. Alles auf einmal kann keiner."],
+				["nila", "Derselbe Kingx kann ein Wüterich sein oder eine Nervensäge. Such dir aus, was dir fehlt."]])
 			Game.add_charger("fire")
-			stage.toast("Glut-Charger erhalten", &"fire")
+			stage.toast("Feuer-Charger erhalten", &"fire")
 			await stage.workshop(a.uid, "skill")
 			await stage.say([["oren", "%s! Ein Problem. Tavi ist in den Wurzelhain gelaufen, um ‚einen eigenen ARC zu finden‘. Das war heute früh." % Game.s.name],
-				["nila", "Im Wald ist fast alles aus Holz. Der Glut-Charger wird dir gefallen."]])
+				["nila", "Im Wald ist fast alles aus Holz. Der Feuer-Charger wird dir gefallen."]])
 			to_step("wood")
 		"field":
 			await stage.say([["nila", "Dein Kiel schwimmt schon wieder. Also, er schwebt. Kurz. Mir fehlt ein Triebwerksventil."]])

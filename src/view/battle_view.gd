@@ -36,6 +36,9 @@ var origin := Vector2.ZERO
 var show_slots := true
 ## Auch leere Plätze zeigen: wenn noch ein ARC auf der Bank sitzt
 var show_empty := false
+## Detailstufe der Figuren und ob sie Geräusche machen (die Vorführung in der Werkstatt zeigt sie groß und bleibt leise)
+var tier := Kit.FIGHT
+var quiet := false
 
 var _acc := 0.0
 var _seen := 0
@@ -329,7 +332,7 @@ func _spawn(def: Dictionary, side: int, at: Vector2) -> Actor:
 	a.from = at
 	a.scale = BASE_SCALE * (1.0 if def.drone == &"" else 1.15)
 	var model := ModelLibrary.unit(StringName(def.id))
-	a.rig = Rig.create(model, Kit.FIGHT, 1.5)
+	a.rig = Rig.create(model, tier, 1.5)
 	a.rig.set_outline(LINE[side], 2.1)
 	a.rig.set_charger(StringName(def.get("charger", "")))
 	a.yaw = PI if side == 0 else 0.0
@@ -428,7 +431,7 @@ func _process(dt: float) -> void:
 			steps += 1
 			for a in actors:
 				a.from = to_world(a.unit.x, a.unit.y)
-			battle.step()
+			_step_battle()
 			for a in actors:
 				a.goal = to_world(a.unit.x, a.unit.y)
 			_events()
@@ -444,6 +447,15 @@ func _process(dt: float) -> void:
 	_hold_channels()
 	fx.advance(gdt)
 	_place_cam(minf(1.0, dt * 5.0))
+
+
+func _step_battle() -> void:
+	battle.step()
+
+
+func _sound(name: String, pitch := 1.0, volume := 0.0) -> void:
+	if not quiet:
+		Sound.play(name, pitch, volume)
 
 
 func _finish() -> void:
@@ -504,12 +516,14 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 		s.stun = move_toward(s.stun, 1.0 if u.stun_until_ms > now else 0.0, dt * 8.0)
 		s.heat = move_toward(s.heat, _heat_of(u, now), dt * 1.8)
 		_status_fx(a, u, now, dt)
-		if u.ability_pause_until_ms > now and not u.is_drone:
+		if u.ability_pause_until_ms > battle.ms and not u.is_drone:
 			a.glow = 1.0
 			if not a.called:
 				a.called = true
 				called.emit(a, u.ability.name)
 		else:
+			# Auch wenn ein Beben den Anlauf abgebrochen hat: Beim nächsten Mal wird neu angesagt
+			a.called = false
 			a.glow = move_toward(a.glow, 0.0, dt * 2.6)
 	else:
 		look = home
@@ -665,13 +679,16 @@ func _event(e: Dictionary) -> void:
 				fx.lightning(a, t.center(), col, 0.07, 0.34)
 				fx.sparks(t.center(), col, 6, 3.4)
 				last = t
-			Sound.play("zap")
+			_sound("zap")
 		&"bolt":
-			var o := actor(e.owner)
+			# Der Blitz schlägt beim ersten ein und springt dann von einem zum nächsten
+			var last: Vector3 = Vector3.ZERO
 			for id: int in e.targets:
 				var t := actor(id)
-				if t and o:
-					fx.lightning(t.center() + Vector3(0, 3.2, 0), t.center(), Color("ffe14a"), 0.06, 0.24)
+				if t == null:
+					continue
+				fx.lightning(t.center() + Vector3(0, 3.2, 0) if id == e.targets[0] else last, t.center(), Color("ffe14a"), 0.07, 0.34)
+				last = t.center()
 		&"jump":
 			var a := actor(e.from)
 			var b := actor(e.to)
@@ -775,7 +792,7 @@ func _event(e: Dictionary) -> void:
 				fx.puff(t.center(), Color("8a8fa0"), 4, 0.26)
 				if not t.unit.is_drone:
 					_shake = maxf(_shake, 0.7)
-					Sound.play("down")
+					_sound("down")
 
 
 func _on_fire(e: Dictionary) -> void:
@@ -803,14 +820,14 @@ func _on_fire(e: Dictionary) -> void:
 			fx.sparks(p, _tone(a.unit).lerp(Color.WHITE, 0.3), 4, 3.2 * big, 0.085, d)
 			if a.def.id == "tendril":
 				fx.beam(from, t.center(), Color("5fbf5a"), 0.05, 0.16, 0.15)
-			Sound.play("hit_heavy" if a.unit.def.radius > 600 else "hit", randf_range(0.92, 1.08))
+			_sound("hit_heavy" if a.unit.def.radius > 600 else "hit", randf_range(0.92, 1.08))
 		&"bullet":
 			fx.beam(from, t.center(), col, 0.055 * big, 0.20)
 			fx.sparks(from, Color("ffe9a8"), 3, 2.4, 0.08, (t.center() - from).normalized())
-			Sound.play("shot", randf_range(0.95, 1.05))
+			_sound("shot", randf_range(0.95, 1.05))
 		&"laser":
 			fx.beam(from, _beyond(from, t.center(), a.unit.w_range), col, 0.055 * big, 0.22)
-			Sound.play("laser", randf_range(0.95, 1.05))
+			_sound("laser", randf_range(0.95, 1.05))
 		&"beam":
 			fx.beam(from, t.center(), col, 0.075 * big, 0.28)
 			fx.sparks(t.center(), _tone(a.unit), 2, 2.0, 0.07)
@@ -818,10 +835,10 @@ func _on_fire(e: Dictionary) -> void:
 			fx.shot(from, t.ground, maxf(0.2, wait), col, 0.17, 2.0, func(p: Vector3) -> void:
 				fx.wave(p, a.unit.weapon.shape.get("radius", 800) / 1000.0, col, 0.35, 0.22)
 				fx.sparks(p + Vector3(0, 0.2, 0), _tone(a.unit).lerp(Color.WHITE, 0.3), 5, 3.0)
-				Sound.play("pop"))
+				_sound("pop"))
 		_:
 			fx.shot(from, t.center, maxf(0.05, wait), col, 0.12 * big, 0.12)
-			Sound.play("pew", randf_range(0.92, 1.12), -5.0)
+			_sound("pew", randf_range(0.92, 1.12), -5.0)
 
 
 ## Wer hilft wem? Kurze Linie vom Helfer zum Verbündeten, aber nur bei Fähigkeiten, nicht bei jedem Tropfen
@@ -853,7 +870,7 @@ func _on_hit(e: Dictionary) -> void:
 		_add_sum(e.target, total, "crit", Color("ffd23a"))
 		fx.sparks(t.center(), Color("ffe58a"), 9, 5.0, 0.11)
 		_shake = maxf(_shake, 0.4)
-		Sound.play("crit")
+		_sound("crit")
 	elif not e.basic:
 		_add_sum(e.target, total, "hit", Color.WHITE if t.side == 1 else Color("ffc2b5"))
 		fx.sparks(t.center(), _tone(a.unit) if a else Color.WHITE, 5, 4.0, 0.09)
@@ -877,7 +894,7 @@ func _on_element(e: Dictionary) -> void:
 		t.words[e.element] = battle.ms
 		floating.emit(t.top(), ElementData.shout(e.element, t.unit.chaos_step - 1), col.lerp(Color.WHITE, 0.25), 17, "info")
 	if o and o.side == 0:
-		Sound.play("proc_" + String(e.element))
+		_sound("proc_" + String(e.element))
 
 
 func _on_ability(e: Dictionary) -> void:
@@ -906,7 +923,7 @@ func _on_ability(e: Dictionary) -> void:
 			fx.wave(g, r, col, 0.50, 0.34)
 			fx.sparks(g + Vector3(0, 0.4, 0), spark, 10, 5.5, 0.10)
 			_shake = maxf(_shake, 0.35)
-			Sound.play("spin")
+			_sound("spin")
 		&"punch_push", &"strike_vulnerable", &"stun_strike":
 			if t:
 				var d := (t.center() - a.center()).normalized()
@@ -914,54 +931,54 @@ func _on_ability(e: Dictionary) -> void:
 				fx.cone(g, atan2(d.x, d.z), a.pos.distance_to(t.pos) + 0.5, 0.8, col, 0.40)
 				fx.wave(t.ground(), 1.0, col, 0.45, 0.32)
 			_shake = maxf(_shake, 0.5)
-			Sound.play("slam")
+			_sound("slam")
 		&"next_attack_perfect":
 			fx.wave(g, 0.8, Color("ffd23a"), 0.6, 0.2)
 			fx.rise(g, Color("ffe58a"), 6, 0.4)
-			Sound.play("charge")
+			_sound("charge")
 		&"scatter_fire":
 			fx.cone(g, a.yaw, u.w_range / 1000.0, 1.6, Color(col, 0.8), 0.5)
-			Sound.play("charge")
+			_sound("charge")
 		&"beam", &"fan_beam":
 			fx.wave(g, 0.9, col, 0.4, 0.3)
-			Sound.play("beam")
+			_sound("beam")
 		&"seal_shield", &"self_shield":
 			fx.wave(g, 0.8, Color("4fd0ee"), 0.4)
-			Sound.play("shield")
+			_sound("shield")
 		&"spark_screen":
 			fx.wave(g, r, col, 0.6, 0.24)
-			Sound.play("shield")
+			_sound("shield")
 		&"radio_silence", &"mildew":
 			var p: Vector3 = t.ground() if t else g
 			if t:
 				fx.beam(a.rig.muzzle_point(), t.center(), col, 0.07, 0.40)
 			fx.wave(p, r, col, 0.65, 0.34)
 			fx.sparks(p + Vector3(0, 0.3, 0), Color("c06ae0") if e.kind == &"mildew" else Color("ff6a4a"), 10, 3.5, 0.10)
-			Sound.play("jam")
+			_sound("jam")
 		&"lockout", &"infest", &"wither":
 			if t:
 				fx.lightning(a.rig.muzzle_point(), t.center(), col, 0.08, 0.45)
 				fx.wave(t.ground(), 1.0, col, 0.5, 0.34)
 				fx.sparks(t.center(), Color("ff6a4a") if e.kind == &"lockout" else Color("c06ae0"), 8, 3.2, 0.10)
-			Sound.play("jam")
+			_sound("jam")
 		&"root_down":
 			fx.zone(g, ab.taunt_radius / 1000.0, col, ab.duration_ms / 1000.0)
 			fx.wave(g, ab.taunt_radius / 1000.0, col, 0.5, 0.25)
-			Sound.play("root")
+			_sound("root")
 		&"reel_in":
 			fx.wave(g, 0.9, col, 0.4)
-			Sound.play("whip")
+			_sound("whip")
 		&"focal_point":
 			fx.wave(g, 1.0, Color("ffd23a"), 0.6, 0.3)
 			fx.rise(g, Color("ffe58a"), 8, 0.5)
-			Sound.play("charge")
+			_sound("charge")
 		&"sun_strike":
 			if t:
 				fx.beam(a.rig.muzzle_point(), t.center(), col, 0.24, 0.5)
 				fx.beam(t.center() + Vector3(0, 7, 0), t.center(), Color("ffd23a"), 0.16, 0.45)
 				fx.wave(t.ground(), 1.3, col, 0.55, 0.36)
 			_shake = maxf(_shake, 0.6)
-			Sound.play("slam")
+			_sound("slam")
 		&"sowing", &"burst_heal":
 			var p: Vector3 = _heal_spot(u)
 			if e.kind == &"sowing":
@@ -971,13 +988,13 @@ func _on_ability(e: Dictionary) -> void:
 			fx.shot(a.rig.muzzle_point(), func() -> Vector3: return p, 0.28, Color("8df0a0"), 0.18, 1.6)
 			for i in 3:
 				fx.rise(p, Color("a6f27c"), 5, r * 0.7)
-			Sound.play("heal")
+			_sound("heal")
 		&"pulsate":
 			fx.wave(g, r, col, 0.8, 0.22)
 			fx.rise(g, Color("ffc0d8"), 8, 0.6)
-			Sound.play("bloom")
+			_sound("bloom")
 		&"chain":
-			Sound.play("charge")
+			_sound("charge")
 		_:
 			fx.wave(g, 0.9, col, 0.4)
 
@@ -1030,8 +1047,8 @@ func _on_capsule(e: Dictionary) -> void:
 	fx.shot(from, t.center, 0.30, Color.WHITE, 1.0, 2.2, func(p: Vector3) -> void:
 		fx.wave(t.ground(), 1.1, Color("8fe6ff"), 0.45, 0.35)
 		fx.sparks(p, Color("bff4ff"), 14, 4.0, 0.1)
-		Sound.play("capsule_hit"), "capsule")
-	Sound.play("throw")
+		_sound("capsule_hit"), "capsule")
+	_sound("throw")
 	var c := land.single(&"capsule", 0, 0, {y = 0.0, shadow = true})
 	c.get_parent().remove_child(c)
 	add_child(c)
@@ -1058,7 +1075,7 @@ func _on_capsule_end(e: Dictionary) -> void:
 		t.ring.visible = false
 		if t.capsule and is_instance_valid(t.capsule):
 			t.capsule.rotation = Vector3(0, 0.3, 0)
-		Sound.play("caught")
+		_sound("caught")
 	else:
 		fx.sparks(p, Color("8fe6ff"), 18, 5.0, 0.11)
 		fx.puff(p, Color.WHITE, 6, 0.3)
@@ -1070,7 +1087,7 @@ func _on_capsule_end(e: Dictionary) -> void:
 		t.fade = 1.0
 		t.rig.visible = true
 		t.ring.visible = true
-		Sound.play("escape")
+		_sound("escape")
 
 
 # ---------------------------------------------------------------- Zahlen

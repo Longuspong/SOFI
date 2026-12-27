@@ -124,14 +124,17 @@ const OVERHEAT_PM_PER_S := 50
 
 # Chaos: reihum ausgelöste Schwächen (Werte PH)
 const CHAOS_VULN := 3
-const CHAOS_CORROSION := 4
-const CHAOS_LOCK_MS := 5000
-const CHAOS_HOLD_MS := 4000
+const CHAOS_VULN_MS := 6000
+const CHAOS_CORROSION := 5
+const CHAOS_LOCK_MS := 6000
+const CHAOS_HOLD_MS := 5000
 # Elementschaden mit Materialregel (matchups): eigene Werte, damit kein Charger alles schlägt (PH)
 const CH_BURN_FLAT := 3
 const CH_BURN_HP_PM := 1
 const CH_FIRE_BOOST_PM := 110
-const CH_QUAKE_PM := 130
+const CH_QUAKE_PM := 45
+## So lange steht ein Ziel nach einem Beben fest (nur mit quake_stacks = 1)
+const QUAKE_GUARD_MS := 3000
 const CH_OVERLOAD_PM := 22
 
 
@@ -180,6 +183,8 @@ var overheat_ms: int = NEVER
 ## Lesbarkeit: Abstand, den ARCs von allein halten (Promille ihrer Körpergröße, 0 = aus), und Pause zwischen zwei Fähigkeiten
 var space_pm: int = 0
 var cast_gap_ms: int = 0
+## So viele volle Erde-Ladungen braucht ein Beben. In der Web-Fassung drei, im Spiel eine: voll = Wirkung, wie bei allen.
+var quake_stacks: int = TERRA_STACKS_FOR_QUAKE
 var limit_at_ms: int
 var traits: Array = [{}, {}]
 var capsules: int = 0
@@ -201,8 +206,6 @@ var tactic_switches: Array[int] = [0, 0]
 var matchups: bool = false
 
 # Auswertung für den Kampfbericht
-var stat_strong: Array[int] = [0, 0]
-var stat_tough: Array[int] = [0, 0]
 var stat_volleys: Array[int] = [0, 0]
 
 var _overheat_delay: int = NEVER
@@ -248,6 +251,7 @@ func _setup(s: Dictionary) -> void:
 	matchups = s.get("matchups", false)
 	space_pm = s.get("space_pm", 0)
 	cast_gap_ms = s.get("cast_gap_ms", 0)
+	quake_stacks = s.get("quake_stacks", TERRA_STACKS_FOR_QUAKE)
 	# Wer zuerst darf, entscheidet der Startwert, sonst hätte immer die eigene Seite den Vortritt
 	_cast_free[int(s.get("seed", 1)) & 1] = cast_gap_ms / 2
 	capsules = s.get("capsules", 0)
@@ -2668,10 +2672,6 @@ func _load_vs(t: Unit, el: int, amount: int) -> int:
 func _proc(t: Unit, a: Unit, el: int, now: int) -> void:
 	a.element_procs += 1
 	var eff := ElementData.eff_pm(el, t.faction) if matchups else 1000
-	if eff > 1000:
-		stat_strong[a.side] += 1
-	elif eff < 1000:
-		stat_tough[a.side] += 1
 	events.append({t = &"element", ms = now, target = t.id, owner = a.id, element = ElementData.KEYS[el], eff = signi(eff - 1000)})
 
 
@@ -2691,7 +2691,7 @@ func _add_electro(t: Unit, owner: Unit, amount: int, now: int) -> void:
 func _apply_chaos(t: Unit, a: Unit, now: int) -> void:
 	_proc(t, a, E_CHAOS, now)
 	match t.chaos_step % 4:
-		0: _apply_vuln(t, a, CHAOS_VULN, now, now + VULN_MS)
+		0: _apply_vuln(t, a, CHAOS_VULN, now, now + CHAOS_VULN_MS)
 		1: _apply_corrosion(t, CHAOS_CORROSION, now)
 		2: _apply_repair_lock(t, a, CHAOS_LOCK_MS, now)
 		3: t.pulse_hold_until_ms = maxi(t.pulse_hold_until_ms, now + CHAOS_HOLD_MS)
@@ -2730,6 +2730,13 @@ func _apply_hit_effects(now: int) -> void:
 						t.burnout_until_ms = mini(now + BURNOUT_MAX_MS, base + BURNOUT_ADD_MS)
 						t.burnout_owner = a.id
 						_proc(t, a, E_FIRE, now)
+				E_TERRA when quake_stacks == 1:
+					# Wie bei den anderen Elementen: voll = Wirkung. Steht das Ziel nach einem Beben noch fest, wartet die volle Ladung.
+					t.buildup[E_TERRA] = mini(100, t.buildup[E_TERRA] + amount)
+					t.buildup_last_ms[E_TERRA] = now
+					if t.buildup[E_TERRA] >= 100 and now >= t.quake_immune_until_ms:
+						_proc(t, a, E_TERRA, now)
+						_quake(now, t, a)
 				E_TERRA:
 					if now >= t.quake_immune_until_ms:
 						t.buildup[E_TERRA] += amount
@@ -2802,7 +2809,7 @@ func _apply_leak(t: Unit, a: Unit, raw: int, now: int) -> void:
 func _quake(now: int, t: Unit, src: Unit) -> void:
 	t.terra_stacks = 0
 	t.buildup[E_TERRA] = 0
-	t.quake_immune_until_ms = now + TERRA_IMMUNE_MS
+	t.quake_immune_until_ms = now + (QUAKE_GUARD_MS if quake_stacks == 1 else TERRA_IMMUNE_MS)
 	var q := TERRA_QUAKE_PM if not matchups else CH_QUAKE_PM * ElementData.eff_pm(E_TERRA, t.faction) / 1000
 	_status_damage(now, t, t.max_hp * q, src, &"quake", true)
 	_stagger(now, t)

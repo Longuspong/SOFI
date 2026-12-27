@@ -42,9 +42,13 @@ static func show(parent: Node, def: Dictionary, info := {}) -> Modal:
 		m.body.add_child(_fact(&"heart", "Eigenart: " + q.name, q.text))
 	if not info.get("nodes", []).is_empty():
 		m.body.add_child(_build(def.id, info.nodes))
+	var own: StringName = def.weapon.element.get("element", &"")
 	if info.get("charger", "") != "":
 		var el: Dictionary = ElementData.INFO[StringName(info.charger)]
-		m.body.add_child(_fact(StringName(info.charger), el.charger, el.text))
+		m.body.add_child(_fact(StringName(info.charger), el.charger, "Jeder Treffer lädt auf. Ist es voll: %s." % el.does))
+	elif own != &"":
+		var el: Dictionary = ElementData.INFO[own]
+		m.body.add_child(_fact(own, "Von Natur aus " + el.name, "Lädt auch ohne Charger ein wenig auf. Ist es voll: %s." % el.does))
 	if def.drone == &"":
 		m.body.add_child(_fact(&"clock", def.weapon.ability.name, def.weapon.ability.text))
 		m.body.add_child(_fact(def.arc_class, def.type.passive_name, def.type.passive_text))

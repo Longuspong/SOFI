@@ -23,6 +23,9 @@ var _bottom: VBoxContainer
 var _title_box: Control
 var _node := ""
 var _el := ""
+## Material der Übungsziele auf der Charger-Seite
+var _against := &""
+var _overlay: UnitOverlay
 var _slot := -1
 var _detail: Control
 var _tree: SkillTree
@@ -48,6 +51,15 @@ func _ready() -> void:
 	theme = UI.theme()
 	stage = WorkshopStage.create()
 	add_child(stage)
+	# Vorführung der Charger: dieselben Leisten und Zeichen wie im Kampf, nur größer
+	_overlay = UnitOverlay.new()
+	_overlay.view = stage.demo
+	_overlay.zoom = 1.5
+	_overlay.visible = false
+	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage.demo.floating.connect(_overlay.add_text)
+	stage.demo.called.connect(_overlay.add_call)
+	add_child(_overlay)
 	# Drehen mit dem Finger
 	var turn := Control.new()
 	turn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -142,6 +154,12 @@ func refresh() -> void:
 		stage.show_arcs(team, false)
 	else:
 		stage.show_arcs([arc()], true)
+	_overlay.clear()
+	_overlay.visible = tab == "charger"
+	if tab == "charger":
+		stage.show_demo(arc(), StringName(_el), _against)
+	else:
+		stage.end_demo()
 	_title_box.visible = tab in ["skill", "charger", "stats"]
 	_frame()
 
@@ -163,7 +181,7 @@ func _write_title() -> void:
 	_xp.value = a.xp
 
 
-## „Glut-Wüterich“: Charger und stärkster Wesenszug in einem Wort
+## „Feuer-Wüterich“: Charger und stärkster Wesenszug in einem Wort
 static func character_line(a: Dictionary) -> String:
 	var ch := Game.character(a)
 	var el := StringName(a.charger)
@@ -237,7 +255,7 @@ func _strip() -> Control:
 	s.add_child(r)
 	UI.pass_through(r)
 	s.get_h_scroll_bar().value_changed.connect(func(v: float) -> void: _scroll_x = int(v))
-	(func() -> void: if is_instance_valid(s): s.scroll_horizontal = _scroll_x).call_deferred()
+	s.set_deferred("scroll_horizontal", _scroll_x)
 	return s
 
 
@@ -354,40 +372,36 @@ func _next_after(a: Dictionary, id: String) -> String:
 
 func _page_charger(c: VBoxContainer) -> void:
 	var a := arc()
-	c.add_child(UI.label("Der Charger bestimmt, womit ein ARC seine Gegner auflädt. Bei voller Ladung löst das Element aus.", 15, UI.MUTED, "text", true))
-	var g := UI.grid(2, 8)
 	if _el == "":
 		_el = a.charger if a.charger != "" else _first_stock()
-	for el: StringName in ElementData.KEYS:
-		var card := ElementCard.create(el, Game.s.chargers.get(String(el), 0), a.charger == String(el), _el == String(el))
+	var el := StringName(_el)
+	var info: Dictionary = ElementData.INFO[el]
+	var g := UI.row(7)
+	for k: StringName in ElementData.KEYS:
+		var card := ElementCard.create(k, Game.s.chargers.get(String(k), 0), a.charger == String(k), el == k)
 		card.pressed.connect(func() -> void:
 			Sound.ui("tap")
-			_el = String(el)
+			_el = String(k)
 			refresh())
 		g.add_child(card)
 	c.add_child(g)
-	var el := StringName(_el)
-	var info: Dictionary = ElementData.INFO[el]
-	var d := ArcData.arc(a.arc)
+	# Gegen welches Material? Umschalten tauscht die Übungsziele auf der Bühne
+	if _against == &"":
+		_against = &"factory10" if ElementData.MATERIAL[&"factory10"].weak == el else &"solaris"
 	var card := UI.card("sunk")
-	var k := UI.col(7)
+	var k := UI.col(8)
 	card.add_child(k)
-	k.add_child(UI.head("%s: %s" % [info.charger, info.proc], 19))
-	k.add_child(UI.label(info.text, 16, UI.INK, "text", true))
-	var chips := HFlowContainer.new()
-	chips.add_theme_constant_override("h_separation", 6)
-	chips.add_theme_constant_override("v_separation", 6)
-	for f: StringName in [&"factory10", &"solaris"]:
-		var m: Dictionary = ElementData.MATERIAL[f]
-		if m.weak == el:
-			chips.add_child(UI.chip("stark gegen %s (%s)" % [m.name, UI.FACTION_NAME[f]], UI.SUCCESS_SOFT, UI.INK, &"up", 14))
-		elif m.tough == el:
-			chips.add_child(UI.chip("schwach gegen %s (%s)" % [m.name, UI.FACTION_NAME[f]], UI.DANGER_SOFT, UI.INK, &"down", 14))
+	k.add_child(ChargeSteps.create(el, TestBench.measure(a, el, _against).hits))
+	k.add_child(UI.label("%s %s" % [info.text, info.use], 16, UI.INK, "text", true))
+	var d := ArcData.arc(a.arc)
 	if d.weapon.element.get("element", &"") == el:
-		chips.add_child(UI.chip("liegt %s: lädt schneller" % d.name, UI.GOLD_SOFT, UI.INK, &"star", 14))
-	if chips.get_child_count() == 0:
-		chips.add_child(UI.chip("wirkt auf alle gleich", UI.SURFACE, UI.INK, &"plain", 14))
-	k.add_child(chips)
+		var luck := UI.row(0)
+		luck.add_child(UI.chip("%s liegt %s: lädt schneller" % [info.name, d.name], UI.GOLD_SOFT, UI.INK, &"star", 14))
+		k.add_child(luck)
+	var r := UI.row(7)
+	for f: StringName in [&"factory10", &"solaris"]:
+		r.add_child(_against_button(a, el, f))
+	k.add_child(r)
 	c.add_child(card)
 	c.add_child(UI.spacer(true))
 	if a.charger == _el:
@@ -396,7 +410,7 @@ func _page_charger(c: VBoxContainer) -> void:
 			stage.set_element(&"")
 			refresh(), "", &"close", 54))
 	elif Game.s.chargers.get(_el, 0) > 0:
-		c.add_child(UI.button("Einsetzen", func() -> void: _insert(a, el), "Primary", el, 54))
+		c.add_child(UI.button("%s einsetzen" % info.charger, func() -> void: _insert(a, el), "Primary", el, 54))
 	elif open_tab("craft"):
 		var b := UI.button("Bauen: %d Schrott" % Game.CHARGER_COST, func() -> void:
 			Game.s.scrap -= Game.CHARGER_COST
@@ -410,11 +424,23 @@ func _page_charger(c: VBoxContainer) -> void:
 		c.add_child(b)
 
 
+## „Holz: 3 Treffer“ mit grünem oder rotem Pfeil, wenn das Material anfällig oder zäh ist
+func _against_button(a: Dictionary, el: StringName, f: StringName) -> Button:
+	var m: Dictionary = ElementData.MATERIAL[f]
+	var fit := 1 if m.weak == el else (-1 if m.tough == el else 0)
+	var n: int = TestBench.measure(a, el, f).hits
+	var b := UI.button("%s: %d Treffer" % [m.name, n] if n > 0 else "%s: sehr langsam" % m.name, func() -> void:
+		_against = f
+		refresh(), "On" if _against == f else "", [&"down", &"plain", &"up"][fit + 1], 44)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 16)
+	return b
+
+
 func _insert(a: Dictionary, el: StringName) -> void:
 	Game.set_charger(a, String(el))
 	Sound.play("proc_" + String(el))
 	refresh()
-	stage.set_element(el)
 
 
 func _first_stock() -> String:
@@ -598,7 +624,7 @@ func _page_craft(c: VBoxContainer) -> void:
 		var n := 0
 		for a: Dictionary in Game.arcs():
 			n += 1 if a.charger == String(el) else 0
-		c.add_child(_craft_row(el, info.charger, "%s. Im Lager %d, eingesetzt %d." % [info.short, Game.s.chargers.get(String(el), 0), n], Game.CHARGER_COST, true, func() -> void: Game.add_charger(String(el)), ElementData.color(el)))
+		c.add_child(_craft_row(el, info.charger, "%s. Im Lager %d, eingesetzt %d." % [info.does, Game.s.chargers.get(String(el), 0), n], Game.CHARGER_COST, true, func() -> void: Game.add_charger(String(el)), ElementData.color(el)))
 	c.add_child(UI.spacer(true))
 	var tip := UI.card("gold")
 	var r := UI.row(8)

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Standbilder der Bildschirme (Entwicklung). -- <out.png> <Ablauf> [Zusatz …]
-## Abläufe: battle [3|5] [win|lose] · land <ort@stelle> … · foe · fit · shop <seite> … · start · map · pages · world <ort@stelle> · puzzle <quad|hex> <stufe> <gegend>
+## Abläufe: battle [3|5] [win|lose] · land <ort@stelle> … · foe · fit · shop <seite>[5][@uid[/charger[/sekunden]]] … · start · map · pages · world <ort@stelle> · puzzle <quad|hex> <stufe> <gegend>
 ## Bildgröße über die Umgebung: SIZE=540x1170 SCALE=1
 
 var W := 540
@@ -188,10 +188,13 @@ func _shop(a: PackedStringArray) -> void:
 	Game.s.scrap = 130
 	Game.s.cores = 1
 	for p in a:
-		var w := Workshop.create(1 if not p.contains("@") else int(p.get_slice("@", 1)), p.get_slice("@", 0).trim_suffix("5"))
-		w.count = 5 if p.contains("5") else 3
+		var page := p.get_slice("@", 0)
+		var more := p.get_slice("@", 1).split("/") if p.contains("@") else PackedStringArray(["1"])
+		var w := Workshop.create(int(more[0]), page.trim_suffix("5"))
+		w.count = 5 if page.contains("5") else 3
+		w._el = more[1] if more.size() > 1 else ""
 		root.add_child(w)
-		await skip(1.6)
+		await skip(float(more[2]) if more.size() > 2 else 1.6)
 		await snap()
 		root.remove_child(w)
 		w.queue_free()

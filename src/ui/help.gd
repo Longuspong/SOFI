@@ -53,7 +53,10 @@ static func _tactic(box: Node) -> void:
 
 
 static func _element(box: Node) -> void:
-	_text(box, "Mit einem [b]Charger[/b] lädt jeder Treffer den Gegner auf. Bei voller Ladung löst das Element aus. Das Material entscheidet, wie schnell.")
+	_text(box, "Ein [b]Charger[/b] steckt in einem ARC. Jeder Treffer lädt dann das Sechseck am Gegner auf. Ist es voll, passiert etwas:")
+	var show := UI.card("gold")
+	show.add_child(ChargeSteps.create(StringName(Game.arcs()[0].charger) if not Game.arcs().is_empty() and Game.arcs()[0].charger != "" else &"electro"))
+	box.add_child(show)
 	for el: StringName in ElementData.KEYS:
 		var i: Dictionary = ElementData.INFO[el]
 		var r := UI.card("sunk")
@@ -66,22 +69,22 @@ static func _element(box: Node) -> void:
 		row.add_child(g)
 		var c := UI.col(1)
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c.add_child(UI.label("%s: %s" % [i.name, i.short], 16, UI.INK, "bold", true))
+		c.add_child(UI.rich("[b]%s:[/b] %s" % [i.name, i.text], 15, UI.INK))
 		var chips := HFlowContainer.new()
 		chips.add_theme_constant_override("h_separation", 5)
 		chips.add_theme_constant_override("v_separation", 4)
 		for f: StringName in [&"factory10", &"solaris"]:
 			var mat: Dictionary = ElementData.MATERIAL[f]
 			if mat.weak == el:
-				chips.add_child(UI.chip("stark gegen " + mat.name, UI.SUCCESS_SOFT, UI.INK, &"up", 14))
+				chips.add_child(UI.chip("lädt schnell bei " + mat.name, UI.SUCCESS_SOFT, UI.INK, &"up", 14))
 			elif mat.tough == el:
-				chips.add_child(UI.chip("schwach gegen " + mat.name, UI.DANGER_SOFT, UI.INK, &"down", 14))
+				chips.add_child(UI.chip("langsam bei " + mat.name, UI.DANGER_SOFT, UI.INK, &"down", 14))
 		if chips.get_child_count() == 0:
-			chips.add_child(UI.chip("auf alle gleich", UI.SURFACE, UI.INK, &"plain", 14))
+			chips.add_child(UI.chip("bei allen gleich schnell", UI.SURFACE, UI.INK, &"plain", 14))
 		c.add_child(chips)
 		row.add_child(c)
 		box.add_child(r)
-	_text(box, "[b]Stahl[/b] ist Factory 10, [b]Holz[/b] ist Solaris.")
+	_text(box, "[b]Stahl[/b] sind die ARCs von Factory 10, [b]Holz[/b] die von Solaris.")
 
 
 static func _catch(box: Node) -> void:
@@ -95,12 +98,12 @@ static func _catch(box: Node) -> void:
 
 static func _form(box: Node) -> void:
 	_text(box, "Zwei gleiche ARCs können völlig verschieden kämpfen. Drei Dinge machen den Unterschied:")
-	for e: Array in [[&"charger", "Charger", "Womit trifft er? Feuer, Erde, Blitz oder Chaos. Jederzeit umsteckbar."],
-			[&"star", "Wesen", "Wie kämpft er? Drei Wesenszüge mit je vier Knoten. Jede Stufe gibt einen Punkt, Umlernen ist kostenlos."],
-			[&"core", "Schlüsselknoten", "Ganz unten in jedem Wesenszug. Er verändert den ARC von Grund auf und braucht einen Energiekern. Nur einer je ARC."]]:
+	for e: Array in [[&"charger", "Charger", "Womit lädt er seine Gegner auf? Feuer, Erde, Blitz oder Chaos. Jederzeit umsteckbar, kostenlos."],
+			[&"star", "Wesen", "Wie kämpft er? In jeder Reihe lernt er genau einen von drei Knoten. Eine neue Reihe öffnet sich auf Stufe 2, 3, 4 und 5. Umlernen kostet %d Schrott." % Game.RELEARN_COST],
+			[&"core", "Schlüsselknoten", "Die letzte Reihe. Er verändert den ARC von Grund auf. Dafür braucht es einen Energiekern und zwei Knoten desselben Wesenszugs."]]:
 		box.add_child(ArcInfo._fact(e[0], e[1], e[2]))
 	var card := UI.card("gold")
-	card.add_child(UI.rich("[b]Beispiel Kingx:[/b] Glut-Charger und [b]%s[/b] machen ihn zum Feuerkämpfer. Chaos-Charger und [b]%s[/b] machen ihn zur zähen Nervensäge." % [SkillData.tree("kingx")[0].name, SkillData.tree("kingx")[1].name], 16, UI.INK))
+	card.add_child(UI.rich("[b]Beispiel Kingx:[/b] Feuer-Charger und [b]%s[/b] machen ihn zum Feuerkämpfer. Chaos-Charger und [b]%s[/b] machen ihn zur zähen Nervensäge." % [SkillData.tree("kingx")[0].name, SkillData.tree("kingx")[1].name], 16, UI.INK))
 	box.add_child(card)
 
 

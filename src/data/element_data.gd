@@ -9,24 +9,28 @@ const KEYS: Array[StringName] = [&"fire", &"terra", &"electro", &"chaos"]
 const INFO := {
 	&"fire": {
 		name = "Feuer", charger = "Feuer-Charger", proc = "Brand", color = "e8452c", shout = ["Brennt!"],
-		text = "Brand: Schaden über Zeit, der Schild erholt sich nicht. Feuer trifft Brennende härter.",
-		short = "Brennt und verhindert Erholung",
+		does = "Gegner brennt",
+		text = "Der Gegner brennt 4 Sekunden lang. Solange erholt sich sein Schild nicht.",
+		use = "Gut gegen Gegner mit viel Schild.",
 	},
 	&"terra": {
 		name = "Erde", charger = "Erde-Charger", proc = "Beben", color = "a07843", shout = ["Beben!"],
-		text = "Drei Auslösungen ergeben ein Beben: 13 % des Lebens, direkt am Schild vorbei, stößt weg und bricht Aktionen ab.",
-		short = "Trifft Dicke am härtesten",
+		does = "Boden bebt",
+		text = "Ein Beben trifft den Gegner am Schild vorbei, stößt ihn weg und bricht ab, was er gerade tut.",
+		use = "Gut gegen dicke Gegner und lange Angriffe.",
 	},
 	&"electro": {
 		name = "Blitz", charger = "Blitz-Charger", proc = "Überladung", color = "f5cf1a", shout = ["Blitz!"],
-		text = "Überladung: Ein Blitz springt auf bis zu drei nahe Gegner über und kostet jeden einen Teil seines Lebens.",
-		short = "Springt über, wenn sie eng stehen",
+		does = "Blitz springt über",
+		text = "Ein Blitz schlägt ein und springt auf bis zu drei weitere Gegner, die nah dabeistehen.",
+		use = "Gut gegen enge Aufstellungen.",
 	},
 	&"chaos": {
 		name = "Chaos", charger = "Chaos-Charger", proc = "Schwäche", color = "9b4dca",
 		shout = ["Verwundbar!", "Panzer weich!", "Keine Reparatur!", "Fähigkeit blockiert!"],
-		text = "Löst reihum Schwächen aus: verwundbar, Panzerung zersetzt, Reparatur gesperrt, Fähigkeit blockiert.",
-		short = "Schwächt reihum, macht wenig Schaden",
+		does = "Gegner wird schwach",
+		text = "Der Gegner bekommt eine Schwäche, jedes Mal eine andere: verwundbar, weicher Panzer, keine Reparatur, Fähigkeit blockiert.",
+		use = "Gut, wenn andere im Team den Schaden machen.",
 	},
 }
 

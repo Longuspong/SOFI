@@ -263,7 +263,7 @@ func _foe_card() -> Control:
 		if not seen.has(d.faction):
 			seen[d.faction] = true
 			var m: Dictionary = ElementData.MATERIAL.get(d.faction, {})
-			facts.add_child(UI.chip("%s: %s wirkt" % [m.name, ElementData.INFO[m.weak].name], UI.INK, Color.WHITE, m.weak, 14))
+			facts.add_child(UI.chip("%s gegen %s" % [ElementData.INFO[m.weak].name, m.name], UI.INK, Color.WHITE, m.weak, 14))
 	r2.add_child(facts)
 	c.add_child(r2)
 	return card
@@ -334,6 +334,7 @@ func _plan_sheet() -> Control:
 		if a.is_empty() and simple > 0:
 			continue
 		var tile := ArcTile.of_arc(a, px) if not a.is_empty() else ArcTile.create(px)
+		tile.fit = _fit(a)
 		var k := i
 		tile.pressed.connect(func() -> void: _open_bench(k))
 		tile.disabled = not _can_change()
@@ -486,6 +487,18 @@ func _set_tactic(t: StringName) -> void:
 	_plan_buttons["tactic_text"].text = PlanData.TACTIC[t].text
 
 
+## Lädt sein Charger diese Gegner schnell (1) oder langsam (−1) auf? Es zählt, woraus die meisten sind, ARCs mehr als Drohnen.
+func _fit(a: Dictionary) -> int:
+	if a.is_empty() or a.charger == "":
+		return 0
+	var sum := 0
+	for d: Dictionary in foe_defs:
+		var m: Dictionary = ElementData.MATERIAL.get(d.faction, {})
+		var w := 1 if d.drone != &"" else 3
+		sum += w if m.get("weak", &"") == StringName(a.charger) else (-w if m.get("tough", &"") == StringName(a.charger) else 0)
+	return signi(sum)
+
+
 ## Kacheln neu zeichnen, ohne die ganze Karte neu zu bauen
 func _refresh_tiles() -> void:
 	var k := 0
@@ -496,7 +509,8 @@ func _refresh_tiles() -> void:
 			continue
 		var t := _tiles[k]
 		var n := ArcTile.of_arc(a, t.size.x) if not a.is_empty() else ArcTile.create(t.size.x)
-		for p: String in ["portrait", "level", "faction", "klass", "charger", "points", "empty"]:
+		n.fit = _fit(a)
+		for p: String in ["portrait", "level", "faction", "klass", "charger", "fit", "points", "empty"]:
 			t.set(p, n.get(p))
 		n.free()
 		t.queue_redraw()

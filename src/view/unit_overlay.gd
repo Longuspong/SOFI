@@ -11,6 +11,8 @@ const PLATE: Array[Color] = [Color("2563d9"), Color("d96a00")]
 
 var view: BattleView
 var show_bars := true
+## Alles größer zeichnen: in der Werkstatt, wo die Figuren groß sind
+var zoom := 1.0
 var _texts: Array[Dictionary] = []
 ## Ansagen {a, text, t, lift}
 var _calls: Array[Dictionary] = []
@@ -91,13 +93,19 @@ func clear() -> void:
 
 
 func _screen(p: Vector3) -> Vector2:
-	return view.cam.unproject_position(p)
+	return view.cam.unproject_position(p) / zoom
+
+
+## Breite des Zeichenfelds in eigenen Punkten
+func _wide() -> float:
+	return size.x / zoom
 
 
 func _draw() -> void:
 	if view == null or not is_instance_valid(view) or view.cam == null:
 		return
 	_taken.clear()
+	draw_set_transform_matrix(_base())
 	var ease_in := minf(1.0, get_process_delta_time() * 12.0)
 	if show_bars and view.running:
 		var list: Array[Actor] = []
@@ -122,6 +130,10 @@ func _draw() -> void:
 	_taken.clear()
 	for c in _calls:
 		_call(c, ease_in)
+
+
+func _base() -> Transform2D:
+	return Transform2D(0.0, Vector2(zoom, zoom), 0.0, Vector2.ZERO)
 
 
 ## Fläche, die eine Lebensleiste mit allem Drumherum braucht
@@ -191,10 +203,7 @@ static func gauges(u: Unit, now: int) -> Array:
 		var el := ElementData.KEYS[k]
 		var fill := u.buildup[k] / 100.0
 		var live := false
-		if el == &"terra":
-			# Drei Stufen bis zum Beben, gezeigt als eine einzige Füllung
-			fill = (u.terra_stacks + fill) / 3.0
-		elif el == &"fire":
+		if el == &"fire":
 			live = u.burnout_until_ms > now
 		if fill > 0.04 or live:
 			out.append([el, clampf(fill, 0.0, 1.0), live])
@@ -270,7 +279,7 @@ func _float(t: Dictionary) -> void:
 	y -= 30.0 * (1.0 - pow(1.0 - k, 2.0))
 	var f := _head if t.kind in ["big", "info"] else _bold
 	var w := f.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var x := clampf(p.x - w * 0.5, 4.0, maxf(4.0, size.x - w - 4.0))
+	var x := clampf(p.x - w * 0.5, 4.0, maxf(4.0, _wide() - w - 4.0))
 	draw_string_outline(f, Vector2(x, y), t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Color(INK, alpha * 0.92))
 	draw_string(f, Vector2(x, y), t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(t.color, alpha))
 
@@ -282,7 +291,7 @@ func _call(t: Dictionary, ease_in: float) -> void:
 	var alpha := 1.0 - smoothstep(0.8, 1.0, t.t / CALL_LIFE)
 	var fs := 15
 	var w := _head.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 45.0
-	var r := Rect2(clampf(p.x - w * 0.5, 4.0, maxf(4.0, size.x - w - 4.0)), p.y - 55.0, w, 28.0)
+	var r := Rect2(clampf(p.x - w * 0.5, 4.0, maxf(4.0, _wide() - w - 4.0)), p.y - 55.0, w, 28.0)
 	var want := _free_lift(r, 64.0)
 	t.lift = want if t.lift < 0.0 else t.lift + (want - t.lift) * ease_in
 	r.position.y -= t.lift
@@ -291,7 +300,7 @@ func _call(t: Dictionary, ease_in: float) -> void:
 	# Aufploppen
 	var s := 1.0 + 0.30 * maxf(0.0, 1.0 - t.t * 7.0)
 	var mid := r.get_center()
-	draw_set_transform(mid * (1.0 - s), 0.0, Vector2(s, s))
+	draw_set_transform_matrix(_base() * Transform2D(0.0, Vector2(s, s), 0.0, mid * (1.0 - s)))
 	var tip := Vector2(clampf(p.x, r.position.x + 12.0, r.end.x - 12.0), r.end.y + 8.0)
 	draw_colored_polygon(ArcTile._cut(r.grow(2.0), 8), Color(INK, alpha))
 	draw_colored_polygon(PackedVector2Array([Vector2(tip.x - 9, r.end.y), Vector2(tip.x + 9, r.end.y), tip]), Color(INK, alpha))
@@ -301,4 +310,4 @@ func _call(t: Dictionary, ease_in: float) -> void:
 	if tex:
 		draw_texture_rect(tex, Rect2(r.position + Vector2(3, 1), Vector2(26, 26)), false, Color(1, 1, 1, alpha))
 	draw_string(_head, Vector2(r.position.x + 36.0, r.end.y - 9.0), t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, alpha))
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform_matrix(_base())

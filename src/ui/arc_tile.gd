@@ -6,6 +6,8 @@ var portrait := ""
 var level := 0
 var faction: StringName
 var charger := &""
+## Im Plan: 1 = sein Charger lädt diese Gegner schnell auf, −1 = langsam
+var fit := 0
 var klass := &""
 var on := false
 var empty := false
@@ -138,6 +140,11 @@ func _paint() -> void:
 	if charger != &"":
 		var p := Vector2(r.end.x - size.x * 0.15, r.end.y - size.x * 0.15) if hp < 0.0 else Vector2(r.end.x - size.x * 0.13, r.position.y + size.x * 0.13)
 		UI.charger(self, charger, p, maxf(11.0, size.x * 0.17))
+		if fit != 0 and hp < 0.0:
+			var q := p + Vector2(0, -maxf(11.0, size.x * 0.17) - 7.0)
+			draw_circle(q, 8.5, UI.INK, true, -1, true)
+			draw_circle(q, 7.0, UI.SUCCESS if fit > 0 else UI.DANGER, true, -1, true)
+			Glyph.paint(self, &"up" if fit > 0 else &"down", q, 8.5, Color.WHITE, Color.WHITE)
 	if points > 0 and hp < 0.0:
 		var p := r.position + Vector2(size.x * 0.88, size.x * 0.13)
 		draw_circle(p, size.x * 0.13, UI.INK, true, -1, true)

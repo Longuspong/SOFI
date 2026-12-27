@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Balance messen, auf vier Prozesse verteilt.  bash tools/balance.sh <Modus> [Kämpfe je Prozess] [3|5]
-# Modi: length, arcs, formations, tactics, chargers, nodes (ROW=0 … 3), branches (CHARGER=fire …), quirks
+# Modi: length, arcs, formations, tactics, chargers (EL=terra), nodes (ROW=0 … 3), branches (CHARGER=fire …), quirks
 set -u
 cd "$(dirname "$0")/.."
 MODE="${1:-length}"; N="${2:-60}"; SIZE="${3:-3}"; P="${P:-4}"

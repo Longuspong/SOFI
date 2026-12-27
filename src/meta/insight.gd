@@ -39,14 +39,15 @@ static func of(b: Battle) -> Array:
 	# 2. Schadensart
 	var el := _main_element(own)
 	if el != &"":
-		var info: Dictionary = ElementData.INFO[el]
-		if b.stat_strong[0] >= 3 and b.stat_strong[0] >= b.stat_tough[0]:
-			good.append({glyph = el, text = "%s war sehr wirksam (%d Mal)." % [info.name, b.stat_strong[0]], tone = 1})
-		elif b.stat_tough[0] >= 3:
-			bad.append({glyph = el, text = "%s prallte meist ab." % info.name, tone = -1})
+		var s := charge_sum(b, el)
+		var said := _charge_text(el, s)
+		if s.tough >= 3 and s.tough > s.strong:
 			var w := _weakness(foe)
+			bad.append({glyph = el, text = "%s Gegen %s lädt %s langsam." % [said, _material(foe), ElementData.INFO[el].name], tone = -1})
 			if w != &"":
-				tips.append({glyph = w, text = "Gegen diese Gegner hilft %s." % ElementData.INFO[w].name, tone = 0})
+				tips.append({glyph = w, text = "Gegen %s hilft %s." % [_material(foe), ElementData.INFO[w].name], tone = 0})
+		elif s.n >= 3:
+			good.append({glyph = el, text = said + (" Genau richtig gegen %s." % _material(foe) if s.strong >= 3 else ""), tone = 1})
 	elif not win:
 		var w := _weakness(foe)
 		if w != &"" and Game.s.get("chargers", {}).get(String(w), 0) > 0:
@@ -136,7 +137,7 @@ static func plan_note(slots: Array, f: StringName, count: int) -> String:
 	return ""
 
 
-## Was am Team selbst noch brachliegt: zu wenig Schaden, freie Punkte, leere Fassungen. {} = nichts.
+## Was am Team selbst noch brachliegt: zu wenig Schaden, offene Entscheidungen, leere Fassungen. {} = nichts.
 ## tab = Seite in der Werkstatt, uid = wer
 static func build_tip(team: Array, count := 3) -> Dictionary:
 	if lacks_damage(team, count):
@@ -151,7 +152,7 @@ static func build_tip(team: Array, count := 3) -> Dictionary:
 				n += Game.points(a)
 			var who := String(open[0].name) if open.size() == 1 else "Deine ARCs"
 			return {glyph = &"star", tone = 0, tab = "skill", uid = open[0].uid,
-				text = "%s: noch %s im Skilltree." % [who, "ein freier Punkt" if n == 1 else "%d freie Punkte" % n]}
+				text = "%s: noch %s im Skilltree offen." % [who, "eine Entscheidung" if n == 1 else "%d Entscheidungen" % n]}
 	if Workshop.open_tab("charger"):
 		var bare := team.filter(func(a: Dictionary) -> bool: return a.charger == "")
 		var stock := 0
@@ -173,6 +174,44 @@ static func best_unit(b: Battle) -> Unit:
 
 static func _name(u: Unit) -> String:
 	return u.def.get("nick", u.def.name)
+
+
+## Was hat dieses Element der eigenen Seite gebracht?
+## {n = Auslösungen, damage = Schaden dadurch, strong / tough = davon an anfälligem / zähem Material}
+static func charge_sum(b: Battle, el: StringName, side := 0) -> Dictionary:
+	var kind: StringName = {&"fire": &"burnout", &"terra": &"quake", &"electro": &"overload"}.get(el, &"")
+	var out := {n = 0, damage = 0, strong = 0, tough = 0}
+	for e in b.events:
+		if e.t == &"element" and e.element == el and b.units[e.owner].side == side:
+			out.n += 1
+			out.strong += 1 if e.eff > 0 else 0
+			out.tough += 1 if e.eff < 0 else 0
+		elif e.t == &"status" and e.kind == kind and b.units[e.target].side != side:
+			out.damage += e.amount
+	return out
+
+
+static func _charge_text(el: StringName, s: Dictionary) -> String:
+	var times := "einmal" if s.n == 1 else "%d-mal" % s.n
+	match el:
+		&"fire": return "Feuer hat %s gezündet: %d Schaden." % [times, s.damage]
+		&"terra": return "Der Boden hat %s gebebt: %d Schaden." % [times, s.damage]
+		&"electro": return "Der Blitz schlug %s ein: %d Schaden." % [times, s.damage]
+	return "Chaos hat sie %s geschwächt." % times
+
+
+## Woraus sind die meisten Gegner?
+static func _material(list: Array[Unit]) -> String:
+	var n := {}
+	for u in list:
+		var m: String = ElementData.MATERIAL.get(u.faction, {}).get("name", "")
+		if m != "":
+			n[m] = n.get(m, 0) + (1 if u.is_drone else 3)
+	var best := ""
+	for k: String in n:
+		if best == "" or n[k] > n[best]:
+			best = k
+	return best
 
 
 static func _main_element(list: Array[Unit]) -> StringName:

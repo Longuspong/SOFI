@@ -52,7 +52,7 @@ func test_sounds() -> void:
 	var names := {}
 	for el: StringName in ElementData.KEYS:
 		names["proc_" + String(el)] = "Element"
-	var re := RegEx.create_from_string("Sound\\.(?:play|ui)\\(([^\\n]*)")
+	var re := RegEx.create_from_string("(?:Sound\\.(?:play|ui)|\\b_sound)\\(([^\\n]*)")
 	var word := RegEx.create_from_string("(?:^|[^&])\"([a-z_]+)\"")   # &"…" ist kein Tonname
 	for f: String in _scripts("res://src"):
 		if f.ends_with("sound.gd"):

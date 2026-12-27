@@ -6,10 +6,15 @@ extends Node3D
 var cam: Camera3D
 var fx: Fx
 var rigs: Array[Rig] = []
+## Vorführung eines Chargers statt des Drehtellers
+var demo: ChargerDemo
 ## Drehung durch den Finger
 var spin := 0.35
 var drag := 0.0
 
+## Alles, was zur Werkstatt selbst gehört
+var _set := Node3D.new()
+var _show := false
 var _mat: ShaderMaterial
 var _podium: MeshInstance3D
 var _wide: MeshInstance3D
@@ -45,6 +50,11 @@ static func create() -> WorkshopStage:
 	s.add_child(s.cam)
 	s.fx = Fx.new()
 	s.add_child(s.fx)
+	s.add_child(s._set)
+	s.demo = ChargerDemo.on_stage(s.cam)
+	s.demo.visible = false
+	s.demo.set_process(false)
+	s.add_child(s.demo)
 	s._thing(&"shop_floor", Vector3(0, 0, 0))
 	s._thing(&"shop_wall", Vector3(0, 0, -3.3))
 	s._thing(&"shop_shelf", Vector3(-2.35, 0, -2.6), 0.35)
@@ -68,7 +78,7 @@ static func create() -> WorkshopStage:
 	hill.material_override = hm
 	hill.position = Vector3(1.5, -16.4, -24)
 	hill.scale = Vector3(1.6, 1.0, 1.0)
-	s.add_child(hill)
+	s._set.add_child(hill)
 	s._ring = s.fx.mark_node(0, 1.05, Color("7fe6ff"), 0.085, 0.10)
 	return s
 
@@ -81,7 +91,7 @@ func _thing(name: StringName, at: Vector3, rot := 0.0, s := 1.0) -> MeshInstance
 	mi.position = at
 	mi.rotation.y = rot
 	mi.scale = Vector3.ONE * s
-	add_child(mi)
+	_set.add_child(mi)
 	return mi
 
 
@@ -148,6 +158,42 @@ func set_element(el: StringName, burst := true) -> void:
 		rigs[0].state.joy = 0.0
 
 
+## Oberkante der breiten Bühne. Die Vorführung rechnet mit Boden auf Höhe 0, darum rutscht so lange alles andere nach unten.
+const STAGE_TOP := 0.262
+
+
+## Vorführung: Der ARC greift Übungsziele aus diesem Material an und zeigt, was der Charger bewirkt
+func show_demo(a: Dictionary, el: StringName, faction: StringName) -> void:
+	_show = true
+	for r in rigs:
+		r.visible = false
+	_podium.visible = false
+	_ring.visible = false
+	_wide.visible = true
+	_set.position.y = -STAGE_TOP
+	fx.clear_all()
+	demo.visible = true
+	demo.set_process(true)
+	demo.show_off(a, el, faction)
+	_frame()
+
+
+func end_demo() -> void:
+	if not _show:
+		return
+	_show = false
+	demo.reset()
+	demo.visible = false
+	demo.set_process(false)
+	_set.position.y = 0.0
+	for r in rigs:
+		r.visible = true
+	_podium.visible = _solo
+	_ring.visible = _solo
+	_wide.visible = not _solo
+	_frame()
+
+
 func cheer() -> void:
 	for r in rigs:
 		r.state.joy = -randf() * 0.2
@@ -166,11 +212,11 @@ func frame(size: Vector2, top: float, bottom: float) -> void:
 func _frame() -> void:
 	var aspect := _size.x / maxf(1.0, _size.y)
 	var t := tan(deg_to_rad(cam.fov * 0.5))
-	var need_h := (2.15 if _solo else 2.2) / _span
-	var need_w := (2.9 if _solo else 4.9) / aspect
+	var need_h := (2.9 if _show else (2.15 if _solo else 2.2)) / _span
+	var need_w := (4.8 if _show else (2.9 if _solo else 4.9)) / aspect
 	var d := maxf(need_h, need_w) * 0.5 / t
-	var pitch := deg_to_rad(11.0)
-	var target := Vector3(0, 0.86, 0)
+	var pitch := deg_to_rad(22.0 if _show else 11.0)
+	var target := Vector3(0, 0.55, 0) if _show else Vector3(0, 0.86, 0)
 	var h := 2.0 * d * t
 	cam.position = target + Vector3(0, sin(pitch), cos(pitch)) * d
 	cam.look_at_from_position(cam.position, target)
@@ -198,6 +244,6 @@ func _process(dt: float) -> void:
 	_arm.rotation.y = 0.25 * sin(_t * 0.6)
 	_ring.position = Vector3(0, 0.285, 0)
 	_ring.rotation.y = _t * 0.4
-	if _el != &"" and _solo and randf() < dt * 5.0:
+	if _el != &"" and _solo and not _show and randf() < dt * 5.0:
 		fx.rise(Vector3(0, 0.35, 0), ElementData.color(_el).lightened(0.2), 1, 0.85)
 	fx.advance(dt)
