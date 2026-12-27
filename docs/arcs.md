@@ -26,14 +26,14 @@
 
 ## Charger und Material
 
-Ein Charger lädt Gegner bei jedem Treffer auf. Bei 100 Ladung löst das Element aus.
+Ein Charger steckt in einem ARC. **Jeder Treffer füllt das Sechseck am Gegner. Ist es voll, passiert etwas.** Das gilt für alle vier gleich.
 
-| Charger | Auslösung | Wirkung |
+| Charger | Wenn es voll ist | Gut wofür |
 |---|---|---|
-| **Glut-Charger** (Feuer) | Brand | Brand: Schaden über Zeit, der Schild erholt sich nicht. Feuer trifft Brennende härter. |
-| **Beben-Charger** (Erde) | Beben | Drei Auslösungen ergeben ein Beben: 13 % des Lebens, direkt am Schild vorbei, stößt weg und bricht Aktionen ab. |
-| **Blitz-Charger** (Blitz) | Überladung | Überladung: Ein Blitz springt auf bis zu drei nahe Gegner über und kostet jeden einen Teil seines Lebens. |
-| **Chaos-Charger** (Chaos) | Schwäche | Löst reihum Schwächen aus: verwundbar, Panzerung zersetzt, Reparatur gesperrt, Fähigkeit blockiert. |
+| **Feuer-Charger** | **Brand:** Der Gegner brennt 4 Sekunden lang. Solange erholt sich sein Schild nicht. | Gut gegen Gegner mit viel Schild. |
+| **Erde-Charger** | **Beben:** Ein Beben trifft den Gegner am Schild vorbei, stößt ihn weg und bricht ab, was er gerade tut. | Gut gegen dicke Gegner und lange Angriffe. |
+| **Blitz-Charger** | **Überladung:** Ein Blitz schlägt ein und springt auf bis zu drei weitere Gegner, die nah dabeistehen. | Gut gegen enge Aufstellungen. |
+| **Chaos-Charger** | **Schwäche:** Der Gegner bekommt eine Schwäche, jedes Mal eine andere: verwundbar, weicher Panzer, keine Reparatur, Fähigkeit blockiert. | Gut, wenn andere im Team den Schaden machen. |
 
 | Material | Fraktion | anfällig für | zäh gegen |
 |---|---|---|---|
@@ -42,7 +42,26 @@ Ein Charger lädt Gegner bei jedem Treffer auf. Bei 100 Ladung löst das Element
 | **Obsidian** | Ferronova (ab Akt 2/3, schon in den Daten) | Erde | Feuer |
 | **Eisstahl** | Iskaria (ab Akt 2/3, schon in den Daten) | Feuer | Erde |
 
-Anfällig: Ladung und Elementschaden je ×1,35, zäh: je ×0,6. Passt der Charger zum eingebauten Element des ARCs, lädt er ×1,4 so schnell.
+Anfällig: Ladung und Elementschaden je ×1,35, zäh: je ×0,6. Hysterio und Zenith laden von Natur aus Feuer, Flare Blitz. Passt der Charger dazu, lädt er ×1,4 so schnell, ein anderer ersetzt das eigene Element.
+
+**So viele Treffer braucht es bis zur ersten Wirkung** (Stufe 1, ein Ziel, gerechnet auf dem Prüfstand der Werkstatt; „–“ = länger als 12 Sekunden):
+
+| ARC | Feuer gegen Stahl | Feuer gegen Holz | Blitz gegen Stahl | Blitz gegen Holz | Erde, Chaos (alle) |
+|---|---|---|---|---|---|
+| Molok | 3 | 2 | 2 | 3 | 2 |
+| Kingx | 5 | 3 | 3 | 5 | 3 |
+| Kaliber | 3 | 1 | 1 | 3 | 2 |
+| Hysterio | 3 | 2 | 2 | 3 | 3 |
+| Trombus | 8 | 4 | 4 | 8 | 5 |
+| Rotor | 6 | 3 | 3 | 6 | 4 |
+| Saboto | 6 | 4 | 4 | 6 | 5 |
+| Baobab | 3 | 2 | 2 | 3 | 2 |
+| Tendril | 4 | 2 | 2 | 4 | 3 |
+| Zenith | 8 | 4 | 5 | 12 | 7 |
+| Flare | 4 | 2 | 2 | 4 | 3 |
+| Chlora | 8 | 4 | 4 | 8 | 5 |
+| Bloom | 5 | 2 | 2 | 5 | 3 |
+| Distolio | 8 | 4 | 4 | 8 | 5 |
 
 ## Aufstellungen und Taktiken
 
@@ -71,10 +90,10 @@ Jeder wilde ARC hat genau eine. Sie ist schon vor dem Fang zu sehen und bleibt f
 | **Stur** | Hält viel aus, lässt sich Zeit. | +8 % Integrität. −8 % Angriffstempo. |
 | **Wuchtig** | Trifft härter, aber seltener. | +14 % Schaden. −12 % Angriffstempo. |
 | **Zappelig** | Trifft öfter, aber leichter. Gut mit einem Charger, der Schwächen anlegt. | +15 % Angriffstempo. −10 % Schaden. |
-| **Wach** | Startet mit halb geladener Fähigkeit, hat dünnere Platten. | Fähigkeit ist zu Kampfbeginn schon zu 50 % geladen. −5 Panzerung. −3 % Integrität. |
+| **Wach** | Startet mit halb geladener Fähigkeit, hat dünnere Platten. | Die Fähigkeit ist zu Kampfbeginn schon zu 50 % geladen. −5 Panzerung. −3 % Integrität. |
 | **Vorsichtig** | Startet mit Extraschild, trifft etwas schwächer. | Startet mit 9 % Extraschild. −6 % Schaden. |
 | **Neugierig** | Lernt schneller und läuft schneller, hält etwas weniger aus. | +15 % Lauftempo. −2 % Integrität. +25 % Erfahrung. |
-| **Funkensprüher** | Lädt Gegner schneller auf, macht weniger direkten Schaden. | Sein Charger lädt Gegner 30 % schneller auf. −4 % Schaden. |
+| **Funkensprüher** | Lädt Gegner schneller auf, macht weniger direkten Schaden. | Sein Charger lädt Gegner 30 % schneller auf. −3,5 % Schaden. |
 | **Nachtragend** | Gibt Nahkämpfern etwas zurück, läuft langsamer. | Nahkämpfer bekommen 10 % ihres Schadens zurück. −12 % Lauftempo. |
 | **Ausgeglichen** | Keine Überraschungen. | – |
 
@@ -88,6 +107,8 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 | Solaris | **Solaris Unite** | der schwächste Solaris-ARC startet mit 15 % Extraschild | der schwächste Solaris-ARC startet mit 25 % Extraschild | die zwei schwächsten Solaris-ARCs starten mit 25 % Extraschild |
 
 ## ARCs einzeln
+
+**So liest man die Skilltrees:** Jede Spalte ist eine Entscheidung. Der ARC lernt aus ihr genau **einen** der drei Knoten, egal aus welchem Wesenszug. Die Spalten öffnen sich auf Stufe 2, 3, 4 und 5. Umlernen kostet 15 Schrott. Der **Schlüsselknoten** kostet einen Energiekern und verlangt 2 Knoten desselben Wesenszugs.
 
 ### Factory 10 (Stahl)
 
@@ -104,11 +125,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Stanzhammer:** Schaden 30 · Angriffstempo 40 · Reichweite 1,0 Felder
 - **Fähigkeit Stanzschlag:** Schwerer Schlag, der das Ziel wegstößt.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Mauer**<br>*Steht, wenn alle anderen liegen.* | **Dicke Platten**<br>+10 % Integrität. | **Eingerastet**<br>+100 % Haltbarkeit der Verhärtung. | **Nachgießen**<br>Repariert 0,3 % Leben je Sekunde. | **Letzte Schicht**<br>Fällt er zum ersten Mal, steht er mit 25 % Leben wieder auf. |
-| **Abrisskommando**<br>*Macht Platz, notfalls mit dem ganzen Körper.* | **Schwerer Kopf**<br>+15 % Schaden. | **Volle Presse**<br>+40 % Fähigkeitsschaden. | **Dellen**<br>Jeder Treffer zersetzt etwas Panzerung. | **Abrissbirne**<br>Neue Fähigkeit: Rundumschlag, der alle Getroffenen provoziert. |
-| **Vorarbeiter**<br>*Gibt den Takt vor, die anderen schlagen zu.* | **Werksschutz**<br>+8 Panzerung. | **Taktgeber**<br>+60 % Lastverteilung. | **Alle Mann**<br>Die Fähigkeit gibt Verbündeten in der Nähe 90 Schild. | **Schichtwechsel**<br>Die Fähigkeit gibt Verbündeten in der Nähe 4 s lang +25 % Power. |
+| **Mauer**<br>*Steht, wenn alle anderen liegen.* | **Dicke Platten**<br>+10 % Integrität. | **Eingerastet**<br>Seine Verhärtung hält ohne neue Treffer 3,4 s statt 2 s. | **Nachgießen**<br>Repariert sich um 0,3 % je Sekunde. | **Letzte Schicht**<br>Fällt er zum ersten Mal, steht er mit 11 % Leben wieder auf. |
+| **Abrisskommando**<br>*Macht Platz, notfalls mit dem ganzen Körper.* | **Schwerer Kopf**<br>+22 % Schaden. | **Volle Presse**<br>Stanzschlag: +50 % Schaden. | **Dellen**<br>Jeder Treffer zersetzt 10 Panzerung. | **Dampframme**<br>Stanzschlag trifft auch alle direkt neben dem Ziel und stößt sie weg. Stanzschlag: +30 % Schaden. |
+| **Vorarbeiter**<br>*Gibt den Takt vor, die anderen schlagen zu.* | **Werksschutz**<br>+8 Panzerung. Startet mit 6 % Extraschild. | **Taktgeber**<br>Stanzschlag gibt allen Verbündeten 4 s lang +20 % Angriffstempo. | **Alle Mann**<br>Stanzschlag gibt allen Verbündeten 70 Schild. | **Schichtwechsel**<br>Stanzschlag macht alle Verbündeten 4 s lang 35 % stärker. |
 
 #### Kingx
 
@@ -123,11 +144,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Trennschleifer:** Schaden 30 · Angriffstempo 75 · Reichweite 1,0 Felder
 - **Fähigkeit Drehangriff:** Rundumschlag. Jeder weitere auf dasselbe Ziel wird 15 % stärker.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Wüterich**<br>*Ein Feuerkämpfer, der nur nach vorn kennt.* | **Scharfe Kante**<br>+12 % Schaden. +12 % Fähigkeitsschaden. | **Im Rausch**<br>+40 % Blutrausch. | **Nachsetzen**<br>+30 % Schaden gegen Ziele unter 35 % Integrität. | **Kettenreaktion**<br>Fällt ein Gegner, ist seine Fähigkeit sofort bereit. Danach 5 s lang +30 % Tempo. |
-| **Dauerläufer**<br>*Repariert sich an dem, was er zerlegt.* | **Dickes Fell**<br>+12 % Integrität. | **Funkenflug**<br>Repariert sich um 9 % des angerichteten Schadens. | **Nachglühen**<br>Fällt ein Gegner, repariert er sich um 15 %. | **Zweiter Atem**<br>Fällt er zum ersten Mal, steht er mit 25 % Leben wieder auf. |
-| **Quälgeist**<br>*Macht andere mürbe, bis sie von allein fallen.* | **Raue Scheibe**<br>Jeder 3. Treffer macht verwundbar. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Salz in die Wunde**<br>+20 % Schaden gegen geschwächte Ziele. | **Poliermaschine**<br>Neue Fähigkeit: Macht alle Getroffenen verwundbar und repariert Kingx je Treffer. |
+| **Wüterich**<br>*Ein Feuerkämpfer, der nur nach vorn kennt.* | **Scharfe Kante**<br>+12 % Schaden, auch mit Drehangriff. | **Im Rausch**<br>Blutrausch wirkt 40 % stärker. | **Nachsetzen**<br>+30 % Schaden gegen Ziele unter 35 % Integrität. | **Kettenreaktion**<br>Drehangriff: +50 % Schaden. Fällt einer seiner Gegner, ist Drehangriff sofort bereit und er selbst 5 s lang 40 % schneller. |
+| **Dauerläufer**<br>*Repariert sich an dem, was er zerlegt.* | **Dickes Fell**<br>+12 % Integrität. | **Funkenflug**<br>Repariert sich um 9 % des angerichteten Schadens. | **Nachglühen**<br>Fällt einer seiner Gegner, repariert er sich um 15 %. | **Zweiter Atem**<br>Fällt er zum ersten Mal, steht er mit 13 % Leben wieder auf. |
+| **Quälgeist**<br>*Macht andere mürbe, bis sie von allein fallen.* | **Raue Scheibe**<br>Jeder 3. Treffer macht verwundbar: +10 % Schaden von allen, 4 s lang. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Salz in die Wunde**<br>+20 % Schaden gegen Ziele, die brennen oder geschwächt sind. | **Offene Wunden**<br>Drehangriff macht verwundbar: +10 % Schaden von allen, 4 s lang. Repariert sich um 20 % des Schadens an Zielen, die brennen oder geschwächt sind. |
 
 #### Kaliber
 
@@ -142,11 +163,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Bolzengewehr:** Schaden 204 · Angriffstempo 30 · Reichweite 7,0 Felder
 - **Fähigkeit Präzisionsschuss:** Der nächste Schuss ist ein Volltreffer (doppelter Schaden).
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Scharfschütze**<br>*Atmet aus, wartet, trifft.* | **Ruhige Hand**<br>Heckenschütze baut sich 43 % schneller auf. | **Erstschlag**<br>+20 % Schaden gegen Ziele über 80 % Integrität. | **Durchschlag**<br>+25 Durchschlag gegen Panzerung. | **Ein Schuss, ein Ziel**<br>Jeder 4. Schuss ist ein Volltreffer. |
-| **Dauerfeuer**<br>*Lieber zehnmal treffen als einmal zielen.* | **Schneller Verschluss**<br>+12 % Angriffstempo. | **Splitter**<br>Treffer streuen mit 25 % auf Gegner direkt daneben. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Repetiergewehr**<br>Neue Waffe: Repetiergewehr. Je ein Schuss auf jeden Gegner in Reichweite. +40 % Schaden. |
-| **Einzelgänger**<br>*Kommt auch allein wieder nach Hause.* | **Gepanzerter Rücken**<br>+20 % Integrität. | **Leichte Beine**<br>+20 % Lauftempo. | **Notschild**<br>Die Fähigkeit gibt ihm selbst 12 % Schild. | **Kopfgeld**<br>Fällt ein Gegner, ist seine Fähigkeit sofort bereit. Fällt ein Gegner, repariert er sich um 25 %. |
+| **Scharfschütze**<br>*Atmet aus, wartet, trifft.* | **Ruhige Hand**<br>Steht er still, wird er alle 1,4 s statt 2 s stärker. | **Erstschlag**<br>+35 % Schaden, solange das Ziel über 80 % Integrität hat. | **Durchschlag**<br>Ignoriert 70 statt 20 Panzerung. | **Ein Schuss, ein Ziel**<br>Jeder 4. Schuss ist ein Volltreffer. |
+| **Dauerfeuer**<br>*Lieber zehnmal treffen als einmal zielen.* | **Schneller Verschluss**<br>+20 % Angriffstempo. | **Splitter**<br>Treffer streuen: Gegner daneben bekommen 45 % des Schadens. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Doppellader**<br>Nach jedem 3. Schuss schießt er sofort noch einmal. |
+| **Einzelgänger**<br>*Kommt auch allein wieder nach Hause.* | **Gepanzerter Rücken**<br>+20 % Integrität. | **Fester Stand**<br>Nach Präzisionsschuss 4 s lang +30 % Angriffstempo. | **Notschild**<br>Präzisionsschuss gibt ihm selbst 12 % Schild. | **Kopfgeld**<br>Fällt einer seiner Gegner, repariert er sich um 25 % und Präzisionsschuss ist sofort bereit. |
 
 #### Hysterio
 
@@ -161,11 +182,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Schneidlaser:** Schaden 36 · Angriffstempo 50 · Reichweite 5,0 Felder
 - **Fähigkeit Dauerschnitt:** 3 s lang ein Strahl durch alle Gegner in der Linie.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Schneidbrenner**<br>*Hält drauf, bis es durch ist.* | **Heller Strahl**<br>+12 % Schaden. +12 % Fähigkeitsschaden. | **Aufreißen**<br>Jeder Schnitt zersetzt doppelt so viel Panzerung. | **Länger dran**<br>+1 s Dauer der Fähigkeit. | **Brennfächer**<br>Neue Waffe: Plasmabrenner. 3 s lang ein breiter Flammenkegel. +30 % Schaden. +25 % Reichweite. +20 % Integrität. |
-| **Reihenmacher**<br>*Freut sich über jeden, der sich hinten anstellt.* | **Breiter Strahl**<br>+80 % Strahlbreite. | **Enge Bündel**<br>+40 % Bündelung. +40 % Obergrenze der Typ-Passive. | **Blendwerk**<br>Treffer verlangsamen um 15 %. | **Nachbrennen**<br>Jede zweite Fähigkeit wirkt gleich noch einmal. |
-| **Panzerskorpion**<br>*Weniger Hitze, mehr Hülle.* | **Schuppen**<br>+12 % Integrität. | **Wärmetauscher**<br>Repariert sich um 7 % des angerichteten Schadens. | **Geduckt**<br>Unter 40 % Integrität nimmt er 20 % weniger Schaden. | **Häutung**<br>Fällt er zum ersten Mal, steht er mit 25 % Leben wieder auf. |
+| **Schneidbrenner**<br>*Hält drauf, bis es durch ist.* | **Heller Strahl**<br>+12 % Schaden, auch mit Dauerschnitt. | **Aufreißen**<br>Jeder Schnitt zersetzt doppelt so viel Panzerung. +15 % Schaden gegen Ziele, die brennen oder geschwächt sind. | **Länger dran**<br>Dauerschnitt wirkt 4 s statt 3 s lang. | **Weißglut**<br>Dauerschnitt macht mit jedem Schnitt 11 % mehr Schaden. |
+| **Reihenmacher**<br>*Freut sich über jeden, der sich hinten anstellt.* | **Breiter Strahl**<br>Der Strahl ist 2,5-mal so breit. | **Enge Bündel**<br>+22 % statt +10 % Schaden für jeden weiteren Gegner im Strahl. | **Blendwerk**<br>Wen er trifft, der schlägt und läuft 2 s lang 15 % langsamer. | **Nachbrennen**<br>Dauerschnitt wirkt jedes zweite Mal gleich noch einmal. |
+| **Panzerskorpion**<br>*Weniger Hitze, mehr Hülle.* | **Schuppen**<br>+12 % Integrität. | **Wärmetauscher**<br>Repariert sich um 7 % des angerichteten Schadens. | **Geduckt**<br>Unter 40 % Integrität nimmt er 20 % weniger Schaden. | **Häutung**<br>Fällt er zum ersten Mal, steht er mit 17 % Leben wieder auf. |
 
 #### Trombus
 
@@ -180,11 +201,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Photonenpistole:** Schaden 36 · Angriffstempo 100 · Reichweite 3,0 Felder
 - **Fähigkeit Abdichten:** Großer Schild für den schwächsten Verbündeten.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Schildmacher**<br>*Erst abdichten, dann reden.* | **Dicke Dichtung**<br>+25 % Wirkung der Fähigkeit. | **Bedarfsgerecht**<br>+80 % Schild nach Bedarf. | **Frühschicht**<br>Fähigkeit ist zu Kampfbeginn schon zu 50 % geladen. | **Funkenschirm**<br>Neue Fähigkeit: Kleiner Schild und mehr Tempo für alle um ihn herum. +20 % Wirkung der Fähigkeit. |
-| **Sanitäter**<br>*Ist immer genau da, wo es knirscht.* | **Schnelle Hände**<br>+15 % Angriffstempo. | **Volle Ladung**<br>+30 % Anteil der Typ-Passive. | **Erste Hilfe**<br>Die Fähigkeit repariert Verbündete in der Nähe um 6 %. | **Doppelt genäht**<br>Jede zweite Fähigkeit wirkt gleich noch einmal. |
-| **Rammwagen**<br>*Ein Helfer, der auch austeilt.* | **Blei im Lauf**<br>+25 % Schaden. | **Breite Reifen**<br>+15 % Integrität. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Angriffsbefehl**<br>Die Fähigkeit gibt Verbündeten in der Nähe 4 s lang +20 % Power. Die Fähigkeit gibt Verbündeten in der Nähe 4 s lang +10 % Angriffstempo. |
+| **Schildmacher**<br>*Erst abdichten, dann reden.* | **Dicke Dichtung**<br>Abdichten gibt 25 % mehr Schild. | **Bedarfsgerecht**<br>Je schlechter es dem Verbündeten geht, desto größer der Schild: bis +120 % statt +50 %. | **Frühschicht**<br>Abdichten ist zu Kampfbeginn schon zu 50 % geladen. | **Zweite Naht**<br>Abdichten schützt auch den Zweitschwächsten, mit 60 % der Wirkung. |
+| **Sanitäter**<br>*Ist immer genau da, wo es knirscht.* | **Schnelle Hände**<br>+15 % Angriffstempo. | **Volle Ladung**<br>Versorgt Verbündete mit 80 % statt 50 % seines Waffenschadens. | **Erste Hilfe**<br>Abdichten repariert alle Verbündeten um 5 %. | **Doppelt genäht**<br>Abdichten wirkt jedes zweite Mal gleich noch einmal. Abdichten ist zu Kampfbeginn schon zu 50 % geladen. |
+| **Rammwagen**<br>*Ein Helfer, der auch austeilt.* | **Blei im Lauf**<br>+25 % Schaden. | **Breite Reifen**<br>+10 % Integrität. | **Überspannt**<br>Sein Charger lädt Gegner 50 % schneller auf. | **Angriffsbefehl**<br>Abdichten macht alle Verbündeten 4 s lang 30 % stärker und gibt ihnen 4 s lang +20 % Angriffstempo. |
 
 #### Rotor
 
@@ -199,11 +220,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Schwungrad:** Schaden 30 · Angriffstempo 80 · Reichweite 1,0 Felder
 - **Fähigkeit Zentrifugalschlag:** Schwerer Schlag, macht das Ziel verwundbar.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Taktgeber**<br>*Alle drehen mit.* | **Großer Kreis**<br>+40 % Reichweite der ARC-Passive. | **Mehr Schwung**<br>+45 % Schwungaura. | **Mitreißen**<br>Die Fähigkeit gibt Verbündeten in der Nähe 4 s lang +15 % Angriffstempo. | **Volle Drehzahl**<br>Die Fähigkeit gibt Verbündeten in der Nähe 4 s lang +25 % Power. |
-| **Klingentänzer**<br>*Wer zu nahe kommt, verliert Öl.* | **Geschliffen**<br>+15 % Schaden. | **Blutspur**<br>Jeder 4. Treffer macht verwundbar. | **Kreiselkraft**<br>Nach der Fähigkeit 4 s lang +30 % Angriffstempo. | **Klingenwirbel**<br>Neue Fähigkeit: Rundumschlag, alle Getroffenen lecken Öl (Schaden über Zeit). |
-| **Standfest**<br>*Kippt nie um.* | **Schwungmasse**<br>+10 % Integrität. | **Ablenken**<br>+6 Panzerung. | **Aufziehen**<br>Die Fähigkeit repariert ihn um 5 %. | **Stehaufkreisel**<br>Fällt er zum ersten Mal, steht er mit 25 % Leben wieder auf. |
+| **Taktgeber**<br>*Alle drehen mit.* | **Großer Kreis**<br>Seine Schwungaura reicht 3,5 statt 2,5 Felder weit. Verbündete in der Nähe greifen 19 % statt 15 % schneller an. | **Mehr Schwung**<br>Verbündete in der Nähe greifen 24 % statt 15 % schneller an. | **Mitreißen**<br>Zentrifugalschlag gibt allen Verbündeten 4 s lang +22 % Angriffstempo. | **Volle Drehzahl**<br>Zentrifugalschlag macht alle Verbündeten 4 s lang 50 % stärker. |
+| **Klingentänzer**<br>*Wer zu nahe kommt, verliert Öl.* | **Geschliffen**<br>+15 % Schaden. | **Blutspur**<br>Jeder 5. Treffer macht verwundbar: +10 % Schaden von allen, 4 s lang. | **Kreiselkraft**<br>Nach Zentrifugalschlag 4 s lang +30 % Angriffstempo. | **Ölspur**<br>Jeder 3. Treffer schlitzt auf: Das Ziel verliert 3 s lang Öl, noch einmal der halbe Schaden. |
+| **Standfest**<br>*Kippt nie um.* | **Schwungmasse**<br>+10 % Integrität. | **Ablenken**<br>+12 Panzerung. | **Aufziehen**<br>Zentrifugalschlag repariert ihn selbst um 5 %. | **Stehaufkreisel**<br>Fällt er zum ersten Mal, steht er mit 12 % Leben wieder auf. |
 
 #### Saboto
 
@@ -218,11 +239,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Sperrnieter:** Schaden 30 · Angriffstempo 100 · Reichweite 3,0 Felder
 - **Fähigkeit Lockout:** Sperrt Reparatur und Schild des Ziels, macht es verwundbar.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Störenfried**<br>*Nichts funktioniert, wenn er in der Nähe ist.* | **Festgefressen**<br>+50 % Dauer der Reparatursperre. | **Wackelkontakt**<br>+50 % Kurzschluss. | **Sand im Getriebe**<br>Treffer verlangsamen um 20 %. | **Funkstille**<br>Neue Fähigkeit: Reparatursperre für alle in einer Fläche. +100 % Fähigkeitsschaden. Die Fähigkeit macht verwundbar (2 Stapel). |
-| **Kopfjäger**<br>*Sucht sich immer den Wichtigsten.* | **Spitze Nieten**<br>+15 % Schaden. | **Jagdtrieb**<br>+25 % Schaden gegen Schützen und Unterstützer. | **Wunder Punkt**<br>+20 % Schaden gegen geschwächte Ziele. | **Vollstrecker**<br>+30 % Schaden gegen Ziele unter 35 % Integrität. Fällt ein Gegner, ist seine Fähigkeit sofort bereit. |
-| **Fluchtkünstler**<br>*War nie hier.* | **Leichtlauf**<br>+20 % Lauftempo. | **Verkleidung**<br>+10 % Integrität. | **Nebelwand**<br>Die Fähigkeit gibt ihm selbst 6 % Schild. | **Doppelter Boden**<br>Fällt er zum ersten Mal, steht er mit 25 % Leben wieder auf. |
+| **Störenfried**<br>*Nichts funktioniert, wenn er in der Nähe ist.* | **Festgefressen**<br>Lockout sperrt die Reparatur 6 s statt 4 s lang. Lockout macht noch verwundbarer: +20 % Schaden von allen statt +10 %. | **Wackelkontakt**<br>Wen er trifft, der kann sich 2 s lang nicht reparieren. Wessen Reparatur gesperrt ist, der lädt seine Fähigkeit 60 % statt 30 % langsamer. | **Sand im Getriebe**<br>Wen er trifft, der schlägt und läuft 2 s lang 20 % langsamer. | **Dominoeffekt**<br>Lockout springt auf die 2 nächsten Gegner über, mit halbem Schaden. |
+| **Kopfjäger**<br>*Sucht sich immer den Wichtigsten.* | **Spitze Nieten**<br>+15 % Schaden. | **Jagdtrieb**<br>+25 % Schaden gegen Schützen und Unterstützer. | **Wunder Punkt**<br>+20 % Schaden gegen Ziele, die brennen oder geschwächt sind. | **Vollstrecker**<br>+40 % Schaden gegen Ziele unter 35 % Integrität. Fällt einer seiner Gegner, ist Lockout sofort bereit. |
+| **Fluchtkünstler**<br>*War nie hier.* | **Leichtlauf**<br>+15 % Lauftempo. +12 % Angriffstempo. | **Verkleidung**<br>+8 % Integrität. | **Nebelwand**<br>Lockout gibt ihm selbst 2,5 % Schild. | **Doppelter Boden**<br>Fällt er zum ersten Mal, steht er mit 8 % Leben wieder auf. |
 
 ### Solaris (Holz)
 
@@ -239,11 +260,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Dornenschild:** Schaden 30 · Angriffstempo 40 · Reichweite 1,0 Felder
 - **Fähigkeit Dornenschild:** Verwurzelt sich, provoziert und gibt 50 % des Schadens zurück.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Alter Baum**<br>*Hat schon Schlimmeres überlebt.* | **Dicke Rinde**<br>+12 % Integrität. | **Tiefe Wurzeln**<br>+1,5 s Dauer der Fähigkeit. | **Saftfluss**<br>Repariert 0,5 % Leben je Sekunde. | **Wurzeln schlagen**<br>Neue Fähigkeit: Verwurzelt sich, provoziert und repariert danach 50 % des erlittenen Schadens. +30 % Rückwirkung der Fähigkeit. |
-| **Dornenkrone**<br>*Wer ihn schlägt, schlägt sich selbst.* | **Dornen**<br>Nahkämpfer bekommen 15 % ihres Schadens zurück. | **Harte Spitzen**<br>+50 % Rückwirkung der Fähigkeit. | **Astschlag**<br>+30 % Schaden. | **Dornenwald**<br>Nahkämpfer bekommen 20 % ihres Schadens zurück. +100 % Reichweite der Provokation. |
-| **Schattenspender**<br>*Unter seiner Krone ist Platz für alle.* | **Breite Krone**<br>+50 % Reichweite der Typ-Passive. | **Tragende Äste**<br>+40 % Anteil der Typ-Passive. | **Blätterdach**<br>Die Fähigkeit gibt Verbündeten in der Nähe 110 Schild. | **Urwald**<br>Die Fähigkeit repariert Verbündete in der Nähe um 8 %. Die Fähigkeit gibt Verbündeten in der Nähe 4 s lang +15 % Power. |
+| **Alter Baum**<br>*Hat schon Schlimmeres überlebt.* | **Dicke Rinde**<br>+8 % Integrität. | **Tiefe Wurzeln**<br>Dornenschild wirkt 4,5 s statt 4 s lang. Dornenschild gibt ihm selbst 5 % Schild. | **Saftfluss**<br>Repariert sich um 0,5 % je Sekunde. | **Jahresringe**<br>Jedes Mal, wenn er Dornenschild einsetzt, wird seine Rinde härter: 8 % weniger Schaden, bis viermal. |
+| **Dornenkrone**<br>*Wer ihn schlägt, schlägt sich selbst.* | **Dornen**<br>Nahkämpfer bekommen 22 % ihres Schadens zurück. | **Harte Spitzen**<br>Dornenschild gibt 75 % statt 50 % des Schadens zurück. | **Astschlag**<br>+30 % Schaden. | **Dornenwald**<br>Nahkämpfer bekommen 20 % ihres Schadens zurück. Dornenschild provoziert 3 statt 1,5 Felder weit. |
+| **Schattenspender**<br>*Unter seiner Krone ist Platz für alle.* | **Breite Krone**<br>Schützt Verbündete 3 statt 2 Felder weit. +10 Panzerung. | **Tragende Äste**<br>Übernimmt 30 % statt 25 % des Schadens von Verbündeten in der Nähe. +6 % Integrität. | **Blätterdach**<br>Dornenschild gibt allen Verbündeten 80 Schild. | **Urwald**<br>Dornenschild repariert alle Verbündeten um 10 % und macht sie 4 s lang 30 % stärker. |
 
 #### Tendril
 
@@ -258,11 +279,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Rankenhaken:** Schaden 24 · Angriffstempo 50 · Reichweite 2,0 Felder
 - **Fähigkeit Einholen:** Zieht den gefährlichsten Gegner heran und provoziert ihn.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Fallensteller**<br>*Wer hinten steht, steht nicht sicher.* | **Lange Ranken**<br>+50 % Zugweite. +20 % Reichweite. | **Fester Griff**<br>+50 % Dauer von Festhalten. | **Widerhaken**<br>Die Fähigkeit macht verwundbar (2 Stapel). | **Dornenpeitsche**<br>Neue Fähigkeit: Trifft alle im weiten Umkreis und macht sie verwundbar. |
-| **Würger**<br>*Lässt nicht los.* | **Scharfe Dornen**<br>+30 % Schaden. | **Zuziehen**<br>+30 % Schaden gegen geschwächte Ziele. | **Rindenbrecher**<br>Jeder Treffer zersetzt etwas Panzerung. | **Doppelschlinge**<br>Jede zweite Fähigkeit wirkt gleich noch einmal. |
-| **Beschützer**<br>*Sucht sich einen Freund und bleibt.* | **Zähe Fasern**<br>+12 % Integrität. | **Enges Band**<br>+75 % Bindung. | **Nachwachsen**<br>Die Fähigkeit repariert ihn um 8 %. | **Rankenpanzer**<br>Unter 40 % Integrität nimmt er 30 % weniger Schaden. Nahkämpfer bekommen 15 % ihres Schadens zurück. |
+| **Fallensteller**<br>*Wer hinten steht, steht nicht sicher.* | **Lange Ranken**<br>Einholen zieht 4,5 statt 3 Felder weit. Nach Einholen 4 s lang +40 % Angriffstempo. | **Fester Griff**<br>Wen Einholen trifft, der lädt 5,1 s statt 3 s lang keine Fähigkeit. Einholen gibt ihm selbst 4 % Schild. | **Widerhaken**<br>Einholen macht verwundbar: +20 % Schaden von allen, 4 s lang. | **Schleppnetz**<br>Einholen zieht 2 Gegner auf einmal heran. |
+| **Würger**<br>*Lässt nicht los.* | **Scharfe Dornen**<br>+45 % Schaden. | **Zuziehen**<br>Wen er trifft, der schlägt und läuft 2 s lang 20 % langsamer. | **Rindenbrecher**<br>Jeder Treffer zersetzt 10 Panzerung. | **Doppelschlinge**<br>Einholen wirkt jedes Mal gleich noch einmal. Einholen macht verwundbar: +10 % Schaden von allen, 4 s lang. Wen Einholen trifft, der lädt 4,5 s statt 3 s lang keine Fähigkeit. |
+| **Beschützer**<br>*Sucht sich einen Freund und bleibt.* | **Zähe Fasern**<br>+10 % Integrität. | **Enges Band**<br>Sein Partner macht +35 % statt +20 % Schaden gegen alle, die ihn angreifen. | **Nachwachsen**<br>Einholen repariert ihn selbst um 8 %. | **Rankenpanzer**<br>Unter 40 % Integrität nimmt er 18 % weniger Schaden. Nahkämpfer bekommen 10 % ihres Schadens zurück. |
 
 #### Zenith
 
@@ -277,11 +298,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Sonnenstrahl:** Schaden 30 · Angriffstempo 150 · Reichweite 5,0 Felder
 - **Fähigkeit Brennpunkt:** Sofort voll aufgeheizt und 3 s lang +50 % Angriffstempo.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Brennglas**<br>*Sammelt alles für einen Moment.* | **Klare Linse**<br>+10 % Schaden. | **Vorgeglüht**<br>+60 % Tempo beim Aufheizen. | **Brandmal**<br>+20 % Schaden gegen geschwächte Ziele. | **Sonnenschlag**<br>Neue Waffe: Brennglas. Verbraucht die ganze Hitze für einen Schlag auf das schwächste Ziel. +20 % Schaden. |
-| **Dauerglut**<br>*Wird heißer, je länger man wartet.* | **Mehr Hitze**<br>+50 % Obergrenze der Typ-Passive. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Lange Mittagsstunde**<br>+2 s Dauer der Fähigkeit. | **Streulicht**<br>Treffer streuen mit 35 % auf Gegner direkt daneben. |
-| **Abendrot**<br>*Lebt von dem Licht, das er abgibt.* | **Holzrahmen**<br>+12 % Integrität. | **Sonnensegel**<br>Startet mit 8 % Extraschild. | **Lichtschirm**<br>Die Fähigkeit gibt ihm selbst 8 % Schild. | **Sonnenfresser**<br>Repariert sich um 15 % des angerichteten Schadens. |
+| **Brennglas**<br>*Sammelt alles für einen Moment.* | **Klare Linse**<br>+10 % Schaden. | **Vorgeglüht**<br>Heizt doppelt so schnell auf. | **Brandmal**<br>+20 % Schaden gegen Ziele, die brennen oder geschwächt sind. | **Sonnenstich**<br>Voll aufgeheizt ist jeder 3. Treffer ein Volltreffer. |
+| **Dauerglut**<br>*Wird heißer, je länger man wartet.* | **Mehr Hitze**<br>Heizt bis +60 % statt +40 % Schaden auf. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Lange Mittagsstunde**<br>Brennpunkt wirkt 5 s statt 3 s lang. | **Streulicht**<br>Treffer streuen: Gegner daneben bekommen 40 % des Schadens. |
+| **Abendrot**<br>*Lebt von dem Licht, das er abgibt.* | **Holzrahmen**<br>+12 % Integrität. | **Sonnensegel**<br>Startet mit 8 % Extraschild. | **Lichtschirm**<br>Brennpunkt gibt ihm selbst 5,5 % Schild. | **Sonnenfresser**<br>Repariert sich um 15 % des angerichteten Schadens. |
 
 #### Flare
 
@@ -296,11 +317,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Lichtbogenwerfer:** Schaden 36 · Angriffstempo 60 · Reichweite 5,0 Felder
 - **Fähigkeit Sonnenkette:** Ein Blitz, der auf nahe Gegner überspringt.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Gewitter**<br>*Ein Blitz kommt selten allein.* | **Mehr Funken**<br>+1 Sprung der Kette. | **Weite Sprünge**<br>+40 % Sprungweite. | **Aufgeladen**<br>Fähigkeit ist zu Kampfbeginn schon zu 50 % geladen. | **Kettensturm**<br>Jede zweite Fähigkeit wirkt gleich noch einmal. |
-| **Überspannung**<br>*Macht aus jedem Kratzer ein Problem.* | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Nachhall**<br>Brand, Beben und Blitz machen 30 % mehr Schaden. | **Reizleitung**<br>+20 % Schaden gegen geschwächte Ziele. | **Dauerentladung**<br>Treffer streuen mit 60 % auf Gegner direkt daneben. |
-| **Irrlicht**<br>*Schwer zu fassen, schwer zu löschen.* | **Leichtfüßig**<br>+20 % Lauftempo. | **Blütenhülle**<br>+12 % Integrität. | **Funkenschild**<br>Die Fähigkeit gibt ihm selbst 8 % Schild. | **Geistesblitz**<br>Fällt ein Gegner, ist seine Fähigkeit sofort bereit. Fällt ein Gegner, repariert er sich um 25 %. |
+| **Gewitter**<br>*Ein Blitz kommt selten allein.* | **Mehr Funken**<br>Sonnenkette springt auf 3 statt 2 weitere Gegner. Sonnenkette: +30 % Schaden. | **Weite Sprünge**<br>Sonnenkette springt 2,8 statt 2 Felder weit. | **Aufgeladen**<br>Sonnenkette ist zu Kampfbeginn schon zu 90 % geladen. | **Kettensturm**<br>Sonnenkette wirkt jedes zweite Mal gleich noch einmal. |
+| **Überspannung**<br>*Macht aus jedem Kratzer ein Problem.* | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Nachhall**<br>Brand, Beben und Blitz machen 30 % mehr Schaden. | **Reizleitung**<br>+30 % Schaden gegen Ziele, die brennen oder geschwächt sind. | **Dauerentladung**<br>Treffer streuen: Gegner daneben bekommen 60 % des Schadens. |
+| **Irrlicht**<br>*Schwer zu fassen, schwer zu löschen.* | **Leichtfüßig**<br>+15 % Lauftempo. +12 % Angriffstempo. | **Blütenhülle**<br>+12 % Integrität. | **Funkenschild**<br>Sonnenkette gibt ihm selbst 4,5 % Schild. | **Geistesblitz**<br>Fällt einer seiner Gegner, repariert er sich um 35 % und Sonnenkette ist sofort bereit. |
 
 #### Chlora
 
@@ -315,11 +336,11 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Samenschleuder:** Schaden 30 · Angriffstempo 100 · Reichweite 2,0 Felder
 - **Fähigkeit Aussaat:** Heilende Fläche unter dem schwächsten Verbündeten.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Gärtner**<br>*Wo gesät wird, wächst alles wieder.* | **Guter Boden**<br>+25 % Wirkung der Fähigkeit. | **Glücksklee**<br>Jede zweite Fähigkeit wirkt doppelt statt jeder dritten. | **Weites Beet**<br>+40 % Fläche der Fähigkeit. | **Aufplatzen**<br>Neue Fähigkeit: Sofortige Heilung für alle in der Fläche. |
-| **Pfleger**<br>*Hat für jeden einen Samen übrig.* | **Flinke Samen**<br>+15 % Angriffstempo. | **Volle Hand**<br>+30 % Anteil der Typ-Passive. | **Blätterschutz**<br>Die Fähigkeit gibt Verbündeten in der Nähe 40 Schild. | **Blütezeit**<br>Die Fähigkeit gibt Verbündeten in der Nähe 4 s lang +20 % Power. |
-| **Unkraut**<br>*Überwuchert auch Gegner.* | **Harte Kerne**<br>+25 % Schaden. | **Klettfrucht**<br>Treffer verlangsamen um 15 %. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Schmarotzer**<br>Repariert sich um 25 % des angerichteten Schadens. Treffer sperren die Reparatur für 1,5 s. |
+| **Gärtner**<br>*Wo gesät wird, wächst alles wieder.* | **Guter Boden**<br>Aussaat repariert 25 % mehr. | **Glücksklee**<br>Jedes zweite Mal wirkt Aussaat doppelt statt jedes dritte. | **Weites Beet**<br>Aussaat wirkt 2,6 statt 2 Felder weit. | **Immergrün**<br>Wer im Beet steht, nimmt 20 % weniger Schaden. |
+| **Pfleger**<br>*Hat für jeden einen Samen übrig.* | **Flinke Samen**<br>+15 % Angriffstempo. | **Volle Hand**<br>Versorgt Verbündete mit 75 % statt 50 % seines Waffenschadens. | **Blätterschutz**<br>Aussaat gibt allen Verbündeten 20 Schild. | **Blütezeit**<br>Aussaat macht alle Verbündeten 4 s lang 20 % stärker. |
+| **Unkraut**<br>*Überwuchert auch Gegner.* | **Harte Kerne**<br>+25 % Schaden. | **Klettfrucht**<br>Wen er trifft, der schlägt und läuft 2 s lang 15 % langsamer. | **Überspannt**<br>Sein Charger lädt Gegner 50 % schneller auf. | **Schmarotzer**<br>Repariert sich um 25 % des angerichteten Schadens. Wen er trifft, der kann sich 1,5 s lang nicht reparieren. |
 
 #### Bloom
 
@@ -332,13 +353,13 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Typ-Passive Teamgeist:** Verstärkt er andere, bekommt er selbst die Hälfte davon.
 - **ARC-Passive Puls-Ladung:** Alle 6 s laden die Fähigkeiten der Verbündeten ein Stück auf.
 - **Waffe Knollenmörser:** Schaden 42 · Angriffstempo 60 · Reichweite 3,0 Felder
-- **Fähigkeit Pulsieren:** Verbündete: Fähigkeit halb geladen und 5 s lang +50 % Power.
+- **Fähigkeit Pulsieren:** Verbündete: Fähigkeit halb geladen und 5 s lang 50 % stärker.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Aufputscher**<br>*Eine Nase voll und alle wollen los.* | **Kräftiger Duft**<br>+30 % Power aus der Fähigkeit. | **Frühblüher**<br>Fähigkeit ist zu Kampfbeginn schon zu 50 % geladen. | **Lange Blüte**<br>+40 % Dauer der Fähigkeit. | **Zweite Blüte**<br>Jede zweite Fähigkeit wirkt gleich noch einmal. |
-| **Wurzelfunk**<br>*Hält alle Fähigkeiten im Fluss.* | **Schnelle Wurzeln**<br>Puls-Ladung wirkt 33 % öfter. | **Tiefes Netz**<br>+60 % Puls-Ladung. +40 % Reichweite der ARC-Passive. | **Mitwachsen**<br>Die Fähigkeit gibt Verbündeten in der Nähe 4 s lang +12 % Angriffstempo. | **Verwelken**<br>Neue Fähigkeit: Nimmt dem Ziel die halbe Ladung und sperrt Reparatur. Die Fähigkeit macht verwundbar (2 Stapel). Die Fähigkeit gibt Verbündeten in der Nähe 4 s lang +40 % Power. |
-| **Giftblüte**<br>*Hübsch anzusehen, ungesund zu berühren.* | **Schwere Knollen**<br>+20 % Schaden. | **Klebriger Pollen**<br>Treffer verlangsamen um 15 %. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Sporenregen**<br>+70 % Einschlagfläche. Jeder 2. Treffer macht verwundbar. |
+| **Aufputscher**<br>*Eine Nase voll und alle wollen los.* | **Kräftiger Duft**<br>Pulsieren macht Verbündete 65 % statt 50 % stärker. | **Frühblüher**<br>Pulsieren ist zu Kampfbeginn schon zu 75 % geladen. | **Lange Blüte**<br>Pulsieren wirkt 6 s statt 5 s lang. | **Zweite Blüte**<br>Pulsieren wirkt jedes zweite Mal gleich noch einmal. Pulsieren macht Verbündete 60 % statt 50 % stärker. |
+| **Wurzelfunk**<br>*Hält alle Fähigkeiten im Fluss.* | **Schnelle Wurzeln**<br>Puls-Ladung wirkt alle 3,6 s statt alle 6 s. | **Tiefes Netz**<br>Puls-Ladung lädt doppelt so viel auf. Pulsieren repariert alle Verbündeten um 4 %. | **Mitwachsen**<br>Pulsieren gibt allen Verbündeten 4 s lang +20 % Angriffstempo. | **Gleichklang**<br>Zündet ein Verbündeter seine Fähigkeit, lädt sich Pulsieren um 45 % auf. Pulsieren gibt allen Verbündeten 45 Schild. |
+| **Giftblüte**<br>*Hübsch anzusehen, ungesund zu berühren.* | **Schwere Knollen**<br>+25 % Schaden. | **Klebriger Pollen**<br>Wen er trifft, der schlägt und läuft 2 s lang 15 % langsamer. | **Überspannt**<br>Sein Charger lädt Gegner 50 % schneller auf. | **Sporenregen**<br>Einschläge treffen 1,7 statt 1 Felder weit. Jeder 2. Treffer macht verwundbar: +10 % Schaden von allen, 4 s lang. |
 
 #### Distolio
 
@@ -353,8 +374,8 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Waffe Saugdorn:** Schaden 30 · Angriffstempo 100 · Reichweite 3,0 Felder
 - **Fähigkeit Befall:** Reißt den Schild des Ziels herunter und sperrt ihn 7 s.
 
-| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |
+| Wesenszug | Stufe 2 | Stufe 3 | Stufe 4 | Schlüsselknoten, Stufe 5 |
 |---|---|---|---|---|
-| **Schildfresser**<br>*Schilde schmecken ihm am besten.* | **Tiefe Stacheln**<br>+30 Durchschlag gegen Schildabwehr. +8 % Schaden. | **Saugkraft**<br>Repariert sich um 15 % des angerichteten Schadens. | **Klette**<br>Treffer sperren die Reparatur für 1,2 s. | **Mehltau**<br>Neue Fähigkeit: Entfernt alle Verstärkungen in einer Fläche. Die Fähigkeit macht verwundbar (2 Stapel). |
-| **Knospenmeister**<br>*Lässt überall kleine Überraschungen liegen.* | **Dicke Knospe**<br>+50 % Knospenschaden. | **Weite Splitter**<br>+70 % Reichweite der ARC-Passive. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Distelfeld**<br>Jede zweite Fähigkeit wirkt gleich noch einmal. |
-| **Stachelpelz**<br>*Rollt sich ein und lacht.* | **Dickes Kleid**<br>+18 % Integrität. | **Stacheln**<br>Nahkämpfer bekommen 20 % ihres Schadens zurück. | **Einrollen**<br>Unter 40 % Integrität nimmt er 25 % weniger Schaden. | **Neu austreiben**<br>Fällt er zum ersten Mal, steht er mit 25 % Leben wieder auf. |
+| **Schildfresser**<br>*Schilde schmecken ihm am besten.* | **Tiefe Stacheln**<br>Ignoriert 30 Schildabwehr. +18 % Schaden. | **Saugkraft**<br>Repariert sich um 15 % des angerichteten Schadens. | **Klette**<br>Wen er trifft, der schlägt und läuft 2 s lang 20 % langsamer. | **Festmahl**<br>60 % des Schilds, den Befall herunterreißt, bekommt der schwächste Verbündete. |
+| **Knospenmeister**<br>*Lässt überall kleine Überraschungen liegen.* | **Dicke Knospe**<br>Seine Knospen machen +70 % Schaden. | **Weite Splitter**<br>Seine Knospen treffen 1,7 statt 1 Felder weit. | **Überspannt**<br>Sein Charger lädt Gegner 30 % schneller auf. | **Distelfeld**<br>Befall wirkt jedes zweite Mal gleich noch einmal. Seine Knospen machen +25 % Schaden. |
+| **Stachelpelz**<br>*Rollt sich ein und lacht.* | **Dickes Kleid**<br>+10 % Integrität. | **Stacheln**<br>Nahkämpfer bekommen 25 % ihres Schadens zurück. +10 Panzerung. | **Einrollen**<br>Unter 40 % Integrität nimmt er 15 % weniger Schaden. | **Neu austreiben**<br>Fällt er zum ersten Mal, steht er mit 13 % Leben wieder auf. |

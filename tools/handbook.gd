@@ -36,6 +36,8 @@ func _run() -> void:
 	_traits()
 	p()
 	p("## ARCs einzeln")
+	p()
+	p("**So liest man die Skilltrees:** Jede Spalte ist eine Entscheidung. Der ARC lernt aus ihr genau **einen** der drei Knoten, egal aus welchem Wesenszug. Die Spalten öffnen sich auf Stufe %s. Umlernen kostet %d Schrott. Der **Schlüsselknoten** kostet einen Energiekern und verlangt %d Knoten desselben Wesenszugs." % [", ".join(SkillData.ROW_LEVEL.slice(0, 3).map(func(l: int) -> String: return str(l))) + " und %d" % SkillData.ROW_LEVEL[3], Game.RELEARN_COST, SkillData.KEY_NEED])
 	for f: StringName in [&"factory10", &"solaris"]:
 		p()
 		p("### %s (%s)" % [FACTION[f], ElementData.MATERIAL[f].name])
@@ -60,13 +62,13 @@ func _charger() -> void:
 	p()
 	p("## Charger und Material")
 	p()
-	p("Ein Charger lädt Gegner bei jedem Treffer auf. Bei 100 Ladung löst das Element aus.")
+	p("Ein Charger steckt in einem ARC. **Jeder Treffer füllt das Sechseck am Gegner. Ist es voll, passiert etwas.** Das gilt für alle vier gleich.")
 	p()
-	p("| Charger | Auslösung | Wirkung |")
+	p("| Charger | Wenn es voll ist | Gut wofür |")
 	p("|---|---|---|")
 	for el in ElementData.KEYS:
 		var i: Dictionary = ElementData.INFO[el]
-		p("| **%s** (%s) | %s | %s |" % [i.charger, i.name, i.proc, i.text])
+		p("| **%s** | **%s:** %s | %s |" % [i.charger, i.proc, i.text, i.use])
 	p()
 	p("| Material | Fraktion | anfällig für | zäh gegen |")
 	p("|---|---|---|---|")
@@ -75,7 +77,18 @@ func _charger() -> void:
 		var when := "" if FACTION.has(f) else " (ab Akt 2/3, schon in den Daten)"
 		p("| **%s** | %s%s | %s | %s |" % [m.name, String(f).capitalize() if not FACTION.has(f) else FACTION[f], when, ElementData.INFO[m.weak].name, ElementData.INFO[m.tough].name])
 	p()
-	p("Anfällig: Ladung und Elementschaden je ×%s, zäh: je ×%s. Passt der Charger zum eingebauten Element des ARCs, lädt er ×%s so schnell." % [_x(ElementData.STRONG_PM), _x(ElementData.TOUGH_PM), _x(ElementData.SAME_ELEMENT_PM)])
+	p("Anfällig: Ladung und Elementschaden je ×%s, zäh: je ×%s. Hysterio und Zenith laden von Natur aus Feuer, Flare Blitz. Passt der Charger dazu, lädt er ×%s so schnell, ein anderer ersetzt das eigene Element." % [_x(ElementData.STRONG_PM), _x(ElementData.TOUGH_PM), _x(ElementData.SAME_ELEMENT_PM)])
+	p()
+	p("**So viele Treffer braucht es bis zur ersten Wirkung** (Stufe 1, ein Ziel, gerechnet auf dem Prüfstand der Werkstatt; „–“ = länger als %d Sekunden):" % (TestBench.MEASURE_MS / 1000))
+	p()
+	p("| ARC | Feuer gegen Stahl | Feuer gegen Holz | Blitz gegen Stahl | Blitz gegen Holz | Erde, Chaos (alle) |")
+	p("|---|---|---|---|---|---|")
+	for id: String in ArcData.ids():
+		var cells: PackedStringArray = []
+		for c: Array in [[&"fire", &"factory10"], [&"fire", &"solaris"], [&"electro", &"factory10"], [&"electro", &"solaris"], [&"terra", &"factory10"]]:
+			var n: int = TestBench.measure({arc = id, level = 1, nodes = []}, c[0], c[1]).hits
+			cells.append(str(n) if n > 0 else "–")
+		p("| %s | %s |" % [ArcData.arc(id).name, " | ".join(cells)])
 
 
 func _x(pm: int) -> String:
@@ -110,8 +123,8 @@ func _quirks() -> void:
 	for id: String in QuirkData.ids():
 		var q := QuirkData.info(id)
 		var ops: PackedStringArray = []
-		for op in q.ops:
-			ops.append(SkillData.op_text("molok", op))
+		if not q.ops.is_empty():
+			ops.append(SkillText.line("molok", q.ops, "Die Fähigkeit"))
 		if q.get("xp_pm", 1000) != 1000:
 			ops.append("+%d %% Erfahrung." % ((q.xp_pm - 1000) / 10))
 		p("| **%s** | %s | %s |" % [q.name, q.text, " ".join(ops) if not ops.is_empty() else "–"])
@@ -147,12 +160,12 @@ func _arc(id: String) -> void:
 	p("- **Waffe %s:** Schaden %d · Angriffstempo %d · Reichweite %s Felder" % [w.name, w.damage, w.attack_speed, ("%.1f" % (w.range / 1000.0)).replace(".", ",")])
 	p("- **Fähigkeit %s:** %s" % [w.ability.name, w.ability.text])
 	p()
-	p("| Wesenszug | 1 | 2 | 3 | Schlüsselknoten |")
+	p("| Wesenszug | Stufe %d | Stufe %d | Stufe %d | Schlüsselknoten, Stufe %d |" % SkillData.ROW_LEVEL)
 	p("|---|---|---|---|---|")
 	var tree := SkillData.tree(id)
 	for b in tree.size():
 		var cells: PackedStringArray = []
 		for n in SkillData.NODES:
 			var nid := SkillData.node_id(b, n)
-			cells.append("**%s**<br>%s" % [SkillData.node(id, nid)[0], SkillData.node_text(id, nid)])
+			cells.append("**%s**<br>%s" % [SkillData.node(id, nid)[0], SkillText.node(id, nid)])
 		p("| **%s**<br>*%s* | %s |" % [tree[b].name, tree[b].text, " | ".join(cells)])

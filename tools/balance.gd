@@ -150,22 +150,28 @@ func _chargers(rng: Rng, size: int, i: int) -> void:
 
 
 ## Ein ARC mit einem einzigen Knoten gegen denselben ARC ohne. Die drei Knoten einer Reihe sollen etwa gleich viel bringen.
-## Umgebung ROW=0 … 3 misst nur eine Reihe.
+## Umgebung ROW=0 … 3 misst eine Reihe bei allen, NODES=molok.0,flare.3.1 nur einzelne (ARC, Reihe, Spalte).
+## Alle Knoten einer Reihe bekommen dieselben Teams, sonst überdeckt der Zufall den Unterschied.
 func _nodes(rng: Rng, size: int, i: int) -> void:
 	var id: String = ALL[i % ALL.size()]
+	var only := OS.get_environment("ROW")
+	var want := [int(only) if only != "" else -1, -1]
+	var some := OS.get_environment("NODES").split(",", false)
+	if not some.is_empty():
+		var w := some[i % some.size()].split(".")
+		id = w[0]
+		want = [int(w[1]), int(w[2]) if w.size() > 2 else -1]
 	var ids := _team(rng, size)
-	while ids.has(id):
-		ids.erase(id)
+	ids.erase(id)
 	ids = [id] + ids.slice(0, size - 1)
 	var p := _plan(rng, &"instinct")
 	var ch: String = ["fire", "electro", "terra", "chaos"][rng.int_below(4)]
 	var foe := _defs(ids, {level = 5})
 	foe[0] = Build.compile(id, {level = 5, charger = ch})
-	var only := OS.get_environment("ROW")
 	for row in SkillData.NODES:
-		if only != "" and row != int(only):
-			continue
 		for br in 3:
+			if (want[0] >= 0 and row != want[0]) or (want[1] >= 0 and br != want[1]):
+				continue
 			var nid := SkillData.node_id(br, row)
 			var me := foe.duplicate()
 			me[0] = Build.compile(id, {level = 5, charger = ch, nodes = [nid]})

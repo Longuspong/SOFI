@@ -64,8 +64,10 @@ const BROKEN_MS := 4000
 const REGEN_DELAY_CONST := 800000
 const REGEN_RATE_PM := 30
 
+## Skilltree: So weit neben dem Ziel treffen gestreute Schüsse noch (PH)
+const SPLASH_RANGE := 1500
 ## Schlüsselknoten: Reichweite von Dampframme und Dominoeffekt, Abstand beim Doppellader, Zahl der Jahresringe (PH)
-const SWEEP_RANGE := 900
+const SWEEP_RANGE := 1500
 const SPREAD_RANGE := 2500
 const REPEAT_MS := 300
 const RINGS_MAX := 4
@@ -1757,8 +1759,9 @@ func _after_cast(u: Unit, now: int) -> void:
 	if p.has("cast_speed_pm"):
 		add_buff(u, &"perk_cast", &"attack_speed", p.cast_speed_pm, now + 4000)
 	if p.has("team_power_pm") or p.has("team_shield") or p.has("team_speed_pm") or p.has("team_heal_pm"):
-		for al in _allies_in(u, u.x, u.y, 3500):
-			if al.id == u.id:
+		# Das ganze Team, nicht nur wer nah steht: Eine Reichweite sieht im Kampf niemand
+		for al in units:
+			if al.side != u.side or al.id == u.id or not al.alive or al.hp <= 0:
 				continue
 			if p.has("team_power_pm"):
 				add_buff(al, &"perk_power", &"power", p.team_power_pm, now + 4000)
@@ -2395,7 +2398,7 @@ func _phase_impacts(now: int) -> void:
 					_hits.append(_mk_hit(a, t, w.damage, w.damage_type == &"energy", 0, w.element, true, {}, pc * 1000))
 				n = 1
 				if a.perks.has("splash_pm"):
-					for e in _enemies_in(a, t.x, t.y, t.radius + 900):
+					for e in _enemies_in(a, t.x, t.y, t.radius + SPLASH_RANGE):
 						if e.id != t.id:
 							_hits.append(_mk_hit(a, e, w.damage * int(a.perks.splash_pm) / 1000, w.damage_type == &"energy", 0, w.element, false, {}, 0))
 		if n > 0 and not imp.no_pulse and a.pulse_kind == &"attack":

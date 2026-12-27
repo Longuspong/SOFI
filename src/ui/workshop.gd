@@ -315,18 +315,21 @@ func _write_node() -> void:
 	var n := SkillData.node(a.arc, _node)
 	var branch: Dictionary = SkillData.tree(a.arc)[SkillData.branch_of(_node)]
 	var card := UI.card("sunk")
+	var all := UI.col(2)
+	card.add_child(all)
 	var r := UI.row(10)
-	card.add_child(r)
+	all.add_child(r)
 	var c := UI.col(1)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.add_child(UI.label("%s: %s" % [branch.name, branch.text], 14, UI.MUTED, "text", true))
 	c.add_child(UI.head(n[0], 19))
-	c.add_child(UI.label(SkillData.node_text(a.arc, _node), 16, UI.INK, "text", true))
+	# Der Satz bekommt die volle Breite, sonst bricht er neben dem Knopf fünfmal um
+	all.add_child(UI.label(SkillText.node(a.arc, _node), 16, UI.INK, "text", true))
 	if SkillData.needs_element(a.arc, _node) and Game.compile(a).weapon.element.is_empty():
-		c.add_child(UI.label("Wirkt nur mit einem Charger.", 14, UI.DANGER, "bold", true))
+		all.add_child(UI.label("Wirkt nur mit einem Charger.", 14, UI.DANGER, "bold", true))
 	var lost := Game.key_lost(a, _node)
 	if lost != "":
-		c.add_child(UI.label("Dann ruht sein Schlüsselknoten %s. Der Kern bleibt eingebaut." % SkillData.node(a.arc, lost)[0], 14, UI.DANGER, "bold", true))
+		all.add_child(UI.label("Dann ruht sein Schlüsselknoten %s. Der Kern bleibt eingebaut." % SkillData.node(a.arc, lost)[0], 14, UI.DANGER, "bold", true))
 	r.add_child(c)
 	var why := Game.node_block(a, _node)
 	var cost := Game.node_cost(a, _node)
@@ -348,8 +351,8 @@ func _write_node() -> void:
 	elif why == "gelernt":
 		side.add_child(UI.chip("gelernt", UI.PLAYER, Color.WHITE, &"check", 15))
 	else:
-		var l := UI.label(why, 15, UI.MUTED, "bold", true)
-		l.custom_minimum_size.x = 118
+		var l := UI.label(why, 14, UI.MUTED, "bold", true)
+		l.custom_minimum_size.x = 136
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		side.add_child(l)
 	r.add_child(side)

@@ -200,7 +200,7 @@ func _battle(b: BattleScreen) -> void:
 			_log(b)
 			var won: bool = b._result.outcome == &"victory"
 			if not won and kind == "neu" and tries.get("%s/%s" % [Story.step(), b.req.title], 0) >= 2:
-				_improve(true, true)   # der Bericht sagt, dass Punkte oder Charger brachliegen
+				_improve(true, true)   # der Bericht sagt, dass Entscheidungen offen sind oder Charger brachliegen
 			if not won:
 				# „Euch fehlte Schaden. Nimm … mit.“
 				var tip := Insight.build_tip(b.own(), b.count)
@@ -271,13 +271,14 @@ func _shop(w: Workshop) -> void:
 	shop_n += 1
 	note("Werkstatt %s" % w.tab)
 	_improve(w.tab == "skill", w.tab == "charger")
-	if w.tab == "skill" and w._node != "" and Game.node_block(w.arc(), w._node) == "":
+	# Den vorgeschlagenen Knoten nehmen, aber nichts umlernen
+	if w.tab == "skill" and w._node != "" and Game.node_block(w.arc(), w._node) == "" and SkillData.in_row(w.arc().nodes, SkillData.step_of(w._node)) == "":
 		Game.take_node(w.arc(), w._node)
 	w.refresh()
 	w.finished.emit()
 
 
-## Punkte verteilen und Charger stecken. Wer „neu“ spielt, macht das nur, wenn die Geschichte ihn hinschickt.
+## Skilltree entscheiden und Charger stecken. Wer „neu“ spielt, macht das nur, wenn die Geschichte ihn hinschickt.
 func _improve(skill: bool, charger: bool) -> void:
 	var want: Array = Game.team_arcs(5)
 	if kind == "normal" or skill:

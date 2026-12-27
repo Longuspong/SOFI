@@ -1,6 +1,6 @@
 extends SceneTree
 ## Standbilder der Bildschirme (Entwicklung). -- <out.png> <Ablauf> [Zusatz …]
-## Abläufe: battle [3|5] [win|lose] · land <ort@stelle> … · foe · fit · shop <seite>[5][@uid[/charger[/sekunden]]] … · start · map · pages · world <ort@stelle> · puzzle <quad|hex> <stufe> <gegend>
+## Abläufe: battle [3|5] [win|lose] · land <ort@stelle> … · foe · fit · shop <seite>[5][@uid[/charger oder knoten[/sekunden]]] … · start · map · pages · world <ort@stelle> · puzzle <quad|hex> <stufe> <gegend>
 ## Bildgröße über die Umgebung: SIZE=540x1170 SCALE=1
 
 var W := 540
@@ -192,7 +192,8 @@ func _shop(a: PackedStringArray) -> void:
 		var more := p.get_slice("@", 1).split("/") if p.contains("@") else PackedStringArray(["1"])
 		var w := Workshop.create(int(more[0]), page.trim_suffix("5"))
 		w.count = 5 if page.contains("5") else 3
-		w._el = more[1] if more.size() > 1 else ""
+		if more.size() > 1:
+			w.set("_node" if page.begins_with("skill") else "_el", more[1])
 		root.add_child(w)
 		await skip(float(more[2]) if more.size() > 2 else 1.6)
 		await snap()
@@ -243,6 +244,32 @@ func _pages(a: PackedStringArray) -> void:
 		await skip(0.4)
 		await snap()
 		m.free()
+
+
+## Aktualisieren: Startbildschirm, dann das Fenster in jedem Zustand
+func _update(_a: PackedStringArray) -> void:
+	demo_team(4)
+	Updater.force = true
+	main_scene()
+	var u := Updater.it
+	u.source = "http://127.0.0.1:9/"
+	Main.it.show_start()
+	await skip(0.5)
+	await snap()
+	u.next = {version = "9.9.9", notes = "**Neu in dieser Version**\n- ARCs gehen rückwärts, statt sich umzudrehen\n- In jeder Reihe des Skilltrees lernt ein ARC genau einen von drei Knoten", url = "", size = 32900000, digest = ""}
+	u._to(Updater.State.NEWER)
+	await skip(0.2)
+	await snap()
+	var m := UpdateBox.open(Main.it.current)
+	for s: int in [Updater.State.NEWER, Updater.State.LOADING, Updater.State.READY, Updater.State.CURRENT, Updater.State.FAILED]:
+		u.error = "Die Verbindung ist abgerissen."
+		u._to(s)
+		await skip(0.3)
+		await snap()
+	m.free()
+	Settings.open(Main.it.current)
+	await skip(0.3)
+	await snap()
 
 
 ## Unterwegs mit allen Anzeigen: world outpost@beacon forest@20,30

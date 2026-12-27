@@ -121,7 +121,7 @@ func test_every_node_changes_something() -> void:
 			for i in 4:
 				var n := SkillData.node_id(b, i)
 				t.ok(JSON.stringify(Build.compile(id, {level = 8, nodes = [n]})) != plain, "%s %s wirkt" % [id, n])
-				t.ok(SkillData.node_text(id, n).length() > 3, "%s %s hat einen Text" % [id, n])
+				t.ok(SkillText.node(id, n).length() > 3, "%s %s hat einen Text" % [id, n])
 
 
 func test_chargers_are_counted() -> void:

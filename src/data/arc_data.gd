@@ -358,7 +358,7 @@ static func _build() -> void:
 		weapon = {
 			id = "knollenmoerser", name = "Knollenmörser", delivery = &"mortar", range = 3000, attack_speed = 60, damage = dmg(35), windup_ms = 200,
 			projectile_speed = 7000, shape = {kind = &"circle", radius = 1000}, pulse = {kind = &"time", ms = 10000},
-			ability = {kind = &"pulsate", name = "Pulsieren", text = "Verbündete: Fähigkeit halb geladen und 5 s lang +50 % Power.", radius = 5000, pulse_pm = 500, power_pm = 500, duration_ms = 5000, anim_ms = 800},
+			ability = {kind = &"pulsate", name = "Pulsieren", text = "Verbündete: Fähigkeit halb geladen und 5 s lang 50 % stärker.", radius = 5000, pulse_pm = 500, power_pm = 500, duration_ms = 5000, anim_ms = 800},
 		},
 		alt = {
 			id = "pollenwerfer", name = "Pollenwerfer", delivery = &"bolt", range = 3000, attack_speed = 120, damage = dmg(25), windup_ms = 150,

@@ -36,12 +36,28 @@ func test_texts_are_complete() -> void:
 	for id in ArcData.ids():
 		for br in SkillData.BRANCHES:
 			for st in SkillData.NODES:
-				var txt := SkillData.node_text(id, SkillData.node_id(br, st))
+				var txt := SkillText.node(id, SkillData.node_id(br, st))
 				t.ok(txt.length() > 5 and not txt.contains("weapon.") and not txt.contains("passive.") and not txt.contains("stats.") and not txt.contains("_pm"),
 					"%s %d.%d Text: %s" % [id, br, st, txt])
 				t.ok(not txt.contains("Neue Waffe") and not txt.contains("Neue Fähigkeit"), "%s %d.%d tauscht nichts aus" % [id, br, st])
+				t.ok(not txt.contains("{") and not txt.contains("_") and not txt.contains("Passive"), "%s %d.%d ohne Fachwörter: %s" % [id, br, st, txt])
 	for q in QuirkData.ids():
 		t.ok(QuirkData.info(q).text != "", "Eigenart %s hat einen Text" % q)
+
+
+## Die Sätze nennen, was der ARC danach wirklich kann
+func test_texts_tell_real_values() -> void:
+	t.eq(SkillText.line("tendril", [["mul", "weapon.ability.pull_distance", 1500]]), "Einholen zieht 4,5 statt 3 Felder weit.", "Felder")
+	t.eq(SkillText.line("baobab", [["mul", "passive.share_pm", 1200]]), "Übernimmt 30 % statt 25 % des Schadens von Verbündeten in der Nähe.", "Schutzwall")
+	t.eq(SkillText.line("chlora", [["mul", "passive.share_pm", 1300]]), "Versorgt Verbündete mit 65 % statt 50 % seines Waffenschadens.", "derselbe Wert heißt bei der Feldversorgung anders")
+	t.eq(SkillText.line("kingx", [["mul", "weapon.damage", 1120], ["mul", "weapon.ability.damage", 1120]]), "+12 % Schaden, auch mit Drehangriff.", "gleiche Werte werden ein Satz")
+	t.eq(SkillText.line("kingx", [["perk", "kill_pulse", 1], ["perk", "kill_speed_pm", 400]]),
+		"Fällt einer seiner Gegner, ist Drehangriff sofort bereit und er selbst 5 s lang 40 % schneller.", "zusammengesetzt")
+	t.eq(SkillText.line("trombus", [["perk", "team_power_pm", 300], ["perk", "team_speed_pm", 200]]),
+		"Abdichten macht alle Verbündeten 4 s lang 30 % stärker und gibt ihnen 4 s lang +20 % Angriffstempo.", "zwei Geschenke, ein Satz")
+	t.eq(SkillText.line("baobab", [["perk", "team_heal_pm", 100], ["perk", "team_power_pm", 300]]),
+		"Dornenschild repariert alle Verbündeten um 10 % und macht sie 4 s lang 30 % stärker.", "alle Verbündeten, danach „sie“")
+	t.eq(SkillText.line("saboto", [["perk", "cast_vuln", 1]]), "Lockout macht noch verwundbarer: +20 % Schaden von allen statt +10 %.", "kann er schon")
 
 
 func test_level_and_charger() -> void:

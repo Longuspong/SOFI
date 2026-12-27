@@ -59,15 +59,16 @@ static func _podium_wide(k: Kit) -> void:
 
 
 static func _floor(k: Kit) -> void:
-	k.push(Vector3(0, -0.06, 4.1))
-	k.box(Vector3(12, 0.12, 16.0), Pal.c("4d5a78", Pal.M.METAL), {"c": 0.0, "flat": true})
+	# Reicht weit nach vorn: Wird die Karte unten höher, rückt die Kamera zurück und sieht sonst die Kante
+	k.push(Vector3(0, -0.06, 7.1))
+	k.box(Vector3(12, 0.12, 22.0), Pal.c("4d5a78", Pal.M.METAL), {"c": 0.0, "flat": true})
 	k.pop()
 	# Bodenplatten mit Fugen
 	for i in 7:
-		k.push(Vector3(-3.9 + i * 1.3, 0.001, 4.1), Vector3(-PI / 2, 0, 0))
-		k.decal(Kit.chamfer_rect(0.035, 16.0, 0.0), Pal.c("3b4662", Pal.M.METAL), 0.002)
+		k.push(Vector3(-3.9 + i * 1.3, 0.001, 7.1), Vector3(-PI / 2, 0, 0))
+		k.decal(Kit.chamfer_rect(0.035, 22.0, 0.0), Pal.c("3b4662", Pal.M.METAL), 0.002)
 		k.pop()
-	for i in 11:
+	for i in 16:
 		k.push(Vector3(0, 0.001, -2.6 + i * 1.3), Vector3(-PI / 2, 0, 0))
 		k.decal(Kit.chamfer_rect(12.0, 0.035, 0.0), Pal.c("3b4662", Pal.M.METAL), 0.002)
 		k.pop()
