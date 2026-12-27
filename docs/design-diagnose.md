@@ -61,7 +61,7 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 
 **Merksatz:** *Eine Regel, die der Spieler nicht bemerkt, ist Arbeit für dich und nichts für ihn.*
 
-**Jetzt:** Die Kampfregeln bleiben, sie sind gut. Aber im Vordergrund stehen vier Entscheidungen: **Wer? Welcher Charger? Welche Aufstellung? Welche Taktik?** Nach dem Kampf sagt ein kurzer Bericht, woran es lag („Euer Keil brach durch die Zange“, „Blitz war gegen Stahl sehr wirksam“).
+**Jetzt:** Die Kampfregeln bleiben, sie sind gut. Aber im Vordergrund stehen vier Entscheidungen: **Wer? Welcher Charger? Welche Aufstellung? Welche Taktik?** Nach dem Kampf sagt ein kurzer Bericht, woran es lag („Dein Keil brach mitten durch die Zange“, „Feuer hat 6-mal gezündet: 412 Schaden. Genau richtig gegen Holz“).
 
 ### 4. Es gab keine Taktik
 
@@ -80,7 +80,7 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 
 **Warum das wehtut:** Freude über „Schadensart Y geht auf“ braucht drei Dinge: vorher erkennen, wogegen etwas hilft, dann wählen können, dann eine deutliche Rückmeldung. Alle drei fehlten.
 
-**Jetzt:** Man sieht es dem Gegner an. **Solaris ist Holz und brennt. Factory 10 ist Stahl und leitet Strom.** Der passende Charger lädt schneller und trifft härter, über dem Gegner steht dann „WIRKSAM“. Erde und Chaos wirken überall gleich und sind deshalb die sichere Wahl.
+**Jetzt:** Man sieht es dem Gegner an. **Solaris ist Holz und brennt. Factory 10 ist Stahl und leitet Strom.** Der passende Charger lädt schneller und trifft härter. Vor dem Kampf zeigt das ein grüner Pfeil am Charger, danach zählt der Bericht mit. Erde und Chaos wirken überall gleich und sind deshalb die sichere Wahl.
 
 ### 6. Die Welt vergaß alles
 
@@ -104,7 +104,7 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 
 **Warum das wehtut:** Das sind gute Regeln für ein Überlebensspiel. Dein Spielwert ist aber „das Ausprobieren verschiedener Taktiken“. Wer für ein misslungenes Experiment den ganzen Ausflug verliert, experimentiert nicht. Er nimmt sein sicheres Team, immer wieder.
 
-**Jetzt:** Nach jedem Kampf sind alle repariert. Verloren heißt: sofort noch einmal, mit anderem Plan. Knoten im Skilltree lassen sich kostenlos zurücksetzen, Charger jederzeit tauschen. Ausdauer gibt es nur dort, wo sie das Thema ist (drei Wellen hintereinander).
+**Jetzt:** Nach jedem Kampf sind alle repariert. Verloren heißt: sofort noch einmal, mit anderem Plan. Charger tauscht man jederzeit kostenlos, einen Knoten im Skilltree für 15 Schrott. Ausdauer gibt es nur dort, wo sie das Thema ist (drei Wellen hintereinander).
 
 ### 9. Drohnen nahmen dem wilden ARC die Bühne
 
@@ -138,6 +138,34 @@ Deshalb fühlte es sich weder wie ein Autobattler an (da entscheidet der Plan) n
 
 **Jetzt gilt für neue Ideen diese Prüffrage:** *Macht sie das Fangen, das Formen oder den Plan besser?* Wenn ja, bauen. Wenn nein, in den Ideen-Parkplatz.
 
+## Was ich beim Umbau falsch gemacht habe (Nachtrag, 27.12.2026 abends)
+
+Das kam nach deinem ersten Spielen heraus. Es sind Fehler derselben Art wie oben, nur diesmal meine.
+
+### A. Freischalten ist keine Entscheidung
+
+**Gebaut hatte ich:** Jede Stufe gab einen Punkt, mit 8 Punkten bekam ein ARC 8 von 12 Knoten, Umlernen war kostenlos.
+
+**Warum das wehtut:** Wenn man fast alles bekommt, ist die Reihenfolge die einzige Wahl, und am Ende sehen zwei Kingx gleich aus. Eine Entscheidung ist es erst, wenn man für das eine auf das andere **verzichtet**. Du hattest das am 13.12. schon richtig: „Upgrade 1–4 sind kleine Entscheidungen“.
+
+**Jetzt:** Aus jeder Reihe genau einer von drei Knoten. Der Verzicht macht den Charakter.
+
+### B. Eine Regel, die nie eintrat
+
+**Gebaut hatte ich:** Der Erde-Charger brauchte drei volle Ladungen kurz hintereinander, bis es bebt.
+
+**Warum das wehtut:** Nachgemessen schaffte ein einzelner ARC das praktisch nie. Du hast einen Charger eingesetzt, und es passierte nichts. Dein „Es ist unklar, was Charger machen“ war also wörtlich wahr. Das ist Punkt 3 von oben noch einmal: eine Regel, die der Spieler nicht bemerkt.
+
+**Jetzt:** Eine Regel für alle vier: Sechseck voll, dann passiert etwas. Und die Werkstatt **zeigt** es, statt es zu beschreiben.
+
+### C. Alles gleichzeitig ist dasselbe wie nichts
+
+**Gebaut hatte ich:** Bis zu zehn Figuren auf engem Raum, jeder Treffer mit Zahl, Fähigkeiten übereinander, Effekte in der Farbe des ARCs statt des Teams.
+
+**Warum das wehtut:** Das Auge kann einem Ding zur Zeit folgen. Im Autobattler ist Zusehen aber die Hälfte des Spiels: Wer nicht sieht, was gewirkt hat, kann auch nichts daraus lernen.
+
+**Jetzt:** Fähigkeiten nacheinander und angesagt, alles in Teamfarbe, mehr Abstand, Zahlen nur, wenn sie wichtig sind (game-design 3.4).
+
 ## Und Botworld Adventure?
 
 Du hast recht, die Nähe war da, aber das eigentliche Problem war ein anderes: Übernommen wurden die *Teile*, nicht das, was sie zusammenhält.
@@ -168,6 +196,6 @@ Ich habe überall eine Annahme getroffen, damit du etwas zum Spielen hast. Jede 
 | D2 | Mehrere ARCs desselben Typs? | Ja in der Sammlung, im Team nur einmal je Typ. |
 | D3 | Wie viel darfst du im Kampf eingreifen? | Kapseln werfen und die Taktik wechseln, sonst zuschauen. |
 | D4 | Welche Schwächen soll der Chaos-Charger anlegen? | Reihum: verwundbar, Panzerung zersetzt, Reparatur gesperrt, Fähigkeit blockiert. |
-| D5 | Kostet der Schlüsselknoten im Skilltree einen Energiekern? | Ja, einer je ARC ist aktiv. Alles andere ist frei umlernbar. |
+| D5 | Kostet der Schlüsselknoten im Skilltree einen Energiekern? | Ja, und er verlangt zwei Knoten desselben Wesenszugs. **Neu nach deiner Rückmeldung:** Aus jeder Reihe gibt es nur einen von drei Knoten, Umlernen kostet 15 Schrott. |
 | D6 | Gewürfelte Areale ganz weg? | In Akt 1 ja. Später als Zusatz (z. B. „Tiefe Wälder“) wieder denkbar. |
 | D7 | Namen der Rivalen (Rusk, Nadir, Thessa) | Platzhalter, bitte ersetzen. |

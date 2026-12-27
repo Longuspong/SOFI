@@ -60,7 +60,7 @@ Jeder Schritt füttert den nächsten. Beute und Erfahrung gehen immer in das For
 | Eigene ARCs | 3 | 5 |
 | Gegner | Rudel: 1 ARC + 2 Drohnen → 2 ARCs + 1 Drohne → 3 ARCs, je nach Gegend [ENTWURF] | 5 ARCs, geskillt und mit Chargern, ohne Drohnen [ENTWURF] |
 | Fangen | ja | nein |
-| Feld | 9 × 13 Felder | 11 × 15 Felder |
+| Feld | 8,2 × 13 Felder | 9,6 × 15 Felder |
 
 Dazu als Sonderform der **Wellenkampf** (drei Wellen nacheinander, zwischen den Wellen eine kurze Pause): Er kommt an der Absturzstelle und beim Angriff auf den Außenposten vor.
 
@@ -97,7 +97,7 @@ Wer im Vorteil ist, macht den ganzen Kampf über mehr Schaden und nimmt weniger.
 | **Leibwache** | Alle schützen den zerbrechlichsten ARC. | wenn einer den ganzen Schaden macht |
 | **Salve** | Fähigkeiten sparen, dann gemeinsam verstärkt zünden. | mit starken Fähigkeiten |
 
-**Plätze:** Jede Aufstellung hat feste Plätze (Front, Flanke, hinten). Das Spiel verteilt die ARCs sinnvoll. Tippt man auf einen Platz, stellt man selbst jemanden dorthin. Passt ein ARC nicht auf seinen Platz oder fehlt dem Team etwas, sagt das Spiel es in einem Satz („Rotor geht auf der Flanke unter.“ · „Wenig Schaden im Team. Zenith könnte helfen.“).
+**Plätze:** Jede Aufstellung hat feste Plätze (Front, Flanke, hinten). Das Spiel verteilt die ARCs sinnvoll. **Umstellen geht direkt auf dem Feld** [FEST, Nutzer, 27.12.2026]: Einen ARC **antippen** und einen anderen dafür wählen, oder ihn **auf einen anderen Platz ziehen**, dann tauschen die beiden. Das Spiel merkt sich deine Plätze für jede Aufstellung. Passt ein ARC nicht auf seinen Platz oder fehlt dem Team etwas, sagt das Spiel es in einem Satz („Rotor geht auf der Flanke unter.“ · „Wenig Schaden im Team. Zenith könnte helfen.“).
 
 **Verbund** [FEST: Prinzip, 14.12.2026]: Ab 2, 3 und 5 verschiedenen ARCs einer Fraktion gibt es einen Bonus. Factory 10: mehr Integrität und Schaden für alle F10-ARCs. Solaris: Extraschild für die Schwächsten. Jeder ARC zählt genau einmal, für seine eigene Fraktion [ENTWURF, bisher: F10 zählte zusätzlich halb für andere]. Ein reines Team ist also stärker im Verbund, ein gemischtes flexibler bei Material und Rollen.
 
@@ -122,7 +122,22 @@ Die ARCs kämpfen von selbst. Du hast genau zwei Eingriffe:
 
 Dazu Tempo ×1 oder ×2 und Pause (weiter, neu planen, Rückzug). Mehr nicht: Der Plan soll den Kampf entscheiden, nicht der schnellere Finger.
 
-### 3.4 Kampfregeln
+### 3.4 Wer macht was? [FEST: Wunsch des Nutzers, 27.12.2026; Umsetzung ENTWURF]
+
+„Im Kampf ist schlecht lesbar, wer was macht.“ Der Grund war dreifach: Die Figuren standen ineinander, alles passierte gleichzeitig, und zu viele Zahlen lagen darüber. Jetzt gilt:
+
+| Regel | So sieht man es |
+|---|---|
+| **Jede Fähigkeit wird angesagt.** | Bevor sie wirkt, erscheint über dem ARC ein Schild mit Gesicht und Namen, in der Farbe seines Teams. Seine Kachel leuchtet gleichzeitig auf: eigene unten, Gegner oben. |
+| **Eins nach dem anderen.** | Zwischen zwei Fähigkeiten desselben Teams liegen mindestens 0,7 s, zwischen den Teams 0,35 s. Vorher überlappten sich 5 gegen 5 ein Drittel aller Fähigkeiten. Ausnahme ist die Taktik *Salve*: Dort ist das gemeinsame Zünden der Sinn. |
+| **Blau bist du, Orange ist der Gegner.** | Umriss, Kreis am Boden, Schüsse, Strahlen und Flächen haben die Farbe des Teams, das sie auslöst. |
+| **Abstand.** | ARCs halten mehr Platz zueinander. Vorher standen 5 gegen 5 in jedem Moment gut zwei Paare ineinander, jetzt so gut wie keins. |
+| **Rückwärts statt umdrehen** [FEST, Nutzer]. | Wer zurückweicht, geht rückwärts und behält seinen Gegner im Blick. |
+| **Wenige Zahlen.** | Nur Fähigkeiten und Volltreffer zeigen eine Zahl. |
+| **Wenige Zeichen.** | An einem ARC stehen höchstens zwei Ladungen (Sechseck), drei Schwächungen (rund) und ein grüner Pfeil, solange ihn eine Fähigkeit stärkt. Die Hilfe („So geht das“, Seite Elemente) erklärt jedes Zeichen. |
+| **Wer ist gleich dran?** | Ein gelber Bogen vor den Füßen füllt sich mit dem Puls, genauso die gelbe Leiste auf der Kachel. |
+
+### 3.5 Kampfregeln
 
 Die Regeln der Web-Fassung (Schaden, Schild, Panzerung, Puls, Zustände, Passiven) sind unverändert übernommen. Ein Test vergleicht 72 Kämpfe Schritt für Schritt mit der alten Simulation, sie laufen auf den Punkt gleich ab (`tests/test_parity.gd`). Das Regelwerk steht im Archiv, Abschnitte 4 bis 6. Was der **Spieler** davon wissen muss:
 
@@ -137,10 +152,11 @@ Neu gegenüber der Web-Fassung [ENTWURF]:
 - **25 % mehr Schaden für alle** und ein kleineres Feld, damit Kämpfe nicht zum Standbild werden. Die meisten dauern jetzt 15 bis 45 s, Wellenkämpfe um die Minute.
 - **Überhitzung ab 40 s:** Der Schaden aller steigt langsam. So findet jeder Kampf ein Ende. Die Kernschmelze entfällt, nach 120 s zählt die übrige Integrität.
 - **Charger-Elemente** (Abschnitt 6).
+- **Abstand und Pause zwischen Fähigkeiten** (3.4).
 
-### 3.5 Nach dem Kampf [ENTWURF]
+### 3.6 Nach dem Kampf [ENTWURF]
 
-- **Bericht:** Ein bis zwei Sätze sagen, woran es lag („Euer Keil brach durch die Zange.“ · „Blitz war gegen Stahl sehr wirksam.“). Dazu wer wie viel beigetragen hat.
+- **Bericht:** Ein bis vier Sätze sagen, woran es lag („Dein Keil brach mitten durch die Zange.“ · „Feuer hat 6-mal gezündet: 412 Schaden. Genau richtig gegen Holz.“). Dazu wer wie viel beigetragen hat.
 - **Volle Reparatur.** Kein Verschleiß über mehrere Kämpfe.
 - **Verloren?** Man verliert nichts. „Noch mal“ führt direkt zurück zum Plan, mit einem konkreten Tipp („Euch fehlte Schaden. Nimm Zenith mit.“).
 - **Gewonnen?** Schrott, Erfahrung für alle (auch für die ARCs, die zugeschaut haben, dort die Hälfte), manchmal mehr.
@@ -170,32 +186,55 @@ Jeder ARC besteht aus fünf Schichten. Nur die ersten zwei sind vorgegeben.
 |---|---|---|
 | **Wesen:** Klasse, Typ, zwei Passiven, Waffe | fest je ARC (14 Stück) | nein |
 | **Eigenart** | beim Fang gewürfelt | nein |
-| **Stufe** 1 bis 8 | Erfahrung aus Kämpfen | wächst: +3 % Integrität und Schaden und 1 Punkt je Stufe |
-| **Skilltree:** drei Wesenszüge | Punkte aus Stufen | jederzeit, kostenlos |
+| **Stufe** 1 bis 8 | Erfahrung aus Kämpfen | wächst: +3 % Integrität und Schaden je Stufe |
+| **Skilltree:** vier Entscheidungen | eine neue Reihe auf Stufe 2, 3, 4 und 5 | erste Wahl kostenlos, umlernen für 15 Schrott |
 | **Charger** | gefunden, gewonnen, gebaut | jederzeit, kostenlos |
 
-### 5.1 Skilltree: der Charakter [FEST: Prinzip; Umsetzung ENTWURF]
+### 5.1 Skilltree: der Charakter
 
-- **Drei Wesenszüge** je ARC, jeder mit **vier Knoten** untereinander. Bei Kingx: *Wüterich* (Schaden), *Dauerläufer* (hält durch), *Quälgeist* (schwächt andere).
-- Mit 8 Punkten füllt man einen Wesenszug ganz und den zweiten fast, oder man mischt alle drei. Alles geht nie.
-- Der vierte Knoten ist ein **Schlüsselknoten**. Er ändert, *wie* der ARC spielt, und kostet einmalig einen **Energiekern**. Je ARC ist **nur einer** aktiv.
-- Die zweiten Waffen und Fähigkeiten, die am 13.12. wegfielen, sind als Schlüsselknoten zurück, bei allen außer Flare (Kaliber: Repetiergewehr, Kingx: Poliermaschine).
-- Zurücksetzen kostet nichts, der Energiekern bleibt eingebaut.
+**[FEST, Nutzer, 27.12.2026]:** „Dass man jeden Knoten im Skilltree freischalten kann, ist zu beliebig.“ Es soll also eine Entscheidung sein. Das steht auch schon in deinem Konzept vom 13.12.2026 („Upgrade 1–4 sind kleine Entscheidungen“). Beim Umbau war ich davon abgewichen, das war ein Fehler.
+
+**So ist es jetzt [ENTWURF, Vorschlag Claude]:**
+
+```
+             Wüterich        Dauerläufer      Quälgeist
+Stufe 2     [  A  ]   oder   [  B  ]   oder   [  C  ]
+Stufe 3     [  A  ]   oder   [  B  ]   oder   [  C  ]
+Stufe 4     [  A  ]   oder   [  B  ]   oder   [  C  ]
+Stufe 5     ⬡ Schlüsselknoten: braucht zwei Knoten derselben Spalte
+```
+
+- **Vier Reihen. Aus jeder lernt ein ARC genau einen von drei Knoten.** Die anderen beiden bleiben zu.
+- Die drei Spalten sind die **Wesenszüge**. Bei Kingx: *Wüterich* (Schaden), *Dauerläufer* (hält durch), *Quälgeist* (schwächt andere). Mischen ist erlaubt.
+- Die vierte Reihe sind die **Schlüsselknoten**. Sie ändern, *wie* der ARC spielt. Einer kostet einen **Energiekern** und verlangt **zwei Knoten desselben Wesenszugs**.
+- Auf Stufe 5 steht der Charakter fest. Stufe 6 bis 8 geben nur noch die 3 %.
+- **Umlernen kostet 15 Schrott.** Man darf sich irren, aber nicht vor jedem Kampf umbauen. Ein eingebauter Energiekern bleibt diesem Schlüsselknoten erhalten, ein anderer braucht einen neuen.
+- Das ergibt 27 fertige Charaktere je ARC, mal vier Charger.
+- **Jeder Knoten sagt, was sich wirklich ändert**, mit dem Wert vorher und nachher („Einholen zieht 4,5 statt 3 Felder weit“). Schenkt ein Knoten dem Team etwas, gilt es für **alle Verbündeten**, nicht nur für die in der Nähe: Eine unsichtbare Reichweite kann niemand einplanen.
+- Gegner halten sich an dieselbe Regel.
+- **Waffe und Fähigkeit sind fest, Waffenvarianten gibt es nicht** [FEST, Nutzer, 13. und 27.12.2026]. Ich hatte die verworfenen Waffen als Schlüsselknoten zurückgeholt. Sie sind wieder draußen, dafür gibt es 13 neue Schlüsselknoten, die die eigene Waffe des ARCs anders spielen lassen.
 
 ### 5.2 Charger: die Elementbelastung [FEST: Prinzip; Umsetzung ENTWURF]
 
-- Ein Charger je ARC, jederzeit tauschbar. Er bestimmt, womit der ARC Gegner auflädt. Man sieht ihn überall gleich: ein farbiges Sechseck an Porträt und Lebensleiste, dazu leuchten die Lichter und Angriffe des ARCs in seiner Farbe.
-- Vier in Akt 1: **Glut** (Feuer), **Blitz**, **Beben** (Erde), **Chaos**. Weitere Elemente bringen spätere Akte.
+**Eine Regel für alle vier: Jeder Treffer füllt das Sechseck am Gegner. Ist es voll, passiert etwas.**
+
+- Ein Charger je ARC, jederzeit kostenlos tauschbar. Vier in Akt 1: **Feuer, Erde, Blitz, Chaos** (Wirkung: Abschnitt 6). Weitere Elemente bringen spätere Akte.
+- **Vorführung in der Werkstatt:** Wählt man einen Charger an, greift der ARC drei Übungsziele an. Man sieht das Sechseck volllaufen und was dann passiert, mit den echten Regeln. Darunter steht, nach wie vielen Treffern es bei diesem ARC so weit ist, einmal gegen Stahl und einmal gegen Holz.
+- **Im Kampfplan** zeigt ein kleiner Pfeil am Charger, ob er diese Gegner schnell (grün) oder langsam (rot) auflädt.
+- **Im Bericht** steht, wie oft er ausgelöst hat und wie viel Schaden das war.
+- Man erkennt Charger überall gleich: ein farbiges Sechseck an Porträt und Lebensleiste, dazu leuchten Lichter und Angriffe des ARCs in seiner Farbe.
 - Gewinnen, finden oder aus 40 Schrott selbst bauen.
+
+**Was daran vorher unklar war** („Es ist unklar, was Charger machen“, Nutzer, 27.12.2026): Es lag nicht nur an den Texten. Der Erde-Charger brauchte drei volle Ladungen kurz hintereinander. Ein einzelner ARC schaffte das praktisch nie, er tat also tatsächlich nichts. Das ist behoben.
 
 ### 5.3 Das Beispiel des Nutzers, so im Spiel
 
 | | Feuer-Kingx | Quälgeist-Kingx |
 |---|---|---|
 | Wunsch | „ein schadensverursachender Fire Fighter“ | „lieber Sustain und Schwächen, vielleicht mit Chaos-Charger“ |
-| Charger | Glut | Chaos |
-| Skilltree | *Wüterich* bis zum Schlüsselknoten *Kettenreaktion* | *Quälgeist* bis zum Schlüsselknoten *Poliermaschine*, dazu drei Knoten *Dauerläufer* |
-| Spielt sich | springt rein, zündet an, jeder Kill lädt den nächsten Schlag | macht alle verwundbar, repariert sich bei jedem Treffer, blockiert Fähigkeiten |
+| Charger | Feuer | Chaos |
+| Skilltree | drei Knoten *Wüterich*, Schlüsselknoten *Kettenreaktion* | *Raue Scheibe* (Quälgeist), *Funkenflug* (Dauerläufer), *Salz in die Wunde* (Quälgeist), Schlüsselknoten *Offene Wunden* |
+| Spielt sich | springt rein, zündet an, jeder Kill lädt den nächsten Schlag | macht alle verwundbar, repariert sich an den Geschwächten, blockiert Fähigkeiten |
 | Gut mit | Keil + Jagd gegen Solaris | Wall + Fokus, mit starkem Schützen dahinter |
 
 ### 5.4 Kein Power-Creep
@@ -215,18 +254,18 @@ Stufen sind klein (Stufe 8 ist rund 21 % über Stufe 1) und für alle gleich. Ke
 | Obsidian | Ferronova (später) | Erde | Feuer |
 | Eisstahl | Iskaria (später) | Feuer | Erde |
 
-- **Feuer** und **Blitz** sind stark, wenn sie passen, und schwach, wenn nicht.
+- **Feuer** und **Blitz** laden schnell und treffen hart, wenn sie passen. Wenn nicht, brauchen sie etwa doppelt so viele Treffer.
 - **Erde** und **Chaos** wirken überall gleich. Sie sind die sichere Wahl gegen gemischte Teams.
-- Beim Auslösen steht „WIRKSAM!“ oder „prallt ab“ über dem Gegner. Schon vor dem Kampf steht beim Gegner, was hilft („Stahl: Blitz wirkt“).
+- Schon vor dem Kampf steht beim Gegner, was hilft („Blitz gegen Stahl“).
 
-**Was die Elemente tun** (bei 100 Ladung):
+**Was passiert, wenn das Sechseck voll ist:**
 
-| Element | Wirkung | Fühlt sich an wie |
+| Element | Wirkung | Gut |
 |---|---|---|
-| Feuer · **Brand** | Schaden über Zeit, der Schild erholt sich nicht | dranbleiben |
-| Blitz · **Überladung** | Blitz springt auf nahe Gegner über | Gruppen aufbrechen |
-| Erde · **Beben** | jede dritte Auslösung trifft hart und bricht Aktionen ab | der große Schlag |
-| Chaos · **Schwäche** | reihum: verwundbar, Panzerung zersetzt, Reparatur gesperrt, Fähigkeit blockiert | dem Team den Weg bereiten |
+| Feuer · **Brand** | Der Gegner brennt 4 Sekunden. Solange erholt sich sein Schild nicht. | gegen viel Schild |
+| Erde · **Beben** | Schaden am Schild vorbei, stößt weg und bricht ab, was der Gegner gerade tut. Danach bebt es bei ihm 3 Sekunden lang nicht wieder. | gegen Dicke und lange Angriffe |
+| Blitz · **Überladung** | Ein Blitz schlägt ein und springt auf bis zu drei nahe Gegner über. | gegen enge Aufstellungen |
+| Chaos · **Schwäche** | reihum: verwundbar, weicher Panzer, keine Reparatur, Fähigkeit blockiert | wenn andere im Team den Schaden machen |
 
 ---
 
@@ -236,7 +275,7 @@ Vier Dinge, jedes mit genau einem Zweck:
 
 | | Woher | Wofür |
 |---|---|---|
-| **Schrott** | Kämpfe, Kisten, Fundstücke, Freilassen | Kapseln (5), Charger (40) |
+| **Schrott** | Kämpfe, Kisten, Fundstücke, Freilassen | Kapseln (5), Umlernen (15), Charger (40) |
 | **Kapseln** | Funkfeuer füllen auf 5 auf, Kisten, Werkstatt | Fangen |
 | **Charger** | Rivalen, Kisten, Werkstatt | Element eines ARCs |
 | **Energiekerne** | Rivalen, Bosse, versteckte und verschlüsselte Kisten | Schlüsselknoten |
@@ -293,7 +332,7 @@ Akt 1 enthält alle drei Säulen im Kleinen. Jeder weitere Akt **vertieft** sie,
 | Akt | Fangen | Formen | Planen |
 |---|---|---|---|
 | **1 Solaria** | 14 ARCs, Eigenarten | 4 Charger, 3 Wesenszüge | 4 Aufstellungen, 5 Taktiken |
-| **2 Factory 10** | neue ARCs aus Stahl | Waffen ausbauen | Aufstellungen mit eigenen Plätzen |
+| **2 Factory 10** | neue ARCs aus Stahl | eine fünfte Reihe im Skilltree | Aufstellungen mit eigenen Plätzen |
 | **3 Ferronova, Iskaria** | Obsidian, Eisstahl | neue Elemente (Frost …), Ascension | neue Taktiken |
 | **4 Entscheidung** | Alphas fangen | – | Kämpfe mit Verbündeten |
 | **5 Freiheit** | – | ARCs entwickeln eigenen Willen | Autonomie: mehr Kraft, weniger Kontrolle |
@@ -319,6 +358,7 @@ Der Inhalt der Akte 2 bis 5 bleibt, wie der Nutzer ihn in `story.md` beschrieben
 | Schiffskampf 5 gegen 5 | Rivalen 5 gegen 5: Menschen mit Gesicht statt Schiffe | 7 |
 | Hangar, Einsatz, Aufgebot | Team (3) und Fünfer-Team, jederzeit umstellbar | 8 |
 | Upgrade-Chips | Erfahrung und Stufen | 3 |
+| Zwei Waffen je ARC | eine feste Waffe, keine Varianten [FEST, Nutzer] | 5.1 |
 
 Unverändert: alle 14 ARCs mit Grundwerten, Passiven, Waffen und Fähigkeiten · Kampfregeln · Fraktionen und Materialien · Rätselregeln · Figuren und Geschichte.
 

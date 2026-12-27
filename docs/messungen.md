@@ -1,7 +1,7 @@
 # Messungen
 
-> Stand: 27.12.2026, Godot-Fassung. Messungen der Web-Fassung: [`archiv/messungen-web.md`](archiv/messungen-web.md).
-> Gemessen wird mit den echten Regeln und den echten Gegnern von Akt 1. Alle Werkzeuge laufen ohne Bild und brauchen höchstens etwa eine Minute.
+> Stand: 27.12.2026, Version 0.3.0 (neuer Skilltree, mehr Abstand, Pause zwischen Fähigkeiten). Messungen der Web-Fassung: [`archiv/messungen-web.md`](archiv/messungen-web.md).
+> Gemessen wird mit den echten Regeln und den echten Gegnern von Akt 1. Alle Werkzeuge laufen ohne Bild, die meisten brauchen etwa eine Minute.
 
 ## Womit
 
@@ -12,6 +12,7 @@
 | Welche Taktik taugt wofür? | `bash tools/matrix.sh tactics 3` |
 | Welche Teams kommen gegen die Rivalen durch? | `bash tools/teams.sh 60` |
 | Sind ARCs, Charger, Wesenszüge, Eigenarten fair? | `bash tools/balance.sh arcs` (auch `chargers`, `branches`, `quirks`, `length`) |
+| Sind die drei Knoten einer Reihe gleich viel wert? | `ROW=0 bash tools/balance.sh nodes 280` (Reihe 0 bis 3, je etwa 3 Minuten) |
 | Kommt man durch Akt 1, ohne stecken zu bleiben? | `godot --headless --path . --fixed-fps 60 -s tools/bot.gd -- normal 1` |
 
 ## Akt 1, Kampf für Kampf

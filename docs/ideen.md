@@ -7,7 +7,7 @@
 | Idee von hier | Jetzt |
 |---|---|
 | Aufstellung wichtiger machen | im Spiel: vier Aufstellungen mit Ziel |
-| Skilltree statt Waffenvarianten, Keynode mit Energiekern | im Spiel, ab Akt 1, kostenlos umlernbar (statt fünf Stufen mit Chips) |
+| Skilltree statt Waffenvarianten, kleine Entscheidungen, Keynode mit Energiekern | im Spiel, ab Akt 1: vier Reihen, je einer von drei Knoten (statt fünf Upgrades mit Chips) |
 | Kapsel-Fang, Drohnen als Begleiter | im Spiel, höchstens zwei Drohnen je Rudel |
 | Animalischere, abstraktere Modelle | im Spiel |
 | KI „natürlich“ | im Spiel als Grundverhalten, darüber liegen die Taktiken |
@@ -19,6 +19,7 @@
 - **Weitere Elemente** aus der alten Doku: **Frost** (verlangsamt), **Virus** (Gift, springt über), **Flooded** (schwächt Waffen). Passen zu Ferronova und Iskaria in Akt 3.
 - **Alphas fangen:** Ein Alpha hat zwei Eigenarten. Selten, gut sichtbar, ein Grund für Akt 4.
 - **Tiefe Wälder:** gewürfelte Zusatzgegend neben der festen Welt, für alle, die nach Akt 1 weiter ausprobieren wollen (Frage D6).
+- **Fünfte Reihe im Skilltree** in Akt 2, wenn die ersten vier Entscheidungen sitzen.
 - **Pläne speichern:** zwei bis drei eigene Kombinationen aus Team, Aufstellung und Taktik auf Knopfdruck.
 - **Spielstand sichern** als Datei, wie in der Web-Fassung.
 

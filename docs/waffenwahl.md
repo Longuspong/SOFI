@@ -1,6 +1,6 @@
 # Waffenwahl: eine Waffe je ARC [FEST, 13.12.2026, Nutzer]
 
-> **Stand 27.12.2026 (Godot):** Gilt weiter. Die damals verworfenen Waffen und Fähigkeiten sind als **Schlüsselknoten** im Skilltree zurück, bei allen ARCs außer Flare (`arcs.md`).
+> **Stand 27.12.2026 (Godot):** Gilt weiter, vom Nutzer noch einmal bestätigt: „Waffenvarianten hatten wir verworfen.“ Claude hatte die verworfenen Waffen beim Umbau als Schlüsselknoten zurückgeholt. Sie sind wieder entfernt. In `src/data/arc_data.gd` stehen sie nur noch als `alt`, damit der Vergleich mit der alten Simulation weiter läuft. Im Spiel kommen sie nirgends vor.
 
 **Entschieden:** alle Empfehlungen angenommen **außer Molok: Molok behält den Stanzhammer** („das Zurückdrängen ist genau das, was ich unter einem bedrängenden Molok verstehe“). Flare ohne Terra ist kein Verlust (wird anders geregelt). Hysterios **Dauerschnitt: Länge 16 Felder** (Arena 16). Die Fähigkeiten der verworfenen Waffen stehen für die **Keynodes** zur Debatte.
 

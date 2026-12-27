@@ -90,21 +90,29 @@ Dasselbe gilt für die Umgebung (Bäume haben wenige große Flächen, der Boden 
 ### 5.2 Fähigkeiten lesbar machen
 
 Jede Fähigkeit zeigt genau drei Dinge, immer in dieser Reihenfolge:
-1. **Wer:** ein kleines Namensschild über dem ARC.
-2. **Wo:** die echte Fläche am Boden, in seiner Farbe.
+1. **Wer:** die Ansage. Ein Schild mit Gesicht und Namen der Fähigkeit über dem ARC, etwa 0,4 s bevor etwas passiert. Seine Kachel leuchtet mit.
+2. **Wo:** die echte Fläche am Boden, in der Farbe des **Teams**.
 3. **Wen:** Treffer mit Zahl, Schwächungen als rundes Zeichen über der Lebensleiste.
+
+Dazu gilt im Kampf (Nutzer, 27.12.2026: „schlecht lesbar, wer was macht“; Umsetzung ENTWURF):
+- **Teamfarbe vor ARC-Farbe:** Umriss, Bodenkreis, Schüsse, Strahlen, Flächen und Schläge sind blau oder orange. Nur der Körper behält seine eigenen Farben.
+- **Einer nach dem anderen:** mindestens 0,7 s zwischen zwei Fähigkeiten desselben Teams, 0,35 s zwischen den Teams (Ausnahme: Taktik *Salve*).
+- **Zahlen sparsam:** nur bei Fähigkeiten und Volltreffern.
+- **Zeichen sparsam:** höchstens zwei Sechsecke und drei runde je Figur. Das Wort zum Element („Brennt!“) erscheint nur die ersten drei Male.
+- `tests/test_view.gd` prüft in jedem Lauf, dass jede Fähigkeit angesagt wird, bevor sie wirkt.
 
 ### 5.3 Farben
 
 | Farbe | Bedeutung |
 |---|---|
-| **Blau** | eigenes Team [FEST] |
-| **Orange** | Gegner [FEST] |
+| **Blau** | eigenes Team [FEST], auch als Umriss und bei Schüssen |
+| **Orange** | Gegner [FEST], ebenso |
+| **Gelb** | Puls: wie bald die Fähigkeit kommt |
 | **Rot, Gelb, Braun, Violett** | Feuer, Blitz, Erde, Chaos |
 | **Grau mit Gelb** | Factory 10: Stahl, Warnstreifen |
 | **Grün, Holz, Creme** | Solaris: Holz, Blätter, Blüten |
 
-Ein **gefülltes Sechseck** ist immer ein Charger, ein **rundes dunkles Zeichen** immer eine Schwächung. Nichts wird nur über Farbe erklärt, es gibt immer eine Form dazu.
+Ein **gefülltes Sechseck** ist immer ein Charger, ein **rundes dunkles Zeichen** immer eine Schwächung, ein **grüner Pfeil** nach oben immer eine Stärkung für ein paar Sekunden. Nichts wird nur über Farbe erklärt, es gibt immer eine Form dazu.
 
 ### 5.4 Menüs [FEST: Designsystem]
 
@@ -137,6 +145,12 @@ Je Bildschirm gibt es **einen** blauen Hauptknopf unten, in Reichweite des Daume
 
 Lokal auf dem Gerät (`user://`), kein Konto, kein Server. Alte Spielstände der Web-Fassung passen nicht mehr. Ein Backup als Datei gibt es noch nicht. [OFFEN]
 
-## 9. Prüfen, bauen, ausliefern
+## 9. Aktualisieren aus der App [FEST: Wunsch des Nutzers, 27.12.2026; Umsetzung ENTWURF]
+
+Knopf auf dem Startbildschirm und in den Einstellungen, nur in der Android-App. `src/main/updater.gd` fragt beim Start die neueste [Veröffentlichung auf GitHub](https://github.com/Longuspong/SOFI/releases) ab. Gibt es eine höhere Version, wird der Knopf golden. Beim Antippen lädt die App die APK, vergleicht Größe und Prüfsumme mit GitHub und übergibt sie dem Android-Installer. Gesendet wird nur die Abfrage, nichts über den Spieler. Ohne Internet läuft das Spiel normal weiter.
+
+Voraussetzungen: Berechtigungen `INTERNET` und `REQUEST_INSTALL_PACKAGES`, immer derselbe Schlüssel, steigende Version. Ablauf: [`README`](../README.md#neue-version-veröffentlichen).
+
+## 10. Prüfen, bauen, ausliefern
 
 Alle Befehle stehen in der [`README`](../README.md).

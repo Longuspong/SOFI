@@ -108,7 +108,7 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 | 2 | Frachtraum, Kern | Aufgebrachte Fracht-ARCs, dann **Saboto**. Letzte Durchsage: „Eindringling im Kernsektor. Energieleitung kappen.“ (aus deinem „Cut its power supply“). Gemeint ist die Leitung des Monarc, er kappt aber die des Kerns, und das Schiff **stürzt ab**. | Fokus |
 | 3 | **Absturzstelle** | Am Funkmast meldet sich der Außenposten: Wilde versperren den Weg, niemand kann kommen. In einer Kiste liegt der erste **Charger**. | Charger, Material |
 | 4 | **Außenposten** | Oren und Nila. Nila biegt die Rebond-Antenne gerade. | Kapseln, Fächer |
-| 5 | Südlich vom Dorf | Der erste **Fang**. Er kommt auffällig gern mit. | Skilltree, Glut-Charger |
+| 5 | Südlich vom Dorf | Der erste **Fang**. Er kommt auffällig gern mit. | Skilltree, Feuer-Charger |
 | 6 | **Wurzelhain** | Tavi ist im Wald verschwunden, um „einen eigenen ARC zu finden“. Man findet ihn am Nest. | Feuer gegen Holz |
 | 7 | **Außenposten** | Eine Armee wilder ARCs greift an (drei Wellen am Tor). Dahinter scheint **Rusk** zu stecken. 5 gegen 5. Er war es nicht: „Die liefen einfach los. Alle zur selben Zeit.“ | Fünfer-Team, Jagd |
 | 8 | **Schlachtfeld** | **Nadir** bewacht den Pass im Auftrag von jemandem, der nie sein Gesicht zeigt. | Zange, Salve, Triebwerksventil |

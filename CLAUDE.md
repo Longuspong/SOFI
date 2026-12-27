@@ -21,11 +21,20 @@
 
 *Macht sie das Fangen, das Formen oder den Plan besser?* Sonst Ideen-Parkplatz. [ENTWURF, Vorschlag Claude]
 
-## Stand 27.12.2026
+## Stand 27.12.2026 (Version 0.3.0)
 
 - **Umbau fertig, Akt 1 in Godot durchspielbar** (Frachter bis Kristallhöhle, 43 Kämpfe, alle 14 ARCs fangbar).
-- **Neues Spieldesign ist ein Vorschlag:** `docs/design-diagnose.md` (Fehler und warum), `docs/game-design.md` (wie es jetzt ist). Der Nutzer hat es noch **nicht** angenommen. **Offene Fragen D1–D7** in der Diagnose.
-- **Nächste Schritte:** 1. Rückmeldung des Nutzers nach dem Spielen, 2. Bildrate in der Welt auf dem echten Handy (im Kampf gemessen: 59, tiefster Wert 30), 3. Werte der ARCs durch den Nutzer (Kaliber zu stark, Flare und Tendril zu schwach, `docs/messungen.md`), 4. Musik mit BeepBox, 5. Porträts der übrigen Figuren, 6. Akt 2.
+- **Der Vibe gefällt dem Nutzer „sehr, sehr gut“** (nach dem Spielen von 0.2.1). Das ist die Richtung, daran nicht drehen.
+- **Danach vom Nutzer entschieden (27.12.2026):**
+  - Der Skilltree ist eine Entscheidung. Nie so bauen, dass man alles freischalten kann.
+  - Keine Waffenvarianten, auch nicht als Knoten.
+  - ARCs gehen rückwärts, statt sich umzudrehen.
+  - ARCs wechselt man direkt auf dem Feld der Aufstellung.
+  - Im Kampf muss man sehen, wer was macht. Es muss klar sein, was ein Charger macht.
+  - Knopf „Aktualisieren“ in der App, über GitHub-Veröffentlichungen.
+- **Wie das umgesetzt ist, sind Vorschläge von Claude** (einer von drei Knoten je Reihe, Ansagen, Abstand, Pause zwischen Fähigkeiten, Umlernen für 15 Schrott): `docs/entscheidungen.md`, letzter Abschnitt.
+- **Das übrige Spieldesign ist ein Vorschlag:** `docs/design-diagnose.md` (Fehler und warum), `docs/game-design.md` (wie es jetzt ist). **Offene Fragen D1–D7** in der Diagnose.
+- **Nächste Schritte:** 1. Rückmeldung des Nutzers zu 0.3.0, 2. Bildrate in der Welt auf dem echten Handy (im Kampf gemessen: 59, tiefster Wert 30), 3. Werte der ARCs durch den Nutzer (Kaliber zu stark, Flare und Tendril zu schwach, `docs/messungen.md`), 4. Musik mit BeepBox, 5. Porträts der übrigen Figuren, 6. Akt 2.
 - **Noch offen aus der Zeit davor:** Funkbox-Darstellung A · Ebenen oder B · Hologramm (im Spiel vorläufig A).
 - **Excel-Durchgang des Nutzers:** Kommt eine ausgefüllte Tabelle (`docs/balancing/arc-werte-2026-12-12.xlsx`), nur seine Änderungen nach `src/data/arc_data.gd` übernehmen, danach `tools/handbook.gd` laufen lassen.
 - Die alte Web-Fassung steht in Git (`b594fae`), ihre Docs in `docs/archiv/`.
@@ -37,6 +46,8 @@
 - **Nach jeder Änderung** `tools/check.sh` (mit `--import`, wenn eine Datei mit `class_name` dazukam), vor dem Hochladen `bash tests/run.sh`.
 - `tests/golden/*.json` sind die Ergebnisse der Web-Fassung. `test_parity` vergleicht damit. Diese Dateien nie anpassen und nie mit grep durchsuchen (riesig). Abweichungen vom alten Verhalten laufen über `PlanData.RULES`.
 - **Nach Änderungen an Werten oder Regeln:** `bash tools/fights.sh 10` und `docs/messungen.md` nachziehen; `tools/handbook.gd` erzeugt `docs/arcs.md` neu.
+- **Skilltree:** Die drei Knoten einer Reihe sollen ungefähr gleich viel bringen (Konzept des Nutzers, 13.12.2026). Messen: `ROW=0 bash tools/balance.sh nodes 280` oder einzelne mit `NODES=molok.0,flare.3.1`.
+- **Kampfbild:** Fähigkeiten werden angesagt, bevor sie wirken, laufen nacheinander und tragen die Farbe des Teams. Neue Effekte halten sich daran (`docs/game-design.md` 3.4).
 - **Nach Änderungen an Welt oder Story:** `tools/bot.gd` einmal durchspielen lassen. Er meldet auch, was da ist, aber nicht zu sehen („UNSICHTBAR“).
 - **Rechnen reicht als Prüfung nicht:** `tests/test_view.gd` spielt jeden Kampf mit dem echten Kampfbildschirm, auch den zweiten Versuch. Neue Kampfregeln, die man sehen muss, gehören dort mit hinein.
 - Ein fehlerhaftes Skript lässt Werkzeuge hängen: Aufrufe mit `&&` an `tools/check.sh` hängen und mit `timeout` begrenzen.
@@ -47,7 +58,7 @@
 - Alle Modelle entstehen als Code (`src/model/`), Low-Poly, keine Texturen. **Jedes ARC-Modell braucht Nahversion, Kampfversion und Porträt** (Nutzer, 16.12.2026). Porträts neu erzeugen: `tools/portraits.gd`.
 - **Groß = detailliert, klein = eindeutig** (Nutzer, 27.12.2026): `Kit.NEAR` zeigt alles, `Kit.FIGHT` nur Form und übertriebenes Erkennungsteil. Kein Umriss je Teil, nur um die ganze Figur.
 - ARCs dürfen tierhaft oder abstrakt sein, nicht jeder braucht eine sichtbare Waffe. Kaliber bleibt humanoid (14.12.2026).
-- Farben: Blau = eigenes Team, Orange = Gegner. Gefülltes Sechseck = Charger, rundes dunkles Zeichen = Schwächung.
+- Farben: Blau = eigenes Team, Orange = Gegner. Gefülltes Sechseck = Charger, rundes dunkles Zeichen = Schwächung, grüner Pfeil = gerade gestärkt.
 - Standbilder: `tools/screen_shot.gd`, `tools/gallery.gd`, `tools/land_shot.gd`, `tools/battle_shot.gd` (Aufruf im Kopf jeder Datei).
 - Kampfkamera: fester Abstand, kein Zoom (17.12.2026).
 - **Funkbox-Porträts** sind KI-Bilder des Nutzers, nur der Mund bewegt sich (17.12.2026): `docs/portraet-prompts.md`.
@@ -59,4 +70,5 @@
 ## Ausliefern
 
 - Vercel baut bei jedem Push mit `tools/build_web.sh`. Der Nutzer spielt die Vorschau auf dem Handy.
-- APK: Befehl in der `README.md`. Schlüssel und Passwörter nie ins Repository, es ist öffentlich.
+- APK: `bash tools/apk.sh` (`README.md`). Schlüssel und Passwörter nie ins Repository, es ist öffentlich. **Den Schlüssel hat der Nutzer.** Fehlt er in der Sitzung, danach fragen und keinen neuen erzeugen: Mit einem anderen Schlüssel lehnt Android das Update ab, und der Spielstand geht verloren.
+- Neue Version: `config/version` und `version/code` erhöhen, Abschnitt in `docs/neuigkeiten.md` schreiben, APK bauen. Die Veröffentlichung auf GitHub legt der Nutzer an, `tools/apk.sh` gibt den fertigen Link dafür aus.

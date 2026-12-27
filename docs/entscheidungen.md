@@ -908,7 +908,7 @@ Begründung je Punkt: `design-diagnose.md`. Alle neuen Zahlen sind PH.
 | Fünf Taktiken: **Instinkt, Fokus, Jagd, Leibwache, Salve**; im Kampf wechselbar | `plan_data.gd`, `battle.gd` | Zielregel je Typ (ist jetzt *Instinkt*) |
 | **Material zählt:** Holz brennt, Stahl leitet; Erde und Chaos wirken überall gleich | `src/data/element_data.gd` | Material nur Optik |
 | **Chaos** ist ein eigenes Element: reihum verwundbar, zersetzt, Reparatur gesperrt, Fähigkeit blockiert | `element_data.gd` | – (Idee „Chaos-Charger“: Nutzer) |
-| **Skilltree:** drei Wesenszüge mit je vier Knoten, der vierte ist ein Schlüsselknoten (ein Energiekern, nur einer aktiv), sonst kostenlos umlernbar | `src/data/skill_data.gd` | Upgrades 1–5 mit Chips |
+| **Skilltree:** drei Wesenszüge mit je vier Knoten, der vierte ist ein Schlüsselknoten (ein Energiekern, nur einer aktiv), sonst kostenlos umlernbar. *Überholt am selben Abend: siehe nächster Abschnitt* | `src/data/skill_data.gd` | Upgrades 1–5 mit Chips |
 | Fang ist **sofort dein ARC**, mit Namen und **Eigenart**; mehrere vom selben Typ erlaubt; mehrere Kapseln je Kampf, solange welche da sind | `src/data/quirk_data.gd`, `src/meta/game.gd` | Bauplan, jeder ARC einmal, sieben Kämpfe Pause |
 | **Stufen 1–8** aus Erfahrung, +3 % je Stufe | `src/sim/build.gd` | – |
 | **Volle Reparatur** nach jedem Kampf, bei Niederlage kein Verlust, „Noch mal“ mit Tipp | `battle_screen.gd` | Verschleiß, Naniten |
@@ -937,3 +937,43 @@ In sonst gleichen Teams gewinnt **Kaliber** 81 %, **Flare** 23 %, **Tendril** 38
 ### Offene Fragen an den Nutzer
 
 D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingriffe im Kampf · Chaos-Schwächen · Kosten des Schlüsselknotens · gewürfelte Areale · Namen der Rivalen.
+
+## 27.12.2026 – Rückmeldung nach dem ersten Spielen (Version 0.2.1 → 0.3.0)
+
+> Nutzer: „In den Aufstellungen direkt auf dem Feld sollte man auch wechseln können. Im Kampf ist schlecht lesbar, wer was macht. ARCs gehen nicht rückwärts, sondern drehen immer um. Dass man jeden Knoten im Skilltree freischalten kann, ist zu beliebig. Waffenvarianten hatten wir verworfen. Es ist unklar, was Charger machen. **Der Vibe vom Game gefällt mir aber sehr, sehr gut.**“ Dazu: „In der App sollte man auch einen Aktualisieren-Button haben. Über Git Releases vielleicht.“
+
+### Vom Nutzer entschieden
+
+| Punkt | Entscheidung |
+|---|---|
+| Vibe | gefällt „sehr, sehr gut“. Bleibt die Richtung |
+| Aufstellung | Wechseln direkt **auf dem Feld** |
+| Rückzug | ARCs **gehen rückwärts**, statt sich umzudrehen |
+| Skilltree | **Nicht alles freischaltbar**, es muss eine Entscheidung sein |
+| Waffen | **Keine Waffenvarianten**, auch nicht als Knoten (bestätigt 13.12.2026) |
+| Kampf | Es muss lesbar sein, **wer was macht** |
+| Charger | Es muss klar sein, **was sie machen** |
+| App | Knopf **„Aktualisieren“**, über GitHub-Veröffentlichungen |
+
+### So umgesetzt [ENTWURF, Vorschlag Claude; alle Zahlen PH]
+
+| Punkt | Umsetzung | Warum |
+|---|---|---|
+| **Skilltree** | Vier Reihen (Stufe 2, 3, 4, 5), aus jeder genau **einer von drei** Knoten. Schlüsselknoten: ein Energiekern und zwei Knoten desselben Wesenszugs. Umlernen 15 Schrott. Stufe 6 bis 8 nur noch Werte | Charakter entsteht durch Verzicht. Entspricht dem Konzept des Nutzers vom 13.12. („kleine Entscheidungen“) |
+| **13 neue Schlüsselknoten** statt der verworfenen Waffen | `src/data/skill_data.gd` | Waffe und Fähigkeit bleiben fest, der Knoten verändert, wie man sie nutzt |
+| **Alle 168 Knoten nachgemessen und angeglichen** | `tools/balance.sh nodes`, `messungen.md` | Eine Wahl zwischen einem guten und zwei schlechten Knoten ist keine. Entspricht dem Konzept vom 13.12. („ungefähr gleich viel wert“) |
+| **Knotentexte nennen den Wert vorher und nachher** statt Fachwörter | `src/data/skill_text.gd` | „+30 % Anteil der Typ-Passive“ versteht niemand |
+| Geschenke aus Knoten gelten für **alle Verbündeten**, nicht nur „in der Nähe“ | `battle.gd` | Die Reichweite war im Kampf nicht zu sehen |
+| **Ansage** jeder Fähigkeit mit Gesicht und Namen, Kachel leuchtet mit | `unit_overlay.gd`, `battle_screen.gd` | Der Blick wird geführt, bevor etwas passiert |
+| **0,7 s Pause** zwischen zwei Fähigkeiten eines Teams, 0,35 s zwischen den Teams. Ausnahme: Taktik *Salve* | `PlanData.RULES.cast_gap_ms` | Vorher lief ein Drittel übereinander |
+| **Mehr Abstand** zwischen den Figuren, dafür schmaleres Feld | `space_pm`, `ARENA_3`, `ARENA_5` | Vorher standen 5 gegen 5 ständig zwei Paare ineinander. Schmaler, damit alles größer im Bild ist |
+| Umriss, Bodenkreis, Schüsse, Flächen in **Teamfarbe** | `battle_view.gd` | Bei zwei gleichen ARCs erkannte man die Seite nicht. Weiter nur ein Umriss um die ganze Figur |
+| Zahlen nur bei Fähigkeiten und Volltreffern | `battle_view.gd` | weniger Rauschen |
+| **Grüner Pfeil** an der Lebensleiste, solange eine Fähigkeit den ARC stärkt. Legende aller Zeichen in der Hilfe | `unit_overlay.gd`, `help.gd` | Wen ein Unterstützer gerade stärkt, war gar nicht zu sehen, und die Zeichen waren nirgends erklärt |
+| **Erde-Charger:** volle Ladung = Beben, wie bei allen anderen. Bisher brauchte es drei | `PlanData.RULES.quake_stacks` | löste praktisch nie aus |
+| Erde und Chaos neu abgestimmt | `battle.gd` | alle vier Charger bringen jetzt gleich viel (`messungen.md`) |
+| **Vorführung** in der Werkstatt mit echten Regeln, Trefferzahl je Material | `test_bench.gd`, `charger_demo.gd` | Zeigen statt beschreiben |
+| Name nach dem Element: Feuer-, Erde-, Blitz-, Chaos-Charger | `element_data.gd` | „Glut“ und „Beben“ waren ein Wort zu viel |
+| **Aktualisieren:** App fragt GitHub nach der neuesten Veröffentlichung, lädt die APK, prüft sie, öffnet den Android-Installer | `src/main/updater.gd`, `README.md` | Spielstände bleiben, solange der Schlüssel derselbe ist |
+
+**Nicht geändert:** Grundwerte, Waffen, Fähigkeiten und Passiven der ARCs.
