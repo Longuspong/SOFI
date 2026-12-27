@@ -345,7 +345,8 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 			face = Vector2(u.channel_dx, -u.channel_dy)
 		elif tgt and tgt.unit.alive:
 			face = tgt.pos - a.pos
-		if face.length() > 0.01 and (busy or v < 0.25):
+		# Beim Satz zurück bleibt der Blick beim Angreifer
+		if face.length() > 0.01 and (busy or v < 0.25 or now < u.hop_until_ms + 200):
 			want = atan2(face.x, face.y)
 		elif v > 0.25:
 			want = atan2(moved.x, moved.y)
@@ -375,6 +376,10 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 	if a.capsule_t >= 0.0:
 		_drive_capsule(a, dt)
 	_place(a)
+	if u and running and battle.ms < u.hop_until_ms:
+		# kleiner Bogen, damit der Satz als Sprung lesbar ist
+		var k := clampf(1.0 - (u.hop_until_ms - battle.ms - alpha * 50.0) / float(Battle.HOP_MS), 0.0, 1.0)
+		a.rig.position.y = sin(k * PI) * 0.55
 	if dt > 0.0:
 		a.rig.advance(dt)
 
@@ -532,6 +537,17 @@ func _event(e: Dictionary) -> void:
 			var a := actor(e.source)
 			if a:
 				fx.puff(a.ground() + Vector3(0, 0.15, 0), Color("ffd9a0"), 4, 0.2)
+		&"held":
+			var t := actor(e.unit)
+			var h := actor(e.by)
+			if t and h:
+				_say(e.unit, "Gestellt!", PLAYER.lerp(Color.WHITE, 0.45) if h.side == 0 else ENEMY.lerp(Color.WHITE, 0.45), 17)
+				fx.wave(h.ground(), h.def.radius / 1000.0 + 1.0, PLAYER if h.side == 0 else ENEMY, 0.4, 0.22)
+				fx.puff(t.ground() + Vector3(0, 0.15, 0), Color("e6dcc6"), 3, 0.18, 0.7)
+		&"hop":
+			var t := actor(e.unit)
+			if t:
+				fx.puff(t.ground() + Vector3(0, 0.15, 0), Color("e6dcc6"), 6, 0.24, 1.0)
 		&"bud":
 			var p := to_world(e.x, e.y)
 			var o := actor(e.owner)

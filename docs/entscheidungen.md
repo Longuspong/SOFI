@@ -937,3 +937,24 @@ In sonst gleichen Teams gewinnt **Kaliber** 81 %, **Flare** 23 %, **Tendril** 38
 ### Offene Fragen an den Nutzer
 
 D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingriffe im Kampf · Chaos-Schwächen · Kosten des Schlüsselknotens · gewürfelte Areale · Namen der Rivalen.
+
+## 27.12.2026 – Prototyp Kampfverhalten: Front bindet, Satz zurück, Drohnen als Begleiter
+
+**Nutzer:** ARCs gehen oft „ein Ministück zurück“, schauen, gehen wieder ein Stück („Tippel-Tappel-Tour“). Drohnen laufen an der Front vorbei und greifen die hintere Reihe an. Prototyp zum Ausprobieren vom Nutzer freigegeben.
+
+**Ursachen im Code:** Schützen wichen mit 50 bis 75 % Tempo zurück, Nahkampfdrohnen sind schneller als jeder Schütze. Im Keil stürmten auch Drohnen gezielt auf die hintere Reihe und wechselten das Ziel nie. Nichts hielt jemanden auf, der an der Front vorbeilief.
+
+**Umsetzung [ENTWURF, Vorschlag Claude, alle Zahlen PH]**, Schalter `flow` in `PlanData.RULES`:
+
+| Regel | Umsetzung | Ersetzt |
+|---|---|---|
+| **Front bindet** | Wer im Nahkampf an einem gegnerischen Frontkämpfer (ARC) vorbei zu jemand anderem will, wird gestellt und kämpft erst gegen ihn. Reichweite 0,9 Felder, im Wall 1,3. Höchstens zwei gleichzeitig je Frontkämpfer. Frei sind Springer im Sprung und die Flanken der Zange auf ihrem Weg. Hinweis „Gestellt!“ | freies Vorbeilaufen |
+| **Satz zurück** | Bedrängte Schützen springen einmal bis zu 2,6 Felder weit weg, Abklingzeit 6 s, im Fächer 4 s. Danach stehen sie 1,5 s und schießen. In der Ecke bleiben sie stehen. Der Blick bleibt beim Angreifer | Zurückweichen in kleinen Schritten |
+| **Ein Weg statt vieler Schritte** | Schützen laufen in einem Zug ein halbes Feld in ihre Reichweite hinein, erst dann schießen sie | Nachrücken bei jedem Schritt des Ziels |
+| **Drohnen als Begleiter** | Drohnen greifen an, was am nächsten steht, auch im Keil | Sturm auf die hintere Reihe |
+
+**Folge:** Bei *Fokus* greift ein gestellter ARC zuerst den an, der ihn aufhält.
+
+**Unverändert:** Werte der ARCs, Aufstellungsbonus, Taktiken. Messung in `messungen.md`.
+
+**Offen (Nutzer):** Fühlt es sich besser an? Danach: Hilfe von vorn für bedrängte ARCs, kleinerer Aufstellungsbonus, Verschieben innerhalb der Aufstellung.

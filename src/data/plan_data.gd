@@ -71,8 +71,9 @@ const SLOTS_5 := {
 }
 
 ## Regeln, mit denen im Spiel gekämpft wird (Tests und Werkzeuge nutzen dieselben). Zahlen PH.
+## flow: Front bindet, Satz zurück, Drohnen als Begleiter (Prototyp 27.12.2026).
 ## damage_pm: Kämpfe sollen 15 bis 45 s dauern, nicht 60 bis 80 wie bisher. adapter: jeder ARC zählt nur für seine Fraktion.
-const RULES := {matchups = true, adapter = false, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000}
+const RULES := {matchups = true, flow = true, adapter = false, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000}
 
 ## „+15 % Schaden, 20 % Schutz“: was der Vorteil dieser Aufstellung bringt
 static func edge_text(f: StringName, count: int) -> String:

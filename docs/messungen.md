@@ -129,3 +129,20 @@ Gemessen in dieser Umgebung (ohne Grafikkarte), **nicht auf dem Handy**:
 | Web, erster Aufruf | rund 36 MB (davon Godot selbst 32 MB; der Server packt es kleiner) |
 
 **[OFFEN]** Bildrate auf dem Nothing Phone 2a (Ziel ≥ 30, besser 60). Das geht nur auf dem echten Handy: Einstellungen (Zahnrad) → „Bildrate anzeigen“. Links steht der Schnitt der letzten Sekunde, rechts der schlechteste Moment der letzten fünf Sekunden.
+
+## Prototyp Kampfverhalten (27.12.2026)
+
+Alle Kämpfe aus Akt 1, je 6 Kämpfe für klug, halb und stur, zusammen 774 je Seite. Schützen und Unterstützer beider Teams, ohne Drohnen:
+
+| | vorher | Prototyp |
+|---|---|---|
+| Wege unter einem halben Feld | 11 712 | 1 226 |
+| Kehrtwenden innerhalb von 2 s | 474 | 177 |
+| Zeit in Bewegung | 11 159 s | 6 610 s |
+| Schüsse | 45 284 | 45 046 |
+| Nahkampfdrohnen, deren erstes Ziel kein Frontkämpfer ist | 55 % | 34 % |
+| Siege klug / halb / stur (von 258) | 256 / 235 / 209 | 257 / 235 / 203 |
+
+**Noch nicht gelöst:** Ohne den Aufstellungsbonus liegen im 3 gegen 3 weiterhin alle Paarungen eng beieinander (50 bis 68 %). Die Stellung allein entscheidet also noch wenig.
+
+Die Tabelle „Akt 1, Kampf für Kampf“ oben stammt von vor dem Prototyp.

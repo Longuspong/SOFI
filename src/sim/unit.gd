@@ -136,6 +136,13 @@ var last_repaired_ms: int = -1
 ## Beteiligung je Angreifer: id -> [letzter Treffer ms, Schaden]
 var contrib: Dictionary = {}
 var closing: bool = false
+## Wird von diesem Frontkämpfer aufgehalten (-1 = frei).
+var held_by: int = -1
+## Satz zurück: läuft bis, wieder möglich ab, Landepunkt.
+var hop_until_ms: int = -1000000
+var hop_ready_ms: int = 0
+var hop_x: int = 0
+var hop_y: int = 0
 var second_wind_used: bool = false
 var regen_rest: int = 0
 

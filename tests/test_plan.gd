@@ -111,9 +111,72 @@ func test_focus_hits_one_target() -> void:
 		b.step()
 	var targets := {}
 	for u in b.units:
-		if u.side == 0 and u.alive and u.taunt_by < 0:
+		# Wen die gegnerische Front gestellt hat, der kämpft erst gegen sie
+		if u.side == 0 and u.alive and u.taunt_by < 0 and u.held_by < 0:
 			targets[u.target_id] = true
 	t.ok(targets.size() <= 1, "Fokus: alle auf ein Ziel (%s)" % [targets.keys()])
+
+
+## Front bindet: Kingx will mit dem Keil zur hinteren Reihe und bleibt an Molok hängen.
+func test_front_holds_the_line() -> void:
+	var b := fight(3, ["molok", "zenith", "chlora"], ["tendril", "saboto", "rotor"], {formation = &"wall", tactic = &"instinct"}, {formation = &"wedge", tactic = &"hunt"})
+	var held := 0
+	var most := 0
+	while b.outcome == &"" and b.ms < 60000:
+		b.step()
+		var load := {}
+		for u in b.units:
+			if u.alive and u.held_by >= 0 and b.unit(u.held_by) != null:
+				held += 1
+				load[u.held_by] = load.get(u.held_by, 0) + 1
+				most = maxi(most, load[u.held_by])
+				t.ok(b.units[u.held_by].arc_class == &"frontliner" and not b.units[u.held_by].is_drone, "nur Frontkämpfer halten auf")
+	t.ok(held > 0, "die Front hält jemanden auf")
+	t.ok(most <= Battle.HOLD_MAX, "höchstens %d gleichzeitig (%d)" % [Battle.HOLD_MAX, most])
+
+
+## Satz zurück: weit genug, um lesbar zu sein, und nicht öfter als erlaubt.
+func test_shooters_hop_once_not_shuffle() -> void:
+	var hops := 0
+	for s in 6:
+		var b := fight(s, ["molok", "zenith", "kaliber"], ["kingx", "hysterio", "rotor"], {formation = &"wall", tactic = &"instinct"}, {formation = &"wedge", tactic = &"hunt"})
+		var last := {}
+		var from := {}
+		while b.outcome == &"" and b.ms < 60000:
+			var seen := b.events.size()
+			var at := {}
+			for u in b.units:
+				at[u.id] = Vector2(u.x, u.y)
+			b.step()
+			for i in range(seen, b.events.size()):
+				var e: Dictionary = b.events[i]
+				if e.t == &"hop":
+					hops += 1
+					t.ok(not last.has(e.unit) or e.ms - last[e.unit] >= Battle.HOP_COOLDOWN_FAN_MS, "Abklingzeit eingehalten")
+					last[e.unit] = e.ms
+					from[e.unit] = at[e.unit]
+			for id: int in from.keys():
+				var u := b.units[id]
+				if not u.alive or u.hop_until_ms <= 0:
+					from.erase(id)
+				elif b.ms >= u.hop_until_ms:
+					t.ok(Vector2(u.x, u.y).distance_to(from[id]) > 800, "ein Satz ist weit (%d)" % int(Vector2(u.x, u.y).distance_to(from[id])))
+					from.erase(id)
+	t.ok(hops > 0, "es gab Sätze zurück")
+
+
+## Drohnen im Keil stürmen nicht mehr an der Front vorbei zur hinteren Reihe.
+func test_drones_take_the_nearest() -> void:
+	var drone := ArcData.make_drone(&"melee", &"solaris", ArcData.arc("tendril"))
+	var b := fight(5, ["molok", "zenith", "chlora"], ["tendril", drone, drone], {formation = &"wall", tactic = &"instinct"}, {formation = &"wedge", tactic = &"instinct"})
+	b.step()
+	for u in b.units:
+		if u.is_drone:
+			var near: Unit = null
+			for e in b.units:
+				if e.side != u.side and (near == null or b.edge_dist(u, e) < b.edge_dist(u, near)):
+					near = e
+			t.eq(u.target_id, near.id, "Drohne nimmt das nächste Ziel")
 
 
 func test_volley_fires_together() -> void:

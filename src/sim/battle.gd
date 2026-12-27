@@ -70,6 +70,25 @@ const RETARGET_EVERY_MS := 500
 const PRESS_DIST := 1200
 const KITE_SPEED_PM := 750
 
+# Kampfverhalten mit RULES.flow [ENTWURF, Prototyp 27.12.2026, alle Zahlen PH]
+## Front bindet: Wer so nah an einem gegnerischen Frontkämpfer vorbeiläuft, muss sich ihm stellen.
+const HOLD_DIST := 900
+const HOLD_DIST_WALL := 1300
+## So viele Gegner hält ein Frontkämpfer gleichzeitig auf. Wer mehr schickt, kommt durch.
+const HOLD_MAX := 2
+const HOLD_BREAK_DIST := 2600
+## Satz zurück: ein weiter Sprung statt vieler kleiner Schritte.
+const HOP_TRIGGER := 1300
+const HOP_DIST := 2600
+const HOP_MIN_GAIN := 1000
+const HOP_MS := 350
+const HOP_COOLDOWN_MS := 6000
+const HOP_COOLDOWN_FAN_MS := 4000
+## Nach dem Satz stehen und schießen, nicht gleich wieder vorlaufen.
+const HOP_STAND_MS := 1500
+## Heranlaufen: so weit in die Reichweite hinein, damit nicht jeder kleine Schritt des Ziels einen eigenen auslöst.
+const CLOSE_IN := 500
+
 # Fangkapsel (Werte PH)
 const CATCH_THRESHOLD_PM := 350
 const CAPSULE_BASE_PM := 300
@@ -186,6 +205,8 @@ var volley_open_until: Array[int] = [0, 0]
 var tactic_ready_ms: Array[int] = [0, 0]
 var tactic_switches: Array[int] = [0, 0]
 var matchups: bool = false
+## Neues Kampfverhalten: Front bindet, Satz zurück, Drohnen greifen das Nächste an (nur mit Plan).
+var flow: bool = false
 
 # Auswertung für den Kampfbericht
 var stat_strong: Array[int] = [0, 0]
@@ -230,6 +251,7 @@ func _setup(s: Dictionary) -> void:
 	_overheat_delay = overheat_ms
 	limit_at_ms = NEVER if meltdown else time_limit_ms
 	matchups = s.get("matchups", false)
+	flow = s.get("flow", false)
 	capsules = s.get("capsules", 0)
 	inputs = s.get("inputs", []).duplicate()
 	var plans: Array = s.get("plans", [{}, {}])
@@ -817,7 +839,7 @@ func _formation_goal(u: Unit, t: Unit, now: int) -> int:
 				# Die Mitte lockt: Sie bleibt zurück, bis die Flanken angekommen sind
 				return 1
 		&"fan":
-			if not u.melee and _kite_goal(u):
+			if not flow and not u.melee and _kite_goal(u):
 				return 2
 			if u.melee and t != null and now < 9000 and u.taunt_by < 0:
 				# Nahkämpfer bleiben bei den Schützen, bis jemand kommt
@@ -1039,11 +1061,13 @@ func _choose_target(u: Unit) -> int:
 		var tb := unit(u.taunt_by)
 		if tb:
 			return tb.id
+	if u.held_by >= 0 and unit(u.held_by) != null:
+		return u.held_by
 	if tactic[u.side] != &"" and not u.is_drone:
 		var pick := _tactic_target(u)
 		if pick >= 0:
 			return pick
-	if formation[u.side] == &"wedge" and ms < WEDGE_RUSH_MS:
+	if formation[u.side] == &"wedge" and ms < WEDGE_RUSH_MS and not (flow and u.is_drone):
 		# Durchbrechen: gleich auf die hintere Reihe
 		var bk: Unit = null
 		var bkey: Array = []
@@ -1162,10 +1186,16 @@ func _phase_targets_and_move(now: int) -> void:
 					units[i].target_id = next[i]
 		elif formation[0] != &"" or formation[1] != &"":
 			_plan_retarget(now)
+	if flow:
+		_hold_line(now)
 	# Alle entscheiden anhand der Positionen vom Schrittbeginn, erst danach wird bewegt.
 	var moves: Array = []
 	for u in units:
 		if not u.alive or u.windup_end_ms >= 0 or u.channel_end_ms >= 0 or not u.burst_ids.is_empty() or u.ability_pause_until_ms > 0 or now < u.ability_anim_until_ms or now < u.stun_until_ms:
+			continue
+		if flow and _hop(u, now):
+			var left := maxi(TICK_MS, u.hop_until_ms - now)
+			moves.append([u, (u.hop_x - u.x) * TICK_MS / left, (u.hop_y - u.y) * TICK_MS / left])
 			continue
 		if not _move_goal(u, now):
 			continue
@@ -1199,6 +1229,11 @@ func _plan_retarget(now: int) -> void:
 			if now >= WALL_RELEASE_MS or not front:
 				wall_released[side] = true
 	for u in units:
+		if flow and u.alive and u.held_by >= 0:
+			continue
+		if flow and u.alive and u.is_drone and u.taunt_by < 0 and u.windup_end_ms < 0:
+			_drone_retarget(u)
+			continue
 		if not u.alive or u.is_drone or u.taunt_by >= 0 or u.pounce_target >= 0 or u.windup_end_ms >= 0 or u.channel_end_ms >= 0 or not u.burst_ids.is_empty():
 			continue
 		var tac := tactic[u.side]
@@ -1220,6 +1255,105 @@ func _plan_retarget(now: int) -> void:
 		var n := _natural_retarget(u)
 		if n >= 0 and (u.melee or tac != &"hunt"):
 			u.target_id = n
+
+
+## Front bindet: Nahkämpfer, die an einem Frontkämpfer vorbei zu jemand anderem wollen, bleiben an ihm hängen,
+## bis einer von beiden fällt oder sie auseinandergeschoben werden. Springer und die Flanken der Zange sind frei.
+func _hold_line(now: int) -> void:
+	var load := {}
+	for u in units:
+		if u.held_by < 0:
+			continue
+		var h := unit(u.held_by)
+		if not u.alive or h == null or u.taunt_by >= 0 or u.pounce_target >= 0 or edge_dist(u, h) > HOLD_BREAK_DIST:
+			u.held_by = -1
+			continue
+		u.target_id = h.id
+		load[h.id] = load.get(h.id, 0) + 1
+	for u in units:
+		if not u.alive or not u.melee or u.held_by >= 0 or u.taunt_by >= 0 or u.pounce_target >= 0 or u.way_active or u.windup_end_ms >= 0:
+			continue
+		var t := unit(u.target_id)
+		# Wer schon bei seinem Ziel ist oder ohnehin gegen die Front kämpft, wird nicht umgelenkt
+		if t == null or t.arc_class == &"frontliner" or in_reach(u, t):
+			continue
+		var best: Unit = null
+		var best_d := INF
+		for f in units:
+			if not f.alive or f.side == u.side or f.is_drone or f.arc_class != &"frontliner" or f.stun_until_ms > now or f.way_active or load.get(f.id, 0) >= HOLD_MAX:
+				continue
+			var d := edge_dist(u, f)
+			if d <= (HOLD_DIST_WALL if formation[f.side] == &"wall" else HOLD_DIST) and d < best_d:
+				best = f
+				best_d = d
+		if best != null:
+			u.held_by = best.id
+			u.target_id = best.id
+			load[best.id] = load.get(best.id, 0) + 1
+			events.append({t = &"held", ms = now, unit = u.id, by = best.id})
+
+
+## Drohnen sind Begleiter: Sie greifen an, was ihnen am nächsten steht, und laufen niemandem quer übers Feld nach.
+func _drone_retarget(u: Unit) -> void:
+	var t := unit(u.target_id)
+	if t != null and in_reach(u, t):
+		return
+	var limit := edge_dist(u, t) - 300 if t != null else INF
+	for e in units:
+		if e.alive and e.side != u.side and edge_dist(u, e) < limit:
+			limit = edge_dist(u, e)
+			u.target_id = e.id
+
+
+## Satz zurück: Bedrängte Schützen springen einmal weit weg, danach stehen sie und schießen.
+## Wahr, solange der Satz läuft.
+func _hop(u: Unit, now: int) -> bool:
+	if now < u.hop_until_ms:
+		return true
+	if u.melee or u.is_drone or now < u.hop_ready_ms or u.rooted_until_ms > now or u.taunt_by >= 0:
+		return false
+	var fan := formation[u.side] == &"fan"
+	if not fan and u.movement != &"max_range":
+		return false
+	var th: Unit = null
+	var near: Array[Unit] = []
+	for e in units:
+		if not e.alive or e.side == u.side or not e.melee:
+			continue
+		near.append(e)
+		if e.target_id != u.id or edge_dist(u, e) > HOP_TRIGGER:
+			continue
+		if formation[e.side] == &"pincer" and _surprising(e):
+			return false # überrumpelt: niemand weicht aus
+		if th == null or edge_dist(u, e) < edge_dist(u, th):
+			th = e
+	if th == null:
+		return false
+	var cd := maxf(1, dist(u.x, u.y, th.x, th.y))
+	var ax := (u.x - th.x) / cd
+	var ay := (u.y - th.y) / cd
+	var before := edge_dist(u, th)
+	var best_score := -INF
+	# Sieben Richtungen im Halbkreis vom Angreifer weg; am besten die mit dem meisten Platz zu allen Nahkämpfern
+	for c: Array in [[1.0, 0.0], [0.866, 0.5], [0.866, -0.5], [0.5, 0.866], [0.5, -0.866], [0.0, 1.0], [0.0, -1.0]]:
+		var g := arena.contain(u.x + int((ax * c[0] - ay * c[1]) * HOP_DIST), u.y + int((ay * c[0] + ax * c[1]) * HOP_DIST), u.radius)
+		if dist(g.x, g.y, th.x, th.y) - u.radius - th.radius < before + HOP_MIN_GAIN:
+			continue
+		var score := INF
+		for e in near:
+			score = minf(score, dist(g.x, g.y, e.x, e.y))
+		if score > best_score:
+			best_score = score
+			u.hop_x = g.x
+			u.hop_y = g.y
+	if best_score == -INF:
+		return false # in der Ecke: stehen bleiben und kämpfen
+	u.hop_until_ms = now + HOP_MS
+	u.hop_ready_ms = now + (HOP_COOLDOWN_FAN_MS if fan else HOP_COOLDOWN_MS)
+	u.closing = false
+	u.target_id = th.id
+	events.append({t = &"hop", ms = now, unit = u.id, from = th.id})
+	return true
 
 
 func _steer(u: Unit, gx: float, gy: float, d: float) -> Array:
@@ -1364,12 +1498,14 @@ func _move_goal(u: Unit, now: int) -> bool:
 		t = unit(u.target_id)
 	var in_range := t != null and in_reach(u, t)
 	var natural := ai == &"natural"
-	var into := maxi(100, mini(700, int(u.w_range * 0.3))) if natural else 100
+	var into := maxi(100, mini(700, int(u.w_range * 0.3))) if natural else CLOSE_IN if flow and not u.melee else 100
 	var chase_stop := u.w_range - into + u.radius + t.radius if t != null else 0
 	if natural and not u.melee and _kite_goal(u):
 		return true
+	if flow and not u.melee and now < u.hop_until_ms + HOP_STAND_MS:
+		return false
 	if u.movement == &"behind_front" or u.movement == &"near_allies":
-		if in_range:
+		if in_range and not (flow and u.closing):
 			return false
 		var sx := 0
 		var sy := 0
@@ -1383,14 +1519,17 @@ func _move_goal(u: Unit, now: int) -> bool:
 			var back := 1500 if u.movement == &"behind_front" else 0
 			var ax := u.x + sx / n
 			var ay := u.y + sy / n + (-back if u.side == 0 else back)
-			if dist(u.x, u.y, ax, ay) > 600:
+			# Erst zum Team aufschließen, wenn es wirklich weit weg ist; sonst pendelt man zwischen Team und Ziel
+			if dist(u.x, u.y, ax, ay) > (2200 if flow else 600) and not (flow and u.closing):
 				_goal(ax, ay, 300, 1000)
 				return true
 		if t == null:
 			return false
+		if flow:
+			return _close_in(u, t, in_range, chase_stop)
 		_goal(t.x, t.y, chase_stop, 1000)
 		return true
-	if u.movement == &"max_range" and t != null and not natural:
+	if u.movement == &"max_range" and t != null and not natural and not flow:
 		var threat := _nearest_threat(u)
 		if threat != null and edge_dist(u, t) < u.w_range - 300:
 			var cd := maxf(1, dist(u.x, u.y, threat.x, threat.y))
@@ -1400,6 +1539,8 @@ func _move_goal(u: Unit, now: int) -> bool:
 				return true
 	if t == null:
 		return false
+	if flow and not u.melee:
+		return _close_in(u, t, in_range, chase_stop)
 	_goal(t.x, t.y, chase_stop, 1000)
 	if natural:
 		if not in_range:
@@ -1408,6 +1549,17 @@ func _move_goal(u: Unit, now: int) -> bool:
 			u.closing = false
 		return u.closing
 	return not in_range
+
+
+## Schützen laufen in einem Zug ein Stück in ihre Reichweite hinein und bleiben dann stehen.
+func _close_in(u: Unit, t: Unit, in_range: bool, stop: float) -> bool:
+	if not in_range:
+		u.closing = true
+	elif dist(u.x, u.y, t.x, t.y) <= stop + 20:
+		u.closing = false
+	if u.closing:
+		_goal(t.x, t.y, stop, 1000)
+	return u.closing
 
 
 func _resolve_collisions(now: int) -> void:
@@ -1471,6 +1623,8 @@ func _displace(t: Unit, dx: int, dy: int, now: int) -> bool:
 	t.target_id = -1
 	t.pounce_target = -1
 	t.way_active = false
+	t.held_by = -1
+	t.hop_until_ms = mini(t.hop_until_ms, 0)
 	if not _displaced.has(t):
 		_displaced.append(t)
 	return true
@@ -1555,6 +1709,9 @@ func _phase_attacks(now: int) -> void:
 		if u.channel_end_ms >= 0:
 			_channel_tick(u, now)
 			continue
+		if now < u.hop_until_ms:
+			u.attack_progress = mini(100000, u.attack_progress + TICK_MS * attack_speed_of(u, now))
+			continue
 		if not u.burst_ids.is_empty():
 			if now >= u.ability_anim_until_ms and now >= u.burst_next_ms:
 				var id: int = u.burst_ids.pop_front()
@@ -1594,7 +1751,7 @@ func _phase_attacks(now: int) -> void:
 						_fire(u, wt, now)
 			continue
 		u.attack_progress = mini(100000, u.attack_progress + TICK_MS * attack_speed_of(u, now))
-		if u.attack_progress < 100000:
+		if u.attack_progress < 100000 or (flow and u.closing and not u.melee and u.still_since_ms == now):
 			continue
 		var ally := _heal_target(u, now)
 		var t := ally if ally != null else unit(u.target_id)

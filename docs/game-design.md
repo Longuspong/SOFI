@@ -135,6 +135,7 @@ Neu gegenüber der Web-Fassung [ENTWURF]:
 
 - **Aufstellungen und Taktiken** (3.2).
 - **25 % mehr Schaden für alle** und ein kleineres Feld, damit Kämpfe nicht zum Standbild werden. Die meisten dauern jetzt 15 bis 45 s, Wellenkämpfe um die Minute.
+- **Kampfverhalten (Prototyp, 27.12.2026):** Die Front stellt Nahkämpfer, die vorbeilaufen wollen. Bedrängte Schützen machen einen weiten Satz zurück statt vieler kleiner Schritte. Drohnen greifen das Nächste an. Einzelheiten in `entscheidungen.md`.
 - **Überhitzung ab 40 s:** Der Schaden aller steigt langsam. So findet jeder Kampf ein Ende. Die Kernschmelze entfällt, nach 120 s zählt die übrige Integrität.
 - **Charger-Elemente** (Abschnitt 6).
 
