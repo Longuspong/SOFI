@@ -25,11 +25,16 @@ var speed := 1.0
 var running := false
 var origin := Vector2.ZERO
 var show_slots := true
+## Auch leere Plätze zeigen: wenn noch ein ARC auf der Bank sitzt
+var show_empty := false
 
 var _acc := 0.0
 var _seen := 0
 var _sums := {}
 var _slot_marks: Array[MeshInstance3D] = []
+var _places: Array[Vector2] = []
+var _held: Actor
+var _held_off := Vector2.ZERO
 var _shake := 0.0
 var _slow := 0.0
 var _ended := false
@@ -167,12 +172,17 @@ func _place_cam(k: float) -> void:
 
 ## teams: je Seite Liste von {def, slot} in Platz-Reihenfolge, formation je Seite. Figuren laufen auf ihre Plätze.
 func preview(teams: Array, formations: Array) -> void:
+	let_go()
 	for m in _slot_marks:
 		m.queue_free()
 	_slot_marks.clear()
+	_places.clear()
+	var count := 3 if arena.w == PlanData.ARENA_3.x else 5
+	for s: Array in PlanData.slots(formations[0], count):
+		_places.append(to_world(arena.w / 2 + s[1], arena.h / 2 - s[2]))
 	var keep: Array[Actor] = []
 	for side in 2:
-		var places := PlanData.placements(teams[side], formations[side], side, arena, 3 if arena.w == PlanData.ARENA_3.x else 5)
+		var places := PlanData.placements(teams[side], formations[side], side, arena, count)
 		for p in places:
 			var at := to_world(p.x, p.y)
 			var a: Actor = null
@@ -188,16 +198,115 @@ func preview(teams: Array, formations: Array) -> void:
 				a.def = p.def
 				a.rig.set_charger(StringName(p.def.get("charger", "")))
 			a.goal = at
+			a.slot = p.slot if side == 0 else p.tag
 			keep.append(a)
-			if side == 0 and show_slots:
-				var mk := fx.mark_node(5, 0.62, Color(PLAYER, 0.9), 0.06, 0.10)
-				mk.position = Vector3(at.x, 0.025, at.y)
-				_slot_marks.append(mk)
 	for o in actors:
 		if not keep.has(o):
 			fx.puff(o.ground() + Vector3(0, 0.3, 0), Color.WHITE, 4, 0.25)
 			_drop(o)
 	actors = keep
+	for i in _places.size():
+		var mk := fx.mark_node(5, 0.62, Color(PLAYER, 0.9), 0.06, 0.10)
+		mk.position = Vector3(_places[i].x, 0.025, _places[i].y)
+		mk.visible = show_slots and (show_empty or _on_place(i) != null)
+		_slot_marks.append(mk)
+
+
+# ---------------------------------------------------------------- Mit dem Finger umstellen
+
+func _on_place(i: int) -> Actor:
+	for a in actors:
+		if a.side == 0 and a.slot == i:
+			return a
+	return null
+
+
+## Figur unter dem Finger: der Abstand zur Bildschirmlinie vom Fuß bis zum Kopf entscheidet
+func _touch_dist(ground: Vector3, height: float, p: Vector2) -> float:
+	var q := Geometry2D.get_closest_point_to_segment(p, cam.unproject_position(ground), cam.unproject_position(ground + Vector3(0, height, 0)))
+	return q.distance_to(p)
+
+
+## Welcher eigene Platz liegt unter dem Finger? −1 = keiner
+func place_at(p: Vector2) -> int:
+	var best := -1
+	var near := 46.0
+	for i in _places.size():
+		var a := _on_place(i)
+		if a == null and not show_empty:
+			continue
+		var d := _touch_dist(Vector3(_places[i].x, 0, _places[i].y), a.rig.model.height * a.scale if a else 0.1, p)
+		if d < near:
+			near = d
+			best = i
+	return best
+
+
+## Welcher Gegner (Stelle in der Gegnerliste) liegt unter dem Finger? −1 = keiner
+func foe_at(p: Vector2) -> int:
+	var best := -1
+	var near := 40.0
+	for a in actors:
+		if a.side == 1:
+			var d := _touch_dist(a.ground(), a.rig.model.height * a.scale, p)
+			if d < near:
+				near = d
+				best = a.slot
+	return best
+
+
+func place_on_screen(i: int) -> Vector2:
+	return cam.unproject_position(Vector3(_places[i].x, 0, _places[i].y))
+
+
+func _ground_at(p: Vector2) -> Vector2:
+	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(p), cam.project_ray_normal(p))
+	return Vector2(hit.x, hit.z) if hit is Vector3 else Vector2.ZERO
+
+
+func mark_place(i: int, on: bool) -> void:
+	if i < 0 or i >= _slot_marks.size():
+		return
+	var m: ShaderMaterial = _slot_marks[i].material_override
+	m.set_shader_parameter("color", Color("ffd23a") if on else Color(PLAYER, 0.9))
+	m.set_shader_parameter("fill", 0.35 if on else 0.10)
+	m.set_shader_parameter("thick", 0.10 if on else 0.06)
+
+
+## Figur von Platz i aufheben
+func grab(i: int, p: Vector2) -> bool:
+	_held = _on_place(i)
+	if _held == null:
+		return false
+	_held.held = true
+	_held_off = _held.pos - _ground_at(p)
+	for m in _slot_marks:
+		m.visible = true
+	return true
+
+
+## Getragene Figur zum Finger ziehen. Ergebnis: der Platz, auf dem sie gerade landen würde
+func drag(p: Vector2) -> int:
+	if _held == null:
+		return -1
+	var w := _ground_at(p) + _held_off
+	_held.pos = Vector2(clampf(w.x, -arena.w / 2000.0, arena.w / 2000.0), clampf(w.y, -1.0, arena.h / 2000.0))
+	var best := -1
+	var near := 1.7
+	for i in _places.size():
+		var d := _places[i].distance_to(_held.pos)
+		if d < near:
+			near = d
+			best = i
+	return best
+
+
+func let_go() -> void:
+	if _held:
+		_held.held = false
+		_held = null
+	for i in _slot_marks.size():
+		_slot_marks[i].visible = show_slots and (show_empty or _on_place(i) != null)
 
 
 func _spawn(def: Dictionary, side: int, at: Vector2) -> Actor:
@@ -241,7 +350,7 @@ func reset() -> void:
 
 
 func _place(a: Actor) -> void:
-	a.rig.position = Vector3(a.pos.x, 0, a.pos.y)
+	a.rig.position = Vector3(a.pos.x, a.lift, a.pos.y)
 	a.rig.rotation.y = a.yaw
 	a.rig.scale = Vector3.ONE * a.scale * a.fade
 	a.ring.position = Vector3(a.pos.x, 0.02, a.pos.y)
@@ -338,8 +447,11 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 	if a.gone or (a.unit and a.unit.reserve_wave > 0):
 		return
 	var old := a.pos
+	a.lift = move_toward(a.lift, 0.5 if a.held else 0.0, dt * 4.0)
 	if a.unit and running:
 		a.pos = a.from.lerp(a.goal, alpha)
+	elif a.held:
+		old = a.pos
 	else:
 		a.pos = a.pos.move_toward(a.goal, dt * 5.5)
 	var moved := a.pos - old

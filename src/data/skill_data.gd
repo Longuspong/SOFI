@@ -1,16 +1,21 @@
 class_name SkillData
 extends RefCounted
-## Skilltree: je ARC drei Wesenszüge (Äste) mit je vier Knoten. Der vierte ist ein Schlüsselknoten:
-## Er kostet zusätzlich einen Energiekern, und je ARC ist nur einer davon aktiv.
+## Skilltree: je ARC drei Wesenszüge (Spalten) und vier Reihen. Jede Reihe ist eine Entscheidung:
+## Man lernt genau einen der drei Knoten, die anderen beiden bleiben zu (Nutzer, 27.12.2026: „alles freischalten ist zu beliebig“).
+## Die vierte Reihe sind die Schlüsselknoten: Sie kosten einen Energiekern und verlangen KEY_NEED Knoten desselben Wesenszugs.
 ##
 ## Ein Knoten besteht aus Namen und Änderungen (ops). Die Beschreibung entsteht aus den ops,
 ## Text und Wirkung können also nie auseinanderlaufen. Alle Zahlen PH.
+## Waffen und Fähigkeiten sind fest (Nutzer, 13. und 27.12.2026): Kein Knoten tauscht sie aus.
 ##
 ## ops: ["mul", Pfad, Promille]  ["add", Pfad, Zahl]  ["set", Pfad, Wert]  ["perk", Name, Wert]
-##      ["alt_ability"] tauscht die Fähigkeit, ["alt_weapon"] die ganze Waffe gegen die zweite aus ArcData.
 
 const BRANCHES := 3
 const NODES := 4
+## Ab dieser Stufe öffnet sich die Reihe (PH)
+const ROW_LEVEL: Array[int] = [2, 3, 4, 5]
+## So viele Knoten desselben Wesenszugs verlangt sein Schlüsselknoten (PH)
+const KEY_NEED := 2
 
 const TREES := {
 	"molok": [
@@ -23,7 +28,7 @@ const TREES := {
 			["Schwerer Kopf", [["mul", "weapon.damage", 1150]]],
 			["Volle Presse", [["mul", "weapon.ability.damage", 1400]]],
 			["Dellen", [["perk", "corrode_hit", 1]]],
-			["Abrissbirne", [["alt_ability"]]]]},
+			["Dampframme", [["perk", "sweep_pm", 700]]]]},
 		{name = "Vorarbeiter", text = "Gibt den Takt vor, die anderen schlagen zu.", nodes = [
 			["Werksschutz", [["add", "stats.armor", 8]]],
 			["Taktgeber", [["mul", "arc_passive.max_boost_pm", 1600]]],
@@ -45,7 +50,7 @@ const TREES := {
 			["Raue Scheibe", [["perk", "vuln_every", 3]]],
 			["Überspannt", [["perk", "buildup_pm", 300]]],
 			["Salz in die Wunde", [["perk", "vs_status_pm", 200]]],
-			["Poliermaschine", [["alt_ability"]]]]},
+			["Offene Wunden", [["perk", "cast_vuln", 1], ["perk", "leech_status_pm", 150]]]]},
 	],
 	"kaliber": [
 		{name = "Scharfschütze", text = "Atmet aus, wartet, trifft.", nodes = [
@@ -57,7 +62,7 @@ const TREES := {
 			["Schneller Verschluss", [["mul", "weapon.attack_speed", 1120]]],
 			["Splitter", [["perk", "splash_pm", 250]]],
 			["Überspannt", [["perk", "buildup_pm", 300]]],
-			["Repetiergewehr", [["alt_weapon"], ["mul", "weapon.damage", 1400]]]]},
+			["Doppellader", [["perk", "repeat_every", 3]]]]},
 		{name = "Einzelgänger", text = "Kommt auch allein wieder nach Hause.", nodes = [
 			["Gepanzerter Rücken", [["mul", "stats.integrity", 1200]]],
 			["Leichte Beine", [["mul", "stats.speed", 1200]]],
@@ -69,7 +74,7 @@ const TREES := {
 			["Heller Strahl", [["mul", "weapon.damage", 1120], ["mul", "weapon.ability.damage", 1120]]],
 			["Aufreißen", [["set", "arc_passive.corrosion_per_tick", 2]]],
 			["Länger dran", [["add", "weapon.ability.duration_ms", 1000]]],
-			["Brennfächer", [["alt_weapon"], ["mul", "weapon.damage", 1300], ["mul", "weapon.range", 1250], ["mul", "weapon.ability.range", 1250], ["mul", "stats.integrity", 1200]]]]},
+			["Weißglut", [["perk", "beam_ramp_pm", 150]]]]},
 		{name = "Reihenmacher", text = "Freut sich über jeden, der sich hinten anstellt.", nodes = [
 			["Breiter Strahl", [["mul", "weapon.shape.width", 1800], ["mul", "weapon.ability.width", 1800]]],
 			["Enge Bündel", [["mul", "passive.per_extra_pm", 1400], ["mul", "passive.max_pm", 1400]]],
@@ -86,7 +91,7 @@ const TREES := {
 			["Dicke Dichtung", [["mul", "weapon.ability.amount", 1250]]],
 			["Bedarfsgerecht", [["mul", "arc_passive.max_bonus_pm", 1800]]],
 			["Frühschicht", [["perk", "start_pulse_pm", 500]]],
-			["Funkenschirm", [["alt_ability"], ["mul", "weapon.ability.amount", 1200]]]]},
+			["Zweite Naht", [["perk", "seal_second_pm", 700]]]]},
 		{name = "Sanitäter", text = "Ist immer genau da, wo es knirscht.", nodes = [
 			["Schnelle Hände", [["mul", "weapon.attack_speed", 1150]]],
 			["Volle Ladung", [["mul", "passive.share_pm", 1300]]],
@@ -108,7 +113,7 @@ const TREES := {
 			["Geschliffen", [["mul", "weapon.damage", 1150]]],
 			["Blutspur", [["perk", "vuln_every", 4]]],
 			["Kreiselkraft", [["perk", "cast_speed_pm", 300]]],
-			["Klingenwirbel", [["alt_ability"]]]]},
+			["Ölspur", [["perk", "leak_every", 2]]]]},
 		{name = "Standfest", text = "Kippt nie um.", nodes = [
 			["Schwungmasse", [["mul", "stats.integrity", 1100]]],
 			["Ablenken", [["add", "stats.armor", 6]]],
@@ -120,7 +125,7 @@ const TREES := {
 			["Festgefressen", [["mul", "weapon.ability.repair_lock_ms", 1500]]],
 			["Wackelkontakt", [["mul", "arc_passive.slow_pm", 1500]]],
 			["Sand im Getriebe", [["perk", "slow_hit_pm", 200]]],
-			["Funkstille", [["alt_ability"], ["mul", "weapon.ability.damage", 2000], ["perk", "cast_vuln", 2]]]]},
+			["Dominoeffekt", [["perk", "lock_spread", 2]]]]},
 		{name = "Kopfjäger", text = "Sucht sich immer den Wichtigsten.", nodes = [
 			["Spitze Nieten", [["mul", "weapon.damage", 1150]]],
 			["Jagdtrieb", [["perk", "hunter_pm", 250]]],
@@ -137,7 +142,7 @@ const TREES := {
 			["Dicke Rinde", [["mul", "stats.integrity", 1120]]],
 			["Tiefe Wurzeln", [["add", "weapon.ability.duration_ms", 1500]]],
 			["Saftfluss", [["perk", "regen_pm", 5]]],
-			["Wurzeln schlagen", [["alt_ability"], ["mul", "weapon.ability.share_pm", 1300]]]]},
+			["Jahresringe", [["perk", "ring_dr_pm", 80]]]]},
 		{name = "Dornenkrone", text = "Wer ihn schlägt, schlägt sich selbst.", nodes = [
 			["Dornen", [["perk", "thorns_pm", 150]]],
 			["Harte Spitzen", [["mul", "weapon.ability.share_pm", 1500]]],
@@ -154,7 +159,7 @@ const TREES := {
 			["Lange Ranken", [["mul", "weapon.ability.pull_distance", 1500], ["mul", "weapon.range", 1200]]],
 			["Fester Griff", [["mul", "arc_passive.ms", 1500]]],
 			["Widerhaken", [["perk", "cast_vuln", 2]]],
-			["Dornenpeitsche", [["alt_ability"]]]]},
+			["Schleppnetz", [["perk", "pull_more", 1]]]]},
 		{name = "Würger", text = "Lässt nicht los.", nodes = [
 			["Scharfe Dornen", [["mul", "weapon.damage", 1300]]],
 			["Zuziehen", [["perk", "vs_status_pm", 300]]],
@@ -171,7 +176,7 @@ const TREES := {
 			["Klare Linse", [["mul", "weapon.damage", 1100]]],
 			["Vorgeglüht", [["mul", "passive.per_second_pm", 1600]]],
 			["Brandmal", [["perk", "vs_status_pm", 200]]],
-			["Sonnenschlag", [["alt_weapon"], ["mul", "weapon.damage", 1200]]]]},
+			["Sonnenstich", [["perk", "heat_crit_every", 3]]]]},
 		{name = "Dauerglut", text = "Wird heißer, je länger man wartet.", nodes = [
 			["Mehr Hitze", [["mul", "passive.max_pm", 1500]]],
 			["Überspannt", [["perk", "buildup_pm", 300]]],
@@ -205,7 +210,7 @@ const TREES := {
 			["Guter Boden", [["mul", "weapon.ability.amount", 1250]]],
 			["Glücksklee", [["set", "arc_passive.every", 2]]],
 			["Weites Beet", [["mul", "weapon.ability.radius", 1400]]],
-			["Aufplatzen", [["alt_ability"]]]]},
+			["Immergrün", [["perk", "bed_guard_pm", 200]]]]},
 		{name = "Pfleger", text = "Hat für jeden einen Samen übrig.", nodes = [
 			["Flinke Samen", [["mul", "weapon.attack_speed", 1150]]],
 			["Volle Hand", [["mul", "passive.share_pm", 1300]]],
@@ -227,7 +232,7 @@ const TREES := {
 			["Schnelle Wurzeln", [["mul", "arc_passive.interval_ms", 750]]],
 			["Tiefes Netz", [["mul", "arc_passive.time_ms", 1600], ["mul", "arc_passive.combat", 1600], ["mul", "arc_passive.radius", 1400]]],
 			["Mitwachsen", [["perk", "team_speed_pm", 120]]],
-			["Verwelken", [["alt_ability"], ["perk", "cast_vuln", 2], ["perk", "team_power_pm", 400]]]]},
+			["Gleichklang", [["perk", "ally_cast_pulse_pm", 150]]]]},
 		{name = "Giftblüte", text = "Hübsch anzusehen, ungesund zu berühren.", nodes = [
 			["Schwere Knollen", [["mul", "weapon.damage", 1200]]],
 			["Klebriger Pollen", [["perk", "slow_hit_pm", 150]]],
@@ -239,7 +244,7 @@ const TREES := {
 			["Tiefe Stacheln", [["add", "weapon.shieldbreaker", 30], ["mul", "weapon.damage", 1080]]],
 			["Saugkraft", [["perk", "lifesteal_pm", 150]]],
 			["Klette", [["perk", "lock_hit_ms", 1200]]],
-			["Mehltau", [["alt_ability"], ["perk", "cast_vuln", 2]]]]},
+			["Festmahl", [["perk", "shield_steal_pm", 600]]]]},
 		{name = "Knospenmeister", text = "Lässt überall kleine Überraschungen liegen.", nodes = [
 			["Dicke Knospe", [["mul", "arc_passive.damage", 1500]]],
 			["Weite Splitter", [["mul", "arc_passive.radius", 1700]]],
@@ -263,14 +268,48 @@ static func node_id(branch: int, step: int) -> String:
 	return "%d.%d" % [branch, step]
 
 
-## Die ersten n Knoten, wenn jemand Ast b bis zum Ende lernt und dann den nächsten (nur ein Schlüsselknoten)
+## Die ersten n Reihen, alle im selben Wesenszug
 static func path(b: int, n: int) -> Array:
+	return range(clampi(n, 0, NODES)).map(func(row: int) -> String: return node_id(b, row))
+
+
+## So viele Reihen sind auf dieser Stufe offen
+static func rows_open(level: int) -> int:
+	return ROW_LEVEL.filter(func(lv: int) -> bool: return level >= lv).size()
+
+
+## Knoten, der in dieser Reihe gelernt ist, sonst ""
+static func in_row(nodes: Array, row: int) -> String:
+	for n: String in nodes:
+		if step_of(n) == row:
+			return n
+	return ""
+
+
+## Wie viele der kleinen Knoten (ohne Schlüsselknoten) gehören zu diesem Wesenszug?
+static func count_in(nodes: Array, b: int) -> int:
+	return nodes.filter(func(n: String) -> bool: return branch_of(n) == b and not is_key(n)).size()
+
+
+## Was davon nach den Regeln gelten darf: je Reihe einer, nur offene Reihen, Schlüsselknoten nur mit genug Vorlauf.
+## Für alte Spielstände, in denen man noch alles lernen konnte: Der stärkste Wesenszug behält seine Knoten.
+static func legal(nodes: Array, level: int) -> Array:
+	var order := range(BRANCHES)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var ka := nodes.has(node_id(a, NODES - 1))
+		var kb := nodes.has(node_id(b, NODES - 1))
+		if ka != kb:
+			return ka
+		var ca := count_in(nodes, a)
+		var cb := count_in(nodes, b)
+		return ca > cb if ca != cb else a < b)
 	var out: Array = []
-	for k in BRANCHES * NODES:
-		if out.size() >= n:
-			break
-		if k < NODES or k % NODES != NODES - 1:
-			out.append(node_id((b + k / NODES) % BRANCHES, k % NODES))
+	for row in rows_open(level):
+		for b: int in order:
+			var id := node_id(b, row)
+			if nodes.has(id) and (row < NODES - 1 or count_in(out, b) >= KEY_NEED):
+				out.append(id)
+				break
 	return out
 
 
@@ -288,6 +327,11 @@ static func is_key(id: String) -> bool:
 
 static func node(arc_id: String, id: String) -> Array:
 	return TREES[arc_id][branch_of(id)].nodes[step_of(id)]
+
+
+## Wirkt nur, wenn der ARC überhaupt ein Element trägt (Charger oder eingebaut)
+static func needs_element(arc_id: String, id: String) -> bool:
+	return node(arc_id, id)[1].all(func(op: Array) -> bool: return op[0] == "perk" and op[1] in ["buildup_pm", "status_pm"])
 
 
 static func node_text(arc_id: String, id: String) -> String:
@@ -335,12 +379,6 @@ static func _sec(ms: int) -> String:
 
 static func op_text(arc_id: String, op: Array) -> String:
 	match op[0]:
-		"alt_ability":
-			var a: Dictionary = ArcData.arc(arc_id).alt.ability
-			return "Neue Fähigkeit: " + a.text
-		"alt_weapon":
-			var w: Dictionary = ArcData.arc(arc_id).alt
-			return "Neue Waffe: %s. %s" % [w.name, w.ability.text]
 		"mul":
 			if op[1] == "arc_passive.stack_ms":
 				return "Heckenschütze baut sich %d %% schneller auf." % roundi((1000.0 / op[2] - 1) * 100)
@@ -358,7 +396,8 @@ static func op_text(arc_id: String, op: Array) -> String:
 				"arc_passive.corrosion_per_tick": return "Jeder Schnitt zersetzt doppelt so viel Panzerung."
 			return "%s: %s." % [op[1], op[2]]
 		"perk":
-			return perk_text(op[1], op[2])
+			# Die Fähigkeit beim Namen nennen: „Drehangriff macht verwundbar …“
+			return perk_text(op[1], op[2]).replace("Die Fähigkeit", ArcData.arc(arc_id).weapon.ability.name)
 	return ""
 
 
@@ -377,13 +416,13 @@ static func perk_text(p: String, v: int) -> String:
 		"breaker_pm": return "+%d %% Schaden gegen Frontliner." % (v / 10)
 		"vs_status_pm": return "+%d %% Schaden gegen geschwächte Ziele." % (v / 10)
 		"perfect_every": return "Jeder %d. Schuss ist ein Volltreffer." % v
-		"corrode_hit": return "Jeder Treffer zersetzt etwas Panzerung."
-		"vuln_every": return "Jeder %d. Treffer macht verwundbar." % v
+		"corrode_hit": return "Jeder Treffer zersetzt %d Panzerung." % (v * 5)
+		"vuln_every": return "Jeder %d. Treffer macht verwundbar: +10 %% Schaden von allen, 4 s lang." % v
 		"slow_hit_pm": return "Treffer verlangsamen um %d %%." % (v / 10)
 		"lock_hit_ms": return "Treffer sperren die Reparatur für %s." % _sec(v)
 		"buildup_pm": return "Sein Charger lädt Gegner %d %% schneller auf." % (v / 10)
 		"status_pm": return "Brand, Beben und Blitz machen %d %% mehr Schaden." % (v / 10)
-		"cast_vuln": return "Die Fähigkeit macht verwundbar (%d Stapel)." % v
+		"cast_vuln": return "Die Fähigkeit macht verwundbar: +%d %% Schaden von allen, 4 s lang." % (v * 10)
 		"cast_shield_pm": return "Die Fähigkeit gibt ihm selbst %d %% Schild." % (v / 10)
 		"cast_heal_pm": return "Die Fähigkeit repariert ihn um %d %%." % (v / 10)
 		"cast_speed_pm": return "Nach der Fähigkeit 4 s lang +%d %% Angriffstempo." % (v / 10)
@@ -396,4 +435,17 @@ static func perk_text(p: String, v: int) -> String:
 		"kill_pulse": return "Fällt ein Gegner, ist seine Fähigkeit sofort bereit."
 		"kill_speed_pm": return "Danach 5 s lang +%d %% Tempo." % (v / 10)
 		"regen_pm": return "Repariert %s %% Leben je Sekunde." % ("%.1f" % (v / 10.0)).replace(".", ",")
+		"sweep_pm": return "Die Fähigkeit trifft auch alle direkt neben dem Ziel (%d %% Schaden) und stößt sie weg." % (v / 10)
+		"leech_status_pm": return "Repariert sich um %d %% des Schadens an geschwächten Zielen." % (v / 10)
+		"repeat_every": return "Nach jedem %d. Schuss schießt er sofort noch einmal." % v
+		"beam_ramp_pm": return "Die Fähigkeit wird mit jedem Schnitt %d %% heißer." % (v / 10)
+		"seal_second_pm": return "Die Fähigkeit schützt auch den Zweitschwächsten, mit %d %% der Wirkung." % (v / 10)
+		"leak_every": return "Jeder %d. Treffer schlitzt auf: Das Ziel verliert 3 s lang Öl, noch einmal der halbe Schaden." % v
+		"lock_spread": return "Die Fähigkeit springt auf die %d nächsten Gegner über, mit halbem Schaden." % v
+		"ring_dr_pm": return "Jede Fähigkeit härtet die Rinde für den Rest des Kampfes: %d %% weniger Schaden, bis viermal." % (v / 10)
+		"pull_more": return "Die Fähigkeit zieht %d Gegner auf einmal heran." % (v + 1)
+		"heat_crit_every": return "Voll aufgeheizt ist jeder %d. Treffer ein Volltreffer." % v
+		"bed_guard_pm": return "Wer im Beet steht, nimmt %d %% weniger Schaden." % (v / 10)
+		"ally_cast_pulse_pm": return "Zündet ein Verbündeter seine Fähigkeit, lädt sich die eigene um %d %% auf." % (v / 10)
+		"shield_steal_pm": return "Was die Fähigkeit an Schild herunterreißt, bekommt der schwächste Verbündete (%d %%)." % (v / 10)
 	return p

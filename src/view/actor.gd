@@ -18,6 +18,11 @@ var aim_yaw := 0.0
 var speed := 0.0
 ## Geht gerade rückwärts
 var back := false
+## Platz in der Aufstellung, vor dem Kampf
+var slot := -1
+## Wird gerade mit dem Finger getragen
+var held := false
+var lift := 0.0
 var last_action := -9.0
 var fx_t := 0.0
 var gone := false

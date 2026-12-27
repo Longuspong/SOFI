@@ -64,6 +64,12 @@ const BROKEN_MS := 4000
 const REGEN_DELAY_CONST := 800000
 const REGEN_RATE_PM := 30
 
+## Schlüsselknoten: Reichweite von Dampframme und Dominoeffekt, Abstand beim Doppellader, Zahl der Jahresringe (PH)
+const SWEEP_RANGE := 900
+const SPREAD_RANGE := 2500
+const REPEAT_MS := 300
+const RINGS_MAX := 4
+
 const DANGER_DIST := 2000
 const RETREAT_SPEED_PM := 500
 const RETARGET_EVERY_MS := 500
@@ -1626,7 +1632,10 @@ func _channel_tick(u: Unit, now: int) -> void:
 		if u.perks.has("cast_vuln") and now - u.ability_anim_until_ms + a.duration_ms < a.tick_ms:
 			fx.vuln = u.perks.cast_vuln
 		if a.kind == &"beam":
-			_line_hits(u, u.channel_dx, u.channel_dy, a.length, a.width, a.damage, false, 0, fx)
+			var hot: int = a.damage
+			if u.perks.has("beam_ramp_pm"):
+				hot += a.damage * int(u.perks.beam_ramp_pm) * ((now - u.channel_end_ms + a.duration_ms) / a.tick_ms) / 1000
+			_line_hits(u, u.channel_dx, u.channel_dy, a.length, a.width, hot, false, 0, fx)
 			u.channel_next_ms += a.tick_ms
 		elif a.kind == &"fan_beam":
 			_cone_hits(u, u.channel_dx, u.channel_dy, a.range, a.angle_deg, a.damage, false, 0, fx)
@@ -1652,9 +1661,14 @@ func _after_cast(u: Unit, now: int) -> void:
 		lock = u.channel_end_ms - now if u.channel_end_ms >= 0 else 0
 	u.ability_anim_until_ms = now + lock
 	events.append({t = &"ability", ms = now, unit = u.id, kind = a.kind})
+	for al in units:
+		if al.alive and al.side == u.side and al.id != u.id and al.perks.has("ally_cast_pulse_pm"):
+			_add_pulse(al, al.pulse_max * int(al.perks.ally_cast_pulse_pm) / 1000, now)
 	if u.perks.is_empty():
 		return
 	var p := u.perks
+	if p.has("ring_dr_pm"):
+		add_buff(u, &"perk_ring", &"damage_reduction", int(p.ring_dr_pm) * mini(RINGS_MAX, u.ability_casts), NEVER)
 	if p.has("cast_shield_pm"):
 		_shield_event(u, u, (u.max_hp + u.max_sp) * int(p.cast_shield_pm) / 1000, now)
 	if p.has("cast_heal_pm"):
@@ -1702,6 +1716,12 @@ func _fire(u: Unit, t: Unit, now: int, extra_perfect := 0, no_pulse := false, ke
 		u.attack_count += 1
 		if u.perks.has("perfect_every") and u.attack_count % int(u.perks.perfect_every) == 0:
 			perfect += 1
+		if u.perks.has("heat_crit_every") and u.attack_count % int(u.perks.heat_crit_every) == 0 and _heat_pm(u, t, now) >= u.passive.max_pm:
+			perfect += 1
+		if u.perks.has("repeat_every") and u.attack_count % int(u.perks.repeat_every) == 0:
+			u.burst_ids.append(t.id)
+			u.burst_next_ms = now + REPEAT_MS
+			u.burst_gap_ms = REPEAT_MS
 	var at := now + _travel_ms(u, t)
 	impacts.append({at_ms = at, attacker = u.id, target = t.id, dx = t.x - u.x, dy = t.y - u.y, perfect = perfect, heal = -1, no_pulse = no_pulse, n = u.attack_count})
 	events.append({t = &"fire", ms = now, attacker = u.id, target = t.id, impact_ms = at, perfect = perfect > 0, heal = false})
@@ -1801,6 +1821,37 @@ func _ability_hit(u: Unit, t: Unit, damage: int, fx := {}, boost_pm := 0) -> Hit
 	return h
 
 
+## Am Ende des Schritts zu u heranziehen, provozieren und festhalten
+func _pull_in(u: Unit, t: Unit, now: int) -> void:
+	var a := u.ability
+	var d := dist(u.x, u.y, t.x, t.y)
+	var move := minf(a.pull_distance, maxf(0, d - u.radius - t.radius - 50))
+	var dx := int(((t.x - u.x) * move) / d) if d > 0 else 0
+	var dy := int(((t.y - u.y) * move) / d) if d > 0 else 0
+	_deferred.append(func():
+		if not t.alive:
+			return
+		_displace(t, -dx, -dy, now)
+		_apply_taunt(t, u, a.taunt_ms, now)
+		_apply_hold(u, t, now)
+		if u.perks.has("cast_vuln"):
+			_apply_vuln(t, u, u.perks.cast_vuln, now, now + VULN_MS)
+		_touch(t, u, now))
+	events.append({t = &"pull", ms = now, source = u.id, target = t.id})
+
+
+## Am Ende des Schritts von u wegstoßen
+func _push_away(u: Unit, t: Unit, distance: int, now: int) -> void:
+	var d := dist(u.x, u.y, t.x, t.y)
+	if d == 0:
+		d = 1
+	var dx := int(((t.x - u.x) * distance) / d)
+	var dy := int(((t.y - u.y) * distance) / d)
+	_deferred.append(func():
+		if _displace(t, dx, dy, now):
+			events.append({t = &"push", ms = now, source = u.id, target = t.id}))
+
+
 func _try_cast(u: Unit, now: int) -> bool:
 	var a := u.ability
 	match a.kind:
@@ -1809,14 +1860,12 @@ func _try_cast(u: Unit, now: int) -> bool:
 			if t == null:
 				return false
 			_hits.append(_ability_hit(u, t, a.damage))
-			var d := dist(u.x, u.y, t.x, t.y)
-			if d == 0:
-				d = 1
-			var dx := int(((t.x - u.x) * a.push_distance) / d)
-			var dy := int(((t.y - u.y) * a.push_distance) / d)
-			_deferred.append(func():
-				if _displace(t, dx, dy, now):
-					events.append({t = &"push", ms = now, source = u.id, target = t.id}))
+			_push_away(u, t, a.push_distance, now)
+			if u.perks.has("sweep_pm"):
+				for e in _enemies_in(u, t.x, t.y, t.radius + SWEEP_RANGE):
+					if e.id != t.id:
+						_hits.append(_ability_hit(u, e, a.damage * int(u.perks.sweep_pm) / 1000))
+						_push_away(u, e, a.push_distance, now)
 			return true
 		&"wrecking_spin":
 			var list := _enemies_in(u, u.x, u.y, a.radius + u.radius)
@@ -1875,6 +1924,14 @@ func _try_cast(u: Unit, now: int) -> bool:
 				return false
 			_shield_event(u, best, _shield_amount(u, best, a.amount), now, true)
 			add_buff(best, &"seal", &"shieldgate", by_power(u, a.shieldgate), now + a.duration_ms)
+			if u.perks.has("seal_second_pm"):
+				var next: Unit = null
+				for al in units:
+					if al.alive and al.side == u.side and al.id != best.id and not _emp_active(al, now) and not _repair_blocked(al, now) and (next == null or al.integrity_pm() < next.integrity_pm()):
+						next = al
+				if next != null:
+					_shield_event(u, next, _shield_amount(u, next, a.amount) * int(u.perks.seal_second_pm) / 1000, now, true)
+					add_buff(next, &"seal", &"shieldgate", by_power(u, a.shieldgate), now + a.duration_ms)
 			return true
 		&"spark_screen":
 			for al in _allies_in(u, u.x, u.y, a.radius + u.radius):
@@ -1910,6 +1967,13 @@ func _try_cast(u: Unit, now: int) -> bool:
 			if t == null:
 				return false
 			_hits.append(_ability_hit(u, t, a.damage, {repair_lock_ms = a.repair_lock_ms, vuln = a.vuln_stacks}))
+			if u.perks.has("lock_spread"):
+				var left := int(u.perks.lock_spread)
+				for e in _enemies_in(u, t.x, t.y, t.radius + SPREAD_RANGE):
+					if e.id != t.id and left > 0:
+						left -= 1
+						_hits.append(_ability_hit(u, e, a.damage / 2, {repair_lock_ms = a.repair_lock_ms, vuln = a.vuln_stacks}))
+						events.append({t = &"jump", ms = now, from = t.id, to = e.id, owner = u.id})
 			return true
 		&"radio_silence":
 			var t := _ability_target(u)
@@ -1933,32 +1997,15 @@ func _try_cast(u: Unit, now: int) -> bool:
 				_touch(e, u, now)
 			return true
 		&"reel_in":
-			var pick: Unit = null
-			var key: Array = []
+			var keys: Array = []
 			for e in units:
-				if not e.alive or e.side == u.side:
-					continue
-				var k := [0 if e.melee else 1, -_danger(e), int(edge_dist(u, e)), e.id]
-				if pick == null or lex_less(k, key):
-					pick = e
-					key = k
-			if pick == null:
+				if e.alive and e.side != u.side:
+					keys.append([0 if e.melee else 1, -_danger(e), int(edge_dist(u, e)), e.id])
+			if keys.is_empty():
 				return false
-			var d := dist(u.x, u.y, pick.x, pick.y)
-			var move := minf(a.pull_distance, maxf(0, d - u.radius - pick.radius - 50))
-			var dx := int(((pick.x - u.x) * move) / d) if d > 0 else 0
-			var dy := int(((pick.y - u.y) * move) / d) if d > 0 else 0
-			var target := pick
-			_deferred.append(func():
-				if not target.alive:
-					return
-				_displace(target, -dx, -dy, now)
-				_apply_taunt(target, u, a.taunt_ms, now)
-				_apply_hold(u, target, now)
-				if u.perks.has("cast_vuln"):
-					_apply_vuln(target, u, u.perks.cast_vuln, now, now + VULN_MS)
-				_touch(target, u, now))
-			events.append({t = &"pull", ms = now, source = u.id, target = pick.id})
+			keys.sort_custom(lex_less)
+			for k in keys.slice(0, 1 + int(u.perks.get("pull_more", 0))):
+				_pull_in(u, units[k[3]], now)
 			return true
 		&"thorn_whip":
 			var list := _enemies_in(u, u.x, u.y, a.radius + u.radius)
@@ -2475,6 +2522,8 @@ func _apply_hits(now: int) -> void:
 		events.append({t = &"hit", ms = now, attacker = a.id, target = t.id, shield = res.x, hp = res.y, perfect = h.perfect_pm > 0, basic = h.basic, el = h.el if h.load > 0 else -1, energy = h.energy})
 		if a.perks.has("lifesteal_pm") and a.alive:
 			_heal(a, a, total * int(a.perks.lifesteal_pm) / 1000, now)
+		if a.perks.has("leech_status_pm") and a.alive and _has_status(t, now):
+			_heal(a, a, total * int(a.perks.leech_status_pm) / 1000, now)
 		if t.perks.has("thorns_pm") and a.melee and h.basic and a.alive:
 			_status_damage(now, a, total * int(t.perks.thorns_pm), t, &"reflect")
 
@@ -2509,8 +2558,16 @@ func _apply_repair_lock(t: Unit, a: Unit, dur: int, now: int) -> void:
 
 func _apply_emp(t: Unit, a: Unit, now: int, dur := EMP_MS, drain := true) -> void:
 	if drain:
+		var had := t.sp
 		t.sp = maxi(0, t.sp - maxi(t.max_sp * EMP_LOSS_PM / 1000, EMP_LOSS_MIN) * 1000)
 		t.last_damage_ms = now
+		if a.perks.has("shield_steal_pm"):
+			var weak: Unit = null
+			for al in units:
+				if al.alive and al.side == a.side and not _emp_active(al, now) and not _repair_blocked(al, now) and (weak == null or al.integrity_pm() < weak.integrity_pm()):
+					weak = al
+			if weak != null:
+				_shield_event(a, weak, (had - t.sp) / 1000 * int(a.perks.shield_steal_pm) / 1000, now)
 	t.emp_until_ms = now + dur
 	t.emp_owner = a.id
 
@@ -2627,6 +2684,8 @@ func _apply_hit_effects(now: int) -> void:
 				add_buff(t, &"perk_slow_m", &"move_speed", -int(p.slow_hit_pm), now + 2000)
 			if p.has("lock_hit_ms"):
 				_apply_repair_lock(t, a, p.lock_hit_ms, now)
+			if p.has("leak_every") and a.attack_count % int(p.leak_every) == 0:
+				_apply_leak(t, a, h.raw_np, now)
 		if fx.is_empty():
 			continue
 		if fx.get("taunt_ms", 0) > 0:
@@ -2643,17 +2702,24 @@ func _apply_hit_effects(now: int) -> void:
 			_apply_corrosion(t, fx.corrosion, now)
 		if fx.get("pulse_take_pm", 0) > 0:
 			_take_pulse(t, fx.pulse_take_pm)
-		if fx.get("leakage", false) and h.raw_np > 0:
-			if t.leakage_until_ms < 0:
-				t.leakage_pool = 0
-				t.leakage_next_ms = now + LEAKAGE_TICK_MS
-			t.leakage_pool += h.raw_np * LEAKAGE_SHARE_PM / 1000
-			t.leakage_until_ms = now + LEAKAGE_MS
-			t.leakage_owner = a.id
+		if fx.get("leakage", false):
+			_apply_leak(t, a, h.raw_np, now)
 		if fx.get("purge", false) and not t.buffs.is_empty():
 			var count := t.buffs.size()
 			t.buffs.clear()
 			events.append({t = &"purge", ms = now, source = a.id, target = t.id, count = count})
+
+
+## Öl verlieren: der halbe Rohschaden noch einmal, über LEAKAGE_MS verteilt
+func _apply_leak(t: Unit, a: Unit, raw: int, now: int) -> void:
+	if raw <= 0:
+		return
+	if t.leakage_until_ms < 0:
+		t.leakage_pool = 0
+		t.leakage_next_ms = now + LEAKAGE_TICK_MS
+	t.leakage_pool += raw * LEAKAGE_SHARE_PM / 1000
+	t.leakage_until_ms = now + LEAKAGE_MS
+	t.leakage_owner = a.id
 
 
 func _quake(now: int, t: Unit, src: Unit) -> void:
@@ -2800,6 +2866,8 @@ func _phase_support(now: int) -> void:
 				for al in units:
 					if al.alive and al.hp > 0 and al.side == z.side and dist(z.x, z.y, al.x, al.y) <= z.radius + al.radius:
 						_heal(units[z.owner], al, z.amount, now)
+						if units[z.owner].perks.has("bed_guard_pm"):
+							add_buff(al, &"perk_bed", &"damage_reduction", units[z.owner].perks.bed_guard_pm, now + z.tick_ms + 200)
 				z.next_ms += z.tick_ms
 		var rest: Array[Dictionary] = []
 		for z in zones:

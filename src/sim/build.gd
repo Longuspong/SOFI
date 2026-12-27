@@ -16,13 +16,6 @@ static func compile(arc_id: String, build := {}) -> Dictionary:
 	for id in build.get("nodes", []):
 		ops.append_array(SkillData.node(arc_id, id)[1])
 	ops.append_array(QuirkData.info(build.get("quirk", "fair")).ops)
-	# Erst tauschen, dann rechnen: Änderungen gelten für die neue Fähigkeit
-	for op in ops:
-		if op[0] == "alt_weapon":
-			d.weapon = d.alt.duplicate(true)
-		elif op[0] == "alt_ability":
-			d.weapon.ability = d.alt.ability.duplicate(true)
-			d.weapon.pulse = d.alt.pulse.duplicate(true)
 	for op in ops:
 		apply(d, op)
 	var lv: int = clampi(build.get("level", 1), 1, 99)
@@ -55,7 +48,7 @@ static func apply(d: Dictionary, op: Array) -> bool:
 				"add": box[key] = box[key] + op[2]
 				"set": box[key] = op[2]
 			return true
-	return op[0] == "alt_weapon" or op[0] == "alt_ability"
+	return false
 
 
 ## Charger einsetzen: Er ersetzt das eingebaute Element. Passt er dazu, lädt er schneller.

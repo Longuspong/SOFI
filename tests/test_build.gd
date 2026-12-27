@@ -16,23 +16,20 @@ func test_all_arcs_have_trees() -> void:
 func test_every_op_changes_something() -> void:
 	for id in ArcData.ids():
 		for br in SkillData.BRANCHES:
-			var keys: Array = SkillData.node(id, SkillData.node_id(br, 3))[1]
 			for st in SkillData.NODES:
 				var nid := SkillData.node_id(br, st)
 				for op in SkillData.node(id, nid)[1]:
-					if op[0] == "perk" or op[0].begins_with("alt"):
-						continue
-					# Wirkt am Grundmodell oder zusammen mit dem Schlüsselknoten desselben Asts
-					var d := ArcData.arc(id).duplicate(true)
-					var hit := Build.apply(d, op)
-					if not hit:
-						for k in keys:
-							if k[0] == "alt_ability":
-								d.weapon.ability = d.alt.ability
-							elif k[0] == "alt_weapon":
-								d.weapon = d.alt
-						hit = Build.apply(d, op)
-					t.ok(hit, "%s %s: %s greift ins Leere" % [id, nid, op])
+					if op[0] != "perk":
+						t.ok(Build.apply(ArcData.arc(id).duplicate(true), op), "%s %s: %s greift ins Leere" % [id, nid, op])
+
+
+## Je ARC eine feste Waffe mit einer Fähigkeit (Nutzer, 13. und 27.12.2026)
+func test_no_node_changes_the_weapon() -> void:
+	for id in ArcData.ids():
+		var plain := Build.compile(id, {level = 8})
+		for br in SkillData.BRANCHES:
+			var d := Build.compile(id, {level = 8, nodes = SkillData.path(br, 4)})
+			t.eq([d.weapon.id, d.weapon.ability.kind, d.weapon.ability.name], [plain.weapon.id, plain.weapon.ability.kind, plain.weapon.ability.name], "%s behält seine Waffe im Wesenszug %d" % [id, br])
 
 
 func test_texts_are_complete() -> void:
@@ -42,6 +39,7 @@ func test_texts_are_complete() -> void:
 				var txt := SkillData.node_text(id, SkillData.node_id(br, st))
 				t.ok(txt.length() > 5 and not txt.contains("weapon.") and not txt.contains("passive.") and not txt.contains("stats.") and not txt.contains("_pm"),
 					"%s %d.%d Text: %s" % [id, br, st, txt])
+				t.ok(not txt.contains("Neue Waffe") and not txt.contains("Neue Fähigkeit"), "%s %d.%d tauscht nichts aus" % [id, br, st])
 	for q in QuirkData.ids():
 		t.ok(QuirkData.info(q).text != "", "Eigenart %s hat einen Text" % q)
 

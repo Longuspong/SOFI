@@ -284,10 +284,9 @@ func _improve(skill: bool, charger: bool) -> void:
 		if Story.reached("tree"):
 			for a: Dictionary in want:
 				var b := int(a.uid) % 3
-				for k in 12:
-					var id := SkillData.node_id((b + k / 4) % 3, k % 4)
-					if Game.node_block(a, id) == "":
-						Game.take_node(a, id)
+				for row in SkillData.NODES:
+					if SkillData.in_row(a.nodes, row) == "":
+						Game.take_node(a, SkillData.node_id(b, row))
 	if kind == "normal" or charger:
 		for a: Dictionary in want:
 			if a.charger == "":

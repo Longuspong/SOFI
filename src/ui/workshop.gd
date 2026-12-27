@@ -259,11 +259,14 @@ static func sorted_arcs() -> Array:
 
 func _page_skill(c: VBoxContainer) -> void:
 	var a := arc()
-	var pts := Game.points(a)
+	var open := Game.points(a)
+	var rows := SkillData.rows_open(a.level)
 	var r := UI.row(8)
-	r.add_child(UI.chip("%d Punkt%s frei" % [pts, "" if pts == 1 else "e"], UI.PERFECT if pts > 0 else UI.SUNK, UI.INK, &"star", 16))
-	var hint := UI.label("Jede Stufe gibt einen Punkt. Umlernen kostet nichts.", 14, UI.MUTED, "text", true)
-	r.add_child(hint)
+	if open > 0:
+		r.add_child(UI.chip("%d Entscheidung%s offen" % [open, "" if open == 1 else "en"], UI.PERFECT, UI.INK, &"star", 15))
+	elif rows < SkillData.NODES:
+		r.add_child(UI.chip("nächste ab Stufe %d" % SkillData.ROW_LEVEL[rows], UI.SUNK, UI.INK, &"star", 15))
+	r.add_child(UI.label("In jeder Reihe lernt er einen von dreien.", 14, UI.MUTED, "text", true))
 	c.add_child(r)
 	if _node == "":
 		_node = _suggest(a)
@@ -278,12 +281,12 @@ func _page_skill(c: VBoxContainer) -> void:
 	_write_node()
 
 
-## Erster Knoten, der gerade lernbar ist, sonst der erste überhaupt
+## Erster Knoten einer offenen Reihe, sonst der zuletzt gelernte
 func _suggest(a: Dictionary) -> String:
 	for s in SkillData.NODES:
 		for b in SkillData.BRANCHES:
 			var id := SkillData.node_id(b, s)
-			if Game.node_block(a, id) == "":
+			if SkillData.in_row(a.nodes, s) == "" and Game.node_block(a, id) == "":
 				return id
 	return a.nodes.back() if not a.nodes.is_empty() else "0.0"
 
@@ -301,27 +304,31 @@ func _write_node() -> void:
 	c.add_child(UI.label("%s: %s" % [branch.name, branch.text], 14, UI.MUTED, "text", true))
 	c.add_child(UI.head(n[0], 19))
 	c.add_child(UI.label(SkillData.node_text(a.arc, _node), 16, UI.INK, "text", true))
+	if SkillData.needs_element(a.arc, _node) and Game.compile(a).weapon.element.is_empty():
+		c.add_child(UI.label("Wirkt nur mit einem Charger.", 14, UI.DANGER, "bold", true))
+	var lost := Game.key_lost(a, _node)
+	if lost != "":
+		c.add_child(UI.label("Dann ruht sein Schlüsselknoten %s. Der Kern bleibt eingebaut." % SkillData.node(a.arc, lost)[0], 14, UI.DANGER, "bold", true))
 	r.add_child(c)
 	var why := Game.node_block(a, _node)
+	var cost := Game.node_cost(a, _node)
 	var side := UI.col(4)
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	if why == "":
-		var b := UI.button("Lernen", func() -> void:
+		var b := UI.button("Lernen" if cost == 0 else "Umlernen", func() -> void:
 			if Game.take_node(a, _node):
 				Sound.play("caught")
 				stage.cheer()
 				_node = _next_after(a, _node)
-				refresh(), "Primary", &"", 52)
+				refresh(), "Primary" if cost == 0 else "", &"", 52)
 		b.custom_minimum_size.x = 118
 		side.add_child(b)
+		if cost > 0:
+			side.add_child(UI.chip("%d Schrott" % cost, UI.SURFACE, UI.INK, &"scrap", 14))
 		if SkillData.is_key(_node) and not a.keys.has(_node):
 			side.add_child(UI.chip("1 Energiekern", UI.GOLD_SOFT, UI.INK, &"core", 14))
 	elif why == "gelernt":
-		var b := UI.button("Vergessen", func() -> void:
-			Game.drop_node(a, _node)
-			refresh(), "", &"", 48)
-		b.custom_minimum_size.x = 118
-		side.add_child(b)
+		side.add_child(UI.chip("gelernt", UI.PLAYER, Color.WHITE, &"check", 15))
 	else:
 		var l := UI.label(why, 15, UI.MUTED, "bold", true)
 		l.custom_minimum_size.x = 118
@@ -331,11 +338,15 @@ func _write_node() -> void:
 	_detail.add_child(card)
 
 
+## Weiter zur nächsten offenen Reihe, dort beim selben Wesenszug
 func _next_after(a: Dictionary, id: String) -> String:
-	if not SkillData.is_key(id):
-		var n := SkillData.node_id(SkillData.branch_of(id), SkillData.step_of(id) + 1)
-		if Game.node_block(a, n) == "":
-			return n
+	for row in SkillData.NODES:
+		if SkillData.in_row(a.nodes, row) != "":
+			continue
+		for b in SkillData.BRANCHES:
+			var n := SkillData.node_id((SkillData.branch_of(id) + b) % SkillData.BRANCHES, row)
+			if Game.node_block(a, n) == "":
+				return n
 	return id
 
 

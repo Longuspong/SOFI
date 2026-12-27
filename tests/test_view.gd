@@ -111,3 +111,81 @@ func test_everyone_in_a_fight_is_seen() -> void:
 	t.eq(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), 0, "Kein Kampf lässt Bauteile zurück")
 	if t.shards == 1:
 		t.ok(waves == 2, "Zwei Kämpfe mit Wellen: Reaktor und Nordtor")
+
+
+func _finger(b: BattleScreen, from: Vector2, to: Vector2) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = from
+	b.touch._gui_input(e)
+	for k in 6 if from != to else 0:
+		var m := InputEventMouseMotion.new()
+		m.position = from.lerp(to, (k + 1) / 6.0)
+		b.touch._gui_input(m)
+		b.view._process(0.05)
+	var u := InputEventMouseButton.new()
+	u.button_index = MOUSE_BUTTON_LEFT
+	u.position = to
+	b.touch._gui_input(u)
+
+
+func _names(b: BattleScreen) -> Array:
+	return b.slots.map(func(a: Dictionary) -> String: return a.get("arc", ""))
+
+
+## Auf dem Feld umstellen (Nutzer, 27.12.2026): Ziehen tauscht zwei Plätze, Antippen wechselt den ARC.
+func test_swap_on_the_field() -> void:
+	if t.shard != 0:
+		return
+	Game.write = false
+	Game.s = Game.fresh()
+	Game.s.step = "alpha"
+	for id: String in ["kingx", "chlora", "zenith", "molok"]:
+		Game.add_arc(id, 4, "fair")
+	var req := {kind = "wild", count = 3, seed = 3, foes = [{arc = "baobab", level = 3, quirk = "stur"}], plan = {formation = "wedge", tactic = "instinct"}}
+	var b := BattleScreen.create(req)
+	t.root.add_child(b)
+	await t.process_frame
+	await t.process_frame
+	for n: Node in [b, b.view, b.overlay]:
+		n.set_process(false)
+	for k in 30:
+		b.view._process(0.1)
+	var before := _names(b)
+	t.eq(before.size(), 3, "Drei Plätze")
+	for i in 3:
+		t.eq(b.view.place_at(b.view.place_on_screen(i) - Vector2(0, 12)), i, "Der Finger trifft Platz %d" % i)
+	_finger(b, b.view.place_on_screen(0) - Vector2(0, 12), b.view.place_on_screen(2) - Vector2(0, 12))
+	t.eq(_names(b), [before[2], before[1], before[0]], "Ziehen tauscht zwei Plätze")
+	for k in 30:
+		b.view._process(0.1)
+	for i in 3:
+		var a := b.view._on_place(i)
+		t.ok(a != null and a.def.id == _names(b)[i] and a.pos.distance_to(b.view._places[i]) < 0.05 and a.lift == 0.0, "Auf Platz %d steht, wer dort stehen soll" % i)
+	# Daneben losgelassen: nichts passiert
+	_finger(b, b.view.place_on_screen(1) - Vector2(0, 12), Vector2(6, 6))
+	t.eq(_names(b), [before[2], before[1], before[0]], "Neben dem Feld loslassen ändert nichts")
+	# Bleibt bei anderer Aufstellung und zurück, nach der Werkstatt und im nächsten Kampf
+	b._set_formation(&"wedge")
+	b._set_formation(&"wall")
+	t.eq(_names(b), [before[2], before[1], before[0]], "Die eigene Verteilung bleibt je Aufstellung gemerkt")
+	Game.s = Game.repair(JSON.parse_string(JSON.stringify(Game.s)))
+	b._assign()
+	t.eq(_names(b), [before[2], before[1], before[0]], "Auch im Spielstand")
+	# Antippen öffnet die Bank, der Neue übernimmt genau diesen Platz
+	b.touch.picked.emit(1)
+	t.ok(b.get_children().any(func(n: Node) -> bool: return n is Modal), "Antippen öffnet die Auswahl")
+	b._put(1, Game.arcs()[3])
+	t.eq(_names(b), [before[2], "molok", before[0]], "Der Neue steht auf dem angetippten Platz")
+	t.eq(Game.s.team.size(), 3, "Das Team bleibt vollzählig")
+	# Zweiter ARC desselben Typs: der alte räumt, niemand geht verloren
+	var twin := Game.add_arc("molok", 5, "fair")
+	b._put(0, twin)
+	t.eq([_names(b), b.slots[0].uid], [["molok", before[2], before[0]], twin.uid], "Von jedem Typ nur einer, der Verdrängte rückt auf dessen Platz")
+	# Gegner antippen zeigt, wer er ist
+	var foe: Actor = b.view.actors.filter(func(a: Actor) -> bool: return a.side == 1)[0]
+	t.eq(b.view.foe_at(b.view.cam.unproject_position(foe.center())), 0, "Der Finger trifft den Gegner")
+	b.free()
+	await t.process_frame
+	await t.process_frame

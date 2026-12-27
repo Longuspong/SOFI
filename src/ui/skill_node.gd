@@ -1,6 +1,6 @@
 class_name SkillNode
 extends BaseButton
-## Ein Knoten im Skilltree: Zeichen für die Wirkung, Name, Zustand (gesperrt, bereit, gelernt).
+## Ein Knoten im Skilltree: Zeichen für die Wirkung, Name, Zustand (gesperrt, bereit, gelernt, ausgeschlagen).
 
 var id := ""
 var title := ""
@@ -8,6 +8,8 @@ var glyph := &"star"
 var key := false
 var learned := false
 var ready_ := false
+## In dieser Reihe ist ein anderer gelernt
+var shut := false
 var on := false
 var _t := 0.0
 
@@ -18,6 +20,9 @@ const PERK_GLYPH := {
 	"lock_hit_ms": &"nofix", "buildup_pm": &"charger", "status_pm": &"charger", "cast_vuln": &"vuln", "cast_shield_pm": &"shield",
 	"cast_heal_pm": &"heart", "cast_speed_pm": &"speed", "team_power_pm": &"team", "team_speed_pm": &"team", "team_shield": &"shield",
 	"team_heal_pm": &"support", "double_cast_every": &"volley", "kill_heal_pm": &"skull", "kill_pulse": &"skull", "kill_speed_pm": &"speed", "regen_pm": &"heart",
+	"sweep_pm": &"fan", "leech_status_pm": &"heart", "repeat_every": &"volley", "beam_ramp_pm": &"fire", "seal_second_pm": &"shield", "leak_every": &"vuln",
+	"lock_spread": &"nofix", "ring_dr_pm": &"armor", "pull_more": &"root", "heat_crit_every": &"focus", "bed_guard_pm": &"support",
+	"ally_cast_pulse_pm": &"team", "shield_steal_pm": &"shield",
 }
 const PATH_GLYPH := {
 	"stats.integrity": &"heart", "stats.armor": &"armor", "stats.speed": &"speed", "weapon.damage": &"sword", "weapon.attack_speed": &"clock",
@@ -28,8 +33,6 @@ const PATH_GLYPH := {
 static func glyph_of(ops: Array) -> StringName:
 	var op: Array = ops[0]
 	match op[0]:
-		"alt_weapon": return &"swap"
-		"alt_ability": return &"star"
 		"perk": return PERK_GLYPH.get(op[1], &"star")
 	var p: String = op[1]
 	if PATH_GLYPH.has(p):
@@ -73,9 +76,11 @@ func _paint() -> void:
 		ink = Color(UI.MUTED, 0.85)
 		edge = UI.LINE_STRONG
 	if key and not learned:
-		edge = UI.GOLD
-		if ready_:
-			bg = UI.GOLD_SOFT
+		edge = Color(UI.GOLD, 0.6) if shut else UI.GOLD
+	if shut:
+		bg = Color(UI.SURFACE, 0.45)
+		ink = Color(UI.MUTED, 0.75)
+		edge = Color(UI.LINE_STRONG, 0.7)
 	if ready_ or learned:
 		draw_colored_polygon(ArcTile._cut(Rect2(r.position + Vector2(0, 3), r.size), cut), UI.INK)
 	var shape := ArcTile._cut(r, cut)
@@ -106,10 +111,6 @@ func _paint() -> void:
 	for l in lines:
 		draw_string(f, Vector2(r.position.x + 45, y), l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 		y += 16.0
-	if key:
-		var p := Vector2(r.end.x - 11, r.position.y + 11)
-		draw_circle(p, 9.5, UI.INK, true, -1, true)
-		Glyph.paint(self, &"core", p, 13.0, UI.PERFECT, UI.INK)
 
 
 static func _widest(lines: PackedStringArray, f: Font, fs: int) -> float:

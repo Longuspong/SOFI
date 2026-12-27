@@ -13,6 +13,7 @@ var req: Dictionary
 var count := 3
 var view: BattleView
 var overlay: UnitOverlay
+var touch: FieldTouch
 var battle: Battle
 var formation := &"wall"
 var tactic := &"instinct"
@@ -85,6 +86,13 @@ func _ready() -> void:
 	view.floating.connect(overlay.add_text)
 	view.banner.connect(_push_banner)
 	view.ended.connect(_on_ended)
+	touch = FieldTouch.create(view)
+	touch.picked.connect(func(i: int) -> void:
+		if _can_change():
+			_open_bench(i))
+	touch.foe_picked.connect(_foe_info)
+	touch.swapped.connect(_swap)
+	add_child(touch)
 	_col = Column.create()
 	add_child(_col)
 	_root = UI.col(8)
@@ -118,15 +126,14 @@ func own() -> Array:
 	return Game.team_arcs(count)
 
 
-## Verteilt das Team auf die Plätze der Aufstellung.
+## Verteilt das Team auf die Plätze der Aufstellung. Wer dort schon einmal von Hand stand, steht wieder da.
 func _assign() -> void:
-	var team := own()
-	var defs: Array = []
-	for a: Dictionary in team:
-		defs.append(Game.compile(a))
-	slots.clear()
-	for i in PlanData.auto_assign(defs, formation, count):
-		slots.append(team[i] if i >= 0 else {})
+	slots = Game.placed(count, formation)
+
+
+## Gibt es überhaupt jemanden, den man einwechseln kann?
+func _can_change() -> bool:
+	return req.get("simple", 0) == 0 or own().size() < Game.arcs().size()
 
 
 func _own_entries() -> Array:
@@ -167,6 +174,10 @@ func _foe_placements() -> Array:
 
 
 func _preview() -> void:
+	view.show_empty = own().size() < mini(count, Game.arcs().size())
+	touch.names.clear()
+	for i in count:
+		touch.names.append(_role_name(i))
 	view.preview([_own_entries(), _foe_entries()], [formation, StringName(foe_plan.formation)])
 
 
@@ -182,9 +193,29 @@ func show_plan() -> void:
 	_tiles.clear()
 	_plan_buttons.clear()
 	_top.add_child(_foe_card())
+	_bottom.add_child(_hint())
 	_bottom.add_child(_plan_sheet())
+	touch.set_active(true)
 	_preview()
 	_frame()
+
+
+## Was man auf dem Feld tun kann. Verschwindet, sobald man es einmal getan hat.
+func _hint() -> Control:
+	var bits: Array[String] = []
+	if not Game.flag("field_drag") and own().size() > 1:
+		bits.append("Ziehen: Plätze tauschen")
+	if not Game.flag("field_tap") and _can_change() and own().size() < Game.arcs().size():
+		bits.append("Antippen: ARC wechseln")
+	var pill := UI.card("dark")
+	pill.visible = not bits.is_empty()
+	pill.mouse_filter = MOUSE_FILTER_IGNORE
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var r := UI.row(8)
+	r.add_child(Glyph.create(&"swap", 20, UI.PERFECT))
+	r.add_child(UI.label("  ·  ".join(bits), 15, Color.WHITE, "bold"))
+	pill.add_child(r)
+	return pill
 
 
 func _foe_card() -> Control:
@@ -232,18 +263,20 @@ func _foe_card() -> Control:
 
 
 func _foe_tile(i: int, px: float) -> ArcTile:
-	var d: Dictionary = foe_defs[i]
-	var f: Dictionary = req.foes[i]
-	var tile := ArcTile.of_def(d, f.get("level", 1), px)
-	tile.pressed.connect(func() -> void:
-		var info := {level = f.get("level", 1)}
-		if f.has("arc"):
-			info.quirk = f.get("quirk", "fair")
-			if Workshop.open_tab("skill"):
-				info.nodes = f.get("nodes", [])
-			info.charger = String(d.get("charger", ""))
-		ArcInfo.show(self, d, info))
+	var tile := ArcTile.of_def(foe_defs[i], req.foes[i].get("level", 1), px)
+	tile.pressed.connect(_foe_info.bind(i))
 	return tile
+
+
+func _foe_info(i: int) -> void:
+	var f: Dictionary = req.foes[i]
+	var info := {level = f.get("level", 1)}
+	if f.has("arc"):
+		info.quirk = f.get("quirk", "fair")
+		if Workshop.open_tab("skill"):
+			info.nodes = f.get("nodes", [])
+		info.charger = String(foe_defs[i].get("charger", ""))
+	ArcInfo.show(self, foe_defs[i], info)
 
 
 ## Wellen nebeneinander: Nummer, darunter wer kommt
@@ -296,7 +329,7 @@ func _plan_sheet() -> Control:
 		var tile := ArcTile.of_arc(a, px) if not a.is_empty() else ArcTile.create(px)
 		var k := i
 		tile.pressed.connect(func() -> void: _open_bench(k))
-		tile.disabled = simple > 0 and own().size() >= Game.arcs().size()
+		tile.disabled = not _can_change()
 		_tiles.append(tile)
 		r.add_child(tile)
 	r.add_child(UI.spacer(true))
@@ -465,8 +498,10 @@ func _refresh_tiles() -> void:
 
 ## Auswahl: Wer steht auf diesem Platz?
 func _open_bench(i: int) -> void:
-	var m := Modal.open(self, "Platz: " + _role_name(i))
-	m.body.add_child(UI.label("Je Typ nur einer im Team. Tippe auf einen ARC, um ihn hierher zu stellen.", 16, UI.MUTED, "text", true))
+	view.mark_place(i, true)
+	var m := Modal.open(self, "Wer steht hier? Platz: " + _role_name(i))
+	m.closed.connect(func() -> void: view.mark_place(i, false))
+	m.body.add_child(UI.label("Tippe auf einen ARC. Steht er schon auf dem Feld, tauschen die beiden ihre Plätze. Von jedem Typ kämpft nur einer.", 16, UI.MUTED, "text", true))
 	var g := HFlowContainer.new()
 	g.add_theme_constant_override("h_separation", 8)
 	g.add_theme_constant_override("v_separation", 8)
@@ -503,19 +538,13 @@ func _role_name(i: int) -> String:
 	return "Hinten"
 
 
+## Stellt einen ARC auf Platz i. Stand er oder einer seines Typs schon auf dem Feld, bekommt der Verdrängte dessen Platz.
 func _put(i: int, a: Dictionary) -> void:
-	var at := -1
-	for k in slots.size():
-		if not slots[k].is_empty() and (slots[k].uid == a.uid or slots[k].arc == a.arc):
-			at = k
 	var old: Dictionary = slots[i]
-	if at >= 0 and slots[at].uid != a.uid and at != i:
-		# gleicher Typ steht woanders: der geht raus
-		slots[at] = {}
-		at = -1
+	for k in slots.size():
+		if k != i and not slots[k].is_empty() and (slots[k].uid == a.uid or slots[k].arc == a.arc):
+			slots[k] = old
 	slots[i] = a
-	if at >= 0 and at != i:
-		slots[at] = old
 	var ids: Array = []
 	for o: Dictionary in slots:
 		if not o.is_empty():
@@ -524,6 +553,18 @@ func _put(i: int, a: Dictionary) -> void:
 		Game.s.team = ids
 	else:
 		Game.s.squad = ids
+	Game.set_places(count, formation, slots)
+	Game.set_flag("field_tap")
+	_refresh_sheet()
+
+
+## Zwei Plätze tauschen, auch mit einem leeren
+func _swap(from: int, to: int) -> void:
+	var a: Dictionary = slots[from]
+	slots[from] = slots[to]
+	slots[to] = a
+	Game.set_places(count, formation, slots)
+	Game.set_flag("field_drag")
 	_refresh_sheet()
 
 
@@ -531,8 +572,10 @@ func _refresh_sheet() -> void:
 	UI.clear(_bottom)
 	_tiles.clear()
 	_plan_buttons.clear()
+	_bottom.add_child(_hint())
 	_bottom.add_child(_plan_sheet())
 	_preview()
+	_frame()
 
 
 func _leave() -> void:
@@ -548,6 +591,7 @@ func _begin() -> void:
 	if not any:
 		return
 	mode = "fight"
+	touch.set_active(false)
 	_tries += 1
 	var catch_on: bool = req.get("can_catch", false)
 	var setup := {

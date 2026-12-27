@@ -156,12 +156,8 @@ func team(f: Dictionary, who: String, plus: int, fixed := []) -> Array:
 		var quirk: String = QuirkData.ids()[rng.randi() % QuirkData.ids().size()] if zone != "freighter" else "fair"
 		var n := 0
 		if not zone in ["freighter", "crash"] and id != "chlora":
-			n = {"klug": lv, "halb": lv / 2, "stur": 0}[who]
-		var nodes: Array = []
-		for k in n:
-			var node := SkillData.node_id((branch + k / 4) % 3, k % 4)
-			if k < 4 or k % 4 != 3:   # nur ein Schlüsselknoten
-				nodes.append(node)
+			n = {"klug": SkillData.rows_open(lv), "halb": SkillData.rows_open(lv) / 2, "stur": 0}[who]
+		var nodes := SkillData.path(branch, n)
 		var ch := ""
 		if zone != "freighter" and (zone != "crash" and id != "chlora" or out.is_empty()):
 			if who == "klug":

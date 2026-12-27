@@ -589,12 +589,12 @@ static func _sparring(stage: Object) -> void:
 		var is_front: bool = ArcData.arc(id).arc_class == &"frontliner"
 		if foes.size() < 5 and (not is_front or front < 2) and (is_front or foes.size() - front < 3 or front >= 2):
 			front += 1 if is_front else 0
-			foes.append({arc = id, level = lv, quirk = QuirkData.ids()[randi() % QuirkData.ids().size()], nodes = SkillData.path(randi() % 3, lv), charger = ["fire", "electro", "terra", "chaos"][randi() % 4]})
+			foes.append({arc = id, level = lv, quirk = QuirkData.ids()[randi() % QuirkData.ids().size()], nodes = SkillData.path(randi() % 3, SkillData.rows_open(lv)), charger = ["fire", "electro", "terra", "chaos"][randi() % 4]})
 	await stage.fight({kind = "rival", who = "thessa", title = "Übungskampf", biome = "ruins", seed = randi() % 9999, count = 5, can_catch = false,
 		plan = {formation = String(f), tactic = String(PlanData.TACTICS[randi() % 5])}, foes = foes, reward = {scrap = 15}})
 
 
-## „kingx:0:fire melee“ → Gegnerliste (Schreibweise: Zone.foe). skill: gelernte Knoten je ARC
+## „kingx:0:fire melee“ → Gegnerliste (Schreibweise: Zone.foe). skill: gelernte Reihen je ARC
 static func _foes(lv: int, who: String, skill := 0, wave := 0) -> Array:
 	var out: Array = []
 	for w in who.split(" ", false):

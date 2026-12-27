@@ -4,8 +4,8 @@ extends RefCounted
 ##
 ## Einheiten: Längen in Milli-Feldern (1 Feld = 1000), Zeiten in ms, Anteile in Promille (1000 = 100 %).
 ## Aufbau eines ARCs: Klasse + Typ mit Typ-Passive, eigene ARC-Passive, feste Waffe mit einer Fähigkeit.
-## "alt" ist die verworfene zweite Waffe. Sie lebt im Skilltree weiter: Ein Schlüsselknoten tauscht
-## die Fähigkeit gegen die aus "alt" (siehe SkillData).
+## "alt" ist die verworfene zweite Waffe (Nutzer, 13. und 27.12.2026). Im Spiel kommt sie nirgends vor,
+## nur der Vergleich mit der Web-Fassung (tests/test_parity.gd) rechnet noch damit.
 
 ## Globaler Schadensfaktor (5.12.2026: +20 % auf die Werteblätter).
 const DAMAGE_SCALE_PM := 1200

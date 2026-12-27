@@ -59,27 +59,59 @@ func test_team_has_one_of_a_kind() -> void:
 	t.eq(Game.s.team, [1], "Der letzte ARC bleibt im Team")
 
 
-func test_skill_nodes() -> void:
+## Jede Reihe ist eine Entscheidung (Nutzer, 27.12.2026)
+func test_one_node_per_row() -> void:
 	Game.start_new(1)
-	var a := Game.add_arc("kingx", 6, "fair")
-	t.ok(Game.node_block(a, "0.1") != "", "Der zweite Knoten braucht den ersten")
-	for i in 3:
-		t.ok(Game.take_node(a, "0.%d" % i), "Knoten %d" % i)
+	var a := Game.add_arc("kingx", 1, "fair")
+	t.eq(Game.points(a), 0, "Auf Stufe 1 gibt es noch nichts zu entscheiden")
+	a.level = 3
+	t.eq(Game.points(a), 2, "Stufe 3 öffnet zwei Reihen")
+	t.ok(not Game.take_node(a, "0.2"), "Die dritte Reihe ist noch zu")
+	t.ok(Game.take_node(a, "0.0") and Game.take_node(a, "1.1"), "Mischen ist erlaubt")
+	t.eq(a.nodes, ["0.0", "1.1"], "Je Reihe einer")
+	t.ok(not Game.take_node(a, "2.0"), "Ein zweiter Knoten in derselben Reihe kostet Schrott, und es ist keiner da")
+	Game.s.scrap = 20
+	t.ok(Game.take_node(a, "2.0"), "Umlernen")
+	t.eq([a.nodes, Game.s.scrap], [["2.0", "1.1"], 20 - Game.RELEARN_COST], "Der alte Knoten ist weg, der Schrott auch")
+	a.level = Build.MAX_LEVEL
+	Game.take_node(a, "0.2")
+	t.eq(a.nodes.size(), 3, "Auch auf der höchsten Stufe höchstens ein Knoten je Reihe")
+
+
+func test_key_node() -> void:
+	Game.start_new(1)
+	var a := Game.add_arc("kingx", 5, "fair")
+	for id: String in ["0.0", "0.1", "1.2"]:
+		t.ok(Game.take_node(a, id), "Knoten " + id)
+	t.eq(Game.points(a), 0, "Ohne Energiekern ist der Schlüsselknoten keine offene Entscheidung")
 	t.ok(not Game.take_node(a, "0.3"), "Schlüsselknoten ohne Energiekern geht nicht")
-	Game.s.cores = 1
-	t.ok(Game.take_node(a, "0.3"), "Schlüsselknoten mit Energiekern")
-	t.eq(Game.s.cores, 0, "Der Kern ist verbraucht")
-	t.eq(Game.points(a), 2, "Zwei Punkte übrig")
-	Game.drop_node(a, "0.1")
-	t.eq(a.nodes, ["0.0"], "Zurücknehmen nimmt alles darunter mit")
-	for i in range(1, 4):
-		Game.take_node(a, "0.%d" % i)
-	t.eq([a.nodes.size(), Game.s.cores], [4, 0], "Neu lernen kostet keinen zweiten Kern")
-	Game.s.cores = 5
-	a.level = 8
-	for i in 3:
-		Game.take_node(a, "1.%d" % i)
-	t.ok(not Game.take_node(a, "1.3"), "Nur ein Schlüsselknoten je ARC")
+	Game.s.cores = 2
+	t.eq(Game.points(a), 1, "Mit Energiekern schon")
+	t.ok(not Game.take_node(a, "1.3"), "Dauerläufer hat erst einen Knoten")
+	t.ok(Game.take_node(a, "0.3"), "Zwei Knoten Wüterich reichen für seinen Schlüsselknoten")
+	t.eq(Game.s.cores, 1, "Der Kern ist verbraucht")
+	Game.s.scrap = 100
+	t.eq([Game.key_lost(a, "1.1"), Game.key_lost(a, "2.2")], ["0.3", ""], "Vorwarnung, wenn der Schlüsselknoten den Halt verliert")
+	t.ok(Game.take_node(a, "1.1"), "Jetzt zweimal Dauerläufer")
+	t.eq(a.nodes, ["0.0", "1.1", "1.2"], "Der Schlüsselknoten ruht")
+	t.ok(Game.take_node(a, "1.3"), "Der andere Schlüsselknoten")
+	t.eq(Game.s.cores, 0, "Ein anderer Schlüsselknoten kostet wieder einen Kern")
+	Game.take_node(a, "0.1")
+	t.ok(Game.take_node(a, "0.3"), "Einmal bezahlt, immer wieder nutzbar")
+	t.eq(a.nodes, ["0.0", "0.1", "1.2", "0.3"], "Zurück auf dem ersten Weg")
+
+
+## Spielstände bis 0.2.1 konnten alles lernen
+func test_old_saves_become_legal() -> void:
+	var d := Game.fresh()
+	d.arcs = [{uid = 1, arc = "kingx", level = 8, nodes = ["0.0", "0.1", "1.0", "1.1", "1.2", "1.3", "2.0"], keys = ["1.3"]}, {uid = 2, arc = "flare", level = 1, nodes = ["0.0"], keys = []}]
+	var s := Game.repair(d)
+	t.eq(s.arcs[0].nodes, ["1.0", "1.1", "1.2", "1.3"], "Der Wesenszug mit dem Schlüsselknoten bleibt ganz")
+	t.eq(s.arcs[1].nodes, [], "Auf Stufe 1 ist noch keine Reihe offen")
+	for lv in range(1, Build.MAX_LEVEL + 1):
+		for b in SkillData.BRANCHES:
+			var p := SkillData.path(b, SkillData.rows_open(lv))
+			t.eq(SkillData.legal(p, lv), p, "Gegner halten sich an dieselben Regeln (Stufe %d)" % lv)
 
 
 func test_every_node_changes_something() -> void:

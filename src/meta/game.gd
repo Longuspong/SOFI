@@ -17,6 +17,8 @@ const XP_STEP_PM := 280
 ## Werkstatt-Preise in Schrott
 const CHARGER_COST := 40
 const CAPSULE_COST := 5
+## Umlernen: einen Knoten durch einen anderen derselben Reihe ersetzen. Die erste Wahl ist frei.
+const RELEARN_COST := 15
 
 static var s: Dictionary = {}
 static var slot := 0
@@ -33,7 +35,7 @@ static func path(n: int) -> String:
 static func fresh() -> Dictionary:
 	return {
 		version = VERSION, name = "", next_uid = 1, arcs = [], team = [], squad = [],
-		formation = "wall", tactic = "instinct", formations = ["wall", "wedge"], tactics = ["instinct"],
+		formation = "wall", tactic = "instinct", formations = ["wall", "wedge"], tactics = ["instinct"], places = {},
 		scrap = 0, cores = 0, capsules = 0, chargers = {},
 		zone = "freighter", x = 0.0, z = 0.0, home = "freighter", step = "wake", flags = {}, zones = {}, beacons = [],
 		dex = {}, rivals = {}, play_ms = 0, fights = 0, wins = 0, catches = 0,
@@ -134,6 +136,9 @@ static func repair(d: Dictionary) -> Dictionary:
 			out[k] = base[k]
 	out.x = float(out.x)
 	out.z = float(out.z)
+	# Alte Stände konnten mehrere Knoten je Reihe haben: Der stärkste Wesenszug bleibt, bezahlte Kerne auch
+	for a: Dictionary in out.arcs:
+		a.nodes = SkillData.legal(a.nodes, a.level)
 	return out
 
 
@@ -238,6 +243,34 @@ static func team_arcs(size := TEAM) -> Array:
 	return out
 
 
+## Wer steht auf welchem Platz dieser Aufstellung? {} = leer.
+## Von Hand gestellte ARCs behalten ihren Platz, alle anderen verteilen sich nach Eignung auf den Rest.
+static func placed(size: int, f: StringName) -> Array:
+	var out: Array = []
+	out.resize(size)
+	out.fill({})
+	var hand: Array = s.places.get("%d%s" % [size, f], [])
+	var rest: Array = []
+	var taken: Array = []
+	for a: Dictionary in team_arcs(size):
+		var at := hand.find(a.uid)
+		if at < 0 or at >= size:
+			rest.append(a)
+		else:
+			out[at] = a
+			taken.append(at)
+	var way := PlanData.auto_assign(rest.map(func(a: Dictionary) -> Dictionary: return compile(a)), f, size, taken)
+	for i in way.size():
+		if way[i] >= 0:
+			out[i] = rest[way[i]]
+	return out
+
+
+## Merkt sich eine von Hand gewählte Verteilung
+static func set_places(size: int, f: StringName, slots: Array) -> void:
+	s.places["%d%s" % [size, f]] = slots.map(func(a: Dictionary) -> int: return a.get("uid", 0))
+
+
 ## Setzt den ARC auf Platz i. Steht er oder ein anderer seines Typs schon im Team, tauschen die Plätze.
 static func put(size: int, i: int, uid: int) -> void:
 	var list: Array = s.team if size <= TEAM else s.squad
@@ -311,43 +344,58 @@ static func give_xp(a: Dictionary, amount: int) -> int:
 	return up
 
 
+## Offene Entscheidungen: Reihen, in denen noch nichts gelernt ist, obwohl es ginge
 static func points(a: Dictionary) -> int:
-	return int(a.level) - a.nodes.size()
+	return range(SkillData.rows_open(a.level)).filter(func(row: int) -> bool:
+		return SkillData.in_row(a.nodes, row) == "" and range(SkillData.BRANCHES).any(func(b: int) -> bool:
+			return node_block(a, SkillData.node_id(b, row)) == "")).size()
 
 
-## "" = geht, sonst der Grund
+## "" = geht (auch als Tausch gegen den Knoten, der dort schon sitzt), sonst der Grund
 static func node_block(a: Dictionary, id: String) -> String:
 	if a.nodes.has(id):
 		return "gelernt"
-	var step := SkillData.step_of(id)
-	if step > 0 and not a.nodes.has(SkillData.node_id(SkillData.branch_of(id), step - 1)):
-		return "Erst den Knoten darüber"
-	if points(a) <= 0:
-		return "Kein Punkt frei"
+	var row := SkillData.step_of(id)
+	if a.level < SkillData.ROW_LEVEL[row]:
+		return "Ab Stufe %d" % SkillData.ROW_LEVEL[row]
 	if SkillData.is_key(id):
-		for n: String in a.nodes:
-			if SkillData.is_key(n):
-				return "Nur ein Schlüsselknoten"
+		var b := SkillData.branch_of(id)
+		if SkillData.count_in(a.nodes, b) < SkillData.KEY_NEED:
+			return "Erst zwei Knoten %s" % SkillData.tree(a.arc)[b].name
 		if not a.keys.has(id) and s.cores <= 0:
 			return "Braucht einen Energiekern"
+	if node_cost(a, id) > s.scrap:
+		return "Umlernen kostet %d Schrott" % node_cost(a, id)
 	return ""
 
 
+## Schrott fürs Umlernen; die erste Wahl in einer Reihe kostet nichts
+static func node_cost(a: Dictionary, id: String) -> int:
+	return RELEARN_COST if SkillData.in_row(a.nodes, SkillData.step_of(id)) != "" else 0
+
+
+## Lernt den Knoten. Sitzt in der Reihe schon einer, wird er ersetzt.
 static func take_node(a: Dictionary, id: String) -> bool:
 	if node_block(a, id) != "":
 		return false
+	s.scrap -= node_cost(a, id)
 	if SkillData.is_key(id) and not a.keys.has(id):
 		s.cores -= 1
 		a.keys.append(id)
-	a.nodes.append(id)
+	a.nodes = _with(a, id)
 	return true
 
 
-## Knoten und alles darunter im selben Ast vergessen (kostenlos, der Energiekern bleibt eingebaut)
-static func drop_node(a: Dictionary, id: String) -> void:
-	var b := SkillData.branch_of(id)
-	for step in range(SkillData.step_of(id), 4):
-		a.nodes.erase(SkillData.node_id(b, step))
+static func _with(a: Dictionary, id: String) -> Array:
+	var next: Array = a.nodes.filter(func(n: String) -> bool: return SkillData.step_of(n) != SkillData.step_of(id))
+	next.append(id)
+	return SkillData.legal(next, a.level)
+
+
+## Schlüsselknoten, den der ARC verliert, wenn er id lernt ("" = keiner). Der Energiekern bleibt eingebaut.
+static func key_lost(a: Dictionary, id: String) -> String:
+	var key := SkillData.in_row(a.nodes, SkillData.NODES - 1)
+	return key if key != "" and not SkillData.is_key(id) and not _with(a, id).has(key) else ""
 
 
 static func set_charger(a: Dictionary, el: String) -> bool:

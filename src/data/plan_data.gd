@@ -132,7 +132,8 @@ static func fit(def: Dictionary, role: StringName) -> int:
 
 
 ## Verteilt ARCs auf die Plätze einer Aufstellung. Liefert je Platz den Index des ARCs (-1 = leer).
-static func auto_assign(defs: Array, f: StringName, count: int) -> Array[int]:
+## taken: Plätze, auf denen schon jemand steht.
+static func auto_assign(defs: Array, f: StringName, count: int, taken: Array = []) -> Array[int]:
 	var table := slots(f, count)
 	var out: Array[int] = []
 	out.resize(table.size())
@@ -145,6 +146,8 @@ static func auto_assign(defs: Array, f: StringName, count: int) -> Array[int]:
 	for si in order:
 		if free.is_empty():
 			break
+		if taken.has(si):
+			continue
 		var best: int = free[0]
 		for i in free:
 			if fit(defs[i], table[si][0]) > fit(defs[best], table[si][0]):
@@ -169,5 +172,6 @@ static func placements(entries: Array, f: StringName, side: int, arena: Arena, c
 		p.x = cx + (s[1] if side == 0 else -s[1])
 		p.y = cy - s[2] if side == 0 else cy + s[2]
 		p.slot_role = s[0]
+		p.slot = i
 		out.append(p)
 	return out
