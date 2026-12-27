@@ -1,0 +1,162 @@
+class_name PlanData
+extends RefCounted
+## Der Plan eines Teams: Aufstellung (wo stehen wir, welches Ziel verfolgen wir) + Taktik (wen greifen wir an, wann zünden wir).
+##
+## Kreislauf der Aufstellungen: Wall schlägt Keil, Keil schlägt Zange, Zange schlägt Fächer, Fächer schlägt Wall.
+## Wer im Vorteil ist, macht in den ersten 15 Sekunden mehr Schaden (edge_pm, im 3 gegen 3 und im 5 gegen 5). Alle Zahlen PH.
+## Gemessen mit tools/balance.sh formations: gleiche Teams, der Vorteil bringt etwa 60 bis 70 % Siege.
+
+const FORMATIONS: Array[StringName] = [&"wall", &"wedge", &"pincer", &"fan"]
+const TACTICS: Array[StringName] = [&"instinct", &"focus", &"hunt", &"guard", &"volley"]
+
+const FORMATION := {
+	&"wall": {
+		name = "Wall", goal = "Aushalten", beats = &"wedge", edge_pm = [150, 80],
+		text = "Die Front hält eine Linie und lässt den Gegner kommen. Dahinter wird geschossen.",
+		why = "Ein Keil läuft sich an der Linie fest.",
+	},
+	&"wedge": {
+		name = "Keil", goal = "Durchbrechen", beats = &"pincer", edge_pm = [400, 650],
+		text = "Alle stürmen schnell durch die Mitte und stürzen sich auf die hintere Reihe.",
+		why = "Eine Zange ist in der Mitte dünn, dort bricht der Keil durch.",
+	},
+	&"pincer": {
+		name = "Zange", goal = "Umgehen", beats = &"fan", edge_pm = [250, 550],
+		text = "Zwei laufen außen herum und fallen dem Gegner in den Rücken. Die Mitte lockt.",
+		why = "Ein weiter Fächer kann seine Schützen nicht schützen.",
+	},
+	&"fan": {
+		name = "Fächer", goal = "Abstand halten", beats = &"wall", edge_pm = [200, 120],
+		text = "Weit auseinander. Schützen weichen zurück, wenn ihnen jemand zu nahe kommt.",
+		why = "Ein Wall steht still und lässt sich aus der Ferne zerlegen.",
+	},
+}
+
+const TACTIC := {
+	&"instinct": {
+		name = "Instinkt", text = "Jeder ARC kämpft, wie es seinem Typ liegt.",
+		tip = "Gut, wenn deine ARCs verschiedene Ziele brauchen.",
+	},
+	&"focus": {
+		name = "Fokus", text = "Alle auf einen: das schwächste Ziel in Reichweite, bis es fällt.",
+		tip = "Gut gegen Heiler und dicke Panzer.",
+	},
+	&"hunt": {
+		name = "Jagd", text = "Erst die Unterstützer, dann die Schützen, zuletzt die Front.",
+		tip = "Gut mit schnellen ARCs oder großer Reichweite.",
+	},
+	&"guard": {
+		name = "Leibwache", text = "Alle schützen euren zerbrechlichsten ARC und schlagen, wer ihn angreift.",
+		tip = "Gut, wenn ein ARC den ganzen Schaden macht.",
+	},
+	&"volley": {
+		name = "Salve", text = "Fähigkeiten werden aufgespart und dann alle zusammen verstärkt gezündet.",
+		tip = "Gut mit starken Fähigkeiten, schlecht in kurzen Kämpfen.",
+	},
+}
+
+## Plätze: [Rolle, seitlich, Abstand zur Mittellinie] in Milli-Feldern.
+const SLOTS_3 := {
+	&"wall": [[&"front", -1500, 2300], [&"front", 1500, 2300], [&"back", 0, 4500]],
+	&"wedge": [[&"tip", 0, 2100], [&"back", -1700, 3700], [&"back", 1700, 3700]],
+	&"pincer": [[&"flank_l", -3300, 3000], [&"flank_r", 3300, 3000], [&"front", 0, 4600]],
+	&"fan": [[&"front", 0, 2700], [&"back", -2900, 4600], [&"back", 2900, 4600]],
+}
+const SLOTS_5 := {
+	&"wall": [[&"front", -2700, 2600], [&"front", 0, 2300], [&"front", 2700, 2600], [&"back", -1500, 5000], [&"back", 1500, 5000]],
+	&"wedge": [[&"tip", 0, 2100], [&"front", -1700, 3400], [&"front", 1700, 3400], [&"back", -1000, 5300], [&"back", 1000, 5300]],
+	&"pincer": [[&"flank_l", -4300, 2400], [&"flank_r", 4300, 2400], [&"front", 0, 4500], [&"flank_l", -4300, 4600], [&"back", 1600, 5600]],
+	&"fan": [[&"front", 0, 2500], [&"front", -2400, 3700], [&"front", 2400, 3700], [&"back", -4000, 5500], [&"back", 4000, 5500]],
+}
+
+## Regeln, mit denen im Spiel gekämpft wird (Tests und Werkzeuge nutzen dieselben). Zahlen PH.
+## damage_pm: Kämpfe sollen 25 bis 45 s dauern, nicht 60 bis 80 wie bisher.
+const RULES := {matchups = true, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000}
+
+## Kampffläche (Breite, Höhe) in Milli-Feldern.
+const ARENA_3 := Vector2i(9000, 13000)
+const ARENA_5 := Vector2i(11000, 15000)
+
+
+## 1 = a ist gegen b im Vorteil, -1 = im Nachteil, 0 = ausgeglichen.
+static func matchup(a: StringName, b: StringName) -> int:
+	if not FORMATION.has(a) or not FORMATION.has(b):
+		return 0
+	if FORMATION[a].beats == b:
+		return 1
+	if FORMATION[b].beats == a:
+		return -1
+	return 0
+
+
+## Aufstellung, die diese hier schlägt.
+static func counter_of(f: StringName) -> StringName:
+	for k in FORMATIONS:
+		if FORMATION[k].beats == f:
+			return k
+	return &""
+
+
+static func slots(f: StringName, count: int) -> Array:
+	var table: Dictionary = SLOTS_3 if count <= 3 else SLOTS_5
+	return table[f]
+
+
+static func arena_for(count: int) -> Arena:
+	var s := ARENA_3 if count <= 3 else ARENA_5
+	return Arena.rect(s.x, s.y)
+
+
+## Wie gut passt ein ARC auf eine Rolle? Höher = besser (nur für den Vorschlag „Automatisch“).
+static func fit(def: Dictionary, role: StringName) -> int:
+	var front: bool = def.arc_class == &"frontliner"
+	match role:
+		&"tip":
+			return (1000 if front else 0) + def.stats.integrity / 10
+		&"front":
+			return (900 if front else 200 if def.movement == &"advance" else 0) + def.stats.integrity / 10
+		&"flank_l", &"flank_r":
+			return (500 if front else 300 if def.arc_class == &"dps" else 100) + def.stats.speed * 4
+	return 0 if front else 1000 - def.stats.integrity / 10
+
+
+## Verteilt ARCs auf die Plätze einer Aufstellung. Liefert je Platz den Index des ARCs (-1 = leer).
+static func auto_assign(defs: Array, f: StringName, count: int) -> Array[int]:
+	var table := slots(f, count)
+	var out: Array[int] = []
+	out.resize(table.size())
+	out.fill(-1)
+	var free := range(defs.size())
+	# Wichtige Plätze zuerst: Spitze, Front, Flanken, dann hinten
+	var order := range(table.size())
+	var rank := {&"tip": 0, &"front": 1, &"flank_l": 2, &"flank_r": 2, &"back": 3}
+	order.sort_custom(func(a, b): return rank[table[a][0]] < rank[table[b][0]] if rank[table[a][0]] != rank[table[b][0]] else a < b)
+	for si in order:
+		if free.is_empty():
+			break
+		var best: int = free[0]
+		for i in free:
+			if fit(defs[i], table[si][0]) > fit(defs[best], table[si][0]):
+				best = i
+		out[si] = best
+		free.erase(best)
+	return out
+
+
+## Platzierungen für Battle: entries = Liste von {def, …} in Platz-Reihenfolge (leere Plätze als {}).
+static func placements(entries: Array, f: StringName, side: int, arena: Arena, count: int) -> Array:
+	var table := slots(f, count)
+	var out: Array = []
+	var cx := arena.w / 2
+	var cy := arena.h / 2
+	for i in mini(entries.size(), table.size()):
+		var e: Dictionary = entries[i]
+		if e.is_empty():
+			continue
+		var s: Array = table[i]
+		var p := e.duplicate()
+		p.x = cx + (s[1] if side == 0 else -s[1])
+		p.y = cy - s[2] if side == 0 else cy + s[2]
+		p.slot_role = s[0]
+		out.append(p)
+	return out

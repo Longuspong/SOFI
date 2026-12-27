@@ -1,0 +1,163 @@
+extends SceneTree
+## Misst Aufstellungen, Taktiken, Charger und Wesenszüge in vielen Kämpfen ohne Grafik.
+## Aufruf über tools/balance.sh (parallel). Einzeln:
+##   SHARD=0/4 godot --headless --path . -s tools/balance.gd -- <Modus> <Kämpfe> [3|5]
+## Modi: arcs, formations, tactics, chargers, branches, quirks, length
+## Gleiches Team auf beiden Seiten, nur eine Sache ist verschieden. 50 % heißt: gleich gut.
+
+const ALL := ["molok", "kingx", "kaliber", "hysterio", "trombus", "rotor", "saboto", "baobab", "tendril", "zenith", "flare", "chlora", "bloom", "distolio"]
+
+var out := {}
+
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	var mode := a[0] if a.size() > 0 else "length"
+	var n := int(a[1]) if a.size() > 1 else 100
+	var size := int(a[2]) if a.size() > 2 else 3
+	var part := OS.get_environment("SHARD")
+	var shard := int(part.get_slice("/", 0)) if part.contains("/") else 0
+	for i in n:
+		var rng := Rng.new(90001 + shard * 100003 + i * 17)
+		call("_" + mode, rng, size, i)
+	for k in out:
+		var v: Array = out[k]
+		print("R\t%s\t%d\t%d\t%d\t%d" % [k, v[0], v[1], v[2], v[3]])
+	quit()
+
+
+## Ergebnis merken: Kämpfe, Siege, Dauer, Ausgeglichene
+func _note(key: String, win: bool, ms: int, draw := false) -> void:
+	var v: Array = out.get(key, [0, 0, 0, 0])
+	v[0] += 1
+	v[1] += 1 if win else 0
+	v[2] += ms / 100
+	v[3] += 1 if draw else 0
+	out[key] = v
+
+
+## Ausgewogenes Zufallsteam: eine Front, ein Unterstützer, der Rest beliebig, jeder nur einmal.
+func _team(rng: Rng, size: int) -> Array:
+	var front := ["molok", "kingx", "baobab", "tendril"]
+	var sup := ["trombus", "rotor", "saboto", "chlora", "bloom", "distolio"]
+	var dps := ["kaliber", "hysterio", "zenith", "flare"]
+	var t: Array = [rng.pick(front), rng.pick(dps), rng.pick(sup)]
+	while t.size() < size:
+		var x: String = rng.pick(ALL)
+		if not t.has(x):
+			t.append(x)
+	return t
+
+
+func _fight(rng: Rng, size: int, a: Array, b: Array, pa: Dictionary, pb: Dictionary) -> Battle:
+	var ar := PlanData.arena_for(size)
+	var order_a := PlanData.auto_assign(a, pa.formation, size)
+	var order_b := PlanData.auto_assign(b, pb.formation, size)
+	var ea := order_a.map(func(i): return {def = a[i]} if i >= 0 else {})
+	var eb := order_b.map(func(i): return {def = b[i]} if i >= 0 else {})
+	var setup := PlanData.RULES.duplicate()
+	setup.merge({
+		seed = rng.next_u32() & 0xffff, arena = ar, plans = [pa, pb],
+		sides = [PlanData.placements(ea, pa.formation, 0, ar, size), PlanData.placements(eb, pb.formation, 1, ar, size)],
+	})
+	var bt := Battle.create(setup)
+	bt.run_to_end()
+	return bt
+
+
+func _defs(ids: Array, build := {}) -> Array:
+	return ids.map(func(x): return Build.compile(x, build))
+
+
+func _plan(rng: Rng, tactic := &"") -> Dictionary:
+	return {formation = rng.pick(PlanData.FORMATIONS), tactic = tactic if tactic != &"" else rng.pick(PlanData.TACTICS)}
+
+
+func _length(rng: Rng, size: int, _i: int) -> void:
+	var b := _fight(rng, size, _rand_builds(rng, _team(rng, size)), _rand_builds(rng, _team(rng, size)), _plan(rng), _plan(rng))
+	_note("Dauer %02d0 s" % (b.ms / 10000), b.outcome == &"victory", b.ms)
+	_note("alle", b.outcome == &"victory", b.ms, b.outcome == &"retreat")
+
+
+func _rand_builds(rng: Rng, ids: Array) -> Array:
+	return ids.map(func(x):
+		var br := rng.int_below(3)
+		var nodes: Array = range(rng.int_below(5)).map(func(s): return SkillData.node_id(br, s))
+		return Build.compile(x, {level = 4, nodes = nodes, charger = rng.pick(["", "fire", "terra", "electro", "chaos"]), quirk = QuirkData.roll(rng)}))
+
+
+## Welcher ARC gewinnt wie oft?
+func _arcs(rng: Rng, size: int, _i: int) -> void:
+	var a := _team(rng, size)
+	var c := _team(rng, size)
+	var b := _fight(rng, size, _defs(a), _defs(c), _plan(rng), _plan(rng))
+	for x in a:
+		_note(x, b.outcome == &"victory", b.ms)
+	for x in c:
+		_note(x, b.outcome == &"defeat", b.ms)
+
+
+func _formations(rng: Rng, size: int, i: int) -> void:
+	var ids := _team(rng, size)
+	var f := PlanData.FORMATIONS[i % 4]
+	for g in PlanData.FORMATIONS:
+		if f == g:
+			continue
+		var b := _fight(rng, size, _defs(ids), _defs(ids), {formation = f, tactic = &"instinct"}, {formation = g, tactic = &"instinct"})
+		_note("%s gegen %s" % [PlanData.FORMATION[f].name, PlanData.FORMATION[g].name], b.outcome == &"victory", b.ms)
+
+
+func _tactics(rng: Rng, size: int, i: int) -> void:
+	var ids := _team(rng, size)
+	var f: StringName = rng.pick(PlanData.FORMATIONS)
+	var x: StringName = PlanData.TACTICS[i % 5]
+	for y in PlanData.TACTICS:
+		if x == y:
+			continue
+		var b := _fight(rng, size, _defs(ids), _defs(ids), {formation = f, tactic = x}, {formation = f, tactic = y})
+		_note("%s gegen %s" % [PlanData.TACTIC[x].name, PlanData.TACTIC[y].name], b.outcome == &"victory", b.ms)
+		_note("%s gesamt" % PlanData.TACTIC[x].name, b.outcome == &"victory", b.ms)
+		_note("%s gesamt" % PlanData.TACTIC[y].name, b.outcome == &"defeat", b.ms)
+
+
+## Team mit Charger gegen dasselbe Team ohne; Gegner in F10- oder Solaris-Material
+func _chargers(rng: Rng, size: int, i: int) -> void:
+	var ids := _team(rng, size)
+	var mat: StringName = [&"factory10", &"solaris"][i % 2]
+	for ch in ["fire", "terra", "electro", "chaos"]:
+		var me := _defs(ids, {charger = ch, level = 4})
+		var foe := _defs(ids, {level = 4, faction = String(mat)})
+		var p := _plan(rng, &"instinct")
+		var b := _fight(rng, size, me, foe, p, p)
+		_note("%s gegen %s" % [ElementData.INFO[StringName(ch)].name, ElementData.MATERIAL[mat].name], b.outcome == &"victory", b.ms)
+		_note("%s gesamt" % ElementData.INFO[StringName(ch)].name, b.outcome == &"victory", b.ms)
+
+
+## Ein ARC mit vollem Ast gegen denselben ARC ohne Knoten, Rest gleich
+func _branches(rng: Rng, size: int, i: int) -> void:
+	var id: String = ALL[i % ALL.size()]
+	var ids := _team(rng, size)
+	while ids.has(id):
+		ids.erase(id)
+	ids = [id] + ids.slice(0, size - 1)
+	var p := _plan(rng, &"instinct")
+	var foe := _defs(ids, {level = 4})
+	for br in 3:
+		var me := _defs(ids, {level = 4})
+		me[0] = Build.compile(id, {level = 4, nodes = range(4).map(func(s): return SkillData.node_id(br, s)), charger = OS.get_environment("CHARGER")})
+		if OS.get_environment("CHARGER") != "":
+			foe[0] = Build.compile(id, {level = 4, charger = OS.get_environment("CHARGER")})
+		for swap in 2:
+			var b := _fight(rng, size, me if swap == 0 else foe, foe if swap == 0 else me, p, p)
+			_note("%s: %s" % [id, SkillData.tree(id)[br].name], b.outcome == (&"victory" if swap == 0 else &"defeat"), b.ms)
+
+
+func _quirks(rng: Rng, size: int, i: int) -> void:
+	var q: String = QuirkData.ids()[i % QuirkData.QUIRKS.size()]
+	var ids := _team(rng, size)
+	var p := _plan(rng, &"instinct")
+	for swap in 2:
+		var me := _defs(ids, {quirk = q})
+		var foe := _defs(ids)
+		var b := _fight(rng, size, me if swap == 0 else foe, foe if swap == 0 else me, p, p)
+		_note(QuirkData.info(q).name, b.outcome == (&"victory" if swap == 0 else &"defeat"), b.ms)
