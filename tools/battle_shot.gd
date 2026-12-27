@@ -44,6 +44,7 @@ func _run() -> void:
 	root.add_child(o)
 	o.size = Vector2(540, 1170)
 	v.floating.connect(o.add_text)
+	v.called.connect(o.add_call)
 	v.banner.connect(func(t: String, s: String, _c: Color) -> void: print("[%5d] %s – %s" % [v.battle.ms if v.battle else 0, t, s]))
 	v.preview(sides, [pl[0].formation, pl[1].formation])
 	var img := Image.create(540 * times.size(), 1170, false, Image.FORMAT_RGBA8)

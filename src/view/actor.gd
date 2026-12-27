@@ -35,7 +35,14 @@ var bar_hp := 1.0
 ## Höhe der Lebensleiste auf dem Schirm und wie weit sie im Gedränge nach oben ausweicht
 var bar_at := Vector2.ZERO
 var bar_lift := 0.0
-var last_word_ms := -9999
+## Letztes Wort je Element, damit nicht jede Auslösung eines ruft
+var words := {}
+## Leuchtet, während sie ihre Fähigkeit ansagt; ihr Name steht dann schon da
+var glow := 0.0
+var called := false
+var cast_ms := -9999
+## Gerade ausgelöste Elemente: das Sechseck an der Leiste platzt auf (Element → Restzeit)
+var pops := {}
 
 
 func center() -> Vector3:

@@ -189,3 +189,58 @@ func test_swap_on_the_field() -> void:
 	b.free()
 	await t.process_frame
 	await t.process_frame
+
+
+## Man muss sehen, wer was macht (Nutzer, 27.12.2026): Jede Fähigkeit wird an der Figur angesagt, bevor sie wirkt,
+## die Gegner stehen als Kacheln oben, und jede Auslösung eines Elements lässt ihr Sechseck platzen.
+func test_who_does_what() -> void:
+	if t.shard != 0:
+		return
+	Game.write = false
+	Game.s = Game.fresh()
+	Game.s.step = "alpha"
+	for id: String in ["kingx", "chlora", "zenith", "molok", "flare"]:
+		Game.add_arc(id, 5, "fair").charger = "fire"
+	var foes: Array = ["rotor", "kaliber", "hysterio", "baobab", "saboto"].map(func(id: String) -> Dictionary:
+		return {arc = id, level = 5, quirk = "fair", charger = "chaos"})
+	var b := BattleScreen.create({kind = "rival", count = 5, seed = 4, foes = foes, plan = {formation = "wedge", tactic = "instinct"}})
+	t.root.add_child(b)
+	for n: Node in [b, b.view, b.overlay]:
+		n.set_process(false)
+	b.view.ended.disconnect(b._on_ended)
+	var calls := {}
+	var words: Array = []
+	b.view.called.connect(func(a: Actor, text: String) -> void:
+		t.eq(text, a.unit.ability.name, "Die Ansage nennt die Fähigkeit")
+		calls.get_or_add(a.id, []).append(b.battle.ms))
+	b.view.floating.connect(func(_at: Vector3, text: String, _c: Color, _s: int, kind: String) -> void:
+		if kind == "info":
+			words.append(text))
+	b._begin()
+	t.eq(b._foes.get_children().map(func(x: ArcTile) -> String: return x.portrait), b.battle.units.filter(func(u: Unit) -> bool: return u.side == 1).map(func(u: Unit) -> String: return u.def.id), "Oben stehen alle fünf Gegner")
+	var seen := 0
+	var popped := 0
+	var lit := 0
+	while b.battle.outcome == &"" and b.battle.ms < 40000:
+		b.view._process(0.05)
+		b._process(0.05)
+		while seen < b.battle.events.size():
+			var e: Dictionary = b.battle.events[seen]
+			seen += 1
+			if e.t == &"ability" and not b.battle.units[e.unit].is_drone:
+				var told: Array = calls.get(e.unit, [])
+				t.ok(not told.is_empty() and b.battle.ms - told.back() <= Battle.ABILITY_PAUSE_MS + 100, "%s sagt %s an, bevor es wirkt" % [b.battle.units[e.unit].def.name, b.battle.units[e.unit].ability.name])
+				var tile: Array = b._tiles.filter(func(x: ArcTile) -> bool: return x.get_meta("unit") == e.unit)
+				lit += 1 if tile.size() == 1 and tile[0].act > 0.0 else 0
+				t.ok(tile.size() == 1 and tile[0].act > 0.0, "Die Kachel leuchtet mit")
+			elif e.t == &"element":
+				popped += 1
+				t.ok(b.view.actor(e.target).pops.has(e.element), "Das Sechseck platzt auf")
+	t.ok(lit > 15 and popped > 8, "Es war genug los (%d Fähigkeiten, %d Auslösungen)" % [lit, popped])
+	t.ok(words.has("Brennt!") and words.has("Verwundbar!"), "Die Wirkung wird beim ersten Mal benannt")
+	for u in b.battle.units:
+		var g := UnitOverlay.gauges(u, b.battle.ms)
+		t.ok(g.size() <= 2 and g.all(func(x: Array) -> bool: return x[1] >= 0.0 and x[1] <= 1.0), "Höchstens zwei Aufladungen, jede zwischen leer und voll")
+	b.free()
+	await t.process_frame
+	await t.process_frame

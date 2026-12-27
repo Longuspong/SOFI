@@ -27,6 +27,7 @@ var _root: VBoxContainer
 var _top: VBoxContainer
 var _bottom: VBoxContainer
 var _tiles: Array[ArcTile] = []
+var _foes: HBoxContainer
 var _plan_buttons := {}
 var _capsule: PlanButton
 var _time: Label
@@ -84,6 +85,11 @@ func _ready() -> void:
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(overlay)
 	view.floating.connect(overlay.add_text)
+	view.called.connect(overlay.add_call)
+	view.called.connect(func(a: Actor, _text: String) -> void:
+		for t in _tiles:
+			if t.get_meta("unit", -1) == a.id:
+				t.act = 1.0)
 	view.banner.connect(_push_banner)
 	view.ended.connect(_on_ended)
 	touch = FieldTouch.create(view)
@@ -187,6 +193,7 @@ func show_plan() -> void:
 		view.reset()
 	view.speed = 1.0
 	overlay.show_bars = false
+	overlay.clear()
 	_pick = -1
 	UI.clear(_top)
 	UI.clear(_bottom)
@@ -620,13 +627,17 @@ func _fight_bar() -> Control:
 	r.mouse_filter = MOUSE_FILTER_IGNORE
 	r.add_child(UI.button("", _pause, "", &"pause", 46))
 	r.add_child(UI.spacer(true))
+	_foes = UI.row(4)
+	_foes.mouse_filter = MOUSE_FILTER_IGNORE
+	r.add_child(_foes)
+	_fill_foes()
+	r.add_child(UI.spacer(true))
 	var p := UI.card("dark")
-	_time = UI.label("0:00", 20, Color.WHITE, "head")
-	_time.custom_minimum_size.x = 58
+	_time = UI.label("0:00", 18, Color.WHITE, "head")
+	_time.custom_minimum_size.x = 44
 	_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(_time)
 	r.add_child(p)
-	r.add_child(UI.spacer(true))
 	var sp := UI.button("%d×" % int(_speed), Callable(), "", &"", 46)
 	sp.custom_minimum_size.x = 58
 	sp.pressed.connect(func() -> void:
@@ -636,6 +647,24 @@ func _fight_bar() -> Control:
 		sp.text = "%d×" % int(_speed))
 	r.add_child(sp)
 	return r
+
+
+## Wer steht mir gegenüber? Die Gegner dieser Welle als kleine Kacheln
+func _fill_foes() -> void:
+	for t: ArcTile in _foes.get_children():
+		_tiles.erase(t)
+	UI.clear(_foes)
+	_foes.set_meta("wave", battle.wave)
+	var list := battle.units.filter(func(u: Unit) -> bool: return u.side == 1 and u.reserve_wave <= 0 and (u.alive or battle.wave == 0))
+	for u: Unit in list:
+		var t := ArcTile.create(48.0 if list.size() <= 5 else 40.0, u.def.id)
+		t.side = 1
+		t.faction = u.faction
+		t.hp = 1.0
+		t.mouse_filter = MOUSE_FILTER_IGNORE
+		t.set_meta("unit", u.id)
+		_tiles.append(t)
+		_foes.add_child(t)
 
 
 func _fight_sheet() -> Control:
@@ -715,7 +744,12 @@ func _process(dt: float) -> void:
 	var sec := battle.ms / 1000
 	_time.text = "%d:%02d" % [sec / 60, sec % 60]
 	_time.add_theme_color_override("font_color", Color("ffb08a") if battle.overheat_pm() > 1000 else Color.WHITE)
+	if _foes.get_meta("wave") != battle.wave:
+		_fill_foes()
 	for t in _tiles:
+		if t.act > 0.0:
+			t.act = maxf(0.0, t.act - dt * maxf(view.speed, 0.4) / 1.1)
+			t.queue_redraw()
 		var u := battle.units[t.get_meta("unit")]
 		var total := float(u.max_hp + u.max_sp) * 1000.0
 		var hp := clampf(u.hp / total, 0.0, 1.0)

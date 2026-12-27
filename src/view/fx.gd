@@ -293,13 +293,9 @@ func mark_node(kind: int, radius: float, col: Color, thick := 0.07, fill := 0.0)
 	m.set_shader_parameter("color", col)
 	m.set_shader_parameter("alpha", 1.0)
 	m.set_shader_parameter("grow", 1.0)
+	# Fußring: Das Quadrat ist größer als der Ring, damit Kerbe und Ladebogen Platz haben
 	var s := radius * (1.45 if kind == 4 else 1.0)
-	m.set_shader_parameter("radius", s if kind != 4 else radius)
 	mi.scale = Vector3(s, 1, s)
-	if kind == 4:
-		# Quadrat größer als der Ring, damit die Kerbe Platz hat: Maßstab im Shader ausgleichen
-		m.set_shader_parameter("radius", radius)
-		mi.mesh = shape("quad")
 	return mi
 
 

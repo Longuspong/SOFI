@@ -6,12 +6,21 @@ extends Node3D
 ## Schwebende Zahl oder Zeile: (Ort, Text, Farbe, Größe, Art). Art: dmg, big, heal, shield, call, info
 signal floating(at: Vector3, text: String, color: Color, size: int, kind: String)
 signal banner(text: String, sub: String, color: Color)
+## Eine Figur sagt ihre Fähigkeit an, kurz bevor sie zündet
+signal called(a: Actor, text: String)
 signal ended(outcome: StringName)
 
 const STEP := 0.05
 const BASE_SCALE := 1.2
 const PLAYER := Color("3f7df0")
 const ENEMY := Color("ff9a2e")
+## Schüsse, Hiebe und Wirkflächen tragen die Farbe ihres Teams (Nutzer, 27.12.2026: „schlecht lesbar, wer was macht“).
+## Das Element sieht man an Funken, Ladung und Auslösung.
+const SHOT: Array[Color] = [Color("4c90ff"), Color("ff8f1f")]
+## Umriss um die ganze Figur: dunkles Blau oder dunkles Orange, damit man auch im Gedränge sieht, wer zu wem gehört
+const LINE: Array[Color] = [Color("1746b8"), Color("b04a00")]
+## Blick von oben: steil genug, dass Figuren hintereinander sich kaum verdecken
+const PITCH := 62.0
 
 var battle: Battle
 var arena: Arena
@@ -31,6 +40,8 @@ var show_empty := false
 var _acc := 0.0
 var _seen := 0
 var _sums := {}
+## Wie oft wurde je Element und Seite schon gerufen?
+var _shouts := {}
 var _slot_marks: Array[MeshInstance3D] = []
 var _places: Array[Vector2] = []
 var _held: Actor
@@ -138,7 +149,7 @@ func to_world(x: float, y: float) -> Vector2:
 
 ## Kamera so, dass die Fläche in den freien Bildteil zwischen top und bottom (Anteile 0 … 1) passt.
 func frame(view: Vector2, top: float, bottom: float) -> void:
-	var pitch := deg_to_rad(57.0)
+	var pitch := deg_to_rad(PITCH)
 	var aw := arena.w / 1000.0 + 0.9
 	var ah := arena.h / 1000.0
 	var t := tan(deg_to_rad(cam.fov * 0.5))
@@ -158,7 +169,7 @@ func frame(view: Vector2, top: float, bottom: float) -> void:
 
 
 func _place_cam(k: float) -> void:
-	var pitch := deg_to_rad(57.0)
+	var pitch := deg_to_rad(PITCH)
 	_cam_target = _cam_target.lerp(Vector3(0, 0.3, -_cam_shift), k)
 	var off := Vector3(0, sin(pitch), cos(pitch)) * _cam_dist
 	var sh := Vector3.ZERO
@@ -319,11 +330,12 @@ func _spawn(def: Dictionary, side: int, at: Vector2) -> Actor:
 	a.scale = BASE_SCALE * (1.0 if def.drone == &"" else 1.15)
 	var model := ModelLibrary.unit(StringName(def.id))
 	a.rig = Rig.create(model, Kit.FIGHT, 1.5)
+	a.rig.set_outline(LINE[side], 2.1)
 	a.rig.set_charger(StringName(def.get("charger", "")))
 	a.yaw = PI if side == 0 else 0.0
 	a.aim_yaw = a.yaw
 	add_child(a.rig)
-	a.ring = fx.mark_node(4, def.radius / 1000.0 * 1.05, PLAYER if side == 0 else ENEMY, 0.075, 0.16)
+	a.ring = fx.mark_node(4, def.radius / 1000.0 * 1.35, PLAYER if side == 0 else ENEMY, 0.085, 0.20)
 	_place(a)
 	return a
 
@@ -354,7 +366,10 @@ func _place(a: Actor) -> void:
 	a.rig.rotation.y = a.yaw
 	a.rig.scale = Vector3.ONE * a.scale * a.fade
 	a.ring.position = Vector3(a.pos.x, 0.02, a.pos.y)
-	a.ring.rotation.y = a.yaw
+	var m: ShaderMaterial = a.ring.material_override
+	m.set_shader_parameter("yaw", a.yaw)
+	m.set_shader_parameter("glow", a.glow)
+	m.set_shader_parameter("charge", battle.pulse_fraction_pm(a.unit) / 1000.0 if a.unit and running and a.unit.pulse_max > 0 and not a.unit.is_drone else -1.0)
 
 
 # ---------------------------------------------------------------- Kampf
@@ -389,6 +404,7 @@ func start(b: Battle) -> void:
 		_drop(o)
 	_acc = 0.0
 	_seen = 0
+	_shouts.clear()
 	_ended = false
 	running = true
 
@@ -488,6 +504,13 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 		s.stun = move_toward(s.stun, 1.0 if u.stun_until_ms > now else 0.0, dt * 8.0)
 		s.heat = move_toward(s.heat, _heat_of(u, now), dt * 1.8)
 		_status_fx(a, u, now, dt)
+		if u.ability_pause_until_ms > now and not u.is_drone:
+			a.glow = 1.0
+			if not a.called:
+				a.called = true
+				called.emit(a, u.ability.name)
+		else:
+			a.glow = move_toward(a.glow, 0.0, dt * 2.6)
 	else:
 		look = home
 		want = walk_yaw(atan2(moved.x, moved.y), home, a.back) if moved.length() > 0.002 else home
@@ -655,14 +678,16 @@ func _event(e: Dictionary) -> void:
 			if a and b:
 				fx.lightning(a.center(), b.center(), Color("c98be0"), 0.04, 0.25)
 		&"repair":
-			_add_sum(e.target, e.amount, "heal", Color("6fe08a"))
+			_add_sum(e.target, e.amount, "heal", Color("8df0a0"))
 			var t := actor(e.target)
-			if t and randf() < 0.6:
+			_link(actor(e.source), t, Color("8df0a0"))
+			if t and randf() < 0.5:
 				fx.rise(t.ground(), Color("8df0a0"), 2, 0.4)
 		&"shield":
 			var t := actor(e.target)
 			if t and e.ms > 0 and e.amount >= 8:
-				_add_sum(e.target, e.amount, "shield", Color("7fe6ff"))
+				_add_sum(e.target, e.amount, "shield", Color("9fecff"))
+				_link(actor(e.source), t, Color("7fe6ff"))
 				t.rig.flash(Color("9ff0ff"), 0.6)
 				if e.amount >= 40:
 					fx.wave(t.ground(), t.def.radius / 1000.0 * 1.5, Color("4fd0ee"), 0.4, 0.15)
@@ -695,9 +720,8 @@ func _event(e: Dictionary) -> void:
 			if a and b and randf() < 0.5:
 				fx.beam(a.center(), b.center(), Color("a8e07a"), 0.03, 0.2, 0.2)
 		&"broken":
-			_say(e.target, "Gebrochen", Color("ffd0c0"), 17)
+			pass
 		&"stagger":
-			_say(e.target, "Beben!", _el_color(&"terra"), 20)
 			var t := actor(e.target)
 			if t:
 				fx.wave(t.ground(), 1.4, _el_color(&"terra"), 0.45, 0.25)
@@ -763,7 +787,7 @@ func _on_fire(e: Dictionary) -> void:
 	s.fire = 0.0
 	s.hand = -s.hand
 	a.last_action = battle.ms / 1000.0
-	var col := _tone(a.unit)
+	var col := SHOT[a.side]
 	var from := a.rig.muzzle_point()
 	var wait := maxf(0.0, (e.impact_ms - battle.ms) / 1000.0)
 	if e.heal:
@@ -774,28 +798,38 @@ func _on_fire(e: Dictionary) -> void:
 		&"melee":
 			var d := (t.center() - a.center()).normalized()
 			var p: Vector3 = t.center() - d * float(t.def.radius) / 1000.0 * 0.8
-			fx.sparks(p, col.lerp(Color.WHITE, 0.4), 5, 3.4 * big, 0.085, d)
+			# Hieb: kurzer Kegel am Boden, vom Angreifer zum Ziel
+			fx.cone(a.ground(), atan2(d.x, d.z), a.pos.distance_to(t.pos) + 0.15, 0.62, Color(col, 0.85), 0.20)
+			fx.sparks(p, _tone(a.unit).lerp(Color.WHITE, 0.3), 4, 3.2 * big, 0.085, d)
 			if a.def.id == "tendril":
 				fx.beam(from, t.center(), Color("5fbf5a"), 0.05, 0.16, 0.15)
 			Sound.play("hit_heavy" if a.unit.def.radius > 600 else "hit", randf_range(0.92, 1.08))
 		&"bullet":
-			fx.beam(from, t.center(), Color("fff0b0"), 0.05 * big, 0.13)
-			fx.sparks(from, Color("ffd76a"), 4, 2.4, 0.08, (t.center() - from).normalized())
+			fx.beam(from, t.center(), col, 0.055 * big, 0.20)
+			fx.sparks(from, Color("ffe9a8"), 3, 2.4, 0.08, (t.center() - from).normalized())
 			Sound.play("shot", randf_range(0.95, 1.05))
 		&"laser":
-			fx.beam(from, _beyond(from, t.center(), a.unit.w_range), col, 0.05 * big, 0.18)
+			fx.beam(from, _beyond(from, t.center(), a.unit.w_range), col, 0.055 * big, 0.22)
 			Sound.play("laser", randf_range(0.95, 1.05))
 		&"beam":
-			fx.beam(from, t.center(), Color("ffd24a").lerp(col, 0.35), 0.075 * big, 0.26)
-			fx.sparks(t.center(), col, 2, 2.0, 0.07)
+			fx.beam(from, t.center(), col, 0.075 * big, 0.28)
+			fx.sparks(t.center(), _tone(a.unit), 2, 2.0, 0.07)
 		&"mortar":
-			fx.shot(from, t.ground, maxf(0.2, wait), Color("ff9ac0"), 0.16, 2.0, func(p: Vector3) -> void:
-				fx.wave(p, a.unit.weapon.shape.get("radius", 800) / 1000.0, Color("ff9ac0"), 0.35, 0.22)
-				fx.sparks(p + Vector3(0, 0.2, 0), Color("ffd0e0"), 7, 3.0)
+			fx.shot(from, t.ground, maxf(0.2, wait), col, 0.17, 2.0, func(p: Vector3) -> void:
+				fx.wave(p, a.unit.weapon.shape.get("radius", 800) / 1000.0, col, 0.35, 0.22)
+				fx.sparks(p + Vector3(0, 0.2, 0), _tone(a.unit).lerp(Color.WHITE, 0.3), 5, 3.0)
 				Sound.play("pop"))
 		_:
-			fx.shot(from, t.center, maxf(0.05, wait), col, 0.095 * big, 0.12)
+			fx.shot(from, t.center, maxf(0.05, wait), col, 0.12 * big, 0.12)
 			Sound.play("pew", randf_range(0.92, 1.12), -5.0)
+
+
+## Wer hilft wem? Kurze Linie vom Helfer zum Verbündeten, aber nur bei Fähigkeiten, nicht bei jedem Tropfen
+func _link(from: Actor, to: Actor, col: Color) -> void:
+	if from == null or to == null or from == to or battle.ms - from.cast_ms > 700 or battle.ms - to.words.get("link", -9999) < 500:
+		return
+	to.words.link = battle.ms
+	fx.beam(from.center(), to.center(), col, 0.05, 0.45, 0.6)
 
 
 static func _beyond(a: Vector3, b: Vector3, reach: int) -> Vector3:
@@ -814,18 +848,17 @@ func _on_hit(e: Dictionary) -> void:
 		return
 	t.rig.state.hurt = 0.0 if t.rig.state.hurt > 0.12 else t.rig.state.hurt
 	t.rig.flash(Color("bff4ff") if e.shield > e.hp else Color.WHITE, 0.7 if e.perfect or not e.basic else 0.45)
+	# Gewöhnliche Treffer sieht man an Leiste und Zucken. Zahlen gibt es nur für das, was zählt: Fähigkeiten und Volltreffer.
 	if e.perfect:
-		floating.emit(t.top(), str(total), Color("ffd23a"), 30, "big")
-		fx.sparks(t.center(), Color("ffe58a"), 12, 5.0, 0.11)
-		_shake = maxf(_shake, 0.6)
+		_add_sum(e.target, total, "crit", Color("ffd23a"))
+		fx.sparks(t.center(), Color("ffe58a"), 9, 5.0, 0.11)
+		_shake = maxf(_shake, 0.4)
 		Sound.play("crit")
-	elif not e.basic and total >= 20:
-		floating.emit(t.top(), str(total), Color.WHITE, 25, "big")
-		fx.sparks(t.center(), _tone(a.unit) if a else Color.WHITE, 7, 4.0, 0.09)
-	else:
-		_add_sum(e.target, total, "dmg", Color("fff6e6"))
-		if a and a.unit.weapon.delivery == &"bolt":
-			fx.sparks(t.center(), _tone(a.unit), 3, 2.2, 0.07)
+	elif not e.basic:
+		_add_sum(e.target, total, "hit", Color.WHITE if t.side == 1 else Color("ffc2b5"))
+		fx.sparks(t.center(), _tone(a.unit) if a else Color.WHITE, 5, 4.0, 0.09)
+	elif a and a.unit.weapon.delivery == &"bolt":
+		fx.sparks(t.center(), _tone(a.unit), 2, 2.2, 0.07)
 
 
 func _on_element(e: Dictionary) -> void:
@@ -833,13 +866,16 @@ func _on_element(e: Dictionary) -> void:
 	if t == null:
 		return
 	var col := _el_color(e.element)
-	fx.sparks(t.center(), col, 12, 4.0, 0.11)
-	fx.wave(t.ground(), 0.95, col, 0.4, 0.28)
+	t.pops[e.element] = 0.45
+	fx.sparks(t.center(), col, 9, 4.0, 0.11)
+	fx.wave(t.ground(), t.def.radius / 1000.0 * 1.9, col, 0.4, 0.30)
 	var o := actor(e.owner)
-	if battle.ms - t.last_word_ms > 1600:
-		t.last_word_ms = battle.ms
-		var word: String = "WIRKSAM!" if e.eff > 0 else ("prallt ab" if e.eff < 0 else ElementData.INFO[e.element].proc)
-		floating.emit(t.top(), word, col.lerp(Color.WHITE, 0.25), 20 if e.eff > 0 else 16, "info")
+	# Das Wort lernt man an den ersten Malen, danach reicht das platzende Sechseck. Die Schwächen des Chaos wechseln, sie rufen immer.
+	var key := "%s%d" % [e.element, t.side]
+	_shouts[key] = _shouts.get(key, 0) + 1
+	if (_shouts[key] <= 3 or e.element == &"chaos") and battle.ms - t.words.get(e.element, -9999) > 2600:
+		t.words[e.element] = battle.ms
+		floating.emit(t.top(), ElementData.shout(e.element, t.unit.chaos_step - 1), col.lerp(Color.WHITE, 0.25), 17, "info")
 	if o and o.side == 0:
 		Sound.play("proc_" + String(e.element))
 
@@ -855,32 +891,36 @@ func _on_ability(e: Dictionary) -> void:
 	s.ability_kind = e.kind
 	s.ability_len = clampf(ab.get("duration_ms", ab.get("anim_ms", 700)) / 1000.0, 0.45, 3.0) if e.kind in [&"beam", &"fan_beam", &"root_down"] else clampf(ab.get("anim_ms", 700) / 1000.0, 0.45, 1.0)
 	a.last_action = battle.ms / 1000.0
-	var side_col := PLAYER if a.side == 0 else ENEMY
-	var col := _tone(u)
-	if not u.is_drone:
-		floating.emit(a.top() + Vector3(0, 0.25, 0), ab.name, side_col, 17, "call")
+	a.cast_ms = battle.ms
+	var col := SHOT[a.side]
+	var spark := _tone(u)
+	if not u.is_drone and not a.called:
+		called.emit(a, ab.name)
+	a.called = false
+	a.glow = 1.0
 	var g := a.ground()
 	var r: float = ab.get("radius", 0) / 1000.0
 	var t := actor(u.target_id)
 	match e.kind:
 		&"wrecking_spin", &"spin_attack", &"spin_vulnerable", &"blade_spin", &"thorn_whip":
-			fx.wave(g, r, col, 0.42, 0.30)
-			fx.sparks(g + Vector3(0, 0.4, 0), col, 14, 5.5, 0.10)
-			_shake = maxf(_shake, 0.45)
+			fx.wave(g, r, col, 0.50, 0.34)
+			fx.sparks(g + Vector3(0, 0.4, 0), spark, 10, 5.5, 0.10)
+			_shake = maxf(_shake, 0.35)
 			Sound.play("spin")
 		&"punch_push", &"strike_vulnerable", &"stun_strike":
 			if t:
 				var d := (t.center() - a.center()).normalized()
-				fx.sparks(t.center(), Color("fff0c0"), 14, 5.5, 0.12, d)
-				fx.wave(t.ground(), 0.9, col, 0.35, 0.25)
-			_shake = maxf(_shake, 0.7)
+				fx.sparks(t.center(), Color("fff0c0"), 10, 5.5, 0.12, d)
+				fx.cone(g, atan2(d.x, d.z), a.pos.distance_to(t.pos) + 0.5, 0.8, col, 0.40)
+				fx.wave(t.ground(), 1.0, col, 0.45, 0.32)
+			_shake = maxf(_shake, 0.5)
 			Sound.play("slam")
 		&"next_attack_perfect":
 			fx.wave(g, 0.8, Color("ffd23a"), 0.6, 0.2)
 			fx.rise(g, Color("ffe58a"), 6, 0.4)
 			Sound.play("charge")
 		&"scatter_fire":
-			fx.cone(g, a.yaw, u.w_range / 1000.0, 1.6, Color(col, 0.7), 0.5)
+			fx.cone(g, a.yaw, u.w_range / 1000.0, 1.6, Color(col, 0.8), 0.5)
 			Sound.play("charge")
 		&"beam", &"fan_beam":
 			fx.wave(g, 0.9, col, 0.4, 0.3)
@@ -889,23 +929,27 @@ func _on_ability(e: Dictionary) -> void:
 			fx.wave(g, 0.8, Color("4fd0ee"), 0.4)
 			Sound.play("shield")
 		&"spark_screen":
-			fx.wave(g, r, Color("4fd0ee"), 0.6, 0.20)
+			fx.wave(g, r, col, 0.6, 0.24)
 			Sound.play("shield")
 		&"radio_silence", &"mildew":
 			var p: Vector3 = t.ground() if t else g
-			fx.wave(p, r, Color("c06ae0") if e.kind == &"mildew" else Color("ff6a4a"), 0.6, 0.30)
+			if t:
+				fx.beam(a.rig.muzzle_point(), t.center(), col, 0.07, 0.40)
+			fx.wave(p, r, col, 0.65, 0.34)
+			fx.sparks(p + Vector3(0, 0.3, 0), Color("c06ae0") if e.kind == &"mildew" else Color("ff6a4a"), 10, 3.5, 0.10)
 			Sound.play("jam")
 		&"lockout", &"infest", &"wither":
 			if t:
-				fx.lightning(a.rig.muzzle_point(), t.center(), Color("ff6a4a") if e.kind == &"lockout" else Color("c06ae0"), 0.06, 0.35)
-				fx.wave(t.ground(), 0.9, Color("ff6a4a") if e.kind == &"lockout" else Color("c06ae0"), 0.5, 0.3)
+				fx.lightning(a.rig.muzzle_point(), t.center(), col, 0.08, 0.45)
+				fx.wave(t.ground(), 1.0, col, 0.5, 0.34)
+				fx.sparks(t.center(), Color("ff6a4a") if e.kind == &"lockout" else Color("c06ae0"), 8, 3.2, 0.10)
 			Sound.play("jam")
 		&"root_down":
-			fx.zone(g, ab.taunt_radius / 1000.0, Color("6fbf4a"), ab.duration_ms / 1000.0)
-			fx.wave(g, ab.taunt_radius / 1000.0, Color("a8e07a"), 0.5, 0.25)
+			fx.zone(g, ab.taunt_radius / 1000.0, col, ab.duration_ms / 1000.0)
+			fx.wave(g, ab.taunt_radius / 1000.0, col, 0.5, 0.25)
 			Sound.play("root")
 		&"reel_in":
-			fx.wave(g, 0.9, Color("6fbf4a"), 0.4)
+			fx.wave(g, 0.9, col, 0.4)
 			Sound.play("whip")
 		&"focal_point":
 			fx.wave(g, 1.0, Color("ffd23a"), 0.6, 0.3)
@@ -913,23 +957,23 @@ func _on_ability(e: Dictionary) -> void:
 			Sound.play("charge")
 		&"sun_strike":
 			if t:
-				fx.beam(a.rig.muzzle_point(), t.center(), Color("ffd23a"), 0.26, 0.5)
-				fx.beam(t.center() + Vector3(0, 7, 0), t.center(), Color("ffb03a"), 0.20, 0.45)
-				fx.wave(t.ground(), 1.3, Color("ffb03a"), 0.5, 0.35)
-			_shake = maxf(_shake, 0.8)
+				fx.beam(a.rig.muzzle_point(), t.center(), col, 0.24, 0.5)
+				fx.beam(t.center() + Vector3(0, 7, 0), t.center(), Color("ffd23a"), 0.16, 0.45)
+				fx.wave(t.ground(), 1.3, col, 0.55, 0.36)
+			_shake = maxf(_shake, 0.6)
 			Sound.play("slam")
 		&"sowing", &"burst_heal":
 			var p: Vector3 = _heal_spot(u)
 			if e.kind == &"sowing":
-				fx.zone(p, r, Color("7ccf5a"), ab.duration_ms / 1000.0)
+				fx.zone(p, r, col, ab.duration_ms / 1000.0)
 			else:
-				fx.wave(p, r, Color("8df0a0"), 0.6, 0.35)
+				fx.wave(p, r, col, 0.6, 0.35)
 			fx.shot(a.rig.muzzle_point(), func() -> Vector3: return p, 0.28, Color("8df0a0"), 0.18, 1.6)
 			for i in 3:
 				fx.rise(p, Color("a6f27c"), 5, r * 0.7)
 			Sound.play("heal")
 		&"pulsate":
-			fx.wave(g, r, Color("ff9ac0"), 0.8, 0.18)
+			fx.wave(g, r, col, 0.8, 0.22)
 			fx.rise(g, Color("ffc0d8"), 8, 0.6)
 			Sound.play("bloom")
 		&"chain":
@@ -961,19 +1005,19 @@ func _hold_channels() -> void:
 		var dir := Vector2(u.channel_dx, -u.channel_dy).normalized()
 		var d3 := Vector3(dir.x, 0, dir.y)
 		var from := a.rig.muzzle_point()
-		var col := _tone(u)
+		var col := SHOT[a.side]
 		if u.ability.kind == &"beam":
 			fx.hold_mark("m%d" % a.id, 3, a.ground() + d3 * 6.5, atan2(dir.x, dir.y), Vector2(u.ability.width / 2000.0 * 1.7, 6.5), {radius = 1.0, fill = 0.22, thick = 0.07, color = Color(col, 0.7)})
 			fx.hold_beam("b%d" % a.id, from, from + d3 * 13.0 + Vector3(0, -0.25, 0), col, 0.12)
 			if randf() < 0.5:
-				fx.sparks(from + d3 * randf_range(1.0, 9.0), col, 1, 2.0, 0.09)
+				fx.sparks(from + d3 * randf_range(1.0, 9.0), _tone(u), 1, 2.0, 0.09)
 		elif u.ability.kind == &"fan_beam":
 			var r: float = u.ability.range / 1000.0
 			fx.hold_mark("m%d" % a.id, 2, a.ground(), atan2(dir.x, dir.y), Vector2(r, r), {radius = r, fill = 0.26, thick = 0.07, angle = deg_to_rad(u.ability.angle_deg), color = Color(col, 0.85)})
 			for i in 2:
 				var an := randf_range(-0.7, 0.7)
 				var d := d3.rotated(Vector3.UP, an)
-				fx.puff(from + d * randf_range(0.6, 2.4), col.lerp(Color("ffd24a"), randf()), 1, 0.22, 0.6, 0.3)
+				fx.puff(from + d * randf_range(0.6, 2.4), _tone(u).lerp(Color("ffd24a"), randf()), 1, 0.20, 0.6, 0.3)
 
 
 # ---------------------------------------------------------------- Kapsel
@@ -1034,11 +1078,13 @@ func _on_capsule_end(e: Dictionary) -> void:
 func _say(id: int, text: String, col: Color, size: int) -> void:
 	var a := actor(id)
 	if a:
-		a.last_word_ms = battle.ms
 		floating.emit(a.top(), text, col, size, "info")
 
 
-## Kleine Treffer sammeln und als eine Zahl zeigen
+## Treffer, die zusammengehören, werden eine Zahl: so lange wird je Art gesammelt (ms)
+const SUM_MS := {"hit": 250, "crit": 100, "heal": 1000, "shield": 700, "status": 1200}
+
+
 func _add_sum(id: int, amount: int, kind: String, col: Color) -> void:
 	var key := "%d/%s" % [id, kind]
 	if not _sums.has(key):
@@ -1049,15 +1095,22 @@ func _add_sum(id: int, amount: int, kind: String, col: Color) -> void:
 func _flush_sums(all: bool) -> void:
 	for key: String in _sums.keys():
 		var s: Dictionary = _sums[key]
-		var wait := 350 if s.kind == "dmg" else 700
+		var wait: int = SUM_MS[s.kind]
 		if not all and battle.ms - s.at < wait:
 			continue
 		_sums.erase(key)
 		var a := actor(s.id)
 		if a == null or s.amount <= 0 or a.gone:
 			continue
+		var share: float = s.amount / float(a.unit.max_hp + a.unit.max_sp)
 		match s.kind:
-			"heal": floating.emit(a.top(), "+%d" % s.amount, s.col, 19, "heal")
-			"shield": floating.emit(a.top(), "+%d" % s.amount, s.col, 19, "shield")
-			"status": floating.emit(a.top(), str(s.amount), s.col, 18, "dmg")
-			_: floating.emit(a.top(), str(s.amount), s.col, 19, "dmg")
+			"hit", "crit":
+				# Große Wirkung, große Zahl
+				if share > 0.012:
+					floating.emit(a.top(), str(s.amount), s.col, int(lerpf(19.0, 30.0, clampf(share / 0.22, 0.0, 1.0))), "big")
+			"heal", "shield":
+				if share > 0.03:
+					floating.emit(a.top(), "+%d" % s.amount, s.col, 17, s.kind)
+			"status":
+				if share > 0.012:
+					floating.emit(a.top(), str(s.amount), s.col, 15, "dmg")

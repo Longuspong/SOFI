@@ -73,7 +73,7 @@ static func create(id: String, at: Variant = "start") -> WorldView:
 	v.hero = Walker.create(ModelLibrary.folk(&"monarc"), Kit.NEAR, v.zone.map, p, v._entry_yaw(at))
 	v.hero.id = "monarc"
 	v.add_child(v.hero.rig)
-	v._hero_ring = v.fx.mark_node(4, 0.46, Color("3f7df0"), 0.07, 0.10)
+	v._hero_ring = v.fx.mark_node(4, 0.62, Color("3f7df0"), 0.07, 0.10)
 	v._cam_at = p
 	v._seed_trail()
 	v.set_party()

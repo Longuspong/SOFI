@@ -14,6 +14,8 @@ var badge := &""
 var hp := -1.0
 var sp := 0.0
 var charge := 0.0
+## 1 → 0: Dieser ARC hat gerade seine Fähigkeit ausgelöst
+var act := 0.0
 var down := false
 var side := 0
 var points := 0
@@ -99,6 +101,11 @@ func _paint() -> void:
 	elif side == 1:
 		frame = UI.ENEMY_INK
 	var shape := _cut(r, c)
+	if act > 0.0:
+		# Springt vor und leuchtet
+		var k := 1.0 + 0.09 * minf(1.0, act * 2.0)
+		draw_set_transform(size * 0.5 * (1.0 - k) + Vector2(0, (-5.0 if side == 0 else 5.0) * minf(1.0, act * 2.0)), 0.0, Vector2(k, k))
+		draw_colored_polygon(_cut(r.grow(4.0), c + 2.0), Color(UI.PERFECT, minf(1.0, act * 2.0)))
 	if empty:
 		draw_colored_polygon(shape, Color(UI.SUNK, 0.8))
 		_ring(shape, UI.PLAYER if on else UI.LINE_STRONG, 3.5 if on else 2.0)
@@ -141,6 +148,8 @@ func _paint() -> void:
 		Glyph.paint(self, badge, p, size.x * 0.20, Color.WHITE, UI.INK)
 	if down:
 		Glyph.paint(self, &"close", size * 0.5, size.x * 0.4, UI.DANGER, UI.INK)
+	if act > 0.0:
+		draw_set_transform(Vector2.ZERO)
 
 
 func _ring(shape: PackedVector2Array, col: Color, w: float) -> void:
@@ -151,10 +160,18 @@ func _ring(shape: PackedVector2Array, col: Color, w: float) -> void:
 
 
 func _bars(r: Rect2) -> void:
+	if side == 1:
+		# Kleine Kachel oben: nur das Leben
+		var q := Rect2(r.position.x + 3, r.end.y - 9, r.size.x - 6, 5)
+		draw_rect(q.grow(1.5), UI.INK)
+		draw_rect(Rect2(q.position, Vector2(q.size.x * clampf(hp, 0, 1), q.size.y)), Color("ff9630"))
+		draw_rect(Rect2(q.position + Vector2(q.size.x * hp, 0), Vector2(q.size.x * clampf(sp, 0, 1.0 - hp), q.size.y)), Color("7fe3f5"))
+		return
 	var b := Rect2(r.position.x + 4, r.end.y - 17, r.size.x - 8, 8)
 	draw_rect(b.grow(1.5), UI.INK)
 	draw_rect(Rect2(b.position, Vector2(b.size.x * clampf(hp, 0, 1), b.size.y)), Color("4a8dff") if side == 0 else Color("ff9630"))
 	draw_rect(Rect2(b.position + Vector2(b.size.x * hp, 0), Vector2(b.size.x * clampf(sp, 0, 1.0 - hp), b.size.y)), Color("7fe3f5"))
 	var e := Rect2(b.position.x, b.end.y + 1.5, b.size.x, 4)
 	draw_rect(e.grow(1.5), UI.INK)
-	draw_rect(Rect2(e.position, Vector2(e.size.x * clampf(charge, 0, 1), e.size.y)), UI.PERFECT if charge >= 1.0 else Color("a48df0"))
+	# Dasselbe Gelb wie der Ladebogen am Fuß der Figur
+	draw_rect(Rect2(e.position, Vector2(e.size.x * clampf(charge, 0, 1), e.size.y)), Color("fff3a0") if charge >= 1.0 else Color("fccc33"))

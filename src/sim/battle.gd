@@ -70,6 +70,10 @@ const SPREAD_RANGE := 2500
 const REPEAT_MS := 300
 const RINGS_MAX := 4
 
+## Raum zwischen Gegnern (Promille der Körpergrößen) und höchste Ausweichstrecke je Schritt in Milli-Feldern (PH)
+const SPACE_FOE_PM := 1650
+const SPACE_STEP := 45
+
 const DANGER_DIST := 2000
 const RETREAT_SPEED_PM := 500
 const RETARGET_EVERY_MS := 500
@@ -173,6 +177,9 @@ var meltdown_delay_ms: int
 var meltdown: bool = true
 var time_limit_ms: int = PACK_TIME_LIMIT_MS
 var overheat_ms: int = NEVER
+## Lesbarkeit: Abstand, den ARCs von allein halten (Promille ihrer Körpergröße, 0 = aus), und Pause zwischen zwei Fähigkeiten
+var space_pm: int = 0
+var cast_gap_ms: int = 0
 var limit_at_ms: int
 var traits: Array = [{}, {}]
 var capsules: int = 0
@@ -199,6 +206,9 @@ var stat_tough: Array[int] = [0, 0]
 var stat_volleys: Array[int] = [0, 0]
 
 var _overheat_delay: int = NEVER
+## Ab wann die nächste Fähigkeit starten darf: je Seite und für alle
+var _cast_free: Array[int] = [0, 0]
+var _cast_any: int = 0
 var _hits: Array[Hit] = []
 var _displaced: Array[Unit] = []
 var _deferred: Array[Callable] = []
@@ -236,6 +246,10 @@ func _setup(s: Dictionary) -> void:
 	_overheat_delay = overheat_ms
 	limit_at_ms = NEVER if meltdown else time_limit_ms
 	matchups = s.get("matchups", false)
+	space_pm = s.get("space_pm", 0)
+	cast_gap_ms = s.get("cast_gap_ms", 0)
+	# Wer zuerst darf, entscheidet der Startwert, sonst hätte immer die eigene Seite den Vortritt
+	_cast_free[int(s.get("seed", 1)) & 1] = cast_gap_ms / 2
 	capsules = s.get("capsules", 0)
 	inputs = s.get("inputs", []).duplicate()
 	var plans: Array = s.get("plans", [{}, {}])
@@ -768,6 +782,17 @@ func _volley_allows(u: Unit, now: int) -> bool:
 	return false
 
 
+## Eine Fähigkeit nach der anderen, damit man sieht, wer was macht (Nutzer, 27.12.2026). Die Salve ist die Ausnahme: Sie ist gerade das Gemeinsame.
+func _cast_turn(u: Unit, now: int) -> bool:
+	if cast_gap_ms <= 0 or now < volley_open_until[u.side]:
+		return true
+	if now < _cast_free[u.side] or now < _cast_any:
+		return false
+	_cast_free[u.side] = now + cast_gap_ms
+	_cast_any = now + cast_gap_ms / 2
+	return true
+
+
 ## Bewegungsziel aus der Aufstellung. 0 = keine Vorgabe, 1 = stehen bleiben, 2 = Ziel gesetzt (_gx …).
 func _formation_goal(u: Unit, t: Unit, now: int) -> int:
 	var side := u.side
@@ -1190,6 +1215,8 @@ func _phase_targets_and_move(now: int) -> void:
 		u.y += m[2]
 		if m[1] != 0 or m[2] != 0:
 			u.still_since_ms = now
+	if space_pm > 0:
+		_keep_space(now)
 	_resolve_collisions(now)
 
 
@@ -1416,6 +1443,56 @@ func _move_goal(u: Unit, now: int) -> bool:
 	return not in_range
 
 
+## Persönlicher Raum: Wer einem anderen zu nahe steht, rückt langsam zur Seite. So verteilen sich Angreifer um ihr Ziel,
+## statt als Knäuel auf derselben Stelle zu stehen.
+func _keep_space(now: int) -> void:
+	var push := {}
+	for i in units.size():
+		var a := units[i]
+		if not a.alive:
+			continue
+		for j in range(i + 1, units.size()):
+			var c := units[j]
+			if not c.alive:
+				continue
+			var want := (a.radius + c.radius) * (space_pm if a.side == c.side else SPACE_FOE_PM) / 1000
+			var dx := c.x - a.x
+			var dy := c.y - a.y
+			if absi(dx) >= want or absi(dy) >= want:
+				continue
+			var d := sqrt(float(dx * dx + dy * dy))
+			# Je enger, desto kräftiger. Kleinigkeiten zählen nicht, sonst zittern die Figuren
+			var k := mini(SPACE_STEP, int((want - d) / 8.0))
+			if k < 8:
+				continue
+			if d < 1.0:
+				dx = 1 if a.side == 0 else -1
+				d = 1.0
+			for p: Array in [[a, -1], [c, 1]]:
+				var u: Unit = p[0]
+				if u.movement == &"hold_no_yield" or u.rooted_until_ms > now or u.stun_until_ms > now or u.channel_end_ms > now or u.way_active or u.pounce_target >= 0:
+					continue
+				var q: Vector2i = push.get(u, Vector2i.ZERO)
+				push[u] = q + Vector2i(int(dx * k / d) * p[1], int(dy * k / d) * p[1])
+	for u: Unit in push:
+		var v: Vector2i = push[u]
+		var mx: float = clampi(v.x, -SPACE_STEP, SPACE_STEP)
+		var my: float = clampi(v.y, -SPACE_STEP, SPACE_STEP)
+		# Wer sein Ziel gerade erreicht, rückt um es herum und nicht von ihm weg
+		var t := unit(u.target_id)
+		if t != null and in_reach(u, t):
+			var d := maxf(1.0, dist(u.x, u.y, t.x, t.y))
+			var rx := (u.x - t.x) / d
+			var ry := (u.y - t.y) / d
+			var out := mx * rx + my * ry
+			if out > 0.0 and edge_dist(u, t) + out > u.w_range - 100:
+				mx -= rx * out
+				my -= ry * out
+		u.x += int(mx)
+		u.y += int(my)
+		_confine(u)
+
+
 func _resolve_collisions(now: int) -> void:
 	var alive: Array[Unit] = []
 	for u in units:
@@ -1569,7 +1646,7 @@ func _phase_attacks(now: int) -> void:
 					_fire(u, bt, now, 1 if bt.id != u.target_id else 0, true, true)
 				u.burst_next_ms = now + u.burst_gap_ms
 			continue
-		if u.ability_ready and u.windup_end_ms < 0 and u.ability_pause_until_ms == 0 and _can_cast(u, now) and _volley_allows(u, now):
+		if u.ability_ready and u.windup_end_ms < 0 and u.ability_pause_until_ms == 0 and _can_cast(u, now) and _volley_allows(u, now) and _cast_turn(u, now):
 			u.ability_pause_until_ms = now + ABILITY_PAUSE_MS
 		if u.ability_pause_until_ms > 0 and now < u.ability_pause_until_ms:
 			continue

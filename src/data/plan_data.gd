@@ -66,13 +66,14 @@ const SLOTS_3 := {
 const SLOTS_5 := {
 	&"wall": [[&"front", -2700, 2600], [&"front", 0, 2300], [&"front", 2700, 2600], [&"back", -1500, 5000], [&"back", 1500, 5000]],
 	&"wedge": [[&"tip", 0, 2100], [&"front", -1700, 3400], [&"front", 1700, 3400], [&"back", -1000, 5300], [&"back", 1000, 5300]],
-	&"pincer": [[&"flank_l", -4300, 2400], [&"flank_r", 4300, 2400], [&"front", 0, 4100], [&"back", -1700, 5600], [&"back", 1700, 5600]],
-	&"fan": [[&"front", 0, 2500], [&"front", -2400, 3700], [&"front", 2400, 3700], [&"back", -4000, 5500], [&"back", 4000, 5500]],
+	&"pincer": [[&"flank_l", -3900, 2400], [&"flank_r", 3900, 2400], [&"front", 0, 4100], [&"back", -1700, 5600], [&"back", 1700, 5600]],
+	&"fan": [[&"front", 0, 2500], [&"front", -2400, 3700], [&"front", 2400, 3700], [&"back", -3700, 5500], [&"back", 3700, 5500]],
 }
 
 ## Regeln, mit denen im Spiel gekämpft wird (Tests und Werkzeuge nutzen dieselben). Zahlen PH.
 ## damage_pm: Kämpfe sollen 15 bis 45 s dauern, nicht 60 bis 80 wie bisher. adapter: jeder ARC zählt nur für seine Fraktion.
-const RULES := {matchups = true, adapter = false, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000}
+## space_pm: Abstand, den Verbündete halten (Promille ihrer Größe). cast_gap_ms: Pause zwischen zwei Fähigkeiten einer Seite.
+const RULES := {matchups = true, adapter = false, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000, space_pm = 1800, cast_gap_ms = 700}
 
 ## „+15 % Schaden, 20 % Schutz“: was der Vorteil dieser Aufstellung bringt
 static func edge_text(f: StringName, count: int) -> String:
@@ -81,8 +82,9 @@ static func edge_text(f: StringName, count: int) -> String:
 
 
 ## Kampffläche (Breite, Höhe) in Milli-Feldern.
-const ARENA_3 := Vector2i(9000, 13000)
-const ARENA_5 := Vector2i(11000, 15000)
+## Schmal, damit die Figuren auf dem Handy groß genug sind (PH; bis 27.12.2026: 9 × 13 und 11 × 15).
+const ARENA_3 := Vector2i(8200, 13000)
+const ARENA_5 := Vector2i(9600, 15000)
 
 
 ## 1 = a ist gegen b im Vorteil, -1 = im Nachteil, 0 = ausgeglichen.

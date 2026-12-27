@@ -8,22 +8,23 @@ const KEYS: Array[StringName] = [&"fire", &"terra", &"electro", &"chaos"]
 
 const INFO := {
 	&"fire": {
-		name = "Feuer", charger = "Glut-Charger", proc = "Brand", color = "e8452c",
+		name = "Feuer", charger = "Feuer-Charger", proc = "Brand", color = "e8452c", shout = ["Brennt!"],
 		text = "Brand: Schaden über Zeit, der Schild erholt sich nicht. Feuer trifft Brennende härter.",
 		short = "Brennt und verhindert Erholung",
 	},
 	&"terra": {
-		name = "Erde", charger = "Beben-Charger", proc = "Beben", color = "a07843",
+		name = "Erde", charger = "Erde-Charger", proc = "Beben", color = "a07843", shout = ["Beben!"],
 		text = "Drei Auslösungen ergeben ein Beben: 13 % des Lebens, direkt am Schild vorbei, stößt weg und bricht Aktionen ab.",
 		short = "Trifft Dicke am härtesten",
 	},
 	&"electro": {
-		name = "Blitz", charger = "Blitz-Charger", proc = "Überladung", color = "f5cf1a",
+		name = "Blitz", charger = "Blitz-Charger", proc = "Überladung", color = "f5cf1a", shout = ["Blitz!"],
 		text = "Überladung: Ein Blitz springt auf bis zu drei nahe Gegner über und kostet jeden einen Teil seines Lebens.",
 		short = "Springt über, wenn sie eng stehen",
 	},
 	&"chaos": {
 		name = "Chaos", charger = "Chaos-Charger", proc = "Schwäche", color = "9b4dca",
+		shout = ["Verwundbar!", "Panzer weich!", "Keine Reparatur!", "Fähigkeit blockiert!"],
 		text = "Löst reihum Schwächen aus: verwundbar, Panzerung zersetzt, Reparatur gesperrt, Fähigkeit blockiert.",
 		short = "Schwächt reihum, macht wenig Schaden",
 	},
@@ -46,6 +47,12 @@ const CHARGE_PER_SECOND := 24
 const ABILITY_CHARGE := 35
 ## Passt der Charger zum eingebauten Element des ARCs, lädt er schneller (PH).
 const SAME_ELEMENT_PM := 1400
+
+
+## Was beim Auslösen über dem Gegner steht. Chaos wechselt reihum durch vier Schwächen.
+static func shout(el: StringName, step := 0) -> String:
+	var l: Array = INFO[el].shout
+	return l[posmod(step, l.size())]
 
 
 static func index(el: StringName) -> int:
