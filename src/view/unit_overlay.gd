@@ -4,6 +4,17 @@ extends Control
 ## Ein einziges Zeichenfeld, damit es auch mit zehn Figuren schnell bleibt.
 ## Im Gedränge weichen Leisten und Schilder nach oben aus, damit nichts das andere verdeckt.
 
+## Runde Zeichen über einem ARC: Farbe und was es heißt. Die Hilfe zeigt dieselbe Liste.
+const SIGNS := {
+	&"vuln": [Color("ff8f8f"), "nimmt mehr Schaden"],
+	&"corrosion": [Color("c98be0"), "weniger Panzerung"],
+	&"nofix": [Color("ff9a7a"), "keine Reparatur"],
+	&"lock": [Color("d6a8ff"), "Fähigkeit blockiert"],
+	&"stun": [Color("ffe066"), "benommen"],
+	&"emp": [Color("8fe0ff"), "Schild ruht"],
+	&"taunt": [Color("ffc46a"), "provoziert"],
+	&"root": [Color("a6e07a"), "steht fest"],
+}
 const FLOAT_LIFE := {"dmg": 0.8, "big": 0.95, "heal": 0.9, "shield": 0.9, "info": 1.1}
 const CALL_LIFE := 1.35
 const INK := Color(0.10, 0.13, 0.22)
@@ -144,6 +155,8 @@ func _block(a: Actor) -> Rect2:
 	var right := left + w + gauges(a.unit, view.battle.ms).size() * 17.0
 	if big and a.side == 1 and view.battle.capsules > 0 and view.battle.catchable(a.unit):
 		left -= 24.0
+	if big and boosted(a.unit, view.battle.ms):
+		left -= 16.0
 	var y := a.bar_at.y - (17.0 if big else 12.0)
 	var h := 12.0 if big else 8.0
 	var n := mini(3, _status_list(a.unit, view.battle.ms).size())
@@ -188,11 +201,15 @@ func _bar(a: Actor) -> void:
 	for g: Array in gauges(u, now):
 		gauge(self, g[0], Vector2(gx, y + h * 0.5), 9.5 if big else 8.0, g[1], g[2], clampf(a.pops.get(g[0], 0.0) / 0.45, 0.0, 1.0))
 		gx += 17.0
+	var lx := x
+	if big and boosted(u, now):
+		boost(self, Vector2(lx - 9.0, y + h * 0.5 - 1.2 * absf(sin(now * 0.006))), 14.0)
+		lx -= 16.0
 	# Fangbar: Kapselzeichen
 	if big and a.side == 1 and view.battle.capsules > 0 and view.battle.catchable(u):
 		var pulse := 1.0 + 0.12 * sin(now * 0.01)
-		draw_circle(Vector2(x - 13, y + h * 0.5), 11.0 * pulse, ink, true, -1, true)
-		Glyph.paint(self, &"capsule", Vector2(x - 13, y + h * 0.5), 17.0 * pulse, Color("ffd23a"), Color.WHITE)
+		draw_circle(Vector2(lx - 13, y + h * 0.5), 11.0 * pulse, ink, true, -1, true)
+		Glyph.paint(self, &"capsule", Vector2(lx - 13, y + h * 0.5), 17.0 * pulse, Color("ffd23a"), Color.WHITE)
 	_statuses(u, now, x + w * 0.5, y - 4.0)
 
 
@@ -230,26 +247,47 @@ static func gauge(ci: CanvasItem, el: StringName, c: Vector2, r: float, fill: fl
 	Glyph.paint(ci, el, c, r * 1.3, INK if live or fill > 0.55 or pop > 0.0 else Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.85) if live or fill > 0.55 else INK)
 
 
-## Zustände als [Zeichen, Farbe, Stapel], das Wichtigste zuerst. Was ein Element gerade macht, zeigt sein Sechseck.
+## Zustände als [Zeichen, Stapel], das Wichtigste zuerst. Was ein Element gerade macht, zeigt sein Sechseck.
 static func _status_list(u: Unit, now: int) -> Array:
 	var list: Array = []
 	if u.stun_until_ms > now:
-		list.append([&"stun", Color("ffe066"), 0])
+		list.append([&"stun", 0])
 	if u.pulse_hold_until_ms > now:
-		list.append([&"lock", Color("d6a8ff"), 0])
+		list.append([&"lock", 0])
 	if u.lock_until_ms > now:
-		list.append([&"nofix", Color("ff9a7a"), 0])
+		list.append([&"nofix", 0])
 	if u.emp_until_ms > now:
-		list.append([&"emp", Color("8fe0ff"), 0])
+		list.append([&"emp", 0])
 	if u.vuln_stacks > 0 and u.vuln_until_ms > now:
-		list.append([&"vuln", Color("ff8f8f"), u.vuln_stacks])
+		list.append([&"vuln", u.vuln_stacks])
 	if u.corrosion_stacks > 0:
-		list.append([&"corrosion", Color("c98be0"), u.corrosion_stacks])
+		list.append([&"corrosion", u.corrosion_stacks])
 	if u.rooted_until_ms > now:
-		list.append([&"root", Color("a6e07a"), 0])
+		list.append([&"root", 0])
 	if u.taunt_by >= 0 and u.taunt_until_ms > now:
-		list.append([&"taunt", Color("ffc46a"), 0])
+		list.append([&"taunt", 0])
 	return list
+
+
+## Gerade für ein paar Sekunden stärker oder schneller, durch die eigene Fähigkeit oder einen Verbündeten
+static func boosted(u: Unit, now: int) -> bool:
+	for b in u.buffs:
+		if b.value > 0 and b.until_ms > now and b.until_ms < Battle.NEVER and (b.stat == &"power" or b.stat == &"attack_speed"):
+			return true
+	return false
+
+
+## Grüner Pfeil nach oben. Nie rund: Rund heißt Schwächung.
+static func boost(ci: CanvasItem, c: Vector2, sz: float) -> void:
+	for d: Vector2 in [Vector2(-1.6, 0), Vector2(1.6, 0), Vector2(0, -1.6), Vector2(0, 1.6)]:
+		Glyph.paint(ci, &"up", c + d, sz, INK, INK)
+	Glyph.paint(ci, &"up", c, sz, Color("a5ee5a"), INK)
+
+
+## Ein rundes Zeichen zeichnen. Auch für die Erklärung in der Hilfe.
+static func paint_sign(ci: CanvasItem, id: StringName, c: Vector2, sz: float) -> void:
+	ci.draw_circle(c, sz * 0.55, Color(INK, 0.88), true, -1, true)
+	Glyph.paint(ci, id, c, sz * 0.72, SIGNS[id][0], INK)
 
 
 func _statuses(u: Unit, now: int, cx: float, y: float) -> void:
@@ -261,11 +299,10 @@ func _statuses(u: Unit, now: int, cx: float, y: float) -> void:
 	var x := cx - n * (sz + 2.0) * 0.5
 	for i in n:
 		var c := Vector2(x + i * (sz + 2.0) + sz * 0.5, y - sz * 0.5 - 1.0)
-		draw_circle(c, sz * 0.55, Color(INK, 0.88), true, -1, true)
-		Glyph.paint(self, list[i][0], c, sz * 0.72, list[i][1], INK)
-		if list[i][2] > 1:
-			draw_string_outline(_bold, c + Vector2(3, 9), str(list[i][2]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, INK)
-			draw_string(_bold, c + Vector2(3, 9), str(list[i][2]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+		paint_sign(self, list[i][0], c, sz)
+		if list[i][1] > 1:
+			draw_string_outline(_bold, c + Vector2(3, 9), str(list[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, INK)
+			draw_string(_bold, c + Vector2(3, 9), str(list[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 
 
 func _float(t: Dictionary) -> void:

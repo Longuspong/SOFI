@@ -201,6 +201,9 @@ func test_who_does_what() -> void:
 	Game.s.step = "alpha"
 	for id: String in ["kingx", "chlora", "zenith", "molok", "flare"]:
 		Game.add_arc(id, 5, "fair").charger = "fire"
+	# Molok schenkt dem ganzen Team etwas: Das muss man an jedem sehen, der es bekommt
+	Game.arcs()[3].nodes = [SkillData.node_id(2, 1), SkillData.node_id(2, 2), SkillData.node_id(2, 3)]
+	Game.arcs()[3].keys = [SkillData.node_id(2, 3)]
 	var foes: Array = ["rotor", "kaliber", "hysterio", "baobab", "saboto"].map(func(id: String) -> Dictionary:
 		return {arc = id, level = 5, quirk = "fair", charger = "chaos"})
 	var b := BattleScreen.create({kind = "rival", count = 5, seed = 4, foes = foes, plan = {formation = "wedge", tactic = "instinct"}})
@@ -221,6 +224,7 @@ func test_who_does_what() -> void:
 	var seen := 0
 	var popped := 0
 	var lit := 0
+	var gifts := 0
 	while b.battle.outcome == &"" and b.battle.ms < 40000:
 		b.view._process(0.05)
 		b._process(0.05)
@@ -233,12 +237,20 @@ func test_who_does_what() -> void:
 				var tile: Array = b._tiles.filter(func(x: ArcTile) -> bool: return x.get_meta("unit") == e.unit)
 				lit += 1 if tile.size() == 1 and tile[0].act > 0.0 else 0
 				t.ok(tile.size() == 1 and tile[0].act > 0.0, "Die Kachel leuchtet mit")
+				if b.battle.units[e.unit].def.id == "molok":
+					for u in b.battle.units:
+						if u.side == 0 and u.alive and u.id != e.unit:
+							gifts += 1
+							t.ok(UnitOverlay.boosted(u, b.battle.ms), "%s ist gestärkt und zeigt den grünen Pfeil, egal wie weit er weg steht" % u.def.name)
 			elif e.t == &"element":
 				popped += 1
 				t.ok(b.view.actor(e.target).pops.has(e.element), "Das Sechseck platzt auf")
 	t.ok(lit > 15 and popped > 8, "Es war genug los (%d Fähigkeiten, %d Auslösungen)" % [lit, popped])
+	t.ok(gifts > 0, "Molok hat sein Team gestärkt")
 	t.ok(words.has("Brennt!") and words.has("Verwundbar!"), "Die Wirkung wird beim ersten Mal benannt")
 	for u in b.battle.units:
+		for s: Array in UnitOverlay._status_list(u, b.battle.ms):
+			t.ok(UnitOverlay.SIGNS.has(s[0]), "Jedes runde Zeichen hat eine Erklärung")
 		var g := UnitOverlay.gauges(u, b.battle.ms)
 		t.ok(g.size() <= 2 and g.all(func(x: Array) -> bool: return x[1] >= 0.0 and x[1] <= 1.0), "Höchstens zwei Aufladungen, jede zwischen leer und voll")
 	b.free()

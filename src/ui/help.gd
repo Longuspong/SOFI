@@ -85,6 +85,20 @@ static func _element(box: Node) -> void:
 		row.add_child(c)
 		box.add_child(r)
 	_text(box, "[b]Stahl[/b] sind die ARCs von Factory 10, [b]Holz[/b] die von Solaris.")
+	_text(box, "[b]Runde Zeichen[/b] über einem ARC sind Schwächungen. Sie kommen vom Chaos-Charger oder von Fähigkeiten:")
+	var signs := HFlowContainer.new()
+	signs.add_theme_constant_override("h_separation", 14)
+	signs.add_theme_constant_override("v_separation", 6)
+	for id: StringName in [&"vuln", &"corrosion", &"nofix", &"lock", &"stun", &"taunt"]:
+		var r := UI.row(5)
+		r.add_child(Sign.create(id))
+		r.add_child(UI.label(UnitOverlay.SIGNS[id][1], 15, UI.INK, "bold"))
+		signs.add_child(r)
+	box.add_child(signs)
+	var up := UI.row(5)
+	up.add_child(Sign.create(&"boost"))
+	up.add_child(UI.rich("[b]Grüner Pfeil:[/b] Eine Fähigkeit macht ihn gerade stärker oder schneller.", 15, UI.INK))
+	box.add_child(up)
 
 
 static func _catch(box: Node) -> void:
@@ -105,6 +119,24 @@ static func _form(box: Node) -> void:
 	var card := UI.card("gold")
 	card.add_child(UI.rich("[b]Beispiel Kingx:[/b] Feuer-Charger und [b]%s[/b] machen ihn zum Feuerkämpfer. Chaos-Charger und [b]%s[/b] machen ihn zur zähen Nervensäge." % [SkillData.tree("kingx")[0].name, SkillData.tree("kingx")[1].name], 16, UI.INK))
 	box.add_child(card)
+
+
+## Ein Zeichen, genau wie es im Kampf aussieht
+class Sign extends Control:
+	var id: StringName
+
+	static func create(p_id: StringName) -> Sign:
+		var s := Sign.new()
+		s.id = p_id
+		s.custom_minimum_size = Vector2(26, 26)
+		s.mouse_filter = MOUSE_FILTER_IGNORE
+		return s
+
+	func _draw() -> void:
+		if id == &"boost":
+			UnitOverlay.boost(self, size * 0.5, 20.0)
+		else:
+			UnitOverlay.paint_sign(self, id, size * 0.5, 23.0)
 
 
 ## Kreislauf der vier Aufstellungen

@@ -212,7 +212,7 @@ func preview(teams: Array, formations: Array) -> void:
 				a.def = p.def
 				a.rig.set_charger(StringName(p.def.get("charger", "")))
 			a.goal = at
-			a.slot = p.slot if side == 0 else p.tag
+			a.slot = p.slot if side == 0 else p.get("tag", -1)
 			keep.append(a)
 	for o in actors:
 		if not keep.has(o):
