@@ -33,6 +33,7 @@ static func texture(id: String) -> Texture2D:
 static func create(size_px: float, id := "") -> ArcTile:
 	var t := ArcTile.new()
 	t.custom_minimum_size = Vector2(size_px, size_px)
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	t.portrait = id
 	t.focus_mode = Control.FOCUS_NONE
 	if id == "":

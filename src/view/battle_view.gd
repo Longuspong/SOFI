@@ -709,7 +709,7 @@ func _on_ability(e: Dictionary) -> void:
 	var side_col := PLAYER if a.side == 0 else ENEMY
 	var col := _tone(u)
 	if not u.is_drone:
-		floating.emit(a.top() + Vector3(0, 0.25, 0), ab.name, side_col, 19, "call")
+		floating.emit(a.top() + Vector3(0, 0.25, 0), ab.name, side_col, 17, "call")
 	var g := a.ground()
 	var r: float = ab.get("radius", 0) / 1000.0
 	var t := actor(u.target_id)

@@ -57,6 +57,7 @@ tests/         Automatische Tests
 
 - **Drei Zeichenaufrufe je Figur** (Körper, Umriss, Schatten), egal wie detailliert. Die beweglichen Teile einer Figur sind ein einziges Netz.
 - Bäume, Steine und Gras sind gebündelt. Eine Gegend ist in 0,14 bis 0,3 s gebaut.
+- Die App rechnet höchstens 60 Bilder je Sekunde, auch auf 120-Hz-Displays. Das spart Akku und Wärme. [ENTWURF]
 - Keine Texturen außer Porträts und Schrift. APK 30 MB.
 - Messwerte: [`messungen.md`](messungen.md). Auf dem Handy selbst messen: Einstellungen → „Bildrate anzeigen“.
 

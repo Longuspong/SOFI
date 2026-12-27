@@ -58,8 +58,6 @@ func _ready() -> void:
 	_text.custom_minimum_size.y = 104
 	right.add_child(_text)
 	_next = Glyph.create(&"down", 18, UI.PLAYER)
-	_next.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	_next.position = Vector2(-26, -24)
 	_next.mouse_filter = MOUSE_FILTER_IGNORE
 	var hold := Control.new()
 	hold.mouse_filter = MOUSE_FILTER_IGNORE
@@ -112,7 +110,8 @@ func _process(dt: float) -> void:
 			Sound.voice(_portrait.who)
 	_portrait.talking = busy
 	_next.visible = not busy
-	_next.position.y = -24.0 + sin(_t * 6.0) * 3.0
+	# Pfeil unten rechts in der Box, wippt leicht
+	_next.position = _next.get_parent_area_size() - Vector2(12.0, 14.0 - sin(_t * 6.0) * 3.0)
 
 
 func _tap() -> void:

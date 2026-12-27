@@ -23,6 +23,7 @@ static func create(size_px: float) -> CommPortrait:
 	c.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	c.clip_contents = true
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return c
 
 
@@ -46,12 +47,12 @@ func _draw() -> void:
 	draw_colored_polygon(shape, col.lerp(Color.WHITE, 0.72) if who != "monarc" else Color("cfe3fb"))
 	draw_colored_polygon(PackedVector2Array([Vector2(r.position.x, r.end.y - r.size.y * 0.32), Vector2(r.end.x, r.position.y + r.size.y * 0.30), Vector2(r.end.x, r.end.y - 10), Vector2(r.end.x - 10, r.end.y), Vector2(r.position.x + 10, r.end.y), Vector2(r.position.x, r.end.y - 10)]), Color(1, 1, 1, 0.35))
 	match who:
-		"monarc": _monarc(r)
+		"monarc": _monarc(r, shape)
 		"freighter": _speaker(r)
 		_:
 			var tex := ArcTile.texture(who)
 			if tex:
-				draw_texture_rect(tex, Rect2(r.position + Vector2(3, 4), Vector2(r.size.x - 6, r.size.x - 6)), false)
+				_image(tex, Rect2(r.position.x + 3, r.end.y - r.size.x + 6, r.size.x - 6, r.size.x - 6), shape)
 			_voice(Vector2(r.end.x - 25, r.position.y + 17), col)
 	var ring := shape.duplicate()
 	ring.append(shape[0])
@@ -59,10 +60,18 @@ func _draw() -> void:
 	draw_polyline(ring, UI.INK, 3.0, true)
 
 
-func _monarc(r: Rect2) -> void:
+## Bild an die gefaste Form anpassen, sonst ragen seine Ecken über den Rahmen
+func _image(tex: Texture2D, at: Rect2, shape: PackedVector2Array) -> void:
+	var uv := PackedVector2Array()
+	for p in shape:
+		uv.append((p - at.position) / at.size)
+	draw_colored_polygon(shape, Color.WHITE, uv, tex)
+
+
+func _monarc(r: Rect2, shape: PackedVector2Array) -> void:
 	var k := r.size.x / CROP.size.x
 	var o := r.position - CROP.position * k
-	draw_texture_rect_region(MONARC, Rect2(r.position, CROP.size * k), Rect2(CROP.position / REF * MONARC.get_size(), CROP.size / REF * MONARC.get_size()))
+	_image(MONARC, Rect2(o, REF * k), shape)
 	if _open < 0.02:
 		return
 	var jaw := PackedVector2Array()

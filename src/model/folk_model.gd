@@ -27,7 +27,9 @@ func _segments() -> void:
 	segment(&"armR", &"torso", Vector3(-0.215, 0.33, 0), Vector3(0, 0, -0.14))
 	segment(&"foreR", &"armR", Vector3(0.0, -0.22, 0))
 	segment(&"skirt", &"hips", Vector3(0, 0.04, 0))
-	portrait = {"at": Vector3(0, hy + 0.70, 0.02), "dist": 1.45, "yaw": -0.45, "pitch": 0.05}
+	# Nah am Gesicht; nur wer etwas Hohes auf dem Kopf trägt, braucht mehr Platz
+	var tall_head: bool = look.get("style", "") == "crown"
+	portrait = {"at": Vector3(0, hy + (0.70 if tall_head else 0.655), 0.02), "dist": 1.45 if tall_head else 1.16, "yaw": -0.45, "pitch": 0.05}
 
 
 func _build(k: Kit) -> void:

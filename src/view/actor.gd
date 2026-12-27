@@ -25,6 +25,9 @@ var capsule: Node3D
 var capsule_t := -1.0
 var shield_glow := 0.0
 var bar_hp := 1.0
+## Höhe der Lebensleiste auf dem Schirm und wie weit sie im Gedränge nach oben ausweicht
+var bar_at := Vector2.ZERO
+var bar_lift := 0.0
 var last_word_ms := -9999
 
 
