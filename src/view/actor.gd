@@ -1,0 +1,43 @@
+class_name Actor
+extends RefCounted
+## Eine Figur auf der Kampffläche: Modell, Fußring, Lage. Folgt einer Unit oder (vor dem Kampf) ihrem Aufstellungsplatz.
+
+var rig: Rig
+var ring: MeshInstance3D
+var unit: Unit
+var def: Dictionary
+var side := 0
+var id := -1
+var scale := 1.0
+## Lage in Weltkoordinaten (x, z)
+var pos := Vector2.ZERO
+var from := Vector2.ZERO
+var goal := Vector2.ZERO
+var yaw := 0.0
+var aim_yaw := 0.0
+var speed := 0.0
+var last_action := -9.0
+var fx_t := 0.0
+var gone := false
+var fade := 1.0
+## Kapsel, in der die Figur gerade steckt
+var capsule: Node3D
+var capsule_t := -1.0
+var shield_glow := 0.0
+var bar_hp := 1.0
+
+
+func center() -> Vector3:
+	return Vector3(pos.x, 0.55 * rig.model.height * scale, pos.y)
+
+
+func top() -> Vector3:
+	return Vector3(pos.x, rig.model.height * scale + 0.12, pos.y)
+
+
+func ground() -> Vector3:
+	return Vector3(pos.x, 0.0, pos.y)
+
+
+func shown() -> bool:
+	return rig.visible and not gone
