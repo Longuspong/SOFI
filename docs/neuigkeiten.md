@@ -1,0 +1,22 @@
+# Neuigkeiten
+
+Was sich in jeder Version geändert hat. Der Abschnitt zur neuesten Version erscheint auch in der App, wenn man auf „Aktualisieren“ tippt. Darum: kurze Sätze, höchstens acht Punkte.
+
+## 0.3.0 (27.12.2026)
+
+- **Kampf:** Jede Fähigkeit wird angesagt, in der Farbe des Teams. Umrisse und Schüsse zeigen, wer zu wem gehört.
+- **Kampf:** ARCs halten Abstand und gehen rückwärts, statt sich umzudrehen.
+- **Charger:** In der Werkstatt führt jeder ARC vor, was sein Charger macht.
+- **Charger:** Bei allen vieren gilt jetzt: Sechseck voll, dann passiert etwas.
+- **Skilltree:** In jeder Reihe lernt ein ARC genau einen von drei Knoten. Alle sind neu abgestimmt.
+- **Aufstellung:** ARC auf dem Feld antippen und wechseln, oder ziehen und Plätze tauschen.
+- Waffenvarianten sind entfernt.
+- Neuer Knopf „Aktualisieren“ auf dem Startbildschirm und in den Einstellungen.
+
+## 0.2.1 (27.12.2026)
+
+- Fehler behoben: Die zweite Welle am Nordtor war unsichtbar.
+
+## 0.2.0 (27.12.2026)
+
+- xARC komplett neu in Godot. Akt 1 ist durchspielbar.

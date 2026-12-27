@@ -25,6 +25,7 @@ func _ready() -> void:
 	wipe.theme = UI.theme()
 	top.add_child(wipe)
 	get_tree().auto_accept_quit = true
+	add_child(Updater.new())
 	Sound.setup(self)
 	Settings.apply(get_viewport())
 	if _wants_start():

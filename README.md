@@ -4,13 +4,13 @@ Autobattler trifft Monster-Fänger, im Hochformat fürs Handy.
 
 > Du läufst als Monarc durch Solaria, fängst wilde ARCs, formst jeden zu einem eigenen Charakter und gewinnst mit dem besseren Plan.
 
-**Stand 27.12.2026:** komplett in **Godot 4.8** neu gebaut. Akt 1 ist von Anfang bis Ende spielbar. Alle neuen Regeln und Zahlen sind Vorschläge zum Ausprobieren.
+**Stand 27.12.2026, Version 0.3.0:** komplett in **Godot 4.8** neu gebaut. Akt 1 ist von Anfang bis Ende spielbar. Viele Regeln und Zahlen sind noch Vorschläge zum Ausprobieren.
 
 ## Spielen
 
 | Wo | Wie |
 |---|---|
-| **Android** | App-Datei (APK) installieren, siehe unten |
+| **Android** | App-Datei (APK) installieren, danach in der App auf „Aktualisieren“ tippen |
 | **Browser** | Vercel-Vorschau des Pull Requests öffnen |
 | **Rechner** | Projektordner in Godot 4.8 öffnen, F5 drücken |
 
@@ -30,6 +30,7 @@ Autobattler trifft Monster-Fänger, im Hochformat fürs Handy.
 | [Glossar](docs/glossar.md) | Begriffe |
 | [Entscheidungen](docs/entscheidungen.md) | Was wann warum entschieden wurde |
 | [Messungen](docs/messungen.md) | Schwierigkeit, Balance, Leistung |
+| [Neuigkeiten](docs/neuigkeiten.md) | Was sich in jeder Version geändert hat |
 | [Ideen](docs/ideen.md) | Parkplatz |
 | [Archiv](docs/archiv/) | Dokumente der Web-Fassung |
 
@@ -50,6 +51,7 @@ bash tools/fights.sh 10            # jeder Kampf aus Akt 1: klug, halb, stur ges
 bash tools/matrix.sh forms 3       # Aufstellungen gegeneinander, 3 Kämpfe je Paarung
 bash tools/matrix.sh tactics 3     # Taktiken gegeneinander
 bash tools/balance.sh arcs         # ARCs im Vergleich (auch: chargers, branches, quirks, length)
+ROW=0 bash tools/balance.sh nodes 280   # Skilltree: jeder Knoten einer Reihe (0 bis 3) gegen keinen Knoten
 bash tools/teams.sh 60             # zufällige Teams gegen die Rivalen
 godot --headless --path . --fixed-fps 60 -s tools/bot.gd -- normal 1   # spielt ganz Akt 1 von selbst
 ```
@@ -78,10 +80,21 @@ Einmalig: in Godot unter *Editor → Exportvorlagen verwalten* die Vorlagen lade
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/pfad/zum/schluessel.keystore
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER=name
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=passwort
-godot --headless --path . --export-release Android build/xarc.apk
+bash tools/apk.sh            # baut build/xarc-<Version>.apk, prüft die Unterschrift, zeigt den Link zum Veröffentlichen
 ```
 
-**Zum Schlüssel:** Android nimmt ein Update nur an, wenn es mit demselben Schlüssel signiert ist. Die bisher verschickten Test-Apps haben einen Wegwerf-Schlüssel. Kommt eine neue Test-App mit anderem Schlüssel, muss man die alte vorher deinstallieren, dabei geht der Spielstand verloren. Für den Play Store braucht es einen eigenen Schlüssel, den man sicher aufbewahrt. **Schlüssel und Passwörter gehören nicht ins Repository.**
+**Zum Schlüssel:** Android nimmt ein Update nur an, wenn es mit demselben Schlüssel unterschrieben ist. Alle Apps ab 0.2.0 haben denselben, `tools/apk.sh` prüft das. Er liegt nur beim Besitzer des Projekts, bitte gut aufheben. Geht er verloren, muss man die App einmal deinstallieren, und der Spielstand ist weg. Für den Play Store braucht es später einen eigenen Schlüssel. **Schlüssel und Passwörter gehören nicht ins Repository, es ist öffentlich.**
+
+### Neue Version veröffentlichen
+
+Der Knopf „Aktualisieren“ in der App holt immer die neueste [Veröffentlichung auf GitHub](https://github.com/Longuspong/SOFI/releases). So kommt eine neue Version dorthin:
+
+1. `config/version` in `project.godot` erhöhen, dazu `version/code` in `export_presets.cfg` (0.3.0 → 300, ein Test prüft das).
+2. In `docs/neuigkeiten.md` einen Abschnitt für die Version schreiben. Er erscheint in der App.
+3. `bash tools/apk.sh` ausführen.
+4. Den ausgegebenen Link öffnen. Version, Titel und Text sind schon ausgefüllt. Die APK anhängen und auf „Publish release“ tippen.
+
+Ab dann bietet die App die neue Version an. Sie prüft vor dem Installieren, ob die Datei genau die von GitHub ist. Für den Play Store müssen Knopf und Berechtigung `REQUEST_INSTALL_PACKAGES` wieder heraus, dort ist das nicht erlaubt.
 
 ## Die alte Web-Fassung
 

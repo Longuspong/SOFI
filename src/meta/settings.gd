@@ -82,4 +82,12 @@ static func open(parent: Control) -> Modal:
 			save())
 		r.add_child(b)
 		m.body.add_child(r)
+	if Updater.it and Updater.usable():
+		m.body.add_child(UI.line())
+		var r := UI.row(10)
+		var l := UI.label("Version %s" % Updater.version(), 18, UI.INK, "bold")
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(l)
+		r.add_child(UpdateBox.button(parent, 44))
+		m.body.add_child(r)
 	return m

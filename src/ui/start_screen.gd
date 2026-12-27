@@ -32,9 +32,18 @@ func _ready() -> void:
 	_slots = UI.col(9)
 	_slots.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(_slots)
-	var foot := UI.label("Version %s" % ProjectSettings.get_setting("application/config/version", ""), 13, Color(UI.INK, 0.7), "bold")
-	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var foot := UI.row(10)
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	foot.mouse_filter = MOUSE_FILTER_IGNORE
+	var number := UI.label("Version %s" % Updater.version(), 14, UI.INK, "bold")
+	number.add_theme_constant_override("outline_size", 7)
+	number.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.85))
+	foot.add_child(number)
 	v.add_child(foot)
+	if Updater.it and Updater.usable():
+		foot.add_child(UpdateBox.button(self, 42))
+		if Updater.it.state == Updater.State.IDLE:
+			Updater.it.check(true)
 	_fill()
 
 
