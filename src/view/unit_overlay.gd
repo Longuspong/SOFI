@@ -24,8 +24,8 @@ func add_text(at: Vector3, text: String, color: Color, fsize: int, kind: String)
 	# Neue Zahlen über derselben Figur ein Stück höher beginnen lassen
 	var lift := 0.0
 	for t in _texts:
-		if t.at.distance_to(at) < 0.5 and t.t < 0.28:
-			lift += 15.0
+		if t.at.distance_to(at) < 0.9 and t.t < 0.30:
+			lift += t.size * 0.9
 	_texts.append({at = at, text = text, color = color, size = fsize, kind = kind, t = 0.0, dx = randf_range(-14, 14) if kind == "dmg" else 0.0, lift = minf(lift, 60.0)})
 
 
@@ -152,12 +152,12 @@ func _float(t: Dictionary) -> void:
 	if t.kind == "call":
 		# Name der Fähigkeit als kleines Schild
 		var w := _head.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.size).x
-		var bw := (w + 18.0) * minf(1.0, t.t * 9.0)
+		var bw := (w + 18.0) * minf(1.0, 0.25 + t.t * 12.0)
 		var r := Rect2(p.x - bw * 0.5, y - 32.0, bw, 25.0)
 		r.position.x = clampf(r.position.x, 4.0, maxf(4.0, size.x - bw - 4.0))
 		draw_rect(r, Color(0.10, 0.13, 0.22, 0.90 * alpha))
 		draw_rect(Rect2(r.position.x, r.end.y - 3.0, bw, 3.0), Color(t.color, alpha))
-		if t.t > 0.08:
+		if bw >= w + 17.0:
 			draw_string(_head, Vector2(r.position.x + 9.0, r.end.y - 8.0), t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t.size, Color(1, 1, 1, alpha))
 		return
 	y -= (34.0 if t.kind != "dmg" else 26.0) * (1.0 - pow(1.0 - k, 2.0))

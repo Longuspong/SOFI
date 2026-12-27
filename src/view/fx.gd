@@ -324,6 +324,19 @@ func lane(p: Vector3, yaw: float, length: float, width: float, col: Color, life:
 	_mark_add(p + dir * length * 0.5, yaw, Vector2(width * 0.5, length * 0.5), {kind = 3, radius = 1.0, thick = 0.07, fill = 0.26, color = col}, life, "hold")
 
 
+## Zeichen, das einem laufenden Kanal folgt: jedes Bild neu setzen, danach verschwindet es
+func hold_mark(key: String, kind: int, p: Vector3, yaw: float, half: Vector2, params: Dictionary) -> void:
+	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(half.x, 1.0, half.y)), p + Vector3(0, 0.03, 0))
+	for m in _marks:
+		if m.get("key", "") == key:
+			m.n.global_transform = xf
+			m.t = 0.12
+			return
+	params.kind = kind
+	_mark_add(p, yaw, half, params, 0.12, "live")
+	_marks.back().key = key
+
+
 func _mark_add(p: Vector3, yaw: float, half: Vector2, params: Dictionary, life: float, mode: String) -> void:
 	var mi := _new_mark()
 	for k: String in params:
@@ -380,7 +393,9 @@ func advance(dt: float) -> void:
 			continue
 		var k: float = 1.0 - m.t / m.full
 		var mat: ShaderMaterial = m.n.material_override
-		if m.mode == "wave":
+		if m.mode == "live":
+			mat.set_shader_parameter("alpha", 1.0)
+		elif m.mode == "wave":
 			mat.set_shader_parameter("grow", 1.0 - pow(1.0 - minf(1.0, k * 1.6), 3.0))
 			mat.set_shader_parameter("alpha", 1.0 - smoothstep(0.5, 1.0, k))
 		else:

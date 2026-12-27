@@ -680,14 +680,11 @@ func _on_element(e: Dictionary) -> void:
 	var col := _el_color(e.element)
 	fx.sparks(t.center(), col, 12, 4.0, 0.11)
 	fx.wave(t.ground(), 0.95, col, 0.4, 0.28)
-	var word: String = ElementData.INFO[e.element].proc
 	var o := actor(e.owner)
-	if e.eff > 0:
-		word += " · WIRKSAM"
-	elif e.eff < 0:
-		word += " · zäh"
-	if e.eff != 0 or randf() < 0.45:
-		floating.emit(t.top(), word, col.lerp(Color.WHITE, 0.25), 19 if e.eff > 0 else 16, "info")
+	if battle.ms - t.last_word_ms > 1600:
+		t.last_word_ms = battle.ms
+		var word: String = "WIRKSAM!" if e.eff > 0 else ("prallt ab" if e.eff < 0 else ElementData.INFO[e.element].proc)
+		floating.emit(t.top(), word, col.lerp(Color.WHITE, 0.25), 20 if e.eff > 0 else 16, "info")
 	if o and o.side == 0:
 		Sound.play("proc_" + String(e.element))
 
@@ -730,11 +727,8 @@ func _on_ability(e: Dictionary) -> void:
 		&"scatter_fire":
 			fx.cone(g, a.yaw, u.w_range / 1000.0, 1.6, Color(col, 0.7), 0.5)
 			Sound.play("charge")
-		&"beam":
-			fx.lane(g, atan2(u.channel_dx, -u.channel_dy), 14.0, ab.width / 1000.0 * 1.6, Color(col, 0.75), ab.duration_ms / 1000.0)
-			Sound.play("beam")
-		&"fan_beam":
-			fx.cone(g, atan2(u.channel_dx, -u.channel_dy), ab.range / 1000.0, deg_to_rad(ab.angle_deg), Color(col, 0.85), ab.duration_ms / 1000.0)
+		&"beam", &"fan_beam":
+			fx.wave(g, 0.9, col, 0.4, 0.3)
 			Sound.play("beam")
 		&"seal_shield", &"self_shield":
 			fx.wave(g, 0.8, Color("4fd0ee"), 0.4)
@@ -814,10 +808,13 @@ func _hold_channels() -> void:
 		var from := a.rig.muzzle_point()
 		var col := _tone(u)
 		if u.ability.kind == &"beam":
+			fx.hold_mark("m%d" % a.id, 3, a.ground() + d3 * 6.5, atan2(dir.x, dir.y), Vector2(u.ability.width / 2000.0 * 1.7, 6.5), {radius = 1.0, fill = 0.22, thick = 0.07, color = Color(col, 0.7)})
 			fx.hold_beam("b%d" % a.id, from, from + d3 * 13.0 + Vector3(0, -0.25, 0), col, 0.12)
 			if randf() < 0.5:
 				fx.sparks(from + d3 * randf_range(1.0, 9.0), col, 1, 2.0, 0.09)
 		elif u.ability.kind == &"fan_beam":
+			var r: float = u.ability.range / 1000.0
+			fx.hold_mark("m%d" % a.id, 2, a.ground(), atan2(dir.x, dir.y), Vector2(r, r), {radius = r, fill = 0.26, thick = 0.07, angle = deg_to_rad(u.ability.angle_deg), color = Color(col, 0.85)})
 			for i in 2:
 				var an := randf_range(-0.7, 0.7)
 				var d := d3.rotated(Vector3.UP, an)
@@ -882,6 +879,7 @@ func _on_capsule_end(e: Dictionary) -> void:
 func _say(id: int, text: String, col: Color, size: int) -> void:
 	var a := actor(id)
 	if a:
+		a.last_word_ms = battle.ms
 		floating.emit(a.top(), text, col, size, "info")
 
 

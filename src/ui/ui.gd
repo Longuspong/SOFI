@@ -254,6 +254,14 @@ static func scroll(child: Control) -> ScrollContainer:
 	return s
 
 
+## Knöpfe in einer Rolle dürfen das Wischen nicht schlucken
+static func pass_through(node: Node) -> void:
+	for c in node.get_children():
+		if c is Control and (c as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+		pass_through(c)
+
+
 static func line() -> ColorRect:
 	var c := ColorRect.new()
 	c.color = LINE

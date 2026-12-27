@@ -25,6 +25,7 @@ var capsule: Node3D
 var capsule_t := -1.0
 var shield_glow := 0.0
 var bar_hp := 1.0
+var last_word_ms := -9999
 
 
 func center() -> Vector3:

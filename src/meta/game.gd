@@ -1,0 +1,359 @@
+class_name Game
+extends RefCounted
+## Der Spielstand: deine ARCs, dein Team, dein Plan, Vorräte, Fortschritt in Welt und Story.
+## Alles liegt in einem Dictionary (s) und wird als JSON unter user:// gespeichert. Alle Zahlen PH.
+
+const VERSION := 1
+const SLOTS := 3
+const TEAM := 3
+const SQUAD := 5
+const CAPSULES_MAX := 5
+
+## Erfahrung von Stufe n auf n + 1
+const XP_NEXT: Array[int] = [0, 30, 50, 80, 120, 170, 230, 300]
+const BENCH_PM := 500
+
+## Werkstatt-Preise in Schrott
+const CHARGER_COST := 40
+const CAPSULE_COST := 5
+
+static var s: Dictionary = {}
+static var slot := 0
+## Tests und Bildskripte schreiben nichts auf die Platte
+static var write := true
+
+
+# ---------------------------------------------------------------- Speichern und Laden
+
+static func path(n: int) -> String:
+	return "user://stand_%d.json" % n
+
+
+static func fresh() -> Dictionary:
+	return {
+		version = VERSION, name = "", next_uid = 1, arcs = [], team = [], squad = [],
+		formation = "wall", tactic = "instinct", formations = ["wall", "wedge"], tactics = ["instinct"],
+		scrap = 0, cores = 0, capsules = 0, chargers = {},
+		zone = "freighter", x = 0.0, z = 0.0, home = "freighter", step = "wake", flags = {}, zones = {}, beacons = [],
+		dex = {}, rivals = {}, play_ms = 0, fights = 0, wins = 0, catches = 0,
+	}
+
+
+static func start_new(n: int) -> void:
+	slot = n
+	s = fresh()
+	save()
+
+
+static func save() -> void:
+	if not write or slot <= 0:
+		return
+	var f := FileAccess.open(path(slot), FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(s))
+		f.close()
+
+
+static func read(n: int) -> Dictionary:
+	if not FileAccess.file_exists(path(n)):
+		return {}
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path(n)))
+	return repair(data) if data is Dictionary else {}
+
+
+static func load_slot(n: int) -> bool:
+	var d := read(n)
+	if d.is_empty():
+		return false
+	slot = n
+	s = d
+	return true
+
+
+static func erase(n: int) -> void:
+	if FileAccess.file_exists(path(n)):
+		DirAccess.remove_absolute(path(n))
+
+
+## JSON kennt nur Kommazahlen: ganze Zahlen zurückholen, fehlende Felder ergänzen.
+static func repair(d: Dictionary) -> Dictionary:
+	var out: Dictionary = _ints(d)
+	var base := fresh()
+	for k: String in base:
+		if not out.has(k):
+			out[k] = base[k]
+	out.x = float(out.x)
+	out.z = float(out.z)
+	return out
+
+
+static func _ints(v: Variant) -> Variant:
+	if v is float and v == floorf(v) and absf(v) < 1e15:
+		return int(v)
+	if v is Dictionary:
+		for k: Variant in v:
+			v[k] = _ints(v[k])
+	elif v is Array:
+		for i in v.size():
+			v[i] = _ints(v[i])
+	return v
+
+
+# ---------------------------------------------------------------- Merker
+
+static func flag(id: String) -> bool:
+	return s.flags.get(id, false)
+
+
+static func set_flag(id: String) -> void:
+	s.flags[id] = true
+
+
+static func zone(id: String) -> Dictionary:
+	if not s.zones.has(id):
+		s.zones[id] = {done = [], packs = {}, seen = false}
+	return s.zones[id]
+
+
+static func done(zone_id: String, thing: String) -> bool:
+	return zone(zone_id).done.has(thing)
+
+
+static func set_done(zone_id: String, thing: String) -> void:
+	if not done(zone_id, thing):
+		zone(zone_id).done.append(thing)
+
+
+static func see(arc_id: String) -> void:
+	if not s.dex.has(arc_id):
+		s.dex[arc_id] = 0
+
+
+static func learn_formation(f: String) -> bool:
+	if s.formations.has(f):
+		return false
+	s.formations.append(f)
+	return true
+
+
+static func learn_tactic(t: String) -> bool:
+	if s.tactics.has(t):
+		return false
+	s.tactics.append(t)
+	return true
+
+
+# ---------------------------------------------------------------- ARCs
+
+static func arcs() -> Array:
+	return s.arcs
+
+
+static func arc(uid: int) -> Dictionary:
+	for a: Dictionary in s.arcs:
+		if a.uid == uid:
+			return a
+	return {}
+
+
+static func add_arc(id: String, level: int, quirk: String, from := "") -> Dictionary:
+	var a := {
+		uid = s.next_uid, arc = id, name = ArcData.arc(id).name, level = clampi(level, 1, Build.MAX_LEVEL), xp = 0,
+		quirk = quirk, nodes = [], keys = [], charger = "", from = from, fights = 0, kills = 0, mvp = 0,
+	}
+	s.next_uid += 1
+	s.arcs.append(a)
+	s.dex[id] = s.dex.get(id, 0) + 1
+	_fill(s.team, TEAM, a)
+	_fill(s.squad, SQUAD, a)
+	return a
+
+
+## Neue ARCs rücken von selbst nach, solange im Team Platz ist (je Typ nur einmal).
+static func _fill(list: Array, size: int, a: Dictionary) -> void:
+	if list.size() >= size:
+		return
+	for uid: int in list:
+		if arc(uid).arc == a.arc:
+			return
+	list.append(a.uid)
+
+
+static func team_arcs(size := TEAM) -> Array:
+	var out: Array = []
+	for uid: int in (s.team if size <= TEAM else s.squad):
+		var a := arc(uid)
+		if not a.is_empty():
+			out.append(a)
+	return out
+
+
+## Setzt den ARC auf Platz i. Steht er oder ein anderer seines Typs schon im Team, tauschen die Plätze.
+static func put(size: int, i: int, uid: int) -> void:
+	var list: Array = s.team if size <= TEAM else s.squad
+	var at := -1
+	for k in list.size():
+		if list[k] == uid or arc(list[k]).arc == arc(uid).arc:
+			at = k
+	if at >= 0 and at != i:
+		var old: int = list[i] if i < list.size() else -1
+		list[at] = old
+		if old < 0:
+			list.remove_at(at)
+			i = mini(i, list.size())
+	if i < list.size():
+		list[i] = uid
+	else:
+		list.append(uid)
+
+
+static func remove_from(size: int, i: int) -> void:
+	var list: Array = s.team if size <= TEAM else s.squad
+	if i < list.size() and list.size() > 1:
+		list.remove_at(i)
+
+
+static func compile(a: Dictionary) -> Dictionary:
+	var d := Build.compile(a.arc, a)
+	d.key = "u%d" % a.uid
+	d.nick = a.name
+	return d
+
+
+static func scrap_for(a: Dictionary) -> int:
+	return 8 + 4 * int(a.level)
+
+
+static func can_release(a: Dictionary) -> bool:
+	return s.arcs.size() > TEAM and not s.team.has(a.uid)
+
+
+## Freilassen: Der ARC lässt Schrott da, sein Charger kommt zurück ins Lager.
+static func release(uid: int) -> int:
+	var a := arc(uid)
+	if a.is_empty() or not can_release(a):
+		return 0
+	set_charger(a, "")
+	s.squad.erase(uid)
+	s.arcs.erase(a)
+	var n := scrap_for(a)
+	s.scrap += n
+	return n
+
+
+# ---------------------------------------------------------------- Stufen und Wesenszüge
+
+static func xp_need(level: int) -> int:
+	return XP_NEXT[level] if level < Build.MAX_LEVEL else 0
+
+
+## Gibt Erfahrung; Ergebnis: gewonnene Stufen
+static func give_xp(a: Dictionary, amount: int) -> int:
+	var q := QuirkData.info(a.quirk)
+	a.xp += amount * int(q.get("xp_pm", 1000)) / 1000
+	var up := 0
+	while a.level < Build.MAX_LEVEL and a.xp >= xp_need(a.level):
+		a.xp -= xp_need(a.level)
+		a.level += 1
+		up += 1
+	if a.level >= Build.MAX_LEVEL:
+		a.xp = 0
+	return up
+
+
+static func points(a: Dictionary) -> int:
+	return int(a.level) - a.nodes.size()
+
+
+## "" = geht, sonst der Grund
+static func node_block(a: Dictionary, id: String) -> String:
+	if a.nodes.has(id):
+		return "gelernt"
+	var step := SkillData.step_of(id)
+	if step > 0 and not a.nodes.has(SkillData.node_id(SkillData.branch_of(id), step - 1)):
+		return "Erst den Knoten darüber"
+	if points(a) <= 0:
+		return "Kein Punkt frei"
+	if SkillData.is_key(id):
+		for n: String in a.nodes:
+			if SkillData.is_key(n):
+				return "Nur ein Schlüsselknoten"
+		if not a.keys.has(id) and s.cores <= 0:
+			return "Braucht einen Energiekern"
+	return ""
+
+
+static func take_node(a: Dictionary, id: String) -> bool:
+	if node_block(a, id) != "":
+		return false
+	if SkillData.is_key(id) and not a.keys.has(id):
+		s.cores -= 1
+		a.keys.append(id)
+	a.nodes.append(id)
+	return true
+
+
+## Knoten und alles darunter im selben Ast vergessen (kostenlos, der Energiekern bleibt eingebaut)
+static func drop_node(a: Dictionary, id: String) -> void:
+	var b := SkillData.branch_of(id)
+	for step in range(SkillData.step_of(id), 4):
+		a.nodes.erase(SkillData.node_id(b, step))
+
+
+static func set_charger(a: Dictionary, el: String) -> bool:
+	if a.charger == el:
+		return true
+	if el != "" and s.chargers.get(el, 0) <= 0:
+		return false
+	if a.charger != "":
+		s.chargers[a.charger] = s.chargers.get(a.charger, 0) + 1
+	if el != "":
+		s.chargers[el] -= 1
+	a.charger = el
+	return true
+
+
+static func add_charger(el: String, n := 1) -> void:
+	s.chargers[el] = s.chargers.get(el, 0) + n
+
+
+## Charakter in einem Wort, abgeleitet aus dem stärksten Wesenszug: „Feuer-Kingx · Raserei“
+static func character(a: Dictionary) -> String:
+	var count := [0, 0, 0]
+	for n: String in a.nodes:
+		count[SkillData.branch_of(n)] += 1
+	var best := 0
+	for i in 3:
+		if count[i] > count[best]:
+			best = i
+	if count[best] < 2:
+		return ""
+	return SkillData.tree(a.arc)[best].name
+
+
+# ---------------------------------------------------------------- Kampf abrechnen
+
+## Teile je Kampf: Erfahrung nach Stufe und Zahl der Gegner
+static func fight_xp(foes: Array, big := false) -> int:
+	var n := 0.0
+	for f: Dictionary in foes:
+		n += (9.0 + 4.0 * f.get("level", 1)) * (0.35 if f.has("drone") else 1.0)
+	return roundi(n * (1.25 if big else 1.0))
+
+
+static func fight_scrap(foes: Array) -> int:
+	var n := 0
+	for f: Dictionary in foes:
+		n += 2 if f.has("drone") else 5 + int(f.get("level", 1))
+	return n
+
+
+## Verteilt die Erfahrung. Ergebnis je ARC: {uid, before, level, xp, up}
+static func share_xp(fighters: Array, amount: int) -> Array:
+	var out: Array = []
+	for a: Dictionary in s.arcs:
+		var part := amount if fighters.has(a.uid) else amount * BENCH_PM / 1000
+		var row := {uid = a.uid, before = a.level, xp_before = a.xp, gain = part}
+		row.up = give_xp(a, part)
+		out.append(row)
+	return out
