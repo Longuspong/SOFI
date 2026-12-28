@@ -1,7 +1,31 @@
 # Ideen-Parkplatz
 
-> Neue Ideen bis zum Vertical Slice landen hier, nicht im Game Design Doc (Entscheidung 6.12.2026, C3).
-> Nach dem Slice wird gemeinsam entschieden, was davon in die Spezifikation kommt.
+> Neue Ideen landen hier, nicht im Game Design Doc. **Prüffrage:** *Macht sie das Fangen, das Formen oder den Plan besser?*
+
+## Stand 27.12.2026: was aus diesem Parkplatz schon im Spiel ist
+
+| Idee von hier | Jetzt |
+|---|---|
+| Aufstellung wichtiger machen | im Spiel: vier Aufstellungen mit Ziel |
+| Skilltree statt Waffenvarianten, kleine Entscheidungen, Keynode mit Energiekern | im Spiel, ab Akt 1: vier Reihen, je einer von drei Knoten (statt fünf Upgrades mit Chips) |
+| Kapsel-Fang, Drohnen als Begleiter | im Spiel, höchstens zwei Drohnen je Rudel |
+| Animalischere, abstraktere Modelle | im Spiel |
+| KI „natürlich“ | im Spiel als Grundverhalten, darüber liegen die Taktiken |
+| Reparatur-Naniten, Ausdauer über 20 bis 30 Kämpfe | entfällt (design-diagnose, Punkt 8) |
+| Schiff-Aufrüstung je Akt | offen, der Kiel ist im Moment Schnellreise |
+
+## Für später vorgemerkt (Claude, 27.12.2026)
+
+- **Weitere Elemente** aus der alten Doku: **Frost** (verlangsamt), **Virus** (Gift, springt über), **Flooded** (schwächt Waffen). Passen zu Ferronova und Iskaria in Akt 3.
+- **Alphas fangen:** Ein Alpha hat zwei Eigenarten. Selten, gut sichtbar, ein Grund für Akt 4.
+- **Tiefe Wälder:** gewürfelte Zusatzgegend neben der festen Welt, für alle, die nach Akt 1 weiter ausprobieren wollen (Frage D6).
+- **Fünfte Reihe im Skilltree** in Akt 2, wenn die ersten vier Entscheidungen sitzen.
+- **Pläne speichern:** zwei bis drei eigene Kombinationen aus Team, Aufstellung und Taktik auf Knopfdruck.
+- **Spielstand sichern** als Datei, wie in der Web-Fassung.
+
+---
+
+# Ältere Einträge (Web-Fassung, bis 17.12.2026)
 
 - Aufstellung wichtiger machen über Mobilitätsfähigkeiten, Passiven und Waffenmerkmale (game-design 11, Punkt 17; nach dem Slice)
 - Twist „der Spieler ist ein Original-ARC aus der Zeit vor allen Anpassungen (Urbauplan)“; verworfen 7.12.2026, evtl. später wieder aufgreifen
@@ -50,3 +74,5 @@ Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt 
 - Mögliche Vorteile (Beispiele des Nutzers): **mehr Reparatur-Naniten**, **schneller fliegen**, **ein Rudel verscheuchen**.
 - **Energiekerne** braucht man für das **Upgrade-System** (ab Akt 2).
 - **[OFFEN]** Welche Fraktion welches Modul gibt, kostet ein Modul Energiekerne, und hängt es am Akt-Ende oder an einem Story-Knoten?
+- **Seit 0.4.0 (28.12.2026)** gibt es in Akt 1 vier **Schiffsteile**, die auch die Stufengrenze heben (`game-design.md` 5.5). Das letzte, das *Solaris-Herz*, passt zu dieser Idee: Es kommt am Ende des Akts von der Fraktion, bei der man war.
+- **Vorschlag Claude für Akt 2 [ENTWURF]:** Factory 10 gibt die nächsten Teile her, die Grenze steigt von 20 auf etwa 32. **Der Skilltree muss dann mitwachsen,** sonst reichen die Punkte irgendwann für alles, und das willst du nicht (27.12.2026). Am einfachsten: jeder Weg bekommt nach der goldenen Fähigkeit noch eine Strecke, die man nur mit Teilen aus Factory 10 öffnet.

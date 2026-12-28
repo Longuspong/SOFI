@@ -1,0 +1,16 @@
+{
+  "name": "xARC",
+  "short_name": "xARC",
+  "description": "ARCs fangen, formen und mit dem besseren Plan gewinnen",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#a9dcf2",
+  "theme_color": "#a9dcf2",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

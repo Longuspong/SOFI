@@ -1,45 +1,96 @@
 # Hinweise für Claude
 
-- Projekt: taktischer 3D-Squad-Autobattler (ARCs), Web/PWA first, Hochformat, später Android via Capacitor.
-- Kommunikation und Dokumentation auf **Deutsch**.
-- Verbindliche Grundlage: `docs/game-design.md`, `docs/tech-and-style.md`, `docs/glossar.md`.
-  - Nur **[FEST]**-Punkte ohne Rückfrage umsetzen. **[ENTWURF]** und **[OFFEN]** vor der Umsetzung mit dem Nutzer klären.
-  - Neue Entscheidungen sofort in die Docs übernehmen; Begriffe nur so verwenden, wie im Glossar definiert.
-- Stack: TypeScript, Vite, Three.js, UI in HTML/CSS. Kein Backend.
-- Architektur: Simulation (deterministisch, headless, Seed-RNG, fester Zeitschritt) strikt getrennt von Darstellung und UI. Inhalte datengetrieben.
-- Alle 3D-Assets werden parametrisch im Code erzeugt (Low-Poly, Flat Shading, Toon + Umrisse, keine Texturen).
-- Kein Power-Creep: Änderungen an Spieldaten müssen die automatische Dominanz-/Ausreißerprüfung bestehen (sobald vorhanden). **Power-Creep** heißt für den Nutzer: eine frühe Einheit wird später durch eine bessere ersetzt. Investition/Grind in einen ARC ist erlaubt (13.12.2026).
-- **Grundgedanken, keine Gesetze (13.12.2026):** Leitwerte und [FEST]-Punkte in den Docs sind Richtung aus dem Brainstorming des Nutzers. Ideen des Nutzers nicht mit „verstößt gegen Regel X“ blockieren; höchstens kurz auf Widersprüche hinweisen. Eigene Leitplanken nie als Regeln des Nutzers ausgeben.
-- Bestehende Spiele nicht nachbauen (Namen, Figuren, Grafik, Welt sind eigen).
-- Story und Progression: `docs/story.md` (jeder Akt schaltet genau eine Mechanik frei).
-- **Konzeptionsphase:** Nur dann produktiv umsetzen oder einen Prototyp bauen, wenn der Nutzer es ausdrücklich ansagt. Sonst Konzepte in die Docs übernehmen, Konflikte benennen und Rückfragen stellen. Immer nur an einem Modul (z. B. Kampf oder Areal) gleichzeitig arbeiten, um Scope Creep zu vermeiden.
-- **Ziel Akt 1 [FEST, 13.12.2026, ersetzt den Feature-Freeze vom 6.12.2026]:** Akt 1 (Tutorial bis Ende Solaria, Nothing Phone 2a mit ≥ 30 fps) soll **komplett und erfüllend** sein. Alles, was Akt 1 braucht, wird gebaut, auch neue Module (z. B. Kern-Herausforderungen: Leitungs-Rätsel, Wellenkampf, Schiffskampf). Was erst Akt 2 und später betrifft, kommt nicht jetzt. Ideen dafür in `docs/ideen.md`. Entscheidungen mit Begründung in `docs/entscheidungen.md`.
-- **Docs sind die Richtung, kein Gesetz (Nutzer, 13.12.2026):** Ändert der Nutzer etwas, auch einen [FEST]-Punkt, wird es übernommen; der bisherige Stand wird höchstens kurz genannt („bisher war es so“), nicht verteidigt.
-- **Balancing:** Keine Balancing-Werte (Schaden, Leben, Fähigkeiten) eigenständig ändern; das macht der Nutzer selbst beim Durchgang aller ARCs (7.12.2026).
-- **Reihenfolge (Stand 9.12.2026):** 1. jeden ARC einzeln auf seine **Identität** durchgehen, 2. danach füllt der Nutzer die Excel-Werte (`docs/balancing/arc-werte-2026-12-07.xlsx`, nur seine Änderungen übernehmen), 3. erst dann **Upgrade-System** (game-design 3.2, story.md K11 – sind Ascension und Upgrade-System dasselbe?). Danach Umsetzung im Code, Fähigkeits-Animationen.
-- **Nächste Sitzung (Stand 10.12.2026): alle ARCs sind durchgegangen** (Akt 1: 14 ARCs, je 7 Factory 10 und Solaris). **Battleframes verworfen** (game-design 4.1: Werte je ARC, Material/Farbe je Fraktion, Anpassung über Upgrade-System). **Fang liefert Baupläne**, jeden ARC nur einmal, Recyceln → Ressourcen (3.2, 11.12.2026). Freischaltung: Akt 1 Fangen (inkl. Bauen), Akt 2 Waffen-Upgrades (an der Waffe), Akt 3 **Charger** = Elementar-Anpassung (am ARC, Ferronova) und **Ascension** (Iskaria, Inhalt OFFEN). Vorerst keine Upgrades direkt am ARC. Danach Excel-Werte durch den Nutzer, dann Upgrade-System. Verwundbar stapelt jetzt (+10 %/Stapel, max. 5). **Grundwerte je ARC** stehen (11.12.2026). **Neu: Typ Suppressor** (Nachwirkung) mit **Saboto** (F10) und **Distolio** (Solaris): Nachwirkung: nur von Suppressoren angelegte Debuffs springen, diese alle. **Saboto und Distolio fertig** (11.12.2026; Distolio: Distelknospe, Mehltau = Buffs entfernen). Damit sind alle 14 ARCs konzeptionell durch; R8 (Kill-Beteiligung) und S9 (Festhalten, Puls-Effekte) geklärt; keine ☐-Rückfragen mehr offen. Nächster Schritt: Excel-Werte durch den Nutzer, dann Upgrade-System.
-  - Aufbau jedes ARCs: Typ-Passive + **ARC-Passive** + Signaturwaffe und Waffenvariante mit je eigener aktiver Fähigkeit (game-design 5.2).
-  - Fertig durchgegangen: alle **Frontliner** (Molok, Kingx, Tendril, Baobab) und alle **DPS** (Kaliber, Hysterio, Zenith, Flare). Ergebnisse in den Werteblättern und `docs/entscheidungen.md` (8./9.12.2026).
-  - Supports: zwei Typen. **Sustainer** (Chlora, Trombus) mit Typ-Passive **Feldversorgung** ist fertig (game-design 6). **Enhancer** (Rotor, Bloom) mit Typ-Passive **Teamgeist** (Buffs an andere zu 50 % auch an sich selbst, stapelt) ist fertig (game-design 6).
-  - **Trombus fertig bis auf Namen (10.12.2026):** Energiewaffe (Schadensart entscheidet in Feldversorgung: kinetisch → Leben, Energie → Schild), ARC-Passive Schild nach Bedarf (< 50 % Integrität stärker), Waffen Photonenpistole (Abdichten, Einzelziel) und Phasenschweißer (Funkenschirm: Flächen-Schild + Lauftempo). **Chlora (10.12.2026):** ARC-Passive Dreiblatt (jede dritte Fähigkeit doppelt), Timepuls 5 s, zwei kinetische Blütenwaffen (Reichweite 2): Samenschleuder (Aussaat, Regeneration in der Fläche) ↔ Kapselwerfer (Aufplatzen, Burst-Heilung). Fertig.
-  - **13.12.2026:** Mutterschiffe (Kiel, Kulisse, Harpunier) und **runde Insel-Areale** im Spiel (`src/meta/island.ts`, Spielstand v4); Details `docs/entscheidungen.md` (13.12.2026). Danach: Insel in voller Detailstufe (Kacheln), **Begegnungstabellen** (`src/data/encounters.ts`), **Akt-Karte Solaria** im Spiel (`src/meta/act.ts`, Story-Stand fest „Außenposten“) und Exploration **Absturzstelle** (F10-ARCs).
-  - **Code auf neuem Stand (12.12.2026):** alle 14 ARCs mit Typ-Passive, ARC-Passive und zwei Waffen, alle neuen Mechaniken, Bauplan/Bauen/Recyceln/Variante freischalten, Spielstand v3. Offene Zahlen sind Platzhalter (PH); Auslegungen bei der Umsetzung und Balance-Befunde in `docs/entscheidungen.md` (12.12.2026). Saboto/Distolio haben seit 14.12.2026 eigene Modelle. Für den Excel-Durchgang: `docs/balancing/arc-werte-2026-12-12.xlsx` (neu aus `npm run werte`, Struktur je ARC und Waffe). **Alles muss unmissverständlich dokumentiert sein.**
-- **Stand 13.12.2026:** Fokus zurück auf Kampfgefühl und Tutorial (eher 3 gegen 3, weniger ARCs). KI-Prototyp „natürlich“ im Simulator (eine KI für alle). Konzept Drohnen + Kapsel-Fang + Skilltree statt Waffenvarianten aufgenommen; **Drohnen und Kapsel-Fang schon in Akt 1** (Fangen lernt man am Außenposten, im Tutorial wird nur übernommen; Nutzer, 13.12.2026), Skilltree ab Akt 2. Akt 2 bleibt Factory 10 (`docs/ideen.md`, `docs/entscheidungen.md`).
-- **Rudelkampf neu im Spiel (13.12.2026):** Rudel = 1 ARC + Drohnen (35 % des begleitenden ARCs), Arena 16, freies Setzen (endgültig, 3 eigene ARCs), Rudel-Aufstellungen verteilt/Ecke/rundherum, Verschleiß = −x % Integrität und Schaden, Reparatur-Naniten nach jedem Kampf mit Anzeige. Drohnen-Modelle sind Platzhalter (Nutzer: Claude Design). Details `docs/entscheidungen.md`.
-- **Kapsel-Fang im Spiel (13./14.12.2026):** Rebond-Impuls einmal je Kampf, nur bei wildem ARC unter 30 %; Kapsel ruckelt dreimal (Chance aus fehlendem Leben + Kampfstatus, am Knopf angezeigt), aufgeplatzt → ARC kämpft weiter; Abklingzeit 7 Kämpfe nur nach gelungenem Fang (Schiffskampf doppelt, dort kein Fang). Nächste Akt-1-Module: ~~Wellenrudel~~ → Energiekern/Caches → Trait-Stufen + fraktionsfreie ARCs → Schiffskampf → Leitungs-Rätsel → Tutorial.
-- **Wellenrudel im Spiel (14.12.2026):** Kern der Absturzstelle (`ArealDef.coreChallenge: 'waves'`, `src/meta/wave-fight.ts`): drei Wellen von verschiedenen Seiten, Arena aus dem Gelände ohne Zaun, Pause zwischen den Wellen (Simulation steht, auch Timepuls), Welle 3 = weniger verschlissener ARC, kein Fang, Naniten erst danach. **Kernschmelze nur noch im Schiffskampf** (14.12.2026); Rudel-/Wellenkämpfe enden festgefahren nach 240 s (PH) mit Rückzug des Rudels. Nächstes Modul: Energiekern/Caches.
-- **Energiekern im Spiel (14.12.2026):** Ressource (`resources.cores`), schwebt über dem Kernstück, nach der Kern-Herausforderung per Traktorstrahl (`src/meta/energy-core.ts`). Exploration: jeder Durchgang ein Kern; Story-Areal (`ArealDef.kind: 'story'`, noch keins im Code): nur der erste, danach großer Cache (Herausforderung kommt wieder). Erster Kern = Areal befreit + nächstes Areal. **Hangar fest 5**; Schiff-Aufrüstung je Akt mit Fraktionsmodul ab Akt 2 (`docs/ideen.md`). Spielstand v6.
-- **Trait-Stufen + fraktionsfreie ARCs im Spiel (14.12.2026):** `src/sim/traits.ts` (Solaris Unite, Serienfertigung, Adapter; `BattleSetup.traits`, Simulator ohne), Exemplare `arcId@fraktion` (`src/meta/exemplar.ts`), F10-ARCs in Solaris-Optik in den Solaris-Arealen (`ArealDef.foreign`), Optik `src/render/arc-variant.ts`. Zahlen PH.
-- **Schiffskampf geklärt (14.12.2026, game-design 7.2):** Kern Sonnenfeld (Harpunier) + Patrouillen (Schrottkutter) in der Tiefe, Abfrage Kampf/Abdrehen (10 % Naniten, PH), 5 gegen 5 abwechselnd sichtbar setzen, Gegner gemischt F10 + Solaris mit Traits, keine gegnerische Operator-Fähigkeit, Kernschmelze an. Beim freien Setzen reservieren Gegner nur noch ihren Kollisionsplatz (im Spiel).
-- **Schiffskampf im Spiel (14.12.2026):** `src/meta/ship-fight.ts`, Knoten `TerrainNode.ship`, `ArealDef.coreChallenge: 'ship'` (Sonnenfeld), `patrols` (Wurzelhain, Sonnenfeld), abwechselndes Setzen über `BattleRequest.enemyTurn`. Zahlen PH, Auslegungen in `docs/entscheidungen.md`.
-- **Kampfoptik neu (14.12.2026, im Spiel):** schlanke Kampfstufe (Kleinteile < 0,09 Feld weg, keine Umrisse je Teil, ein Umriss nur um die Silhouette, `src/render/silhouette.ts`), ARCs im Kampf ×0,66; Drohnen mit eigenen Modellen (Sägekrabbler, Rotorschütze, Rammbock, Schweißhelfer / Dornkäfer, Samenkapsel, Borkenpanzer, Pollenknolle). Erkennungsteile je ARC in der Kampfstufe (`def.slim`, keine Leuchtfarben); Saboto und Distolio mit eigenen Modellen. Details `docs/entscheidungen.md`. **Weniger humanoid (14.12.2026):** Hysterio = Schneidskorpion, Saboto = Einrad-Saboteur, Waffe im Körper; Kaliber bleibt humanoid. Regel: ARCs dürfen tierhaft/abstrakt sein, nicht jeder braucht eine sichtbare Waffe. **15.12.2026:** Chlora = „Fächerkopf“, Zenith = „Laufgeschütz“ (Topf auf vier Beinen, Sonnenscheibe als Waffe) nach Konzeptbildern des Nutzers, Distolio = „Distelkugel“, Rotor = „Kreisel“, Trombus = „Schildwagen“ (Runde 9), alle im Spiel.
-- **➡ Leitungs-Rätsel geklärt (15.12.2026, game-design 3.1):** Sechseck = Kern-Herausforderung (Exploration, vereinzelt Story), Quadrat = zwischendurch (verschlüsselter Cache, Türöffner); prozedural je Durchgang; Drehen + fehlende Stücke; **Zeitbegrenzung statt Zugzahl** (Nutzer 15.12.2026, großzügig, Ausprobieren frei); Kern-Scheitern kostet Naniten und gibt sofort ein neues Rätsel, Quadrat-Scheitern = für den Durchgang zu; Medium je Fraktion mit Twist (F10 Zahnrad-Ketten, Solaris Samen wachsen nach); reines Rätsel; 2D-Overlay. Prototyp: `docs/prototypen/leitungsraetsel.html`.
-- **Leitungs-Rätsel im Spiel (15.12.2026):** `src/meta/conduit.ts` (Erzeugung, Regeln, Tests in `tests/conduit.test.ts`), Overlay `src/ui/conduit-screen.ts`; Kern der Lichtung = Konsole (`coreChallenge: 'conduit'`), verschlüsselte Caches (`locked`) in allen Arealen. Zahlen PH, Auslegungen in `docs/entscheidungen.md`. **Nächster Schritt:** Tutorial.
-- **Tutorial-Ablauf geklärt (15.12.2026, story.md Akt 1, Schritt 1):** Frachter = lineares Story-Areal (einmalig, danach Absturzstelle), Nickname → Schiffs-Check → Wahl **DPS → Frontliner → Support** (Nutzer 15.12.2026, bisher Frontliner → Support → DPS; je zwei Kapseln an einer Station, Übernehmen) mit Drohnenkämpfen 1 → 2 → 3 (Security-Drohnen der gewählten Rolle, Werte eines gedachten F10-Durchschnitts-ARCs), dann Bodenkämpfe, Endgegner Saboto + Drohnen, missverstandener Befehl „Cut its power supply“ → Absturz. Naniten unbegrenzt. Skript-Gerüst: `docs/tutorial-frachter.md` (Abschnitte A0–A5, Durchsagen, offene Fragen F1–F10). F1–F10 angenommen (15.12.2026). **Tutorial Schritt 1 im Spiel:** Frachter als Deck-Karte (`src/meta/freighter.ts`, `src/render/deck3d.ts`, `FREIGHTER` in `STORY_AREALS`, Zugang über den Story-Knoten der Akt-Karte), Stationen und Sperren noch Platzhalter. **Schritt 2 im Spiel (15.12.2026):** Übernehmen an der Kapsel-Station, Tutorial-Team in `ArealProgress.picks` (nicht im Aufgebot), Sperren brauchen 1 → 2 → 3 ARCs. **Schranken (15.12.2026):** vor jeder Security-Sperre, öffnen sich erst nach der Kapselwahl. **Playtest 15.12.2026:** Sichtweite wilder Rudel +50 % (11,25), Warnzeichen kleiner. **Schritt 3 im Spiel (15.12.2026):** Security-Drohnen (`src/meta/freighter-fight.ts`, F10-Durchschnitts-ARC × 50 % PH, mit der neuen Reihenfolge alle Kombinationen ohne Patt, `docs/entscheidungen.md`), Kämpfe an den Sperren 1–3 mit dem Tutorial-Team, Arena mit Frachtkisten. **Schritt 4 im Spiel (15.12.2026):** Durchsagen in der Funkbox (`src/ui/comm.ts`, Skript `src/data/freighter-script.ts`). **Schritt 5 im Spiel (15.12.2026):** Kurzschluss, Nickname (`GameState.nickname`), Schiffs-Check, Abdocken. **Schritt 6 im Spiel (15.12.2026):** Frachtraum-Kämpfe und Saboto (`tutorialFight`), Schiff-Menü im Frachter = Tutorial-Team. **Schritt 7 im Spiel (15.12.2026):** neues Spiel beginnt im Frachter (leerer Hangar, `GameState.story`), Kernleitung kappen, Absturz, Team in den Hangar (`src/meta/tutorial.ts`), Frachter einmalig; danach Story-Stand Außenposten (PH, bis Absturzstelle/Außenposten Missionen sind). Optionen: neues Spiel mit/ohne Tutorial. **Tutorial Frachter fertig.**
-- **Startbildschirm (15.12.2026, im Spiel):** drei Spielstände (`src/ui/start-screen.ts`, `src/ui/store.ts`): 1 frisch (Test, zurücksetzbar), 2 eigener (bisheriger Speicherschlüssel), 3 Außenposten mit allen 14 ARCs (Test, `src/meta/mock-saves.ts`); Karte zeigt Monarc-Name, Squad-Porträts, Spielzeit (`GameState.playMs`), Story-Knoten.
-- **ARC-Profilbilder (15.12.2026, im Spiel):** Gesicht aus dem Hangar-Modell (LOD0) mit Bildausschnitt je ARC (`src/render/arc-portrait-framing.ts`, `FRAMING`), auf Startbildschirm, in ARC-Karten, Details und Naniten-Anzeige; Prüfseite `/portraets.html`; PNGs in `docs/profilbilder/` (`npm run profilbilder`). Details `docs/entscheidungen.md`.
-- **Regel (Nutzer, 16.12.2026): Jedes ARC-Modell braucht Detailversion (LOD0), Kampfversion (LOD1) und Profilbild** (FRAMING-Eintrag + PNG in `docs/profilbilder/`); Test in `tests/arc-models.test.ts`, tech-and-style 7.
-- **Animationen der Fähigkeiten (16.12.2026, im Spiel):** Modell kennt Art, Werte und Betroffene der Fähigkeit (`ArcRig.ability(kind, info)`), gemeinsame Lesbarkeits-Ebene `src/render/arcs/ability-fx.js` (Ansage mit Namen, echte Radien, Treffer, Provokation), Rotor-Angriff als Kreisel-Vorstoß, Kingx-Schlagfolge mit Ausholen. Prüfseite `/animationen.html`. Details `docs/entscheidungen.md`.
-- **Funkbox-Porträts (17.12.2026, Nutzer):** KI-Bilder des Nutzers statt 3D-Büsten, im Spiel bewegt sich **nur der Mund** (ausgeschnittene Kinnplatte + Sprechlicht), keine Gefühle. Darstellung A Ebenen oder B Hologramm **[OFFEN]**. Regeln und Prompt-Vorlage: `docs/portraet-prompts.md`; Prototyp `docs/prototypen/funkbox-portraet/`; noch nicht im Spiel.
-- **Pause vor der Fähigkeit (17.12.2026, im Spiel):** Puls voll → laufender Angriff/Schritt endet → 0,4 s Stillstand (`ABILITY_PAUSE_MS`, PH) → Fähigkeit, nur wenn sie wirken kann (`canCastAbility`). game-design 5.3, `docs/entscheidungen.md`.
-- **Arena 13 + Kamera (17.12.2026, im Spiel):** alle Rudelkämpfe (auch Wellen, Schiff, Frachter) in Arena 13; Kamera fester Abstand wie in der Aufstellung, kein Zoom, im Kampf nur seitlicher Schwenk. `docs/entscheidungen.md`.
+## Das Projekt
+
+- **xARC**: Autobattler verschmilzt mit Monster-Fänger. „Du läufst als Monarc durch Solaria, fängst wilde ARCs, formst jeden zu einem eigenen Charakter und gewinnst mit dem besseren Plan.“
+- **Godot 4.8, GDScript mit Typen**, Hochformat, Android zuerst, Web als Vorschau (Nutzer, 27.12.2026). Kein Backend, keine Plugins.
+- Kommunikation und Dokumentation auf **Deutsch**, einfach und genau. Der Nutzer liest am Handy.
+
+## Wie wir zusammenarbeiten (Regeln des Nutzers)
+
+- **Docs sind die Richtung, kein Gesetz (13.12.2026):** Ändert der Nutzer etwas, auch einen [FEST]-Punkt, wird es übernommen. Der bisherige Stand wird höchstens kurz genannt, nicht verteidigt. Ideen des Nutzers nicht mit „verstößt gegen Regel X“ blockieren.
+- **Eigene Vorschläge nie als Regeln des Nutzers ausgeben.** Sie heißen [ENTWURF, Vorschlag Claude]. Nur **[FEST]** ohne Rückfrage umsetzen, **[ENTWURF]** und **[OFFEN]** vorher klären.
+- **Konzeptionsphase:** Produktiv umsetzen oder Prototypen bauen nur, wenn der Nutzer es ausdrücklich ansagt. Sonst Konzept in die Docs, Konflikte benennen, nachfragen. Immer nur an einem Modul gleichzeitig arbeiten.
+- **Keine Balancing-Werte der ARCs** (Schaden, Leben, Fähigkeiten) eigenständig ändern, das macht der Nutzer (7.12.2026). Neue eigene Zahlen als **PH** (Platzhalter) kennzeichnen.
+- **Kein Power-Creep:** Eine frühe Einheit wird nie durch eine bessere ersetzt. Investition in einen ARC ist erlaubt (13.12.2026).
+- **Bestehende Spiele nicht nachbauen.** Namen, Figuren, Grafik und Welt sind eigen.
+- **Ziel Akt 1 (13.12.2026):** komplett und erfüllend, mindestens 30 Bilder je Sekunde auf dem Nothing Phone 2a. Was erst spätere Akte betrifft, kommt nach `docs/ideen.md`.
+- Neue Entscheidungen sofort in die Docs und mit Begründung nach `docs/entscheidungen.md`. Begriffe nur so verwenden, wie sie im Glossar stehen. **Alles muss unmissverständlich dokumentiert sein.**
+
+## Prüffrage für jede Idee
+
+*Macht sie das Fangen, das Formen oder den Plan besser?* Sonst Ideen-Parkplatz. [ENTWURF, Vorschlag Claude]
+
+## Stand 28.12.2026 (Version 0.4.1)
+
+- **Umbau fertig, Akt 1 in Godot durchspielbar** (Frachter bis Kristallhöhle, 43 Kämpfe, alle 14 ARCs fangbar).
+- **Der Vibe gefällt dem Nutzer „sehr, sehr gut“** (nach dem Spielen von 0.2.1). Das ist die Richtung, daran nicht drehen.
+- **Danach vom Nutzer entschieden (27.12.2026):**
+  - Der Skilltree ist eine Entscheidung. Nie so bauen, dass man alles freischalten kann.
+  - Keine Waffenvarianten, auch nicht als Knoten.
+  - ARCs gehen rückwärts, statt sich umzudrehen.
+  - ARCs wechselt man direkt auf dem Feld der Aufstellung.
+  - Im Kampf muss man sehen, wer was macht. Es muss klar sein, was ein Charger macht.
+  - Knopf „Aktualisieren“ in der App, über GitHub-Veröffentlichungen.
+- **Vom Nutzer entschieden am 28.12.2026:**
+  - Schläge und Schüsse sieht man an **Animation und Geschoss**, nicht an Anzeigen auf dem Boden.
+  - Kingx: rechts, links, beide Arme (einfacher Schaden), dann Drehangriff.
+  - Niemand steht am Kampfanfang herum.
+  - Aufsteigen geht zu schnell und ist zu wenig: **kleine Werte-Knoten** zwischen die großen, **Stufengrenze je Abschnitt** wie bei den Arenen in Pokémon, wahrscheinlich über **Schiffs-Upgrades**. Fortschritt etwas langsamer. Grind ist in Ordnung, sinnloser, endloser Grind nicht.
+  - **Lager** für gefangene ARCs (wie Bills PC) statt alle in einer Übersicht. **Reiter** übersichtlicher.
+- **Ebenfalls am 28.12.2026 vom Nutzer entschieden (0.4.1):**
+  - **Fünf ARCs im Trupp**, alle anderen im Lager. **Gefangene kommen immer ins Lager.** Das Lager erreicht man **nur am Kiel, an jedem Stützpunkt**.
+  - **Kaliber etwas schwächer und zerbrechlicher, alle anderen wirksamer in ihrer Aufgabe** (Schaden, Front, Hilfe). Das war der Auftrag für genau diesen einen Durchgang, die Regel „Werte ändert der Nutzer“ gilt weiter.
+  - **Jeder Schlag muss im Puls gutgeschrieben werden** (Fehlermeldung nach einem Kampf gegen Tendril und Distolio).
+- **So ist das umgesetzt [ENTWURF, Vorschlag Claude]** (`docs/game-design.md` 3.4 und 5.3 bis 5.8):
+  - 20 Stufen, je Aufstieg ein Punkt, 36 Knoten: ein Weg hat vier **Etappen** aus zwei kleinen und einem großen Knoten.
+  - Vier **Schiffsteile** von Rusk, Nadir, Thessa und Rahrion heben die Grenze: 8 → 12 → 15 → 18 → 20.
+  - **Stützpunkt = eingeschaltetes Funkfeuer.** Der Kiel landet daneben (`ZoneData.DOCKS`), auch schon vor dem Triebwerksventil. `Workshop.at_ship` öffnet das Lager.
+  - **Puls:** Ein Treffer füllt immer ein ganzes Feld. „Blockiert“ hält nur die Fähigkeit zurück, geladen wird weiter (`PlanData.RULES.strikes_count`, Linie lila).
+  - Werkstatt: unten *Trupp · Lager · Schiff*. Ein ARC in „Formen“ hat *Skilltree · Charger · Werte*.
+- **[OFFEN]** Verträgt jeder ARC nur zwei der vier Charger? Vorschlag in `docs/game-design.md` 12 (D8), noch keine Antwort des Nutzers. Nicht einbauen, bevor er Ja sagt.
+- **[OFFEN]** Laufen die eigenen ARCs zwischen zwei Wellen auf ihre Plätze zurück? Vorschlag Claude (D11), noch keine Antwort. Nicht einbauen, bevor er Ja sagt.
+- **Wie das umgesetzt ist, sind Vorschläge von Claude** (Ansagen, Abstand, Pause zwischen Fähigkeiten, Zurücksetzen für 15 Schrott, alle Zahlen): `docs/entscheidungen.md`, die letzten Abschnitte.
+- **Das übrige Spieldesign ist ein Vorschlag:** `docs/design-diagnose.md` (Fehler und warum), `docs/game-design.md` (wie es jetzt ist). **Offene Fragen D1–D11** in der Diagnose.
+- **Nächste Schritte:** 1. Rückmeldung des Nutzers zu 0.4.1 (Puls, Lager am Kiel, neue Werte, Tempo), 2. Bildrate in der Welt auf dem echten Handy (im Kampf gemessen: 59, tiefster Wert 30), 3. Feinschliff der Werte durch den Nutzer (alt und neu: `docs/messungen.md`), 4. Musik mit BeepBox, 5. Porträts der übrigen Figuren, 6. Akt 2 (dann muss der Skilltree mit den Stufen mitwachsen, `docs/ideen.md`).
+- **Noch offen aus der Zeit davor:** Funkbox-Darstellung A · Ebenen oder B · Hologramm (im Spiel vorläufig A).
+- **Excel-Durchgang des Nutzers:** Kommt eine ausgefüllte Tabelle (`docs/balancing/arc-werte-2026-12-12.xlsx`), nur seine Änderungen nach `src/data/arc_data.gd` übernehmen, danach `tools/handbook.gd` laufen lassen.
+- Die alte Web-Fassung steht in Git (`b594fae`), ihre Docs in `docs/archiv/`.
+
+## Arbeiten im Code
+
+- **Simulation strikt getrennt von Darstellung.** `src/sim/` rechnet in ganzen Zahlen, 50-ms-Schritten und mit eigenem Zufall (`Rng`). Nichts aus `src/view/` oder `src/ui/` darf dort hinein.
+- **Inhalte sind Daten** (`src/data/`, `src/world/zone_data.gd`, `src/meta/story.gd`). Texte zu Skilltree-Knoten entstehen aus der Wirkung und nennen den Wert vorher und nachher (`src/data/skill_text.gd`), ohne Fachwörter.
+- **Nach jeder Änderung** `tools/check.sh` (mit `--import`, wenn eine Datei mit `class_name` dazukam), vor dem Hochladen `bash tests/run.sh`.
+- `tests/golden/*.json` sind die Ergebnisse der Web-Fassung. `test_parity` vergleicht damit. Diese Dateien nie anpassen und nie mit grep durchsuchen (riesig). Abweichungen vom alten Verhalten laufen über `PlanData.RULES`. **Ändert sich ein Wert in `arc_data.gd`, kommt der alte in die Liste `WEB` in `tests/test_parity.gd`.**
+- **Nach Änderungen an Werten oder Regeln:** `bash tools/fights.sh 10` und `docs/messungen.md` nachziehen; `tools/handbook.gd` erzeugt `docs/arcs.md` neu. Ob ein ARC seine Aufgabe erfüllt (Schaden, Einstecken, Heilen, Schild), zeigt `LEVEL=8 bash tools/balance.sh roles 300 3`, danach dasselbe mit `170 5`. 10 Kämpfe sind nur ein grober Blick (bis zu 25 Punkte daneben): Vor einer Änderung an einem Gegner mit 60 nachmessen, `bash tools/fights.sh 60 sun/thessa`.
+- **Skilltree:** Die drei großen Knoten einer Etappe sollen ungefähr gleich viel bringen (Konzept des Nutzers, 13.12.2026). Messen: `ROW=0 bash tools/balance.sh nodes 280` oder einzelne mit `NODES=molok.0,flare.3.1`, kleine Knoten mit `bash tools/balance.sh small 90`.
+- **Tempo:** Nach Änderungen an Erfahrung, Gegnerstufen oder Schiffsteilen `tools/levels.gd` laufen lassen. Vor jedem Rivalen soll man höchstens an der Grenze stehen, nie lange davor.
+- **Kampfbild:** Fähigkeiten werden angesagt, bevor sie wirken, laufen nacheinander und tragen die Farbe des Teams. Neue Effekte halten sich daran (`docs/game-design.md` 3.4).
+- **Nach Änderungen an Welt oder Story:** `tools/bot.gd` einmal durchspielen lassen. Er meldet auch, was da ist, aber nicht zu sehen („UNSICHTBAR“).
+- **Rechnen reicht als Prüfung nicht:** `tests/test_view.gd` spielt jeden Kampf mit dem echten Kampfbildschirm, auch den zweiten Versuch. Neue Kampfregeln, die man sehen muss, gehören dort mit hinein.
+- **Texte dürfen nie einen Bildschirm breiter ziehen:** `tests/test_layout.gd` öffnet jede Seite mit den längsten Texten. Neue Bildschirme dort eintragen. Lange Zeilen mit `UI.fitted` oder Umbruch.
+- **Neue Effekte** in `Fx.warm()` aufnehmen, sonst ruckelt das Bild beim ersten Mal.
+- Ein fehlerhaftes Skript lässt Werkzeuge hängen: Aufrufe mit `&&` an `tools/check.sh` hängen und mit `timeout` begrenzen.
+- GDScript: `:=` mit einem Variant rechts schlägt fehl, dann den Typ ausschreiben.
+
+## Modelle und Bilder
+
+- Alle Modelle entstehen als Code (`src/model/`), Low-Poly, keine Texturen. **Jedes ARC-Modell braucht Nahversion, Kampfversion und Porträt** (Nutzer, 16.12.2026). Porträts neu erzeugen: `tools/portraits.gd`.
+- **Groß = detailliert, klein = eindeutig** (Nutzer, 27.12.2026): `Kit.NEAR` zeigt alles, `Kit.FIGHT` nur Form und übertriebenes Erkennungsteil. Kein Umriss je Teil, nur um die ganze Figur.
+- ARCs dürfen tierhaft oder abstrakt sein, nicht jeder braucht eine sichtbare Waffe. Kaliber bleibt humanoid (14.12.2026).
+- Farben: Blau = eigenes Team, Orange = Gegner. Gefülltes Sechseck = Charger, rundes dunkles Zeichen = Schwächung, grüner Pfeil = gerade gestärkt.
+- Standbilder: `tools/screen_shot.gd`, `tools/gallery.gd`, `tools/land_shot.gd`, `tools/battle_shot.gd`, `tools/strike_shot.gd` (ein Schlag oder Schuss als Filmstreifen). Aufruf im Kopf jeder Datei.
+- Kampfkamera: fester Abstand, kein Zoom (17.12.2026).
+- **Funkbox-Porträts** sind KI-Bilder des Nutzers, nur der Mund bewegt sich (17.12.2026): `docs/portraet-prompts.md`.
+
+## Ton
+
+- Geräusche rechnet `tools/ton.py`. **Musik wird in einer eigenen Sitzung mit BeepBox komponiert** (Entscheidung des Nutzers), Dateien nach `assets/audio/music/` (`title`, `world`, `battle`, `boss`, jeweils `.ogg`).
+
+## Ausliefern
+
+- Vercel baut bei jedem Push mit `tools/build_web.sh`. Der Nutzer spielt die Vorschau auf dem Handy.
+- **Neue Versionen veröffentlicht GitHub von selbst** (`.github/workflows/app.yml`, seit 28.12.2026): Neue Versionsnummer hochgeladen → Tests → App → Knopf „Aktualisieren“ auf dem Handy des Nutzers. **Darum die Versionsnummer erst erhöhen, wenn alles fertig und geprüft ist.** Der Schlüssel liegt dafür bei GitHub als Secret `XARC_KEYSTORE`, das hat der Nutzer angelegt. Danach nachsehen, ob die Version angekommen ist: `gh api repos/longuspong/sofi/releases/latest`. Selbst anlegen kann eine Sitzung keine Veröffentlichung (403), nur lesen.
+- APK in der Sitzung bauen: `bash tools/apk.sh` (`README.md`). Schlüssel und Passwörter nie ins Repository, es ist öffentlich, und nie in eine Variable bei GitHub, die ist nicht geheim. **Den Schlüssel hat der Nutzer.** Fehlt er in der Sitzung, danach fragen und keinen neuen erzeugen: Mit einem anderen Schlüssel lehnt Android das Update ab, und der Spielstand geht verloren.
+- Neue Version: Abschnitt in `docs/neuigkeiten.md` schreiben (höchstens acht Punkte), zuletzt `config/version` und `version/code` erhöhen und hochladen.

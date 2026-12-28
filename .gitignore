@@ -1,5 +1,11 @@
-node_modules/
-dist/
+# Godot
+.godot/
+*.translation
+/android/
+/build/
+export_credentials.cfg
+# Sonstiges
 *.log
 .DS_Store
-test-results/
+/test-results/
+/node_modules/

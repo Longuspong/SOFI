@@ -1,5 +1,7 @@
 # ARC-Profilbilder (neu ab 15.12.2026)
 
+> **Stand 27.12.2026 (Godot):** Diese Bilder zeigen die Modelle der **Web-Fassung**. Die aktuellen Porträts aller ARCs, Drohnen und Personen liegen in `assets/portraits/`, erzeugt mit `tools/portraits.gd`. Die Regel „jedes Modell hat Nahversion, Kampfversion und Porträt“ gilt weiter (`tests/test_assets.gd`).
+
 Die **neuen Profilbilder** der ARCs: das Gesicht aus dem großen **Hangar-Modell (LOD0)**, nicht aus der Kampfansicht. ARCs ohne Kopf zeigen das Teil, an dem man sie erkennt. Im Spiel erscheinen sie auf dem Startbildschirm (Squad je Spielstand), in den ARC-Karten (Squad, Sammlung, Baupläne, nicht gefundene ARCs als Silhouette), groß in den Details und in der Naniten-Anzeige.
 
 Die Bilder hier sind **erzeugt**, nicht gezeichnet: `npm run profilbilder` rendert sie mit derselben Funktion wie das Spiel (`src/render/arc-portrait.ts`); der Bildausschnitt je ARC steht in `src/render/arc-portrait-framing.ts` (`FRAMING`). Im Spiel werden sie zur Laufzeit gerendert; diese PNGs dienen zum Ansehen im Repo und als Nachweis. Nach Änderungen an einem Modell oder Bildausschnitt neu erzeugen und mit einchecken. Prüfseite im Browser: `/portraets.html`.

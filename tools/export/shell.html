@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#a9dcf2">
+<title>xARC</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-32.png" sizes="32x32">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#a9dcf2;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#canvas{display:block;position:absolute;inset:0;outline:none}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(#a9dcf2,#c9ecd0 70%,#a9d77e);font:700 17px system-ui,sans-serif;color:#1d2947;text-align:center;transition:opacity .35s}
+#load img{width:132px;height:132px;border-radius:26px;border:4px solid #1d2947;box-shadow:0 7px 0 #1d2947}
+#bar{width:min(66vw,280px);height:16px;border:3px solid #1d2947;border-radius:5px;background:#fff;overflow:hidden}
+#fill{height:100%;width:0;background:#ffc93c}
+#note{max-width:310px;min-height:3em;padding:0 20px;font-weight:500;line-height:1.4}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">Dieser Browser kann keine Spiele anzeigen.</canvas>
+<div id="load">
+<img src="icon-192.png" alt="xARC">
+<div id="bar"><div id="fill"></div></div>
+<div id="note">Lädt …</div>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+const config = $GODOT_CONFIG;
+const note = document.getElementById('note');
+const fill = document.getElementById('fill');
+const load = document.getElementById('load');
+const fail = (text) => { note.textContent = text; load.style.opacity = 1; load.style.display = 'flex'; };
+// Der alte Web-Stand hatte einen Service Worker: abmelden, sonst zeigt der Browser weiter das alte Spiel
+if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then((l) => l.forEach((r) => r.unregister())).catch(() => {});
+const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+if (missing.length) {
+  fail('Dieser Browser ist zu alt für xARC. Probier es mit einem aktuellen Chrome, Firefox oder Safari.');
+} else {
+  new Engine(config).startGame({
+    onProgress(now, all) {
+      if (all > 0) {
+        fill.style.width = Math.min(100, now / all * 100) + '%';
+        note.textContent = now < all ? 'Lädt … ' + Math.round(now / 1048576) + ' von ' + Math.round(all / 1048576) + ' MB' : 'Startet …';
+      }
+    },
+  }).then(() => {
+    load.style.opacity = 0;
+    setTimeout(() => { load.style.display = 'none'; }, 350);
+  }, (e) => fail('Start fehlgeschlagen: ' + (e && e.message ? e.message : e)));
+}
+</script>
+</body>
+</html>

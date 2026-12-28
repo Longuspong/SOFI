@@ -879,3 +879,241 @@ Rückfrage: gemeint ist die **laufende** Angriffs- bzw. Bewegungsanimation (nich
 |---|---|
 | **Arena 13** (Sechseck) für alle Rudelkämpfe, bisher 16 (Grund damals: Hysterio-Strahl Länge 16) | `PACK_ARENA_SIZE` = 13 000 (`src/meta/pack-fight.ts`); damit auch Schiffskampf und Frachter-Tutorial. Wellenkampf: Kreis 13 (`WAVE_ARENA_SIZE`, Auslegung Claude: „alle Rudelkämpfe“). Folge: Das Wrack der Absturzstelle liegt nicht mehr in der Wellen-Arena, sie hat dort keine Gelände-Hindernisse mehr |
 | **Kamera bleibt im Abstand der Aufstellung**, kein Zoom, nur leichter Schwenk nach links/rechts | `follow` in `src/render/arena-view.ts`: Abstand und Höhe aus dem frontalen Aufstellungsbereich (auch beim freien Setzen), im Kampf seitlicher Schwenk auf die Mitte der lebenden Einheiten, höchstens bis 0,4 Felder über den Arenarand (`CAM_PAN_EDGE`, PH); während der Aufstellung kein Schwenk |
+
+## 27.12.2026 – Umbau auf Godot, Optik, neues Spieldesign
+
+**Auftrag des Nutzers (27.12.2026), drei Teile:** 1. komplett auf Godot umbauen, 2. die Optik glattziehen, 3. die Fehler im Spieldesign korrigieren und erklären.
+
+### Vom Nutzer entschieden
+
+| Punkt | Entscheidung | Bisher |
+|---|---|---|
+| Technik | **Godot**, vollständig. „Die Web-Variante reicht einfach nicht für ein richtiges Spiel aus.“ | TypeScript, Three.js, PWA |
+| Grundgefühl | **Autobattler verschmilzt mit Monster-Fänger**: wilde ARCs fangen, Teams bauen, ARCs stark individualisieren | zu nah an Botworld Adventure (Einschätzung des Nutzers) |
+| Charger | verändert die **Elementbelastung** | geplant ab Akt 3 |
+| Skilltree | verändert den **Charakter** (Beispiel: Feuer-Kingx mit Schaden ↔ Kingx mit Sustain und Schwächen, Chaos-Charger) | geplant ab Akt 2 |
+| Kampfgrößen | wilde ARCs: **3 eigene**, andere Protagonisten: **5 gegen 5** | 3 gegen Rudel, 5 gegen 5 im Schiffskampf |
+| Plan | **Aufstellungen mit einem Ziel** und **verschiedene Taktiken** | freies Setzen |
+| Spielwert | Taktiken ausprobieren, Welt und Geschichte entdecken, ARCs verbessern | – |
+| Optik | Was **groß** gezeigt wird, ist **detailliert**. Was **klein** gezeigt wird, bleibt **eindeutig erkennbar**. Gilt für ARCs, Schiffe, Fähigkeiten, Umgebung | ein Modell, für klein nur ausgedünnt |
+
+### Vorschläge von Claude, so umgesetzt [ENTWURF]
+
+Begründung je Punkt: `design-diagnose.md`. Alle neuen Zahlen sind PH.
+
+| Punkt | Umsetzung | Ersetzt |
+|---|---|---|
+| Drei Säulen **Fangen · Formen · Planen**, alle ab Akt 1; spätere Akte vertiefen sie | game-design 1, 10 | „jeder Akt schaltet genau eine Mechanik frei“ |
+| Vier Aufstellungen im Kreis: **Wall → Keil → Zange → Fächer → Wall** | `src/data/plan_data.gd` | freies Setzen, runde Arena |
+| Fünf Taktiken: **Instinkt, Fokus, Jagd, Leibwache, Salve**; im Kampf wechselbar | `plan_data.gd`, `battle.gd` | Zielregel je Typ (ist jetzt *Instinkt*) |
+| **Material zählt:** Holz brennt, Stahl leitet; Erde und Chaos wirken überall gleich | `src/data/element_data.gd` | Material nur Optik |
+| **Chaos** ist ein eigenes Element: reihum verwundbar, zersetzt, Reparatur gesperrt, Fähigkeit blockiert | `element_data.gd` | – (Idee „Chaos-Charger“: Nutzer) |
+| **Skilltree:** drei Wesenszüge mit je vier Knoten, der vierte ist ein Schlüsselknoten (ein Energiekern, nur einer aktiv), sonst kostenlos umlernbar. *Überholt am selben Abend: siehe nächster Abschnitt* | `src/data/skill_data.gd` | Upgrades 1–5 mit Chips |
+| Fang ist **sofort dein ARC**, mit Namen und **Eigenart**; mehrere vom selben Typ erlaubt; mehrere Kapseln je Kampf, solange welche da sind | `src/data/quirk_data.gd`, `src/meta/game.gd` | Bauplan, jeder ARC einmal, sieben Kämpfe Pause |
+| **Stufen 1–8** aus Erfahrung, +3 % je Stufe | `src/sim/build.gd` | – |
+| **Volle Reparatur** nach jedem Kampf, bei Niederlage kein Verlust, „Noch mal“ mit Tipp | `battle_screen.gd` | Verschleiß, Naniten |
+| **Feste, begehbare Welt** mit acht Gegenden; der Monarc läuft, drei ARCs folgen; der Kiel ist Schnellreise | `src/world/` | gewürfelte Inseln, Flug mit dem Schiff |
+| **Rivalen** Rusk, Nadir, Thessa (Namen PH) bringen einem ihre Taktik bei | `src/world/zone_data.gd`, `src/meta/story.gd` | Schiffskämpfe |
+| Höchstens zwei Drohnen je Rudel, später reine ARC-Rudel | `zone_data.gd` | 1 ARC + 2 bis 5 Drohnen |
+| Kleineres rechteckiges Feld, 25 % mehr Schaden für alle, **Überhitzung** ab 40 s | `PlanData.RULES` | Arena 13 rund, Kernschmelze |
+| Jeder ARC zählt genau für **eine** Fraktion | `src/sim/traits.gd` | fraktionsfreie Exemplare, Adapter ½ |
+| Funkbox: der Monarc in Darstellung **A · Ebenen**, vorläufig; die anderen mit Bild ihres Modells | `src/ui/comm_portrait.gd` | A oder B bleibt **[OFFEN]** (Nutzer) |
+| Texte zum Testen auf Deutsch, Ziel bleibt Englisch [FEST] | `src/meta/story.gd` | – |
+
+### Unverändert übernommen
+
+Alle 14 ARCs mit **Grundwerten, Passiven, Waffen und Fähigkeiten** des Nutzers, die Kampfregeln (Schritt für Schritt gegen die alte Simulation geprüft), Fraktionen und Materialien, die Regeln der Leitungs-Rätsel, Figuren und Geschichte, Teamfarben, Designsystem, Porträt-Regeln, „Musik entsteht in einer eigenen Sitzung mit BeepBox“.
+
+### Was mit dem alten Stand passiert ist
+
+- **Web-Code entfernt**, vollständig in Git: letzter Stand ist Commit `b594fae`. Zurückholen: `git checkout b594fae -- src index.html package.json …`
+- **Docs der Web-Fassung** (game-design, tech-and-style, glossar, messungen, story) liegen in `docs/archiv/`, inhaltlich unverändert.
+- **Alte Spielstände** passen nicht zur neuen Fassung.
+
+### Beobachtungen zu den Werten des Nutzers (nicht geändert)
+
+In sonst gleichen Teams gewinnt **Kaliber** 81 %, **Flare** 23 %, **Tendril** 38 %, Rotor 43 %, Zenith 45 %, alle anderen 48 bis 54 % (`messungen.md`).
+
+### Offene Fragen an den Nutzer
+
+D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingriffe im Kampf · Chaos-Schwächen · Kosten des Schlüsselknotens · gewürfelte Areale · Namen der Rivalen.
+
+## 27.12.2026 – Rückmeldung nach dem ersten Spielen (Version 0.2.1 → 0.3.0)
+
+> Nutzer: „In den Aufstellungen direkt auf dem Feld sollte man auch wechseln können. Im Kampf ist schlecht lesbar, wer was macht. ARCs gehen nicht rückwärts, sondern drehen immer um. Dass man jeden Knoten im Skilltree freischalten kann, ist zu beliebig. Waffenvarianten hatten wir verworfen. Es ist unklar, was Charger machen. **Der Vibe vom Game gefällt mir aber sehr, sehr gut.**“ Dazu: „In der App sollte man auch einen Aktualisieren-Button haben. Über Git Releases vielleicht.“
+
+### Vom Nutzer entschieden
+
+| Punkt | Entscheidung |
+|---|---|
+| Vibe | gefällt „sehr, sehr gut“. Bleibt die Richtung |
+| Aufstellung | Wechseln direkt **auf dem Feld** |
+| Rückzug | ARCs **gehen rückwärts**, statt sich umzudrehen |
+| Skilltree | **Nicht alles freischaltbar**, es muss eine Entscheidung sein |
+| Waffen | **Keine Waffenvarianten**, auch nicht als Knoten (bestätigt 13.12.2026) |
+| Kampf | Es muss lesbar sein, **wer was macht** |
+| Charger | Es muss klar sein, **was sie machen** |
+| App | Knopf **„Aktualisieren“**, über GitHub-Veröffentlichungen |
+
+### So umgesetzt [ENTWURF, Vorschlag Claude; alle Zahlen PH]
+
+| Punkt | Umsetzung | Warum |
+|---|---|---|
+| **Skilltree** | Vier Reihen (Stufe 2, 3, 4, 5), aus jeder genau **einer von drei** Knoten. Schlüsselknoten: ein Energiekern und zwei Knoten desselben Wesenszugs. Umlernen 15 Schrott. Stufe 6 bis 8 nur noch Werte | Charakter entsteht durch Verzicht. Entspricht dem Konzept des Nutzers vom 13.12. („kleine Entscheidungen“) |
+| **13 neue Schlüsselknoten** statt der verworfenen Waffen | `src/data/skill_data.gd` | Waffe und Fähigkeit bleiben fest, der Knoten verändert, wie man sie nutzt |
+| **Alle 168 Knoten nachgemessen und angeglichen** | `tools/balance.sh nodes`, `messungen.md` | Eine Wahl zwischen einem guten und zwei schlechten Knoten ist keine. Entspricht dem Konzept vom 13.12. („ungefähr gleich viel wert“) |
+| **Knotentexte nennen den Wert vorher und nachher** statt Fachwörter | `src/data/skill_text.gd` | „+30 % Anteil der Typ-Passive“ versteht niemand |
+| Geschenke aus Knoten gelten für **alle Verbündeten**, nicht nur „in der Nähe“ | `battle.gd` | Die Reichweite war im Kampf nicht zu sehen |
+| **Ansage** jeder Fähigkeit mit Gesicht und Namen, Kachel leuchtet mit | `unit_overlay.gd`, `battle_screen.gd` | Der Blick wird geführt, bevor etwas passiert |
+| **0,7 s Pause** zwischen zwei Fähigkeiten eines Teams, 0,35 s zwischen den Teams. Ausnahme: Taktik *Salve* | `PlanData.RULES.cast_gap_ms` | Vorher lief ein Drittel übereinander |
+| **Mehr Abstand** zwischen den Figuren, dafür schmaleres Feld | `space_pm`, `ARENA_3`, `ARENA_5` | Vorher standen 5 gegen 5 ständig zwei Paare ineinander. Schmaler, damit alles größer im Bild ist |
+| Umriss, Bodenkreis, Schüsse, Flächen in **Teamfarbe** | `battle_view.gd` | Bei zwei gleichen ARCs erkannte man die Seite nicht. Weiter nur ein Umriss um die ganze Figur |
+| Zahlen nur bei Fähigkeiten und Volltreffern | `battle_view.gd` | weniger Rauschen |
+| **Grüner Pfeil** an der Lebensleiste, solange eine Fähigkeit den ARC stärkt. Legende aller Zeichen in der Hilfe | `unit_overlay.gd`, `help.gd` | Wen ein Unterstützer gerade stärkt, war gar nicht zu sehen, und die Zeichen waren nirgends erklärt |
+| **Erde-Charger:** volle Ladung = Beben, wie bei allen anderen. Bisher brauchte es drei | `PlanData.RULES.quake_stacks` | löste praktisch nie aus |
+| Erde und Chaos neu abgestimmt | `battle.gd` | alle vier Charger bringen jetzt gleich viel (`messungen.md`) |
+| **Vorführung** in der Werkstatt mit echten Regeln, Trefferzahl je Material | `test_bench.gd`, `charger_demo.gd` | Zeigen statt beschreiben |
+| Name nach dem Element: Feuer-, Erde-, Blitz-, Chaos-Charger | `element_data.gd` | „Glut“ und „Beben“ waren ein Wort zu viel |
+| **Aktualisieren:** App fragt GitHub nach der neuesten Veröffentlichung, lädt die APK, prüft sie, öffnet den Android-Installer | `src/main/updater.gd`, `README.md` | Spielstände bleiben, solange der Schlüssel derselbe ist |
+
+**Nicht geändert:** Grundwerte, Waffen, Fähigkeiten und Passiven der ARCs.
+
+## 28.12.2026 – Neue Versionen veröffentlicht GitHub von selbst
+
+> Frage Claude: „Soll ich das Veröffentlichen automatisch einrichten?“ Nutzer: „Den Keystore einfach als Var anlegen? Wie soll der Name der Var sein?“
+
+| Punkt | Umsetzung | Warum |
+|---|---|---|
+| **Automatisch** [Vorschlag Claude, vom Nutzer aufgegriffen] | `.github/workflows/app.yml`: neue Versionsnummer → alle Tests → App bauen → veröffentlichen | Der Nutzer tippt nur noch in der App auf „Aktualisieren“, statt jede Version von Hand anzuhängen |
+| Schlüssel als **Secret** `XARC_KEYSTORE`, nicht als Variable | `tools/apk.sh` liest Name, Passwort und Datei aus einem einzigen Text | Variablen stehen im Klartext in öffentlichen Protokollen. Ein Text statt drei, weil der Nutzer ihn am Handy einträgt |
+| Veröffentlicht wird nur, was alle Tests besteht und die **bisherige Unterschrift** trägt | `tests/run.sh`, Prüfung in `tools/apk.sh` | Es landet ohne weiteren Zwischenschritt auf dem Handy |
+| Versionsnummer **zuletzt** erhöhen | Regel in `CLAUDE.md` und `README.md` | Sie löst die Veröffentlichung aus |
+
+**Geprüft am 28.12.2026** mit einem Probelauf auf GitHub (Wegwerf-Schlüssel, nichts veröffentlicht): alle Tests und der Bau der App in knapp einer Minute. Das Secret hat der Nutzer am selben Tag angelegt, 0.3.0 ist die erste Version auf diesem Weg.
+
+## 28.12.2026 – Rückmeldung zu 0.3.0 (Version 0.3.1)
+
+> Nutzer: „Ich bräuchte irgendwo eine Gamedesign-Doku. Deine neuen Entscheidungen gefallen mir teilweise echt gut, aber für mich ist noch nicht ersichtlich, warum Kaliber mit jedem Schuss den Charger auslöst. Außerdem finde ich, dass wenn jeder ARC auf jeden Charger Zugriff hat, macht es das nicht ein kleines bisschen beliebig?“
+> „Kingx und Rotor haben erst mal am Anfang rumgestanden. Die Sichtbarkeit der Schüsse und der Schläge sollen bitte nicht von zusätzlichen Anzeigen auf dem Boden kommen, sondern bei den Schüssen durch eine klare Animation plus sichtbares Projektil/Strahl/was auch immer und bei Nahkämpfern durch die Schlag-Animation. Bei Kingx wäre das: rechts Schlag, links Schlag, Schlag mit beiden Armen (normaler einfacher Schlag, KEIN doppelter Schaden), und dann ist der Attack-Puls aufgeladen und ein Drehangriff kommt.“
+> „Verschobene Ansicht bei Wechsel auf Jagd.“
+
+### Vom Nutzer entschieden
+
+| Punkt | Entscheidung |
+|---|---|
+| Schläge und Schüsse | sichtbar durch **Animation und Geschoss**, nicht durch Anzeigen auf dem Boden |
+| Kingx | rechts, links, beide Arme (einfacher Schaden), dann Drehangriff |
+| Kampfstart | niemand soll herumstehen |
+| Charger | es muss ersichtlich sein, warum er auslöst |
+| Doku | eine Game-Design-Doku zum Lesen |
+
+### So umgesetzt [ENTWURF, Vorschlag Claude; alle Zahlen PH]
+
+| Punkt | Umsetzung | Warum |
+|---|---|---|
+| **Schlag als Bewegung** | Ausholen, durchziehen, kurz stehen bleiben, zurück. Die Waffe kommt genau beim Treffer an und zieht eine Spur (`rig_state.gd`, `fx.gd`) | Vorher sprang die Haltung in einem einzigen Bild vom Ausholen in den Treffer. Es gab also gar keinen Schlag zu sehen |
+| **Schuss als Geschoss** | Rückstoß, Mündungsfeuer, Geschoss oder Strahl in Teamfarbe, Einschlag. Volltreffer golden | Man folgt dem Schuss vom Lauf bis zum Ziel |
+| **Bodenzeichen weg** | Ringe, Kegel und Bahnen sind entfernt. Es bleibt der Teamkreis und Chloras Beet | Wunsch des Nutzers |
+| **Puls unter der Lebensleiste** statt am Boden, bei Schlagzählern in Feldern | `unit_overlay.gd` | Bei Kingx sieht man so: noch zwei Schläge bis zum Drehangriff |
+| **Alle rücken vor** | Wall geht als Linie vor, die Mitte der Zange und die Vorhut des Fächers gehen langsam | Der Wall wartete vorher bis zu zehn Sekunden auf den Gegner |
+| **Um Mitstreiter herum** | Wer im Weg steht, wird auf einer Seite umgangen | Kingx drückte gegen den Rücken eines Verbündeten und kam nicht vorwärts |
+| **Ein Treffer lädt höchstens 42 von 100**, Ladung bleibt den ganzen Kampf | `ElementData.HIT_CHARGE_MAX`, `PlanData.RULES.charge_hold_ms` | Kaliber lud 80 bis 108 je Schuss. Und bei nur 3 s Haltezeit verloren langsame Schützen ihre Ladung sofort wieder |
+| Werkstatt sagt, warum es bei diesem ARC schnell oder langsam geht | `ElementData.pace` | „Kaliber greift selten an, dafür lädt jeder Treffer viel.“ |
+| **Lange Ansagen brechen um** | `UI.fitted`, `tests/test_layout.gd` | Der lange Text der Taktik „Jagd“ zog den ganzen Bildschirm breiter |
+| **Effekte vorbereiten** | `Fx.warm()` zeichnet jeden Effekt beim Planen einmal unsichtbar | Der erste Einsatz hielt das Bild kurz an |
+
+**[OFFEN] Charger je ARC:** Vorschlag Claude an den Nutzer: Jeder ARC verträgt nur **zwei der vier** Charger, passend zu seinem Wesen. Noch keine Antwort, darum nicht eingebaut. Tabelle: `game-design.md` 12.
+
+**Nicht geändert:** Grundwerte, Waffen, Fähigkeiten und Passiven der ARCs.
+
+## 28.12.2026 – Langsamer aufsteigen, Schiffsausbau, Lager, Reiter (Version 0.4.0)
+
+> Nutzer: „Das Aufleveln fühlt sich auch noch, geht zu schnell sozusagen. Und es ist auch zu wenig. Ich glaube, wir bräuchten diese Knotenpunkte, die jetzt da sind, die könnte man durchaus mit kleineren Stat-Nodes noch ergänzen. Und da würde ich sagen, müssen wir wahrscheinlich irgendwie auch so eine Art Erweiterung wie in Pokémon durch die Arenas einführen, so dass nach der ersten Arena kann man ja, glaube ich, bis Level 12, 13 oder so Pokémon trainieren. Und sowas in die Richtung, wahrscheinlich irgendwie mit Schiffs-Upgrades, müssten wir dann auch irgendwie mit einbauen. Ansonsten werden die verschiedenen Akte sehr beliebig. Und (…) die Tabs müssen noch irgendwie intuitiver werden oder irgendwie übersichtlicher. Ich glaube auch, dass es nicht zielführend ist, dass die gefangenen ARCs alle in einer Übersicht drinstecken. (…) dass man dort diesen Bills PC hat, wo man sozusagen welche einlagern kann. Ich glaube, sowas würde diesem Spiel auch ganz gut tun (…). Und die Progression wahrscheinlich ein bisschen verlangsamen. Wie gesagt, Grind ist generell jetzt nichts Schlimmes, nur sinnloser, endloser Grind ist definitiv schwierig. Ansonsten gefällt mir, wie gesagt, die Richtung ganz gut.“
+> Zum alten Skilltree (Bild der Werkstatt): „Das hier macht auch kein so riiiichtigen Sinn für mich.“
+
+### Vom Nutzer entschieden
+
+| Punkt | Entscheidung |
+|---|---|
+| Aufsteigen | langsamer, und jede Stufe soll mehr bringen |
+| Skilltree | **kleine Werte-Knoten** zwischen den bisherigen |
+| Stufengrenze | steigt je Abschnitt des Spiels, wie durch die Arenen in Pokémon, wahrscheinlich über **Ausbauten am Schiff** |
+| Lager | gefangene ARCs nicht alle in einer Übersicht, sondern einlagern können |
+| Reiter | verständlicher und übersichtlicher |
+| Grind | in Ordnung, aber nie sinnlos und endlos |
+
+### So umgesetzt [ENTWURF, Vorschlag Claude; alle Zahlen PH]
+
+| Punkt | Umsetzung | Warum |
+|---|---|---|
+| **Stufen 1 bis 20** in Akt 1 statt 1 bis 8 | Je Stufe +1,2 % statt +3 %, also am Ende gleich viel | Mehr Schritte, jeder kleiner. Die Gesamtstärke bleibt, wie sie war |
+| **Tempo** | Ein Aufstieg etwa alle zwei bis drei Kämpfe, wenn man jedes Rudel einmal besiegt. Rivalen geben keinen Zuschlag mehr. Das Ende der Stufen kommt erst mit dem Alpha-Rudel statt nach zwei Dritteln von Akt 1 | „geht zu schnell“. Gemessen mit `tools/levels.gd` |
+| **Ein Punkt je Stufe** | Jeder Knoten kostet genau einen Punkt | Jeder Aufstieg gibt etwas zum Aussuchen. Vorher war auf Stufe 5 Schluss |
+| **„Zwei kleine, dann ein großer“** | Jeder Wesenszug ist ein Weg aus vier Etappen: zwei kleine Werte-Knoten, dann ein großer. Der letzte große ist die goldene Fähigkeit | Eine einzige Regel. Man sieht von Anfang an, wohin der Weg führt, und es gibt keine Sackgasse mehr. Die alte Bedingung („zwei Knoten derselben Spalte“) war nicht zu verstehen |
+| **Nie alles** | 36 Knoten, auf Stufe 20 hat man 19 Punkte: ein ganzer Weg (12) und ein gutes Stück eines zweiten | Entscheidung des Nutzers vom 27.12.2026 |
+| **Zurücksetzen** für 15 Schrott, alles auf einmal | ersetzt das Umlernen einzelner Knoten. Eingebaute Energiekerne bleiben | In einem Baum hängt jeder Knoten an einem anderen |
+| **Der Kiel begrenzt die Stufe** | Grenze 8 am Anfang. Jeder Rivale bringt ein Teil, das man einbaut: Rusk 12, Nadir 15, Thessa 18, Rahrion am Ende von Akt 1 20. Jedes Teil kann noch etwas anderes | Rivalen sind unsere „Arenen“. Der Einbau kostet nichts, damit niemand dafür Schrott sammeln muss |
+| **An der Grenze** sammelt ein ARC noch Erfahrung für genau eine Stufe | `Game.give_xp` | Kein Kampf ist umsonst, aber mehr Kämpfe bringen auch nichts: kein endloser Grind |
+| **Trupp (8) und Lager** | Im Trupp ist, wer mitläuft: 3 für wilde Kämpfe, 5 für Rivalen, der Rest zum Wechseln. Alle anderen warten im Lager und lernen dort nichts | Acht passen am Handy in eine Reihe, ohne zu wischen. Das Lager ist überall erreichbar: Zurücklaufen wäre sinnloser Weg |
+| **Zwei Ebenen statt fünf Reiter** | Unten: *Trupp · Lager · Schiff*. Tippt man einen ARC an, öffnet sich seine Seite mit *Skilltree · Charger · Werte* | Vorher standen Seiten für das ganze Team und Seiten für einen einzelnen ARC gleichberechtigt nebeneinander. Man wusste nie, für wen eine Seite gilt |
+| Reiter „Bauen“ aufgelöst | Charger baut man auf der Charger-Seite, Kapseln auf der Seite *Schiff* | Man baut dort, wo man es braucht |
+| **Gegner** | haben die neuen Stufen (1 bis 18) und selbst kleine Knoten. Die Rivalen haben weniger Punkte, als du haben kannst | So bleibt jeder Kampf etwa so schwer wie in 0.3.1 (`messungen.md`) |
+| Alte Spielstände | Stufen werden umgerechnet (5 → 12, 8 → 20, höchstens bis zur Grenze), Knoten übernommen, einmal kostenlos zurücksetzen | Niemand fängt von vorn an |
+
+**Nicht geändert:** Grundwerte, Waffen, Fähigkeiten und Passiven der ARCs. Die großen und die goldenen Knoten sind die alten.
+
+### Aufgefallen beim Messen (nichts davon ist geändert)
+
+- **Wer nur der Geschichte folgt, fängt im Alten Labor ARCs, die zwei bis vier Stufen über dem eigenen Team stehen.** Sie rücken dann leicht an die Stelle der ersten Begleiter. **[OFFEN]** Vorschlag Claude: erst beim Spielen anschauen. Falls es stört, könnte ein Fang höchstens so hoch sein wie dein bester ARC.
+- **Für spätere Akte** muss der Skilltree mit den Stufen wachsen, sonst kann man irgendwann doch alles lernen (`ideen.md`).
+
+---
+
+## 28.12.2026 – Trupp mit fünf, Lager am Kiel, Balancing, Puls (Version 0.4.1)
+
+> Nutzer: „mach mal nur 5 arcs im trupp und die anderen im Lager. gefangene kommen ins lager und dieses ist an jedem stützpunkt über den kiel zu erreichen.“
+> „Balancing bitte so: Kaliber etwas weniger schaden und etwas fragieler, die anderen je nach aufgabe EFFEKTIVER machen, also beim hysterio (DD) eher etwas merh schaden oder besseres positioning und beim Molok mehr Tanking epp“
+> „mach mal bitte einen bugfix bei den arcs, die puls anzeigen und der puls generell von Kinx ist total buggy, er schlägt zu aber bekommt keinen attackpuls gutgeschrieben, oder lag das an was anderem? habe gegen tendril distolio gekämpft“
+
+### Vom Nutzer entschieden
+
+| Punkt | Entscheidung |
+|---|---|
+| Trupp | **fünf** ARCs statt acht |
+| Gefangene | kommen **ins Lager** |
+| Lager | nur **am Kiel**, und zwar an **jedem Stützpunkt** (vorher überall erreichbar, das war ein Vorschlag von Claude) |
+| Kaliber | etwas weniger Schaden, etwas zerbrechlicher |
+| Alle anderen | wirksamer in dem, was ihre Aufgabe ist |
+| Puls | Ein Schlag muss gutgeschrieben werden |
+
+### So umgesetzt [ENTWURF, Vorschlag Claude; alle Zahlen PH]
+
+| Punkt | Umsetzung | Warum |
+|---|---|---|
+| **Stützpunkt = Funkfeuer** | Der Kiel landet neben jedem Funkfeuer, das man einschaltet, schon vor dem Triebwerksventil. Reisen kann man mit ihm erst danach | Sonst gäbe es bis Nadir nur den Außenposten als Stützpunkt |
+| **Gefangene immer ins Lager** | auch wenn im Trupp Platz ist | So steht es in der Vorgabe, und es gilt immer dieselbe Regel |
+| **Lagerseite** | oben der Trupp, darunter das Lager. Bei vollem Trupp tippt man an, wer geht | Tauschen ohne Umweg über ein Fenster |
+| **Alte Spielstände** | Wer im Team steht, bleibt im Trupp, der Rest geht ins Lager. Beim ersten Start sagt das Spiel es einmal | Niemand geht verloren |
+| **Werte** | Tabelle in `messungen.md`. Kaliber gewinnt jetzt 57 statt 79 %, Flare 46 statt 24 %. Alle ARCs liegen zwischen 44 und 60 % (vorher 24 bis 79) | Gemessen in gleichen Teams, 3 gegen 3 und 5 gegen 5 |
+| **Hysterio stellt sich auf** | Er geht dorthin, wo sein Strahl durch mehr Gegner geht, hält dabei Abstand | „besseres positioning“ |
+| **Molok lenkt auf sich** | Nach dem Stanzschlag greifen alle in seiner Nähe 3 s lang ihn an | „mehr Tanking“. Mehr Integrität allein half nicht: Er stand schon 95 % der Kämpfe, aber die Gegner liefen an ihm vorbei |
+| **Tendril greift nach hinten** | Er zieht zuerst Schützen und Unterstützer heran, nicht Nahkämpfer | So steht es seit jeher in seiner Beschreibung. Das allein brachte ihn von 42 auf 53 % |
+| **Bloom unverändert** | | Er verstärkt andere. Werden sie besser, wird er es mit |
+| **Nadir** hat weniger Punkte | 5 statt 9 je ARC | Vier seiner fünf ARCs sind stärker geworden, der Kampf wäre sonst kaum zu schaffen gewesen. So ist er etwa so schwer wie in 0.4.0 |
+
+### Der Puls-Fehler
+
+**Was los war:** Nachgestellt mit den Werten von 0.4.0. Gegen Tendril und Distolio ging etwa ein Drittel von Kingx' Schlägen ohne Gutschrift durch, gegen Nadirs Team fast die Hälfte. Vier Ursachen:
+
+1. *Festhalten* (Tendril) und *Fähigkeit blockiert* (Chaos-Charger) ließen den Puls stehen, während der ARC weiter zuschlug.
+2. Tendril zog fast immer Kingx heran, weil er Nahkämpfer vorzog. Kingx war darum bis zu 43 % der Zeit gesperrt.
+3. Wurde ein ARC mitten im Ausholen provoziert, fiel der Schlag weg. Ebenso, wenn das Ziel gerade fiel oder weggezogen wurde.
+4. Sabotos *Kurzschluss* schrieb nur einen Teil eines Schlags gut.
+
+**Jetzt gilt [ENTWURF, Vorschlag Claude]:**
+
+- **Ein Treffer füllt immer genau ein Feld.** Ein Test prüft das mit sieben ARCs gegen Nadirs Team (`test_every_strike_counts`).
+- **Blockiert heißt: laden ja, einsetzen nein.** Die Fähigkeit kommt, sobald die Sperre vorbei ist. Auch eine schon angesagte Fähigkeit wird jetzt wirklich aufgehalten.
+- **Provozieren bricht keinen Schlag mehr ab.** Trifft ein Schlag niemanden mehr, holt der ARC sofort neu aus.
+- **Kurzschluss:** Wer Schläge zählt, greift 15 % langsamer an, statt Bruchteile zu bekommen. Wer über Zeit lädt, lädt wie bisher 30 % langsamer.
+- **Anzeige:** Jedes neue Feld blitzt weiß auf. Ist die Fähigkeit blockiert, ist die Linie lila, und „Fähigkeit blockiert“ steht über dem ARC. Rechts und links wechseln sich immer ab, der letzte Schlag vor der Fähigkeit kommt mit beiden Armen.
