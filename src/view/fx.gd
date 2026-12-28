@@ -1,12 +1,20 @@
 class_name Fx
 extends Node3D
-## Effekte für Kampf und Welt: Funken, Rauch, Strahlen, Blitze, Geschosse, Bodenzeichen.
+## Effekte für Kampf und Welt: Funken, Rauch, Strahlen, Blitze, Geschosse, Schlagspuren, Schildblasen, Bodenzeichen.
 ## Alles aus Vorräten, damit im Kampf nichts nachgeladen wird. Zeit läuft über advance(dt), also auch bei Pause und Tempo ×2.
+## Schüsse und Schläge sieht man an der Figur, am Geschoss und am Einschlag, nie an Zeichen auf dem Boden (Nutzer, 28.12.2026).
 
 const FX: Shader = preload("res://src/shader/fx.gdshader")
 const MARK: Shader = preload("res://src/shader/mark.gdshader")
+const STAR: Shader = preload("res://src/shader/star.gdshader")
+const RIBBON: Shader = preload("res://src/shader/ribbon.gdshader")
+const BUBBLE: Shader = preload("res://src/shader/bubble.gdshader")
+const PROP: Shader = preload("res://src/shader/prop.gdshader")
 const MAX_CHUNKS := 260
 const MAX_PUFFS := 70
+## So lange bleibt eine Schlagspur in der Luft stehen (s)
+const TRAIL_S := 0.17
+const VINE_PARTS := 7
 
 static var _meshes := {}
 
@@ -32,12 +40,31 @@ var _shots: Array[Dictionary] = []
 var _marks: Array[Dictionary] = []
 var _free_streaks: Array[MeshInstance3D] = []
 var _free_marks: Array[MeshInstance3D] = []
+## Freie Körper je Form (Geschosse, Sterne, Dornen, Blasen)
+var _free_bodies := {}
+var _stars: Array[Dictionary] = []
+var _bubbles: Array[Dictionary] = []
+## Dauerhafte Dinge, die jedes Bild neu gesetzt werden: Schlüssel → {n: [Körper], t}
+var _held := {}
+## Schlagspuren: Schlüssel → {col, list: [[Zeit, innen, außen], …]}
+var _trails := {}
+var _ribbon: MeshInstance3D
+## Was erst in ein paar Augenblicken passiert: {t, f}
+var _due: Array[Dictionary] = []
 var time := 0.0
 
 
 func _init() -> void:
 	_chunks = _swarm("chunk", MAX_CHUNKS)
 	_puffs = _swarm("puff", MAX_PUFFS)
+	_ribbon = MeshInstance3D.new()
+	_ribbon.mesh = ImmediateMesh.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = RIBBON
+	_ribbon.material_override = mat
+	_ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ribbon.custom_aabb = AABB(Vector3(-200, -10, -200), Vector3(400, 40, 400))
+	add_child(_ribbon)
 
 
 static func shape(name: String) -> Mesh:
@@ -83,16 +110,68 @@ static func shape(name: String) -> Mesh:
 			var am := ArrayMesh.new()
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 			m = am
+		# Geschosse: Spitze bei +z, der Schweif gehört zur Form
 		"dart":
-			var k := Kit.new(Kit.FIGHT)
-			k.push(Vector3.ZERO, Vector3(PI / 2, 0, 0))
-			k.lathe([Vector2(0.0, -1.6), Vector2(0.75, 0.2), Vector2(0.0, 1.0)], [Color.WHITE], {"n": 7})
-			k.pop()
-			m = k.finish(false)
+			m = _turned([Vector2(0.0, -1.6), Vector2(0.75, 0.2), Vector2(0.0, 1.0)])
+		"comet":
+			m = _turned([Vector2(0.0, -3.4), Vector2(0.52, -1.0), Vector2(0.95, -0.05), Vector2(0.74, 0.66), Vector2(0.0, 1.0)])
+		"slug":
+			m = _turned([Vector2(0.0, -7.5), Vector2(0.42, -2.6), Vector2(0.78, -0.7), Vector2(0.74, 0.7), Vector2(0.0, 1.9)])
+		"ball":
+			m = _turned([Vector2(0.0, -1.0), Vector2(0.72, -0.7), Vector2(1.0, 0.0), Vector2(0.72, 0.7), Vector2(0.0, 1.0)])
+		"star":
+			# Achtzackig, zeigt zur Kamera. uv.x läuft von der Mitte (0) zum Rand (1).
+			var v := PackedVector3Array()
+			var uv := PackedVector2Array()
+			for i in 16:
+				for q: int in [-1, i + 1, i]:
+					var r: float = 0.0 if q < 0 else [1.0, 0.36, 0.70, 0.36][q % 4]
+					v.append(Vector3(cos(TAU * q / 16.0), sin(TAU * q / 16.0), 0) * r)
+					uv.append(Vector2(0.0 if q < 0 else 1.0, 0.0))
+			var arr := []
+			arr.resize(Mesh.ARRAY_MAX)
+			arr[Mesh.ARRAY_VERTEX] = v
+			arr[Mesh.ARRAY_TEX_UV] = uv
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			m = am
+		"bubble":
+			var s := SphereMesh.new()
+			s.radius = 1.0
+			s.height = 2.0
+			s.radial_segments = 16
+			s.rings = 8
+			m = s
 		"capsule":
 			m = Props.mesh(&"capsule", 0, true)
 	_meshes[name] = m
 	return m
+
+
+## Glatter Drehkörper um z. Profil: (Radius, z) von hinten nach vorn
+static func _turned(profile: Array, n := 8) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var nn := PackedVector3Array()
+	var slope: Array[Vector2] = []
+	for i in profile.size():
+		var a: Vector2 = profile[maxi(0, i - 1)]
+		var b: Vector2 = profile[mini(profile.size() - 1, i + 1)]
+		slope.append(Vector2(b.y - a.y, a.x - b.x).normalized())
+	for i in profile.size() - 1:
+		for j in n:
+			for q: Array in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
+				var an: float = TAU * q[1] / n
+				var p: Vector2 = profile[q[0]]
+				var g: Vector2 = slope[q[0]]
+				v.append(Vector3(cos(an) * p.x, sin(an) * p.x, p.y))
+				nn.append(Vector3(cos(an) * g.x, sin(an) * g.x, g.y).normalized())
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = nn
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return am
 
 
 func _swarm(mesh_name: String, count: int) -> Swarm:
@@ -197,6 +276,7 @@ func _new_streak(col: Color, core: float) -> MeshInstance3D:
 		mi.visible = true
 	mi.material_override.set_shader_parameter("color", col)
 	mi.material_override.set_shader_parameter("core", core)
+	mi.material_override.set_shader_parameter("edge", 0.74)
 	return mi
 
 
@@ -240,27 +320,193 @@ func hold_beam(key: String, a: Vector3, b: Vector3, col: Color, width: float) ->
 	_place_tube(mi, a, b, width)
 
 
+# ---------------------------------------------------------------- Körper aus dem Vorrat
+
+func _take(form: String) -> MeshInstance3D:
+	var list: Array = _free_bodies.get_or_add(form, [])
+	if not list.is_empty():
+		var old: MeshInstance3D = list.pop_back()
+		old.visible = true
+		return old
+	var mi := MeshInstance3D.new()
+	mi.mesh = shape(form)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = PROP if form == "capsule" else BUBBLE if form == "bubble" else STAR if form == "star" else FX
+	if form == "capsule":
+		mat.set_shader_parameter("charge", 1.0)
+	elif form == "star":
+		mat.render_priority = 2
+	mi.material_override = mat
+	mi.set_meta("form", form)
+	add_child(mi)
+	return mi
+
+
+func _give(mi: MeshInstance3D) -> void:
+	mi.visible = false
+	_free_bodies[mi.get_meta("form")].append(mi)
+
+
+static func _paint(mi: MeshInstance3D, col: Color, core: float, line: float) -> void:
+	var m: ShaderMaterial = mi.material_override
+	m.set_shader_parameter("color", col)
+	m.set_shader_parameter("core", core)
+	m.set_shader_parameter("line", line)
+
+
 # ---------------------------------------------------------------- Geschosse
 
-## target: Callable, liefert die aktuelle Zielstelle. arc: Bogenhöhe. done: beim Einschlag
-func shot(from: Vector3, target: Callable, life: float, col: Color, size := 0.10, arc := 0.0, done := Callable(), mesh := "dart") -> void:
-	var mi := MeshInstance3D.new()
-	mi.mesh = shape(mesh)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if mesh == "capsule":
-		var pm := ShaderMaterial.new()
-		pm.shader = load("res://src/shader/prop.gdshader")
-		pm.set_shader_parameter("charge", 1.0)
-		mi.material_override = pm
-	else:
-		var mat := ShaderMaterial.new()
-		mat.shader = FX
-		mat.set_shader_parameter("color", col)
-		mat.set_shader_parameter("core", 0.75)
-		mi.material_override = mat
-	add_child(mi)
-	mi.global_position = from
-	_shots.append({n = mi, from = from, to = target, t = 0.0, life = maxf(0.03, life), size = size, arc = arc, done = done, last = from, col = col, trail = mesh == "dart", spin = mesh == "capsule"})
+## Geschoss von from zum Ziel. target: Callable, liefert die aktuelle Zielstelle. arc: Bogenhöhe. done: beim Einschlag.
+## zap: zieht einen Blitz hinter sich her
+func shot(from: Vector3, target: Callable, life: float, col: Color, size := 0.10, arc := 0.0, done := Callable(), form := "comet", zap := false) -> void:
+	var mi := _take(form)
+	if form != "capsule":
+		_paint(mi, col, 0.8, 1.0)
+	mi.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * 0.001), from)
+	_shots.append({n = mi, from = from, to = target, t = 0.0, life = maxf(0.03, life), size = size, arc = arc, done = done, last = from, spin = form == "capsule", zap = zap, col = col})
+
+
+## Stern, der kurz aufplatzt: Mündungsfeuer und Einschlag. Zeigt immer zur Kamera.
+func star(p: Vector3, col: Color, size := 0.35, life := 0.12) -> void:
+	var mi := _take("star")
+	mi.material_override.set_shader_parameter("color", col)
+	_stars.append({n = mi, p = p, t = 0.0, life = life, size = size, roll = randf() * TAU})
+	_place_star(_stars.back())
+
+
+func _place_star(s: Dictionary) -> void:
+	var k: float = s.t / s.life
+	var sz: float = s.size * (0.55 + 0.45 * minf(1.0, k * 4.0)) * (1.0 - smoothstep(0.55, 1.0, k))
+	s.n.global_transform = Transform3D((_facing() * Basis(Vector3(0, 0, 1), s.roll + k * 0.5)).scaled_local(Vector3.ONE * maxf(0.001, sz)), s.p)
+
+
+func _facing() -> Basis:
+	var c := get_viewport().get_camera_3d() if is_inside_tree() else null
+	return c.global_basis if c else Basis.IDENTITY
+
+
+## Schildblase um eine Figur
+func bubble(center: Vector3, radius: float, col: Color, life := 0.55) -> void:
+	var mi := _take("bubble")
+	mi.material_override.set_shader_parameter("color", col)
+	mi.material_override.set_shader_parameter("alpha", 0.0)
+	mi.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * radius), center)
+	_bubbles.append({n = mi, p = center, r = radius, t = 0.0, life = life})
+
+
+## Funken, die ringsum nach außen fliegen: So weit reicht es, ohne ein Zeichen auf dem Boden.
+func burst(p: Vector3, radius: float, col: Color, count := 14, size := 0.10, life := 0.38) -> void:
+	for i in count:
+		var a := TAU * (i + randf() * 0.6) / count
+		_emit(_chunks, p + Vector3(cos(a), 0, sin(a)) * radius * 0.25, Vector3(cos(a) * radius * 0.75 / life, randf_range(0.6, 1.6), sin(a) * radius * 0.75 / life), life * randf_range(0.9, 1.15), size * randf_range(0.8, 1.3), col if i % 3 != 0 else col.lerp(Color.WHITE, 0.5), 5.0)
+
+
+# ---------------------------------------------------------------- Was jedes Bild neu gesetzt wird
+
+func _hold(key: String, form: String, count: int) -> Array:
+	var h: Dictionary = _held.get(key, {})
+	if h.is_empty():
+		var list: Array = []
+		for i in count:
+			list.append(_take(form))
+		h = {n = list, t = 0.0}
+		_held[key] = h
+	h.t = 0.10
+	return h.n
+
+
+## Glut an der Mündung, die vor dem Schuss wächst (k 0 … 1)
+func hold_glow(key: String, p: Vector3, col: Color, size: float) -> void:
+	var mi: MeshInstance3D = _hold(key, "star", 1)[0]
+	mi.material_override.set_shader_parameter("color", col)
+	mi.global_transform = Transform3D((_facing() * Basis(Vector3(0, 0, 1), time * 7.0)).scaled_local(Vector3.ONE * maxf(0.001, size * (0.9 + 0.1 * sin(time * 40.0)))), p)
+
+
+## Dornen, die um eine Figur kreisen
+func hold_thorns(key: String, center: Vector3, radius: float, col: Color) -> void:
+	var list := _hold(key, "dart", 7)
+	for i in list.size():
+		var a := TAU * i / list.size() + time * 1.6
+		var d := Vector3(cos(a), 0, sin(a))
+		_paint(list[i], col, 0.35, 1.0)
+		list[i].global_transform = Transform3D(Basis.looking_at(-d, Vector3.UP).scaled_local(Vector3(0.16, 0.16, 0.22)), center + d * radius)
+
+
+## Ranke von der Hand zum Ziel. reach: wie weit sie schon draußen ist (0 … 1), sway: seitlicher Bogen
+func hold_vine(key: String, from: Vector3, to: Vector3, reach: float, sway: float, col: Color) -> void:
+	var list := _hold(key, "tube", VINE_PARTS)
+	var along := (to - from) * reach
+	var side := along.cross(Vector3.UP).normalized() * sway if along.length() > 0.05 else Vector3.ZERO
+	var last := from
+	for i in VINE_PARTS:
+		var u := float(i + 1) / VINE_PARTS
+		var p := from + along * u + (side + Vector3(0, 0.22, 0)) * sin(u * PI)
+		_paint(list[i], col, 0.25, 1.0)
+		_place_tube(list[i], last, p, lerpf(0.085, 0.05, u))
+		last = p
+
+
+## Schlagspur: Kante der Waffe in diesem Bild. Aus den letzten Bildern entsteht eine Sichel in der Luft.
+func trail(key: String, inner: Vector3, outer: Vector3, col: Color) -> void:
+	var tr: Dictionary = _trails.get_or_add(key, {col = col, list = []})
+	tr.col = col
+	if not tr.list.is_empty() and time - tr.list.back()[0] > 0.12:
+		tr.list.clear()
+	tr.list.append([time, inner, outer])
+
+
+## Etwas erst in sec Sekunden Kampfzeit tun
+func after(sec: float, f: Callable) -> void:
+	_due.append({t = sec, f = f})
+
+
+func _draw_trails() -> void:
+	var m: ImmediateMesh = _ribbon.mesh
+	m.clear_surfaces()
+	var open := false
+	for key: String in _trails.keys():
+		var tr: Dictionary = _trails[key]
+		var list: Array = tr.list
+		while not list.is_empty() and time - list[0][0] > TRAIL_S:
+			list.pop_front()
+		if list.is_empty():
+			_trails.erase(key)
+			continue
+		if list.size() < 2:
+			continue
+		if not open:
+			m.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+			open = true
+		var hot := (tr.col as Color).lerp(Color.WHITE, 0.72)
+		var last: Array = []
+		for i in list.size() - 1:
+			var a: Array = list[maxi(0, i - 1)]
+			var b: Array = list[i]
+			var c: Array = list[i + 1]
+			var d: Array = list[mini(list.size() - 1, i + 2)]
+			for k in 4:
+				var u := k / 3.0
+				if k == 0 and not last.is_empty():
+					continue
+				var age := clampf((time - lerpf(b[0], c[0], u)) / TRAIL_S, 0.0, 1.0)
+				var o: Vector3 = (b[2] as Vector3).cubic_interpolate(c[2], a[2], d[2], u)
+				var n: Vector3 = (b[1] as Vector3).cubic_interpolate(c[1], a[1], d[1], u)
+				# Die Sichel läuft nach hinten spitz zu
+				n = n.lerp(o, age)
+				var row := [o, n.lerp(o, 0.62), n, 1.0 - age * age]
+				if not last.is_empty():
+					_strip(m, last[0], last[1], row[0], row[1], Color(hot, 0.95 * last[3]), Color(hot, 0.95 * row[3]))
+					_strip(m, last[1], last[2], row[1], row[2], Color(tr.col, 0.80 * last[3]), Color(tr.col, 0.80 * row[3]))
+				last = row
+	if open:
+		m.surface_end()
+
+
+static func _strip(m: ImmediateMesh, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ca: Color, cc: Color) -> void:
+	for q: Array in [[a, ca], [b, ca], [c, cc], [b, ca], [d, cc], [c, cc]]:
+		m.surface_set_color(q[1])
+		m.surface_add_vertex(q[0])
 
 
 # ---------------------------------------------------------------- Bodenzeichen
@@ -293,7 +539,7 @@ func mark_node(kind: int, radius: float, col: Color, thick := 0.07, fill := 0.0)
 	m.set_shader_parameter("color", col)
 	m.set_shader_parameter("alpha", 1.0)
 	m.set_shader_parameter("grow", 1.0)
-	# Fußring: Das Quadrat ist größer als der Ring, damit Kerbe und Ladebogen Platz haben
+	# Fußring: Das Quadrat ist größer als der Ring, damit die Kerbe Platz hat
 	var s := radius * (1.45 if kind == 4 else 1.0)
 	mi.scale = Vector3(s, 1, s)
 	return mi
@@ -307,30 +553,6 @@ func wave(p: Vector3, radius: float, col: Color, life := 0.45, fill := 0.18) -> 
 ## Fläche, die life Sekunden stehen bleibt
 func zone(p: Vector3, radius: float, col: Color, life: float) -> void:
 	_mark_add(p, 0.0, Vector2(radius, radius), {kind = 1, radius = radius, thick = 0.07, fill = 0.22, color = col}, life, "hold")
-
-
-## Kegel in Blickrichtung yaw
-func cone(p: Vector3, yaw: float, radius: float, angle: float, col: Color, life: float) -> void:
-	_mark_add(p, yaw, Vector2(radius, radius), {kind = 2, radius = radius, thick = 0.07, fill = 0.26, angle = angle, color = col}, life, "hold")
-
-
-## Schneise in Blickrichtung yaw
-func lane(p: Vector3, yaw: float, length: float, width: float, col: Color, life: float) -> void:
-	var dir := Vector3(sin(yaw), 0, cos(yaw))
-	_mark_add(p + dir * length * 0.5, yaw, Vector2(width * 0.5, length * 0.5), {kind = 3, radius = 1.0, thick = 0.07, fill = 0.26, color = col}, life, "hold")
-
-
-## Zeichen, das einem laufenden Kanal folgt: jedes Bild neu setzen, danach verschwindet es
-func hold_mark(key: String, kind: int, p: Vector3, yaw: float, half: Vector2, params: Dictionary) -> void:
-	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(half.x, 1.0, half.y)), p + Vector3(0, 0.03, 0))
-	for m in _marks:
-		if m.get("key", "") == key:
-			m.n.global_transform = xf
-			m.t = 0.12
-			return
-	params.kind = kind
-	_mark_add(p, yaw, half, params, 0.12, "live")
-	_marks.back().key = key
 
 
 func _mark_add(p: Vector3, yaw: float, half: Vector2, params: Dictionary, life: float, mode: String) -> void:
@@ -359,6 +581,12 @@ func advance(dt: float) -> void:
 			continue
 		var k: float = s.t / s.full
 		_place_tube(s.n, s.a, s.b, s.w * (0.35 + 0.65 * k) if not s.has("key") else s.w * (0.85 + 0.15 * sin(time * 50.0)))
+	for i in range(_due.size() - 1, -1, -1):
+		_due[i].t -= dt
+		if _due[i].t <= 0.0:
+			var f: Callable = _due[i].f
+			_due.remove_at(i)
+			f.call()
 	for i in range(_shots.size() - 1, -1, -1):
 		var s := _shots[i]
 		s.t += dt
@@ -372,13 +600,43 @@ func advance(dt: float) -> void:
 			n.global_transform = Transform3D(Basis.from_euler(Vector3(s.t * 11.0, 0.4, 0)).scaled(Vector3.ONE * s.size), p)
 		elif d.length() > 0.001:
 			var up := Vector3.UP if absf(d.normalized().y) < 0.98 else Vector3.RIGHT
-			n.global_transform = Transform3D(Basis.looking_at(-d.normalized(), up).scaled(Vector3.ONE * s.size), p)
+			# Der Schweif wächst erst aus der Mündung heraus
+			var grown := minf(1.0, 0.35 + s.t / 0.07)
+			n.global_transform = Transform3D(Basis.looking_at(-d.normalized(), up).scaled_local(Vector3(s.size, s.size, s.size * grown)), p)
+			if s.zap:
+				beam(s.last, p + Vector3(randf_range(-0.16, 0.16), randf_range(-0.10, 0.16), randf_range(-0.16, 0.16)), s.col, 0.045, 0.14)
 		s.last = p
 		if k >= 1.0:
+			_give(n)
+			_shots.remove_at(i)
 			if s.done.is_valid():
 				s.done.call(p)
-			n.queue_free()
-			_shots.remove_at(i)
+	for i in range(_stars.size() - 1, -1, -1):
+		var s := _stars[i]
+		s.t += dt
+		if s.t >= s.life:
+			_give(s.n)
+			_stars.remove_at(i)
+		else:
+			_place_star(s)
+	for i in range(_bubbles.size() - 1, -1, -1):
+		var s := _bubbles[i]
+		s.t += dt
+		var k: float = s.t / s.life
+		if k >= 1.0:
+			_give(s.n)
+			_bubbles.remove_at(i)
+			continue
+		s.n.material_override.set_shader_parameter("alpha", minf(1.0, k * 6.0) * (1.0 - smoothstep(0.5, 1.0, k)))
+		s.n.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * s.r * (0.82 + 0.18 * minf(1.0, k * 4.0))), s.p)
+	for key: String in _held.keys():
+		var h: Dictionary = _held[key]
+		h.t -= dt
+		if h.t <= 0.0:
+			for n: MeshInstance3D in h.n:
+				_give(n)
+			_held.erase(key)
+	_draw_trails()
 	for i in range(_marks.size() - 1, -1, -1):
 		var m := _marks[i]
 		m.t -= dt
@@ -389,9 +647,7 @@ func advance(dt: float) -> void:
 			continue
 		var k: float = 1.0 - m.t / m.full
 		var mat: ShaderMaterial = m.n.material_override
-		if m.mode == "live":
-			mat.set_shader_parameter("alpha", 1.0)
-		elif m.mode == "wave":
+		if m.mode == "wave":
 			mat.set_shader_parameter("grow", 1.0 - pow(1.0 - minf(1.0, k * 1.6), 3.0))
 			mat.set_shader_parameter("alpha", 1.0 - smoothstep(0.5, 1.0, k))
 		else:
@@ -399,9 +655,17 @@ func advance(dt: float) -> void:
 
 
 func clear_all() -> void:
-	for s in _shots:
-		s.n.queue_free()
-	_shots.clear()
+	for list: Array in [_shots, _stars, _bubbles]:
+		for s: Dictionary in list:
+			_give(s.n)
+		list.clear()
+	for h: Dictionary in _held.values():
+		for n: MeshInstance3D in h.n:
+			_give(n)
+	_held.clear()
+	_trails.clear()
+	_due.clear()
+	(_ribbon.mesh as ImmediateMesh).clear_surfaces()
 	for s in _streaks:
 		s.n.visible = false
 		_free_streaks.append(s.n)

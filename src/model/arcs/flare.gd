@@ -12,6 +12,7 @@ func _segments() -> void:
 	segment(&"armL", &"body", Vector3(0.19, 0.08, 0.08), Vector3(-0.8, 0, 0.35))
 	segment(&"armR", &"body", Vector3(-0.19, 0.08, 0.08), Vector3(-1.1, 0, -0.20))
 	muzzle = [&"armR", Vector3(-0.02, -0.40, 0)]
+	kick = 0.12
 	portrait = {"at": Vector3(0, 0.86, 0), "dist": 2.5, "yaw": 0.45, "pitch": 0.16}
 
 
@@ -85,7 +86,7 @@ func _build(k: Kit) -> void:
 
 func _pose(r: Rig, s: RigState) -> void:
 	var w := s.ability_wave()
-	var hit := s.recoil(8.0)
+	var hit := s.recoil(8.0) * 1.7
 	Parts.hover(r, s, &"body", 0.045, 0.22)
 	r.pos[r.seg(&"body")].y += 0.12 * w
 	r.rot[r.seg(&"body")].x -= 0.10 * hit

@@ -18,6 +18,7 @@ func _segments() -> void:
 	segment(&"armR", &"torso", Vector3(-0.27, 0.33, 0))
 	segment(&"foreR", &"armR", Vector3(0, -0.24, 0))
 	muzzle = [&"gun", Vector3(0, 0.03, 1.06)]
+	kick = 0.20
 	portrait = {"at": Vector3(-0.02, 1.20, 0.1), "dist": 2.0, "yaw": 0.5, "pitch": 0.10}
 
 
@@ -156,7 +157,7 @@ func _build(k: Kit) -> void:
 func _pose(r: Rig, s: RigState) -> void:
 	Parts.biped(r, s, 0.6, 0.045)
 	var kneel := s.aiming * (1.0 - minf(s.speed, 1.0))
-	var hit := s.recoil(9.0)
+	var hit := s.recoil(6.0) * 1.7
 	# Knien: ein Bein vorn, eins hinten
 	r.pos[r.seg(&"hips")].y -= 0.20 * kneel
 	r.rot[r.seg(&"thighL")] += Vector3(-1.15 * kneel, 0, 0)

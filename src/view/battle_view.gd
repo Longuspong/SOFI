@@ -14,9 +14,24 @@ const STEP := 0.05
 const BASE_SCALE := 1.2
 const PLAYER := Color("3f7df0")
 const ENEMY := Color("ff9a2e")
-## Schüsse, Hiebe und Wirkflächen tragen die Farbe ihres Teams (Nutzer, 27.12.2026: „schlecht lesbar, wer was macht“).
+## Schüsse und Schlagspuren tragen die Farbe ihres Teams (Nutzer, 27.12.2026: „schlecht lesbar, wer was macht“).
 ## Das Element sieht man an Funken, Ladung und Auslösung.
 const SHOT: Array[Color] = [Color("4c90ff"), Color("ff8f1f")]
+## Ein Volltreffer ist golden: Mündung, Geschoss und Einschlag
+const GOLD := Color("ffc81e")
+## Geschosse: [Form, Größe, Mündungsfeuer, Einschlag] je Waffe. Man erkennt den Schuss am Geschoss, nicht am Boden
+## (Nutzer, 28.12.2026).
+const SHOTS := {
+	&"bullet": ["slug", 0.14, 0.72, 0.60],
+	&"bolt": ["comet", 0.17, 0.42, 0.42],
+	&"mortar": ["ball", 0.23, 0.50, 0.90],
+	&"zap": ["ball", 0.17, 0.46, 0.55],
+	&"laser": ["", 0.15, 0.62, 0.55],
+	&"beam": ["", 0.06, 0.0, 0.30],
+	&"melee": ["", 0.0, 0.0, 0.50],
+}
+## Fähigkeiten, die ein Schlag sind: Die Ansage ist das Ausholen
+const BLOWS: Array[StringName] = [&"punch_push", &"strike_vulnerable", &"stun_strike", &"spin_attack"]
 ## Umriss um die ganze Figur: dunkles Blau oder dunkles Orange, damit man auch im Gedränge sieht, wer zu wem gehört
 const LINE: Array[Color] = [Color("1746b8"), Color("b04a00")]
 ## Blick von oben: steil genug, dass Figuren hintereinander sich kaum verdecken
@@ -338,6 +353,7 @@ func _spawn(def: Dictionary, side: int, at: Vector2) -> Actor:
 	a.yaw = PI if side == 0 else 0.0
 	a.aim_yaw = a.yaw
 	add_child(a.rig)
+	# Der Kreis zeigt nur das Team und die Blickrichtung. Ladung und Ansage stehen an der Figur.
 	a.ring = fx.mark_node(4, def.radius / 1000.0 * 1.35, PLAYER if side == 0 else ENEMY, 0.085, 0.20)
 	_place(a)
 	return a
@@ -369,10 +385,8 @@ func _place(a: Actor) -> void:
 	a.rig.rotation.y = a.yaw
 	a.rig.scale = Vector3.ONE * a.scale * a.fade
 	a.ring.position = Vector3(a.pos.x, 0.02, a.pos.y)
-	var m: ShaderMaterial = a.ring.material_override
-	m.set_shader_parameter("yaw", a.yaw)
-	m.set_shader_parameter("glow", a.glow)
-	m.set_shader_parameter("charge", battle.pulse_fraction_pm(a.unit) / 1000.0 if a.unit and running and a.unit.pulse_max > 0 and not a.unit.is_drone else -1.0)
+	(a.ring.material_override as ShaderMaterial).set_shader_parameter("yaw", a.yaw)
+	a.rig.glow = a.glow
 
 
 # ---------------------------------------------------------------- Kampf
@@ -509,8 +523,13 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 		s.aiming = move_toward(s.aiming, 1.0 if busy else 0.0, dt * 6.0)
 		if u.windup_end_ms >= 0 and u.weapon.windup_ms > 0:
 			s.windup = clampf(1.0 - (u.windup_end_ms - now) / float(u.weapon.windup_ms), 0.0, 1.0)
+		elif s.fire < 0.0:
+			# Der Laser lädt: Der Strahl kommt erst, wenn fire bei 0 ist
+			s.windup = clampf(1.0 + s.fire * 1000.0 / maxf(1.0, u.weapon.buildup_ms), 0.0, 1.0)
 		else:
 			s.windup = move_toward(s.windup, 0.0, dt * 9.0)
+		if u.melee:
+			_strike(a, u, now - 50.0)
 		s.charge = lerpf(s.charge, battle.pulse_fraction_pm(u) / 1000.0 if u.pulse_max > 0 else 0.0, minf(1.0, dt * 8.0))
 		s.guard = move_toward(s.guard, 1.0 if u.root_mode != &"" or u.hardening_pm > 60 else 0.0, dt * 4.0)
 		s.stun = move_toward(s.stun, 1.0 if u.stun_until_ms > now else 0.0, dt * 8.0)
@@ -542,6 +561,56 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 	_place(a)
 	if dt > 0.0:
 		a.rig.advance(dt)
+		if u and running and u.alive:
+			_weapon_fx(a, u)
+
+
+## Schlag als Bewegung. clock: Kampfzeit, zu der das Bild gehört
+func _strike(a: Actor, u: Unit, clock: float) -> void:
+	var s := a.rig.state
+	if u.windup_end_ms >= 0:
+		if a.wind_ms != u.windup_end_ms:
+			a.wind_ms = u.windup_end_ms
+			a.mark = u.windup_target
+			s.heavy = false
+			# Solange der Puls steht, wechseln sich rechts und links trotzdem ab
+			s.step = clampi(u.pulse / 1000, 0, int(u.weapon.pulse.n) - 1) if u.pulse_kind == &"attack" and u.pulse_hold_until_ms <= battle.ms else u.attack_count % 2
+		s.wind_strike((u.windup_end_ms - clock) / 1000.0, u.weapon.windup_ms / 1000.0)
+	elif u.ability_pause_until_ms > battle.ms and u.ability.kind in BLOWS:
+		s.heavy = true
+		a.mark = u.target_id
+		s.wind_strike((u.ability_pause_until_ms - clock) / 1000.0, Battle.ABILITY_PAUSE_MS / 1000.0)
+	else:
+		s.rest_strike(s.ability if s.heavy else s.fire)
+
+
+## Was an der Waffe zu sehen ist: Schlagspur in der Luft, Ranke, Glut vor dem Schuss, Dauerstrahl
+func _weapon_fx(a: Actor, u: Unit) -> void:
+	var s := a.rig.state
+	var model := a.rig.model
+	var col := SHOT[a.side]
+	var spin := s.ability_on() and s.ability_kind == &"spin_attack"
+	if spin or s.cutting():
+		for i in model.blades.size():
+			var b: Array = model.blades[i]
+			if b[3] >= 0 and not spin and not s.heavy and s.step % 3 != 2 and s.step % 3 != b[3]:
+				continue
+			fx.trail("%d/%d" % [a.id, i], a.rig.seg_point(b[0], b[1]), a.rig.seg_point(b[0], b[2]), col)
+	if a.def.id == "tendril":
+		var hook := s.ability_on() and s.ability_kind == &"reel_in" and s.ability < 0.6
+		var t := actor(a.hook if hook else a.mark)
+		var out := 1.0 if hook else minf(s.sweep, s.strike)
+		if t and t.shown() and out > 0.12:
+			fx.hold_vine("v%d" % a.id, a.rig.muzzle_point(), t.center(), out, 0.0 if hook else 0.9 * (1.0 - s.sweep) * s.strike, Color("4fae4a"))
+	if s.fire < 0.0:
+		fx.hold_glow("g%d" % a.id, a.rig.muzzle_point(), col, 0.10 + 0.42 * s.windup)
+	elif u.next_attack_perfect:
+		fx.hold_glow("g%d" % a.id, a.rig.muzzle_point(), GOLD, 0.36)
+	# Dauerstrahl (Zenith): brennt weiter, solange er dasselbe Ziel hat. Je heißer, desto dicker.
+	if u.weapon.delivery == &"beam" and a.mark >= 0 and s.fire < 0.9:
+		var t := actor(a.mark)
+		if t and t.unit.alive and t.shown() and a.mark == u.target_id:
+			fx.hold_beam("z%d" % a.id, a.rig.muzzle_point(), t.center(), col, 0.055 + 0.075 * s.heat + 0.05 * s.recoil(9.0))
 
 
 ## Wohin sich der Körper beim Laufen dreht (go = Laufrichtung, look = Richtung zum Ziel).
@@ -707,7 +776,7 @@ func _event(e: Dictionary) -> void:
 				_link(actor(e.source), t, Color("7fe6ff"))
 				t.rig.flash(Color("9ff0ff"), 0.6)
 				if e.amount >= 40:
-					fx.wave(t.ground(), t.def.radius / 1000.0 * 1.5, Color("4fd0ee"), 0.4, 0.15)
+					fx.bubble(t.center(), t.rig.model.height * t.scale * 0.62, Color("7fe6ff"))
 		&"push":
 			var t := actor(e.target)
 			if t:
@@ -717,7 +786,8 @@ func _event(e: Dictionary) -> void:
 			var a := actor(e.source)
 			var t := actor(e.target)
 			if a and t:
-				fx.beam(a.rig.muzzle_point(), t.center(), Color("5fbf5a"), 0.07, 0.45, 0.2)
+				a.hook = e.target
+				_impact(a, t, 0.6, SHOT[a.side])
 		&"pounce":
 			var a := actor(e.source)
 			if a:
@@ -727,8 +797,8 @@ func _event(e: Dictionary) -> void:
 			var o := actor(e.owner)
 			var c := Color("e07ae0") if o and o.def.id == "distolio" else Color("ffb0c8")
 			if e.burst:
-				fx.wave(Vector3(p.x, 0, p.y), 1.2, c, 0.4, 0.3)
-				fx.sparks(Vector3(p.x, 0.3, p.y), c, 10, 3.0)
+				fx.star(Vector3(p.x, 0.4, p.y), c, 0.8, 0.18)
+				fx.burst(Vector3(p.x, 0.3, p.y), 1.2, c, 12)
 			else:
 				fx.zone(Vector3(p.x, 0, p.y), 0.5, c, 1.0)
 		&"redirect":
@@ -741,8 +811,9 @@ func _event(e: Dictionary) -> void:
 		&"stagger":
 			var t := actor(e.target)
 			if t:
-				fx.wave(t.ground(), 1.4, _el_color(&"terra"), 0.45, 0.25)
-				fx.sparks(t.ground() + Vector3(0, 0.2, 0), _el_color(&"terra"), 12, 4.0, 0.12)
+				# Beben: Brocken spritzen rund um die Füße hoch
+				fx.sparks(t.ground() + Vector3(0, 0.15, 0), _el_color(&"terra"), 16, 5.0, 0.17, Vector3.UP * 0.6, 0.5)
+				fx.puff(t.ground() + Vector3(0, 0.15, 0), Color("d8c09a"), 5, 0.24, 1.2)
 				_shake = maxf(_shake, 0.8)
 		&"purge":
 			_say(e.target, "Verstärkung weg", Color("e0b0ff"), 16)
@@ -750,7 +821,8 @@ func _event(e: Dictionary) -> void:
 			var t := actor(e.unit)
 			if t:
 				_say(e.unit, "Zweite Luft!", Color("8df0a0"), 19)
-				fx.wave(t.ground(), 1.4, Color("8df0a0"), 0.5)
+				fx.bubble(t.center(), t.rig.model.height * t.scale * 0.65, Color("8df0a0"), 0.7)
+				fx.rise(t.ground(), Color("8df0a0"), 10, 0.5)
 		&"trait":
 			pass
 		&"edge":
@@ -760,8 +832,9 @@ func _event(e: Dictionary) -> void:
 		&"tactic":
 			banner.emit("Taktik: " + PlanData.TACTIC[e.tactic].name, PlanData.TACTIC[e.tactic].text, UI.PLAYER if e.side == 0 else UI.ENEMY_INK)
 			for a in actors:
-				if a.side == e.side and a.unit.alive:
-					fx.wave(a.ground(), 0.9, PLAYER if e.side == 0 else ENEMY, 0.4, 0.2)
+				if a.side == e.side and a.unit.alive and a.unit.reserve_wave <= 0:
+					a.rig.flash(SHOT[a.side], 0.9)
+					fx.rise(a.ground(), SHOT[a.side].lightened(0.3), 5, 0.4)
 		&"volley":
 			banner.emit("Salve!", "%d Fähigkeiten auf einmal" % e.count, UI.PLAYER if e.side == 0 else UI.ENEMY_INK)
 			_shake = maxf(_shake, 0.4)
@@ -801,44 +874,73 @@ func _on_fire(e: Dictionary) -> void:
 	if a == null or t == null:
 		return
 	var s := a.rig.state
+	var w := a.unit.weapon
 	s.fire = 0.0
-	s.hand = -s.hand
+	a.mark = e.target
 	a.last_action = battle.ms / 1000.0
-	var col := SHOT[a.side]
 	var from := a.rig.muzzle_point()
-	var wait := maxf(0.0, (e.impact_ms - battle.ms) / 1000.0)
+	var dir := (t.center() - from).normalized()
+	var fly: float = (e.impact_ms - e.ms) / 1000.0
 	if e.heal:
-		fx.shot(from, t.center, maxf(0.12, wait), Color("8df0a0"), 0.13, 0.5)
+		fx.star(from, Color("8df0a0"), 0.26)
+		fx.shot(from, t.center, maxf(0.12, fly), Color("6fe08a"), 0.14, 0.5, func(p: Vector3) -> void: fx.star(p, Color("8df0a0"), 0.34))
 		return
-	var big: float = 1.5 if e.perfect else 1.0
-	match a.unit.weapon.delivery:
+	var kind: StringName = &"zap" if a.def.id == "flare" else w.delivery
+	var look: Array = SHOTS.get(kind, SHOTS[&"bolt"])
+	var col := GOLD if e.perfect else SHOT[a.side]
+	var big := 1.45 if e.perfect else 1.0
+	match kind:
 		&"melee":
-			var d := (t.center() - a.center()).normalized()
-			var p: Vector3 = t.center() - d * float(t.def.radius) / 1000.0 * 0.8
-			# Hieb: kurzer Kegel am Boden, vom Angreifer zum Ziel
-			fx.cone(a.ground(), atan2(d.x, d.z), a.pos.distance_to(t.pos) + 0.15, 0.62, Color(col, 0.85), 0.20)
-			fx.sparks(p, _tone(a.unit).lerp(Color.WHITE, 0.3), 4, 3.2 * big, 0.085, d)
-			if a.def.id == "tendril":
-				fx.beam(from, t.center(), Color("5fbf5a"), 0.05, 0.16, 0.15)
 			_sound("hit_heavy" if a.unit.def.radius > 600 else "hit", randf_range(0.92, 1.08))
-		&"bullet":
-			fx.beam(from, t.center(), col, 0.055 * big, 0.20)
-			fx.sparks(from, Color("ffe9a8"), 3, 2.4, 0.08, (t.center() - from).normalized())
-			_sound("shot", randf_range(0.95, 1.05))
+			return
 		&"laser":
-			fx.beam(from, _beyond(from, t.center(), a.unit.w_range), col, 0.055 * big, 0.22)
-			_sound("laser", randf_range(0.95, 1.05))
+			# Erst glüht die Mündung, dann schneidet der Strahl durch die ganze Linie: genau dann, wenn er trifft
+			s.fire = -fly
+			fx.after(fly, func() -> void: _laser(a, t, col, look, big))
+			return
 		&"beam":
-			fx.beam(from, t.center(), col, 0.075 * big, 0.28)
-			fx.sparks(t.center(), _tone(a.unit), 2, 2.0, 0.07)
+			if e.perfect:
+				fx.star(t.center(), GOLD, 0.7, 0.16)
+			_sound("laser", randf_range(1.25, 1.35), -12.0)
+			return
 		&"mortar":
-			fx.shot(from, t.ground, maxf(0.2, wait), col, 0.17, 2.0, func(p: Vector3) -> void:
-				fx.wave(p, a.unit.weapon.shape.get("radius", 800) / 1000.0, col, 0.35, 0.22)
-				fx.sparks(p + Vector3(0, 0.2, 0), _tone(a.unit).lerp(Color.WHITE, 0.3), 5, 3.0)
-				_sound("pop"))
+			fx.shot(from, t.ground, maxf(0.2, fly), col, look[1] * big, 2.0, func(p: Vector3) -> void:
+				fx.star(p + Vector3(0, 0.3, 0), col, look[3] * big, 0.16)
+				fx.burst(p + Vector3(0, 0.2, 0), w.shape.get("radius", 800) / 1000.0, _tone(a.unit), 10)
+				fx.puff(p + Vector3(0, 0.2, 0), _tone(a.unit).lightened(0.4), 3, 0.28)
+				_sound("pop"), look[0])
+		&"bullet":
+			fx.shot(from, t.center, maxf(0.07, fly), col, look[1] * big, 0.0, Callable(), look[0])
+			fx.puff(from + dir * 0.15, Color("fff2d8"), 2, 0.16, 0.3, 0.3)
+			_sound("shot", randf_range(0.95, 1.05))
 		_:
-			fx.shot(from, t.center, maxf(0.05, wait), col, 0.12 * big, 0.12)
+			fx.shot(from, t.center, maxf(0.07, fly), col, look[1] * big, 0.12, Callable(), look[0], kind == &"zap")
 			_sound("pew", randf_range(0.92, 1.12), -5.0)
+	# Mündungsfeuer: Man sieht, wer schießt
+	fx.star(from + dir * 0.10, col, look[2] * big, 0.11)
+	fx.sparks(from, Color("ffe9a8") if kind == &"bullet" else _tone(a.unit), 3, 2.6, 0.08, dir)
+
+
+func _laser(a: Actor, t: Actor, col: Color, look: Array, big: float) -> void:
+	if not a.unit.alive or not a.shown():
+		return
+	var from := a.rig.muzzle_point()
+	fx.beam(from, _beyond(from, t.center(), a.unit.w_range), col, look[1] * big, 0.24)
+	fx.star(from, col, look[2] * big, 0.14)
+	_sound("laser", randf_range(0.95, 1.05))
+
+
+## Einschlag: Stern und Funken an der Seite, von der es kommt. Das Ziel ruckt weg.
+func _impact(a: Actor, t: Actor, size: float, col: Color) -> void:
+	var d := t.center() - a.center()
+	d.y = 0.0
+	d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
+	var p := t.center() - d * float(t.def.radius) / 1000.0 * 0.75 + Vector3(0, 0.12, 0)
+	fx.star(p, col, size, 0.13)
+	fx.sparks(p, _tone(a.unit).lerp(Color.WHITE, 0.3), 3 if size < 0.5 else 7, 3.4, 0.09, d)
+	var s := t.rig.state
+	s.hurt_dir = atan2(d.x, d.z) - t.yaw
+	s.hurt_size = clampf(size * 2.0, 0.6, 2.0)
 
 
 ## Wer hilft wem? Kurze Linie vom Helfer zum Verbündeten, aber nur bei Fähigkeiten, nicht bei jedem Tropfen
@@ -865,6 +967,10 @@ func _on_hit(e: Dictionary) -> void:
 		return
 	t.rig.state.hurt = 0.0 if t.rig.state.hurt > 0.12 else t.rig.state.hurt
 	t.rig.flash(Color("bff4ff") if e.shield > e.hp else Color.WHITE, 0.7 if e.perfect or not e.basic else 0.45)
+	if a and (e.basic or e.perfect):
+		var look: Array = SHOTS.get(&"zap" if a.def.id == "flare" else a.unit.weapon.delivery, SHOTS[&"bolt"])
+		if look[0] != "ball" or a.def.id == "flare":
+			_impact(a, t, look[3] * (1.7 if e.perfect else 1.0), GOLD if e.perfect else SHOT[a.side])
 	# Gewöhnliche Treffer sieht man an Leiste und Zucken. Zahlen gibt es nur für das, was zählt: Fähigkeiten und Volltreffer.
 	if e.perfect:
 		_add_sum(e.target, total, "crit", Color("ffd23a"))
@@ -873,9 +979,8 @@ func _on_hit(e: Dictionary) -> void:
 		_sound("crit")
 	elif not e.basic:
 		_add_sum(e.target, total, "hit", Color.WHITE if t.side == 1 else Color("ffc2b5"))
-		fx.sparks(t.center(), _tone(a.unit) if a else Color.WHITE, 5, 4.0, 0.09)
-	elif a and a.unit.weapon.delivery == &"bolt":
-		fx.sparks(t.center(), _tone(a.unit), 2, 2.2, 0.07)
+		if a:
+			_impact(a, t, 0.62, SHOT[a.side])
 
 
 func _on_element(e: Dictionary) -> void:
@@ -884,8 +989,8 @@ func _on_element(e: Dictionary) -> void:
 		return
 	var col := _el_color(e.element)
 	t.pops[e.element] = 0.45
-	fx.sparks(t.center(), col, 9, 4.0, 0.11)
-	fx.wave(t.ground(), t.def.radius / 1000.0 * 1.9, col, 0.4, 0.30)
+	fx.star(t.center() + Vector3(0, 0.15, 0), col, 0.95, 0.22)
+	fx.burst(t.center(), t.def.radius / 1000.0 * 1.9, col, 10, 0.12)
 	var o := actor(e.owner)
 	# Das Wort lernt man an den ersten Malen, danach reicht das platzende Sechseck. Die Schwächen des Chaos wechseln, sie rufen immer.
 	var key := "%s%d" % [e.element, t.side]
@@ -918,85 +1023,63 @@ func _on_ability(e: Dictionary) -> void:
 	var g := a.ground()
 	var r: float = ab.get("radius", 0) / 1000.0
 	var t := actor(u.target_id)
+	var mouth := a.rig.muzzle_point()
 	match e.kind:
-		&"wrecking_spin", &"spin_attack", &"spin_vulnerable", &"blade_spin", &"thorn_whip":
-			fx.wave(g, r, col, 0.50, 0.34)
-			fx.sparks(g + Vector3(0, 0.4, 0), spark, 10, 5.5, 0.10)
+		&"spin_attack":
+			fx.burst(a.center(), r, spark, 14)
 			_shake = maxf(_shake, 0.35)
 			_sound("spin")
 		&"punch_push", &"strike_vulnerable", &"stun_strike":
 			if t:
-				var d := (t.center() - a.center()).normalized()
-				fx.sparks(t.center(), Color("fff0c0"), 10, 5.5, 0.12, d)
-				fx.cone(g, atan2(d.x, d.z), a.pos.distance_to(t.pos) + 0.5, 0.8, col, 0.40)
-				fx.wave(t.ground(), 1.0, col, 0.45, 0.32)
+				_impact(a, t, 0.95, GOLD)
+				fx.puff(t.center(), Color("fff0d0"), 4, 0.24, 1.0)
 			_shake = maxf(_shake, 0.5)
 			_sound("slam")
 		&"next_attack_perfect":
-			fx.wave(g, 0.8, Color("ffd23a"), 0.6, 0.2)
+			fx.star(mouth, GOLD, 0.8, 0.3)
 			fx.rise(g, Color("ffe58a"), 6, 0.4)
 			_sound("charge")
-		&"scatter_fire":
-			fx.cone(g, a.yaw, u.w_range / 1000.0, 1.6, Color(col, 0.8), 0.5)
-			_sound("charge")
-		&"beam", &"fan_beam":
-			fx.wave(g, 0.9, col, 0.4, 0.3)
+		&"beam":
+			fx.star(mouth, col, 0.8, 0.25)
 			_sound("beam")
 		&"seal_shield", &"self_shield":
-			fx.wave(g, 0.8, Color("4fd0ee"), 0.4)
+			fx.star(mouth, Color("7fe6ff"), 0.5, 0.2)
 			_sound("shield")
-		&"spark_screen":
-			fx.wave(g, r, col, 0.6, 0.24)
-			_sound("shield")
-		&"radio_silence", &"mildew":
-			var p: Vector3 = t.ground() if t else g
+		&"lockout", &"infest":
 			if t:
-				fx.beam(a.rig.muzzle_point(), t.center(), col, 0.07, 0.40)
-			fx.wave(p, r, col, 0.65, 0.34)
-			fx.sparks(p + Vector3(0, 0.3, 0), Color("c06ae0") if e.kind == &"mildew" else Color("ff6a4a"), 10, 3.5, 0.10)
-			_sound("jam")
-		&"lockout", &"infest", &"wither":
-			if t:
-				fx.lightning(a.rig.muzzle_point(), t.center(), col, 0.08, 0.45)
-				fx.wave(t.ground(), 1.0, col, 0.5, 0.34)
-				fx.sparks(t.center(), Color("ff6a4a") if e.kind == &"lockout" else Color("c06ae0"), 8, 3.2, 0.10)
+				fx.lightning(mouth, t.center(), col, 0.08, 0.45)
+				fx.sparks(t.center(), Color("ff6a4a") if e.kind == &"lockout" else Color("c06ae0"), 10, 3.6, 0.11)
 			_sound("jam")
 		&"root_down":
-			fx.zone(g, ab.taunt_radius / 1000.0, col, ab.duration_ms / 1000.0)
-			fx.wave(g, ab.taunt_radius / 1000.0, col, 0.5, 0.25)
+			fx.burst(a.center(), ab.taunt_radius / 1000.0, spark, 14)
+			fx.puff(g + Vector3(0, 0.15, 0), Color("c9b48c"), 5, 0.24, 1.2)
 			_sound("root")
 		&"reel_in":
-			fx.wave(g, 0.9, col, 0.4)
 			_sound("whip")
 		&"focal_point":
-			fx.wave(g, 1.0, Color("ffd23a"), 0.6, 0.3)
+			fx.star(mouth, GOLD, 0.9, 0.3)
 			fx.rise(g, Color("ffe58a"), 8, 0.5)
 			_sound("charge")
-		&"sun_strike":
-			if t:
-				fx.beam(a.rig.muzzle_point(), t.center(), col, 0.24, 0.5)
-				fx.beam(t.center() + Vector3(0, 7, 0), t.center(), Color("ffd23a"), 0.16, 0.45)
-				fx.wave(t.ground(), 1.3, col, 0.55, 0.36)
-			_shake = maxf(_shake, 0.6)
-			_sound("slam")
 		&"sowing", &"burst_heal":
-			var p: Vector3 = _heal_spot(u)
+			var p := _heal_spot(u)
 			if e.kind == &"sowing":
+				# Ein Beet, das wirklich am Boden liegt: Wer darauf steht, wird repariert
 				fx.zone(p, r, col, ab.duration_ms / 1000.0)
-			else:
-				fx.wave(p, r, col, 0.6, 0.35)
-			fx.shot(a.rig.muzzle_point(), func() -> Vector3: return p, 0.28, Color("8df0a0"), 0.18, 1.6)
+			fx.star(mouth, Color("8df0a0"), 0.5, 0.2)
+			fx.shot(mouth, func() -> Vector3: return p, 0.28, Color("6fe08a"), 0.20, 1.6, func(q: Vector3) -> void: fx.burst(q + Vector3(0, 0.2, 0), r, Color("8df0a0"), 16), "ball")
 			for i in 3:
 				fx.rise(p, Color("a6f27c"), 5, r * 0.7)
 			_sound("heal")
 		&"pulsate":
-			fx.wave(g, r, col, 0.8, 0.22)
-			fx.rise(g, Color("ffc0d8"), 8, 0.6)
+			# Blütenstaub fliegt bis zu jedem, den es stärkt
+			fx.burst(a.top(), minf(r, 3.5), Color("ffb0cc"), 22, 0.13, 0.6)
+			for o in actors:
+				if o != a and o.side == a.side and o.unit.alive and o.shown() and o.pos.distance_to(a.pos) <= r:
+					fx.shot(mouth, o.center, 0.35, Color("ff9cc0"), 0.12, 0.9, func(q: Vector3) -> void: fx.star(q, Color("ffc0d8"), 0.5, 0.2), "ball")
 			_sound("bloom")
-		&"chain":
-			_sound("charge")
 		_:
-			fx.wave(g, 0.9, col, 0.4)
+			fx.star(mouth, col, 0.6, 0.2)
+			_sound("charge")
 
 
 func _heal_spot(u: Unit) -> Vector3:
@@ -1011,30 +1094,33 @@ func _heal_spot(u: Unit) -> Vector3:
 	return best.ground()
 
 
-## Kanalisierte Strahlen: jedes Bild neu von der Mündung aus
+## Was über längere Zeit läuft: jedes Bild neu an der Figur
 func _hold_channels() -> void:
 	if battle == null or not running:
 		return
 	for a in actors:
 		var u := a.unit
-		if u == null or not u.alive or u.channel_end_ms <= battle.ms:
+		if u == null or not u.alive:
+			continue
+		if u.root_mode != &"":
+			# Dornenschild: Dornen kreisen um den Stamm, solange er verwurzelt ist
+			fx.hold_thorns("d%d" % a.id, a.center(), a.def.radius / 1000.0 * 1.55, Color("8fd05a"))
+		if u.channel_end_ms <= battle.ms:
 			continue
 		var dir := Vector2(u.channel_dx, -u.channel_dy).normalized()
 		var d3 := Vector3(dir.x, 0, dir.y)
 		var from := a.rig.muzzle_point()
 		var col := SHOT[a.side]
 		if u.ability.kind == &"beam":
-			fx.hold_mark("m%d" % a.id, 3, a.ground() + d3 * 6.5, atan2(dir.x, dir.y), Vector2(u.ability.width / 2000.0 * 1.7, 6.5), {radius = 1.0, fill = 0.22, thick = 0.07, color = Color(col, 0.7)})
-			fx.hold_beam("b%d" % a.id, from, from + d3 * 13.0 + Vector3(0, -0.25, 0), col, 0.12)
+			# Der Strahl reicht bis zum Rand der Kampffläche
+			var far := minf((signf(dir.x) * arena.w / 2000.0 - a.pos.x) / dir.x if absf(dir.x) > 0.01 else 99.0, (signf(dir.y) * arena.h / 2000.0 - a.pos.y) / dir.y if absf(dir.y) > 0.01 else 99.0) + 0.4
+			var end := Vector3(a.pos.x, 0.35, a.pos.y) + d3 * far
+			fx.hold_beam("b%d" % a.id, from, end, col, 0.16)
 			if randf() < 0.5:
-				fx.sparks(from + d3 * randf_range(1.0, 9.0), _tone(u), 1, 2.0, 0.09)
-		elif u.ability.kind == &"fan_beam":
-			var r: float = u.ability.range / 1000.0
-			fx.hold_mark("m%d" % a.id, 2, a.ground(), atan2(dir.x, dir.y), Vector2(r, r), {radius = r, fill = 0.26, thick = 0.07, angle = deg_to_rad(u.ability.angle_deg), color = Color(col, 0.85)})
-			for i in 2:
-				var an := randf_range(-0.7, 0.7)
-				var d := d3.rotated(Vector3.UP, an)
-				fx.puff(from + d * randf_range(0.6, 2.4), _tone(u).lerp(Color("ffd24a"), randf()), 1, 0.20, 0.6, 0.3)
+				fx.sparks(end, col, 2, 3.0, 0.10)
+			fx.hold_glow("g%d" % a.id, from, col, 0.55)
+			if randf() < 0.6:
+				fx.sparks(from.lerp(end, randf()), _tone(u), 2, 2.4, 0.10)
 
 
 # ---------------------------------------------------------------- Kapsel
@@ -1045,7 +1131,7 @@ func _on_capsule(e: Dictionary) -> void:
 		return
 	var from := Vector3(0, 1.0, arena.h / 2000.0 + 3.0)
 	fx.shot(from, t.center, 0.30, Color.WHITE, 1.0, 2.2, func(p: Vector3) -> void:
-		fx.wave(t.ground(), 1.1, Color("8fe6ff"), 0.45, 0.35)
+		fx.star(p, Color("8fe6ff"), 1.1, 0.25)
 		fx.sparks(p, Color("bff4ff"), 14, 4.0, 0.1)
 		_sound("capsule_hit"), "capsule")
 	_sound("throw")
@@ -1066,7 +1152,8 @@ func _on_capsule_end(e: Dictionary) -> void:
 		return
 	var p := t.ground() + Vector3(0, 0.4, 0)
 	if e.success:
-		fx.wave(t.ground(), 1.6, Color("ffd23a"), 0.7, 0.35)
+		fx.star(p, GOLD, 1.5, 0.35)
+		fx.burst(p, 1.6, GOLD, 20, 0.13, 0.5)
 		fx.sparks(p, Color("ffe58a"), 26, 5.5, 0.12)
 		fx.rise(t.ground(), Color("fff0b0"), 12, 0.6)
 		floating.emit(p + Vector3(0, 0.8, 0), "Gefangen!", Color("ffd23a"), 30, "big")

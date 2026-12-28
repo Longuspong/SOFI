@@ -18,7 +18,8 @@ func _segments() -> void:
 	segment(&"armR", &"torso", Vector3(-0.25, 0.46, 0.02), Vector3(-0.35, 0, -0.35))
 	segment(&"whip", &"armR", Vector3(-0.03, -0.30, 0.06), Vector3(-0.75, 0, 0.25))
 	segment(&"hook", &"whip", Vector3(0, -0.24, 0.04))
-	muzzle = [&"hook", Vector3(0, -0.15, 0)]
+	muzzle = [&"whip", Vector3(0, -0.20, 0.03)]
+	blades = [[&"whip", Vector3(0, 0.0, 0.0), Vector3(0, -0.42, 0.06), -1]]
 	portrait = {"at": Vector3(0, 1.10, 0.0), "dist": 2.6, "yaw": -0.5, "pitch": 0.10}
 
 
@@ -112,16 +113,16 @@ func _pose(r: Rig, s: RigState) -> void:
 		r.rot[r.seg(StringName("foot%d" % i))] = Vector3(-0.30 * maxf(0.0, sin(p)) * go + sin(s.t * 1.2 + i) * 0.03, cos(p) * 0.26 * go, 0)
 	r.pos[r.seg(&"body")] = Vector3(0, 0.02 + sin(s.t * 1.7) * 0.015 + absf(sin(s.stride)) * 0.025 * go, 0)
 	r.rot[r.seg(&"body")] = Vector3(0.12 * go, 0, 0)
-	var up := Parts.ease_out(s.windup)
-	var hit := s.recoil(5.5)
+	# Peitschenhieb: weit über die Schulter ausholen, dann schnellt die Ranke zum Ziel (Kampfbild)
+	var k := s.strike
+	var p := s.sweep
 	var w := s.ability_wave()
-	r.rot[r.seg(&"torso")] = Vector3(sin(s.t * 1.3) * 0.02, s.aim * 0.5 + 0.35 * up - 0.45 * hit, sin(s.stride) * 0.06 * go)
-	r.rot[r.seg(&"head")] = Vector3(0, s.aim * 0.4 - 0.3 * up + 0.3 * hit + sin(s.t * 0.8) * 0.16 * (1.0 - s.aiming), 0)
+	r.rot[r.seg(&"torso")] = Vector3(sin(s.t * 1.3) * 0.02 + lerpf(-0.16, 0.30, p) * k - 0.22 * w, s.aim * 0.5 + lerpf(-0.75, 0.60, p) * k, sin(s.stride) * 0.06 * go)
+	r.rot[r.seg(&"head")] = Vector3(0, s.aim * 0.4 - lerpf(-0.55, 0.45, p) * k + sin(s.t * 0.8) * 0.16 * (1.0 - s.aiming), 0)
+	r.pos[r.seg(&"body")].z += lerpf(-0.10, 0.22, p) * k - 0.12 * w
 	for i in 5:
-		var k := sin(s.t * 1.6 + i * 1.3)
-		r.rot[r.seg(StringName("vine%d" % i))] = Vector3(k * 0.09 - 0.25 * go + 0.55 * w, 0, cos(s.t * 1.2 + i * 0.9) * 0.07 - (i - 2) * 0.14 * w)
-	r.rot[r.seg(&"armL")] = Vector3(sin(s.stride) * 0.35 * go - 0.15 * s.aiming, 0, 0)
-	r.rot[r.seg(&"armR")] = Vector3(-sin(s.stride) * 0.25 * go + 0.85 * up - 1.25 * hit - 1.1 * w, 0, -0.2 * up)
-	r.rot[r.seg(&"whip")] = Vector3(-0.5 * up + 0.75 * hit + 0.55 * w + sin(s.t * 1.8) * 0.08, 0, 0)
-	r.scl[r.seg(&"whip")] = Vector3(1, 1.0 + 1.6 * hit + 1.4 * w, 1)
-	r.scl[r.seg(&"hook")] = Vector3(1, 1.0 / (1.0 + 1.6 * hit + 1.4 * w), 1)
+		var q := sin(s.t * 1.6 + i * 1.3)
+		r.rot[r.seg(StringName("vine%d" % i))] = Vector3(q * 0.09 - 0.25 * go + 0.55 * w - lerpf(-0.35, 0.45, p) * k, 0, cos(s.t * 1.2 + i * 0.9) * 0.07 - (i - 2) * 0.14 * w)
+	r.rot[r.seg(&"armL")] = Vector3(sin(s.stride) * 0.35 * go - 0.15 * s.aiming + lerpf(-0.5, 0.6, p) * k, 0, 0)
+	r.rot[r.seg(&"armR")] = Vector3(-sin(s.stride) * 0.25 * go - 1.1 * w, 0, 0).lerp(Vector3(lerpf(1.10, -1.35, p), 0, lerpf(-0.75, 0.15, p)), k)
+	r.rot[r.seg(&"whip")] = Vector3(0.55 * w + sin(s.t * 1.8) * 0.08, 0, 0).lerp(Vector3(lerpf(-0.8, 0.85, p), 0, 0), k)

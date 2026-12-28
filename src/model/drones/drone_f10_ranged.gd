@@ -7,6 +7,7 @@ func _segments() -> void:
 	segment(&"blades", &"body", Vector3(0, 0.17, 0))
 	segment(&"gun", &"body", Vector3(0, -0.09, 0.02))
 	muzzle = [&"gun", Vector3(0, 0, 0.34)]
+	kick = 0.13
 
 
 func _build(k: Kit) -> void:
@@ -46,4 +47,4 @@ func _pose(r: Rig, s: RigState) -> void:
 	Parts.hover(r, s, &"body", 0.05, 0.28)
 	r.rot[r.seg(&"blades")] = Vector3(0, s.t * 26.0, 0)
 	r.rot[r.seg(&"gun")] = Vector3(0.25 * (1.0 - s.aiming), s.aim, 0)
-	r.pos[r.seg(&"gun")] = Vector3(0, 0, -0.10 * s.recoil(10.0))
+	r.pos[r.seg(&"gun")] = Vector3(0, 0, -0.14 * s.recoil(10.0))

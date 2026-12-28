@@ -6,6 +6,7 @@ func _segments() -> void:
 	segment(&"body", &"root", Vector3(0, 0.54, 0))
 	segment(&"wings", &"body", Vector3(0, 0.05, -0.12))
 	muzzle = [&"body", Vector3(0, 0, 0.34)]
+	kick = 0.12
 
 
 func _build(k: Kit) -> void:

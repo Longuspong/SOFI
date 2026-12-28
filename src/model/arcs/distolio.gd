@@ -10,6 +10,7 @@ func _segments() -> void:
 	segment(&"tuft", &"body", Vector3(0, 0.27, 0))
 	segment(&"crest", &"tuft", Vector3(0, 0.24, 0))
 	muzzle = [&"tuft", Vector3(0, 0.12, 0.3)]
+	kick = 0.12
 	portrait = {"at": Vector3(0, 0.78, 0.0), "dist": 2.5, "yaw": 0.4, "pitch": 0.10}
 
 
@@ -67,7 +68,7 @@ func _build(k: Kit) -> void:
 
 func _pose(r: Rig, s: RigState) -> void:
 	var w := s.ability_wave()
-	var hit := s.recoil(7.0)
+	var hit := s.recoil(7.0) * 1.7
 	r.rot[r.seg(&"ball")] = Vector3(s.stride * 1.15, 0, 0)
 	r.pos[r.seg(&"body")] = Vector3(0, absf(sin(s.stride * 1.3)) * 0.04 * s.speed, 0)
 	r.rot[r.seg(&"tuft")] = Vector3(0.14 * s.lean() - 0.16 * hit + 0.05 * sin(s.t * 1.6), s.aim * 0.8 + sin(s.t * 0.8) * 0.25 * (1.0 - s.aiming), sin(s.t * 1.2) * 0.05)

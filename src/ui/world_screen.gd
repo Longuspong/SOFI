@@ -570,7 +570,7 @@ func toast(text: String, glyph := &"") -> void:
 		elif glyph in [&"core", &"scrap", &"chest"]:
 			col = UI.PERFECT
 		r.add_child(Glyph.create(glyph, 22, col, Color(1, 1, 1, 0.8)))
-	r.add_child(UI.label(text, 17, Color.WHITE, "bold"))
+	r.add_child(UI.fitted(text, 17, Color.WHITE, "bold", maxf(200.0, _toasts.size.x - 60.0)))
 	p.add_child(r)
 	_toasts.add_child(p)
 	p.modulate.a = 0.0

@@ -6,6 +6,7 @@ func _segments() -> void:
 	segment(&"body", &"root", Vector3(0, 0.26, -0.04))
 	segment(&"ram", &"body", Vector3(0, 0.05, 0.24))
 	muzzle = [&"ram", Vector3(0, 0, 0.1)]
+	blades = [[&"ram", Vector3(0.10, 0.10, 0), Vector3(0.32, 0.10, 0.02), -1], [&"ram", Vector3(-0.10, 0.10, 0), Vector3(-0.32, 0.10, 0.02), -1]]
 
 
 func _build(k: Kit) -> void:
@@ -33,7 +34,8 @@ func _build(k: Kit) -> void:
 
 
 func _pose(r: Rig, s: RigState) -> void:
-	var hit := s.recoil(7.0)
-	r.pos[r.seg(&"body")] = Vector3(0, sin(s.t * 16.0) * 0.003, 0.18 * hit - 0.08 * s.windup)
-	r.rot[r.seg(&"ram")] = Vector3(-0.14 * s.windup + 0.18 * hit, 0, 0)
-	r.pos[r.seg(&"ram")] = Vector3(0, 0.05 * s.guard, 0.10 * hit)
+	var big := 1.4 if s.heavy else 1.0
+	r.pos[r.seg(&"body")] = Vector3(0, sin(s.t * 16.0) * 0.003, lerpf(-0.22, 0.42, s.sweep) * s.strike * big)
+	r.rot[r.seg(&"body")] = Vector3(lerpf(-0.24, 0.14, s.sweep) * s.strike, 0, 0)
+	r.rot[r.seg(&"ram")] = Vector3(lerpf(-0.14, 0.18, s.sweep) * s.strike, 0, 0)
+	r.pos[r.seg(&"ram")] = Vector3(0, 0.05 * s.guard, lerpf(-0.04, 0.16, s.sweep) * s.strike)

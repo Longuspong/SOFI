@@ -17,6 +17,7 @@ func _segments() -> void:
 	segment(&"armL", &"torso", Vector3(0.29, 0.22, 0.04), Vector3(-0.35, 0, 0.35))
 	segment(&"armR", &"torso", Vector3(-0.29, 0.22, 0.04), Vector3(-0.95, 0, -0.15))
 	muzzle = [&"armR", Vector3(-0.02, -0.34, 0)]
+	kick = 0.14
 	portrait = {"at": Vector3(0, 0.74, 0.0), "dist": 2.6, "yaw": -0.42, "pitch": 0.14}
 
 
@@ -86,7 +87,7 @@ func _build(k: Kit) -> void:
 func _pose(r: Rig, s: RigState) -> void:
 	Parts.biped(r, s, 0.6, 0.055)
 	var w := s.ability_wave()
-	var hit := s.recoil(6.0)
+	var hit := s.recoil(6.0) * 1.6
 	var breathe := sin(s.t * 1.8) * 0.012
 	r.scl[r.seg(&"torso")] = Vector3(1.0 + breathe + 0.05 * w, 1.0 - breathe + 0.03 * w, 1.0 + breathe + 0.05 * w)
 	r.rot[r.seg(&"torso")] = Vector3(0.02 - 0.10 * hit, s.aim * 0.5 + sin(s.t * 0.7) * 0.10 * (1.0 - s.aiming), sin(s.stride) * 0.10 * s.speed)

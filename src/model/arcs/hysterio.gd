@@ -17,6 +17,7 @@ func _segments() -> void:
 	segment(&"tail3", &"tail2", Vector3(0, 0.27, 0), Vector3(0.62, 0, 0))
 	segment(&"laser", &"tail3", Vector3(0, 0.27, 0), Vector3(-0.10, 0, 0))
 	muzzle = [&"laser", Vector3(0, 0.05, 0.40)]
+	kick = 0.12
 	portrait = {"at": Vector3(0, 0.86, -0.05), "dist": 2.9, "yaw": 0.65, "pitch": 0.16}
 
 
@@ -118,7 +119,7 @@ func _pose(r: Rig, s: RigState) -> void:
 	r.rot[body] = Vector3(0, 0, sin(s.stride) * 0.04 * s.speed)
 	var idle := 1.0 - s.aiming
 	var beam := s.ability_wave()
-	var hit := s.recoil(6.0)
+	var hit := s.recoil(6.0) * 1.5
 	var charge := s.windup
 	r.rot[r.seg(&"tail1")] = Vector3(sin(s.t * 1.3) * 0.05 * idle + 0.10 * s.lean() - 0.14 * charge, s.aim * 0.35 + sin(s.t * 0.8) * 0.12 * idle, 0)
 	r.rot[r.seg(&"tail2")] = Vector3(sin(s.t * 1.3 + 0.8) * 0.06 * idle - 0.12 * charge + 0.10 * hit, s.aim * 0.3, 0)

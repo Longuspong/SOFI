@@ -7,6 +7,7 @@ func _segments() -> void:
 	segment(&"collar", &"body", Vector3(0, 0.06, 0))
 	segment(&"pollen", &"body", Vector3(0, 0.26, 0))
 	muzzle = [&"pollen", Vector3.ZERO]
+	kick = 0.08
 
 
 func _build(k: Kit) -> void:

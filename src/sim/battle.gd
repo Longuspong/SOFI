@@ -98,8 +98,16 @@ const TACTIC_COOLDOWN_MS := 8000
 const VOLLEY_WAIT_MS := 5000
 const VOLLEY_OPEN_MS := 1600
 const VOLLEY_POWER_PM := 400
+## Niemand steht nur herum (Nutzer, 28.12.2026: „Kingx und Rotor haben erstmal am Anfang rumgestanden“):
+## Wer nicht stürmen soll, rückt langsam vor. Wall: Die ganze Linie schiebt sich nach vorn, bis der Gegner da ist.
+const MARCH_PM := 550
+const WALL_LINE := 1300
+const WALL_MARCH := 25
+const WALL_REAR := 1400
 const WALL_RELEASE_MS := 11000
 const WALL_CONTACT := 2600
+## So lange nach dem ersten Kontakt hält der Rest des Walls noch die Linie, dann kämpft jeder
+const WALL_CLASH_MS := 1500
 const WEDGE_RUSH_MS := 3000
 const WEDGE_SPEED_PM := 1300
 const PINCER_SPEED_PM := 1750
@@ -112,6 +120,7 @@ const PINCER_PREY_PM := 250
 ## Zange: So viel weniger Schaden nehmen die Flanken auf dem Weg und solange die Überraschung wirkt.
 const PINCER_DODGE_PM := 400
 const GUARD_LEASH := 3200
+const FAN_SCREEN_MS := 9000
 ## Instinkt: kleiner fester Bonus. Jagd: mehr Schaden an Schützen und Unterstützern, dafür offene Deckung. Leibwache: Schutz und Vergeltung.
 const INSTINCT_POWER_PM := 80
 const HUNT_EXPOSED_PM := 60
@@ -202,6 +211,9 @@ var edge_dr_pm: int = 0
 var ward_id: Array[int] = [-1, -1]
 var focus_id: Array[int] = [-1, -1]
 var wall_released: Array[bool] = [false, false]
+## Wo die Linie des Walls gerade ist und wann sie auf den Gegner traf (-1 = noch nicht)
+var wall_line: Array[int] = [0, 0]
+var wall_clash_ms: Array[int] = [-1, -1]
 var volley_open_until: Array[int] = [0, 0]
 var tactic_ready_ms: Array[int] = [0, 0]
 var tactic_switches: Array[int] = [0, 0]
@@ -636,6 +648,7 @@ func _setup_plans() -> void:
 		edge_dr_pm = PlanData.FORMATION[formation[edge_side]].edge_dr_pm[0 if own <= 3 else 1]
 		events.append({t = &"edge", ms = 0, side = edge_side, formation = formation[edge_side], against = formation[1 - edge_side]})
 	for side in 2:
+		wall_line[side] = arena.h / 2 - (WALL_LINE if side == 0 else -WALL_LINE)
 		if ward_id[side] < 0:
 			ward_id[side] = _weakest_ally(side)
 		if formation[side] == &"pincer":
@@ -807,22 +820,15 @@ func _formation_goal(u: Unit, t: Unit, now: int) -> int:
 			if wall_released[side] or u.taunt_by >= 0 or u.pounce_target >= 0:
 				return 0
 			var dir := 1 if side == 0 else -1
-			var line := arena.h / 2 - dir * 1300
-			var front := u.slot_role == &"front" or u.slot_role == &"tip"
-			if front:
-				for e in units:
-					if e.alive and e.side != side and edge_dist(u, e) <= WALL_CONTACT:
-						return 0
-				if absi(u.y - line) > 150 and (line - u.y) * dir > 0:
-					return _goal(u.x, line, 60, 1000)
-				return 1
-			# Hintere Reihe: bis hinter die Linie, nicht weiter
+			if _holds_line(u):
+				if _in_contact(u):
+					return 0
+				return _goal(u.x, wall_line[side], 0, 1000) if (wall_line[side] - u.y) * dir > 0 else 1
+			# Hintere Reihe: folgt der Linie, bis das Ziel in Reichweite ist
 			if t != null and in_reach(u, t):
 				return 0
-			var rear := line - dir * 1400
-			if (rear - u.y) * dir > 100:
-				return _goal(u.x, rear, 60, 1000)
-			return 1
+			var rear := wall_line[side] - dir * WALL_REAR
+			return _goal(u.x, rear, 0, 1000) if (rear - u.y) * dir > 0 else 1
 		&"wedge":
 			if now < WEDGE_RUSH_MS and t != null and not in_reach(u, t):
 				return _goal(t.x, t.y, u.w_range - 100 + u.radius + t.radius, WEDGE_SPEED_PM)
@@ -850,17 +856,52 @@ func _formation_goal(u: Unit, t: Unit, now: int) -> int:
 					var half := absi(u.x - u.way_x) > 900
 					var gy := u.y + (900 if side == 0 else -900) if half else u.way_y
 					return _goal(u.way_x, gy, 100, PINCER_SPEED_PM)
-			elif now < PINCER_WAY_MS and _flankers_out(side):
-				# Die Mitte lockt: Sie bleibt zurück, bis die Flanken angekommen sind
-				return 1
+			elif now < PINCER_WAY_MS and t != null and _flankers_out(side):
+				# Die Mitte lockt: Sie geht langsam, bis die Flanken angekommen sind
+				return 0 if in_reach(u, t) else _goal(t.x, t.y, u.w_range - 100 + u.radius + t.radius, MARCH_PM)
 		&"fan":
 			if not u.melee and _kite_goal(u):
 				return 2
-			if u.melee and t != null and now < 9000 and u.taunt_by < 0:
-				# Nahkämpfer bleiben bei den Schützen, bis jemand kommt
-				if edge_dist(u, t) > GUARD_LEASH:
-					return 1
+			if u.melee and t != null and now < FAN_SCREEN_MS and u.taunt_by < 0 and edge_dist(u, t) > GUARD_LEASH and _has_shooters(side):
+				# Nahkämpfer schirmen ihre Schützen ab: langsam vor. Ohne Schützen gibt es nichts abzuschirmen
+				return _goal(t.x, t.y, u.w_range - 100 + u.radius + t.radius, MARCH_PM)
 	return 0
+
+
+## Wall: Diese Einheit steht in der Linie. Auch Nahkämpfer von hinten, die dort nichts zu tun hätten
+static func _holds_line(u: Unit) -> bool:
+	return u.melee or u.slot_role == &"front" or u.slot_role == &"tip"
+
+
+func _in_contact(u: Unit) -> bool:
+	for e in units:
+		if e.alive and e.side != u.side and edge_dist(u, e) <= WALL_CONTACT:
+			return true
+	return false
+
+
+func _has_shooters(side: int) -> bool:
+	for a in units:
+		if a.alive and a.side == side and not a.melee:
+			return true
+	return false
+
+
+## Schiebt die Linie eines Walls vor. Sobald einer Kontakt hat, hält sie, und kurz darauf kämpft jeder, wie er will.
+func _march_walls(now: int) -> void:
+	for side in 2:
+		if formation[side] != &"wall" or wall_released[side]:
+			continue
+		var front := false
+		for u in units:
+			if u.alive and u.side == side and _holds_line(u):
+				front = true
+				if wall_clash_ms[side] < 0 and _in_contact(u):
+					wall_clash_ms[side] = now
+		if not front or now >= WALL_RELEASE_MS or (wall_clash_ms[side] >= 0 and now >= wall_clash_ms[side] + WALL_CLASH_MS):
+			wall_released[side] = true
+		elif wall_clash_ms[side] < 0:
+			wall_line[side] += WALL_MARCH if side == 0 else -WALL_MARCH
 
 
 static func _surprising(u: Unit) -> bool:
@@ -1199,6 +1240,7 @@ func _phase_targets_and_move(now: int) -> void:
 					units[i].target_id = next[i]
 		elif formation[0] != &"" or formation[1] != &"":
 			_plan_retarget(now)
+	_march_walls(now)
 	# Alle entscheiden anhand der Positionen vom Schrittbeginn, erst danach wird bewegt.
 	var moves: Array = []
 	for u in units:
@@ -1228,15 +1270,6 @@ func _phase_targets_and_move(now: int) -> void:
 
 ## Mit Plan: alle 0,5 s prüfen, ob ein Ziel sinnlos geworden ist.
 func _plan_retarget(now: int) -> void:
-	for side in 2:
-		if formation[side] == &"wall" and not wall_released[side]:
-			var front := false
-			for u in units:
-				if u.alive and u.side == side and (u.slot_role == &"front" or u.slot_role == &"tip"):
-					front = true
-					break
-			if now >= WALL_RELEASE_MS or not front:
-				wall_released[side] = true
 	for u in units:
 		if not u.alive or u.is_drone or u.taunt_by >= 0 or u.pounce_target >= 0 or u.windup_end_ms >= 0 or u.channel_end_ms >= 0 or not u.burst_ids.is_empty():
 			continue

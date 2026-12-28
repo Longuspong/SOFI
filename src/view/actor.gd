@@ -24,6 +24,10 @@ var slot := -1
 var held := false
 var lift := 0.0
 var last_action := -9.0
+## Wen der laufende Angriff trifft, wen die Ranke gerade zieht, und zu welchem Ausholen der Schlag gehört
+var mark := -1
+var hook := -1
+var wind_ms := -1
 var fx_t := 0.0
 var gone := false
 var fade := 1.0

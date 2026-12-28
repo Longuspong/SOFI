@@ -19,6 +19,7 @@ func _segments() -> void:
 	segment(&"foreR", &"armR", Vector3(0.0, -0.30, 0.0), Vector3(-0.34, 0, 0.16))
 	segment(&"sawR", &"foreR", Vector3(-0.10, -0.26, 0.08), Vector3(1.15, 0, 0.42))
 	muzzle = [&"sawR", Vector3(0, 0, 0.2)]
+	blades = [[&"foreR", Vector3(-0.04, -0.16, 0.02), Vector3(-0.12, -0.62, 0.10), 0], [&"foreL", Vector3(0.04, -0.16, 0.02), Vector3(0.12, -0.62, 0.10), 1]]
 	portrait = {"at": Vector3(0, 0.92, 0.25), "dist": 2.3, "yaw": -0.5, "pitch": 0.10}
 
 
@@ -141,29 +142,40 @@ func _build(k: Kit) -> void:
 		k.cyl(saw * 0.18, saw * 0.18, 0.11, Pal.GRAPHITE, {"n": 8, "c": 0.012})
 
 
+## Rechts, links, mit beiden Armen, dann ist der Puls voll und der Drehangriff kommt (Nutzer, 28.12.2026).
+## Der Schlag mit beiden Armen ist ein gewöhnlicher Schlag: Er sieht nur anders aus.
 func _pose(r: Rig, s: RigState) -> void:
 	Parts.biped(r, s, 0.5, 0.05)
-	r.rot[r.seg(&"torso")] = Vector3(0.06 * s.lean() + sin(s.t * 2.4) * 0.015, sin(s.stride) * 0.10 * s.speed, 0)
-	r.rot[r.seg(&"head")] = Vector3(0, s.aim * 0.6 + sin(s.t * 0.9) * 0.14 * (1.0 - s.aiming), 0)
+	var k := s.strike
+	var p := s.sweep
+	var both := s.heavy or s.step % 3 == 2
+	var side := -1 if s.step % 3 == 0 else 1
+	var turn := (0.0 if both else side * lerpf(0.60, -0.70, p)) * k
+	var lean := (lerpf(-0.24, 0.34, p) if both else lerpf(-0.06, 0.20, p)) * k
+	r.rot[r.seg(&"torso")] = Vector3(0.06 * s.lean() + sin(s.t * 2.4) * 0.015 + lean, sin(s.stride) * 0.10 * s.speed + turn, 0)
+	r.rot[r.seg(&"head")] = Vector3(-lean * 0.6, s.aim * 0.6 + sin(s.t * 0.9) * 0.14 * (1.0 - s.aiming) - turn * 0.8, 0)
 	var spin := s.t * (3.0 + 30.0 * maxf(s.aiming, s.ability_wave()))
 	r.rot[r.seg(&"sawL")] = Vector3(0, spin, 0)
 	r.rot[r.seg(&"sawR")] = Vector3(0, -spin, 0)
 	var sway := sin(s.stride) * 0.35 * s.speed
-	var up := Parts.ease_out(s.windup)
-	var hit := s.recoil(7.0)
 	for sd: int in [1, -1]:
 		var n := "L" if sd > 0 else "R"
-		var mine := 1.0 if s.hand == sd else 0.0
-		var a := Vector3(-0.10 * s.aiming - sway * sd, 0, 0)
-		a.x += (0.9 * up - 1.15 * hit) * mine
-		a.y += (0.25 * up - 0.5 * hit) * mine * sd
-		r.rot[r.seg(StringName("arm" + n))] = a
-		r.rot[r.seg(StringName("fore" + n))] = Vector3((-0.5 * up - 0.2 * hit) * mine - 0.10 * s.aiming, 0, 0)
-	r.pos[r.seg(&"hips")] += Vector3(0, -0.03 * up, 0.16 * hit - 0.06 * up)
+		var mine := k if both or sd == side else 0.0
+		# Der freie Arm schwingt gegen den Schlag nach hinten
+		var idle := Vector3(-0.10 * s.aiming - sway * sd + 0.45 * (k - mine), 0, 0)
+		var cut := Vector3(0.10, sd * lerpf(0.75, -1.30 if both else -1.95, p), sd * lerpf(1.45, 1.25, p))
+		r.rot[r.seg(StringName("arm" + n))] = idle.lerp(cut, mine)
+		r.rot[r.seg(StringName("fore" + n))] = Vector3(-0.10 * s.aiming, 0, 0).lerp(Vector3(0.36, 0, sd * 0.16), mine)
+	r.pos[r.seg(&"hips")] += Vector3(0, -0.04 * k * (1.0 - p), lerpf(-0.12, 0.40, p) * k)
 	if s.ability_on():
+		# Drehangriff: anderthalb Runden mit ausgestreckten Armen
 		var w := s.ability_wave()
-		r.rot[r.seg(&"hips")].y += Parts.ease_io(s.ability / s.ability_len) * TAU * 2.0
+		var q := clampf(s.ability / s.ability_len, 0.0, 1.0)
+		r.rot[r.seg(&"hips")].y += Parts.ease_out(q) * TAU * 1.5
+		r.pos[r.seg(&"hips")].y -= 0.05 * w
+		var open := 1.0 - smoothstep(0.75, 1.0, q)
 		for sd: int in [1, -1]:
 			var n := "L" if sd > 0 else "R"
-			r.rot[r.seg(StringName("arm" + n))] = Vector3(0.45 * w, 0, 1.15 * w * sd)
-			r.rot[r.seg(StringName("fore" + n))] = Vector3(0.25 * w, 0, 0.1 * w * sd)
+			r.rot[r.seg(StringName("arm" + n))] = r.rot[r.seg(StringName("arm" + n))].lerp(Vector3(0.10, 0, sd * 1.42), open)
+			r.rot[r.seg(StringName("fore" + n))] = r.rot[r.seg(StringName("fore" + n))].lerp(Vector3(0.36, 0, sd * 0.16), open)
+			r.scl[r.seg(StringName("fore" + n))] = Vector3.ONE * (1.0 + 0.22 * open)

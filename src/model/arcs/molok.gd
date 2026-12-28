@@ -18,6 +18,7 @@ func _segments() -> void:
 	segment(&"foreR", &"armR", Vector3(-0.05, -0.34, 0.02))
 	segment(&"hammer", &"foreR", Vector3(0, -0.08, 0.20))
 	muzzle = [&"hammer", Vector3(0, 0, 0.3)]
+	blades = [[&"foreR", Vector3(0, 0.02, 0.05), Vector3(-0.02, -0.34, 0.30), -1]]
 	portrait = {"at": Vector3(0, 1.12, 0.1), "dist": 2.5, "yaw": 0.55, "pitch": 0.12}
 
 
@@ -197,26 +198,20 @@ func _build(k: Kit) -> void:
 	k.pop()
 
 
+## Haut mit rechts zu: weit ausholen, dann stößt der Kolben vor. Der Stanzschlag ist derselbe Schlag, nur gewaltig.
 func _pose(r: Rig, s: RigState) -> void:
 	Parts.biped(r, s, 0.42, 0.06)
-	r.rot[r.seg(&"torso")] = Vector3(0.03 + 0.05 * s.guard, sin(s.stride) * 0.05 * s.speed, 0)
-	r.rot[r.seg(&"head")] = Vector3(0, s.aim * 0.6 + sin(s.t * 0.7) * 0.12 * (1.0 - s.aiming), 0)
+	var k := s.strike
+	var p := s.sweep
+	var big := 1.35 if s.heavy else 1.0
+	r.rot[r.seg(&"torso")] = Vector3(0.03 + 0.05 * s.guard + lerpf(-0.20, 0.30, p) * k * big, sin(s.stride) * 0.05 * s.speed + lerpf(-0.62, 0.62, p) * k, 0)
+	r.rot[r.seg(&"head")] = Vector3(0, s.aim * 0.6 + sin(s.t * 0.7) * 0.12 * (1.0 - s.aiming) - lerpf(-0.45, 0.45, p) * k, 0)
 	var sway := sin(s.stride) * 0.22 * s.speed
-	r.rot[r.seg(&"armL")] = Vector3(-sway - 0.10, 0, 0.05)
-	r.rot[r.seg(&"armR")] = Vector3(sway - 0.10, 0, -0.05)
+	r.rot[r.seg(&"armL")] = Vector3(-sway - 0.10 + lerpf(-0.5, 0.5, p) * k, 0, 0.05)
 	r.rot[r.seg(&"foreL")] = Vector3(-0.35 - s.guard * 0.6, 0, 0)
-	r.rot[r.seg(&"foreR")] = Vector3(-0.35, 0, 0)
-	# Schlag: weit ausholen, Kolben stößt vor
-	var up := Parts.ease_out(s.windup)
-	var hit := s.recoil(6.0)
-	r.rot[r.seg(&"torso")] += Vector3(-0.10 * up + 0.16 * hit, -0.38 * up + 0.42 * hit, 0)
-	r.rot[r.seg(&"armR")] += Vector3(0.75 * up - 0.95 * hit, 0, 0)
-	r.rot[r.seg(&"foreR")] += Vector3(-0.55 * up + 0.25 * hit, 0, 0)
-	r.pos[r.seg(&"hammer")] = Vector3(0, 0, -0.10 * up + 0.26 * hit)
-	if s.ability_on():
-		var w := s.ability_wave()
-		var turn := Parts.ease_io(s.ability / s.ability_len) * TAU * 2.0
-		r.rot[r.seg(&"hips")].y += turn
-		r.rot[r.seg(&"armL")] = Vector3(0, 0, 1.25 * w)
-		r.rot[r.seg(&"armR")] = Vector3(0, 0, -1.25 * w)
-		r.pos[r.seg(&"hips")].y -= 0.06 * w
+	# Haken: der Arm steht beim Ausholen weit ab und kommt außen herum nach vorn
+	r.rot[r.seg(&"armR")] = Vector3(sway - 0.10, 0, -0.05).lerp(Vector3(lerpf(0.20, -0.10, p), lerpf(-0.55, 1.35, p), lerpf(-1.05, -1.20, p)), k)
+	r.rot[r.seg(&"foreR")] = Vector3(-0.35, 0, 0).lerp(Vector3(lerpf(-0.60, -0.20, p), 0, 0), k)
+	r.pos[r.seg(&"hammer")] = Vector3(0, 0, lerpf(-0.12, 0.30, p) * k * big)
+	r.scl[r.seg(&"hammer")] = Vector3.ONE * (1.0 + 0.18 * k * big)
+	r.pos[r.seg(&"hips")] += Vector3(0, -0.05 * k * (1.0 - p), lerpf(-0.14, 0.40, p) * k * big)

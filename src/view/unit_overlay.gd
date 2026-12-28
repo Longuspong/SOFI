@@ -25,7 +25,7 @@ var show_bars := true
 ## Alles größer zeichnen: in der Werkstatt, wo die Figuren groß sind
 var zoom := 1.0
 var _texts: Array[Dictionary] = []
-## Ansagen {a, text, t, lift}
+## Ansagen {a, text, t, lift, under}
 var _calls: Array[Dictionary] = []
 ## In diesem Bild schon belegte Flächen
 var _taken: Array[Rect2] = []
@@ -46,29 +46,26 @@ func add_call(a: Actor, text: String) -> void:
 		if c.a == a:
 			_calls.erase(c)
 			break
-	_calls.append({a = a, text = text, t = 0.0, lift = -1.0})
+	# Das Schild steht auf der Seite, auf der nicht gekämpft wird, damit man den Schlag selbst sieht
+	var foe := view.actor(a.unit.target_id) if a.unit else null
+	_calls.append({a = a, text = text, t = 0.0, lift = -1.0, under = foe != null and foe != a and foe.pos.y < a.pos.y})
 
 
 func add_text(at: Vector3, text: String, color: Color, fsize: int, kind: String) -> void:
 	if _texts.size() > 24:
 		_texts.pop_front()
-	# Neue Zahlen über derselben Figur ein Stück höher beginnen lassen
-	var lift := 0.0
-	for t in _texts:
-		if t.at.distance_to(at) < 0.9 and t.t < 0.45:
-			lift += t.size * 0.95
-	_texts.append({at = at, text = text, color = color, size = fsize, kind = kind, t = 0.0, lift = minf(lift, 60.0)})
+	_texts.append({at = at, text = text, color = color, size = fsize, kind = kind, t = 0.0, lift = -1.0})
 
 
-## So weit muss ein Kasten nach oben, bis er keinen belegten Platz mehr verdeckt
-func _free_lift(r: Rect2, most: float) -> float:
+## So weit muss ein Kasten nach oben (down: nach unten), bis er keinen belegten Platz mehr verdeckt
+func _free_lift(r: Rect2, most: float, down := false) -> float:
 	var lift := 0.0
 	for k in 12:
-		var q := Rect2(r.position - Vector2(0, lift), r.size)
+		var q := Rect2(r.position - Vector2(0, -lift if down else lift), r.size)
 		var need := 0.0
 		for b in _taken:
 			if q.intersects(b):
-				var n := q.end.y - b.position.y + 1.0
+				var n := b.end.y - q.position.y + 1.0 if down else q.end.y - b.position.y + 1.0
 				need = n if need == 0.0 else minf(need, n)
 		if need == 0.0:
 			return lift
@@ -135,8 +132,10 @@ func _draw() -> void:
 			_taken.append(Rect2(r.position - Vector2(0, a.bar_lift), r.size))
 		for i in range(list.size() - 1, -1, -1):
 			_bar(list[i])
+	# Zahlen und Wörter liegen nie übereinander: Was neu ist, weicht nach oben aus
+	_taken.clear()
 	for t in _texts:
-		_float(t)
+		_float(t, ease_in)
 	# Eine Ansage bleibt bei ihrer Figur und darf Leisten verdecken. Nur einer anderen Ansage weicht sie aus.
 	_taken.clear()
 	for c in _calls:
@@ -158,7 +157,7 @@ func _block(a: Actor) -> Rect2:
 	if big and boosted(a.unit, view.battle.ms):
 		left -= 16.0
 	var y := a.bar_at.y - (17.0 if big else 12.0)
-	var h := 12.0 if big else 8.0
+	var h := 16.0 if big else 8.0
 	var n := mini(3, _status_list(a.unit, view.battle.ms).size())
 	if n > 0:
 		y -= 19.0
@@ -196,6 +195,8 @@ func _bar(a: Actor) -> void:
 	draw_rect(Rect2(x, y, w * hp, h * 0.35), Color(1, 1, 1, 0.28))
 	draw_rect(Rect2(x + w * hp, y, w * sp, h), Color("7fe3f5"))
 	draw_rect(Rect2(x + w * hp, y, w * sp, h * 0.35), Color(1, 1, 1, 0.45))
+	if big and u.pulse_max > 0:
+		_pulse(u, x, y + h + 1.0, w)
 	# Aufladung durch die Charger der Gegenseite: füllt sich mit jedem Treffer und platzt auf, wenn sie voll ist
 	var gx := x + w + 11.0
 	for g: Array in gauges(u, now):
@@ -211,6 +212,21 @@ func _bar(a: Actor) -> void:
 		draw_circle(Vector2(lx - 13, y + h * 0.5), 11.0 * pulse, ink, true, -1, true)
 		Glyph.paint(self, &"capsule", Vector2(lx - 13, y + h * 0.5), 17.0 * pulse, Color("ffd23a"), Color.WHITE)
 	_statuses(u, now, x + w * 0.5, y - 4.0)
+
+
+## Puls: gelbe Linie unter der Lebensleiste. Ist sie voll, kommt die Fähigkeit. Zählt sie Schläge, hat sie je Schlag ein Feld.
+func _pulse(u: Unit, x: float, y: float, w: float) -> void:
+	draw_rect(Rect2(x - 2, y, w + 4, 5.0), Color(INK, 0.92))
+	var full := u.ability_pause_until_ms > view.battle.ms or u.ability_ready
+	var k := 1.0 if full else view.battle.pulse_fraction_pm(u) / 1000.0
+	var n: int = u.weapon.pulse.n if u.pulse_kind == &"attack" else 1
+	var step := w / n
+	for i in n:
+		var fill := clampf(k * n - i, 0.0, 1.0)
+		var gap := 1.0 if i < n - 1 else 0.0
+		draw_rect(Rect2(x + i * step, y, step - gap, 3.0), Color(0.27, 0.31, 0.42))
+		if fill > 0.0:
+			draw_rect(Rect2(x + i * step, y, (step - gap) * fill, 3.0), Color.WHITE if full and int(view.battle.ms / 100) % 2 == 0 else Color("ffd23a"))
 
 
 ## Aufladung als [Element, Füllung 0 … 1, wirkt gerade], höchstens zwei, die vollste zuerst
@@ -305,18 +321,23 @@ func _statuses(u: Unit, now: int, cx: float, y: float) -> void:
 			draw_string(_bold, c + Vector2(3, 9), str(list[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 
 
-func _float(t: Dictionary) -> void:
+func _float(t: Dictionary, ease_in: float) -> void:
 	var life: float = FLOAT_LIFE.get(t.kind, 0.9)
 	var k: float = t.t / life
 	var p := _screen(t.at)
 	var pop := 1.0 + 0.45 * maxf(0.0, 1.0 - t.t * 9.0)
 	var fs := int(t.size * pop)
 	var alpha := 1.0 - smoothstep(0.7, 1.0, k)
-	var y: float = p.y - 26.0 - t.lift
-	y -= 30.0 * (1.0 - pow(1.0 - k, 2.0))
+	var y: float = p.y - 26.0 - 30.0 * (1.0 - pow(1.0 - k, 2.0))
 	var f := _head if t.kind in ["big", "info"] else _bold
 	var w := f.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var x := clampf(p.x - w * 0.5, 4.0, maxf(4.0, _wide() - w - 4.0))
+	var r := Rect2(x, y - t.size * 0.82, w, t.size * 0.95)
+	var want := _free_lift(r, 90.0)
+	t.lift = want if t.lift < 0.0 else t.lift + (want - t.lift) * ease_in
+	y -= t.lift
+	if k < 0.85:
+		_taken.append(Rect2(r.position - Vector2(0, t.lift), r.size))
 	draw_string_outline(f, Vector2(x, y), t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Color(INK, alpha * 0.92))
 	draw_string(f, Vector2(x, y), t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(t.color, alpha))
 
@@ -324,23 +345,25 @@ func _float(t: Dictionary) -> void:
 ## Wer macht was: Porträt und Name der Fähigkeit auf einem Schild in Teamfarbe, die Spitze zeigt auf die Figur
 func _call(t: Dictionary, ease_in: float) -> void:
 	var a: Actor = t.a
-	var p := _screen(a.top())
+	var under: bool = t.under
+	var p := _screen(a.ground() + Vector3(0, 0, a.def.radius / 1000.0 * 1.2)) if under else _screen(a.top())
 	var alpha := 1.0 - smoothstep(0.8, 1.0, t.t / CALL_LIFE)
 	var fs := 15
 	var w := _head.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 45.0
-	var r := Rect2(clampf(p.x - w * 0.5, 4.0, maxf(4.0, _wide() - w - 4.0)), p.y - 55.0, w, 28.0)
-	var want := _free_lift(r, 64.0)
+	var r := Rect2(clampf(p.x - w * 0.5, 4.0, maxf(4.0, _wide() - w - 4.0)), p.y + 12.0 if under else p.y - 55.0, w, 28.0)
+	var want := _free_lift(r, 64.0, under)
 	t.lift = want if t.lift < 0.0 else t.lift + (want - t.lift) * ease_in
-	r.position.y -= t.lift
+	r.position.y += t.lift if under else -t.lift
 	if t.t < CALL_LIFE * 0.85:
 		_taken.append(r)
 	# Aufploppen
 	var s := 1.0 + 0.30 * maxf(0.0, 1.0 - t.t * 7.0)
 	var mid := r.get_center()
 	draw_set_transform_matrix(_base() * Transform2D(0.0, Vector2(s, s), 0.0, mid * (1.0 - s)))
-	var tip := Vector2(clampf(p.x, r.position.x + 12.0, r.end.x - 12.0), r.end.y + 8.0)
+	var edge := r.position.y if under else r.end.y
+	var tip := Vector2(clampf(p.x, r.position.x + 12.0, r.end.x - 12.0), edge + (-8.0 if under else 8.0))
 	draw_colored_polygon(ArcTile._cut(r.grow(2.0), 8), Color(INK, alpha))
-	draw_colored_polygon(PackedVector2Array([Vector2(tip.x - 9, r.end.y), Vector2(tip.x + 9, r.end.y), tip]), Color(INK, alpha))
+	draw_colored_polygon(PackedVector2Array([Vector2(tip.x - 9, edge), Vector2(tip.x + 9, edge), tip]), Color(INK, alpha))
 	draw_colored_polygon(ArcTile._cut(r, 7), Color(PLATE[a.side], alpha))
 	draw_colored_polygon(ArcTile._cut(Rect2(r.position + Vector2(2, 2), Vector2(28, 24)), 5), Color(1, 1, 1, 0.92 * alpha))
 	var tex := ArcTile.texture(a.def.id)

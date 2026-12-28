@@ -11,6 +11,7 @@ func _segments() -> void:
 		segment(StringName("leg%d" % i), &"body", Vector3(sd * 0.16, -0.01, 0.13 - (i / 2) * 0.14), Vector3(0, sd * (-0.4 + (i / 2) * 0.4), 0))
 	segment(&"head", &"body", Vector3(0, 0.03, 0.20))
 	muzzle = [&"head", Vector3(0, 0.1, 0.3)]
+	blades = [[&"head", Vector3(0, 0.03, 0.10), Vector3(0, 0.14, 0.46), -1]]
 
 
 func _build(k: Kit) -> void:
@@ -36,6 +37,9 @@ func _build(k: Kit) -> void:
 
 func _pose(r: Rig, s: RigState) -> void:
 	Parts.crawl(r, s, LEGS, 0.5, 0.35)
-	var hit := s.recoil(8.0)
-	r.pos[r.seg(&"body")] = Vector3(0, absf(sin(s.stride)) * 0.02 * s.speed, 0.20 * hit - 0.07 * s.windup)
-	r.rot[r.seg(&"head")] = Vector3(0.30 * s.windup - 0.55 * hit, s.aim * 0.5, 0)
+	# Hornstoß: Kopf runter, dann von unten nach oben ins Ziel
+	var big := 1.4 if s.heavy else 1.0
+	r.pos[r.seg(&"body")] = Vector3(0, absf(sin(s.stride)) * 0.02 * s.speed, lerpf(-0.16, 0.40, s.sweep) * s.strike * big)
+	r.rot[r.seg(&"body")] = Vector3(lerpf(0.16, -0.20, s.sweep) * s.strike, 0, 0)
+	r.rot[r.seg(&"head")] = Vector3(lerpf(0.45, -0.75, s.sweep) * s.strike, s.aim * 0.5, 0)
+	r.scl[r.seg(&"head")] = Vector3.ONE * (1.0 + 0.25 * s.strike * big)

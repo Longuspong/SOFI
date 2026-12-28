@@ -12,6 +12,7 @@ func _segments() -> void:
 	segment(&"arm", &"body", Vector3(0, 0.06, 0.18))
 	segment(&"saw", &"arm", Vector3(0, 0.02, 0.17))
 	muzzle = [&"saw", Vector3.ZERO]
+	blades = [[&"arm", Vector3(0, 0.02, 0.05), Vector3(0, 0.02, 0.42), -1]]
 
 
 func _build(k: Kit) -> void:
@@ -43,7 +44,11 @@ func _build(k: Kit) -> void:
 
 func _pose(r: Rig, s: RigState) -> void:
 	Parts.crawl(r, s, LEGS, 0.5, 0.4)
-	var hit := s.recoil(8.0)
-	r.pos[r.seg(&"body")] = Vector3(0, absf(sin(s.stride)) * 0.03 * s.speed, 0.16 * hit - 0.06 * s.windup)
-	r.rot[r.seg(&"arm")] = Vector3(-0.5 * s.windup + 0.35 * hit, s.aim * 0.5, 0)
+	# Sägt quer: holt zur Seite aus und zieht das Blatt durch das Ziel. Links und rechts im Wechsel
+	var side := 1.0 if s.step % 2 == 0 else -1.0
+	var big := 1.4 if s.heavy else 1.0
+	r.pos[r.seg(&"body")] = Vector3(0, absf(sin(s.stride)) * 0.03 * s.speed, lerpf(-0.12, 0.34, s.sweep) * s.strike * big)
+	r.rot[r.seg(&"body")].y += side * lerpf(0.55, -0.45, s.sweep) * s.strike
+	r.rot[r.seg(&"arm")] = Vector3(-0.15 * s.strike, s.aim * 0.5 + side * lerpf(1.0, -0.8, s.sweep) * s.strike, 0)
+	r.scl[r.seg(&"arm")] = Vector3.ONE * (1.0 + 0.25 * s.strike * big)
 	r.rot[r.seg(&"saw")] = Vector3(s.t * 16.0, 0, 0)

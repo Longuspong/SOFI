@@ -15,6 +15,7 @@ func _segments() -> void:
 	segment(&"armR", &"trunk", Vector3(-0.40, 0.52, 0.02), Vector3(0, 0, -0.30))
 	segment(&"foreR", &"armR", Vector3(-0.06, -0.26, 0.04), Vector3(-0.6, 0, 0.15))
 	muzzle = [&"shield", Vector3(0, 0, 0.2)]
+	blades = [[&"shield", Vector3(0.05, 0.10, 0.02), Vector3(0.34, 0.16, 0.10), -1], [&"shield", Vector3(-0.05, 0.10, 0.02), Vector3(-0.30, 0.16, 0.10), -1]]
 	portrait = {"at": Vector3(0, 0.92, 0.1), "dist": 3.0, "yaw": -0.45, "pitch": 0.12}
 
 
@@ -123,14 +124,16 @@ func _pose(r: Rig, s: RigState) -> void:
 	for i in 5:
 		var p := s.stride + i * TAU * 0.4
 		r.rot[r.seg(StringName("root%d" % i))] = Vector3(-0.28 * maxf(0.0, sin(p)) * go + 0.16 * w, sin(p) * 0.18 * go, 0)
+	# Schildstoß: Der ganze Baum lehnt sich zurück und wirft sich hinter seinem Schild nach vorn
+	var k := s.strike
+	var p := s.sweep
 	var trunk := r.seg(&"trunk")
-	r.rot[trunk] = Vector3(0.05 * s.lean() + sin(s.t * 1.1) * 0.015, s.aim * 0.4, sin(s.stride) * 0.07 * go + sin(s.t * 0.8) * 0.02)
-	r.pos[trunk] = Vector3(0, absf(sin(s.stride)) * 0.035 * go - 0.07 * w, 0)
-	r.rot[r.seg(&"crown")] = Vector3(-0.03 * go, sin(s.t * 0.7) * 0.05, -sin(s.stride - 0.6) * 0.08 * go + sin(s.t * 0.9) * 0.03)
+	r.rot[trunk] = Vector3(0.05 * s.lean() + sin(s.t * 1.1) * 0.015 + lerpf(-0.26, 0.36, p) * k, s.aim * 0.4 + lerpf(0.55, -0.42, p) * k, sin(s.stride) * 0.07 * go + sin(s.t * 0.8) * 0.02)
+	r.pos[trunk] = Vector3(0, absf(sin(s.stride)) * 0.035 * go - 0.07 * w, lerpf(-0.12, 0.34, p) * k)
+	r.rot[r.seg(&"crown")] = Vector3(-0.03 * go - lerpf(-0.14, 0.24, p) * k, sin(s.t * 0.7) * 0.05, -sin(s.stride - 0.6) * 0.08 * go + sin(s.t * 0.9) * 0.03)
 	r.scl[r.seg(&"crown")] = Vector3(1.0 + 0.12 * w, 1.0 - 0.05 * w, 1.0 + 0.12 * w)
-	var up := Parts.ease_out(s.windup)
-	var hit := s.recoil(6.0)
-	r.rot[r.seg(&"armL")] = Vector3(-0.20 - 0.35 * s.guard + 0.35 * up - 0.75 * hit, -0.25 * w, 0)
-	r.pos[r.seg(&"shield")] = Vector3(-0.05 * s.guard, 0.05 * w, 0.20 * hit)
-	r.rot[r.seg(&"armR")] = Vector3(0.25 * sin(s.stride) * go - 0.1, 0, 0.1 * w)
+	r.rot[r.seg(&"armL")] = Vector3(-0.20 - 0.35 * s.guard + lerpf(0.45, -0.95, p) * k, -0.25 * w, 0)
+	r.pos[r.seg(&"shield")] = Vector3(-0.05 * s.guard, 0.05 * w, lerpf(-0.12, 0.34, p) * k)
+	r.scl[r.seg(&"shield")] = Vector3.ONE * (1.0 + 0.16 * k + 0.10 * s.guard)
+	r.rot[r.seg(&"armR")] = Vector3(0.25 * sin(s.stride) * go - 0.1 + lerpf(-0.6, 0.6, p) * k, 0, 0.1 * w)
 	r.rot[r.seg(&"foreR")] = Vector3(-0.25 - 0.3 * s.aiming, 0, 0)

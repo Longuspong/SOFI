@@ -11,6 +11,7 @@ func _segments() -> void:
 		segment(StringName("leg%d" % i), &"body", Vector3(sd * 0.19, 0, 0.15 if i < 2 else -0.17))
 	segment(&"head", &"body", Vector3(0, 0.06, 0.30))
 	muzzle = [&"head", Vector3(0, 0, 0.15)]
+	blades = [[&"head", Vector3(0.05, 0.04, 0.05), Vector3(0.24, 0.04, 0.10), -1], [&"head", Vector3(-0.05, 0.04, 0.05), Vector3(-0.24, 0.04, 0.10), -1]]
 
 
 func _build(k: Kit) -> void:
@@ -43,7 +44,7 @@ func _pose(r: Rig, s: RigState) -> void:
 	var go := clampf(s.speed, 0.0, 1.3)
 	for i in LEGS.size():
 		r.rot[r.seg(LEGS[i][0])] = Vector3(sin(s.stride + (PI if i % 2 == 1 else 0.0)) * 0.55 * go, 0, 0)
-	var hit := s.recoil(7.0)
-	r.pos[r.seg(&"body")] = Vector3(0, absf(sin(s.stride)) * 0.025 * go, 0.18 * hit - 0.07 * s.windup)
-	r.rot[r.seg(&"head")] = Vector3(0.25 * s.windup - 0.2 * hit, s.aim * 0.5, 0)
-	r.pos[r.seg(&"head")] = Vector3(0, 0, -0.10 * s.guard)
+	r.pos[r.seg(&"body")] = Vector3(0, absf(sin(s.stride)) * 0.025 * go, lerpf(-0.20, 0.42, s.sweep) * s.strike)
+	r.rot[r.seg(&"body")] = Vector3(lerpf(-0.22, 0.12, s.sweep) * s.strike, 0, 0)
+	r.rot[r.seg(&"head")] = Vector3(lerpf(0.35, -0.35, s.sweep) * s.strike, s.aim * 0.5, 0)
+	r.pos[r.seg(&"head")] = Vector3(0, 0, -0.10 * s.guard + lerpf(-0.06, 0.12, s.sweep) * s.strike)

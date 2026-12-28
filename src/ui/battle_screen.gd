@@ -819,10 +819,10 @@ func _step_banner(dt: float) -> void:
 	_banner.mouse_filter = MOUSE_FILTER_IGNORE
 	_banner.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var c := UI.col(-2)
-	var h := UI.head(b[0], 21, b[2])
-	c.add_child(h)
+	var most := minf(size.x, _col.max_width) - 48.0
+	c.add_child(UI.fitted(b[0], 21, b[2], "head", most))
 	if b[1] != "":
-		c.add_child(UI.label(b[1], 15, UI.MUTED))
+		c.add_child(UI.fitted(b[1], 15, UI.MUTED, "text", most))
 	_banner.add_child(c)
 	_top.add_child(_banner)
 	_banner_t = 1.9

@@ -9,6 +9,7 @@ func _segments() -> void:
 	segment(&"disc", &"body", Vector3.ZERO)
 	segment(&"dome", &"body", Vector3(0, 0.12, 0))
 	muzzle = [&"body", Vector3(0, 0.1, 0.5)]
+	blades = [[&"body", Vector3(0.22, 0, 0.25), Vector3(0.62, 0, 0.10), -1], [&"body", Vector3(-0.22, 0, 0.25), Vector3(-0.62, 0, 0.10), -1]]
 	portrait = {"at": Vector3(0, 0.60, 0), "dist": 2.5, "yaw": 0.45, "pitch": 0.26}
 
 
@@ -60,13 +61,14 @@ func _build(k: Kit) -> void:
 		k.pop()
 
 
+## Rammt: zieht sich zurück, schießt vor und kracht mit der drehenden Scheibe ins Ziel
 func _pose(r: Rig, s: RigState) -> void:
 	var body := r.seg(&"body")
-	var w := s.ability_wave()
-	var up := Parts.ease_out(s.windup)
-	var hit := s.recoil(5.0)
-	var wob := 0.05 + 0.05 * s.speed
-	r.rot[body] = Vector3(sin(s.t * 3.1) * wob + 0.22 * s.lean() - 0.24 * up + 0.38 * hit, 0, cos(s.t * 3.1) * wob)
-	r.pos[body] = Vector3(0, 0.03 + absf(sin(s.t * 3.1)) * 0.015 + 0.10 * w, -0.14 * up + 0.42 * hit)
-	r.rot[r.seg(&"disc")] = Vector3(0, s.t * 9.0 + s.stride * 0.6 + Parts.ease_io(s.ability / maxf(s.ability_len, 0.01)) * TAU * 3.0 * float(s.ability_on()), 0)
+	var k := s.strike
+	var p := s.sweep
+	var big := 1.45 if s.heavy else 1.0
+	var wob := (0.05 + 0.05 * s.speed) * (1.0 - k)
+	r.rot[body] = Vector3(sin(s.t * 3.1) * wob + 0.22 * s.lean() + lerpf(-0.46, 0.34, p) * k * big, 0, cos(s.t * 3.1) * wob)
+	r.pos[body] = Vector3(0, 0.03 + absf(sin(s.t * 3.1)) * 0.015 + lerpf(0.16, 0.0, p) * k * big, lerpf(-0.26, 0.66, p) * k * big)
+	r.rot[r.seg(&"disc")] = Vector3(0, s.t * 9.0 + s.stride * 0.6 + 5.0 * k + Parts.ease_io(clampf(s.ability / maxf(s.ability_len, 0.01), 0.0, 1.0)) * TAU * 3.0, 0)
 	r.rot[r.seg(&"dome")] = Vector3(0, s.aim + sin(s.t * 0.9) * 0.35 * (1.0 - s.aiming), 0)

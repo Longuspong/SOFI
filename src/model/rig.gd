@@ -22,6 +22,8 @@ var _shadow: ShaderMaterial
 var _blink := 2.0
 var _flash := 0.0
 var _flash_color := Color.WHITE
+## Goldenes Leuchten, solange die Figur ihre Fähigkeit ansagt (0 … 1)
+var glow := 0.0
 
 
 static func create(p_model: ArcModel, p_tier := Kit.FIGHT, outline := 1.7, shadow := true) -> Rig:
@@ -122,7 +124,10 @@ func advance(dt: float) -> void:
 	_body.set_shader_parameter("heat", state.heat)
 	_body.set_shader_parameter("alert", 0.5 + 0.5 * sin(state.t * 6.0) if state.dead < 0.0 else 0.0)
 	_flash = maxf(0.0, _flash - dt * 6.0)
-	_body.set_shader_parameter("flash", Color(_flash_color.r, _flash_color.g, _flash_color.b, _flash * 0.75))
+	if glow > 0.0 and _flash < glow:
+		_body.set_shader_parameter("flash", Color(1.0, 0.86, 0.30, glow * (0.34 + 0.16 * sin(state.t * 22.0))))
+	else:
+		_body.set_shader_parameter("flash", Color(_flash_color.r, _flash_color.g, _flash_color.b, _flash * 0.75))
 
 
 ## Was für alle gilt: Treffer lässt zucken, Freude lässt hüpfen, Ausfall lässt umkippen.
@@ -134,10 +139,18 @@ func _common_pose() -> void:
 		rot[0] += Vector3(0.0, e * 0.4, e * 1.25)
 		pos[0] += Vector3(0.0, 0.10 * sin(k * PI) + 0.10 * e, 0.0)
 		return
-	if s.hurt < 0.22:
-		var k := sin(s.hurt / 0.22 * PI)
-		rot[0] += Vector3(-0.10 * k, 0.0, 0.05 * k * sin(s.t * 40.0))
-		scl[0] *= Vector3(1.0 + 0.05 * k, 1.0 - 0.06 * k, 1.0 + 0.05 * k)
+	if model.kick > 0.0:
+		# Rückstoß: Die ganze Figur ruckt beim Schuss nach hinten
+		var k := s.recoil(9.0) * model.kick
+		pos[0].z -= k
+		rot[0].x -= k * 0.8
+	if s.hurt < 0.24:
+		# Treffer drücken weg vom Angreifer
+		var k := sin(sqrt(s.hurt / 0.24) * PI) * s.hurt_size
+		var d := Vector3(sin(s.hurt_dir), 0.0, cos(s.hurt_dir))
+		pos[0] += d * 0.09 * k
+		rot[0] += Vector3(d.z * 0.17 * k, 0.0, -d.x * 0.17 * k)
+		scl[0] *= Vector3(1.0 + 0.04 * k, 1.0 - 0.05 * k, 1.0 + 0.04 * k)
 	if s.joy < 1.1:
 		var k := s.joy / 1.1
 		var hop := absf(sin(k * TAU))

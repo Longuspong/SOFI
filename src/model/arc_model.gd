@@ -17,6 +17,10 @@ var height := 1.4
 var width := 1.0
 ## Woher Schüsse kommen: Segment und Punkt darin
 var muzzle := [&"root", Vector3(0, 0.6, 0.5)]
+## Kanten der Waffe für die Schlagspur: [Segment, innen, außen, Schlagarm]. Schlagarm: 0 = rechts, 1 = links, −1 = jeder Schlag
+var blades: Array = []
+## Rückstoß der ganzen Figur beim Schuss (Felder)
+var kick := 0.0
 ## Bildausschnitt für das Porträt: Blickpunkt, Abstand, Drehung, Neigung
 var portrait := {"at": Vector3(0, 1.0, 0), "dist": 3.0, "yaw": 0.5, "pitch": 0.16}
 var _meshes := {}
@@ -74,7 +78,7 @@ func mesh(tier: int) -> ArrayMesh:
 	_build(k)
 	var m := k.finish()
 	var b := k.bounds()
-	_bounds = AABB(b.position - Vector3.ONE * 0.5, b.size + Vector3.ONE)
+	_bounds = AABB(b.position - Vector3.ONE, b.size + Vector3.ONE * 2.0)
 	m.custom_aabb = _bounds
 	height = b.end.y
 	_meshes[tier] = m

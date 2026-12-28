@@ -137,6 +137,16 @@ static func head(text: String, size := 22, col := INK) -> Label:
 	return label(text, size, col, "head")
 
 
+## Kurzer Text bleibt in einer Zeile, langer bricht bei most um. Für alles, was sich nach seinem Text richtet:
+## Eine zu lange Zeile macht sonst die ganze Anzeige breiter als den Bildschirm (Nutzer, 28.12.2026).
+static func fitted(text: String, size: int, col: Color, kind: String, most: float) -> Label:
+	var long := font(kind).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > most
+	var l := label(text, size, col, kind, long)
+	if long:
+		l.custom_minimum_size.x = most
+	return l
+
+
 ## Text mit [b]Fettdruck[/b] und Farben
 static func rich(text: String, size := 17, col := INK) -> RichTextLabel:
 	var r := RichTextLabel.new()

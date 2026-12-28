@@ -13,6 +13,7 @@ func _segments() -> void:
 	segment(&"armL", &"box", Vector3(0.30, 0.26, 0.02), Vector3(-0.5, 0, 0.25))
 	segment(&"armR", &"box", Vector3(-0.30, 0.26, 0.02), Vector3(-0.5, 0, -0.25))
 	muzzle = [&"nozzle", Vector3(0, 0, 0.3)]
+	kick = 0.12
 	portrait = {"at": Vector3(0, 1.06, 0.05), "dist": 2.5, "yaw": 0.55, "pitch": 0.10}
 
 
@@ -125,7 +126,7 @@ func _build(k: Kit) -> void:
 func _pose(r: Rig, s: RigState) -> void:
 	var body := r.seg(&"body")
 	var w := s.ability_wave()
-	var hit := s.recoil(8.0)
+	var hit := s.recoil(8.0) * 1.6
 	r.rot[r.seg(&"wheel")] = Vector3(s.stride * 1.25, 0, 0)
 	# balanciert auf dem Rad
 	r.rot[body] = Vector3(0.20 * s.lean() + sin(s.t * 1.9) * 0.035 - 0.10 * hit, 0, sin(s.t * 1.4) * 0.03 - s.turn * 0.04)
