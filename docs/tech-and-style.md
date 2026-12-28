@@ -150,7 +150,7 @@ Lokal auf dem Gerät (`user://`), kein Konto, kein Server. Alte Spielstände der
 
 Knopf auf dem Startbildschirm und in den Einstellungen, nur in der Android-App. `src/main/updater.gd` fragt beim Start die neueste [Veröffentlichung auf GitHub](https://github.com/Longuspong/SOFI/releases) ab. Gibt es eine höhere Version, wird der Knopf golden. Beim Antippen lädt die App die APK, vergleicht Größe und Prüfsumme mit GitHub und übergibt sie dem Android-Installer. Gesendet wird nur die Abfrage, nichts über den Spieler. Ohne Internet läuft das Spiel normal weiter.
 
-Voraussetzungen: Berechtigungen `INTERNET` und `REQUEST_INSTALL_PACKAGES`, immer derselbe Schlüssel, steigende Version. Ablauf: [`README`](../README.md#neue-version-veröffentlichen).
+Voraussetzungen: Berechtigungen `INTERNET` und `REQUEST_INSTALL_PACKAGES`, immer derselbe Schlüssel, steigende Version. Die Veröffentlichung baut GitHub von selbst, sobald eine neue Versionsnummer hochgeladen wird. Ablauf: [`README`](../README.md#neue-version-veröffentlichen).
 
 ## 10. Prüfen, bauen, ausliefern
 

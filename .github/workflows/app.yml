@@ -1,0 +1,53 @@
+# Baut die Android-App und veröffentlicht sie, sobald eine neue Versionsnummer hochgeladen wird.
+# Auf dem Handy holt sie der Knopf „Aktualisieren“. Erklärung: README, „Neue Version veröffentlichen“.
+name: App
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Nie zwei gleichzeitig: Der zweite sieht dann, dass es die Version schon gibt
+concurrency:
+  group: app
+
+jobs:
+  app:
+    name: Neue Version bauen und veröffentlichen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Gibt es diese Version schon?
+        id: check
+        run: bash tools/release.sh check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XARC_KEYSTORE: ${{ secrets.XARC_KEYSTORE }}
+
+      - name: Godot holen
+        if: steps.check.outputs.build == 'yes'
+        run: |
+          source tools/godot.sh android_release.apk
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+
+      - name: Alle Tests
+        if: steps.check.outputs.build == 'yes'
+        run: bash tests/run.sh
+
+      - name: App bauen
+        if: steps.check.outputs.build == 'yes'
+        run: bash tools/apk.sh
+        env:
+          XARC_KEYSTORE: ${{ secrets.XARC_KEYSTORE }}
+
+      - name: Veröffentlichen
+        if: steps.check.outputs.build == 'yes'
+        run: bash tools/release.sh publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}

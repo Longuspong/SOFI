@@ -70,5 +70,6 @@
 ## Ausliefern
 
 - Vercel baut bei jedem Push mit `tools/build_web.sh`. Der Nutzer spielt die Vorschau auf dem Handy.
-- APK: `bash tools/apk.sh` (`README.md`). Schlüssel und Passwörter nie ins Repository, es ist öffentlich. **Den Schlüssel hat der Nutzer.** Fehlt er in der Sitzung, danach fragen und keinen neuen erzeugen: Mit einem anderen Schlüssel lehnt Android das Update ab, und der Spielstand geht verloren.
-- Neue Version: `config/version` und `version/code` erhöhen, Abschnitt in `docs/neuigkeiten.md` schreiben, APK bauen. Die Veröffentlichung auf GitHub legt der Nutzer an, `tools/apk.sh` gibt den fertigen Link dafür aus.
+- **Neue Versionen veröffentlicht GitHub von selbst** (`.github/workflows/app.yml`, seit 28.12.2026): Neue Versionsnummer hochgeladen → Tests → App → Knopf „Aktualisieren“ auf dem Handy des Nutzers. **Darum die Versionsnummer erst erhöhen, wenn alles fertig und geprüft ist.** Voraussetzung ist das Secret `XARC_KEYSTORE`, das der Nutzer bei GitHub anlegt. Danach nachsehen, ob die Version angekommen ist: `gh api repos/longuspong/sofi/releases/latest`.
+- APK in der Sitzung bauen: `bash tools/apk.sh` (`README.md`). Schlüssel und Passwörter nie ins Repository, es ist öffentlich, und nie in eine Variable bei GitHub, die ist nicht geheim. **Den Schlüssel hat der Nutzer.** Fehlt er in der Sitzung, danach fragen und keinen neuen erzeugen: Mit einem anderen Schlüssel lehnt Android das Update ab, und der Spielstand geht verloren.
+- Neue Version: Abschnitt in `docs/neuigkeiten.md` schreiben (höchstens acht Punkte), zuletzt `config/version` und `version/code` erhöhen und hochladen.

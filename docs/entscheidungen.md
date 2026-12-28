@@ -977,3 +977,14 @@ D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingr
 | **Aktualisieren:** App fragt GitHub nach der neuesten Veröffentlichung, lädt die APK, prüft sie, öffnet den Android-Installer | `src/main/updater.gd`, `README.md` | Spielstände bleiben, solange der Schlüssel derselbe ist |
 
 **Nicht geändert:** Grundwerte, Waffen, Fähigkeiten und Passiven der ARCs.
+
+## 28.12.2026 – Neue Versionen veröffentlicht GitHub von selbst
+
+> Frage Claude: „Soll ich das Veröffentlichen automatisch einrichten?“ Nutzer: „Den Keystore einfach als Var anlegen? Wie soll der Name der Var sein?“
+
+| Punkt | Umsetzung | Warum |
+|---|---|---|
+| **Automatisch** [Vorschlag Claude, vom Nutzer aufgegriffen] | `.github/workflows/app.yml`: neue Versionsnummer → alle Tests → App bauen → veröffentlichen | Der Nutzer tippt nur noch in der App auf „Aktualisieren“, statt jede Version von Hand anzuhängen |
+| Schlüssel als **Secret** `XARC_KEYSTORE`, nicht als Variable | `tools/apk.sh` liest Name, Passwort und Datei aus einem einzigen Text | Variablen stehen im Klartext in öffentlichen Protokollen. Ein Text statt drei, weil der Nutzer ihn am Handy einträgt |
+| Veröffentlicht wird nur, was alle Tests besteht und die **bisherige Unterschrift** trägt | `tests/run.sh`, Prüfung in `tools/apk.sh` | Es landet ohne weiteren Zwischenschritt auf dem Handy |
+| Versionsnummer **zuletzt** erhöhen | Regel in `CLAUDE.md` und `README.md` | Sie löst die Veröffentlichung aus |

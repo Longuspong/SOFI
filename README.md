@@ -74,27 +74,38 @@ Vercel führt genau dieses Skript bei jedem Push aus.
 
 ### Android-App bauen
 
-Einmalig: in Godot unter *Editor → Exportvorlagen verwalten* die Vorlagen laden, Android-SDK und Java 17 einrichten ([Anleitung](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html)). Dann:
+Für eine neue Version ist das nicht nötig, das macht GitHub von selbst (siehe unten). Zum Ausprobieren auf dem eigenen Rechner: einmalig Android-SDK und Java 17 einrichten ([Anleitung](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html)), den Pfad zum SDK in `ANDROID_HOME` eintragen, dann:
 
 ```bash
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/pfad/zum/schluessel.keystore
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER=name
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=passwort
-bash tools/apk.sh            # baut build/xarc-<Version>.apk, prüft die Unterschrift, zeigt den Link zum Veröffentlichen
+bash tools/apk.sh            # baut build/xarc-<Version>.apk und prüft die Unterschrift
 ```
 
-**Zum Schlüssel:** Android nimmt ein Update nur an, wenn es mit demselben Schlüssel unterschrieben ist. Alle Apps ab 0.2.0 haben denselben, `tools/apk.sh` prüft das. Er liegt nur beim Besitzer des Projekts, bitte gut aufheben. Geht er verloren, muss man die App einmal deinstallieren, und der Spielstand ist weg. Für den Play Store braucht es später einen eigenen Schlüssel. **Schlüssel und Passwörter gehören nicht ins Repository, es ist öffentlich.**
+**Zum Schlüssel:** Android nimmt ein Update nur an, wenn es mit demselben Schlüssel unterschrieben ist. Alle Apps ab 0.2.0 haben denselben, `tools/apk.sh` prüft das. Die Datei liegt beim Besitzer des Projekts, bitte gut aufheben: Ein Secret zeigt GitHub nie wieder an. Geht der Schlüssel verloren, muss man die App einmal deinstallieren, und der Spielstand ist weg. Für den Play Store braucht es später einen eigenen Schlüssel. **Schlüssel und Passwörter gehören nicht ins Repository, es ist öffentlich.**
 
 ### Neue Version veröffentlichen
 
-Der Knopf „Aktualisieren“ in der App holt immer die neueste [Veröffentlichung auf GitHub](https://github.com/Longuspong/SOFI/releases). So kommt eine neue Version dorthin:
+Das macht GitHub von selbst ([`.github/workflows/app.yml`](.github/workflows/app.yml)): Kommt ein Stand mit einer **neuen Versionsnummer** auf GitHub an, laufen alle Tests. Sind sie grün, wird die App gebaut, unterschrieben und [veröffentlicht](https://github.com/Longuspong/SOFI/releases). Wenige Minuten später bietet der Knopf „Aktualisieren“ sie an. Die App prüft vor dem Installieren, ob die Datei genau die von GitHub ist.
 
-1. `config/version` in `project.godot` erhöhen, dazu `version/code` in `export_presets.cfg` (0.3.0 → 300, ein Test prüft das).
+1. Alles fertig machen und prüfen.
 2. In `docs/neuigkeiten.md` einen Abschnitt für die Version schreiben. Er erscheint in der App.
-3. `bash tools/apk.sh` ausführen.
-4. Den ausgegebenen Link öffnen. Version, Titel und Text sind schon ausgefüllt. Die APK anhängen und auf „Publish release“ tippen.
+3. **Erst dann** `config/version` in `project.godot` erhöhen, dazu `version/code` in `export_presets.cfg` (0.3.0 → 300, ein Test prüft das), und hochladen. Eine Version, die es schon gibt, wird nicht noch einmal gebaut.
 
-Ab dann bietet die App die neue Version an. Sie prüft vor dem Installieren, ob die Datei genau die von GitHub ist. Für den Play Store müssen Knopf und Berechtigung `REQUEST_INSTALL_PACKAGES` wieder heraus, dort ist das nicht erlaubt.
+**Einmalig einrichten:** Auf GitHub unter *Settings → Secrets and variables → Actions → Secrets* mit *New repository secret* das Secret `XARC_KEYSTORE` anlegen. Sein Inhalt ist ein einziger Text aus Name, Passwort und Schlüsseldatei:
+
+```bash
+echo "name:passwort:$(base64 -w0 schluessel.keystore)"
+```
+
+- **Immer als Secret, nie als Variable.** Variablen stehen im Klartext in den Protokollen, und die kann bei einem öffentlichen Repository jeder mit GitHub-Konto lesen.
+- Fehlt das Secret, baut GitHub nichts und schreibt eine Warnung ins Protokoll. Ist es danach da: im Protokoll auf *Re-run all jobs* tippen oder den nächsten Stand hochladen.
+- Solange der Arbeitsablauf noch nicht im Hauptzweig liegt, darf GitHub die Versionsmarke nur auf den Hauptzweig setzen. Die angehängte App stimmt trotzdem.
+
+**Von Hand** geht es auch: `bash tools/apk.sh` gibt einen Link aus, in dem Version, Titel und Text schon stehen. APK anhängen und auf „Publish release“ tippen.
+
+Für den Play Store müssen Knopf und Berechtigung `REQUEST_INSTALL_PACKAGES` wieder heraus, dort ist das nicht erlaubt.
 
 ## Die alte Web-Fassung
 
