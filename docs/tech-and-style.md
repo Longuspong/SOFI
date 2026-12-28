@@ -152,6 +152,10 @@ Knopf auf dem Startbildschirm und in den Einstellungen, nur in der Android-App. 
 
 Voraussetzungen: Berechtigungen `INTERNET` und `REQUEST_INSTALL_PACKAGES`, immer derselbe Schlüssel, steigende Version. Die Veröffentlichung baut GitHub von selbst, sobald eine neue Versionsnummer hochgeladen wird. Ablauf: [`README`](../README.md#neue-version-veröffentlichen).
 
+**Google Play Protect:** Beim Installieren empfiehlt Google einen Scan, wenn es eine App nicht aus dem Play Store kennt. Das kann bei jeder neuen Version wiederkommen, und die App kann es nicht abschalten. Auf dem Handy hilft: scannen lassen, oder *Play Store → Profilbild → Play Protect → Zahnrad → „Apps mit Play Protect scannen“* für die Installation pausieren und danach wieder einschalten ([Google-Hilfe](https://support.google.com/android/answer/2812853?hl=de)).
+
+**Für 2027 vormerken (Stand 28.12.2026):** Google verlangt dann weltweit, dass Entwickler sich anmelden. Für Deutschland gibt es noch kein Datum. Apps ohne Anmeldung lassen sich danach nur noch installieren **und aktualisieren**, wenn man das auf dem Handy einmal freischaltet (mit einem Tag Wartezeit) oder die App per USB überträgt. Für private Apps gibt es ein kostenloses Konto für bis zu 50 Geräte, ohne Ausweis ([Google, „Limited distribution“](https://developer.android.com/developer-verification)). Bis dahin ist nichts zu tun.
+
 ## 10. Prüfen, bauen, ausliefern
 
 Alle Befehle stehen in der [`README`](../README.md).
