@@ -430,7 +430,7 @@ Unverändert: alle 14 ARCs mit Grundwerten, Passiven, Waffen und Fähigkeiten ·
 
 ## 12. Offene Fragen
 
-**D1 bis D10** mit meinen Annahmen stehen in [`design-diagnose.md`](design-diagnose.md#fragen-an-dich). Hier steht nur die, die am meisten verändert:
+**D1 bis D11** mit meinen Annahmen stehen in [`design-diagnose.md`](design-diagnose.md#fragen-an-dich). Hier steht nur die, die am meisten verändert:
 
 **D8: Wer verträgt welchen Charger?** [OFFEN; Anstoß: Nutzer, 28.12.2026, „wenn jeder ARC auf jeden Charger Zugriff hat, macht es das nicht ein kleines bisschen beliebig?“]
 Vorschlag Claude: Jeder ARC verträgt **zwei der vier**, passend zu dem, was er ist. Dann ist ein Feuerkämpfer etwas Besonderes, und wer Blitz braucht, muss den richtigen ARC fangen. Noch nicht eingebaut.
@@ -445,4 +445,4 @@ Vorschlag Claude: Jeder ARC verträgt **zwei der vier**, passend zu dem, was er 
 | Rotor | Blitz · Erde | Bloom | Erde · Feuer |
 | Saboto | Chaos · Blitz | Distolio | Chaos · Erde |
 
-Dazu eine Beobachtung zu den **Grundwerten** (die ich nicht geändert habe): In ausgeglichenen Kämpfen gewinnt Kaliber deutlich zu oft (81 %), Flare (23 %) und Tendril (38 %) zu selten. Einzelheiten in [`messungen.md`](messungen.md).
+Dazu eine Beobachtung zu den **Grundwerten** (die ich nicht geändert habe): In ausgeglichenen Kämpfen gewinnt Kaliber deutlich zu oft (80 %), Flare (22 %) und Tendril (42 %) zu selten. Einzelheiten in [`messungen.md`](messungen.md).

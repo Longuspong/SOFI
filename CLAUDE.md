@@ -44,8 +44,9 @@
   - **Trupp** mit acht Plätzen, alle anderen im **Lager** (dort lernen sie nichts, sind aber überall erreichbar).
   - Werkstatt: unten *Trupp · Lager · Schiff*. Ein ARC in „Formen“ hat *Skilltree · Charger · Werte*.
 - **[OFFEN]** Verträgt jeder ARC nur zwei der vier Charger? Vorschlag in `docs/game-design.md` 12 (D8), noch keine Antwort des Nutzers. Nicht einbauen, bevor er Ja sagt.
+- **[OFFEN]** Laufen die eigenen ARCs zwischen zwei Wellen auf ihre Plätze zurück? Vorschlag Claude (D11), noch keine Antwort. Nicht einbauen, bevor er Ja sagt.
 - **Wie das umgesetzt ist, sind Vorschläge von Claude** (Ansagen, Abstand, Pause zwischen Fähigkeiten, Zurücksetzen für 15 Schrott, alle Zahlen): `docs/entscheidungen.md`, die letzten Abschnitte.
-- **Das übrige Spieldesign ist ein Vorschlag:** `docs/design-diagnose.md` (Fehler und warum), `docs/game-design.md` (wie es jetzt ist). **Offene Fragen D1–D10** in der Diagnose.
+- **Das übrige Spieldesign ist ein Vorschlag:** `docs/design-diagnose.md` (Fehler und warum), `docs/game-design.md` (wie es jetzt ist). **Offene Fragen D1–D11** in der Diagnose.
 - **Nächste Schritte:** 1. Rückmeldung des Nutzers zu 0.4.0 (Tempo, Schiffsteile, Lager, Reiter), 2. Bildrate in der Welt auf dem echten Handy (im Kampf gemessen: 59, tiefster Wert 30), 3. Werte der ARCs durch den Nutzer (Kaliber zu stark, Flare und Tendril zu schwach, `docs/messungen.md`), 4. Musik mit BeepBox, 5. Porträts der übrigen Figuren, 6. Akt 2 (dann muss der Skilltree mit den Stufen mitwachsen, `docs/ideen.md`).
 - **Noch offen aus der Zeit davor:** Funkbox-Darstellung A · Ebenen oder B · Hologramm (im Spiel vorläufig A).
 - **Excel-Durchgang des Nutzers:** Kommt eine ausgefüllte Tabelle (`docs/balancing/arc-werte-2026-12-12.xlsx`), nur seine Änderungen nach `src/data/arc_data.gd` übernehmen, danach `tools/handbook.gd` laufen lassen.

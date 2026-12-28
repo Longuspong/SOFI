@@ -226,3 +226,4 @@ Ich habe überall eine Annahme getroffen, damit du etwas zum Spielen hast. Jede 
 | D8 | Verträgt jeder ARC nur zwei der vier Charger? | Noch nicht eingebaut, siehe [`game-design.md`](game-design.md#12-offene-fragen). |
 | D9 | Kommt man überall an das Lager, oder nur am Außenposten und an Funkfeuern? | Überall. Zurücklaufen wäre Weg ohne Sinn. |
 | D10 | Darf ein frisch gefangener ARC höher sein als dein bester? | Ja, er behält seine Stufe. Alternative: höchstens so hoch wie dein bester. |
+| D11 | Sollen deine ARCs zwischen zwei Wellen auf ihre Plätze zurücklaufen? | Noch nicht eingebaut, sie bleiben stehen, wo sie sind. Am Nordtor taucht darum bei etwa jeder zweiten neuen Welle ein Gegner direkt neben einem von ihnen auf (näher als 1,5 Felder). Vorschlag Claude: zurücklaufen, dann zählt deine Aufstellung in jeder Welle. |
