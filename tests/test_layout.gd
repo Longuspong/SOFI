@@ -139,7 +139,7 @@ func test_crew_box_and_ship_fit() -> void:
 	_team()
 	for i in 30:
 		Game.add_arc(ArcData.ids()[i % ArcData.ids().size()], 1 + i % 18, QuirkData.ids()[i % QuirkData.ids().size()]).name = "Wolkenbrecher W"
-	var w := Workshop.create(1, "team")
+	var w := Workshop.create(1, "team", true)
 	t.root.add_child(w)
 	w.stage.set_process(false)
 	for n: int in [3, 5]:
@@ -155,13 +155,33 @@ func test_crew_box_and_ship_fit() -> void:
 		w.refresh()
 		await _fits(w, "Lager, %s" % f[1])
 		_room(w, "Lager, %s" % f[1])
+	w._filter = ""
+	w.uid = Game.box()[0].uid
 	w._to_crew(w.arc())
+	t.ok(w._swap == "for" and not Game.in_crew(w.uid), "Ein voller Trupp fragt, wer geht")
 	await _fits(w, "Wer geht dafür ins Lager?")
-	(w.get_child(w.get_child_count() - 1) as Modal).close()
+	var came := w.uid
+	var gone: int = Game.crew()[0].uid
+	w._crew_tile(Game.crew()[0]).pressed.emit()
+	t.ok(Game.in_crew(came) and not Game.in_crew(gone) and w._swap == "", "Antippen tauscht")
+	await _fits(w, "Lager, einer aus dem Trupp gewählt")
+	_room(w, "Lager, einer aus dem Trupp gewählt")
+	w._shape()
+	w.back()
+	t.eq(w.tab, "box", "Vom Formen zurück ins Lager")
 	for uid: int in Game.box().map(func(a: Dictionary) -> int: return a.uid):
 		Game.release(uid)
 	w.refresh()
 	await _fits(w, "Leeres Lager")
+	# Unterwegs, ohne den Kiel, bleibt das Lager zu und sagt, wo es ist
+	w.at_ship = false
+	w.tab = "team"
+	w.refresh()
+	w._go("box")
+	t.eq(w.tab, "team", "Ohne Kiel kein Lager")
+	await _fits(w, "Hinweis auf den Kiel")
+	(w.get_child(w.get_child_count() - 1) as Modal).close()
+	w.at_ship = true
 	w._go("ship")
 	for n in ShipData.PARTS.size() + 1:
 		Game.s.ship = n

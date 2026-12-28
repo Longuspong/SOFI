@@ -112,7 +112,7 @@ static func _catch(box: Node) -> void:
 	for e: Array in [[&"down", "Mürbe machen", "Unter 35 % wird der Kapsel-Knopf gelb. Je schwächer der ARC, desto besser die Chance. Zustände wie Brand oder Schwäche helfen."],
 			[&"capsule", "Werfen", "Die Kapsel ruckelt dreimal. Platzt sie auf, kämpft der ARC weiter. Du kannst es noch einmal versuchen, solange du Kapseln hast."],
 			[&"star", "Eigenart", "Jeder wilde ARC hat eine Eigenart, zum Beispiel stur oder flink. Zwei gleiche ARCs sind darum nie ganz gleich."],
-			[&"box", "Trupp und Lager", "Acht ARCs laufen mit dir. Wen du darüber hinaus fängst, der wartet im Lager, bis du ihn holst."],
+			[&"box", "Trupp und Lager", "Fünf ARCs laufen mit dir. Wen du fängst, der wartet im Lager an Bord des Kiel. Dein Kiel landet neben jedem Funkfeuer, das du einschaltest."],
 			[&"heart", "Funkfeuer", "Am Funkfeuer füllst du Kapseln kostenlos auf. Repariert wird dein Team nach jedem Kampf von selbst."]]:
 		box.add_child(ArcInfo._fact(e[0], e[1], e[2]))
 

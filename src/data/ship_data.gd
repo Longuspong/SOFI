@@ -14,7 +14,7 @@ const PARTS: Array[Dictionary] = [
 	{id = "coil", name = "Ladespule", glyph = &"coil", cap = 12, rival = "rusk", hint = "Piraten schleppen so etwas mit sich herum.",
 		text = "Wer im Trupp nur zusieht, lernt mehr mit: drei Viertel statt der Hälfte."},
 	{id = "valve", name = "Triebwerksventil", glyph = &"valve", cap = 15, rival = "nadir", hint = "Söldner haben gute Triebwerke. Auf dem Schlachtfeld soll einer stehen.",
-		text = "Der Kiel fliegt: Reise schnell zu jedem Funkfeuer, das du eingeschaltet hast."},
+		text = "Der Kiel nimmt dich mit: Reise schnell zu jedem Funkfeuer, das du eingeschaltet hast."},
 	{id = "sail", name = "Sonnensegel", glyph = &"sail", cap = 18, rival = "thessa", hint = "In Hegrakolios fangen sie die Sonne ein.",
 		text = "Mehr Strom an Bord: Du trägst acht Kapseln statt fünf."},
 	{id = "heart", name = "Solaris-Herz", glyph = &"heart", cap = 20, rival = "", hint = "Wartet am Ende von Akt 1.",

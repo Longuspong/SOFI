@@ -205,10 +205,10 @@ func _shop(a: PackedStringArray) -> void:
 	for p in a:
 		var page := p.get_slice("@", 0)
 		var more := p.get_slice("@", 1).split("/") if p.contains("@") else PackedStringArray(["1"])
-		var w := Workshop.create(int(more[0]), page.trim_suffix("5"))
+		var w := Workshop.create(int(more[0]), page.trim_suffix("5"), true)
 		w.count = 5 if page.contains("5") else 3
 		if more.size() > 1:
-			w.set({"skill": "_node", "team": "_swap", "team5": "_swap", "box": "_filter"}.get(page, "_el"), more[1])
+			w.set({"skill": "_node", "team": "_swap", "team5": "_swap", "box": "_swap"}.get(page, "_el"), more[1])
 		root.add_child(w)
 		await skip(float(more[2]) if more.size() > 2 else 1.6)
 		await snap()

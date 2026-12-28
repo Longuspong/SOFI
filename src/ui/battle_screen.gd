@@ -856,7 +856,7 @@ func _report(outcome: StringName) -> void:
 				a.kills += u.kills
 		elif u.captured:
 			var f: Dictionary = req.foes[u.tag]
-			var a := Game.add_arc(f.arc, f.get("level", 1), f.get("quirk", "fair"), req.get("place", ""))
+			var a := Game.add_arc(f.arc, f.get("level", 1), f.get("quirk", "fair"), req.get("place", ""), true)
 			Game.s.catches += 1
 			caught.append(a.uid)
 	var xp_rows: Array = []
@@ -924,9 +924,13 @@ func _report_card(win: bool, fighters: Array, xp_rows: Array, gains: Array, caug
 	var why := Insight.of(battle)
 	var build := {}
 	if not win:
-		build = Insight.build_tip(fighters.map(func(uid: int) -> Dictionary: return Game.arc(uid)).filter(func(a: Dictionary) -> bool: return not a.is_empty()), count)
-		if not build.is_empty():
-			why = why.filter(func(x: Dictionary) -> bool: return x.tone != 0) + [build]
+		var team := fighters.map(func(uid: int) -> Dictionary: return Game.arc(uid)).filter(func(a: Dictionary) -> bool: return not a.is_empty())
+		build = Insight.build_tip(team, count)
+		var tip := Insight.box_tip(team, count)
+		if tip.is_empty():
+			tip = build
+		if not tip.is_empty():
+			why = why.filter(func(x: Dictionary) -> bool: return x.tone != 0) + [tip]
 	for i: Dictionary in why:
 		var tone: int = i.tone
 		var row := UI.row(9)
@@ -986,8 +990,7 @@ func _caught_card(a: Dictionary) -> Control:
 	c.add_child(UI.head("%s gehört jetzt zu dir!" % a.name, 19))
 	var q := QuirkData.info(a.quirk)
 	c.add_child(UI.rich("[b]%s:[/b] %s" % [q.name, q.text], 15, UI.MUTED))
-	if not Game.in_crew(a.uid):
-		c.add_child(UI.label("Dein Trupp ist voll. Er wartet im Lager.", 15, UI.INK, "bold", true))
+	c.add_child(UI.label("Er wartet im Lager auf dich. Dorthin kommst du am Kiel.", 15, UI.INK, "bold", true))
 	r.add_child(c)
 	return p
 

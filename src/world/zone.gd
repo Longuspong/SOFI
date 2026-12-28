@@ -36,11 +36,17 @@ static func start(p_id: String, p_title: String, p_biome: StringName, w: int, h:
 
 ## Nach dem Malen des Geländes, vor den Dingen
 func ground() -> void:
+	if ZoneData.DOCKS.has(id):
+		var d: Array = ZoneData.DOCKS[id]
+		map.patch(Vector2(d[0], d[1]), Vector2(2.9, 2.7), 0.6)
 	land = Landscape.create(map, EDGE)
 
 
 ## Zum Schluss: Bewuchs streuen, Lauffläche berechnen, geschlossene Tore sperren
 func finish(density := 1.0) -> void:
+	if ZoneData.DOCKS.has(id):
+		var d: Array = ZoneData.DOCKS[id]
+		kiel(d[0], d[1], d[2], Vector2(d[3], d[4]))
 	for e in exits:
 		map.clear.append(Vector3(e.at.x, e.at.y, 2.4))
 	for s: String in spawns:
@@ -168,6 +174,52 @@ func beacon(tid: String, x: float, z: float, name: String, o := {}) -> void:
 	if not Game.s.beacons.has(id):
 		t.verb = "Einschalten"
 	t.node = land.single(&"beacon", x, z, {s = 1.3, block = 0.8})
+
+
+## Der Kiel: Zugang zum Lager. Am Außenposten steht er immer, sonst landet er neben dem Funkfeuer, sobald es an ist
+## (Nutzer, 28.12.2026: „an jedem Stützpunkt über den Kiel zu erreichen“). at: von hier steigt man ein
+const KIEL_S := 0.66
+
+func kiel(x: float, z: float, rot: float, at: Vector2, always := false) -> void:
+	var t := thing("kiel", "ship", at.x, at.y, {verb = "Kiel", glyph = &"ship", reach = 2.4, body = Vector2(x, z), rot = rot, state = Game.s.ship})
+	t.node = land.single(&"kiel", x, z, {v = Game.s.ship, rot = rot, s = 0.78 if always else KIEL_S})
+	t.size = 1.0 if always else KIEL_S / 0.78
+	t.hidden = not always and not kiel_follows()
+	t.node.visible = not t.hidden
+	map.clear.append(Vector3(x, z, 3.0))
+	if not t.hidden:
+		map.blocks.append_array(_kiel_blocks(t))
+
+
+## Ist das Funkfeuer dieser Gegend an, und kann der Kiel schon schweben?
+func kiel_follows() -> bool:
+	return Game.s.beacons.has(id) and Story.reached("tree")
+
+
+## Rumpf, Bug und Heck: hier kommt man nicht durch
+func _kiel_blocks(t: Dictionary) -> Array[Vector3]:
+	var d: Vector2 = Vector2(sin(t.rot), cos(t.rot)) * 2.6 * float(t.size)
+	var out: Array[Vector3] = [Vector3(t.body.x, t.body.y, 2.0 * t.size), Vector3(t.body.x + d.x, t.body.y + d.y, 1.4 * t.size), Vector3(t.body.x - d.x, t.body.y - d.y, 1.4 * t.size)]
+	return out
+
+
+## Der Kiel setzt auf: Ab jetzt steht er da, man kommt nicht mehr hindurch und kann ihn benutzen.
+func land_kiel() -> void:
+	var t: Dictionary = things.get("kiel", {})
+	if t.is_empty() or not t.hidden:
+		return
+	t.hidden = false
+	t.node.visible = true
+	for b in _kiel_blocks(t):
+		map.mark(Vector2(b.x, b.y), b.z + 0.14, false)
+
+
+## Neue Ausbauten auch in der Welt zeigen
+func refresh_kiel() -> void:
+	var t: Dictionary = things.get("kiel", {})
+	if not t.is_empty() and t.state != Game.s.ship:
+		t.state = Game.s.ship
+		swap_mesh(t, &"kiel", t.state)
 
 
 func sign(tid: String, x: float, z: float, text: String, rot := 0.0) -> void:

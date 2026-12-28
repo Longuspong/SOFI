@@ -163,17 +163,20 @@ func puzzle(shape: String, level: int, biome: StringName) -> bool:
 	return ok
 
 
-func workshop(uid: int, tab: String, count := 3) -> void:
+## at_ship: am Kiel, dann ist auch das Lager offen. Ergebnis: true = danach die Karte zeigen, es geht auf Reisen
+func workshop(uid: int, tab: String, count := 3, at_ship := false) -> bool:
 	var back := current
 	await close_wipe("")
-	var w := Workshop.create(uid, tab)
+	var w := Workshop.create(uid, tab, at_ship)
 	w.count = count
 	_show(w, true)
 	await open_wipe()
 	await w.finished
+	var fly := w.fly
 	await close_wipe("")
 	_show(back)
 	await open_wipe()
+	return fly
 
 
 ## Karte über der Welt. Ergebnis: Ziel der Schnellreise oder ""

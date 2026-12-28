@@ -45,9 +45,10 @@ static func unpicked(role: String) -> String:
 	return PICKS[role][1]
 
 
-static func kinds_owned() -> int:
+## Wie viele verschiedene ARCs gehören dir, wie viele davon laufen mit?
+static func kinds(list: Array) -> int:
 	var seen := {}
-	for a: Dictionary in Game.arcs():
+	for a: Dictionary in list:
 		seen[a.arc] = true
 	return seen.size()
 
@@ -83,8 +84,12 @@ static func goal() -> Dictionary:
 		"wood": return {text = "Such Tavi im Wurzelhain.", zone = "forest", mark = "nest"}
 		"back": return {text = "Bring Oren die gute Nachricht.", zone = "outpost", mark = "oren"}
 		"five":
-			var n := mini(5, kinds_owned())
-			return {text = "Stell fünf verschiedene ARCs auf (%d/5)." % n if n < 5 else "Melde dich bei Oren.", zone = "outpost", mark = "oren" if n >= 5 else ""}
+			var n := mini(5, kinds(Game.arcs()))
+			if n < 5:
+				return {text = "Fang fünf verschiedene ARCs (%d/5)." % n, zone = "outpost", mark = ""}
+			if kinds(Game.crew()) < 5:
+				return {text = "Hol am Kiel fünf verschiedene ARCs in deinen Trupp (%d/5)." % kinds(Game.crew()), zone = "outpost", mark = "kiel"}
+			return {text = "Melde dich bei Oren.", zone = "outpost", mark = "oren"}
 		"rusk": return {text = "Stell dich den Piraten. Sprich mit Oren.", zone = "outpost", mark = "oren"}
 		"field": return {text = "Geh durchs Nordtor nach Hegrakolios.", zone = "field", mark = "nadir"}
 		"hegra": return {text = "Sprich mit Rahrion in Hegrakolios.", zone = "sun", mark = "rahrion"}
@@ -409,8 +414,11 @@ static func _oren(stage: Object, now: String) -> void:
 				["oren", "Gegen einen ganzen Trupp kämpft man hier fünf gegen fünf. Bring fünf verschiedene ARCs mit, dann halten wir das Nordtor."]])
 			to_step("five")
 		"five":
-			if kinds_owned() < 5:
-				await stage.say([["oren", "Fünf verschiedene ARCs. Du hast %d. Auf der Wiese und im Wurzelhain laufen genug herum." % kinds_owned()]])
+			if kinds(Game.arcs()) < 5:
+				await stage.say([["oren", "Fünf verschiedene ARCs. Du hast %d. Auf der Wiese und im Wurzelhain laufen genug herum." % kinds(Game.arcs())]])
+				return
+			if kinds(Game.crew()) < 5:
+				await stage.say([["oren", "Fünf hast du. Aber die liegen in deinem Kiel und schlafen. Weck sie auf und bring sie her."]])
 				return
 			if not await stage.ask("Das Nordtor", "Drei Wellen wilder ARCs, ohne Pause zum Reparieren. Danach wird es ruhig. Hoffentlich.\n\nBereit?", "Tor halten"):
 				return
@@ -456,7 +464,7 @@ static func _rusk(stage: Object) -> void:
 	stage.open_gate("north")
 	to_step("field")
 	await _ship_part(stage, "coil")
-	await stage.say([["nila", "Hörst du? Er brummt schon tiefer. Jetzt fehlt ihm nur noch ein Triebwerksventil, dann fliegt er."],
+	await stage.say([["nila", "Hörst du? Er brummt schon tiefer. Jetzt fehlt ihm nur noch ein Triebwerksventil, dann nimmt er dich mit."],
 		["oren", "Und Wilde, die im Gleichschritt laufen? Das muss Rahrion erfahren, in Hegrakolios. Nimm das Nordtor."]])
 	stage.refresh_zone()
 
@@ -488,16 +496,22 @@ static func _nila(stage: Object, now: String) -> void:
 		"tree":
 			var a: Dictionary = Game.arcs().back()
 			await stage.say([["nila", "Du hast schon einen? Das schafft sonst keiner. Fast, als wäre er freiwillig mitgekommen."],
-				["nila", "Jetzt kommt der schöne Teil. Jede Stufe gibt ihm einen Punkt, und du entscheidest, was er lernt. Drei Wege. Alles auf einmal kann keiner."],
+				["nila", "Und er ist gleich in deinen Kiel geklettert! Da drin ist Platz für jeden, den du fängst. Fünf laufen mit dir, die anderen warten im Lager. Hol ihn mal raus."]])
+			await stage.workshop(a.uid, "box", true)
+			# Wer ihn im Lager lässt, übt mit einem aus dem Trupp
+			if not Game.in_crew(a.uid):
+				a = Game.team_arcs(3)[0]
+			await stage.say([["nila", "Jetzt kommt der schöne Teil. Jede Stufe gibt ihm einen Punkt, und du entscheidest, was er lernt. Drei Wege. Alles auf einmal kann keiner."],
 				["nila", "Auf jedem Weg gilt: zwei kleine Knoten, dann ein großer. Ganz unten wartet etwas Goldenes. Such dir aus, was dir fehlt."]])
 			Game.add_charger("fire")
 			stage.toast("Feuer-Charger erhalten", &"fire")
 			await stage.workshop(a.uid, "skill")
-			await stage.say([["oren", "%s! Ein Problem. Tavi ist in den Wurzelhain gelaufen, um ‚einen eigenen ARC zu finden‘. Das war heute früh." % Game.s.name],
+			await stage.say([["nila", "Ach ja: Dein Kiel schwebt schon wieder. Kurze Hüpfer, mehr nicht. Schalt unterwegs ein Funkfeuer ein, dann landet er daneben, und du kommst an dein Lager."],
+				["oren", "%s! Ein Problem. Tavi ist in den Wurzelhain gelaufen, um ‚einen eigenen ARC zu finden‘. Das war heute früh." % Game.s.name],
 				["nila", "Im Wald ist fast alles aus Holz. Der Feuer-Charger wird dir gefallen."]])
 			to_step("wood")
 		"field":
-			await stage.say([["nila", "Dein Kiel schwebt schon wieder. Kurz. Mir fehlt nur ein Triebwerksventil. So eins, wie Söldner sie haben."]])
+			await stage.say([["nila", "Dein Kiel hüpft dir schon von Funkfeuer zu Funkfeuer hinterher. Aber mit dir an Bord sackt er durch. Mir fehlt nur ein Triebwerksventil. So eins, wie Söldner sie haben."]])
 		_:
 			await stage.workshop(-1, "ship")
 
@@ -531,7 +545,7 @@ static func _nadir(stage: Object, now: String) -> void:
 	stage.open_gate("pass")
 	to_step("hegra")
 	await _ship_part(stage, "valve")
-	await stage.say([["nila", "Er fliegt! Ich seh ihn vom Dach aus! Ab jetzt bringt er dich zu jedem Funkfeuer, das du eingeschaltet hast."]])
+	await stage.say([["nila", "Er fliegt richtig! Ich seh ihn vom Dach aus! Ab jetzt nimmt er dich mit, zu jedem Funkfeuer, das du eingeschaltet hast."]])
 	stage.refresh_zone()
 
 

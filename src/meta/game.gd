@@ -7,8 +7,8 @@ const VERSION := 2
 const SLOTS := 3
 const TEAM := 3
 const SQUAD := 5
-## Trupp: So viele ARCs laufen mit dir. Alle anderen warten im Lager und lernen dort nichts (Lager: Nutzer, 28.12.2026).
-const CREW := 8
+## Trupp: So viele ARCs laufen mit dir. Alle anderen warten im Lager an Bord des Kiel und lernen dort nichts (Nutzer, 28.12.2026).
+const CREW := 5
 
 ## Erfahrung von Stufe n auf n + 1: XP_BASE + n × XP_GROW
 const XP_BASE := 48
@@ -129,6 +129,7 @@ static func load_slot(n: int) -> bool:
 		return false
 	slot = n
 	s = d
+	_refill()
 	return true
 
 
@@ -151,6 +152,7 @@ static func repair(d: Dictionary) -> Dictionary:
 	if int(d.get("version", 1)) < 2:
 		_from_v1(out)
 	out.version = VERSION
+	_cut_crew(out)
 	for a: Dictionary in out.arcs:
 		a.nodes = SkillData.legal(a.nodes, a.level - 1)
 	return out
@@ -192,6 +194,20 @@ static func _from_v1(d: Dictionary) -> void:
 	rest.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.level > y.level if x.level != y.level else x.uid < y.uid)
 	for a: Dictionary in rest.slice(0, maxi(0, CREW - d.crew.size())):
 		d.crew.append(a.uid)
+
+
+## In 0.4.0 hatte der Trupp acht Plätze. Zuerst bleibt, wer im Team steht, dann wer im großen Team steht. Der Rest geht ins Lager.
+static func _cut_crew(d: Dictionary) -> void:
+	if d.crew.size() <= CREW:
+		return
+	var stay: Array = []
+	for uid: int in d.team + d.squad + d.crew:
+		if d.crew.has(uid) and not stay.has(uid) and stay.size() < CREW:
+			stay.append(uid)
+	d.crew = stay
+	d.team = d.team.filter(func(u: int) -> bool: return stay.has(u))
+	d.squad = d.squad.filter(func(u: int) -> bool: return stay.has(u))
+	d.flags["crew_cut"] = true
 
 
 static func _ints(v: Variant) -> Variant:
@@ -263,7 +279,8 @@ static func arc(uid: int) -> Dictionary:
 	return {}
 
 
-static func add_arc(id: String, level: int, quirk: String, from := "") -> Dictionary:
+## into_box: Gefangene kommen immer ins Lager, auch wenn im Trupp noch Platz ist (Nutzer, 28.12.2026).
+static func add_arc(id: String, level: int, quirk: String, from := "", into_box := false) -> Dictionary:
 	var a := {
 		uid = s.next_uid, arc = id, name = ArcData.arc(id).name, level = clampi(level, 1, Build.MAX_LEVEL), xp = 0,
 		quirk = quirk, nodes = [], keys = [], charger = "", from = from, fights = 0, kills = 0, mvp = 0,
@@ -271,7 +288,8 @@ static func add_arc(id: String, level: int, quirk: String, from := "") -> Dictio
 	s.next_uid += 1
 	s.arcs.append(a)
 	s.dex[id] = s.dex.get(id, 0) + 1
-	to_crew(a.uid)
+	if not into_box:
+		to_crew(a.uid)
 	return a
 
 

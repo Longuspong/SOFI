@@ -117,6 +117,16 @@ static func spare_damage(team: Array) -> Dictionary:
 	return best
 
 
+## Fehlt Schaden, und im Trupp hilft niemand aus? Dann weiß der Bericht, wer im Lager wartet.
+static func box_tip(team: Array, count: int) -> Dictionary:
+	if not lacks_damage(team, count) or not spare_damage(team).is_empty():
+		return {}
+	for a: Dictionary in Game.box():
+		if _class(a) == &"dps" and not team.any(func(o: Dictionary) -> bool: return o.arc == a.arc):
+			return {glyph = &"box", tone = 0, text = "Euch fehlte Schaden. Im Lager am Kiel wartet %s." % a.name}
+	return {}
+
+
 ## Passt die Besetzung zum Plan? "" = alles gut
 static func plan_note(slots: Array, f: StringName, count: int) -> String:
 	var team := slots.filter(func(a: Dictionary) -> bool: return not a.is_empty())

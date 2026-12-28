@@ -597,6 +597,29 @@ func _glow() -> void:
 					fx.sparks(_at3(t.at, 0.6), Color("9be8ff"), 2, 1.6, 0.05)
 
 
+## Der Kiel schwebt von oben herein und setzt neben dem Funkfeuer auf.
+func land_kiel() -> void:
+	var t: Dictionary = zone.things.get("kiel", {})
+	if t.is_empty() or not t.hidden:
+		return
+	zone.land_kiel()
+	# Wer auf dem Landeplatz steht, tritt zur Seite
+	hero.place(zone.map.nearest_open(hero.pos, 6.0), hero.yaw)
+	_seed_trail()
+	var node: MeshInstance3D = t.node
+	var y := node.position.y
+	node.position.y = y + 11.0
+	var tw := node.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "position:y", y, 1.5)
+	Sound.play("travel")
+	await tw.finished
+	var at := _at3(t.body, 0.15)
+	for i in 6:
+		fx.puff(at + Vector3(cos(i * TAU / 6.0), 0, sin(i * TAU / 6.0)) * 2.0, Color.WHITE, 3, 0.34)
+	shake(0.5)
+	Sound.play("gate")
+
+
 func refresh_zone() -> void:
 	_spawn_folks()
 	for p in zone.packs:

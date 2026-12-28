@@ -108,7 +108,7 @@ class Recorder:
 	func goal_changed() -> void: pass
 	func open_gate(_id: String) -> void: pass
 	func refresh_zone() -> void: pass
-	func workshop(_u: int, _t: String) -> void: pass
+	func workshop(_u: int, _t: String, _s := false) -> void: pass
 
 
 func _pick(l: Array, not_in: Array) -> String:

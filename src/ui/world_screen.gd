@@ -40,6 +40,14 @@ func _ready() -> void:
 
 
 func _start() -> void:
+	if Game.flag("crew_cut"):
+		Game.s.flags.erase("crew_cut")
+		_hold()
+		var m := Modal.open(self, "Dein Trupp hat jetzt fünf Plätze")
+		m.body.add_child(UI.label("Alle anderen warten im Lager an Bord deines Kiel. Er steht am Außenposten und neben jedem Funkfeuer, das du eingeschaltet hast.", 17, UI.INK, "text", true))
+		m.body.add_child(UI.button("Gut", m.close, "Primary"))
+		await m.closed
+		_free()
 	await Story.arrive(self)
 
 
@@ -249,7 +257,7 @@ func _on_arrived(w: Dictionary) -> void:
 			"beacon": await _beacon(t)
 			"sign": await _read(t)
 			"workshop": await workshop(-1, "ship")
-			"ship": await _ship(t)
+			"ship": await _ship()
 			"trial": await _trial(t)
 	await Story.after_use(self, t)
 	_free()
@@ -313,16 +321,21 @@ func _beacon(t: Dictionary) -> void:
 	if Story.reached("catch") and Game.s.capsules < Game.capsules_max():
 		Game.s.capsules = Game.capsules_max()
 		toast("Kapseln aufgefüllt", &"capsule")
+	if view.zone.kiel_follows() and view.zone.things.has("kiel") and view.zone.things.kiel.hidden:
+		await view.land_kiel()
+		if not Game.flag("kiel_follows"):
+			Game.set_flag("kiel_follows")
+			await say([["monarc", "Mein Kiel! Er ist dem Signal nachgeflogen. Dann komme ich hier auch an mein Lager."]])
 	keep()
 
 
-func _ship(_t: Dictionary) -> void:
-	if Game.flag("kiel_ready"):
-		await open_map()
-		return
-	await say([["monarc", "Mein Kiel. Er hat schon besser ausgesehen." if not Story.reached("field") else "Nila hat grüne Platten drangeschraubt. Steht ihm. Fliegen kann er noch nicht."]])
-	if Workshop.open_tab("ship"):
-		await workshop(-1, "ship")
+## Am Kiel: das Lager, der Ausbau und, sobald er dich mitnimmt, die Schnellreise
+func _ship() -> void:
+	if not Workshop.open_tab("box"):
+		await say([["monarc", "Mein Kiel. Er hat schon besser ausgesehen."]])
+		if not Workshop.open_tab("ship"):
+			return
+	await workshop(-1, "box" if Workshop.open_tab("box") else "ship", true)
 
 
 func _trial(t: Dictionary) -> void:
@@ -482,12 +495,16 @@ func puzzle(shape: String, level: int) -> bool:
 	return ok
 
 
-func workshop(uid: int, tab: String) -> void:
+## at_ship: am Kiel. Nur dort kommt man an das Lager.
+func workshop(uid: int, tab: String, at_ship := false) -> void:
 	_hold()
-	await Main.it.workshop(uid, tab)
+	var fly: bool = await Main.it.workshop(uid, tab, 3, at_ship)
 	refresh_party()
+	view.zone.refresh_kiel()
 	keep()
 	_free()
+	if fly:
+		await open_map()
 
 
 func open_team() -> void:

@@ -270,6 +270,8 @@ func _log(b: BattleScreen) -> void:
 func _shop(w: Workshop) -> void:
 	shop_n += 1
 	note("Werkstatt %s" % w.tab)
+	if w.tab == "box":
+		_change_crew()
 	_improve(w.tab == "skill", w.tab == "charger")
 	# Den vorgeschlagenen Knoten nehmen
 	if w.tab == "skill" and w._node != "" and Game.node_block(w.arc(), w._node) == "":
@@ -305,31 +307,42 @@ func _improve(skill: bool, charger: bool) -> void:
 					break
 
 
-## Die stärksten drei und fünf verschiedenen ARCs aufstellen: möglichst eine Front, einer mit Schaden, einer zum Helfen.
-## Wer dafür im Lager steht, tauscht mit dem Schwächsten im Trupp.
-func _pick_team() -> void:
-	var list := Game.arcs().duplicate()
+## Die stärksten n verschiedenen ARCs aus dieser Liste: möglichst eine Front, einer mit Schaden, einer zum Helfen
+func _best(list: Array, n: int) -> Array:
+	list = list.duplicate()
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.level > b.level if a.level != b.level else a.uid < b.uid)
-	for size: int in [3, 5]:
-		var out: Array = []
-		var used := {}
-		for c: Variant in [&"frontliner", &"dps", &"support", null, null, null, null]:
-			if out.size() >= size:
-				break
-			for a: Dictionary in list:
-				if used.has(a.arc) or (c != null and ArcData.arc(a.arc).arc_class != c):
-					continue
-				if not Game.in_crew(a.uid) and not Game.to_crew(a.uid):
-					var rest := Game.crew().filter(func(o: Dictionary) -> bool: return not out.has(o.uid))
-					rest.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.level < y.level)
-					Game.swap_crew(a.uid, rest[0].uid)
-				used[a.arc] = true
-				out.append(a.uid)
-				break
-		if size == 3:
-			Game.s.team = out
-		else:
-			Game.s.squad = out
+	var out: Array = []
+	var used := {}
+	for c: Variant in [&"frontliner", &"dps", &"support", null, null, null, null]:
+		if out.size() >= n:
+			break
+		for a: Dictionary in list:
+			if used.has(a.arc) or (c != null and ArcData.arc(a.arc).arc_class != c):
+				continue
+			used[a.arc] = true
+			out.append(a.uid)
+			break
+	return out
+
+
+## Aus dem Trupp kämpfen gegen Wilde die besten drei
+func _pick_team() -> void:
+	Game.s.team = _best(Game.crew(), 3)
+
+
+## Wartet im Lager jemand, der besser in den Trupp passt?
+func _box_calls() -> bool:
+	return _best(Game.arcs(), Game.CREW).any(func(u: int) -> bool: return not Game.in_crew(u))
+
+
+## Am Kiel: die besten fünf in den Trupp, der Rest ins Lager
+func _change_crew() -> void:
+	var want := _best(Game.arcs(), Game.CREW)
+	for u: int in want:
+		if not Game.to_crew(u):
+			var rest := Game.crew().filter(func(o: Dictionary) -> bool: return not want.has(o.uid))
+			rest.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.level < y.level)
+			Game.swap_crew(u, rest[0].uid)
 
 
 # ---------------------------------------------------------------- Unterwegs
@@ -380,6 +393,9 @@ func _goal(w: WorldScreen) -> Dictionary:
 		var p := _hunt(w)
 		if not p.is_empty():
 			return p
+	# Wer im Lager wartet und besser ist, wird am Kiel geholt
+	if kind == "normal" and Story.reached("wood") and z.things.has("kiel") and not z.things.kiel.hidden and _box_calls():
+		return _thing(z, "kiel")
 	# Funkfeuer im Vorbeigehen einschalten
 	if z.things.has("beacon") and not Game.s.beacons.has(z.id) and Story.reached("radio") and z.things.beacon.at.distance_to(v.hero.pos) < 14.0:
 		return _thing(z, "beacon")

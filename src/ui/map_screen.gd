@@ -106,7 +106,7 @@ func _show(id: String) -> void:
 	if can_fly() and Game.s.beacons.has(id):
 		c.add_child(UI.button("Hinfliegen", func() -> void: _leave(id), "Primary", &"ship", 54))
 	else:
-		var why := "Dein Kiel fliegt nur zu eingeschalteten Funkfeuern." if can_fly() else ("Dein Kiel ist noch nicht flugbereit. Zu Fuß geht es immer." if id != "freighter" else "")
+		var why := "Dein Kiel fliegt nur zu eingeschalteten Funkfeuern." if can_fly() else ("Mitnehmen kann dich dein Kiel noch nicht. Zu Fuß geht es immer." if id != "freighter" else "")
 		c.add_child(UI.label(why, 15, UI.MUTED, "bold", true))
 
 

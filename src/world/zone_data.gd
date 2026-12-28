@@ -17,6 +17,16 @@ const INFO := {
 	"cave": {title = "Kristallhöhle", at = Vector2(0.72, 0.10), links = ["ruins"], text = "Dunkel, still, und jemand hat aufgeräumt.", wild = ["saboto", "trombus", "kingx", "distolio", "tendril", "zenith", "kaliber", "rotor"], lv = [17, 18]},
 }
 
+## Landeplätze des Kiel neben den Funkfeuern: Mitte x, z, Drehung, Einstieg x, z. Der Außenposten hat seinen eigenen Platz.
+const DOCKS := {
+	"crash": [14.5, 12.9, PI, 17.0, 12.9],
+	"forest": [31.4, 26.2, -2.5, 30.4, 28.5],
+	"field": [22.0, 37.6, PI / 2, 24.2, 39.6],
+	"sun": [31.3, 14.6, -PI / 2, 31.3, 17.1],
+	"ruins": [28.2, 36.8, PI, 25.7, 36.8],
+	"cave": [20.6, 46.0, PI / 2, 20.6, 48.6],
+}
+
 
 static func build(id: String) -> Zone:
 	var z: Zone
@@ -283,11 +293,7 @@ static func _outpost() -> Zone:
 	for p: Vector2 in [Vector2(34.6, 23.4), Vector2(35.3, 24.4), Vector2(17.2, 23.8), Vector2(37.0, 37.2), Vector2(43.4, 30.2)]:
 		l.put(&"crate", p.x, p.y, {near = true, s = 1.25, rot = p.x, block = 0.5, layer = "low"})
 	# Der Kiel auf dem Landeplatz
-	var ks: int = Game.s.ship
-	var kiel := z.thing("kiel", "ship", 38.0, 36.4, {verb = "Kiel", glyph = &"ship", reach = 2.6, state = ks})
-	kiel.node = l.single(&"kiel", 40.4, 32.6, {v = ks, rot = -2.5, s = 0.78})
-	for p: Vector3 in [Vector3(40.4, 32.6, 2.0), Vector3(42.2, 35.0, 1.4), Vector3(39.0, 30.6, 1.4)]:
-		m.blocks.append(p)
+	z.kiel(40.4, 32.6, -2.5, Vector2(38.0, 36.4), true)
 	# Leute
 	z.folk("nila", "nila", "Nila", 34.6, 27.0, -0.6)
 	z.folk("oren", "oren", "Oren", 24.0, 24.0, 0.4)
@@ -593,6 +599,9 @@ static func _cave() -> Zone:
 	m.carve([Vector2(20, 56), Vector2(31, 52), Vector2(34, 46)], 2.0, 0.0, 1.0)
 	m.carve([Vector2(15, 38), Vector2(7, 32), Vector2(8, 24)], 2.0, 0.0, 1.0)
 	m.carve([Vector2(26, 10), Vector2(34, 9)], 2.8, 0.0, 0.8)
+	# Nische hinter dem Funkfeuer, groß genug für den Kiel
+	m.carve([Vector2(19.4, 51), Vector2(20.6, 47)], 2.4, 0.0, 0.6)
+	m.carve([Vector2(17.8, 46.2), Vector2(23.4, 46.0)], 2.8, 0.0, 0.6)
 	m.lake(Vector2(33, 28), Vector2(2.6, 2.2))
 	m.lake(Vector2(8, 44), Vector2(1.8, 2.2))
 	m.road([Vector2(20, 64), Vector2(20, 56), Vector2(13, 47), Vector2(15, 38), Vector2(26, 32), Vector2(29, 25), Vector2(22, 18), Vector2(21, 12)], 1.0)

@@ -1,7 +1,8 @@
 class_name Workshop
 extends Control
 ## Werkstatt auf zwei Ebenen (Nutzer, 28.12.2026: „Tabs intuitiver, übersichtlicher“):
-## Überblick mit Trupp (wer läuft mit, wer kämpft), Lager (wer wartet) und Schiff (Ausbau, Stufengrenze, Kapseln).
+## Überblick mit Trupp (wer kämpft), Lager (wer läuft mit, wer wartet) und Schiff (Ausbau, Stufengrenze, Kapseln).
+## Das Lager ist an Bord des Kiel und nur dort offen (Nutzer, 28.12.2026).
 ## Einen ARC formen mit Skilltree, Charger und Werten. Links unten geht es zurück zum Überblick.
 
 signal finished
@@ -10,10 +11,11 @@ signal finished
 const BASE := [["team", "Trupp", &"team"], ["box", "Lager", &"box"], ["ship", "Schiff", &"ship"]]
 ## Seiten für einen einzelnen ARC
 const FORM := [["skill", "Skilltree", &"star"], ["charger", "Charger", &"charger"], ["stats", "Werte", &"info"]]
-const NEED := {"skill": "tree", "charger": "charge", "box": "catch", "ship": "antenna"}
+const NEED := {"skill": "tree", "charger": "charge", "box": "tree", "ship": "antenna"}
 const LOCKED := {"skill": "Wie man einen ARC formt, zeigt dir jemand im Außenposten.", "charger": "Du brauchst erst einen Charger.",
 	"box": "Das Lager brauchst du, sobald du wilde ARCs fängst.", "ship": "Um dein Schiff kümmert sich jemand im Außenposten."}
 const FILTERS := [["", "Alle", &""], ["dps", "Schaden", &"dps"], ["frontliner", "Front", &"frontliner"], ["support", "Hilfe", &"support"]]
+const FAR := "Das Lager ist an Bord deines Kiel. Er steht am Außenposten und neben jedem Funkfeuer, das du eingeschaltet hast."
 ## Höhe der Karte unter dem Skilltree. Sie bleibt gleich, sonst rutscht der Baum beim Antippen unter dem Finger weg.
 const DETAIL := 140.0
 const BENCH_WORD := {500: "die Hälfte", 750: "drei Viertel"}
@@ -22,6 +24,10 @@ var stage: WorkshopStage
 var tab := "team"
 var uid := -1
 var count := 3
+## Steht der Monarc am Kiel? Nur dann ist das Lager offen.
+var at_ship := false
+## „Losfliegen“ gewählt: Nach der Werkstatt öffnet sich die Karte.
+var fly := false
 
 var _col: Column
 var _top: VBoxContainer
@@ -37,7 +43,7 @@ var _el := ""
 ## Material der Übungsziele auf der Charger-Seite
 var _against := &""
 var _overlay: UnitOverlay
-## Tausch im Trupp: "in" = wer kommt für den gewählten Kämpfer, "for" = für wen kommt der gewählte
+## Tausch: "in" = wer kommt für den gewählten Kämpfer, "for" = für wen kommt der gewählte (im Lager: wer aus dem Trupp macht Platz)
 var _swap := ""
 var _filter := ""
 var _detail: Control
@@ -47,10 +53,11 @@ var _scroll_x := 0
 var _from := ""
 
 
-static func create(p_uid: int, p_tab: String) -> Workshop:
+static func create(p_uid: int, p_tab: String, p_at_ship := false) -> Workshop:
 	var w := Workshop.new()
 	w.uid = p_uid
 	w.tab = p_tab
+	w.at_ship = p_at_ship
 	if Game.arc(p_uid).is_empty() and not Game.crew().is_empty():
 		w.uid = Game.crew()[0].uid
 	return w
@@ -58,6 +65,11 @@ static func create(p_uid: int, p_tab: String) -> Workshop:
 
 static func open_tab(id: String) -> bool:
 	return not NEED.has(id) or Story.reached(NEED[id])
+
+
+## Hier und jetzt zu öffnen? Das Lager nur am Kiel.
+func _open_here(id: String) -> bool:
+	return open_tab(id) and (id != "box" or at_ship)
 
 
 ## Wer Werkzeug hat, baut Charger und Kapseln
@@ -116,7 +128,7 @@ func _ready() -> void:
 	_bottom.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(_bottom)
 	resized.connect(_frame)
-	if not open_tab(tab):
+	if not _open_here(tab):
 		tab = "team"
 	refresh()
 
@@ -199,8 +211,8 @@ func _settle() -> void:
 				uid = Game.crew()[0].uid
 		"box":
 			var list := _boxed()
-			if not list.any(func(a: Dictionary) -> bool: return a.uid == uid):
-				uid = list[0].uid if not list.is_empty() else -1
+			if not Game.in_crew(uid) and not list.any(func(a: Dictionary) -> bool: return a.uid == uid):
+				uid = list[0].uid if not list.is_empty() else Game.crew()[0].uid
 
 
 func _set_stage() -> void:
@@ -287,7 +299,7 @@ func _nav() -> Control:
 	var g := UI.row(6)
 	var deep := shaping(tab)
 	if deep:
-		var home: Array = BASE[1] if not Game.in_crew(uid) else BASE[0]
+		var home: Array = BASE[1] if at_ship and (_from == "box" or not Game.in_crew(uid)) else BASE[0]
 		var b := PlanButton.create(&"back", home[1], func() -> void: _go(home[0]), 64)
 		b.custom_minimum_size.x = 84
 		b.size_flags_horizontal = Control.SIZE_FILL
@@ -295,7 +307,7 @@ func _nav() -> Control:
 		g.add_child(UI.spacer(false, Vector2(4, 0)))
 	for t: Array in (FORM if deep else BASE):
 		var id: String = t[0]
-		var free := open_tab(id)
+		var free := _open_here(id)
 		var b := PlanButton.create(t[2], t[1], func() -> void: _go(id), 64)
 		b.on = id == tab
 		b.locked = not free
@@ -324,9 +336,10 @@ static func _dot(b: Control) -> void:
 
 
 func _go(id: String) -> void:
-	if not open_tab(id):
-		var m := Modal.open(self, "Noch nicht")
-		m.body.add_child(UI.label(LOCKED[id], 17, UI.MUTED, "text", true))
+	if not _open_here(id):
+		var far := open_tab(id)
+		var m := Modal.open(self, "Nur am Kiel" if far else "Noch nicht")
+		m.body.add_child(UI.label(FAR if far else LOCKED[id], 17, UI.MUTED, "text", true))
 		return
 	if shaping(id) and not shaping(tab):
 		_from = tab
@@ -390,13 +403,11 @@ func _page_team(c: VBoxContainer) -> void:
 	for i in count:
 		row.add_child(_team_tile(team[i], true) if i < team.size() else _free_tile(true))
 	c.add_child(row)
-	if open_tab("box") or not bench.is_empty():
+	if not bench.is_empty() or (count < Game.CREW and open_tab("box")):
 		c.add_child(UI.line())
 		var h := UI.row(6)
 		h.add_child(UI.label("Läuft mit", 16, UI.INK, "bold"))
 		h.add_child(UI.label("und lernt %s" % BENCH_WORD[Game.BENCH_COIL_PM if Game.has_part("coil") else Game.BENCH_PM], 15, UI.MUTED))
-		h.add_child(UI.spacer(true))
-		h.add_child(UI.label("%d von %d im Trupp" % [Game.crew().size(), Game.CREW], 15, UI.MUTED))
 		c.add_child(h)
 		var row2 := UI.row(7)
 		row2.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -506,12 +517,6 @@ func _arc_card(team: Array) -> Control:
 			else:
 				_swap = "for"
 			refresh(), "", &"", 48))
-	if open_tab("box") and Game.crew().size() > 1:
-		r.add_child(UI.button("Ins Lager", func() -> void:
-			var n: String = a.name
-			if Game.to_box(uid):
-				_say("%s wartet jetzt im Lager." % n, &"box")
-			refresh(), "", &"", 48))
 	r.add_child(UI.spacer(true))
 	r.add_child(UI.button("Formen", _shape, "Primary", &"next", 48))
 	v.add_child(r)
@@ -564,27 +569,34 @@ func _boxed() -> Array:
 		return _filter == "" or String(k) == _filter or (_filter == "support" and k != &"dps" and k != &"frontliner"))
 
 
+## Oben, wer mitläuft, darunter, wer wartet. Antippen und tauschen, mehr ist es nicht.
 func _page_box(c: VBoxContainer) -> void:
+	var crew := Game.crew()
 	var all := Game.box()
-	if all.is_empty():
-		c.custom_minimum_size.y = 250
-		c.add_child(UI.head("Das Lager ist leer", 21))
-		c.add_child(UI.label("Dein Trupp hat Platz für %d ARCs. Fängst du mehr, warten sie hier auf dich. Du kannst auch selbst jemanden herbringen: im Trupp antippen und „Ins Lager“ wählen." % Game.CREW, 17, UI.MUTED, "text", true))
-		return
-	c.custom_minimum_size.y = 440
 	var h := UI.row(6)
-	h.add_child(UI.label("%d %s hier" % [all.size(), "ARC wartet" if all.size() == 1 else "ARCs warten"], 16, UI.INK, "bold"))
-	h.add_child(UI.label("und lernen nichts dazu." if all.size() > 1 else "und lernt nichts dazu.", 15, UI.MUTED))
+	h.add_child(UI.label("Dein Trupp", 16, UI.INK, "bold"))
+	h.add_child(UI.label("läuft mit dir", 15, UI.MUTED))
+	h.add_child(UI.spacer(true))
+	h.add_child(UI.label("%d von %d" % [crew.size(), Game.CREW], 15, UI.MUTED))
 	c.add_child(h)
-	var fr := UI.row(6)
-	for f: Array in FILTERS:
-		var b := UI.button(f[1], func() -> void:
-			_filter = f[0]
-			refresh(), "On" if _filter == f[0] else "", &"", 42)
-		b.add_theme_font_size_override("font_size", 16)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		fr.add_child(b)
-	c.add_child(fr)
+	var row := UI.row(7)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	for a: Dictionary in crew:
+		row.add_child(_crew_tile(a))
+	for i in Game.CREW - crew.size():
+		var t := ArcTile.create(CREW_TILE)
+		t.disabled = true
+		row.add_child(t)
+	c.add_child(row)
+	c.add_child(UI.line())
+	var h2 := UI.row(6)
+	h2.add_child(UI.label("Im Lager", 16, UI.INK, "bold"))
+	h2.add_child(UI.label("lernt niemand dazu", 15, UI.MUTED))
+	h2.add_child(UI.spacer(true))
+	h2.add_child(UI.label("%d %s" % [all.size(), "ARC" if all.size() == 1 else "ARCs"], 15, UI.MUTED))
+	c.add_child(h2)
+	if all.size() > 6:
+		c.add_child(_filter_row())
 	var list := _boxed()
 	var g := HFlowContainer.new()
 	g.add_theme_constant_override("h_separation", 8)
@@ -592,58 +604,104 @@ func _page_box(c: VBoxContainer) -> void:
 	for a: Dictionary in list:
 		var t := ArcTile.of_arc(a, 74)
 		t.on = a.uid == uid
+		if _swap != "" and a.uid != uid:
+			t.modulate.a = 0.45
 		t.pressed.connect(func() -> void:
+			_swap = ""
 			uid = a.uid
 			refresh())
 		g.add_child(t)
 	if list.is_empty():
-		g.add_child(UI.label("Davon wartet hier keiner.", 16, UI.MUTED))
+		g.add_child(UI.label("Hier wartet noch niemand. Wen du fängst, der kommt hierher." if all.is_empty() else "Davon wartet hier keiner.", 16, UI.MUTED))
 	var s := UI.scroll(g)
-	s.custom_minimum_size.y = 160
+	s.custom_minimum_size.y = 156
 	c.add_child(s)
 	UI.pass_through(g)
-	if arc().is_empty():
-		return
+	c.add_child(_box_card())
+
+
+const CREW_TILE := 88.0
+
+func _crew_tile(a: Dictionary) -> ArcTile:
+	var t := ArcTile.of_arc(a, CREW_TILE)
+	t.on = a.uid == uid
+	if _swap != "":
+		t.badge = &"swap"
+	t.pressed.connect(func() -> void:
+		if _swap != "":
+			var into := arc()
+			Game.swap_crew(into.uid, a.uid)
+			_joined(into)
+			return
+		uid = a.uid
+		refresh())
+	return t
+
+
+func _filter_row() -> Control:
+	var r := UI.row(6)
+	for f: Array in FILTERS:
+		var b := UI.button(f[1], func() -> void:
+			_filter = f[0]
+			_swap = ""
+			refresh(), "On" if _filter == f[0] else "", &"", 42)
+		b.add_theme_font_size_override("font_size", 16)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(b)
+	return r
+
+
+## Der gewählte ARC und was man mit ihm tun kann
+func _box_card() -> Control:
 	var a := arc()
 	var card := UI.card("sunk")
 	var v := UI.col(6)
+	# Beim Tauschen gleich hoch, sonst springen die Kacheln unter dem Finger weg
+	v.custom_minimum_size.y = 118
 	card.add_child(v)
+	if _swap != "":
+		v.add_child(UI.label("Wer geht für %s ins Lager? Tippe oben auf einen aus deinem Trupp." % a.name, 17, UI.INK, "bold", true))
+		v.add_child(UI.spacer(true))
+		var no := UI.button("Abbrechen", func() -> void:
+			_swap = ""
+			refresh(), "", &"", 48)
+		no.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		v.add_child(no)
+		return card
 	v.add_child(_who(a))
+	v.add_child(UI.spacer(true))
 	var r := UI.row(8)
-	r.add_child(UI.button("", func() -> void: _ask_release(a), "", &"trash", 48))
-	r.add_child(UI.button("Ansehen", func() -> void: _shape(), "", &"", 48))
-	r.add_child(UI.spacer(true))
-	r.add_child(UI.button("In den Trupp", func() -> void: _to_crew(a), "Primary", &"team", 48))
+	if Game.in_crew(uid):
+		r.add_child(UI.button("Formen", _shape, "", &"", 48))
+		r.add_child(UI.spacer(true))
+		var out := UI.button("Ins Lager", func() -> void:
+			if Game.to_box(uid):
+				_say("%s wartet jetzt im Lager." % a.name, &"box")
+			refresh(), "Primary", &"box", 48)
+		out.disabled = Game.crew().size() <= 1
+		r.add_child(out)
+	else:
+		r.add_child(UI.button("", func() -> void: _ask_release(a), "", &"trash", 48))
+		r.add_child(UI.button("Formen", _shape, "", &"", 48))
+		r.add_child(UI.spacer(true))
+		r.add_child(UI.button("In den Trupp", func() -> void: _to_crew(a), "Primary", &"team", 48))
 	v.add_child(r)
-	c.add_child(card)
+	return card
 
 
+## Ist noch Platz, läuft er sofort mit. Sonst wählt man oben, wer dafür ins Lager geht.
 func _to_crew(a: Dictionary) -> void:
 	if Game.to_crew(a.uid):
 		_joined(a)
 		return
-	var m := Modal.open(self, "Wer geht dafür ins Lager?")
-	m.body.add_child(UI.label("Dein Trupp ist voll: %d ARCs." % Game.CREW, 16, UI.MUTED, "text", true))
-	var g := UI.grid(4, 8)
-	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	for o: Dictionary in Game.crew():
-		var t := ArcTile.of_arc(o, 100)
-		if Game.s.team.has(o.uid) or Game.s.squad.has(o.uid):
-			t.badge = &"sword"
-		t.pressed.connect(func() -> void:
-			m.close()
-			Game.swap_crew(a.uid, o.uid)
-			_joined(a))
-		g.add_child(t)
-	m.body.add_child(g)
-	var r := UI.row(6)
-	r.add_child(Glyph.create(&"sword", 18, UI.MUTED))
-	r.add_child(UI.label("steht in einem deiner Teams.", 15, UI.MUTED))
-	m.body.add_child(r)
+	_swap = "for"
+	refresh()
 
 
 func _joined(a: Dictionary) -> void:
 	Sound.play("caught")
+	uid = a.uid
+	_swap = ""
 	_say("%s läuft jetzt mit." % a.name, &"team")
 	refresh()
 
@@ -668,6 +726,10 @@ func _page_ship(c: VBoxContainer) -> void:
 	c.add_child(h)
 	for i in ShipData.PARTS.size():
 		c.add_child(_part_row(i))
+	if at_ship and MapScreen.can_fly():
+		c.add_child(UI.button("Losfliegen", func() -> void:
+			fly = true
+			_leave(), "Primary", &"map", 52))
 	if Story.reached("catch"):
 		c.add_child(UI.line())
 		c.add_child(_capsule_row())

@@ -10,6 +10,13 @@ func _all_open(z: Zone) -> void:
 			z.open_gate(id)
 
 
+## Mit dem Kiel neben jedem Funkfeuer: So steht am meisten im Weg
+func _fresh() -> void:
+	Game.s = Game.fresh()
+	Game.s.beacons = ZoneData.ORDER.duplicate()
+	Game.s.step = "tree"
+
+
 func _reach(z: Zone, from: Vector2, to: Vector2, within: float) -> bool:
 	var p := z.map.find_path(from, to)
 	return not p.is_empty() and p[-1].distance_to(to) <= within
@@ -18,7 +25,7 @@ func _reach(z: Zone, from: Vector2, to: Vector2, within: float) -> bool:
 func test_every_place_is_reachable() -> void:
 	Game.write = false
 	for id: String in ZoneData.ORDER:
-		Game.s = Game.fresh()
+		_fresh()
 		var z := ZoneData.build(id)
 		_all_open(z)
 		var from: Vector2 = z.spawns.start
@@ -46,7 +53,7 @@ func test_every_place_is_reachable() -> void:
 func test_walking_arrives() -> void:
 	Game.write = false
 	for id: String in ZoneData.ORDER:
-		Game.s = Game.fresh()
+		_fresh()
 		var z := ZoneData.build(id)
 		_all_open(z)
 		var to := {}
@@ -154,4 +161,30 @@ func test_map_info_matches_packs() -> void:
 		real.sort()
 		t.eq(said, real, "%s: wilde ARCs auf der Karte" % id)
 		t.eq(ZoneData.INFO[id].lv, [lo, hi], "%s: Stufen auf der Karte" % id)
+		z.land.free()
+
+
+## Der Kiel ist an jedem Funkfeuer zu erreichen, sobald es an ist (Nutzer, 28.12.2026: „an jedem Stützpunkt“)
+func test_ship_lands_at_every_beacon() -> void:
+	Game.write = false
+	for id: String in ZoneData.ORDER:
+		if id == "freighter":
+			continue
+		Game.s = Game.fresh()
+		var z := ZoneData.build(id)
+		t.ok(z.things.has("kiel") and z.things.has("beacon"), "%s: Funkfeuer und Landeplatz" % id)
+		var k: Dictionary = z.things.kiel
+		t.eq(k.hidden, id != "outpost", "%s: vorher steht der Kiel nur am Außenposten" % id)
+		if id != "outpost":
+			t.ok(z.things.beacon.at.distance_to(k.at) < 9.0 and z.things.beacon.at.distance_to(k.at) > 2.4, "%s: nah am Funkfeuer, aber nicht darauf (%.1f)" % [id, z.things.beacon.at.distance_to(k.at)])
+		Game.s.step = "tree"
+		Game.s.beacons = [id]
+		t.ok(z.kiel_follows(), "%s: Funkfeuer an, der Kiel kommt" % id)
+		_all_open(z)
+		z.land_kiel()
+		t.ok(not k.hidden and k.node.visible, "%s: gelandet" % id)
+		t.ok(not z.map.open_at(k.body.x, k.body.y), "%s: durch den Kiel läuft niemand" % id)
+		for e in z.exits:
+			t.ok(_reach(z, k.at, e.at, maxf(e.half.x, e.half.y) + 0.4), "%s: vom Kiel zum Ausgang nach %s" % [id, e.to])
+		t.ok(_reach(z, z.things.beacon.at + Vector2(0, 1.6), k.at, 0.6), "%s: vom Funkfeuer zum Kiel" % id)
 		z.land.free()

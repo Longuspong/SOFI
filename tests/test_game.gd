@@ -15,7 +15,7 @@ func test_new_games() -> void:
 	t.eq([Game.s.zone, Game.s.step, Game.team_arcs(3).size()], ["crash", "radio", 3], "Ohne Tutorial: drei ARCs an der Absturzstelle")
 	Game.start_new(1, "lab")
 	t.eq(Game.arcs().size(), ArcData.ids().size(), "Testlabor hat alle ARCs")
-	t.eq([Game.crew().size(), Game.box().size()], [Game.CREW, ArcData.ids().size() - Game.CREW], "Acht im Trupp, der Rest im Lager")
+	t.eq([Game.crew().size(), Game.box().size()], [Game.CREW, ArcData.ids().size() - Game.CREW], "Fünf im Trupp, der Rest im Lager")
 	t.eq([Game.cap(), Game.arcs()[0].level], [Build.MAX_LEVEL, Build.MAX_LEVEL], "Testlabor hat das ganze Schiff")
 	t.eq(Game.team_arcs(5).size(), 5, "Testlabor hat fünf im großen Team")
 
@@ -116,12 +116,12 @@ func test_crew_and_box() -> void:
 	var ids := ArcData.ids()
 	for i in Game.CREW + 2:
 		Game.add_arc(ids[i], 5, "fair")
-	t.eq([Game.crew().size(), Game.box().size()], [Game.CREW, 2], "Acht laufen mit, zwei warten im Lager")
-	t.ok(not Game.to_crew(9), "Ein voller Trupp nimmt niemanden mehr auf")
-	Game.swap_crew(9, 1)
-	t.ok(Game.in_crew(9) and not Game.in_crew(1), "Tausch")
-	t.ok(Game.s.team.has(9) and not Game.s.team.has(1) and Game.s.squad.has(9), "Der Neue übernimmt die Plätze im Team")
-	Game.share_xp([9], 100)
+	t.eq([Game.CREW, Game.crew().size(), Game.box().size()], [5, 5, 2], "Fünf laufen mit, zwei warten im Lager")
+	t.ok(not Game.to_crew(6), "Ein voller Trupp nimmt niemanden mehr auf")
+	Game.swap_crew(6, 1)
+	t.ok(Game.in_crew(6) and not Game.in_crew(1), "Tausch")
+	t.ok(Game.s.team.has(6) and not Game.s.team.has(1) and Game.s.squad.has(6), "Der Neue übernimmt die Plätze im Team")
+	Game.share_xp([6], 100)
 	t.ok(Game.arc(1).xp == 0 and Game.arc(2).xp > 0, "Im Lager lernt niemand, im Trupp alle")
 	Game.put(3, 0, 1)
 	t.ok(not Game.s.team.has(1), "Aus dem Lager kommt niemand direkt ins Team")
@@ -129,6 +129,28 @@ func test_crew_and_box() -> void:
 		Game.to_box(uid)
 	t.eq([Game.crew().size(), Game.team_arcs(3).size(), Game.team_arcs(5).size()], [1, 1, 1], "Der letzte bleibt")
 	t.ok(Game.to_crew(1) and Game.s.team.has(1), "Wer in einen leeren Trupp kommt, rückt ins Team nach")
+	var c := Game.add_arc("kingx", 5, "fair", "", true)
+	t.ok(not Game.crew_full() and not Game.in_crew(c.uid), "Gefangene kommen ins Lager, auch wenn im Trupp Platz ist")
+
+
+## 0.4.0 hatte acht Plätze im Trupp. Wer kämpft, bleibt, der Rest geht ins Lager.
+func test_saves_from_0_4_0_come_along() -> void:
+	Game.start_new(1)
+	var ids := ArcData.ids()
+	for i in 10:
+		Game.add_arc(ids[i], 5, "fair")
+	var d := Game.s.duplicate(true)
+	d.crew = [1, 2, 3, 4, 5, 6, 7, 8]
+	d.team = [8, 2, 7]
+	d.squad = [1, 2, 3, 4, 8]
+	var s := Game.repair(d)
+	t.eq(s.crew, [8, 2, 7, 1, 3], "Erst das Team, dann das große Team")
+	t.eq([s.team, s.squad], [[8, 2, 7], [1, 2, 3, 8]], "Im Team steht nur, wer mitläuft")
+	t.ok(s.flags.get("crew_cut", false) and s.arcs.size() == 10, "Niemand geht verloren, und das Spiel sagt Bescheid")
+	Game.s = s
+	Game._refill()
+	t.eq(Game.team_arcs(5).size(), 5, "Das große Team ist wieder voll")
+	t.eq(Game.repair(JSON.parse_string(JSON.stringify(s))).crew, s.crew, "Ein zweites Laden ändert nichts mehr")
 
 
 ## Stufengrenze durch das Schiff (Nutzer, 28.12.2026)
