@@ -50,6 +50,12 @@ static func _tactic(box: Node) -> void:
 		var i: Dictionary = PlanData.TACTIC[f]
 		var known: bool = Game.s.tactics.has(String(f))
 		box.add_child(ArcInfo._fact(f if known else &"lock", i.name if known else "???", "%s %s" % [i.text, i.tip] if known else "Manche Gegner verraten dir ihre Taktik, wenn du sie besiegst."))
+	var r := UI.row(10)
+	r.add_child(PulseSign.new())
+	var t := UI.rich("[b]Gelbe Linie:[/b] Ist sie voll, kommt seine Fähigkeit. Hat sie Felder, füllt jeder Schlag eines davon.", 15, UI.INK)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(t)
+	box.add_child(r)
 
 
 static func _element(box: Node) -> void:
@@ -137,6 +143,21 @@ class Sign extends Control:
 			UnitOverlay.boost(self, size * 0.5, 20.0)
 		else:
 			UnitOverlay.paint_sign(self, id, size * 0.5, 23.0)
+
+
+## Lebensleiste mit der gelben Linie darunter: zwei von drei Schlägen gezählt
+class PulseSign extends Control:
+	func _init() -> void:
+		custom_minimum_size = Vector2(84, 26)
+		size_flags_vertical = SIZE_SHRINK_CENTER
+		mouse_filter = MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		draw_rect(Rect2(0, 3, 84, 13), UnitOverlay.INK)
+		draw_rect(Rect2(2, 5, 62, 8), UI.PLAYER)
+		draw_set_transform(Vector2(0, 14), 0.0, Vector2(1.0, 1.7))
+		UnitOverlay.pulse_line(self, Vector2(2, 0), 80, 0.67, 3, false)
+		draw_set_transform(Vector2.ZERO)
 
 
 ## Kreislauf der vier Aufstellungen

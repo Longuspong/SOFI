@@ -1,6 +1,6 @@
 # Glossar
 
-> Stand: 27.12.2026 (Godot-Fassung). Das ausführliche Glossar der Web-Fassung mit allen Kampfregel-Begriffen liegt in [`archiv/glossar-web.md`](archiv/glossar-web.md) und gilt für die Kampfregeln weiter.
+> Stand: 28.12.2026 (Godot-Fassung). Das ausführliche Glossar der Web-Fassung mit allen Kampfregel-Begriffen liegt in [`archiv/glossar-web.md`](archiv/glossar-web.md) und gilt für die Kampfregeln weiter.
 > Jeder Begriff hat genau eine Bedeutung. Spalte **EN** = Spielbegriff in der englischen Fassung.
 > **Sprache:** Zielsprache des Spiels ist Englisch [FEST]. Zum Testen sind im Moment alle Texte deutsch.
 
@@ -23,7 +23,7 @@
 | **Schlüsselknoten** | Key Node | Knoten der vierten Reihe. Ändert, wie der ARC spielt. Kostet einen Energiekern und verlangt zwei Knoten desselben Wesenszugs. |
 | **Umlernen** | Relearn | In einer Reihe einen anderen Knoten nehmen. Kostet 15 Schrott. |
 | **Charger** | Charger | Bauteil, das bestimmt, mit welchem Element der ARC Gegner auflädt: Feuer, Erde, Blitz oder Chaos. |
-| **Ladung** | Buildup | Wie voll das Sechseck am Gegner ist. Jeder Treffer füllt es. Ist es voll, wirkt das Element. |
+| **Ladung** | Buildup | Wie voll das Sechseck am Gegner ist. Jeder Treffer füllt es um höchstens 42 von 100. Ist es voll, wirkt das Element. Sie läuft im Kampf nicht wieder leer. |
 | **Vorführung** | Demo | In der Werkstatt greift ein ARC Übungsziele an und zeigt, was sein Charger bewirkt. |
 | **Material** | Material | Woraus ein ARC besteht (Holz, Stahl …). Bestimmt, welches Element wirkt. |
 | **Verbund** | Faction Bond | Bonus für mehrere ARCs einer Fraktion im Team. |
@@ -46,7 +46,7 @@
 | **Stärkung** | Buff | Vorteil für ein paar Sekunden, zu sehen als grüner Pfeil an der Lebensleiste: mehr Power oder Angriffstempo. |
 | **Volltreffer** | Perfect Hit | Treffer mit doppeltem Schaden. |
 | **Fähigkeit** | Ability | Besonderer Angriff, wenn der Puls voll ist. |
-| **Puls** | Pulse | Füllt sich durch Angriffe, Zeit oder Treffer, je nach ARC. Zu sehen als gelber Bogen vor den Füßen. |
+| **Puls** | Pulse | Füllt sich durch Angriffe, Zeit oder Treffer, je nach ARC. Zu sehen als gelbe Linie unter der Lebensleiste. Zählt er Schläge, hat sie je Schlag ein Feld. |
 | **Ansage** | Callout | Schild mit Gesicht und Namen der Fähigkeit, kurz bevor sie wirkt. In Teamfarbe. |
 | **Überhitzung** | Overheat | Ab 40 s steigt der Schaden aller. |
 | **Wellenkampf** | Wave Battle | Drei Wellen nacheinander. |

@@ -321,15 +321,15 @@ Das Ziel: **Wer nachdenkt, gewinnt fast immer. Wer immer dasselbe macht, stößt
 
 | Kampf | kluger Plan, gepflegtes Team | halb | immer derselbe Plan |
 |---|---|---|---|
-| Frachter bis Wurzelhain, ohne Rusk (22 Kämpfe) | 92–100 | 52–100 | 62–100 |
-| Rusk (5 gegen 5) | 100 | 55 | 40 |
-| Nadir (5 gegen 5) | 97 | 70 | 35 |
-| Thessa (5 gegen 5) | 95 | 52 | 5 |
-| Hüter des Labors | 97 | 52 | 10 |
-| Höhle, schwerstes Rudel | 92 | 30 | 10 |
-| Alpha-Rudel | 80 | 50 | 25 |
+| Frachter bis Wurzelhain, ohne Rusk (22 Kämpfe) | 95–100 | 55–100 | 67–100 |
+| Rusk (5 gegen 5) | 100 | 57 | 40 |
+| Nadir (5 gegen 5) | 100 | 60 | 40 |
+| Thessa (5 gegen 5) | 95 | 42 | 7 |
+| Hüter des Labors | 100 | 55 | 7 |
+| Höhle, schwerstes Rudel | 82 | 22 | 7 |
+| Alpha-Rudel | 82 | 35 | 27 |
 
-Ein automatischer Spieler hat Akt 1 mit den Regeln von 0.3.0 zwölfmal ganz durchgespielt: 16 bis 21 Kämpfe, 0 bis 4 Niederlagen, ohne stecken zu bleiben. Verloren hat er nur gegen Nadir und Thessa, immer mit dem falschen Plan. Er braucht 17 bis 26 Minuten, weil er nicht liest, nicht erkundet und kaum bastelt. Ein Mensch dürfte ein Vielfaches davon brauchen.
+Ein automatischer Spieler hat Akt 1 mit den Regeln von 0.3.1 achtmal ganz durchgespielt, ohne stecken zu bleiben. Der umsichtige verlor keinen Kampf, der unbedachte zwei bis elf, nur gegen Nadir und Thessa und fast immer mit dem falschen Plan. Er braucht 17 bis 33 Minuten, weil er nicht liest, nicht erkundet und kaum bastelt. Ein Mensch dürfte ein Vielfaches davon brauchen.
 
 ---
 

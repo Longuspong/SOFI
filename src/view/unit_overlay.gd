@@ -236,17 +236,20 @@ func _bar(a: Actor) -> void:
 
 ## Puls: gelbe Linie unter der Lebensleiste. Ist sie voll, kommt die Fähigkeit. Zählt sie Schläge, hat sie je Schlag ein Feld.
 func _pulse(u: Unit, x: float, y: float, w: float) -> void:
-	draw_rect(Rect2(x - 2, y, w + 4, 5.0), Color(INK, 0.92))
 	var full := u.ability_pause_until_ms > view.battle.ms or u.ability_ready
 	var k := 1.0 if full else view.battle.pulse_fraction_pm(u) / 1000.0
-	var n: int = u.weapon.pulse.n if u.pulse_kind == &"attack" else 1
+	pulse_line(self, Vector2(x, y), w, k, u.weapon.pulse.n if u.pulse_kind == &"attack" else 1, full and int(view.battle.ms / 100) % 2 == 0)
+
+
+static func pulse_line(ci: CanvasItem, at: Vector2, w: float, k: float, n: int, flash: bool) -> void:
+	ci.draw_rect(Rect2(at.x - 2, at.y, w + 4, 5.0), Color(INK, 0.92))
 	var step := w / n
 	for i in n:
 		var fill := clampf(k * n - i, 0.0, 1.0)
 		var gap := 1.0 if i < n - 1 else 0.0
-		draw_rect(Rect2(x + i * step, y, step - gap, 3.0), Color(0.27, 0.31, 0.42))
+		ci.draw_rect(Rect2(at.x + i * step, at.y, step - gap, 3.0), Color(0.27, 0.31, 0.42))
 		if fill > 0.0:
-			draw_rect(Rect2(x + i * step, y, (step - gap) * fill, 3.0), Color.WHITE if full and int(view.battle.ms / 100) % 2 == 0 else Color("ffd23a"))
+			ci.draw_rect(Rect2(at.x + i * step, at.y, (step - gap) * fill, 3.0), Color.WHITE if flash else Color("ffd23a"))
 
 
 ## Aufladung als [Element, Füllung 0 … 1, wirkt gerade], höchstens zwei, die vollste zuerst

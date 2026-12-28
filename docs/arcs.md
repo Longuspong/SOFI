@@ -44,18 +44,18 @@ Ein Charger steckt in einem ARC. **Jeder Treffer füllt das Sechseck am Gegner. 
 
 Anfällig: Ladung und Elementschaden je ×1,35, zäh: je ×0,6. Hysterio und Zenith laden von Natur aus Feuer, Flare Blitz. Passt der Charger dazu, lädt er ×1,4 so schnell, ein anderer ersetzt das eigene Element.
 
-**So viele Treffer braucht es bis zur ersten Wirkung** (Stufe 1, ein Ziel, gerechnet auf dem Prüfstand der Werkstatt; „–“ = länger als 12 Sekunden):
+**So viele Treffer braucht es bis zur ersten Wirkung** (Stufe 1, ein Ziel, gerechnet auf dem Prüfstand der Werkstatt; „–“ = länger als 18 Sekunden):
 
 | ARC | Feuer gegen Stahl | Feuer gegen Holz | Blitz gegen Stahl | Blitz gegen Holz | Erde, Chaos (alle) |
 |---|---|---|---|---|---|
-| Molok | 3 | 2 | 2 | 3 | 2 |
+| Molok | 4 | 2 | 2 | 4 | 3 |
 | Kingx | 5 | 3 | 3 | 5 | 3 |
-| Kaliber | 3 | 1 | 1 | 3 | 2 |
+| Kaliber | 4 | 2 | 2 | 4 | 3 |
 | Hysterio | 3 | 2 | 2 | 3 | 3 |
 | Trombus | 8 | 4 | 4 | 8 | 5 |
 | Rotor | 6 | 3 | 3 | 6 | 4 |
 | Saboto | 6 | 4 | 4 | 6 | 5 |
-| Baobab | 3 | 2 | 2 | 3 | 2 |
+| Baobab | 4 | 2 | 2 | 4 | 3 |
 | Tendril | 4 | 2 | 2 | 4 | 3 |
 | Zenith | 8 | 4 | 5 | 12 | 7 |
 | Flare | 4 | 2 | 2 | 4 | 3 |
@@ -67,10 +67,10 @@ Anfällig: Ladung und Elementschaden je ×1,35, zäh: je ×0,6. Hysterio und Zen
 
 | Aufstellung | Ziel | Was passiert | Schlägt | Warum | Vorteil 3 gegen 3 | Vorteil 5 gegen 5 |
 |---|---|---|---|---|---|---|
-| **Wall** | Aushalten | Die Front hält eine Linie und lässt den Gegner kommen. Dahinter wird geschossen. | Keil | Ein Keil läuft sich an der Linie fest. | +15 % Schaden, 20 % Schutz | +19 % Schaden, 18 % Schutz |
+| **Wall** | Aushalten | Die Front rückt als geschlossene Linie langsam vor. Dahinter wird geschossen. | Keil | Ein Keil läuft sich an der Linie fest. | +15 % Schaden, 20 % Schutz | +19 % Schaden, 18 % Schutz |
 | **Keil** | Durchbrechen | Alle stürmen schnell durch die Mitte und stürzen sich auf die hintere Reihe. | Zange | Eine Zange ist in der Mitte dünn, dort bricht der Keil durch. | +35 % Schaden, 10 % Schutz | +52 % Schaden, 20 % Schutz |
-| **Zange** | Umgehen | Zwei laufen außen herum und fallen dem Gegner in den Rücken. Die Mitte lockt. | Fächer | Ein weiter Fächer kann seine Schützen nicht schützen. | +35 % Schaden, 15 % Schutz | +42 % Schaden, 20 % Schutz |
-| **Fächer** | Abstand halten | Weit auseinander. Schützen weichen zurück, wenn ihnen jemand zu nahe kommt. | Wall | Ein Wall steht still und lässt sich aus der Ferne zerlegen. | +20 % Schaden, 10 % Schutz | +25 % Schaden, 10 % Schutz |
+| **Zange** | Umgehen | Zwei laufen außen herum und fallen dem Gegner in den Rücken. Die Mitte rückt langsam nach. | Fächer | Ein weiter Fächer kann seine Schützen nicht schützen. | +35 % Schaden, 15 % Schutz | +42 % Schaden, 20 % Schutz |
+| **Fächer** | Abstand halten | Weit auseinander. Schützen weichen zurück, wenn ihnen jemand zu nahe kommt. | Wall | Ein Wall ist langsam und lässt sich aus der Ferne zerlegen. | +20 % Schaden, 10 % Schutz | +25 % Schaden, 10 % Schutz |
 
 | Taktik | Was passiert | Wofür |
 |---|---|---|

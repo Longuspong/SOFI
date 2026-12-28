@@ -4,7 +4,7 @@ Autobattler trifft Monster-Fänger, im Hochformat fürs Handy.
 
 > Du läufst als Monarc durch Solaria, fängst wilde ARCs, formst jeden zu einem eigenen Charakter und gewinnst mit dem besseren Plan.
 
-**Stand 27.12.2026, Version 0.3.0:** komplett in **Godot 4.8** neu gebaut. Akt 1 ist von Anfang bis Ende spielbar. Viele Regeln und Zahlen sind noch Vorschläge zum Ausprobieren.
+**Stand 28.12.2026, Version 0.3.1:** komplett in **Godot 4.8** neu gebaut. Akt 1 ist von Anfang bis Ende spielbar. Viele Regeln und Zahlen sind noch Vorschläge zum Ausprobieren.
 
 ## Spielen
 

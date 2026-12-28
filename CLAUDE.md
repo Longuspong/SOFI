@@ -21,7 +21,7 @@
 
 *Macht sie das Fangen, das Formen oder den Plan besser?* Sonst Ideen-Parkplatz. [ENTWURF, Vorschlag Claude]
 
-## Stand 27.12.2026 (Version 0.3.0)
+## Stand 28.12.2026 (Version 0.3.1)
 
 - **Umbau fertig, Akt 1 in Godot durchspielbar** (Frachter bis Kristallhöhle, 43 Kämpfe, alle 14 ARCs fangbar).
 - **Der Vibe gefällt dem Nutzer „sehr, sehr gut“** (nach dem Spielen von 0.2.1). Das ist die Richtung, daran nicht drehen.
@@ -32,9 +32,16 @@
   - ARCs wechselt man direkt auf dem Feld der Aufstellung.
   - Im Kampf muss man sehen, wer was macht. Es muss klar sein, was ein Charger macht.
   - Knopf „Aktualisieren“ in der App, über GitHub-Veröffentlichungen.
+- **Vom Nutzer entschieden am 28.12.2026:**
+  - Schläge und Schüsse sieht man an **Animation und Geschoss**, nicht an Anzeigen auf dem Boden.
+  - Kingx: rechts, links, beide Arme (einfacher Schaden), dann Drehangriff.
+  - Niemand steht am Kampfanfang herum.
+  - Aufsteigen geht zu schnell und ist zu wenig: **kleine Werte-Knoten** zwischen die großen, **Stufengrenze je Abschnitt** wie bei den Arenen in Pokémon, wahrscheinlich über **Schiffs-Upgrades**. Fortschritt etwas langsamer. Grind ist in Ordnung, sinnloser, endloser Grind nicht.
+  - **Lager** für gefangene ARCs (wie Bills PC) statt alle in einer Übersicht. **Reiter** übersichtlicher.
+- **[OFFEN]** Verträgt jeder ARC nur zwei der vier Charger? Vorschlag in `docs/game-design.md` 12 (D8), noch keine Antwort des Nutzers. Nicht einbauen, bevor er Ja sagt.
 - **Wie das umgesetzt ist, sind Vorschläge von Claude** (einer von drei Knoten je Reihe, Ansagen, Abstand, Pause zwischen Fähigkeiten, Umlernen für 15 Schrott): `docs/entscheidungen.md`, letzter Abschnitt.
 - **Das übrige Spieldesign ist ein Vorschlag:** `docs/design-diagnose.md` (Fehler und warum), `docs/game-design.md` (wie es jetzt ist). **Offene Fragen D1–D7** in der Diagnose.
-- **Nächste Schritte:** 1. Rückmeldung des Nutzers zu 0.3.0, 2. Bildrate in der Welt auf dem echten Handy (im Kampf gemessen: 59, tiefster Wert 30), 3. Werte der ARCs durch den Nutzer (Kaliber zu stark, Flare und Tendril zu schwach, `docs/messungen.md`), 4. Musik mit BeepBox, 5. Porträts der übrigen Figuren, 6. Akt 2.
+- **Nächste Schritte:** 1. **0.4.0:** langsamer aufsteigen, kleine Knoten, Schiffsausbau als Stufengrenze, Lager, klarere Reiter, 2. Bildrate in der Welt auf dem echten Handy (im Kampf gemessen: 59, tiefster Wert 30), 3. Werte der ARCs durch den Nutzer (Kaliber zu stark, Flare und Tendril zu schwach, `docs/messungen.md`), 4. Musik mit BeepBox, 5. Porträts der übrigen Figuren, 6. Akt 2.
 - **Noch offen aus der Zeit davor:** Funkbox-Darstellung A · Ebenen oder B · Hologramm (im Spiel vorläufig A).
 - **Excel-Durchgang des Nutzers:** Kommt eine ausgefüllte Tabelle (`docs/balancing/arc-werte-2026-12-12.xlsx`), nur seine Änderungen nach `src/data/arc_data.gd` übernehmen, danach `tools/handbook.gd` laufen lassen.
 - Die alte Web-Fassung steht in Git (`b594fae`), ihre Docs in `docs/archiv/`.
@@ -50,6 +57,8 @@
 - **Kampfbild:** Fähigkeiten werden angesagt, bevor sie wirken, laufen nacheinander und tragen die Farbe des Teams. Neue Effekte halten sich daran (`docs/game-design.md` 3.4).
 - **Nach Änderungen an Welt oder Story:** `tools/bot.gd` einmal durchspielen lassen. Er meldet auch, was da ist, aber nicht zu sehen („UNSICHTBAR“).
 - **Rechnen reicht als Prüfung nicht:** `tests/test_view.gd` spielt jeden Kampf mit dem echten Kampfbildschirm, auch den zweiten Versuch. Neue Kampfregeln, die man sehen muss, gehören dort mit hinein.
+- **Texte dürfen nie einen Bildschirm breiter ziehen:** `tests/test_layout.gd` öffnet jede Seite mit den längsten Texten. Neue Bildschirme dort eintragen. Lange Zeilen mit `UI.fitted` oder Umbruch.
+- **Neue Effekte** in `Fx.warm()` aufnehmen, sonst ruckelt das Bild beim ersten Mal.
 - Ein fehlerhaftes Skript lässt Werkzeuge hängen: Aufrufe mit `&&` an `tools/check.sh` hängen und mit `timeout` begrenzen.
 - GDScript: `:=` mit einem Variant rechts schlägt fehl, dann den Typ ausschreiben.
 
@@ -59,7 +68,7 @@
 - **Groß = detailliert, klein = eindeutig** (Nutzer, 27.12.2026): `Kit.NEAR` zeigt alles, `Kit.FIGHT` nur Form und übertriebenes Erkennungsteil. Kein Umriss je Teil, nur um die ganze Figur.
 - ARCs dürfen tierhaft oder abstrakt sein, nicht jeder braucht eine sichtbare Waffe. Kaliber bleibt humanoid (14.12.2026).
 - Farben: Blau = eigenes Team, Orange = Gegner. Gefülltes Sechseck = Charger, rundes dunkles Zeichen = Schwächung, grüner Pfeil = gerade gestärkt.
-- Standbilder: `tools/screen_shot.gd`, `tools/gallery.gd`, `tools/land_shot.gd`, `tools/battle_shot.gd` (Aufruf im Kopf jeder Datei).
+- Standbilder: `tools/screen_shot.gd`, `tools/gallery.gd`, `tools/land_shot.gd`, `tools/battle_shot.gd`, `tools/strike_shot.gd` (ein Schlag oder Schuss als Filmstreifen). Aufruf im Kopf jeder Datei.
 - Kampfkamera: fester Abstand, kein Zoom (17.12.2026).
 - **Funkbox-Porträts** sind KI-Bilder des Nutzers, nur der Mund bewegt sich (17.12.2026): `docs/portraet-prompts.md`.
 

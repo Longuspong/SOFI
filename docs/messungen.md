@@ -1,6 +1,6 @@
 # Messungen
 
-> Stand: 27.12.2026, Version 0.3.0 (neuer Skilltree, mehr Abstand, Pause zwischen Fähigkeiten). Messungen der Web-Fassung: [`archiv/messungen-web.md`](archiv/messungen-web.md).
+> Stand: 28.12.2026, Version 0.3.1 (alle rücken vor, Charger lädt höchstens 42 je Treffer, Ladung bleibt). Knoten, Wesenszüge, Eigenarten, Taktiken, Teams und Grundwerte stammen noch von 0.3.0. Messungen der Web-Fassung: [`archiv/messungen-web.md`](archiv/messungen-web.md).
 > Gemessen wird mit den echten Regeln und den echten Gegnern von Akt 1. Alle Werkzeuge laufen ohne Bild, die meisten brauchen etwa eine Minute.
 
 ## Womit
@@ -23,18 +23,18 @@
 |---|---|---|---|
 | Frachter, 6 Kämpfe | 100 %, 9–39 s | 100 % | 100 % |
 | Absturzstelle, 4 Rudel | 100 %, 21–52 s | 100 % | 100 % |
-| Absturzstelle, Reaktor (3 Wellen) | 100 %, 54 s | 100 % | 100 % |
-| Außenposten, 4 Rudel | 92–100 %, 13–29 s | 52–100 % | 62–100 % |
-| Außenposten, Tor (3 Wellen) | 97 %, 68 s | 82 % | 75 % |
-| **Rusk**, 5 gegen 5 | 100 %, 27 s | 55 % | 40 % |
-| Wurzelhain, 6 Rudel | 100 %, 20–31 s | 95–100 % | 72–100 % |
-| Schlachtfeld, 5 Rudel | 100 %, 21–26 s | 70–100 % | 27–100 % |
-| **Nadir**, 5 gegen 5 | 97 %, 28 s | 70 % | 35 % |
-| Hegrakolios, 4 Rudel | 100 %, 16–30 s | 92–100 % | 75–100 % |
-| **Thessa**, 5 gegen 5 | 95 %, 31 s | 52 % | 5 % |
-| Altes Labor, 5 Rudel | 97–100 %, 16–35 s | 52–95 % | 10–100 % |
-| Kristallhöhle, 3 Rudel | 92–100 %, 20–27 s | 30–92 % | 10–55 % |
-| **Alpha-Rudel** | 80 %, 30 s | 50 % | 25 % |
+| Absturzstelle, Reaktor (3 Wellen) | 100 %, 53 s | 100 % | 100 % |
+| Außenposten, 4 Rudel | 95–100 %, 13–29 s | 55–100 % | 67–100 % |
+| Außenposten, Tor (3 Wellen) | 100 %, 68 s | 87 % | 75 % |
+| **Rusk**, 5 gegen 5 | 100 %, 27 s | 57 % | 40 % |
+| Wurzelhain, 6 Rudel | 100 %, 20–32 s | 95–100 % | 75–100 % |
+| Schlachtfeld, 5 Rudel | 100 %, 22–26 s | 75–100 % | 20–100 % |
+| **Nadir**, 5 gegen 5 | 100 %, 27 s | 60 % | 40 % |
+| Hegrakolios, 4 Rudel | 97–100 %, 16–30 s | 95–100 % | 85–100 % |
+| **Thessa**, 5 gegen 5 | 95 %, 29 s | 42 % | 7 % |
+| Altes Labor, 5 Rudel | 100 %, 15–37 s | 55–90 % | 7–100 % |
+| Kristallhöhle, 3 Rudel | 82–100 %, 19–29 s | 22–82 % | 7–57 % |
+| **Alpha-Rudel** | 82 %, 30 s | 35 % | 27 % |
 
 Bei je 40 Kämpfen schwankt ein einzelner Wert um etwa 5 bis 8 Punkte. **Bei nur 10 Kämpfen sind es bis zu 25:** Thessa stand einmal bei 70 % für „klug“, mit 60 Kämpfen waren es 96 %. Bevor ein Kampf geändert wird, also erst mit mehr Kämpfen nachmessen: `bash tools/fights.sh 60 sun/thessa`.
 
@@ -44,21 +44,21 @@ Siegquote der eigenen Aufstellung (Spalte) gegen die gegnerische (Zeile), in Kä
 
 | 3 gegen 3 | Wall | Keil | Zange | Fächer |
 |---|---|---|---|---|
-| gegen Wall | 48 | 33 | 48 | **70** |
-| gegen Keil | **63** | 38 | 17 | 50 |
-| gegen Zange | 47 | **60** | 42 | 25 |
-| gegen Fächer | 37 | 52 | **60** | 57 |
-| **im Schnitt** | 49 | 46 | 42 | 50 |
+| gegen Wall | 55 | 40 | 48 | **82** |
+| gegen Keil | **62** | 45 | 20 | 45 |
+| gegen Zange | 40 | **70** | 42 | 25 |
+| gegen Fächer | 38 | 50 | **80** | 60 |
+| **im Schnitt** | 49 | 51 | 48 | 53 |
 
 | 5 gegen 5 | Wall | Keil | Zange | Fächer |
 |---|---|---|---|---|
-| gegen Wall | 59 | 33 | 56 | **70** |
-| gegen Keil | **81** | 67 | 7 | 56 |
-| gegen Zange | 48 | **81** | 48 | 26 |
-| gegen Fächer | 37 | 44 | **78** | 67 |
-| **im Schnitt** | 56 | 56 | 47 | 55 |
+| gegen Wall | 44 | 22 | 50 | **56** |
+| gegen Keil | **67** | 44 | 11 | 28 |
+| gegen Zange | 33 | **67** | 33 | 11 |
+| gegen Fächer | 33 | 33 | **78** | 33 |
+| **im Schnitt** | 44 | 42 | 43 | 32 |
 
-**Ergebnis:** Der empfohlene Konter ist immer die beste Wahl. Im Schnitt liegen die vier nah beieinander, die Zange etwas darunter: Gegen den Keil verliert sie fast immer, gegen den Fächer ist sie dafür klar vorn.
+**Ergebnis:** Der empfohlene Konter ist immer die beste Wahl. 3 gegen 3 liegen alle vier im Schnitt gleichauf. 5 gegen 5 fällt der Fächer etwas ab (nur 18 Kämpfe je Feld, also grob).
 
 ## Taktiken
 
@@ -80,14 +80,30 @@ Ein Schadens-ARC gehört also ins Team, gegen Nadir besser zwei. Deshalb zeigt d
 
 Ein Team, in dem jeder denselben Charger trägt, gegen dasselbe Team ohne (3 gegen 3, je 600 Kämpfe). 50 % hieße: bringt nichts.
 
-| Charger | gegen Stahl | gegen Holz | im Schnitt |
-|---|---|---|---|
-| Feuer | 67 % | **97 %** | 82 % |
-| Blitz | **99 %** | 70 % | 84 % |
-| Erde | 77 % | 78 % | 78 % |
-| Chaos | 79 % | 79 % | 79 % |
+| Charger | im Schnitt |
+|---|---|
+| Feuer | 80 % |
+| Blitz | 80 % |
+| Erde | 77 % |
+| Chaos | 74 % |
 
-Alle vier lohnen sich insgesamt gleich. Feuer und Blitz muss man passend einsetzen, Erde und Chaos passen immer. Vor 0.3.0 löste der Erde-Charger bei einem einzelnen ARC praktisch nie aus.
+(Je 240 Kämpfe, Version 0.3.1.) Alle vier lohnen sich ungefähr gleich. Feuer und Blitz muss man passend einsetzen, Erde und Chaos passen immer.
+
+**Treffer, bis das Sechseck voll ist** (aus der Werkstatt, ohne Knoten):
+
+| ARC | normal | anfälliges Material | zähes Material |
+|---|---|---|---|
+| Molok, Kaliber, Baobab, Tendril | 3 | 2 | 4 |
+| Kingx | 3 | 3 | 5 |
+| Hysterio | 3 | 2 | 3 |
+| Flare | 3 | 2 | 4 |
+| Bloom | 3 | 2 | 5 |
+| Rotor | 4 | 3 | 6 |
+| Saboto | 5 | 4 | 6 |
+| Trombus, Distolio, Chlora | 5 | 4 | 8 |
+| Zenith | 7 | 5 | 12 |
+
+Vor 0.3.1 löste Kaliber mit jedem oder jedem zweiten Schuss aus, weil ein einzelner Treffer bis zu 108 von 100 lud.
 
 ## Skilltree-Knoten
 
@@ -143,12 +159,12 @@ Der Automat läuft, kämpft, fängt, skillt und löst Rätsel wie ein Spieler, l
 
 | Spieler | Spielzeit | Kämpfe | verloren |
 |---|---|---|---|
-| normal (6 Läufe) | 17–22 min | 16–18 | 0 |
-| neu (6 Läufe) | 18–26 min | 18–21 | 0–4 |
+| normal (4 Läufe) | 17–21 min | 16–17 | 0 |
+| neu (4 Läufe) | 18–33 min | 17–33 | 2–11 |
 
-Alle zwölf Läufe kamen bis zum Ende von Akt 1, keiner blieb stecken. Am Ende sind 8 bis 11 ARCs in der Sammlung. Ein Kampf dauert im Mittel 19 bis 43 s.
+Alle acht Läufe kamen bis zum Ende von Akt 1, keiner blieb stecken. Am Ende sind 8 bis 12 ARCs in der Sammlung. Ein Kampf dauert im Mittel 19 bis 34 s.
 
-- **Verloren wurde nur gegen Nadir und Thessa**, immer mit einem unpassenden Plan (Wall gegen Nadirs Zange, Wall oder Keil gegen Thessas Fächer). Mit einer anderen Aufstellung hat dasselbe Team gewonnen.
+- **Verloren wurde nur gegen Nadir und Thessa**, fast immer mit einem unpassenden Plan (Wall gegen Nadirs Zange, Wall oder Keil gegen Thessas Fächer). Ein Lauf verlor neunmal gegen Thessa: Blitz-Charger gegen ihr Holz, eine Stufe schwächer als sie und nur zweimal mit der empfohlenen Aufstellung.
 - Der Automat prüft in Kampf und Welt auch, ob alles zu sehen ist, was da ist (Zeile „UNSICHTBAR“). Anlass war die unsichtbare zweite Welle am Nordtor. Kein Fund.
 
 ## Leistung
