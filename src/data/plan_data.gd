@@ -13,7 +13,7 @@ const TACTICS: Array[StringName] = [&"instinct", &"focus", &"hunt", &"guard", &"
 const FORMATION := {
 	&"wall": {
 		name = "Wall", goal = "Aushalten", beats = &"wedge", edge_pm = [150, 190], edge_dr_pm = [200, 180],
-		text = "Die Front hält eine Linie und lässt den Gegner kommen. Dahinter wird geschossen.",
+		text = "Die Front rückt als geschlossene Linie langsam vor. Dahinter wird geschossen.",
 		why = "Ein Keil läuft sich an der Linie fest.",
 	},
 	&"wedge": {
@@ -23,13 +23,13 @@ const FORMATION := {
 	},
 	&"pincer": {
 		name = "Zange", goal = "Umgehen", beats = &"fan", edge_pm = [350, 420], edge_dr_pm = [150, 200],
-		text = "Zwei laufen außen herum und fallen dem Gegner in den Rücken. Die Mitte lockt.",
+		text = "Zwei laufen außen herum und fallen dem Gegner in den Rücken. Die Mitte rückt langsam nach.",
 		why = "Ein weiter Fächer kann seine Schützen nicht schützen.",
 	},
 	&"fan": {
 		name = "Fächer", goal = "Abstand halten", beats = &"wall", edge_pm = [200, 250], edge_dr_pm = [100, 100],
 		text = "Weit auseinander. Schützen weichen zurück, wenn ihnen jemand zu nahe kommt.",
-		why = "Ein Wall steht still und lässt sich aus der Ferne zerlegen.",
+		why = "Ein Wall ist langsam und lässt sich aus der Ferne zerlegen.",
 	},
 }
 
@@ -74,9 +74,11 @@ const SLOTS_5 := {
 ## damage_pm: Kämpfe sollen 15 bis 45 s dauern, nicht 60 bis 80 wie bisher. adapter: jeder ARC zählt nur für seine Fraktion.
 ## space_pm: Abstand, den Verbündete halten (Promille ihrer Größe). cast_gap_ms: Pause zwischen zwei Fähigkeiten einer Seite.
 ## quake_stacks: so viele volle Erde-Ladungen braucht ein Beben. Mit dreien löste ein einzelner Erde-Charger so gut wie nie aus.
+## charge_hold_ms: so lange bleibt Ladung nach dem letzten Treffer stehen: den ganzen Kampf. Jeder Treffer zählt, nichts läuft
+## heimlich wieder leer. Vorher waren es 3 s, und langsame Schützen verloren ihre Ladung zwischen zwei Schüssen.
 const RULES := {
 	matchups = true, adapter = false, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000,
-	space_pm = 1800, cast_gap_ms = 700, quake_stacks = 1,
+	space_pm = 1800, cast_gap_ms = 700, quake_stacks = 1, charge_hold_ms = 1000000000,
 }
 
 ## „+15 % Schaden, 20 % Schutz“: was der Vorteil dieser Aufstellung bringt

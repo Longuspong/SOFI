@@ -47,6 +47,8 @@ var called := false
 var cast_ms := -9999
 ## Gerade ausgelöste Elemente: das Sechseck an der Leiste platzt auf (Element → Restzeit)
 var pops := {}
+## Ladung je Element: [zuletzt gezeigt, vor dem letzten Treffer, Restzeit]. Was gerade dazukam, blitzt weiß auf
+var loads := {}
 
 
 func center() -> Vector3:

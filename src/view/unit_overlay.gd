@@ -17,6 +17,8 @@ const SIGNS := {
 }
 const FLOAT_LIFE := {"dmg": 0.8, "big": 0.95, "heal": 0.9, "shield": 0.9, "info": 1.1}
 const CALL_LIFE := 1.35
+## So lange blitzt im Sechseck weiß auf, was ein Treffer dazugeladen hat (s)
+const LOAD_S := 0.45
 const INK := Color(0.10, 0.13, 0.22)
 const PLATE: Array[Color] = [Color("2563d9"), Color("d96a00")]
 
@@ -92,7 +94,24 @@ func _process(dt: float) -> void:
 			a.pops[el] -= step
 			if a.pops[el] <= 0.0:
 				a.pops.erase(el)
+		if a.unit and view.running:
+			_note_loads(a, step)
 	queue_redraw()
+
+
+## Merkt sich, wie viel Ladung der letzte Treffer gebracht hat
+func _note_loads(a: Actor, step: float) -> void:
+	for k in 4:
+		var el := ElementData.KEYS[k]
+		var fill := a.unit.buildup[k] / 100.0
+		if fill <= 0.0 and not a.loads.has(el):
+			continue
+		var l: Array = a.loads.get_or_add(el, [0.0, 0.0, 0.0])
+		if fill > l[0] + 0.005:
+			l[1] = l[0]
+			l[2] = LOAD_S
+		l[0] = fill
+		l[2] = maxf(0.0, l[2] - step)
 
 
 func clear() -> void:
@@ -200,7 +219,8 @@ func _bar(a: Actor) -> void:
 	# Aufladung durch die Charger der Gegenseite: füllt sich mit jedem Treffer und platzt auf, wenn sie voll ist
 	var gx := x + w + 11.0
 	for g: Array in gauges(u, now):
-		gauge(self, g[0], Vector2(gx, y + h * 0.5), 9.5 if big else 8.0, g[1], g[2], clampf(a.pops.get(g[0], 0.0) / 0.45, 0.0, 1.0))
+		var l: Array = a.loads.get(g[0], [0.0, 0.0, 0.0])
+		gauge(self, g[0], Vector2(gx, y + h * 0.5), 9.5 if big else 8.0, g[1], g[2], clampf(a.pops.get(g[0], 0.0) / 0.45, 0.0, 1.0), l[1], l[2] / LOAD_S)
 		gx += 17.0
 	var lx := x
 	if big and boosted(u, now):
@@ -244,10 +264,11 @@ static func gauges(u: Unit, now: int) -> Array:
 	return out.slice(0, 2)
 
 
-## Sechseck eines Elements, das sich von unten füllt. live = Wirkung läuft, pop 1 → 0 = gerade ausgelöst
-static func gauge(ci: CanvasItem, el: StringName, c: Vector2, r: float, fill: float, live: bool, pop := 0.0) -> void:
+## Sechseck eines Elements, das sich von unten füllt. live = Wirkung läuft, pop 1 → 0 = gerade ausgelöst.
+## before und fresh (1 → 0): Was der letzte Treffer über before hinaus dazugeladen hat, leuchtet weiß
+static func gauge(ci: CanvasItem, el: StringName, c: Vector2, r: float, fill: float, live: bool, pop := 0.0, before := 0.0, fresh := 0.0) -> void:
 	var col := ElementData.color(el).lightened(0.15)
-	r *= 1.0 + pop * 0.75
+	r *= 1.0 + pop * 0.75 + fresh * 0.18
 	var ring := PackedVector2Array()
 	var body := PackedVector2Array()
 	for i in 6:
@@ -257,10 +278,18 @@ static func gauge(ci: CanvasItem, el: StringName, c: Vector2, r: float, fill: fl
 	ci.draw_colored_polygon(ring, INK.lerp(Color.WHITE, pop))
 	ci.draw_colored_polygon(body, col.lerp(Color.WHITE, pop) if live or pop > 0.0 else col.darkened(0.68))
 	if not live and pop <= 0.0 and fill > 0.03:
-		var top := c.y + (r - 2.0) * (1.0 - 2.0 * fill)
-		for part in Geometry2D.intersect_polygons(body, PackedVector2Array([Vector2(c.x - r, top), Vector2(c.x + r, top), Vector2(c.x + r, c.y + r), Vector2(c.x - r, c.y + r)])):
-			UI.poly(ci, part, col)
+		_fill(ci, body, c, r, 0.0, fill, col)
+		if fresh > 0.0 and fill > before:
+			_fill(ci, body, c, r, before, fill, col.lerp(Color.WHITE, minf(1.0, fresh * 1.6)))
 	Glyph.paint(ci, el, c, r * 1.3, INK if live or fill > 0.55 or pop > 0.0 else Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.85) if live or fill > 0.55 else INK)
+
+
+## Streifen des Sechsecks zwischen zwei Füllständen
+static func _fill(ci: CanvasItem, body: PackedVector2Array, c: Vector2, r: float, from: float, to: float, col: Color) -> void:
+	var top := c.y + (r - 2.0) * (1.0 - 2.0 * to)
+	var low := c.y + (r - 2.0) * (1.0 - 2.0 * from) + (2.0 if from <= 0.0 else 0.0)
+	for part in Geometry2D.intersect_polygons(body, PackedVector2Array([Vector2(c.x - r, top), Vector2(c.x + r, top), Vector2(c.x + r, low), Vector2(c.x - r, low)])):
+		UI.poly(ci, part, col)
 
 
 ## Zustände als [Zeichen, Stapel], das Wichtigste zuerst. Was ein Element gerade macht, zeigt sein Sechseck.
@@ -325,8 +354,9 @@ func _float(t: Dictionary, ease_in: float) -> void:
 	var life: float = FLOAT_LIFE.get(t.kind, 0.9)
 	var k: float = t.t / life
 	var p := _screen(t.at)
+	# Aufploppen über den Maßstab, nicht über die Schriftgröße: Jede neue Größe müsste das Handy erst zeichnen
 	var pop := 1.0 + 0.45 * maxf(0.0, 1.0 - t.t * 9.0)
-	var fs := int(t.size * pop)
+	var fs: int = t.size
 	var alpha := 1.0 - smoothstep(0.7, 1.0, k)
 	var y: float = p.y - 26.0 - 30.0 * (1.0 - pow(1.0 - k, 2.0))
 	var f := _head if t.kind in ["big", "info"] else _bold
@@ -338,8 +368,13 @@ func _float(t: Dictionary, ease_in: float) -> void:
 	y -= t.lift
 	if k < 0.85:
 		_taken.append(Rect2(r.position - Vector2(0, t.lift), r.size))
+	if pop > 1.0:
+		var mid := Vector2(x + w * 0.5, y - t.size * 0.35)
+		draw_set_transform_matrix(_base() * Transform2D(0.0, Vector2(pop, pop), 0.0, mid * (1.0 - pop)))
 	draw_string_outline(f, Vector2(x, y), t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Color(INK, alpha * 0.92))
 	draw_string(f, Vector2(x, y), t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(t.color, alpha))
+	if pop > 1.0:
+		draw_set_transform_matrix(_base())
 
 
 ## Wer macht was: Porträt und Name der Fähigkeit auf einem Schild in Teamfarbe, die Spitze zeigt auf die Figur

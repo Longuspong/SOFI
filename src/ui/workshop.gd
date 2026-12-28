@@ -395,8 +395,11 @@ func _page_charger(c: VBoxContainer) -> void:
 	var k := UI.col(8)
 	card.add_child(k)
 	k.add_child(ChargeSteps.create(el, TestBench.measure(a, el, _against).hits))
-	k.add_child(UI.label("%s %s" % [info.text, info.use], 16, UI.INK, "text", true))
 	var d := ArcData.arc(a.arc)
+	var pace := ElementData.pace(d.name, Game.compile(a).weapon.attack_speed)
+	if pace != "":
+		k.add_child(UI.label(pace, 15, UI.MUTED, "bold", true))
+	k.add_child(UI.label("%s %s" % [info.text, info.use], 16, UI.INK, "text", true))
 	if d.weapon.element.get("element", &"") == el:
 		var luck := UI.row(0)
 		luck.add_child(UI.chip("%s liegt %s: lädt schneller" % [info.name, d.name], UI.GOLD_SOFT, UI.INK, &"star", 14))

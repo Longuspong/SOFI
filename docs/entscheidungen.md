@@ -990,3 +990,38 @@ D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingr
 | Versionsnummer **zuletzt** erhöhen | Regel in `CLAUDE.md` und `README.md` | Sie löst die Veröffentlichung aus |
 
 **Geprüft am 28.12.2026** mit einem Probelauf auf GitHub (Wegwerf-Schlüssel, nichts veröffentlicht): alle Tests und der Bau der App in knapp einer Minute. Das Secret hat der Nutzer am selben Tag angelegt, 0.3.0 ist die erste Version auf diesem Weg.
+
+## 28.12.2026 – Rückmeldung zu 0.3.0 (Version 0.3.1)
+
+> Nutzer: „Ich bräuchte irgendwo eine Gamedesign-Doku. Deine neuen Entscheidungen gefallen mir teilweise echt gut, aber für mich ist noch nicht ersichtlich, warum Kaliber mit jedem Schuss den Charger auslöst. Außerdem finde ich, dass wenn jeder ARC auf jeden Charger Zugriff hat, macht es das nicht ein kleines bisschen beliebig?“
+> „Kingx und Rotor haben erst mal am Anfang rumgestanden. Die Sichtbarkeit der Schüsse und der Schläge sollen bitte nicht von zusätzlichen Anzeigen auf dem Boden kommen, sondern bei den Schüssen durch eine klare Animation plus sichtbares Projektil/Strahl/was auch immer und bei Nahkämpfern durch die Schlag-Animation. Bei Kingx wäre das: rechts Schlag, links Schlag, Schlag mit beiden Armen (normaler einfacher Schlag, KEIN doppelter Schaden), und dann ist der Attack-Puls aufgeladen und ein Drehangriff kommt.“
+> „Verschobene Ansicht bei Wechsel auf Jagd.“
+
+### Vom Nutzer entschieden
+
+| Punkt | Entscheidung |
+|---|---|
+| Schläge und Schüsse | sichtbar durch **Animation und Geschoss**, nicht durch Anzeigen auf dem Boden |
+| Kingx | rechts, links, beide Arme (einfacher Schaden), dann Drehangriff |
+| Kampfstart | niemand soll herumstehen |
+| Charger | es muss ersichtlich sein, warum er auslöst |
+| Doku | eine Game-Design-Doku zum Lesen |
+
+### So umgesetzt [ENTWURF, Vorschlag Claude; alle Zahlen PH]
+
+| Punkt | Umsetzung | Warum |
+|---|---|---|
+| **Schlag als Bewegung** | Ausholen, durchziehen, kurz stehen bleiben, zurück. Die Waffe kommt genau beim Treffer an und zieht eine Spur (`rig_state.gd`, `fx.gd`) | Vorher sprang die Haltung in einem einzigen Bild vom Ausholen in den Treffer. Es gab also gar keinen Schlag zu sehen |
+| **Schuss als Geschoss** | Rückstoß, Mündungsfeuer, Geschoss oder Strahl in Teamfarbe, Einschlag. Volltreffer golden | Man folgt dem Schuss vom Lauf bis zum Ziel |
+| **Bodenzeichen weg** | Ringe, Kegel und Bahnen sind entfernt. Es bleibt der Teamkreis und Chloras Beet | Wunsch des Nutzers |
+| **Puls unter der Lebensleiste** statt am Boden, bei Schlagzählern in Feldern | `unit_overlay.gd` | Bei Kingx sieht man so: noch zwei Schläge bis zum Drehangriff |
+| **Alle rücken vor** | Wall geht als Linie vor, die Mitte der Zange und die Vorhut des Fächers gehen langsam | Der Wall wartete vorher bis zu zehn Sekunden auf den Gegner |
+| **Um Mitstreiter herum** | Wer im Weg steht, wird auf einer Seite umgangen | Kingx drückte gegen den Rücken eines Verbündeten und kam nicht vorwärts |
+| **Ein Treffer lädt höchstens 42 von 100**, Ladung bleibt den ganzen Kampf | `ElementData.HIT_CHARGE_MAX`, `PlanData.RULES.charge_hold_ms` | Kaliber lud 80 bis 108 je Schuss. Und bei nur 3 s Haltezeit verloren langsame Schützen ihre Ladung sofort wieder |
+| Werkstatt sagt, warum es bei diesem ARC schnell oder langsam geht | `ElementData.pace` | „Kaliber greift selten an, dafür lädt jeder Treffer viel.“ |
+| **Lange Ansagen brechen um** | `UI.fitted`, `tests/test_layout.gd` | Der lange Text der Taktik „Jagd“ zog den ganzen Bildschirm breiter |
+| **Effekte vorbereiten** | `Fx.warm()` zeichnet jeden Effekt beim Planen einmal unsichtbar | Der erste Einsatz hielt das Bild kurz an |
+
+**[OFFEN] Charger je ARC:** Vorschlag Claude an den Nutzer: Jeder ARC verträgt nur **zwei der vier** Charger, passend zu seinem Wesen. Noch keine Antwort, darum nicht eingebaut. Tabelle: `game-design.md` 12.
+
+**Nicht geändert:** Grundwerte, Waffen, Fähigkeiten und Passiven der ARCs.

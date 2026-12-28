@@ -51,6 +51,8 @@ var _trails := {}
 var _ribbon: MeshInstance3D
 ## Was erst in ein paar Augenblicken passiert: {t, f}
 var _due: Array[Dictionary] = []
+var _warm: Array[MeshInstance3D] = []
+var _warm_left := 0
 var time := 0.0
 
 
@@ -65,6 +67,24 @@ func _init() -> void:
 	_ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ribbon.custom_aabb = AABB(Vector3(-200, -10, -200), Vector3(400, 40, 400))
 	add_child(_ribbon)
+
+
+## Jeden Effekt einmal winzig unter dem Boden zeichnen, solange noch geplant wird. Das Handy übersetzt einen Shader, wenn er zum
+## ersten Mal gebraucht wird, und das hielt sonst mitten im Kampf das Bild an (die erste Schildblase: 0,3 s im Test).
+func warm() -> void:
+	for form: String in ["dart", "comet", "slug", "ball", "star", "bubble", "capsule", "tube"]:
+		var mi := _take(form)
+		mi.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -0.2, 0))
+		_warm.append(mi)
+	_warm_left = 4
+
+
+func _step_warm() -> void:
+	_warm_left -= 1
+	if _warm_left <= 0:
+		for mi in _warm:
+			_give(mi)
+		_warm.clear()
 
 
 static func shape(name: String) -> Mesh:
@@ -499,6 +519,11 @@ func _draw_trails() -> void:
 					_strip(m, last[0], last[1], row[0], row[1], Color(hot, 0.95 * last[3]), Color(hot, 0.95 * row[3]))
 					_strip(m, last[1], last[2], row[1], row[2], Color(tr.col, 0.80 * last[3]), Color(tr.col, 0.80 * row[3]))
 				last = row
+	if _warm_left > 0:
+		if not open:
+			m.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+			open = true
+		_strip(m, Vector3(0, -0.2, 0), Vector3(0.001, -0.2, 0), Vector3(0, -0.2, 0.001), Vector3(0.001, -0.2, 0.001), Color.WHITE, Color.WHITE)
 	if open:
 		m.surface_end()
 
@@ -637,6 +662,8 @@ func advance(dt: float) -> void:
 				_give(n)
 			_held.erase(key)
 	_draw_trails()
+	if _warm_left > 0:
+		_step_warm()
 	for i in range(_marks.size() - 1, -1, -1):
 		var m := _marks[i]
 		m.t -= dt

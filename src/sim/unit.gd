@@ -130,6 +130,9 @@ var pounce_until_ms: int = 0
 var stun_until_ms: int = 0
 var dmg_pm: int = 1000
 var still_since_ms: int = 0
+## Auf welcher Seite jemand gerade umgangen wird (1 = links herum, -1 = rechts herum), und bis wann das gilt
+var detour_side: int = 1
+var detour_until_ms: int = 0
 ## Drehangriff-Serie je Ziel: id -> [Stapel, letzter Treffer ms]
 var series: Dictionary = {}
 var last_repaired_ms: int = -1

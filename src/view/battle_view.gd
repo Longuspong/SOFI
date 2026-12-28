@@ -80,6 +80,9 @@ static func create(p_biome: StringName, count: int, p_seed: int) -> BattleView:
 	v._build_land(p_seed)
 	v.fx = Fx.new()
 	v.add_child(v.fx)
+	v.fx.warm()
+	Sound.warm(["hit", "hit_heavy", "shot", "laser", "pew", "pop", "zap", "crit", "spin", "slam", "charge", "beam", "shield", "jam", "root", "whip", "heal", "bloom", "down",
+		"proc_fire", "proc_terra", "proc_electro", "proc_chaos"])
 	v.cam = Camera3D.new()
 	v.cam.fov = 26.0
 	v.cam.near = 1.0

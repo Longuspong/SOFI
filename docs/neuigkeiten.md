@@ -2,6 +2,16 @@
 
 Was sich in jeder Version geändert hat. Der Abschnitt zur neuesten Version erscheint auch in der App, wenn man auf „Aktualisieren“ tippt. Darum: kurze Sätze, höchstens acht Punkte.
 
+## 0.3.1 (28.12.2026)
+
+- **Kampf:** Schläge und Schüsse sieht man jetzt an der Figur: Ausholen, Schlagspur, Mündungsfeuer, Geschoss, Einschlag. Auf dem Boden liegt nur noch der Teamkreis.
+- **Kingx:** rechts, links, beide Arme, dann der Drehangriff.
+- **Kampf:** Niemand steht mehr herum. Alle rücken von Anfang an vor und laufen um ihre Mitstreiter herum.
+- **Charger:** Kaliber braucht jetzt drei Schüsse, bis es zündet. Jeder Treffer lädt sichtbar auf, und nichts läuft wieder leer.
+- **Anzeige:** Die gelbe Linie unter der Lebensleiste zeigt, wann die Fähigkeit kommt.
+- Fehler behoben: Beim Wechsel auf „Jagd“ verschob sich die Ansicht.
+- Weniger Ruckler, wenn ein Effekt zum ersten Mal zu sehen ist.
+
 ## 0.3.0 (27.12.2026)
 
 - **Kampf:** Jede Fähigkeit wird angesagt, in der Farbe des Teams. Umrisse und Schüsse zeigen, wer zu wem gehört, ein grüner Pfeil, wer gerade gestärkt ist.

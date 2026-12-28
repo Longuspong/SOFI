@@ -58,7 +58,7 @@ static func apply_charger(d: Dictionary, el: StringName) -> void:
 		return
 	var w: Dictionary = d.weapon
 	var own: StringName = w.element.get("element", &"")
-	var per_hit := ElementData.CHARGE_PER_SECOND * 100 / maxi(20, w.attack_speed) / maxi(1, w.hits)
+	var per_hit := mini(ElementData.HIT_CHARGE_MAX, ElementData.CHARGE_PER_SECOND * 100 / maxi(20, w.attack_speed) / maxi(1, w.hits))
 	if own == el:
 		per_hit = per_hit * ElementData.SAME_ELEMENT_PM / 1000
 	w.element = {element = el, power = maxi(per_hit, 6)}

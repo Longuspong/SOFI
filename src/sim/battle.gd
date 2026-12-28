@@ -75,6 +75,10 @@ const RINGS_MAX := 4
 ## Raum zwischen Gegnern (Promille der Körpergrößen) und höchste Ausweichstrecke je Schritt in Milli-Feldern (PH)
 const SPACE_FOE_PM := 1650
 const SPACE_STEP := 45
+## Umgehen: so weit voraus schaut jemand, so breit gilt ein anderer als Hindernis, so lange bleibt er auf derselben Seite (PH)
+const DETOUR_LOOK := 2600.0
+const DETOUR_WIDE_PM := 1250
+const DETOUR_KEEP_MS := 900
 
 const DANGER_DIST := 2000
 const RETREAT_SPEED_PM := 500
@@ -196,6 +200,7 @@ var space_pm: int = 0
 var cast_gap_ms: int = 0
 ## So viele volle Erde-Ladungen braucht ein Beben. In der Web-Fassung drei, im Spiel eine: voll = Wirkung, wie bei allen.
 var quake_stacks: int = TERRA_STACKS_FOR_QUAKE
+var charge_hold_ms: int = BUILDUP_DECAY_DELAY_MS
 var limit_at_ms: int
 var traits: Array = [{}, {}]
 var capsules: int = 0
@@ -266,6 +271,7 @@ func _setup(s: Dictionary) -> void:
 	space_pm = s.get("space_pm", 0)
 	cast_gap_ms = s.get("cast_gap_ms", 0)
 	quake_stacks = s.get("quake_stacks", TERRA_STACKS_FOR_QUAKE)
+	charge_hold_ms = s.get("charge_hold_ms", BUILDUP_DECAY_DELAY_MS)
 	# Wer zuerst darf, entscheidet der Startwert, sonst hätte immer die eigene Seite den Vortritt
 	_cast_free[int(s.get("seed", 1)) & 1] = cast_gap_ms / 2
 	capsules = s.get("capsules", 0)
@@ -1256,6 +1262,8 @@ func _phase_targets_and_move(now: int) -> void:
 		if step_len <= 0:
 			continue
 		var dir := _steer(u, _gx, _gy, d)
+		if space_pm > 0:
+			dir = _around(u, dir, d, now)
 		moves.append([u, int(dir[0] * step_len), int(dir[1] * step_len)])
 	for m in moves:
 		var u: Unit = m[0]
@@ -1264,7 +1272,7 @@ func _phase_targets_and_move(now: int) -> void:
 		if m[1] != 0 or m[2] != 0:
 			u.still_since_ms = now
 	if space_pm > 0:
-		_keep_space(now)
+		_keep_space(now, moves)
 	_resolve_collisions(now)
 
 
@@ -1328,6 +1336,47 @@ func _steer(u: Unit, gx: float, gy: float, d: float) -> Array:
 	var oy := ty + (vy / vl) * 0.25
 	var ol := sqrt(ox * ox + oy * oy)
 	return [ox / ol, oy / ol]
+
+
+## Um andere herum statt gegen sie: Wer direkt im Weg steht, wird auf einer Seite umgangen. Die Seite bleibt eine Weile,
+## sonst pendelt jemand zwischen zwei Verbündeten hin und her und kommt nie an.
+func _around(u: Unit, dir: Array, d: float, now: int) -> Array:
+	var block: Unit = null
+	var near := INF
+	for o in units:
+		if o == u or not o.alive or o.id == u.target_id:
+			continue
+		var rx := float(o.x - u.x)
+		var ry := float(o.y - u.y)
+		var along: float = rx * dir[0] + ry * dir[1]
+		if along <= 0.0 or along > minf(d, DETOUR_LOOK) or along >= near:
+			continue
+		if absf(rx * dir[1] - ry * dir[0]) < (u.radius + o.radius) * DETOUR_WIDE_PM / 1000.0:
+			block = o
+			near = along
+	if block == null:
+		return dir
+	var cx := float(block.x - u.x)
+	var cy := float(block.y - u.y)
+	var c := maxf(1.0, sqrt(cx * cx + cy * cy))
+	cx /= c
+	cy /= c
+	if now >= u.detour_until_ms:
+		# Auf der Seite vorbei, auf der man ohnehin schon steht. Genau dahinter: zur Mitte der Kampffläche hin
+		var off: float = cx * dir[1] - cy * dir[0]
+		u.detour_side = (1 if off > 0.0 else -1) if absf(off) > 0.05 else (1 if (arena.w / 2 - u.x) * -cy >= 0.0 else -1)
+	u.detour_until_ms = now + DETOUR_KEEP_MS
+	# Tangente an den Kreis um den anderen. Führt sie aus dem Feld, geht es andersherum
+	var s := minf(1.0, (u.radius + block.radius) * DETOUR_WIDE_PM / 1000.0 / c)
+	var k := sqrt(1.0 - s * s)
+	for i in 2:
+		var x := cx * k - cy * s * u.detour_side
+		var y := cy * k + cx * s * u.detour_side
+		var to := arena.contain(u.x + int(x * 400), u.y + int(y * 400), u.radius)
+		if i == 1 or absf(to.x - u.x - x * 400) + absf(to.y - u.y - y * 400) < 200.0:
+			return [x, y]
+		u.detour_side = -u.detour_side
+	return dir
 
 
 func _nearest_threat(u: Unit) -> Unit:
@@ -1484,8 +1533,11 @@ func _move_goal(u: Unit, now: int) -> bool:
 
 ## Persönlicher Raum: Wer einem anderen zu nahe steht, rückt langsam zur Seite. So verteilen sich Angreifer um ihr Ziel,
 ## statt als Knäuel auf derselben Stelle zu stehen.
-func _keep_space(now: int) -> void:
+func _keep_space(now: int, moves: Array) -> void:
 	var push := {}
+	var walk := {}
+	for m: Array in moves:
+		walk[m[0]] = m
 	for i in units.size():
 		var a := units[i]
 		if not a.alive:
@@ -1517,6 +1569,14 @@ func _keep_space(now: int) -> void:
 		var v: Vector2i = push[u]
 		var mx: float = clampi(v.x, -SPACE_STEP, SPACE_STEP)
 		var my: float = clampi(v.y, -SPACE_STEP, SPACE_STEP)
+		# Wer läuft, wird nur zur Seite geschoben, nie gebremst: Sonst bleibt er vor Verbündeten stecken
+		if walk.has(u):
+			var m: Array = walk[u]
+			var len := maxf(1.0, sqrt(float(m[1] * m[1] + m[2] * m[2])))
+			var along: float = (mx * m[1] + my * m[2]) / len
+			if along < 0.0:
+				mx -= m[1] * along / len
+				my -= m[2] * along / len
 		# Wer sein Ziel gerade erreicht, rückt um es herum und nicht von ihm weg
 		var t := unit(u.target_id)
 		if t != null and in_reach(u, t):
@@ -2898,7 +2958,7 @@ func _phase_statuses(now: int) -> void:
 		if u.passive_kind == &"hardening" and u.hardening_pm > 0 and now - u.hardening_last_hit_ms >= u.passive.decay_ms:
 			u.hardening_pm = 0
 		for e in 4:
-			if u.buildup[e] > 0 and now - u.buildup_last_ms[e] >= BUILDUP_DECAY_DELAY_MS:
+			if u.buildup[e] > 0 and now - u.buildup_last_ms[e] >= charge_hold_ms:
 				u.buildup[e] = maxi(0, u.buildup[e] - 10)
 		if u.terra_stacks > 0 and now >= u.terra_until_ms:
 			u.terra_stacks = 0

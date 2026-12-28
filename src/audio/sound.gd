@@ -51,6 +51,13 @@ static func setup(root: Node) -> void:
 		JavaScriptBridge.get_interface("document").addEventListener("visibilitychange", _hide_call)
 
 
+## Töne laden, bevor sie gebraucht werden, damit der erste Schlag nicht hakt
+static func warm(names: Array) -> void:
+	if is_instance_valid(_box):
+		for name: String in names:
+			_stream(name)
+
+
 static func ui(name: String) -> void:
 	play(name)
 

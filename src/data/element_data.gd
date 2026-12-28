@@ -47,6 +47,9 @@ const TOUGH_PM := 600
 
 ## Ladung je Sekunde, die ein Charger anstrebt (PH). Langsame Waffen laden je Treffer mehr.
 const CHARGE_PER_SECOND := 24
+## Mehr lädt ein einzelner Treffer nie (PH): Auch bei einem langsamen Schützen sieht man das Sechseck in Schritten voll werden.
+## Vorher lud Kaliber 80 je Schuss und löste bei anfälligem Material jedes Mal aus (Nutzer, 28.12.2026: „nicht ersichtlich warum“).
+const HIT_CHARGE_MAX := 42
 ## Ladung je Fähigkeitstreffer (PH).
 const ABILITY_CHARGE := 35
 ## Passt der Charger zum eingebauten Element des ARCs, lädt er schneller (PH).
@@ -57,6 +60,15 @@ const SAME_ELEMENT_PM := 1400
 static func shout(el: StringName, step := 0) -> String:
 	var l: Array = INFO[el].shout
 	return l[posmod(step, l.size())]
+
+
+## Warum der eine nach zwei Treffern voll ist und der andere erst nach sieben
+static func pace(name: String, attack_speed: int) -> String:
+	if attack_speed <= 50:
+		return "%s greift selten an, dafür lädt jeder Treffer viel." % name
+	if attack_speed >= 90:
+		return "%s greift oft an, dafür lädt jeder Treffer nur wenig." % name
+	return ""
 
 
 static func index(el: StringName) -> int:

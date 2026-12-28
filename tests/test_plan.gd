@@ -51,6 +51,33 @@ func test_auto_assign_uses_everyone() -> void:
 	t.ok(w[0] == 1 or w[1] == 1, "Molok steht im Wall vorn")
 
 
+## Niemand steht am Anfang herum (Nutzer, 28.12.2026: „Kingx und Rotor haben erstmal am Anfang rumgestanden“).
+## Wer weder läuft noch kämpft noch zielt, steht. Höchstens zwei Sekunden am Stück sind erlaubt.
+func test_nobody_stands_around() -> void:
+	var teams := {
+		3: [["molok", "rotor", "kingx"], ["baobab", "kingx", "tendril"], ["kaliber", "rotor", "bloom"], ["saboto", "tendril", "chlora"]],
+		5: [["molok", "rotor", "kingx", "kaliber", "chlora"], ["baobab", "tendril", "kingx", "zenith", "flare"]],
+	}
+	for n: int in teams:
+		for f in PlanData.FORMATIONS:
+			for g in PlanData.FORMATIONS:
+				for i in teams[n].size():
+					var b := fight(5 + i, teams[n][i], teams[n][(i + 1) % teams[n].size()], {formation = f, tactic = &"instinct"}, {formation = g, tactic = &"focus"})
+					var still := {}
+					var worst := [0, ""]
+					while b.outcome == &"" and b.ms < 12000:
+						var was := b.units.map(func(u: Unit) -> Vector2: return Vector2(u.x, u.y))
+						b.step()
+						for u in b.units:
+							var foe := b.unit(u.target_id)
+							var busy: bool = u.windup_end_ms >= 0 or u.channel_end_ms >= 0 or b.ms < u.ability_anim_until_ms or b.ms < u.stun_until_ms or u.ability_pause_until_ms > 0 or not u.burst_ids.is_empty()
+							var idle: bool = u.alive and not busy and not (foe != null and b.in_reach(u, foe)) and was[u.id].distance_to(Vector2(u.x, u.y)) < 12.0
+							still[u.id] = still.get(u.id, 0) + 50 if idle else 0
+							if still[u.id] > worst[0]:
+								worst = [still[u.id], u.def.name]
+					t.ok(worst[0] <= 2000, "%s gegen %s, %d gegen %d: %s steht %.1f s herum" % [f, g, n, n, worst[1], worst[0] / 1000.0])
+
+
 func test_same_seed_same_fight() -> void:
 	var a := fight(7, ["kingx", "kaliber", "chlora"], ["baobab", "flare", "bloom"], {formation = &"wedge", tactic = &"volley"}, {formation = &"fan", tactic = &"hunt"})
 	var b := fight(7, ["kingx", "kaliber", "chlora"], ["baobab", "flare", "bloom"], {formation = &"wedge", tactic = &"volley"}, {formation = &"fan", tactic = &"hunt"})

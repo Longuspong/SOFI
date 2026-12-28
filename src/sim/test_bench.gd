@@ -10,7 +10,7 @@ const SIZE := Vector2i(4300, 2000)
 const SPOTS: Array[Vector2i] = [Vector2i(2650, 850), Vector2i(3500, 1500), Vector2i(3850, 550)]
 ## Ziele sind so zäh wie ein durchschnittlicher ARC
 const TARGET := {integrity = 1000, armor = 20}
-const MEASURE_MS := 12000
+const MEASURE_MS := 18000
 
 static var _known := {}
 

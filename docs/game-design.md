@@ -1,6 +1,6 @@
 # Game Design – xARC
 
-> Stand: 27.12.2026 (Neufassung mit dem Umbau auf Godot). Die alte Fassung liegt unverändert in [`archiv/game-design-web.md`](archiv/game-design-web.md).
+> Stand: 28.12.2026, Version 0.3.1 (Neufassung vom 27.12. mit dem Umbau auf Godot). Die alte Fassung liegt unverändert in [`archiv/game-design-web.md`](archiv/game-design-web.md).
 > **Warum** sich so viel geändert hat, steht in [`design-diagnose.md`](design-diagnose.md). ARCs, Skilltrees und Charger im Einzelnen: [`arcs.md`](arcs.md). Geschichte: [`story.md`](story.md).
 
 **Wie verbindlich ist was?**
@@ -80,10 +80,12 @@ Vor jedem Kampf siehst du den Gegner: welche ARCs, welches Material, welcher Cha
 
 | Aufstellung | Ziel | Was wirklich passiert |
 |---|---|---|
-| **Wall** | Aushalten | Die Front hält eine Linie und wartet. Dahinter wird geschossen. |
+| **Wall** | Aushalten | Die Front rückt als geschlossene Linie langsam vor. Dahinter wird geschossen. |
 | **Keil** | Durchbrechen | Alle stürmen schnell durch die Mitte auf die hintere Reihe. |
-| **Zange** | Umgehen | Zwei laufen außen herum und fallen dem Gegner in den Rücken. |
+| **Zange** | Umgehen | Zwei laufen außen herum und fallen dem Gegner in den Rücken. Die Mitte rückt langsam nach. |
 | **Fächer** | Abstand halten | Weit auseinander. Schützen weichen zurück, wenn jemand zu nah kommt. |
+
+**Niemand steht herum** [FEST: Wunsch des Nutzers, 28.12.2026; Umsetzung ENTWURF]. Wer nicht stürmen soll, rückt langsam vor, statt auf den Gegner zu warten. Und wer hinter einem Mitstreiter steht, läuft um ihn herum, statt gegen ihn zu drücken. Vorher standen Nahkämpfer am Anfang bis zu zehn Sekunden, jetzt höchstens eine.
 
 Wer im Vorteil ist, macht den ganzen Kampf über mehr Schaden und nimmt weniger. Das steht mit Zahlen am Knopf, zum Beispiel „+35 % Schaden, 15 % Schutz“. Der empfohlene Konter ist markiert.
 
@@ -130,12 +132,15 @@ Dazu Tempo ×1 oder ×2 und Pause (weiter, neu planen, Rückzug). Mehr nicht: De
 |---|---|
 | **Jede Fähigkeit wird angesagt.** | Bevor sie wirkt, erscheint über dem ARC ein Schild mit Gesicht und Namen, in der Farbe seines Teams. Seine Kachel leuchtet gleichzeitig auf: eigene unten, Gegner oben. |
 | **Eins nach dem anderen.** | Zwischen zwei Fähigkeiten desselben Teams liegen mindestens 0,7 s, zwischen den Teams 0,35 s. Vorher überlappten sich 5 gegen 5 ein Drittel aller Fähigkeiten. Ausnahme ist die Taktik *Salve*: Dort ist das gemeinsame Zünden der Sinn. |
-| **Blau bist du, Orange ist der Gegner.** | Umriss, Kreis am Boden, Schüsse, Strahlen und Flächen haben die Farbe des Teams, das sie auslöst. |
+| **Schläge und Schüsse sieht man an der Figur, nicht am Boden** [FEST, Nutzer, 28.12.2026]. | Nahkämpfer holen aus und schlagen sichtbar zu, die Waffe zieht eine Spur durch die Luft. Schützen haben Rückstoß und Mündungsfeuer, dann fliegt ein Geschoss, Blitz oder Strahl bis zum Ziel und schlägt dort ein. Auf dem Boden liegt nur noch der Kreis des Teams (und Chloras Beet, weil es wirklich dort liegt). |
+| **Kingx** [FEST, Nutzer, 28.12.2026]. | Schlag rechts, Schlag links, Schlag mit beiden Armen (ein normaler Schlag, kein doppelter Schaden), dann ist der Puls voll und der Drehangriff kommt. |
+| **Blau bist du, Orange ist der Gegner.** | Umriss, Kreis am Boden, Schüsse, Strahlen und Schlagspuren haben die Farbe des Teams, das sie auslöst. |
 | **Abstand.** | ARCs halten mehr Platz zueinander. Vorher standen 5 gegen 5 in jedem Moment gut zwei Paare ineinander, jetzt so gut wie keins. |
 | **Rückwärts statt umdrehen** [FEST, Nutzer]. | Wer zurückweicht, geht rückwärts und behält seinen Gegner im Blick. |
 | **Wenige Zahlen.** | Nur Fähigkeiten und Volltreffer zeigen eine Zahl. |
 | **Wenige Zeichen.** | An einem ARC stehen höchstens zwei Ladungen (Sechseck), drei Schwächungen (rund) und ein grüner Pfeil, solange ihn eine Fähigkeit stärkt. Die Hilfe („So geht das“, Seite Elemente) erklärt jedes Zeichen. |
-| **Wer ist gleich dran?** | Ein gelber Bogen vor den Füßen füllt sich mit dem Puls, genauso die gelbe Leiste auf der Kachel. |
+| **Wer ist gleich dran?** | Eine gelbe Linie unter der Lebensleiste füllt sich mit dem Puls, genauso die gelbe Leiste auf der Kachel. Zählt der Puls Schläge, hat sie für jeden Schlag ein Feld: bei Kingx drei. |
+| **Das Schild verdeckt den Schlag nicht.** | Der Name der Fähigkeit steht auf der Seite der Figur, auf der nicht gekämpft wird. |
 
 ### 3.5 Kampfregeln
 
@@ -218,6 +223,9 @@ Stufe 5     ⬡ Schlüsselknoten: braucht zwei Knoten derselben Spalte
 
 **Eine Regel für alle vier: Jeder Treffer füllt das Sechseck am Gegner. Ist es voll, passiert etwas.**
 
+- **Voll nach zwei bis acht Treffern, nie nach einem** [ENTWURF, 28.12.2026]. Jeder ARC lädt je Sekunde ungefähr gleich viel. Wer oft angreift, lädt darum je Treffer wenig (Trombus: 5 Treffer), wer selten angreift, viel (Kaliber: 3 Schüsse). Bei anfälligem Material geht es schneller, bei zähem langsamer.
+- **Ladung bleibt, bis sie auslöst.** Nichts läuft heimlich wieder leer. Was ein Treffer dazulädt, blitzt im Sechseck weiß auf.
+- **Warum Kaliber vorher mit jedem Schuss auslöste** (Frage des Nutzers, 28.12.2026): Kaliber schießt nur alle drei Sekunden, dafür lud ein Schuss 80 von 100, bei anfälligem Material sogar 108. Das Sechseck war nie zu sehen. Jetzt lädt ein Treffer höchstens 42.
 - Ein Charger je ARC, jederzeit kostenlos tauschbar. Vier in Akt 1: **Feuer, Erde, Blitz, Chaos** (Wirkung: Abschnitt 6). Weitere Elemente bringen spätere Akte.
 - **Vorführung in der Werkstatt:** Wählt man einen Charger an, greift der ARC drei Übungsziele an. Man sieht das Sechseck volllaufen und was dann passiert, mit den echten Regeln. Darunter steht, nach wie vielen Treffern es bei diesem ARC so weit ist, einmal gegen Stahl und einmal gegen Holz.
 - **Im Kampfplan** zeigt ein kleiner Pfeil am Charger, ob er diese Gegner schnell (grün) oder langsam (rot) auflädt.
@@ -367,5 +375,18 @@ Unverändert: alle 14 ARCs mit Grundwerten, Passiven, Waffen und Fähigkeiten ·
 ## 12. Offene Fragen
 
 **D1 bis D7** mit meinen Annahmen stehen in [`design-diagnose.md`](design-diagnose.md#fragen-an-dich).
+
+**D8: Wer verträgt welchen Charger?** [OFFEN; Anstoß: Nutzer, 28.12.2026, „wenn jeder ARC auf jeden Charger Zugriff hat, macht es das nicht ein kleines bisschen beliebig?“]
+Vorschlag Claude: Jeder ARC verträgt **zwei der vier**, passend zu dem, was er ist. Dann ist ein Feuerkämpfer etwas Besonderes, und wer Blitz braucht, muss den richtigen ARC fangen. Noch nicht eingebaut.
+
+| ARC | verträgt | ARC | verträgt |
+|---|---|---|---|
+| Molok | Erde · Feuer | Baobab | Erde · Chaos |
+| Kingx | Feuer · Chaos | Tendril | Erde · Chaos |
+| Kaliber | Erde · Blitz | Zenith | Feuer (eigen) · Blitz |
+| Hysterio | Feuer (eigen) · Chaos | Flare | Blitz (eigen) · Feuer |
+| Trombus | Blitz · Feuer | Chlora | Erde · Chaos |
+| Rotor | Blitz · Erde | Bloom | Erde · Feuer |
+| Saboto | Chaos · Blitz | Distolio | Chaos · Erde |
 
 Dazu eine Beobachtung zu den **Grundwerten** (die ich nicht geändert habe): In ausgeglichenen Kämpfen gewinnt Kaliber deutlich zu oft (81 %), Flare (23 %) und Tendril (38 %) zu selten. Einzelheiten in [`messungen.md`](messungen.md).

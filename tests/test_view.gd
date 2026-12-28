@@ -258,6 +258,65 @@ func test_who_does_what() -> void:
 	await t.process_frame
 
 
+## Schläge und Schüsse sieht man an der Figur (Nutzer, 28.12.2026): Der Schlag kommt genau beim Treffer an, davor holt sie aus.
+## Aus dem Lauf fliegt etwas bis zum Ziel. Auf dem Boden liegt nur der Teamkreis.
+func test_blows_and_shots_are_seen() -> void:
+	Game.write = false
+	var ids := ArcData.ids()
+	for i in ids.size():
+		if not t.mine(i):
+			continue
+		var ar := PlanData.arena_for(3)
+		var plan := {formation = &"wedge", tactic = &"instinct"}
+		var sides: Array = []
+		for side in 2:
+			var def: Dictionary = Build.compile(ids[i] if side == 0 else "molok", {level = 6})
+			sides.append(PlanData.placements([{def = def, level = 6}], &"wedge", side, ar, 3))
+		var setup := {seed = 5, wild = true, arena = ar, plans = [plan, plan], sides = sides}
+		setup.merge(PlanData.RULES)
+		var v := BattleView.create(&"meadow", 3, 7)
+		v.quiet = true
+		t.root.add_child(v)
+		v.set_process(false)
+		v.start(Battle.create(setup))
+		var a := v.actor(0)
+		var u := a.unit
+		var drawn := 0.0
+		var blows := 0
+		var shots := 0
+		var steps := {}
+		var seen := 0
+		var name: String = a.def.name
+		while v.battle.outcome == &"" and v.battle.ms < 20000 and u.alive:
+			v._process(1.0 / 60.0)
+			var s := a.rig.state
+			drawn = maxf(drawn, s.strike) if u.windup_end_ms >= 0 else drawn
+			while seen < v._seen:
+				var e: Dictionary = v.battle.events[seen]
+				seen += 1
+				if e.t != &"fire" or e.attacker != 0 or e.heal:
+					continue
+				if u.melee:
+					blows += 1
+					steps[s.step % 3] = true
+					t.ok(drawn > 0.9 and s.strike > 0.9 and s.sweep > 0.55, "%s: Schlag %d ist ausgeholt (%.2f) und kommt beim Treffer an (%.2f)" % [name, blows, drawn, s.sweep])
+					t.ok(not v.fx._trails.is_empty(), "%s: Die Waffe zieht eine Spur" % name)
+					drawn = 0.0
+				else:
+					shots += 1
+					match u.weapon.delivery:
+						&"beam": t.ok(v.fx._streaks.any(func(x: Dictionary) -> bool: return x.get("key", "") == "z0"), "%s: Der Strahl brennt" % name)
+						&"laser": t.ok(not v.fx._due.is_empty() and s.fire < 0.0, "%s: Der Laser lädt erst und schneidet dann" % name)
+						_: t.ok(not v.fx._shots.is_empty() and v.fx._shots.back().n.visible, "%s: Es fliegt ein Geschoss" % name)
+			t.ok(v.fx._marks.all(func(m: Dictionary) -> bool: return m.mode == "hold") or false, "%s: Kein Schlag und kein Schuss malt auf den Boden" % name)
+		t.ok(blows + shots >= 3, "%s hat angegriffen (%d Schläge, %d Schüsse)" % [name, blows, shots])
+		if ids[i] == "kingx":
+			t.eq(steps.size(), 3, "Kingx schlägt rechts, links und mit beiden Armen")
+		v.free()
+	await t.process_frame
+	await t.process_frame
+
+
 ## Was ein Charger macht, sieht man in der Werkstatt (Nutzer, 27.12.2026: „Es ist unklar was Charger machen“):
 ## Jeder ARC lädt dort echte Übungsziele auf, bis das Element auslöst. Die Trefferzahl auf dem Knopf stimmt.
 func test_charger_demo() -> void:
