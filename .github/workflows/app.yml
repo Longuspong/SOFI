@@ -51,30 +51,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-
-  # Einmaliger Probelauf mit einem Wegwerf-Schlüssel, veröffentlicht nichts. Kommt gleich wieder heraus.
-  probe:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - name: Godot holen
-        run: |
-          source tools/godot.sh android_release.apk
-          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
-      - name: Alle Tests
-        run: bash tests/run.sh
-      - name: App bauen, mit Wegwerf-Schlüssel
-        run: |
-          keytool -genkeypair -keystore "$RUNNER_TEMP/probe" -storepass wegwerf -alias probe -keyalg RSA -keysize 2048 -validity 1 -dname CN=Probe
-          print="$(keytool -list -v -keystore "$RUNNER_TEMP/probe" -storepass wegwerf | sed -n 's/^[[:space:]]*SHA256: *//p' | tr -d ':' | tr 'A-F' 'a-f')"
-          sed -i "s/^SIGNED_BY=.*/SIGNED_BY=\"$print\"/" tools/apk.sh
-          XARC_KEYSTORE="probe:wegwerf:$(base64 -w0 "$RUNNER_TEMP/probe")" bash tools/apk.sh
-      - name: Veröffentlichen, nur zum Schein
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          mkdir "$RUNNER_TEMP/schein"
-          printf '#!/bin/sh\necho "gh $*"\n' > "$RUNNER_TEMP/schein/gh"
-          chmod +x "$RUNNER_TEMP/schein/gh"
-          PATH="$RUNNER_TEMP/schein:$PATH" bash tools/release.sh publish

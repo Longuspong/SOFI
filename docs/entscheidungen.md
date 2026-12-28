@@ -988,3 +988,5 @@ D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingr
 | Schlüssel als **Secret** `XARC_KEYSTORE`, nicht als Variable | `tools/apk.sh` liest Name, Passwort und Datei aus einem einzigen Text | Variablen stehen im Klartext in öffentlichen Protokollen. Ein Text statt drei, weil der Nutzer ihn am Handy einträgt |
 | Veröffentlicht wird nur, was alle Tests besteht und die **bisherige Unterschrift** trägt | `tests/run.sh`, Prüfung in `tools/apk.sh` | Es landet ohne weiteren Zwischenschritt auf dem Handy |
 | Versionsnummer **zuletzt** erhöhen | Regel in `CLAUDE.md` und `README.md` | Sie löst die Veröffentlichung aus |
+
+**Geprüft am 28.12.2026** mit einem Probelauf auf GitHub (Wegwerf-Schlüssel, nichts veröffentlicht): alle Tests und der Bau der App in knapp einer Minute. **Noch offen:** die erste echte Veröffentlichung, sie braucht das Secret des Nutzers.

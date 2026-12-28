@@ -87,7 +87,7 @@ bash tools/apk.sh            # baut build/xarc-<Version>.apk und prüft die Unte
 
 ### Neue Version veröffentlichen
 
-Das macht GitHub von selbst ([`.github/workflows/app.yml`](.github/workflows/app.yml)): Kommt ein Stand mit einer **neuen Versionsnummer** auf GitHub an, laufen alle Tests. Sind sie grün, wird die App gebaut, unterschrieben und [veröffentlicht](https://github.com/Longuspong/SOFI/releases). Wenige Minuten später bietet der Knopf „Aktualisieren“ sie an. Die App prüft vor dem Installieren, ob die Datei genau die von GitHub ist.
+Das macht GitHub von selbst ([`.github/workflows/app.yml`](.github/workflows/app.yml)): Kommt ein Stand mit einer **neuen Versionsnummer** auf GitHub an, laufen alle Tests. Sind sie grün, wird die App gebaut, unterschrieben und [veröffentlicht](https://github.com/Longuspong/SOFI/releases). Das dauert etwa eine Minute. Danach bietet der Knopf „Aktualisieren“ sie an. Die App prüft vor dem Installieren, ob die Datei genau die von GitHub ist.
 
 1. Alles fertig machen und prüfen.
 2. In `docs/neuigkeiten.md` einen Abschnitt für die Version schreiben. Er erscheint in der App.
