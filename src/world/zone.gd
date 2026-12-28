@@ -182,7 +182,8 @@ func folk(key: String, model: String, name: String, x: float, z: float, yaw := 0
 
 
 ## Wildes Rudel. who: „rotor ranged melee“ (ARCs und Drohnen), „rotor+1“ = eine Stufe höher
-## „kingx:0:fire+1“ → Gegner: ARC, Ast im Skilltree, Charger, Stufe obendrauf. skill: so viele Reihen hat er gelernt.
+## „kingx:0:fire+1“ → Gegner: ARC, Ast im Skilltree, Charger, Stufe obendrauf. skill: so viele Knoten hat er gelernt, ALL = alle seine Punkte.
+const ALL := 99
 static func foe(word: String, lv: int, skill := 0) -> Dictionary:
 	if word.contains("+"):
 		lv += int(word.get_slice("+", 1))
@@ -192,13 +193,13 @@ static func foe(word: String, lv: int, skill := 0) -> Dictionary:
 		return {drone = p[0], level = lv}
 	var f := {arc = p[0], level = mini(Build.MAX_LEVEL, lv), quirk = "fair"}
 	if p.size() > 1 and skill > 0:
-		f.nodes = SkillData.path(int(p[1]), mini(skill, SkillData.rows_open(f.level)))
+		f.nodes = SkillData.path(int(p[1]), mini(skill, f.level - 1))
 	if p.size() > 2:
 		f.charger = p[2]
 	return f
 
 
-## who: „kingx:0 melee ranged“, plan: „wall/focus“, o.skill: gelernte Reihen der wilden ARCs
+## who: „kingx:0 melee ranged“, plan: „wall/focus“, o.skill: gelernte Knoten. Wilde ARCs nutzen nur einen Teil ihrer Punkte: Sie sind noch ungeformt.
 func pack(pid: String, x: float, z: float, lv: int, who: String, plan := "wedge", o := {}) -> void:
 	var foes: Array = []
 	var lead := ""

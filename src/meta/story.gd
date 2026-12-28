@@ -417,7 +417,7 @@ static func _oren(stage: Object, now: String) -> void:
 			await stage.say([["oren", "Fünf. Gut. … Hörst du das? Sie sind da."]])
 			var r: Dictionary = await stage.fight({
 				kind = "wave", title = "Angriff aufs Nordtor", biome = "meadow", seed = 77, count = 5, can_catch = false, plan = {formation = "wedge", tactic = "instinct"},
-				xp_pm = 600, foes = _foes(3, "molok melee melee ranged ranged") + _foes(3, "kingx tendril melee ranged", 0, 1) + _foes(3, "baobab kingx kaliber chlora", 0, 2),
+				xp_pm = 600, foes = _foes(7, "molok melee melee ranged ranged") + _foes(7, "kingx tendril melee ranged", 0, 1) + _foes(7, "baobab kingx kaliber chlora", 0, 2),
 				reward = {scrap = 30, cores = 1}, tip = "Drei Wellen. Deine ARCs behalten ihren Schaden, bis alles vorbei ist. Unterstützer sind hier Gold wert.",
 			})
 			if r.outcome != &"victory":
@@ -444,18 +444,31 @@ static func _rusk(stage: Object) -> void:
 			["monarc", "Du hast sie auf den Außenposten gehetzt."], ["rusk", "Gehetzt? Ich? Junge, ich bin Pirat, kein Hirte!"]])
 	var r: Dictionary = await stage.fight({
 		kind = "rival", who = "rusk", title = "Kapitän Rusk", biome = "meadow", seed = 101, count = 5, can_catch = false, plan = {formation = "wedge", tactic = "hunt"},
-		foes = _foes(3, "kingx:0:fire molok:0 hysterio:0 rotor:1 trombus:2", 2),
+		foes = _foes(8, "kingx:0:fire molok:0 hysterio:0 rotor:1 trombus:2", 5),
 		reward = {cores = 1, charger = "electro", tactic = "hunt", scrap = 20}, tip = "Fünf gegen fünf. Rusk stürmt im [b]Keil[/b], und seine ARCs sind aus Stahl.",
 	})
 	if r.outcome != &"victory":
 		return
 	Game.s.rivals["rusk"] = 1
 	await stage.say([["rusk", "Schon gut, schon gut! Ich bin ihnen bloß nachgeflogen. Die liefen einfach los. Alle zur selben Zeit. In dieselbe Richtung. Unheimlich war das."],
-		["oren", "Wilde laufen nicht im Gleichschritt. Das muss Rahrion erfahren, in Hegrakolios. Nimm das Nordtor."],
-		["nila", "Und ich flicke so lange deinen Kiel. Aus Solaris-Teilen. Kann sein, dass er ein bisschen grün wird."]])
+		["rusk", "Hier, nimm die Ladespule. Hat mir sowieso nie richtig gehört."],
+		["nila", "Eine Ladespule! Ein ARC lernt nur so viel, wie sein Schiff verträgt. Und deins verträgt gleich mehr. Bau sie ein!"]])
 	stage.open_gate("north")
 	to_step("field")
+	await _ship_part(stage, "coil")
+	await stage.say([["nila", "Hörst du? Er brummt schon tiefer. Jetzt fehlt ihm nur noch ein Triebwerksventil, dann fliegt er."],
+		["oren", "Und Wilde, die im Gleichschritt laufen? Das muss Rahrion erfahren, in Hegrakolios. Nimm das Nordtor."]])
 	stage.refresh_zone()
+
+
+## Ein Rivale gibt ein Schiffsteil her: Die Werkstatt öffnet sich, man baut es ein, die Stufengrenze steigt.
+## Wer die Werkstatt schließt, ohne einzubauen, bekommt es eingebaut. So steht niemand vor einer Grenze, die er längst geöffnet hat.
+static func _ship_part(stage: Object, id: String) -> void:
+	Game.give_part(id)
+	await stage.workshop(-1, "ship")
+	while not Game.next_part().is_empty():
+		Game.install_part()
+	Game.save()
 
 
 static func _nila(stage: Object, now: String) -> void:
@@ -464,9 +477,9 @@ static func _nila(stage: Object, now: String) -> void:
 			await stage.say([["nila", "Du bist der vom Funk! Zeig mal her. … Deine Rebond-Antenne ist nur verbogen. Und verdreht. Und verkohlt."],
 				["nila", "So. Clean-Code-Rebound: Mach einen wilden ARC mürbe, dann wirf eine Kapsel. Das Update darin verbindet ihn neu. Er macht, was er will, aber er macht es bei dir."],
 				["nila", "Fünf Kapseln für den Anfang. Am Funkfeuer füllst du sie wieder auf. Südlich vom Dorf läuft eine Chlora herum. Fang mit der an."]])
-			Game.s.capsules = Game.CAPSULES_MAX
+			Game.s.capsules = Game.capsules_max()
 			Game.learn_formation("fan")
-			stage.toast("5 Kapseln", &"capsule")
+			stage.toast("%d Kapseln" % Game.s.capsules, &"capsule")
 			stage.toast("Aufstellung gelernt: Fächer", &"fan")
 			to_step("catch")
 		"catch":
@@ -475,8 +488,8 @@ static func _nila(stage: Object, now: String) -> void:
 		"tree":
 			var a: Dictionary = Game.arcs().back()
 			await stage.say([["nila", "Du hast schon einen? Das schafft sonst keiner. Fast, als wäre er freiwillig mitgekommen."],
-				["nila", "Jetzt kommt der schöne Teil. Du entscheidest, was aus ihm wird. In jeder Reihe lernt er genau eins von drei Dingen. Alles auf einmal kann keiner."],
-				["nila", "Derselbe Kingx kann ein Wüterich sein oder eine Nervensäge. Such dir aus, was dir fehlt."]])
+				["nila", "Jetzt kommt der schöne Teil. Jede Stufe gibt ihm einen Punkt, und du entscheidest, was er lernt. Drei Wege. Alles auf einmal kann keiner."],
+				["nila", "Auf jedem Weg gilt: zwei kleine Knoten, dann ein großer. Ganz unten wartet etwas Goldenes. Such dir aus, was dir fehlt."]])
 			Game.add_charger("fire")
 			stage.toast("Feuer-Charger erhalten", &"fire")
 			await stage.workshop(a.uid, "skill")
@@ -484,13 +497,9 @@ static func _nila(stage: Object, now: String) -> void:
 				["nila", "Im Wald ist fast alles aus Holz. Der Feuer-Charger wird dir gefallen."]])
 			to_step("wood")
 		"field":
-			await stage.say([["nila", "Dein Kiel schwimmt schon wieder. Also, er schwebt. Kurz. Mir fehlt ein Triebwerksventil."]])
+			await stage.say([["nila", "Dein Kiel schwebt schon wieder. Kurz. Mir fehlt nur ein Triebwerksventil. So eins, wie Söldner sie haben."]])
 		_:
-			if index(now) >= index("hegra") and not Game.flag("kiel_ready"):
-				Game.set_flag("kiel_ready")
-				await stage.say([["nila", "Ein Triebwerksventil! Woher … ach, egal. Dein Kiel fliegt wieder. Er bringt dich zu jedem Funkfeuer, das du eingeschaltet hast."]])
-				return
-			await stage.workshop(-1, "craft")
+			await stage.workshop(-1, "ship")
 
 
 static func _tavi(stage: Object, now: String) -> void:
@@ -511,7 +520,7 @@ static func _nadir(stage: Object, now: String) -> void:
 			["nadir", "Jemand, der pünktlich zahlt und nie sein Gesicht zeigt. Mehr will ich gar nicht wissen. Fünf gegen fünf?"]])
 	var r: Dictionary = await stage.fight({
 		kind = "rival", who = "nadir", title = "Nadir", biome = "field", seed = 202, count = 5, can_catch = false, plan = {formation = "pincer", tactic = "volley"},
-		foes = _foes(5, "saboto:0:chaos rotor:1 flare:0:electro distolio:0 tendril:0:chaos", 4),
+		foes = _foes(12, "saboto:0:chaos rotor:1 flare:0:electro distolio:0 tendril:0:chaos", 9),
 		reward = {cores = 1, formation = "pincer", tactic = "volley", scrap = 25}, tip = "Nadir kommt in der [b]Zange[/b]. Und spart die Fähigkeiten für einen großen Schlag auf.",
 	})
 	if r.outcome != &"victory":
@@ -521,6 +530,8 @@ static func _nadir(stage: Object, now: String) -> void:
 		["nadir", "Der Pass ist frei. Und ich bin weg, bevor jemand sein Geld zurückwill. Hier, ein Triebwerksventil. Passt in jeden Kiel."]])
 	stage.open_gate("pass")
 	to_step("hegra")
+	await _ship_part(stage, "valve")
+	await stage.say([["nila", "Er fliegt! Ich seh ihn vom Dach aus! Ab jetzt bringt er dich zu jedem Funkfeuer, das du eingeschaltet hast."]])
 	stage.refresh_zone()
 
 
@@ -543,8 +554,10 @@ static func _rahrion(stage: Object, now: String) -> void:
 			to_step("alpha")
 		"farewell":
 			await stage.say([["rahrion", "Factory 10. Sie bauen, was sie nicht verstehen, und nennen es Fortschritt."], ["monarc", "Dann frage ich sie danach."],
-				["rahrion", "Du bist kein Cyborg, oder? … Nein. Sag es mir nicht. Sag es mir, wenn du zurückkommst."], ["monarc", "Dann bis bald."]])
+				["rahrion", "Bis dahin ist es weit. Nimm das mit: ein Solaris-Herz. Es schlägt länger, als jeder Treibstoff brennt."]])
 			to_step("free")
+			await _ship_part(stage, "heart")
+			await stage.say([["rahrion", "Du bist kein Cyborg, oder? … Nein. Sag es mir nicht. Sag es mir, wenn du zurückkommst."], ["monarc", "Dann bis bald."]])
 			await stage.act_end()
 		_:
 			await stage.say([["rahrion", "Alles, was lebt, sucht seinen Platz. Manches, was nicht lebt, offenbar auch."]])
@@ -560,16 +573,18 @@ static func _thessa(stage: Object, now: String) -> void:
 			await stage.say([["thessa", "Ich bin die Wache. Keine Sorge: Ich mache nichts kaputt, was ich nicht auch reparieren kann."]])
 		var r: Dictionary = await stage.fight({
 			kind = "rival", who = "thessa", title = "Thessa", biome = "ruins", seed = 303, count = 5, can_catch = false, plan = {formation = "fan", tactic = "guard"},
-			foes = _foes(6, "baobab:1:terra zenith:0:fire chlora:0 bloom:0 flare:1", 2),
+			foes = _foes(15, "baobab:1:terra zenith:0:fire chlora:0 bloom:0 flare:1", 8),
 			reward = {cores = 1, tactic = "guard", charger = "terra", scrap = 30}, tip = "Thessa steht im [b]Fächer[/b] und schützt ihren Schützen. Ihre ARCs sind aus Holz.",
 		})
 		if r.outcome != &"victory":
 			return
 		Game.s.rivals["thessa"] = 1
 		await stage.say([["thessa", "Er ist gut. Und seine ARCs … die wollen wirklich bei ihm sein."],
-			["rahrion", "Dann hör zu. Im alten Labor im Osten stehen Geräte aus der Zeit, als wir ARCs noch erforschten. Bring mir drei Proben."],
-			["rahrion", "Und im Westen steht unser Radar. Ich will wissen, wohin die Wilden laufen."]])
+			["thessa", "Dein Schiff sieht hungrig aus. Nimm das Sonnensegel vom alten Turm. Uns gibt es nur noch Schatten."]])
 		to_step("errands")
+		await _ship_part(stage, "sail")
+		await stage.say([["rahrion", "Dann hör zu. Im alten Labor im Osten stehen Geräte aus der Zeit, als wir ARCs noch erforschten. Bring mir drei Proben."],
+			["rahrion", "Und im Westen steht unser Radar. Ich will wissen, wohin die Wilden laufen."]])
 		return
 	await _sparring(stage)
 
@@ -590,12 +605,12 @@ static func _sparring(stage: Object) -> void:
 		var is_front: bool = ArcData.arc(id).arc_class == &"frontliner"
 		if foes.size() < 5 and (not is_front or front < 2) and (is_front or foes.size() - front < 3 or front >= 2):
 			front += 1 if is_front else 0
-			foes.append({arc = id, level = lv, quirk = QuirkData.ids()[randi() % QuirkData.ids().size()], nodes = SkillData.path(randi() % 3, SkillData.rows_open(lv)), charger = ["fire", "electro", "terra", "chaos"][randi() % 4]})
+			foes.append({arc = id, level = lv, quirk = QuirkData.ids()[randi() % QuirkData.ids().size()], nodes = SkillData.path(randi() % 3, lv - 1), charger = ["fire", "electro", "terra", "chaos"][randi() % 4]})
 	await stage.fight({kind = "rival", who = "thessa", title = "Übungskampf", biome = "ruins", seed = randi() % 9999, count = 5, can_catch = false,
 		plan = {formation = String(f), tactic = String(PlanData.TACTICS[randi() % 5])}, foes = foes, reward = {scrap = 15}})
 
 
-## „kingx:0:fire melee“ → Gegnerliste (Schreibweise: Zone.foe). skill: gelernte Reihen je ARC
+## „kingx:0:fire melee“ → Gegnerliste (Schreibweise: Zone.foe). skill: gelernte Knoten je ARC
 static func _foes(lv: int, who: String, skill := 0, wave := 0) -> Array:
 	var out: Array = []
 	for w in who.split(" ", false):

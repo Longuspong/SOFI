@@ -69,7 +69,7 @@ func _back() -> void:
 			c.close()
 			return
 	if current is Workshop:
-		current.finished.emit()
+		current.back()
 	elif current == world:
 		world.open_menu()
 	elif current is BattleScreen:

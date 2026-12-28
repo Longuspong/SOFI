@@ -271,23 +271,23 @@ func _shop(w: Workshop) -> void:
 	shop_n += 1
 	note("Werkstatt %s" % w.tab)
 	_improve(w.tab == "skill", w.tab == "charger")
-	# Den vorgeschlagenen Knoten nehmen, aber nichts umlernen
-	if w.tab == "skill" and w._node != "" and Game.node_block(w.arc(), w._node) == "" and SkillData.in_row(w.arc().nodes, SkillData.step_of(w._node)) == "":
+	# Den vorgeschlagenen Knoten nehmen
+	if w.tab == "skill" and w._node != "" and Game.node_block(w.arc(), w._node) == "":
 		Game.take_node(w.arc(), w._node)
 	w.refresh()
 	w.finished.emit()
 
 
-## Skilltree entscheiden und Charger stecken. Wer „neu“ spielt, macht das nur, wenn die Geschichte ihn hinschickt.
+## Punkte im Skilltree vergeben und Charger stecken. Wer „neu“ spielt, macht das nur, wenn die Geschichte ihn hinschickt.
 func _improve(skill: bool, charger: bool) -> void:
 	var want: Array = Game.team_arcs(5)
 	if kind == "normal" or skill:
 		if Story.reached("tree"):
 			for a: Dictionary in want:
-				var b := int(a.uid) % 3
-				for row in SkillData.NODES:
-					if SkillData.in_row(a.nodes, row) == "":
-						Game.take_node(a, SkillData.node_id(b, row))
+				# Ein Weg bis zum Ende, dann der nächste. Fehlt der Energiekern, geht es daneben weiter.
+				for id: String in SkillData.path(int(a.uid) % 3, 99):
+					if Game.node_next(a, id):
+						Game.take_node(a, id)
 	if kind == "normal" or charger:
 		for a: Dictionary in want:
 			if a.charger == "":
@@ -305,7 +305,8 @@ func _improve(skill: bool, charger: bool) -> void:
 					break
 
 
-## Die stärksten drei und fünf verschiedenen ARCs aufstellen: möglichst eine Front, einer mit Schaden, einer zum Helfen
+## Die stärksten drei und fünf verschiedenen ARCs aufstellen: möglichst eine Front, einer mit Schaden, einer zum Helfen.
+## Wer dafür im Lager steht, tauscht mit dem Schwächsten im Trupp.
 func _pick_team() -> void:
 	var list := Game.arcs().duplicate()
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.level > b.level if a.level != b.level else a.uid < b.uid)
@@ -318,6 +319,10 @@ func _pick_team() -> void:
 			for a: Dictionary in list:
 				if used.has(a.arc) or (c != null and ArcData.arc(a.arc).arc_class != c):
 					continue
+				if not Game.in_crew(a.uid) and not Game.to_crew(a.uid):
+					var rest := Game.crew().filter(func(o: Dictionary) -> bool: return not out.has(o.uid))
+					rest.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.level < y.level)
+					Game.swap_crew(a.uid, rest[0].uid)
 				used[a.arc] = true
 				out.append(a.uid)
 				break

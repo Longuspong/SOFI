@@ -108,10 +108,10 @@ static func lacks_damage(team: Array, count: int) -> bool:
 	return team.size() >= 3 and team.filter(func(a: Dictionary) -> bool: return _class(a) == &"dps").size() < (2 if count > 3 else 1)
 
 
-## Der stärkste Schadens-ARC, der noch nicht im Team steht (auch kein gleicher Typ)
+## Der stärkste Schadens-ARC im Trupp, der noch nicht im Team steht (auch kein gleicher Typ)
 static func spare_damage(team: Array) -> Dictionary:
 	var best := {}
-	for a: Dictionary in Game.arcs():
+	for a: Dictionary in Game.crew():
 		if _class(a) == &"dps" and not team.any(func(o: Dictionary) -> bool: return o.arc == a.arc) and (best.is_empty() or a.level > best.level):
 			best = a
 	return best
@@ -137,7 +137,7 @@ static func plan_note(slots: Array, f: StringName, count: int) -> String:
 	return ""
 
 
-## Was am Team selbst noch brachliegt: zu wenig Schaden, offene Entscheidungen, leere Fassungen. {} = nichts.
+## Was am Team selbst noch brachliegt: zu wenig Schaden, freie Punkte, leere Fassungen. {} = nichts.
 ## tab = Seite in der Werkstatt, uid = wer
 static func build_tip(team: Array, count := 3) -> Dictionary:
 	if lacks_damage(team, count):
@@ -152,14 +152,14 @@ static func build_tip(team: Array, count := 3) -> Dictionary:
 				n += Game.points(a)
 			var who := String(open[0].name) if open.size() == 1 else "Deine ARCs"
 			return {glyph = &"star", tone = 0, tab = "skill", uid = open[0].uid,
-				text = "%s: noch %s im Skilltree offen." % [who, "eine Entscheidung" if n == 1 else "%d Entscheidungen" % n]}
+				text = "%s: noch %s im Skilltree frei." % [who, "ein Punkt" if n == 1 else "%d Punkte" % n]}
 	if Workshop.open_tab("charger"):
 		var bare := team.filter(func(a: Dictionary) -> bool: return a.charger == "")
 		var stock := 0
 		for k: String in Game.s.chargers:
 			stock += int(Game.s.chargers[k])
-		if not bare.is_empty() and (stock > 0 or (Workshop.open_tab("craft") and Game.s.scrap >= Game.CHARGER_COST)):
-			return {glyph = &"charger", tone = 0, tab = "charger" if stock > 0 else "craft", uid = bare[0].uid,
+		if not bare.is_empty() and (stock > 0 or (Workshop.can_craft() and Game.s.scrap >= Game.CHARGER_COST)):
+			return {glyph = &"charger", tone = 0, tab = "charger", uid = bare[0].uid,
 				text = "%s kämpft ohne Charger. %s" % [bare[0].name, "Du hast noch welche." if stock > 0 else "Du hast genug Schrott für einen."]}
 	return {}
 

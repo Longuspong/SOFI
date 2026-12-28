@@ -59,8 +59,9 @@ func demo_team(lv := 4) -> void:
 		Game.add_charger(el, 2)
 	Game.set_charger(Game.arcs()[0], "fire")
 	Game.set_charger(Game.arcs()[1], "chaos")
-	Game.take_node(Game.arcs()[0], "0.0")
-	Game.take_node(Game.arcs()[0], "0.1")
+	# Der erste Weg, so weit die Punkte reichen, zwei bleiben frei
+	for id: String in SkillData.path(0, maxi(0, lv - 3)):
+		Game.take_node(Game.arcs()[0], id)
 
 
 func _battle(a: PackedStringArray) -> void:
@@ -181,19 +182,27 @@ func _start(_a: PackedStringArray) -> void:
 	await snap()
 
 
-## Seiten der Werkstatt: skill charger stats team team5 craft
+## Seiten der Werkstatt: team team5 box ship skill charger stats. Dahinter @uid/Auswahl/Sekunden, z. B. skill@1/0.2/0.5 oder team@1/in
+## FULL=1 füllt Trupp und Lager, LEVEL und SHIP setzen Stufe und Ausbauten
 func _shop(a: PackedStringArray) -> void:
-	demo_team(5)
+	var lv := int(OS.get_environment("LEVEL")) if OS.has_environment("LEVEL") else 10
+	demo_team(lv)
 	Game.s.step = "free"
 	Game.s.scrap = 130
 	Game.s.cores = 1
+	Game.s.ship = int(OS.get_environment("SHIP")) if OS.has_environment("SHIP") else 1
+	Game.s.parts = mini(4, Game.s.ship + 1)
+	if OS.has_environment("FULL"):
+		for i in 12:
+			var ids := ArcData.ids()
+			Game.add_arc(ids[(i * 5) % ids.size()], maxi(1, lv - i % 5), QuirkData.ids()[i % 9], "Großer Wald")
 	for p in a:
 		var page := p.get_slice("@", 0)
 		var more := p.get_slice("@", 1).split("/") if p.contains("@") else PackedStringArray(["1"])
 		var w := Workshop.create(int(more[0]), page.trim_suffix("5"))
 		w.count = 5 if page.contains("5") else 3
 		if more.size() > 1:
-			w.set("_node" if page.begins_with("skill") else "_el", more[1])
+			w.set({"skill": "_node", "team": "_swap", "team5": "_swap", "box": "_filter"}.get(page, "_el"), more[1])
 		root.add_child(w)
 		await skip(float(more[2]) if more.size() > 2 else 1.6)
 		await snap()

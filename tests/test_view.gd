@@ -202,7 +202,7 @@ func test_who_does_what() -> void:
 	for id: String in ["kingx", "chlora", "zenith", "molok", "flare"]:
 		Game.add_arc(id, 5, "fair").charger = "fire"
 	# Molok schenkt dem ganzen Team etwas: Das muss man an jedem sehen, der es bekommt
-	Game.arcs()[3].nodes = [SkillData.node_id(2, 1), SkillData.node_id(2, 2), SkillData.node_id(2, 3)]
+	Game.arcs()[3].nodes = [SkillData.node_id(2, 1), SkillData.node_id(2, 2), SkillData.node_id(2, 3)]  # nur die großen, für einen kurzen Test
 	Game.arcs()[3].keys = [SkillData.node_id(2, 3)]
 	var foes: Array = ["rotor", "kaliber", "hysterio", "baobab", "saboto"].map(func(id: String) -> Dictionary:
 		return {arc = id, level = 5, quirk = "fair", charger = "chaos"})

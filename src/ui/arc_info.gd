@@ -58,15 +58,16 @@ static func show(parent: Node, def: Dictionary, info := {}) -> Modal:
 	return m
 
 
-## Was dieser ARC gelernt hat: „Wüterich: Blutrausch, Heißlauf …“
+## Was dieser ARC gelernt hat: „Wüterich: Scharfe Kante, Im Rausch.“ Die Werte-Knoten dazwischen stehen nicht einzeln da.
 static func _build(id: String, nodes: Array) -> Control:
 	var count := [0, 0, 0]
 	var names: Array[String] = []
 	for n: String in nodes:
 		count[SkillData.branch_of(n)] += 1
-		names.append(SkillData.node(id, n)[0])
+		if not SkillData.is_small(n):
+			names.append(SkillData.node(id, n)[0])
 	var best := count.find(count.max())
-	return _fact(&"star", "Wesen: " + SkillData.tree(id)[best].name, "Gelernt: %s." % ", ".join(names))
+	return _fact(&"star", "Wesen: " + SkillData.tree(id)[best].name, "Gelernt: %s." % ", ".join(names) if not names.is_empty() else "Noch ganz am Anfang.")
 
 
 static func _fact(glyph: StringName, title: String, text: String) -> Control:

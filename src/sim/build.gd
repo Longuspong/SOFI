@@ -3,12 +3,12 @@ extends RefCounted
 ## Setzt einen ARC aus Grundwerten, Stufe, Eigenart, Skilltree und Charger zusammen.
 ## Ergebnis ist eine Definition, mit der Battle direkt rechnet. Battle kennt weder Skilltree noch Charger.
 
-## Je Stufe über 1: so viel mehr Integrität und Power (PH).
-const LEVEL_PM := 30
-const MAX_LEVEL := 8
+## Je Stufe über 1: so viel mehr Integrität und Power (PH). Akt 1 hat viele kleine Stufen (Nutzer, 28.12.2026: „geht zu schnell, ist zu wenig“).
+const LEVEL_PM := 12
+const MAX_LEVEL := 20
 
 
-## build: {level, quirk, nodes: ["0.0", …], charger: "fire" | "", faction}
+## build: {level, quirk, nodes: ["0.0.1", …], charger: "fire" | "", faction}
 static func compile(arc_id: String, build := {}) -> Dictionary:
 	var d: Dictionary = ArcData.arc(arc_id).duplicate(true)
 	d.perks = {}
@@ -52,13 +52,15 @@ static func apply(d: Dictionary, op: Array) -> bool:
 
 
 ## Charger einsetzen: Er ersetzt das eingebaute Element. Passt er dazu, lädt er schneller.
+## Ein Treffer lädt immer gleich viel, auch wenn Knoten den ARC schneller machen: Mehr Angriffstempo heißt auch mehr Ladung.
 static func apply_charger(d: Dictionary, el: StringName) -> void:
 	d.charger = el
 	if el == &"" or not ElementData.INFO.has(el):
 		return
 	var w: Dictionary = d.weapon
 	var own: StringName = w.element.get("element", &"")
-	var per_hit := mini(ElementData.HIT_CHARGE_MAX, ElementData.CHARGE_PER_SECOND * 100 / maxi(20, w.attack_speed) / maxi(1, w.hits))
+	var pace: int = ArcData.arc(String(d.id)).weapon.attack_speed if d.drone == &"" else w.attack_speed
+	var per_hit := mini(ElementData.HIT_CHARGE_MAX, ElementData.CHARGE_PER_SECOND * 100 / maxi(20, pace) / maxi(1, w.hits))
 	if own == el:
 		per_hit = per_hit * ElementData.SAME_ELEMENT_PM / 1000
 	w.element = {element = el, power = maxi(per_hit, 6)}

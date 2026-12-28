@@ -46,7 +46,7 @@ func _team() -> void:
 	Game.s = Game.fresh()
 	Game.s.step = "alpha"
 	for id: String in ArcData.ids():
-		Game.add_arc(id, 8, "fair")
+		Game.add_arc(id, 18, "fair")
 	Game.s.formations = PlanData.FORMATIONS.map(func(f: StringName) -> String: return String(f))
 	Game.s.tactics = PlanData.TACTICS.map(func(f: StringName) -> String: return String(f))
 	Game.s.capsules = 20
@@ -60,7 +60,7 @@ func _team() -> void:
 func test_battle_fits() -> void:
 	_team()
 	for size: int in [3, 5]:
-		var foes: Array = ["kingx:0:fire", "trombus:1:chaos", "distolio:0", "tendril:2", "hysterio:1:terra"].slice(0, size).map(func(x: String) -> Dictionary: return Zone.foe(x, 8, 8))
+		var foes: Array = ["kingx:0:fire", "trombus:1:chaos", "distolio:0", "tendril:2", "hysterio:1:terra"].slice(0, size).map(func(x: String) -> Dictionary: return Zone.foe(x, 18, 17))
 		var b := BattleScreen.create({kind = "wild" if size == 3 else "rival", title = "Sicherheitsroboter am Nordtor", count = size, seed = 3, foes = foes, plan = {formation = "wall", tactic = "volley"}, can_catch = true})
 		t.root.add_child(b)
 		b.view.set_process(false)
@@ -89,16 +89,85 @@ func test_battle_fits() -> void:
 	await t.process_frame
 
 
-## Werkstatt: jeder ARC auf jeder Seite, dazu jeder Knoten mit seinem Text
+## Bleibt über der Karte noch Platz für die Figur? Sonst schiebt ein langer Text die Kopfzeile aus dem Bild.
+func _room(w: Workshop, what: String) -> void:
+	var top := w._top.get_global_rect().end.y
+	var low := (w._title_box if w._title_box.visible else w._bottom).get_global_rect().position.y
+	var end := w._bottom.get_global_rect().end.y
+	t.ok(low - top > 150.0 and end <= t.root.get_visible_rect().size.y + 0.6, "%s: %d Punkte für die Bühne, unten bei %d" % [what, low - top, end])
+
+
+## Werkstatt: jeder ARC auf jeder Seite
 func test_workshop_fits() -> void:
 	_team()
 	for a: Dictionary in Game.arcs():
 		var w := Workshop.create(a.uid, "skill")
 		t.root.add_child(w)
 		w.stage.set_process(false)
-		for tab: Array in Workshop.TABS:
+		for tab: Array in Workshop.BASE + Workshop.FORM:
+			w.uid = a.uid
 			w.tab = tab[0]
 			w.refresh()
 			await _fits(w, "Werkstatt, %s, Seite %s" % [a.name, tab[1]])
+			_room(w, "Werkstatt, %s, Seite %s" % [a.name, tab[1]])
 		w.free()
+	await t.process_frame
+
+
+## Jeder Knoten mit seinem Text, gelernt und ungelernt
+func test_every_node_fits() -> void:
+	_team()
+	for a: Dictionary in Game.arcs():
+		var w := Workshop.create(a.uid, "skill")
+		t.root.add_child(w)
+		w.stage.set_process(false)
+		for b in SkillData.BRANCHES:
+			for id: String in SkillData.way(b):
+				w._node = id
+				w._write_node()
+				await t.process_frame
+				_room(w, "%s, Knoten %s" % [a.name, id])
+				t.ok(w._bottom.size.x <= 540.6, "%s, Knoten %s drückt die Karte breiter (%d)" % [a.name, id, w._bottom.size.x])
+				t.ok(w._detail.size.y <= Workshop.DETAIL + 0.6, "%s, Knoten %s: Text zu hoch (%d), der Baum würde verrutschen" % [a.name, id, w._detail.size.y])
+			await _fits(w, "%s, Weg %d" % [a.name, b])
+		w.free()
+	await t.process_frame
+
+
+## Trupp und Lager in jedem Zustand: Tausch, volles Lager, leeres Lager, Schiff in jeder Ausbaustufe
+func test_crew_box_and_ship_fit() -> void:
+	_team()
+	for i in 30:
+		Game.add_arc(ArcData.ids()[i % ArcData.ids().size()], 1 + i % 18, QuirkData.ids()[i % QuirkData.ids().size()]).name = "Wolkenbrecher W"
+	var w := Workshop.create(1, "team")
+	t.root.add_child(w)
+	w.stage.set_process(false)
+	for n: int in [3, 5]:
+		w.count = n
+		for swap: String in ["", "in", "for"]:
+			w._swap = swap
+			w.refresh()
+			await _fits(w, "Trupp zu %d, Tausch „%s“" % [n, swap])
+			_room(w, "Trupp zu %d, Tausch „%s“" % [n, swap])
+	w._go("box")
+	for f: Array in Workshop.FILTERS:
+		w._filter = f[0]
+		w.refresh()
+		await _fits(w, "Lager, %s" % f[1])
+		_room(w, "Lager, %s" % f[1])
+	w._to_crew(w.arc())
+	await _fits(w, "Wer geht dafür ins Lager?")
+	(w.get_child(w.get_child_count() - 1) as Modal).close()
+	for uid: int in Game.box().map(func(a: Dictionary) -> int: return a.uid):
+		Game.release(uid)
+	w.refresh()
+	await _fits(w, "Leeres Lager")
+	w._go("ship")
+	for n in ShipData.PARTS.size() + 1:
+		Game.s.ship = n
+		Game.s.parts = mini(n + 1, ShipData.PARTS.size())
+		w.refresh()
+		await _fits(w, "Schiff mit %d Teilen" % n)
+		_room(w, "Schiff mit %d Teilen" % n)
+	w.free()
 	await t.process_frame

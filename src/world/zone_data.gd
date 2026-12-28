@@ -7,14 +7,14 @@ const ORDER := ["freighter", "crash", "outpost", "forest", "field", "sun", "ruin
 
 ## Name, Lage auf der Karte (0 … 1), Nachbarn, kurze Beschreibung, wilde ARCs und ihre Stufen (geprüft in tests/test_world.gd)
 const INFO := {
-	"freighter": {title = "Frachter", at = Vector2(0.12, 0.93), links = [], text = "Hier bist du aufgewacht.", wild = [], lv = [1, 2]},
-	"crash": {title = "Absturzstelle", at = Vector2(0.46, 0.87), links = ["outpost"], text = "Trümmer, Funken und verwilderte Fracht.", wild = ["rotor", "trombus", "saboto", "molok"], lv = [1, 3]},
-	"outpost": {title = "Außenposten", at = Vector2(0.56, 0.68), links = ["crash", "forest", "field"], text = "Dein Zuhause auf Solaria.", wild = ["chlora", "zenith", "rotor", "kaliber", "flare"], lv = [2, 3]},
-	"forest": {title = "Wurzelhain", at = Vector2(0.22, 0.58), links = ["outpost", "field"], text = "Alter Wald. Hier wachsen ARCs an.", wild = ["tendril", "baobab", "bloom", "distolio", "chlora", "zenith"], lv = [3, 4]},
-	"field": {title = "Schlachtfeld", at = Vector2(0.59, 0.47), links = ["outpost", "forest", "sun"], text = "Was der Angriff übrig ließ.", wild = ["kingx", "molok", "kaliber", "flare", "hysterio", "trombus", "zenith", "chlora"], lv = [4, 5]},
-	"sun": {title = "Hegrakolios", at = Vector2(0.40, 0.29), links = ["field", "ruins"], text = "Sonnenfelder und die Hauptstadt.", wild = ["zenith", "flare", "chlora", "baobab", "tendril", "bloom", "rotor", "kingx"], lv = [5, 5]},
-	"ruins": {title = "Altes Labor", at = Vector2(0.76, 0.27), links = ["sun", "cave"], text = "Hier wurde geforscht. Jetzt wohnt hier niemand. Fast.", wild = ["distolio", "saboto", "kaliber", "hysterio", "rotor", "kingx", "zenith", "tendril"], lv = [6, 6]},
-	"cave": {title = "Kristallhöhle", at = Vector2(0.72, 0.10), links = ["ruins"], text = "Dunkel, still, und jemand hat aufgeräumt.", wild = ["saboto", "trombus", "kingx", "distolio", "tendril", "zenith", "kaliber", "rotor"], lv = [7, 7]},
+	"freighter": {title = "Frachter", at = Vector2(0.12, 0.93), links = [], text = "Hier bist du aufgewacht.", wild = [], lv = [1, 3]},
+	"crash": {title = "Absturzstelle", at = Vector2(0.46, 0.87), links = ["outpost"], text = "Trümmer, Funken und verwilderte Fracht.", wild = ["rotor", "trombus", "saboto", "molok"], lv = [3, 5]},
+	"outpost": {title = "Außenposten", at = Vector2(0.56, 0.68), links = ["crash", "forest", "field"], text = "Dein Zuhause auf Solaria.", wild = ["chlora", "zenith", "rotor", "kaliber", "flare"], lv = [5, 6]},
+	"forest": {title = "Wurzelhain", at = Vector2(0.22, 0.58), links = ["outpost", "field"], text = "Alter Wald. Hier wachsen ARCs an.", wild = ["tendril", "baobab", "bloom", "distolio", "chlora", "zenith"], lv = [6, 8]},
+	"field": {title = "Schlachtfeld", at = Vector2(0.59, 0.47), links = ["outpost", "forest", "sun"], text = "Was der Angriff übrig ließ.", wild = ["kingx", "molok", "kaliber", "flare", "hysterio", "trombus", "zenith", "chlora"], lv = [9, 11]},
+	"sun": {title = "Hegrakolios", at = Vector2(0.40, 0.29), links = ["field", "ruins"], text = "Sonnenfelder und die Hauptstadt.", wild = ["zenith", "flare", "chlora", "baobab", "tendril", "bloom", "rotor", "kingx"], lv = [13, 14]},
+	"ruins": {title = "Altes Labor", at = Vector2(0.76, 0.27), links = ["sun", "cave"], text = "Hier wurde geforscht. Jetzt wohnt hier niemand. Fast.", wild = ["distolio", "saboto", "kaliber", "hysterio", "rotor", "kingx", "zenith", "tendril"], lv = [15, 17]},
+	"cave": {title = "Kristallhöhle", at = Vector2(0.72, 0.10), links = ["ruins"], text = "Dunkel, still, und jemand hat aufgeräumt.", wild = ["saboto", "trombus", "kingx", "distolio", "tendril", "zenith", "kaliber", "rotor"], lv = [17, 18]},
 }
 
 
@@ -125,7 +125,7 @@ static func _freighter() -> Zone:
 	# A0 Ladedeck mit dem Kiel in den Klammern
 	var a0: Vector2 = mid.call("a0")
 	z.spawn("start", a0.x + 4.5, a0.y + 4.5)
-	var ship := l.single(&"kiel", a0.x - 4.0, a0.y + 0.5, {v = 2, rot = PI, near = true, s = 0.86, block = 2.2})
+	var ship := l.single(&"kiel", a0.x - 4.0, a0.y + 0.5, {v = PropsShips.NEW, rot = PI, near = true, s = 0.86, block = 2.2})
 	ship.position.y = 0.35
 	m.blocks.append(Vector3(a0.x - 4.0, a0.y + 3.0, 1.8))
 	m.blocks.append(Vector3(a0.x - 4.0, a0.y - 2.2, 1.8))
@@ -162,8 +162,8 @@ static func _freighter() -> Zone:
 			l.put(&"container", r.position.x + 1.0 if k < 2 else r.end.x - 1.0, r.end.y - [2.0, 4.6, 4.2][k], {v = k % 2, near = true, block = 1.0, layer = "low"})
 	# Frachtraum: zwei Fracht-ARCs, die nicht gewählt wurden
 	var a4: Rect2 = rooms["a4"]
-	z.pack("cargo1", a4.position.x + 14.5, a4.end.y - 6.5, 1, Story.unpicked("dps") + " melee ranged", "wedge", {once = true, can_catch = false, wear = 200})
-	z.pack("cargo2", a4.position.x + 6.0, a4.position.y + 6.0, 1, Story.unpicked("frontliner") + " ranged repair", "wall", {once = true, can_catch = false, wear = 200})
+	z.pack("cargo1", a4.position.x + 14.5, a4.end.y - 6.5, 2, Story.unpicked("dps") + " melee ranged", "wedge", {once = true, can_catch = false, wear = 200})
+	z.pack("cargo2", a4.position.x + 6.0, a4.position.y + 6.0, 2, Story.unpicked("frontliner") + " ranged repair", "wall", {once = true, can_catch = false, wear = 200})
 	var stack := [Vector2(3, 17), Vector2(5, 17), Vector2(3, 14), Vector2(10, 15.6), Vector2(10, 13.4), Vector2(12, 9.5), Vector2(14, 9.5), Vector2(17.5, 11), Vector2(17.5, 14), Vector2(1.6, 8), Vector2(10, 5), Vector2(12, 5), Vector2(17.5, 3.5), Vector2(15.5, 3.5), Vector2(5, 10.5)]
 	for i in stack.size():
 		l.put(&"container", a4.position.x + stack[i].x, a4.position.y + stack[i].y, {v = i % 2, near = true, block = 1.0, layer = "low", rot = PI / 2 if i % 4 == 3 else 0.0})
@@ -172,7 +172,7 @@ static func _freighter() -> Zone:
 	var a5: Rect2 = rooms["a5"]
 	var c5 := a5.get_center()
 	z.gate("gate_core", mid.call("c4").x, mid.call("c4").y, {text = "Dahinter summt der Kern. Erst die Fracht beruhigen.", block = 1.8})
-	z.pack("saboto", c5.x, c5.y + 1.0, 2, "saboto guard ranged", "wedge/focus", {once = true, can_catch = false, sight = 6.0, title = "Security-Einheit S-10"})
+	z.pack("saboto", c5.x, c5.y + 1.0, 3, "saboto guard ranged", "wedge/focus", {once = true, can_catch = false, sight = 6.0, title = "Security-Einheit S-10"})
 	var line := z.thing("core_line", "line", c5.x, a5.position.y + 4.6, {verb = "Leitung kappen", glyph = &"electro", reach = 2.4})
 	line.core = l.single(&"reactor", c5.x, a5.position.y + 1.7, {block = 1.6})
 	line.node = l.single(&"power_line", c5.x, a5.position.y + 4.6, {block = 0.7})
@@ -225,10 +225,10 @@ static func _crash() -> Zone:
 	z.cache("wreck_box", 36.0, 43.0, {scrap = 25, capsules = 1}, {rot = -0.8})
 	z.cache("ridge_box", 36.4, 12.6, {scrap = 20, cores = 1}, {lock = "quad", rot = -0.4})
 	z.cache("west_box", 5.6, 13.0, {scrap = 20, charger = "electro"}, {rot = 0.9})
-	z.pack("rotor", 24.5, 24.0, 1, "rotor melee ranged", "wedge", {wear = 150, sight = 5.4})
-	z.pack("trombus", 11.0, 18.0, 2, "trombus guard melee", "wall")
-	z.pack("stray", 34.4, 17.6, 3, "saboto guard ranged", "wedge/focus")
-	z.pack("loader", 29.0, 9.0, 2, "molok ranged repair", "wall")
+	z.pack("rotor", 24.5, 24.0, 3, "rotor melee ranged", "wedge", {wear = 150, sight = 5.4})
+	z.pack("trombus", 11.0, 18.0, 4, "trombus guard melee", "wall")
+	z.pack("stray", 34.4, 17.6, 5, "saboto guard ranged", "wedge/focus")
+	z.pack("loader", 29.0, 9.0, 4, "molok ranged repair", "wall")
 	z.beacon("beacon", 17.2, 9.6, "Absturzstelle")
 	z.thing("reactor", "trial", 30.0, 43.6, {verb = "Reaktor sichern", glyph = &"timer", reach = 2.4})
 	l.put(&"crystal", 30.0, 45.0, {v = 1, near = true, s = 1.8, block = 0.7, layer = "low"})
@@ -283,7 +283,7 @@ static func _outpost() -> Zone:
 	for p: Vector2 in [Vector2(34.6, 23.4), Vector2(35.3, 24.4), Vector2(17.2, 23.8), Vector2(37.0, 37.2), Vector2(43.4, 30.2)]:
 		l.put(&"crate", p.x, p.y, {near = true, s = 1.25, rot = p.x, block = 0.5, layer = "low"})
 	# Der Kiel auf dem Landeplatz
-	var ks := 2 if S("nadir") else (1 if S("field") else 0)
+	var ks: int = Game.s.ship
 	var kiel := z.thing("kiel", "ship", 38.0, 36.4, {verb = "Kiel", glyph = &"ship", reach = 2.6, state = ks})
 	kiel.node = l.single(&"kiel", 40.4, 32.6, {v = ks, rot = -2.5, s = 0.78})
 	for p: Vector3 in [Vector3(40.4, 32.6, 2.0), Vector3(42.2, 35.0, 1.4), Vector3(39.0, 30.6, 1.4)]:
@@ -295,10 +295,10 @@ static func _outpost() -> Zone:
 	z.folk("bewohner2", "villager_b", "Pell", 29.6, 17.2, -0.5, {stroll = 1.6})
 	z.folk("tavi", "tavi", "Tavi", 22.6, 29.2, 0.2, {stroll = 2.4, show = func() -> bool: return S("back")})
 	# Wilde ARCs auf der Wiese
-	z.pack("chlora", 33.0, 44.6, 2, "chlora melee ranged", "fan", {sight = 4.0})
-	z.pack("zenith", 5.6, 24.4, 2, "zenith guard ranged", "fan/focus")
-	z.pack("rotor2", 20.0, 9.0, 3, "rotor kaliber melee", "wedge")
-	z.pack("flare", 41.0, 12.2, 3, "flare guard melee", "pincer")
+	z.pack("chlora", 33.0, 44.6, 5, "chlora melee ranged", "fan", {sight = 4.0})
+	z.pack("zenith", 5.6, 24.4, 5, "zenith guard ranged", "fan/focus")
+	z.pack("rotor2", 20.0, 9.0, 6, "rotor kaliber melee", "wedge")
+	z.pack("flare", 41.0, 12.2, 6, "flare guard melee", "pincer")
 	z.cache("hill_box", 38.6, 50.2, {scrap = 20, capsules = 2}, {rot = 2.6})
 	z.cache("lake_box", 4.4, 42.6, {scrap = 15, charger = "fire"}, {lock = "quad", rot = 0.7})
 	z.cache("top_box", 42.6, 8.2, {cores = 1, scrap = 10}, {rot = -0.3})
@@ -351,12 +351,12 @@ static func _forest() -> Zone:
 	for p: Array in [[38, 41.4, 0.3], [30, 40.6, 1.0], [21, 44, 2.0], [28, 19, 0.6], [33, 9, 1.6], [45, 46, 0.2]]:
 		l.put(&"log", p[0], p[1], {rot = p[2], s = 1.3, block = 0.7, near = true, layer = "low"})
 	z.beacon("beacon", 28.4, 31.6, "Wurzelhain", {lock = "hex"})
-	z.pack("tendril", 36.0, 34.6, 3, "tendril ranged melee", "pincer", {sight = 5.0})
-	z.pack("baobab", 25.0, 14.0, 3, "baobab ranged repair", "wall")
-	z.pack("bloom", 20.0, 38.6, 3, "bloom melee ranged", "fan")
-	z.pack("thistle", 10.6, 15.4, 4, "distolio:0 tendril:0 guard", "pincer/hunt", {skill = 2})
-	z.pack("chlora2", 44.0, 39.6, 3, "chlora zenith guard", "fan")
-	z.pack("nest", 7.6, 56.0, 3, "baobab bloom melee", "wall/focus", {once = true, sight = 6.5, title = "Das Nest", reward = {cores = 1, charger = "fire"}, show = func() -> bool: return S("wood")})
+	z.pack("tendril", 36.0, 34.6, 6, "tendril ranged melee", "pincer", {sight = 5.0})
+	z.pack("baobab", 25.0, 14.0, 7, "baobab ranged repair", "wall")
+	z.pack("bloom", 20.0, 38.6, 7, "bloom melee ranged", "fan")
+	z.pack("thistle", 10.6, 15.4, 8, "distolio:0 tendril:0 guard", "pincer/hunt", {skill = 2})
+	z.pack("chlora2", 44.0, 39.6, 7, "chlora zenith guard", "fan")
+	z.pack("nest", 7.6, 56.0, 7, "baobab bloom melee", "wall/focus", {once = true, sight = 6.5, title = "Das Nest", reward = {cores = 1, charger = "fire"}, show = func() -> bool: return S("wood")})
 	z.folk("tavi", "tavi", "Tavi", 5.0, 58.4, 1.2, {show = func() -> bool: return S("wood") and not S("back")})
 	z.cache("moss_box", 44.6, 58.6, {scrap = 25, charger = "chaos"}, {rot = -0.7})
 	z.cache("ridge_box", 8.0, 10.6, {cores = 1, scrap = 15}, {lock = "quad", rot = 0.5})
@@ -407,11 +407,11 @@ static func _field() -> Zone:
 	for p: Array in [[25.4, 50, 0], [16.6, 44, 0], [28, 33, 0]]:
 		l.put(&"banner", p[0], p[1], {v = 0, near = true, block = 0.25, layer = "low", rot = 0.4})
 	z.beacon("beacon", 21.0, 41.6, "Schlachtfeld")
-	z.pack("kingx", 28.6, 53.4, 4, "kingx:0 melee melee", "wedge", {sight = 5.0, skill = 2})
-	z.pack("molok", 14.0, 41.0, 4, "molok kaliber repair", "wall", {wear = 180})
-	z.pack("flare", 28.4, 34.6, 4, "flare:0 hysterio:0 guard", "fan/focus", {sight = 5.0, skill = 2})
-	z.pack("rush", 20.4, 22.6, 5, "kingx:1 trombus:0 ranged", "wedge/hunt", {skill = 3})
-	z.pack("top", 37.4, 27.2, 5, "zenith:0 chlora:0 guard", "fan/guard", {skill = 3})
+	z.pack("kingx", 28.6, 53.4, 9, "kingx:0 melee melee", "wedge", {sight = 5.0, skill = 3})
+	z.pack("molok", 14.0, 41.0, 9, "molok kaliber repair", "wall", {wear = 180})
+	z.pack("flare", 28.4, 34.6, 10, "flare:0 hysterio:0 guard", "fan/focus", {sight = 5.0, skill = 3})
+	z.pack("rush", 20.4, 22.6, 11, "kingx:1 trombus:0 ranged", "wedge/hunt", {skill = 4})
+	z.pack("top", 37.4, 27.2, 11, "zenith:0 chlora:0 guard", "fan/guard", {skill = 4})
 	z.cache("pit_box", 36.6, 46.0, {scrap = 30, capsules = 1}, {rot = -0.8})
 	z.cache("hill_box", 39.4, 22.6, {charger = "terra", scrap = 20}, {lock = "quad", rot = -0.5})
 	z.cache("west_box", 6.8, 32.4, {scrap = 25, cores = 1}, {rot = 0.7})
@@ -500,10 +500,10 @@ static func _sun() -> Zone:
 	z.thing("radar", "console", 7.0, 42.4, {verb = "Daten holen", glyph = &"puzzle", shape = "hex", level = 3, opens = "", need = "errands", why = "Das Radar gehört der Stadt. Frag erst Rahrion."})
 	l.put(&"radio", 5.8, 41.0, {near = true, s = 1.2, block = 0.6, layer = "low"})
 	z.things["radar"].node = l.single(&"console", 7.0, 42.4, {s = 1.2, block = 0.45, rot = 0.4})
-	z.pack("twins", 37.0, 47.0, 5, "zenith:1 flare:0 guard", "fan", {sight = 4.6, skill = 3})
-	z.pack("shade", 17.0, 36.6, 5, "chlora:0 baobab:1 ranged", "wall/guard", {skill = 3})
-	z.pack("thorn", 45.4, 39.2, 5, "tendril:0 bloom:0 melee", "pincer", {skill = 3})
-	z.pack("wheel", 14.6, 63.4, 5, "rotor:0 kingx:2 ranged", "wedge", {skill = 3})
+	z.pack("twins", 37.0, 47.0, 13, "zenith:1 flare:0 guard", "fan", {sight = 4.6, skill = 6})
+	z.pack("shade", 17.0, 36.6, 13, "chlora:0 baobab:1 ranged", "wall/guard", {skill = 6})
+	z.pack("thorn", 45.4, 39.2, 14, "tendril:0 bloom:0 melee", "pincer", {skill = 6})
+	z.pack("wheel", 14.6, 63.4, 14, "rotor:0 kingx:2 ranged", "wedge", {skill = 6})
 	z.cache("hill_box", 46.0, 59.0, {cores = 1, scrap = 20}, {rot = -0.6})
 	z.cache("lake_box", 43.4, 33.0, {scrap = 30, capsules = 2}, {rot = -0.7})
 	z.cache("city_box", 6.4, 17.0, {scrap = 30, charger = "fire"}, {lock = "quad", rot = 0.4})
@@ -559,11 +559,11 @@ static func _ruins() -> Zone:
 		t.node = l.single(&"crystal", p[1], p[2], {v = 1, s = 0.95, block = 0.3})
 		t.node.visible = not t.done
 	z.beacon("beacon", 24.0, 32.6, "Altes Labor")
-	z.pack("quiet", 13.4, 40.0, 6, "distolio:0 saboto:1 guard", "pincer/hunt", {sight = 5.0, skill = 4})
-	z.pack("lens", 29.0, 26.0, 6, "kaliber hysterio:0 guard", "fan/focus", {skill = 2})
-	z.pack("mill", 40.0, 48.0, 6, "rotor:0 kingx:0 repair", "wedge/volley", {skill = 4})
-	z.pack("roof", 39.4, 25.4, 6, "zenith:0 tendril:0 ranged", "fan/hunt", {skill = 4})
-	z.pack("keeper", 18.0, 14.0, 6, "trombus:0 molok:0 hysterio:2", "wall/guard", {once = true, sight = 4.0, skill = 4})
+	z.pack("quiet", 13.4, 40.0, 15, "distolio:0 saboto:1 guard", "pincer/hunt", {sight = 5.0, skill = 8})
+	z.pack("lens", 29.0, 26.0, 16, "kaliber hysterio:0 guard", "fan/focus", {skill = 5})
+	z.pack("mill", 40.0, 48.0, 16, "rotor:0 kingx:0 repair", "wedge/volley", {skill = 9})
+	z.pack("roof", 39.4, 25.4, 17, "zenith:0 tendril:0 ranged", "fan/hunt", {skill = 9})
+	z.pack("keeper", 18.0, 14.0, 17, "trombus:0 molok:0 hysterio:2", "wall/guard", {once = true, sight = 4.0, skill = 9})
 	z.cache("roof_box", 41.4, 20.4, {cores = 1, charger = "chaos"}, {lock = "quad", rot = -0.4})
 	z.cache("hill_box", 10.0, 55.4, {scrap = 35, capsules = 2}, {rot = 0.5})
 	z.cache("river_box", 43.4, 53.4, {scrap = 40}, {rot = -0.8})
@@ -603,10 +603,10 @@ static func _cave() -> Zone:
 	for p: Array in [[16.4, 57.4], [24.0, 34.6], [18.0, 14.8], [9.2, 40.0]]:
 		l.put(&"shroom", p[0], p[1], {v = 1, near = true, s = 1.8, layer = "low"})
 	z.beacon("beacon", 19.0, 51.4, "Kristallhöhle")
-	z.pack("deep1", 12.4, 43.6, 7, "saboto:0 trombus:0 kingx:1", "wall/focus", {sight = 5.0, skill = 5})
-	z.pack("deep2", 28.6, 28.4, 7, "distolio:0 tendril:0 zenith:1", "pincer/hunt", {sight = 5.0, skill = 5})
-	z.pack("side", 32.6, 49.2, 7, "kaliber rotor:0 repair", "fan/guard", {skill = 3})
-	z.pack("alpha", 21.6, 9.8, 7, "kingx:0+1 zenith:0+1 chlora:0+1", "pincer/hunt", {once = true, sight = 6.0, skill = 6, title = "Alpha-Rudel", reward = {cores = 2, scrap = 60}, show = func() -> bool: return S("cave")})
+	z.pack("deep1", 12.4, 43.6, 17, "saboto:0 trombus:0 kingx:1", "wall/focus", {sight = 5.0, skill = 11})
+	z.pack("deep2", 28.6, 28.4, 18, "distolio:0 tendril:0 zenith:1", "pincer/hunt", {sight = 5.0, skill = 11})
+	z.pack("side", 32.6, 49.2, 18, "kaliber rotor:0 repair", "fan/guard", {skill = 8})
+	z.pack("alpha", 21.6, 9.8, 17, "kingx:0+1 zenith:0+1 chlora:0+1", "pincer/hunt", {once = true, sight = 6.0, skill = 17, title = "Alpha-Rudel", reward = {cores = 2, scrap = 60}, show = func() -> bool: return S("cave")})
 	z.cache("pool_box", 34.4, 45.2, {cores = 1, scrap = 30}, {rot = -0.5})
 	z.cache("dark_box", 8.0, 23.2, {charger = "chaos", scrap = 30}, {lock = "quad", rot = 0.2})
 	z.thing("crates", "look", 34.6, 9.4, {verb = "Untersuchen", glyph = &"info", reach = 2.4})

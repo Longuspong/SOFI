@@ -180,10 +180,8 @@ func goal_changed() -> void:
 
 
 func _refresh_dot() -> void:
-	var n := 0
-	for a: Dictionary in Game.arcs():
-		n += Game.points(a)
-	_team_dot.visible = n > 0 and Story.reached("wood")
+	var open := Game.crew().any(func(a: Dictionary) -> bool: return Game.points(a) > 0) and Story.reached("wood")
+	_team_dot.visible = open or not Game.next_part().is_empty()
 	_team.visible = not Game.arcs().is_empty()
 
 
@@ -250,7 +248,7 @@ func _on_arrived(w: Dictionary) -> void:
 			"console": await _console(t)
 			"beacon": await _beacon(t)
 			"sign": await _read(t)
-			"workshop": await workshop(-1, "craft")
+			"workshop": await workshop(-1, "ship")
 			"ship": await _ship(t)
 			"trial": await _trial(t)
 	await Story.after_use(self, t)
@@ -312,9 +310,8 @@ func _beacon(t: Dictionary) -> void:
 		Sound.play("beacon")
 		toast("Funkfeuer an: %s" % t.name, &"heart")
 	Game.s.home = id
-	var fill: int = Game.CAPSULES_MAX - Game.s.capsules
-	if Story.reached("catch") and fill > 0:
-		Game.s.capsules = Game.CAPSULES_MAX
+	if Story.reached("catch") and Game.s.capsules < Game.capsules_max():
+		Game.s.capsules = Game.capsules_max()
 		toast("Kapseln aufgefüllt", &"capsule")
 	keep()
 
@@ -324,10 +321,12 @@ func _ship(_t: Dictionary) -> void:
 		await open_map()
 		return
 	await say([["monarc", "Mein Kiel. Er hat schon besser ausgesehen." if not Story.reached("field") else "Nila hat grüne Platten drangeschraubt. Steht ihm. Fliegen kann er noch nicht."]])
+	if Workshop.open_tab("ship"):
+		await workshop(-1, "ship")
 
 
 func _trial(t: Dictionary) -> void:
-	if not await ask("Der Reaktor", "Der Schiffsreaktor tropft Energie, und die Wilden wittern sie. Drei Wellen, dann lässt sich der Kern bergen.\n\nEmpfohlen ab Stufe 3.", "Kern bergen"):
+	if not await ask("Der Reaktor", "Der Schiffsreaktor tropft Energie, und die Wilden wittern sie. Drei Wellen, dann lässt sich der Kern bergen.\n\nEmpfohlen ab Stufe 5.", "Kern bergen"):
 		return
 	var r := await fight(reactor())
 	if r.outcome == &"victory":
@@ -337,7 +336,7 @@ func _trial(t: Dictionary) -> void:
 static func reactor() -> Dictionary:
 	return {
 		kind = "wave", title = "Der Reaktor", biome = "wreck", seed = 55, count = 3, can_catch = false, plan = {formation = "pincer", tactic = "instinct"},
-		xp_pm = 600, foes = Story._foes(2, "melee melee") + Story._foes(2, "rotor melee", 0, 1) + Story._foes(3, "trombus guard melee", 0, 2),
+		xp_pm = 600, foes = Story._foes(4, "melee melee") + Story._foes(4, "rotor melee", 0, 1) + Story._foes(5, "trombus guard melee", 0, 2),
 		reward = {cores = 1, scrap = 20}, tip = "Drei Wellen ohne Pause zum Reparieren.",
 	}
 

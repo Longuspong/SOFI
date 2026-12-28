@@ -37,7 +37,8 @@ func _run() -> void:
 	p()
 	p("## ARCs einzeln")
 	p()
-	p("**So liest man die Skilltrees:** Jede Spalte ist eine Entscheidung. Der ARC lernt aus ihr genau **einen** der drei Knoten, egal aus welchem Wesenszug. Die Spalten öffnen sich auf Stufe %s. Umlernen kostet %d Schrott. Der **Schlüsselknoten** kostet einen Energiekern und verlangt %d Knoten desselben Wesenszugs." % [", ".join(SkillData.ROW_LEVEL.slice(0, 3).map(func(l: int) -> String: return str(l))) + " und %d" % SkillData.ROW_LEVEL[3], Game.RELEARN_COST, SkillData.KEY_NEED])
+	var all := SkillData.BRANCHES * SkillData.way(0).size()
+	p("**So liest man die Skilltrees:** Jede Zeile ist ein Weg, gelernt wird von links nach rechts. *Kursiv* stehen die zwei kleinen Knoten, **fett** der große danach. Jeder Knoten kostet einen Punkt, jede Stufe gibt einen. Auf der höchsten Stufe %d sind das %d Punkte für %d Knoten: Alles lernen geht nie. Die **goldene Fähigkeit** am Ende braucht zusätzlich einen Energiekern. Zurücksetzen kostet %d Schrott." % [Build.MAX_LEVEL, Build.MAX_LEVEL - 1, all, Game.RESET_COST])
 	for f: StringName in [&"factory10", &"solaris"]:
 		p()
 		p("### %s (%s)" % [FACTION[f], ElementData.MATERIAL[f].name])
@@ -160,12 +161,19 @@ func _arc(id: String) -> void:
 	p("- **Waffe %s:** Schaden %d · Angriffstempo %d · Reichweite %s Felder" % [w.name, w.damage, w.attack_speed, ("%.1f" % (w.range / 1000.0)).replace(".", ",")])
 	p("- **Fähigkeit %s:** %s" % [w.ability.name, w.ability.text])
 	p()
-	p("| Wesenszug | Stufe %d | Stufe %d | Stufe %d | Schlüsselknoten, Stufe %d |" % SkillData.ROW_LEVEL)
+	p("| Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |")
 	p("|---|---|---|---|---|")
 	var tree := SkillData.tree(id)
 	for b in tree.size():
 		var cells: PackedStringArray = []
-		for n in SkillData.NODES:
+		for n in SkillData.STAGES:
 			var nid := SkillData.node_id(b, n)
-			cells.append("**%s**<br>%s" % [SkillData.node(id, nid)[0], SkillText.node(id, nid)])
+			var small: Array = range(1, SkillData.PAIR + 1).map(func(k: int) -> String: return _short(SkillData.node(id, SkillData.small_id(b, n, k))))
+			cells.append("*%s*<br>**%s**<br>%s" % [" · ".join(small), SkillData.node(id, nid)[0], SkillText.node(id, nid)])
 		p("| **%s**<br>*%s* | %s |" % [tree[b].name, tree[b].text, " | ".join(cells)])
+
+
+## Kleiner Knoten in Kurzform: „+4 % Integrität“
+static func _short(n: Array) -> String:
+	var op: Array = n[1][0]
+	return "%s %s" % ["+%d %%" % ((int(op[2]) - 1000) / 10) if op[0] == "mul" else "+%d" % op[2], n[0]]

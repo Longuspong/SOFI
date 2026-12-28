@@ -3,22 +3,29 @@ extends RefCounted
 ## Der Spielstand: deine ARCs, dein Team, dein Plan, Vorräte, Fortschritt in Welt und Story.
 ## Alles liegt in einem Dictionary (s) und wird als JSON unter user:// gespeichert. Alle Zahlen PH.
 
-const VERSION := 1
+const VERSION := 2
 const SLOTS := 3
 const TEAM := 3
 const SQUAD := 5
-const CAPSULES_MAX := 5
+## Trupp: So viele ARCs laufen mit dir. Alle anderen warten im Lager und lernen dort nichts (Lager: Nutzer, 28.12.2026).
+const CREW := 8
 
-## Erfahrung von Stufe n auf n + 1
-const XP_NEXT: Array[int] = [0, 40, 70, 110, 150, 200, 250, 300]
+## Erfahrung von Stufe n auf n + 1: XP_BASE + n × XP_GROW
+const XP_BASE := 44
+const XP_GROW := 10
+## Wer im Trupp nur zusieht, lernt so viel mit. Mit Ladespule mehr.
 const BENCH_PM := 500
-const XP_STEP_PM := 280
+const BENCH_COIL_PM := 750
+const XP_STEP_PM := 120
+
+const CAPSULES := 5
+const CAPSULES_SAIL := 8
 
 ## Werkstatt-Preise in Schrott
 const CHARGER_COST := 40
 const CAPSULE_COST := 5
-## Umlernen: einen Knoten durch einen anderen derselben Reihe ersetzen. Die erste Wahl ist frei.
-const RELEARN_COST := 15
+## Einen ganzen Skilltree zurücksetzen
+const RESET_COST := 15
 
 static var s: Dictionary = {}
 static var slot := 0
@@ -34,7 +41,7 @@ static func path(n: int) -> String:
 
 static func fresh() -> Dictionary:
 	return {
-		version = VERSION, name = "", next_uid = 1, arcs = [], team = [], squad = [],
+		version = VERSION, name = "", next_uid = 1, arcs = [], team = [], squad = [], crew = [], ship = 0, parts = 0,
 		formation = "wall", tactic = "instinct", formations = ["wall", "wedge"], tactics = ["instinct"], places = {},
 		scrap = 0, cores = 0, capsules = 0, chargers = {},
 		zone = "freighter", x = 0.0, z = 0.0, home = "freighter", step = "wake", flags = {}, zones = {}, beacons = [],
@@ -75,6 +82,9 @@ static func _open_everything() -> void:
 	s.arcs.clear()
 	s.team.clear()
 	s.squad.clear()
+	s.crew.clear()
+	s.parts = ShipData.PARTS.size()
+	s.ship = s.parts
 	var quirks := QuirkData.ids()
 	for id: String in ArcData.ids():
 		add_arc(id, Build.MAX_LEVEL, quirks[s.arcs.size() % quirks.size()], "Testlabor")
@@ -84,7 +94,7 @@ static func _open_everything() -> void:
 		add_charger(String(el), 5)
 	s.scrap = 999
 	s.cores = 14
-	s.capsules = CAPSULES_MAX
+	s.capsules = capsules_max()
 	s.step = "free"
 	s.zone = "outpost"
 	s.home = "outpost"
@@ -136,10 +146,52 @@ static func repair(d: Dictionary) -> Dictionary:
 			out[k] = base[k]
 	out.x = float(out.x)
 	out.z = float(out.z)
-	# Alte Stände konnten mehrere Knoten je Reihe haben: Der stärkste Wesenszug bleibt, bezahlte Kerne auch
+	# Auch wenn das Spiel mitten in der Übergabe zuging: Ein gewonnenes Schiffsteil geht nicht verloren
+	out.parts = maxi(out.parts, ShipData.earned(out.rivals, out.step == "free"))
+	if int(d.get("version", 1)) < 2:
+		_from_v1(out)
+	out.version = VERSION
 	for a: Dictionary in out.arcs:
-		a.nodes = SkillData.legal(a.nodes, a.level)
+		a.nodes = SkillData.legal(a.nodes, a.level - 1)
 	return out
+
+
+## Stände bis 0.3.1: acht Stufen, vier Knoten, alle ARCs in einer Übersicht, Schiff ohne Ausbauten
+const V1_LEVEL: Array[int] = [1, 1, 4, 7, 10, 12, 15, 18, 20]
+
+
+static func _from_v1(d: Dictionary) -> void:
+	d.ship = d.parts
+	if d.parts >= 2:
+		d.flags["kiel_ready"] = true
+	for a: Dictionary in d.arcs:
+		a.level = mini(V1_LEVEL[clampi(a.level, 1, 8)], ShipData.cap(d.ship))
+		a.xp = clampi(a.xp, 0, xp_need(a.level) - 1)
+		var old: Array = a.nodes
+		a.nodes = []
+		# Der stärkste Wesenszug zuerst. Übrige Punkte bleiben frei, und einmal zurücksetzen ist geschenkt.
+		var order := range(SkillData.BRANCHES)
+		order.sort_custom(func(x: int, y: int) -> bool:
+			var cx := SkillData.count_in(old, x)
+			var cy := SkillData.count_in(old, y)
+			return cx > cy if cx != cy else x < y)
+		for b: int in order:
+			for g in SkillData.STAGES:
+				var id := SkillData.node_id(b, g)
+				var way: Array = SkillData.missing(a.nodes, id) + [id]
+				if old.has(id) and a.nodes.size() + way.size() <= a.level - 1 and way.all(func(n: String) -> bool: return not SkillData.is_key(n) or a.keys.has(n)):
+					a.nodes.append_array(way)
+		if not old.is_empty():
+			a.free_reset = true
+	# Wer im Team steht, ist im Trupp. Den Rest füllen die Stärksten auf.
+	d.crew = []
+	for uid: int in d.team + d.squad:
+		if not d.crew.has(uid):
+			d.crew.append(uid)
+	var rest: Array = d.arcs.filter(func(a: Dictionary) -> bool: return not d.crew.has(a.uid))
+	rest.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.level > y.level if x.level != y.level else x.uid < y.uid)
+	for a: Dictionary in rest.slice(0, maxi(0, CREW - d.crew.size())):
+		d.crew.append(a.uid)
 
 
 static func _ints(v: Variant) -> Variant:
@@ -219,19 +271,90 @@ static func add_arc(id: String, level: int, quirk: String, from := "") -> Dictio
 	s.next_uid += 1
 	s.arcs.append(a)
 	s.dex[id] = s.dex.get(id, 0) + 1
-	_fill(s.team, TEAM, a)
-	_fill(s.squad, SQUAD, a)
+	to_crew(a.uid)
 	return a
 
 
-## Neue ARCs rücken von selbst nach, solange im Team Platz ist (je Typ nur einmal).
-static func _fill(list: Array, size: int, a: Dictionary) -> void:
-	if list.size() >= size:
+# ---------------------------------------------------------------- Trupp und Lager
+
+## Wer mitläuft: zuerst das Team, dann das große Team, dann der Rest
+static func crew() -> Array:
+	var out: Array = []
+	for list: Array in [s.team, s.squad, s.crew]:
+		for uid: int in list:
+			var a := arc(uid)
+			if not a.is_empty() and not out.has(a):
+				out.append(a)
+	return out
+
+
+## Wer im Lager wartet, die Stärksten zuerst
+static func box() -> Array:
+	var out: Array = s.arcs.filter(func(a: Dictionary) -> bool: return not s.crew.has(a.uid))
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.level > y.level if x.level != y.level else x.uid < y.uid)
+	return out
+
+
+static func in_crew(uid: int) -> bool:
+	return s.crew.has(uid)
+
+
+static func crew_full() -> bool:
+	return s.crew.size() >= CREW
+
+
+## Aus dem Lager in den Trupp. false = der Trupp ist voll
+static func to_crew(uid: int) -> bool:
+	if in_crew(uid):
+		return true
+	if crew_full():
+		return false
+	s.crew.append(uid)
+	_refill()
+	return true
+
+
+## Aus dem Trupp ins Lager. Der letzte bleibt.
+static func to_box(uid: int) -> bool:
+	if not in_crew(uid) or s.crew.size() <= 1:
+		return false
+	s.crew.erase(uid)
+	s.team.erase(uid)
+	s.squad.erase(uid)
+	_refill()
+	return true
+
+
+## Tauscht einen aus dem Lager gegen einen aus dem Trupp. Der Neue übernimmt dessen Plätze im Team, wenn dort kein anderer seiner Art steht.
+static func swap_crew(from_box: int, from_crew: int) -> void:
+	if in_crew(from_box) or not in_crew(from_crew):
 		return
-	for uid: int in list:
-		if arc(uid).arc == a.arc:
-			return
-	list.append(a.uid)
+	s.crew[s.crew.find(from_crew)] = from_box
+	for list: Array in [s.team, s.squad]:
+		var i := list.find(from_crew)
+		if i < 0:
+			continue
+		list.remove_at(i)
+		if not _has_kind(list, from_box):
+			list.insert(i, from_box)
+	_refill()
+
+
+## Freie Plätze im Team füllt der Trupp auf
+static func _refill() -> void:
+	for uid: int in s.crew:
+		_fill(s.team, TEAM, arc(uid))
+		_fill(s.squad, SQUAD, arc(uid))
+
+
+static func _has_kind(list: Array, uid: int) -> bool:
+	return list.any(func(u: int) -> bool: return arc(u).arc == arc(uid).arc)
+
+
+## Rückt nach, solange im Team Platz ist (je Typ nur einmal).
+static func _fill(list: Array, size: int, a: Dictionary) -> void:
+	if list.size() < size and not _has_kind(list, a.uid):
+		list.append(a.uid)
 
 
 static func team_arcs(size := TEAM) -> Array:
@@ -271,8 +394,10 @@ static func set_places(size: int, f: StringName, slots: Array) -> void:
 	s.places["%d%s" % [size, f]] = slots.map(func(a: Dictionary) -> int: return a.get("uid", 0))
 
 
-## Setzt den ARC auf Platz i. Steht er oder ein anderer seines Typs schon im Team, tauschen die Plätze.
+## Setzt einen ARC aus dem Trupp auf Platz i. Steht er oder ein anderer seines Typs schon im Team, tauschen die Plätze.
 static func put(size: int, i: int, uid: int) -> void:
+	if not in_crew(uid):
+		return
 	var list: Array = s.team if size <= TEAM else s.squad
 	var at := -1
 	for k in list.size():
@@ -304,98 +429,133 @@ static func compile(a: Dictionary) -> Dictionary:
 
 
 static func scrap_for(a: Dictionary) -> int:
-	return 8 + 4 * int(a.level)
+	return 8 + 2 * int(a.level)
 
 
+## Freilassen geht nur aus dem Lager. So trifft es nie aus Versehen jemanden aus dem Team.
 static func can_release(a: Dictionary) -> bool:
-	return s.arcs.size() > TEAM and not s.team.has(a.uid)
+	return not in_crew(a.uid)
 
 
-## Freilassen: Der ARC lässt Schrott da, sein Charger kommt zurück ins Lager.
+## Freilassen: Der ARC lässt Schrott da, sein Charger bleibt.
 static func release(uid: int) -> int:
 	var a := arc(uid)
 	if a.is_empty() or not can_release(a):
 		return 0
 	set_charger(a, "")
-	s.squad.erase(uid)
 	s.arcs.erase(a)
 	var n := scrap_for(a)
 	s.scrap += n
 	return n
 
 
-# ---------------------------------------------------------------- Stufen und Wesenszüge
+# ---------------------------------------------------------------- Schiff
+
+## So weit können deine ARCs im Moment aufsteigen
+static func cap() -> int:
+	return ShipData.cap(s.ship)
+
+
+static func has_part(id: String) -> bool:
+	return s.ship > ShipData.index_of(id)
+
+
+static func capsules_max() -> int:
+	return CAPSULES_SAIL if has_part("sail") else CAPSULES
+
+
+## Ein Rivale hat ein Teil hergegeben. n = so viele hast du danach
+static func give_part(id: String) -> void:
+	s.parts = maxi(s.parts, ShipData.index_of(id) + 1)
+
+
+## Das nächste Teil, das bereitliegt ({} = keins)
+static func next_part() -> Dictionary:
+	return ShipData.PARTS[s.ship] if s.ship < s.parts else {}
+
+
+## Baut das nächste Teil ein. Wer an der alten Grenze Erfahrung gesammelt hat, steigt sofort auf: Ergebnis sind diese ARCs.
+static func install_part() -> Array:
+	if next_part().is_empty():
+		return []
+	s.ship += 1
+	if has_part("valve"):
+		set_flag("kiel_ready")
+	return arcs().filter(func(a: Dictionary) -> bool: return give_xp(a, 0) > 0)
+
+
+# ---------------------------------------------------------------- Stufen und Skilltree
 
 static func xp_need(level: int) -> int:
-	return XP_NEXT[level] if level < Build.MAX_LEVEL else 0
+	return XP_BASE + XP_GROW * level if level < Build.MAX_LEVEL else 0
 
 
-## Gibt Erfahrung; Ergebnis: gewonnene Stufen
+## Gibt Erfahrung; Ergebnis: gewonnene Stufen. An der Grenze des Schiffs merkt er sich noch genau eine Stufe.
 static func give_xp(a: Dictionary, amount: int) -> int:
 	var q := QuirkData.info(a.quirk)
 	a.xp += amount * int(q.get("xp_pm", 1000)) / 1000
 	var up := 0
-	while a.level < Build.MAX_LEVEL and a.xp >= xp_need(a.level):
+	while a.level < cap() and a.xp >= xp_need(a.level):
 		a.xp -= xp_need(a.level)
 		a.level += 1
 		up += 1
-	if a.level >= Build.MAX_LEVEL:
-		a.xp = 0
+	a.xp = mini(a.xp, xp_need(a.level))
 	return up
 
 
-## Offene Entscheidungen: Reihen, in denen noch nichts gelernt ist, obwohl es ginge
+## Steht er an der Grenze des Schiffs?
+static func at_cap(a: Dictionary) -> bool:
+	return a.level >= cap() and a.level < Build.MAX_LEVEL
+
+
+## Freie Punkte: einer je Stufe, jeder Knoten kostet einen
 static func points(a: Dictionary) -> int:
-	return range(SkillData.rows_open(a.level)).filter(func(row: int) -> bool:
-		return SkillData.in_row(a.nodes, row) == "" and range(SkillData.BRANCHES).any(func(b: int) -> bool:
-			return node_block(a, SkillData.node_id(b, row)) == "")).size()
+	return maxi(0, a.level - 1 - a.nodes.size())
 
 
-## "" = geht (auch als Tausch gegen den Knoten, der dort schon sitzt), sonst der Grund
+## Alles, was bis zu diesem Knoten noch zu lernen ist, er selbst zuletzt
+static func way_to(a: Dictionary, id: String) -> Array:
+	return [] if a.nodes.has(id) else SkillData.missing(a.nodes, id) + [id]
+
+
+## "" = geht, auch mit allen Knoten davor. Sonst der Grund
 static func node_block(a: Dictionary, id: String) -> String:
 	if a.nodes.has(id):
 		return "gelernt"
-	var row := SkillData.step_of(id)
-	if a.level < SkillData.ROW_LEVEL[row]:
-		return "Ab Stufe %d" % SkillData.ROW_LEVEL[row]
-	if SkillData.is_key(id):
-		var b := SkillData.branch_of(id)
-		if SkillData.count_in(a.nodes, b) < SkillData.KEY_NEED:
-			return "Erst zwei Knoten %s" % SkillData.tree(a.arc)[b].name
-		if not a.keys.has(id) and s.cores <= 0:
-			return "Braucht einen Energiekern"
-	if node_cost(a, id) > s.scrap:
-		return "Umlernen kostet %d Schrott" % node_cost(a, id)
-	return ""
+	if SkillData.is_key(id) and not a.keys.has(id) and s.cores <= 0:
+		return "Braucht einen Energiekern"
+	var n := way_to(a, id).size() - points(a)
+	return "" if n <= 0 else ("Noch 1 Punkt nötig" if n == 1 else "Noch %d Punkte nötig" % n)
 
 
-## Schrott fürs Umlernen; die erste Wahl in einer Reihe kostet nichts
-static func node_cost(a: Dictionary, id: String) -> int:
-	return RELEARN_COST if SkillData.in_row(a.nodes, SkillData.step_of(id)) != "" else 0
+## Ist er der nächste auf seinem Weg?
+static func node_next(a: Dictionary, id: String) -> bool:
+	return way_to(a, id).size() == 1
 
 
-## Lernt den Knoten. Sitzt in der Reihe schon einer, wird er ersetzt.
+## Lernt den Knoten und alles, was davor noch fehlt
 static func take_node(a: Dictionary, id: String) -> bool:
 	if node_block(a, id) != "":
 		return false
-	s.scrap -= node_cost(a, id)
 	if SkillData.is_key(id) and not a.keys.has(id):
 		s.cores -= 1
 		a.keys.append(id)
-	a.nodes = _with(a, id)
+	a.nodes.append_array(way_to(a, id))
 	return true
 
 
-static func _with(a: Dictionary, id: String) -> Array:
-	var next: Array = a.nodes.filter(func(n: String) -> bool: return SkillData.step_of(n) != SkillData.step_of(id))
-	next.append(id)
-	return SkillData.legal(next, a.level)
+static func reset_cost(a: Dictionary) -> int:
+	return 0 if a.get("free_reset", false) else RESET_COST
 
 
-## Schlüsselknoten, den der ARC verliert, wenn er id lernt ("" = keiner). Der Energiekern bleibt eingebaut.
-static func key_lost(a: Dictionary, id: String) -> String:
-	var key := SkillData.in_row(a.nodes, SkillData.NODES - 1)
-	return key if key != "" and not SkillData.is_key(id) and not _with(a, id).has(key) else ""
+## Alle Punkte zurück. Eingebaute Energiekerne bleiben: Dieselbe goldene Fähigkeit kostet keinen zweiten.
+static func reset_nodes(a: Dictionary) -> bool:
+	if a.nodes.is_empty() or s.scrap < reset_cost(a):
+		return false
+	s.scrap -= reset_cost(a)
+	a.erase("free_reset")
+	a.nodes = []
+	return true
 
 
 static func set_charger(a: Dictionary, el: String) -> bool:
@@ -415,18 +575,13 @@ static func add_charger(el: String, n := 1) -> void:
 	s.chargers[el] = s.chargers.get(el, 0) + n
 
 
-## Charakter in einem Wort, abgeleitet aus dem stärksten Wesenszug: „Feuer-Kingx · Raserei“
+## Charakter in einem Wort: der Wesenszug, in dem er am weitesten ist. Zählt ab dem ersten großen Knoten.
 static func character(a: Dictionary) -> String:
-	var count := [0, 0, 0]
-	for n: String in a.nodes:
-		count[SkillData.branch_of(n)] += 1
 	var best := 0
-	for i in 3:
-		if count[i] > count[best]:
-			best = i
-	if count[best] < 2:
-		return ""
-	return SkillData.tree(a.arc)[best].name
+	for b in SkillData.BRANCHES:
+		if SkillData.count_in(a.nodes, b) > SkillData.count_in(a.nodes, best):
+			best = b
+	return SkillData.tree(a.arc)[best].name if a.nodes.has(SkillData.node_id(best, 0)) else ""
 
 
 # ---------------------------------------------------------------- Kampf abrechnen
@@ -435,14 +590,14 @@ static func character(a: Dictionary) -> String:
 static func fight_xp(foes: Array, big := false) -> int:
 	var n := 0.0
 	for f: Dictionary in foes:
-		n += (9.0 + 4.0 * f.get("level", 1)) * (0.35 if f.has("drone") else 1.0)
+		n += (10.0 + 2.0 * f.get("level", 1)) * (0.35 if f.has("drone") else 1.0)
 	return roundi(n * (1.25 if big else 1.0))
 
 
 static func fight_scrap(foes: Array) -> int:
 	var n := 0
 	for f: Dictionary in foes:
-		n += 2 if f.has("drone") else 5 + int(f.get("level", 1))
+		n += 2 if f.has("drone") else 5 + int(f.get("level", 1)) / 2
 	return n
 
 
@@ -460,11 +615,12 @@ static func xp_factor_pm(level: int, foe_lv: int) -> int:
 	return clampi(1000 + (foe_lv - level) * XP_STEP_PM, 150, 1800)
 
 
-## Verteilt die Erfahrung. Ergebnis je ARC: {uid, before, level, xp, up}
+## Verteilt die Erfahrung im Trupp, das Lager geht leer aus. Ergebnis je ARC: {uid, before, level, xp, up}
 static func share_xp(fighters: Array, amount: int, foe_lv := 0) -> Array:
 	var out: Array = []
-	for a: Dictionary in s.arcs:
-		var part := amount if fighters.has(a.uid) else amount * BENCH_PM / 1000
+	var bench := BENCH_COIL_PM if has_part("coil") else BENCH_PM
+	for a: Dictionary in crew():
+		var part := amount if fighters.has(a.uid) else amount * bench / 1000
 		if foe_lv > 0:
 			part = part * xp_factor_pm(a.level, foe_lv) / 1000
 		var row := {uid = a.uid, before = a.level, xp_before = a.xp, gain = part}

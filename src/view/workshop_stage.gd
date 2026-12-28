@@ -1,6 +1,6 @@
 class_name WorkshopStage
 extends Node3D
-## Bühne der Werkstatt: ein ARC auf dem Drehteller oder das ganze Team nebeneinander.
+## Bühne der Werkstatt: ein ARC auf dem Drehteller, das ganze Team nebeneinander oder das Schiff.
 ## Hier sieht man die Figuren so groß wie nirgends sonst, darum immer in der Detailstufe.
 
 var cam: Camera3D
@@ -15,6 +15,9 @@ var drag := 0.0
 ## Alles, was zur Werkstatt selbst gehört
 var _set := Node3D.new()
 var _show := false
+## Das Schiff auf der Schiffsseite, −1 = nicht zu sehen
+var _ship: MeshInstance3D
+var _ship_v := -1
 var _mat: ShaderMaterial
 var _podium: MeshInstance3D
 var _wide: MeshInstance3D
@@ -79,6 +82,13 @@ static func create() -> WorkshopStage:
 	hill.position = Vector3(1.5, -16.4, -24)
 	hill.scale = Vector3(1.6, 1.0, 1.0)
 	s._set.add_child(hill)
+	s._ship = MeshInstance3D.new()
+	s._ship.material_override = s._mat
+	s._ship.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s._ship.scale = Vector3.ONE * 0.36
+	s._ship.position = Vector3(0, 0.27, -0.15)
+	s._ship.visible = false
+	s._set.add_child(s._ship)
 	s._ring = s.fx.mark_node(0, 1.05, Color("7fe6ff"), 0.085, 0.10)
 	return s
 
@@ -97,6 +107,10 @@ func _thing(name: StringName, at: Vector3, rot := 0.0, s := 1.0) -> MeshInstance
 
 ## Welche ARCs stehen auf der Bühne? list: Einträge der Sammlung (null = leer)
 func show_arcs(list: Array, solo: bool) -> void:
+	if _ship_v >= 0:
+		_ship_v = -1
+		_ship.visible = false
+		_uids = [-1]
 	var uids: Array = list.map(func(a: Dictionary) -> int: return a.get("uid", -1))
 	if uids == _uids and solo == _solo and not rigs.is_empty():
 		return
@@ -141,6 +155,25 @@ func show_arcs(list: Array, solo: bool) -> void:
 			_drop = 1.0
 	if solo and not list.is_empty() and not list[0].is_empty():
 		set_element(StringName(list[0].charger), false)
+	_frame()
+
+
+## Der Kiel mit so vielen Ausbauten, wie eingebaut sind
+func show_ship(v: int) -> void:
+	if v == _ship_v:
+		return
+	_ship_v = v
+	_ship.mesh = Props.mesh(&"kiel", v, true)
+	_ship.visible = true
+	for r in rigs:
+		r.queue_free()
+	rigs.clear()
+	_base_yaw.clear()
+	_uids = []
+	_podium.visible = false
+	_ring.visible = false
+	_wide.visible = true
+	_el = &""
 	_frame()
 
 
@@ -212,11 +245,12 @@ func frame(size: Vector2, top: float, bottom: float) -> void:
 func _frame() -> void:
 	var aspect := _size.x / maxf(1.0, _size.y)
 	var t := tan(deg_to_rad(cam.fov * 0.5))
-	var need_h := (2.9 if _show else (2.15 if _solo else 2.2)) / _span
-	var need_w := (4.8 if _show else (2.9 if _solo else 4.9)) / aspect
+	var ship := _ship_v >= 0
+	var need_h := (2.9 if _show else (2.7 if ship else (2.15 if _solo else 2.2))) / _span
+	var need_w := (4.8 if _show else (4.0 if ship else (2.9 if _solo else 4.9))) / aspect
 	var d := maxf(need_h, need_w) * 0.5 / t
-	var pitch := deg_to_rad(22.0 if _show else 11.0)
-	var target := Vector3(0, 0.55, 0) if _show else Vector3(0, 0.86, 0)
+	var pitch := deg_to_rad(22.0 if _show else (17.0 if ship else 11.0))
+	var target := Vector3(0, 0.55, 0) if _show else Vector3(0, 0.9 if ship else 0.86, 0)
 	var h := 2.0 * d * t
 	cam.position = target + Vector3(0, sin(pitch), cos(pitch)) * d
 	cam.look_at_from_position(cam.position, target)
@@ -231,7 +265,9 @@ func _process(dt: float) -> void:
 		drag = 0.0
 		_hold = 2.5
 	_hold -= dt
-	if _hold <= 0.0 and _solo:
+	if _hold <= 0.0 and _ship_v >= 0:
+		spin += dt * 0.35
+	elif _hold <= 0.0 and _solo:
 		spin = lerp_angle(spin, 0.42 * sin(_t * 0.5), minf(1.0, dt * 1.2))
 	_drop = maxf(0.0, _drop - dt * 4.0)
 	for i in rigs.size():
@@ -241,6 +277,7 @@ func _process(dt: float) -> void:
 			r.position.y = 0.266 + _drop * _drop * 0.5
 		r.advance(dt)
 	_podium.rotation.y = spin * 0.6
+	_ship.rotation.y = spin + 0.7
 	_arm.rotation.y = 0.25 * sin(_t * 0.6)
 	_ring.position = Vector3(0, 0.285, 0)
 	_ring.rotation.y = _t * 0.4

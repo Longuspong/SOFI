@@ -1,15 +1,20 @@
 class_name SkillNode
 extends BaseButton
-## Ein Knoten im Skilltree: Zeichen für die Wirkung, Name, Zustand (gesperrt, bereit, gelernt, ausgeschlagen).
+## Ein Knoten im Skilltree. Groß: Platte mit Zeichen und Namen. Klein: runder Werte-Knoten.
+## Zustände: gelernt (blau, golden bei der goldenen Fähigkeit) · erreichbar (weiß) · der nächste (pulsiert) · noch zu weit (grau).
 
 var id := ""
 var title := ""
 var glyph := &"star"
 var key := false
+var small := false
 var learned := false
+## Reichen die Punkte bis hierher?
 var ready_ := false
-## In dieser Reihe ist ein anderer gelernt
-var shut := false
+## Ist er der nächste auf seinem Weg?
+var next := false
+## Liegt er auf dem Weg zum ausgewählten Knoten?
+var ahead := false
 var on := false
 var _t := 0.0
 
@@ -25,7 +30,7 @@ const PERK_GLYPH := {
 	"ally_cast_pulse_pm": &"team", "shield_steal_pm": &"shield",
 }
 const PATH_GLYPH := {
-	"stats.integrity": &"heart", "stats.armor": &"armor", "stats.speed": &"speed", "weapon.damage": &"sword", "weapon.attack_speed": &"clock",
+	"stats.integrity": &"heart", "stats.armor": &"armor", "stats.speed": &"speed", "stats.power": &"up", "weapon.damage": &"sword", "weapon.attack_speed": &"clock",
 	"weapon.range": &"dps", "weapon.penetration": &"vuln", "weapon.shieldbreaker": &"vuln", "weapon.shape.width": &"target", "weapon.shape.radius": &"target",
 }
 
@@ -47,22 +52,42 @@ static func create(arc_id: String, p_id: String) -> SkillNode:
 	b.title = n[0]
 	b.glyph = glyph_of(n[1])
 	b.key = SkillData.is_key(p_id)
+	b.small = SkillData.is_small(p_id)
 	b.focus_mode = Control.FOCUS_NONE
 	return b
 
 
 func _process(dt: float) -> void:
-	if ready_ and is_visible_in_tree():
+	if next and ready_ and is_visible_in_tree():
 		_t += dt
 		queue_redraw()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAW:
-		_paint()
+		if small:
+			_paint_small()
+		else:
+			_paint_big()
 
 
-func _paint() -> void:
+## Klein: Kreis mit dem Zeichen des Werts, den er hebt
+func _paint_small() -> void:
+	var c := size * 0.5
+	var r := 17.0
+	if on or ahead:
+		draw_circle(c, r + (5.5 if on else 4.0), UI.PLAYER if on else Color(UI.PERFECT, 0.9), true, -1, true)
+		draw_circle(c, r + 2.5, UI.SURFACE, true, -1, true)
+	elif next and ready_:
+		draw_circle(c, r + 3.5 + 1.5 * sin(_t * 4.0), Color(UI.PERFECT, 0.85), true, -1, true)
+	var bg := UI.PLAYER if learned else (UI.SURFACE if ready_ else UI.SUNK)
+	var ink := Color.WHITE if learned else (UI.INK if ready_ else Color(UI.MUTED, 0.75))
+	draw_circle(c, r, UI.INK if (learned or ready_) else UI.LINE_STRONG, true, -1, true)
+	draw_circle(c, r - 2.0, bg, true, -1, true)
+	Glyph.paint(self, glyph, c, 20.0, ink, bg.lerp(ink, 0.35))
+
+
+func _paint_big() -> void:
 	var r := Rect2(Vector2(2, 2), size - Vector2(4, 6))
 	var cut := 14.0 if key else 8.0
 	var bg := UI.SURFACE
@@ -73,14 +98,15 @@ func _paint() -> void:
 		ink = UI.INK if key else Color.WHITE
 	elif not ready_:
 		bg = UI.SUNK
-		ink = Color(UI.MUTED, 0.85)
+		ink = Color(UI.MUTED, 0.9)
 		edge = UI.LINE_STRONG
 	if key and not learned:
-		edge = Color(UI.GOLD, 0.6) if shut else UI.GOLD
-	if shut:
-		bg = Color(UI.SURFACE, 0.45)
-		ink = Color(UI.MUTED, 0.75)
-		edge = Color(UI.LINE_STRONG, 0.7)
+		edge = UI.GOLD
+		bg = bg.lerp(UI.GOLD_SOFT, 0.75)
+	if on or ahead:
+		draw_colored_polygon(ArcTile._cut(r.grow(3.5 if on else 3.0), cut + 2.0), UI.PLAYER if on and not learned else (UI.ENEMY if on else UI.PERFECT))
+	elif next and ready_:
+		draw_colored_polygon(ArcTile._cut(r.grow(3.0 + sin(_t * 4.0)), cut + 2.0), Color(UI.PERFECT, 0.85))
 	if ready_ or learned:
 		draw_colored_polygon(ArcTile._cut(Rect2(r.position + Vector2(0, 3), r.size), cut), UI.INK)
 	var shape := ArcTile._cut(r, cut)
@@ -89,28 +115,22 @@ func _paint() -> void:
 	ring.append(shape[0])
 	ring.append(shape[1])
 	draw_polyline(ring, edge, 2.0, true)
-	if on:
-		var big := ArcTile._cut(r.grow(2.0), cut + 1.0)
-		big.append(big[0])
-		big.append(big[1])
-		draw_polyline(big, UI.ENEMY if learned else UI.PLAYER, 3.5, true)
-	var c := Vector2(r.position.x + 24, r.position.y + r.size.y * 0.5)
-	if ready_:
-		draw_circle(c, 17.5 + 1.5 * sin(_t * 4.0), Color(UI.PERFECT, 0.75), true, -1, true)
-	draw_circle(c, 16.0, UI.INK if (ready_ or learned) else UI.LINE_STRONG, true, -1, true)
-	Glyph.paint(self, glyph, c, 20.0, Color.WHITE, UI.INK if (ready_ or learned) else UI.LINE_STRONG)
+	var c := Vector2(r.position.x + 22, r.position.y + r.size.y * 0.5)
+	var dot := UI.INK if (ready_ or learned) else UI.LINE_STRONG
+	draw_circle(c, 15.0, dot, true, -1, true)
+	Glyph.paint(self, glyph, c, 19.0, Color.WHITE, dot)
 	# Name, höchstens zwei Zeilen
 	var f := UI.font("bold")
-	var w := r.size.x - 51.0
+	var w := r.size.x - 46.0
 	var fs := 14
 	var lines := _wrap(title, f, fs, w)
-	while fs > 10 and _widest(lines, f, fs) > w:
+	while fs > 10 and (_widest(lines, f, fs) > w or lines.size() > 2):
 		fs -= 1
 		lines = _wrap(title, f, fs, w)
-	var y := r.position.y + r.size.y * 0.5 + 5.0 - (lines.size() - 1) * 8.0
+	var y := r.position.y + r.size.y * 0.5 + 5.0 - (lines.size() - 1) * 7.5
 	for l in lines:
-		draw_string(f, Vector2(r.position.x + 45, y), l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
-		y += 16.0
+		draw_string(f, Vector2(r.position.x + 41, y), l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+		y += 15.0
 
 
 static func _widest(lines: PackedStringArray, f: Font, fs: int) -> float:

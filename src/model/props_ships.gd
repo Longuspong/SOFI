@@ -1,12 +1,18 @@
 class_name PropsShips
 extends RefCounted
 ## Schiffe, gelandet als Wahrzeichen. Bug zeigt nach +z. Ein Feld = eine Einheit.
-## Kiel: kantige Werkstatt des Monarc, wird im Lauf von Akt 1 mit Solaris-Teilen geflickt.
+## Kiel: kantige Werkstatt des Monarc, wird im Lauf von Akt 1 mit Solaris-Teilen geflickt und ausgebaut.
 ## Schrottkutter und Harpunier: Flickwerk aus Beute, bewusst unsymmetrisch.
 
 static var RUST := Pal.c("b5623c", Pal.M.METAL)
 static var RUST_DARK := Pal.c("8a4632", Pal.M.METAL)
 static var SAIL := Pal.c("a8443c", Pal.M.CLOTH)
+static var COPPER := Pal.c("d98a4a", Pal.M.METAL)
+static var SUN := Pal.c("ffc94a", Pal.M.GLASS)
+static var SUN_DARK := Pal.c("e8963a", Pal.M.GLASS)
+
+## Kiel, wie er vom Band kam (Tutorial im Frachter)
+const NEW := 9
 
 
 static func build(k: Kit, name: StringName, v: int) -> void:
@@ -23,7 +29,8 @@ static func _engine(k: Kit, p: Vector3, r: float, col: Color, lit := true) -> vo
 	k.pop()
 
 
-## v: 0 = Bruchlandung, 1 = geflickt, 2 = einsatzbereit (ab Werk)
+## v: 0 = Bruchlandung, danach so viele Ausbauten wie eingebaut (ShipData): 1 = geflickt, mit Ladespule · 2 = Triebwerke brennen
+## 3 = Sonnensegel · 4 = Solaris-Herz. NEW = ab Werk
 static func _kiel(k: Kit, v: int) -> void:
 	var hull := Pal.STEEL
 	var hull2 := Pal.STEEL_MID
@@ -60,7 +67,7 @@ static func _kiel(k: Kit, v: int) -> void:
 	# Panzerplatten und Senfstreifen
 	for s: float in [-1.0, 1.0]:
 		for i in 5:
-			var leafy := v == 1 and (i + int(s > 0.0)) % 3 == 1
+			var leafy := v >= 1 and v < NEW and (i + int(s > 0.0)) % 3 == 1
 			k.push(Vector3(s * 1.42, 0.02, -2.5 + i * 1.18), Vector3(0, 0, -s * 0.22))
 			k.box(Vector3(0.15, 0.62, 1.08), Props.LEAF_C if leafy else (hull if i == 4 else hull2), {"c": 0.035, "tw": 0.7})
 			k.pop()
@@ -79,7 +86,7 @@ static func _kiel(k: Kit, v: int) -> void:
 		k.box(Vector3(0.10, 0.95, 1.2), hull2, {"tw": 0.4, "td": 0.55, "oz": -0.25, "c": 0.025})
 		k.pop()
 		k.pop()
-		_engine(k, Vector3(s * 1.95, -0.12, -3.42), 0.32, hull2, not broken)
+		_engine(k, Vector3(s * 1.95, -0.12, -3.42), 0.32, hull2, v >= 2)
 	if broken:
 		# abgerissene Gondel liegt daneben
 		k.push(Vector3(-2.7, -0.55, -2.4), Vector3(0.2, 0.9, 1.2))
@@ -129,7 +136,7 @@ static func _kiel(k: Kit, v: int) -> void:
 	k.pop()
 	# Haupttriebwerke
 	for x: float in [-0.62, 0.62]:
-		_engine(k, Vector3(x, 0.05, -3.35), 0.46, Pal.STEEL_DARK, not broken)
+		_engine(k, Vector3(x, 0.05, -3.35), 0.46, Pal.STEEL_DARK, v >= 2)
 	# Zaunwerfer-Masten
 	for s: float in [-1.0, 1.0]:
 		k.push(Vector3(s * 0.72, 1.85, -2.5))
@@ -138,7 +145,13 @@ static func _kiel(k: Kit, v: int) -> void:
 		k.cyl(0.13, 0.13, 0.16, Pal.ORANGE, {"n": 8, "c": 0.02})
 		k.pop()
 		k.pop()
-	if v == 1:
+	if v >= 1 and v < NEW:
+		_coil(k)
+	if v >= 3 and v < NEW:
+		_sunsail(k)
+	if v >= 4 and v < NEW:
+		_heart(k)
+	if v >= 1 and v < NEW:
 		# Solaris-Flicken: Holzplanken, Ranken, Blüte
 		for i in 3:
 			k.push(Vector3(-0.72 + i * 0.2, 0.52, -0.1 + i * 0.5), Vector3(0, 0.5 + i * 0.1, 0))
@@ -158,6 +171,57 @@ static func _kiel(k: Kit, v: int) -> void:
 			k.pop()
 		k.ball(Vector3.ONE * 0.10, Pal.GOLD, {"n": 7, "m": 5})
 		k.pop()
+	k.pop()
+
+
+## Ladespule: drei Kupferringe um einen leuchtenden Stab, quer auf dem Heck
+static func _coil(k: Kit) -> void:
+	k.push(Vector3(0, 0.86, -3.0), Vector3(0, 0, PI / 2))
+	k.cyl(0.13, 0.13, 1.7, Pal.glow("7fdcff", Pal.G.CHARGE), {"n": 8, "c": 0.02})
+	for i in 5:
+		k.push(Vector3(0, -0.62 + i * 0.31, 0))
+		k.torus(0.27 if i % 2 == 0 else 0.33, 0.075, COPPER, {"n": 12, "m": 6})
+		k.pop()
+	for s: float in [-1.0, 1.0]:
+		k.push(Vector3(0, s * 0.88, 0))
+		k.cyl(0.24, 0.20, 0.16, Pal.GRAPHITE, {"n": 8, "c": 0.02})
+		k.pop()
+	k.pop()
+
+
+## Sonnensegel: Fächer aus goldenen Feldern über dem Hangar, von den Schatten geflickt
+static func _sunsail(k: Kit) -> void:
+	k.push(Vector3(0, 1.55, -1.9), Vector3(-0.32, 0, 0))
+	k.cyl(0.10, 0.06, 2.5, Pal.WOOD, {"n": 7, "c": 0.02})
+	for i in 6:
+		var a := -1.15 + i * 0.46
+		k.push(Vector3(0, 0.15, 0), Vector3(0, 0, -a))
+		k.push(Vector3(0, 1.45, 0.02))
+		k.box(Vector3(0.74, 1.75, 0.07), SUN if i % 2 == 0 else SUN_DARK, {"tw": 1.32, "c": 0.03})
+		k.pop()
+		k.push(Vector3(0.40, 1.42, 0.05), Vector3(0, 0, -0.15))
+		k.box(Vector3(0.07, 1.95, 0.09), Pal.WOOD_LIGHT, {"c": 0.01})
+		k.pop()
+		k.pop()
+	k.push(Vector3(0, 0.2, 0.12), Vector3(PI / 2, 0, 0))
+	k.cyl(0.34, 0.28, 0.20, Pal.GOLD, {"n": 10, "c": 0.03})
+	k.pop()
+	k.pop()
+
+
+## Solaris-Herz: leuchtender Kern im goldenen Ring auf dem Bug
+static func _heart(k: Kit) -> void:
+	k.push(Vector3(0, 0.98, 3.05))
+	k.cyl(0.42, 0.30, 0.34, Pal.GOLD, {"n": 8, "c": 0.04})
+	k.push(Vector3(0, 0.52, 0))
+	k.ball(Vector3(0.36, 0.44, 0.36), Pal.glow("8dffb0", Pal.G.CHARGE), {"n": 8, "m": 6})
+	k.push(Vector3.ZERO, Vector3(0.35, 0, 0.5))
+	k.torus(0.56, 0.06, Pal.GOLD, {"n": 16, "m": 5})
+	k.pop()
+	k.push(Vector3.ZERO, Vector3(-0.5, 0, -0.35))
+	k.torus(0.62, 0.05, Pal.WOOD_LIGHT, {"n": 16, "m": 5})
+	k.pop()
+	k.pop()
 	k.pop()
 
 

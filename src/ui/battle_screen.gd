@@ -139,7 +139,7 @@ func _assign() -> void:
 
 ## Gibt es überhaupt jemanden, den man einwechseln kann?
 func _can_change() -> bool:
-	return req.get("simple", 0) == 0 or own().size() < Game.arcs().size()
+	return req.get("simple", 0) == 0 or own().size() < Game.crew().size()
 
 
 func _own_entries() -> Array:
@@ -180,7 +180,7 @@ func _foe_placements() -> Array:
 
 
 func _preview() -> void:
-	view.show_empty = own().size() < mini(count, Game.arcs().size())
+	view.show_empty = own().size() < mini(count, Game.crew().size())
 	touch.names.clear()
 	for i in count:
 		touch.names.append(_role_name(i))
@@ -212,7 +212,7 @@ func _hint() -> Control:
 	var bits: Array[String] = []
 	if not Game.flag("field_drag") and own().size() > 1:
 		bits.append("Ziehen: Plätze tauschen")
-	if not Game.flag("field_tap") and _can_change() and own().size() < Game.arcs().size():
+	if not Game.flag("field_tap") and _can_change() and own().size() < Game.crew().size():
 		bits.append("Antippen: ARC wechseln")
 	var pill := UI.card("dark")
 	pill.visible = not bits.is_empty()
@@ -522,12 +522,12 @@ func _open_bench(i: int) -> void:
 	view.mark_place(i, true)
 	var m := Modal.open(self, "Wer steht hier? Platz: " + _role_name(i))
 	m.closed.connect(func() -> void: view.mark_place(i, false))
-	m.body.add_child(UI.label("Tippe auf einen ARC. Steht er schon auf dem Feld, tauschen die beiden ihre Plätze. Von jedem Typ kämpft nur einer.", 16, UI.MUTED, "text", true))
+	m.body.add_child(UI.label("Tippe auf einen ARC aus deinem Trupp. Steht er schon auf dem Feld, tauschen die beiden ihre Plätze. Von jedem Typ kämpft nur einer.", 16, UI.MUTED, "text", true))
 	var g := HFlowContainer.new()
 	g.add_theme_constant_override("h_separation", 8)
 	g.add_theme_constant_override("v_separation", 8)
 	var now: Dictionary = slots[i]
-	var list := Game.arcs().duplicate()
+	var list := Game.crew()
 	list.sort_custom(func(a, b): return a.level > b.level if a.level != b.level else a.uid < b.uid)
 	for a: Dictionary in list:
 		var box := UI.col(0)
@@ -891,7 +891,7 @@ static func give_reward(r: Dictionary, scrap := 0) -> Array:
 		Game.s.cores += r.cores
 		out.append({glyph = &"core", text = "+%d Energiekern" % r.cores})
 	if r.get("capsules", 0) > 0:
-		Game.s.capsules = mini(Game.CAPSULES_MAX, Game.s.capsules + r.capsules)
+		Game.s.capsules = mini(Game.capsules_max(), Game.s.capsules + r.capsules)
 		out.append({glyph = &"capsule", text = "+%d Kapseln" % r.capsules})
 	if r.get("charger", "") != "":
 		Game.add_charger(r.charger)
@@ -949,6 +949,8 @@ func _report_card(win: bool, fighters: Array, xp_rows: Array, gains: Array, caug
 			if fighters.has(row.uid):
 				r.add_child(_xp_box(row))
 		c.add_child(r)
+		if fighters.any(func(uid: int) -> bool: return Game.at_cap(Game.arc(uid)) and Game.arc(uid).xp >= Game.xp_need(Game.arc(uid).level)):
+			c.add_child(UI.chip("Stufe %d ist die Grenze deines Schiffs. Das nächste Schiffsteil hebt sie." % Game.cap(), UI.SUNK, UI.INK, &"ship", 14))
 		if not gains.is_empty():
 			var g := HFlowContainer.new()
 			g.add_theme_constant_override("h_separation", 6)
@@ -984,6 +986,8 @@ func _caught_card(a: Dictionary) -> Control:
 	c.add_child(UI.head("%s gehört jetzt zu dir!" % a.name, 19))
 	var q := QuirkData.info(a.quirk)
 	c.add_child(UI.rich("[b]%s:[/b] %s" % [q.name, q.text], 15, UI.MUTED))
+	if not Game.in_crew(a.uid):
+		c.add_child(UI.label("Dein Trupp ist voll. Er wartet im Lager.", 15, UI.INK, "bold", true))
 	r.add_child(c)
 	return p
 

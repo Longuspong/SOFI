@@ -10,6 +10,7 @@ const VALUES := {
 	"stats.integrity": ["{p} Integrität.", ""],
 	"stats.armor": ["{d} Panzerung.", ""],
 	"stats.speed": ["{p} Lauftempo.", ""],
+	"stats.power": ["{p} auf alles, was er austeilt: Schaden, Reparatur, Schild und Verstärkung.", ""],
 	"weapon.damage": ["{p} Schaden.", ""],
 	"weapon.attack_speed": ["{p} Angriffstempo.", ""],
 	"weapon.range": ["Schießt {n} statt {a} Felder weit.", "field"],
@@ -61,6 +62,34 @@ const VALUES := {
 
 static func node(arc_id: String, id: String) -> String:
 	return line(arc_id, SkillData.node(arc_id, id)[1])
+
+
+## Ein kleiner Knoten für genau diesen ARC, mit seinen echten Werten: „+4 % Integrität: 2333 statt 2244.“
+## a: Eintrag der Sammlung. Gezählt wird, was bis zu diesem Knoten gelernt ist.
+static func small(a: Dictionary, id: String) -> String:
+	var ops: Array = SkillData.node(a.arc, id)[1]
+	var path: String = ops[0][1]
+	if path == "stats.power":
+		return node(a.arc, id)
+	var old: Array = (a.nodes + SkillData.missing(a.nodes, id)).filter(func(n: String) -> bool: return n != id)
+	var b := a.duplicate()
+	b.nodes = old
+	var was := Build.compile(a.arc, b)
+	b.nodes = old + [id]
+	var now := Build.compile(a.arc, b)
+	match path:
+		"weapon.damage":
+			var hit := func(d: Dictionary) -> int: return d.weapon.damage * d.stats.power / 1000
+			return "%s Schaden%s: %d statt %d je Treffer." % [_change(ops[0][2]), " (auch mit %s)" % now.weapon.ability.name if ops.size() > 1 else "", hit.call(now), hit.call(was)]
+		"weapon.attack_speed":
+			return "%s Angriffstempo: %s statt %s Angriffe je Sekunde." % [_change(ops[0][2]), _two(now.weapon.attack_speed), _two(was.weapon.attack_speed)]
+	var keys := path.split(".")
+	return "%s: %d statt %d." % [node(a.arc, id).trim_suffix("."), _at(now, keys), _at(was, keys)]
+
+
+## Hundertstel mit zwei Stellen: 88 → „0,88“
+static func _two(v: int) -> String:
+	return ("%.2f" % (v / 100.0)).replace(".", ",")
 
 
 ## Alle Änderungen zusammen. Was zusammengehört, wird ein Satz. f: so heißt die Fähigkeit im Text, sonst ihr Name

@@ -112,15 +112,17 @@ static func _catch(box: Node) -> void:
 	for e: Array in [[&"down", "Mürbe machen", "Unter 35 % wird der Kapsel-Knopf gelb. Je schwächer der ARC, desto besser die Chance. Zustände wie Brand oder Schwäche helfen."],
 			[&"capsule", "Werfen", "Die Kapsel ruckelt dreimal. Platzt sie auf, kämpft der ARC weiter. Du kannst es noch einmal versuchen, solange du Kapseln hast."],
 			[&"star", "Eigenart", "Jeder wilde ARC hat eine Eigenart, zum Beispiel stur oder flink. Zwei gleiche ARCs sind darum nie ganz gleich."],
+			[&"box", "Trupp und Lager", "Acht ARCs laufen mit dir. Wen du darüber hinaus fängst, der wartet im Lager, bis du ihn holst."],
 			[&"heart", "Funkfeuer", "Am Funkfeuer füllst du Kapseln kostenlos auf. Repariert wird dein Team nach jedem Kampf von selbst."]]:
 		box.add_child(ArcInfo._fact(e[0], e[1], e[2]))
 
 
 static func _form(box: Node) -> void:
-	_text(box, "Zwei gleiche ARCs können völlig verschieden kämpfen. Drei Dinge machen den Unterschied:")
+	_text(box, "Zwei gleiche ARCs können völlig verschieden kämpfen. Das macht den Unterschied:")
 	for e: Array in [[&"charger", "Charger", "Womit lädt er seine Gegner auf? Feuer, Erde, Blitz oder Chaos. Jederzeit umsteckbar, kostenlos."],
-			[&"star", "Wesen", "Wie kämpft er? In jeder Reihe lernt er genau einen von drei Knoten. Eine neue Reihe öffnet sich auf Stufe 2, 3, 4 und 5. Umlernen kostet %d Schrott." % Game.RELEARN_COST],
-			[&"core", "Schlüsselknoten", "Die letzte Reihe. Er verändert den ARC von Grund auf. Dafür braucht es einen Energiekern und zwei Knoten desselben Wesenszugs."]]:
+			[&"star", "Wesen", "Wie kämpft er? Jede Stufe gibt einen Punkt für den Skilltree. Drei Wege, auf jedem zwei kleine Knoten vor jedem großen. Alles lernen geht nie. Zurücksetzen kostet %d Schrott." % Game.RESET_COST],
+			[&"core", "Goldene Fähigkeit", "Das Ziel jedes Weges. Sie verändert den ARC von Grund auf. Dafür braucht es einen Energiekern: Rivalen und große Herausforderungen geben sie her."],
+			[&"ship", "Schiff", "Ein ARC lernt nur so viel, wie dein Schiff verträgt. Jedes Schiffsteil von einem Rivalen hebt die Stufengrenze."]]:
 		box.add_child(ArcInfo._fact(e[0], e[1], e[2]))
 	var card := UI.card("gold")
 	card.add_child(UI.rich("[b]Beispiel Kingx:[/b] Feuer-Charger und [b]%s[/b] machen ihn zum Feuerkämpfer. Chaos-Charger und [b]%s[/b] machen ihn zur zähen Nervensäge." % [SkillData.tree("kingx")[0].name, SkillData.tree("kingx")[1].name], 16, UI.INK))

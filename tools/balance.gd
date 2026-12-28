@@ -2,7 +2,7 @@ extends SceneTree
 ## Misst Aufstellungen, Taktiken, Charger und Wesenszüge in vielen Kämpfen ohne Grafik.
 ## Aufruf über tools/balance.sh (parallel). Einzeln:
 ##   SHARD=0/4 godot --headless --path . -s tools/balance.gd -- <Modus> <Kämpfe> [3|5]
-## Modi: arcs, formations, tactics, chargers, nodes, branches, quirks, length
+## Modi: arcs, formations, tactics, chargers, nodes, small, branches, quirks, length
 ## Gleiches Team auf beiden Seiten, nur eine Sache ist verschieden. 50 % heißt: gleich gut.
 
 const ALL := ["molok", "kingx", "kaliber", "hysterio", "trombus", "rotor", "saboto", "baobab", "tendril", "zenith", "flare", "chlora", "bloom", "distolio"]
@@ -94,8 +94,8 @@ func _length(rng: Rng, size: int, _i: int) -> void:
 func _rand_builds(rng: Rng, ids: Array) -> Array:
 	return ids.map(func(x):
 		var br := rng.int_below(3)
-		var nodes := SkillData.path(br, rng.int_below(5))
-		return Build.compile(x, {level = 4, nodes = nodes, charger = rng.pick(["", "fire", "terra", "electro", "chaos"]), quirk = QuirkData.roll(rng)}))
+		var nodes := SkillData.path(br, rng.int_below(12))
+		return Build.compile(x, {level = 12, nodes = nodes, charger = rng.pick(["", "fire", "terra", "electro", "chaos"]), quirk = QuirkData.roll(rng)}))
 
 
 ## Welcher ARC gewinnt wie oft?
@@ -149,9 +149,9 @@ func _chargers(rng: Rng, size: int, i: int) -> void:
 		_note("%s gesamt" % ElementData.INFO[StringName(ch)].name, b.outcome == &"victory", b.ms)
 
 
-## Ein ARC mit einem einzigen Knoten gegen denselben ARC ohne. Die drei Knoten einer Reihe sollen etwa gleich viel bringen.
-## Umgebung ROW=0 … 3 misst eine Reihe bei allen, NODES=molok.0,flare.3.1 nur einzelne (ARC, Reihe, Spalte).
-## Alle Knoten einer Reihe bekommen dieselben Teams, sonst überdeckt der Zufall den Unterschied.
+## Ein ARC mit einem einzigen großen Knoten gegen denselben ARC ohne. Die drei Knoten einer Etappe sollen etwa gleich viel bringen.
+## Umgebung ROW=0 … 3 misst eine Etappe bei allen, NODES=molok.0,flare.3.1 nur einzelne (ARC, Etappe, Weg).
+## Alle Knoten einer Etappe bekommen dieselben Teams, sonst überdeckt der Zufall den Unterschied.
 func _nodes(rng: Rng, size: int, i: int) -> void:
 	var id: String = ALL[i % ALL.size()]
 	var only := OS.get_environment("ROW")
@@ -168,7 +168,7 @@ func _nodes(rng: Rng, size: int, i: int) -> void:
 	var ch: String = ["fire", "electro", "terra", "chaos"][rng.int_below(4)]
 	var foe := _defs(ids, {level = 5})
 	foe[0] = Build.compile(id, {level = 5, charger = ch})
-	for row in SkillData.NODES:
+	for row in SkillData.STAGES:
 		for br in 3:
 			if (want[0] >= 0 and row != want[0]) or (want[1] >= 0 and br != want[1]):
 				continue
@@ -178,6 +178,34 @@ func _nodes(rng: Rng, size: int, i: int) -> void:
 			for swap in 2:
 				var b := _fight(rng, size, me if swap == 0 else foe, foe if swap == 0 else me, p, p)
 				_note("%s %d.%d %s" % [id, row, br, SkillData.node(id, nid)[0]], b.outcome == (&"victory" if swap == 0 else &"defeat"), b.ms, false, _lead(b, swap))
+
+
+## Ein ARC mit drei gleichen kleinen Knoten gegen denselben ARC ohne. Umgebung ARC=kaliber zeigt einen ARC allein.
+func _small(rng: Rng, size: int, i: int) -> void:
+	var some := OS.get_environment("ARC").split(",", false)
+	var id: String = some[i % some.size()] if not some.is_empty() else ALL[i % ALL.size()]
+	var ids := _team(rng, size)
+	ids.erase(id)
+	ids = [id] + ids.slice(0, size - 1)
+	var p := _plan(rng, &"instinct")
+	var ch: String = ["fire", "electro", "terra", "chaos"][rng.int_below(4)]
+	var foe := _defs(ids, {level = 5})
+	foe[0] = Build.compile(id, {level = 5, charger = ch})
+	for key: String in SkillData.SMALL:
+		var d: Dictionary = ArcData.arc(id).duplicate(true)
+		d.perks = {}
+		for k in 3:
+			for op: Array in SkillData.SMALL[key][1]:
+				Build.apply(d, op)
+		for s: String in ["integrity", "power"]:
+			d.stats[s] = d.stats[s] * (1000 + Build.LEVEL_PM * 4) / 1000
+		d.level = 5
+		Build.apply_charger(d, StringName(ch))
+		var me := foe.duplicate()
+		me[0] = d
+		for swap in 2:
+			var b := _fight(rng, size, me if swap == 0 else foe, foe if swap == 0 else me, p, p)
+			_note("%s3 × %s" % ["%s " % id if not some.is_empty() else "", SkillData.SMALL[key][0]], b.outcome == (&"victory" if swap == 0 else &"defeat"), b.ms, false, _lead(b, swap))
 
 
 ## Ein ARC mit vollem Wesenszug gegen denselben ARC ohne Knoten, Rest gleich. Umgebung ARC=bloom,kingx misst nur diese.
@@ -192,7 +220,7 @@ func _branches(rng: Rng, size: int, i: int) -> void:
 	var foe := _defs(ids, {level = 5})
 	for br in 3:
 		var me := _defs(ids, {level = 5})
-		me[0] = Build.compile(id, {level = 5, nodes = SkillData.path(br, 4), charger = OS.get_environment("CHARGER")})
+		me[0] = Build.compile(id, {level = 5, nodes = SkillData.way(br), charger = OS.get_environment("CHARGER")})
 		if OS.get_environment("CHARGER") != "":
 			foe[0] = Build.compile(id, {level = 5, charger = OS.get_environment("CHARGER")})
 		for swap in 2:

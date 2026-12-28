@@ -15,6 +15,8 @@ func test_new_games() -> void:
 	t.eq([Game.s.zone, Game.s.step, Game.team_arcs(3).size()], ["crash", "radio", 3], "Ohne Tutorial: drei ARCs an der Absturzstelle")
 	Game.start_new(1, "lab")
 	t.eq(Game.arcs().size(), ArcData.ids().size(), "Testlabor hat alle ARCs")
+	t.eq([Game.crew().size(), Game.box().size()], [Game.CREW, ArcData.ids().size() - Game.CREW], "Acht im Trupp, der Rest im Lager")
+	t.eq([Game.cap(), Game.arcs()[0].level], [Build.MAX_LEVEL, Build.MAX_LEVEL], "Testlabor hat das ganze Schiff")
 	t.eq(Game.team_arcs(5).size(), 5, "Testlabor hat fünf im großen Team")
 
 
@@ -59,67 +61,144 @@ func test_team_has_one_of_a_kind() -> void:
 	t.eq(Game.s.team, [1], "Der letzte ARC bleibt im Team")
 
 
-## Jede Reihe ist eine Entscheidung (Nutzer, 27.12.2026)
-func test_one_node_per_row() -> void:
+## Jede Stufe gibt einen Punkt. Zwei kleine Knoten, dann ein großer: Wer weiter unten lernt, lernt den Weg dorthin mit.
+func test_points_and_ways() -> void:
 	Game.start_new(1)
 	var a := Game.add_arc("kingx", 1, "fair")
-	t.eq(Game.points(a), 0, "Auf Stufe 1 gibt es noch nichts zu entscheiden")
-	a.level = 3
-	t.eq(Game.points(a), 2, "Stufe 3 öffnet zwei Reihen")
-	t.ok(not Game.take_node(a, "0.2"), "Die dritte Reihe ist noch zu")
-	t.ok(Game.take_node(a, "0.0") and Game.take_node(a, "1.1"), "Mischen ist erlaubt")
-	t.eq(a.nodes, ["0.0", "1.1"], "Je Reihe einer")
-	t.ok(not Game.take_node(a, "2.0"), "Ein zweiter Knoten in derselben Reihe kostet Schrott, und es ist keiner da")
-	Game.s.scrap = 20
-	t.ok(Game.take_node(a, "2.0"), "Umlernen")
-	t.eq([a.nodes, Game.s.scrap], [["2.0", "1.1"], 20 - Game.RELEARN_COST], "Der alte Knoten ist weg, der Schrott auch")
-	a.level = Build.MAX_LEVEL
-	Game.take_node(a, "0.2")
-	t.eq(a.nodes.size(), 3, "Auch auf der höchsten Stufe höchstens ein Knoten je Reihe")
+	t.eq(Game.points(a), 0, "Auf Stufe 1 gibt es noch keinen Punkt")
+	a.level = 5
+	t.eq(Game.points(a), 4, "Je Stufe ein Punkt")
+	t.eq(Game.way_to(a, "0.0"), ["0.0.1", "0.0.2", "0.0"], "Vor dem großen Knoten liegen zwei kleine")
+	t.eq(Game.node_block(a, "0.1"), "Noch 2 Punkte nötig", "Der zweite große ist noch zu weit")
+	t.ok(not Game.take_node(a, "0.1") and a.nodes.is_empty(), "Zu wenig Punkte: Es passiert nichts")
+	t.ok(Game.node_next(a, "0.0.1") and Game.node_next(a, "0.0.2") and not Game.node_next(a, "0.0"), "Die beiden kleinen gehen in beliebiger Reihenfolge, der große danach")
+	t.ok(Game.take_node(a, "0.0"), "Bis zum großen Knoten auf einmal")
+	t.eq([a.nodes, Game.points(a)], [["0.0.1", "0.0.2", "0.0"], 1], "Drei Knoten, drei Punkte")
+	t.eq(Game.character(a), SkillData.tree("kingx")[0].name, "Ab dem ersten großen Knoten hat er einen Charakter")
+	t.ok(Game.take_node(a, "1.0.1"), "Wege mischen ist erlaubt")
+	t.eq(Game.node_block(a, "1.0.2"), "Noch 1 Punkt nötig", "Ohne Punkt geht nichts")
+	t.eq(Game.node_block(a, "0.0"), "gelernt", "Nichts lernt man doppelt")
+	# Der Skilltree bleibt eine Entscheidung (Nutzer, 27.12.2026)
+	var all := SkillData.BRANCHES * SkillData.way(0).size()
+	t.ok(Build.MAX_LEVEL - 1 < all * 6 / 10, "Auch auf der höchsten Stufe lernt niemand alles: %d von %d" % [Build.MAX_LEVEL - 1, all])
 
 
-func test_key_node() -> void:
+func test_golden_node_and_reset() -> void:
 	Game.start_new(1)
-	var a := Game.add_arc("kingx", 5, "fair")
-	for id: String in ["0.0", "0.1", "1.2"]:
-		t.ok(Game.take_node(a, id), "Knoten " + id)
-	t.eq(Game.points(a), 0, "Ohne Energiekern ist der Schlüsselknoten keine offene Entscheidung")
-	t.ok(not Game.take_node(a, "0.3"), "Schlüsselknoten ohne Energiekern geht nicht")
-	Game.s.cores = 2
-	t.eq(Game.points(a), 1, "Mit Energiekern schon")
-	t.ok(not Game.take_node(a, "1.3"), "Dauerläufer hat erst einen Knoten")
-	t.ok(Game.take_node(a, "0.3"), "Zwei Knoten Wüterich reichen für seinen Schlüsselknoten")
-	t.eq(Game.s.cores, 1, "Der Kern ist verbraucht")
-	Game.s.scrap = 100
-	t.eq([Game.key_lost(a, "1.1"), Game.key_lost(a, "2.2")], ["0.3", ""], "Vorwarnung, wenn der Schlüsselknoten den Halt verliert")
-	t.ok(Game.take_node(a, "1.1"), "Jetzt zweimal Dauerläufer")
-	t.eq(a.nodes, ["0.0", "1.1", "1.2"], "Der Schlüsselknoten ruht")
-	t.ok(Game.take_node(a, "1.3"), "Der andere Schlüsselknoten")
-	t.eq(Game.s.cores, 0, "Ein anderer Schlüsselknoten kostet wieder einen Kern")
-	Game.take_node(a, "0.1")
-	t.ok(Game.take_node(a, "0.3"), "Einmal bezahlt, immer wieder nutzbar")
-	t.eq(a.nodes, ["0.0", "0.1", "1.2", "0.3"], "Zurück auf dem ersten Weg")
+	var a := Game.add_arc("kingx", 13, "fair")
+	t.eq(Game.node_block(a, "0.3"), "Braucht einen Energiekern", "Golden ohne Kern geht nicht")
+	t.ok(Game.take_node(a, "0.2"), "Der Weg davor schon")
+	Game.s.cores = 1
+	t.ok(Game.take_node(a, "0.3"), "Mit Kern und zwölf Punkten")
+	t.eq([Game.s.cores, a.nodes.size(), Game.points(a)], [0, 12, 0], "Kern und Punkte sind verbraucht")
+	t.ok(not Game.reset_nodes(a) and a.nodes.size() == 12, "Zurücksetzen kostet Schrott, und es ist keiner da")
+	Game.s.scrap = 20
+	t.ok(Game.reset_nodes(a), "Zurücksetzen")
+	t.eq([a.nodes, Game.points(a), Game.s.scrap], [[], 12, 20 - Game.RESET_COST], "Alle Punkte zurück")
+	t.ok(Game.take_node(a, "0.3") and Game.s.cores == 0, "Der Kern bleibt eingebaut: dieselbe goldene Fähigkeit noch einmal")
 
 
-## Spielstände bis 0.2.1 konnten alles lernen
-func test_old_saves_become_legal() -> void:
-	var d := Game.fresh()
-	d.arcs = [{uid = 1, arc = "kingx", level = 8, nodes = ["0.0", "0.1", "1.0", "1.1", "1.2", "1.3", "2.0"], keys = ["1.3"]}, {uid = 2, arc = "flare", level = 1, nodes = ["0.0"], keys = []}]
-	var s := Game.repair(d)
-	t.eq(s.arcs[0].nodes, ["1.0", "1.1", "1.2", "1.3"], "Der Wesenszug mit dem Schlüsselknoten bleibt ganz")
-	t.eq(s.arcs[1].nodes, [], "Auf Stufe 1 ist noch keine Reihe offen")
+## Gegner halten sich an dieselben Regeln wie du
+func test_paths_are_legal() -> void:
 	for lv in range(1, Build.MAX_LEVEL + 1):
 		for b in SkillData.BRANCHES:
-			var p := SkillData.path(b, SkillData.rows_open(lv))
-			t.eq(SkillData.legal(p, lv), p, "Gegner halten sich an dieselben Regeln (Stufe %d)" % lv)
+			var p := SkillData.path(b, lv - 1)
+			t.eq(p.size(), lv - 1, "Stufe %d: ein Knoten je Punkt" % lv)
+			var l := SkillData.legal(p, lv - 1)
+			t.ok(l.size() == p.size() and p.all(func(n: String) -> bool: return l.has(n)), "Stufe %d, Weg %d ist erlaubt" % [lv, b])
+	t.eq(SkillData.legal(["0.0.1", "0.0", "1.0.1"], 9), ["0.0.1", "1.0.1"], "Ohne den Knoten davor gilt keiner")
+	t.eq(SkillData.legal(SkillData.way(1), 5), SkillData.way(1).slice(0, 5), "Mehr als Punkte da sind, gilt nicht")
+
+
+## Trupp und Lager (Nutzer, 28.12.2026: „dass man … welche einlagern kann“)
+func test_crew_and_box() -> void:
+	Game.start_new(1)
+	var ids := ArcData.ids()
+	for i in Game.CREW + 2:
+		Game.add_arc(ids[i], 5, "fair")
+	t.eq([Game.crew().size(), Game.box().size()], [Game.CREW, 2], "Acht laufen mit, zwei warten im Lager")
+	t.ok(not Game.to_crew(9), "Ein voller Trupp nimmt niemanden mehr auf")
+	Game.swap_crew(9, 1)
+	t.ok(Game.in_crew(9) and not Game.in_crew(1), "Tausch")
+	t.ok(Game.s.team.has(9) and not Game.s.team.has(1) and Game.s.squad.has(9), "Der Neue übernimmt die Plätze im Team")
+	Game.share_xp([9], 100)
+	t.ok(Game.arc(1).xp == 0 and Game.arc(2).xp > 0, "Im Lager lernt niemand, im Trupp alle")
+	Game.put(3, 0, 1)
+	t.ok(not Game.s.team.has(1), "Aus dem Lager kommt niemand direkt ins Team")
+	for uid: int in Game.s.crew.duplicate():
+		Game.to_box(uid)
+	t.eq([Game.crew().size(), Game.team_arcs(3).size(), Game.team_arcs(5).size()], [1, 1, 1], "Der letzte bleibt")
+	t.ok(Game.to_crew(1) and Game.s.team.has(1), "Wer in einen leeren Trupp kommt, rückt ins Team nach")
+
+
+## Stufengrenze durch das Schiff (Nutzer, 28.12.2026)
+func test_ship_raises_the_cap() -> void:
+	Game.start_new(1)
+	var a := Game.add_arc("kingx", 7, "fair")
+	Game.give_xp(a, 99999)
+	t.eq([a.level, a.xp, Game.at_cap(a)], [ShipData.START_CAP, Game.xp_need(ShipData.START_CAP), true], "An der Grenze merkt er sich genau eine Stufe")
+	t.eq([Game.install_part(), Game.s.ship], [[], 0], "Ohne Teil lässt sich nichts einbauen")
+	Game.give_part("coil")
+	t.eq(Game.next_part().id, "coil", "Die Ladespule liegt bereit")
+	t.eq(Game.cap(), ShipData.START_CAP, "Vor dem Einbau gilt die alte Grenze")
+	var ups := Game.install_part()
+	t.eq([ups.size(), a.level, Game.cap()], [1, ShipData.START_CAP + 1, ShipData.PARTS[0].cap], "Beim Einbau steigt er sofort auf")
+	Game.give_part("coil")
+	t.eq(Game.next_part(), {}, "Dasselbe Teil zweimal ist kein zweites")
+	var last := ShipData.START_CAP
+	for p: Dictionary in ShipData.PARTS:
+		t.ok(p.cap > last and p.text != "" and p.hint != "", "%s hebt die Grenze und sagt, was es tut" % p.name)
+		last = p.cap
+		Game.give_part(p.id)
+		while not Game.next_part().is_empty():
+			Game.install_part()
+	t.eq([Game.cap(), last], [Build.MAX_LEVEL, Build.MAX_LEVEL], "Alle Teile öffnen die höchste Stufe")
+	t.ok(Game.flag("kiel_ready"), "Mit dem Triebwerksventil fliegt der Kiel")
+	t.eq(Game.capsules_max(), Game.CAPSULES_SAIL, "Mit dem Sonnensegel passen mehr Kapseln an Bord")
+	Game.give_xp(a, 99999)
+	t.eq([a.level, a.xp, Game.at_cap(a)], [Build.MAX_LEVEL, 0, false], "Ganz oben ist Schluss")
+
+
+## Ein gewonnenes Schiffsteil geht nie verloren, auch wenn das Spiel mitten in der Übergabe zugeht
+func test_parts_follow_the_rivals() -> void:
+	var d := Game.fresh()
+	d.rivals = {"rusk": 1, "nadir": 1}
+	var s := Game.repair(d)
+	t.eq([s.parts, s.ship], [2, 0], "Zwei Rivalen, zwei Teile, noch nicht eingebaut")
+
+
+## Spielstände bis 0.3.1: acht Stufen, vier Knoten, keine Teile, kein Lager
+func test_saves_from_0_3_come_along() -> void:
+	var d := Game.fresh()
+	d.erase("crew")
+	d.erase("ship")
+	d.erase("parts")
+	d.version = 1
+	d.step = "errands"
+	d.rivals = {"rusk": 1, "nadir": 1, "thessa": 1}
+	d.team = [1, 2, 3]
+	d.squad = [1, 2, 3, 4, 5]
+	for i in 12:
+		d.arcs.append({uid = i + 1, arc = ArcData.ids()[i], name = "X", level = 8, xp = 40, quirk = "fair", nodes = ["0.0", "0.1", "1.2", "0.3"], keys = ["0.3"], charger = "", from = "", fights = 0, kills = 0, mvp = 0})
+	d.arcs[11].merge({level = 3, nodes = ["2.0", "2.1"], keys = []}, true)
+	var s := Game.repair(d)
+	t.eq([s.version, s.parts, s.ship, s.flags.get("kiel_ready", false)], [Game.VERSION, 3, 3, true], "Drei Rivalen, drei Teile, eingebaut")
+	var a: Dictionary = s.arcs[0]
+	t.eq(a.level, 18, "Stufe 8 wird zur höchsten, die das Schiff verträgt")
+	t.ok(a.nodes.has("0.3") and a.nodes.has("0.0.1") and SkillData.legal(a.nodes, a.level - 1).size() == a.nodes.size(), "Die goldene Fähigkeit bleibt, samt dem Weg dorthin")
+	var b: Dictionary = s.arcs[11]
+	t.eq([b.level, b.nodes], [7, SkillData.path(2, 6)], "Stufe 3 wird 7, zwei Knoten werden sechs mit den kleinen davor")
+	t.ok(a.free_reset, "Einmal zurücksetzen ist geschenkt")
+	t.eq(s.crew.size(), Game.CREW, "Der Trupp ist voll, der Rest im Lager")
+	t.ok(range(1, 6).all(func(u: int) -> bool: return s.crew.has(u)), "Wer im Team stand, läuft weiter mit")
+	t.eq(JSON.stringify(Game.repair(JSON.parse_string(JSON.stringify(s)))), JSON.stringify(s), "Ein zweites Laden ändert nichts mehr")
 
 
 func test_every_node_changes_something() -> void:
 	for id: String in ArcData.ids():
 		var plain := JSON.stringify(Build.compile(id, {level = 8}))
-		for b in 3:
-			for i in 4:
-				var n := SkillData.node_id(b, i)
+		for b in SkillData.BRANCHES:
+			for n: String in SkillData.way(b):
 				t.ok(JSON.stringify(Build.compile(id, {level = 8, nodes = [n]})) != plain, "%s %s wirkt" % [id, n])
 				t.ok(SkillText.node(id, n).length() > 3, "%s %s hat einen Text" % [id, n])
 
@@ -132,7 +211,7 @@ func test_chargers_are_counted() -> void:
 	Game.add_charger("chaos")
 	t.ok(Game.set_charger(a, "fire"), "Feuer-Charger sitzt")
 	t.ok(Game.set_charger(a, "chaos"), "Wechsel auf Chaos")
-	t.eq([Game.s.chargers.fire, Game.s.chargers.chaos], [1, 0], "Der alte Charger kommt ins Lager zurück")
+	t.eq([Game.s.chargers.fire, Game.s.chargers.chaos], [1, 0], "Der alte Charger kommt zurück in den Vorrat")
 	Game.set_charger(a, "")
 	t.eq([Game.s.chargers.fire, Game.s.chargers.chaos], [1, 1], "Nichts geht verloren")
 
@@ -144,7 +223,8 @@ func test_release() -> void:
 	Game.add_charger("fire")
 	var f := Game.arc(4)
 	Game.set_charger(f, "fire")
-	t.eq(Game.release(1), 0, "Wer im Team steht, wird nicht freigelassen")
+	t.eq([Game.release(1), Game.release(4)], [0, 0], "Wer im Trupp ist, wird nicht freigelassen")
+	Game.to_box(4)
 	t.ok(Game.release(4) > 0 and Game.arcs().size() == 3, "Flare geht, Schrott bleibt")
 	t.eq([Game.s.chargers.fire, Game.s.squad.has(4)], [1, false], "Charger zurück, Platz im großen Team frei")
 
@@ -159,9 +239,9 @@ func test_experience() -> void:
 	var a := Game.add_arc("kingx", 1, "fair")
 	var bench := Game.add_arc("kaliber", 1, "fair")
 	Game.share_xp([a.uid], 60)
-	t.eq([a.level, a.xp, bench.level, bench.xp], [2, 20, 1, 30], "Kämpfer voll, Bank halb")
-	Game.give_xp(a, 99999)
-	t.eq([a.level, a.xp], [Build.MAX_LEVEL, 0], "Bei Stufe 8 ist Schluss")
+	t.eq([a.level, a.xp, bench.level, bench.xp], [2, 60 - Game.xp_need(1), 1, 30], "Kämpfer voll, Bank halb")
+	for lv in range(1, Build.MAX_LEVEL - 1):
+		t.ok(Game.xp_need(lv + 1) > Game.xp_need(lv), "Jede Stufe braucht mehr als die davor (%d)" % lv)
 
 
 func test_every_step_has_a_goal() -> void:

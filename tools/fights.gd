@@ -90,7 +90,7 @@ static func _story(out: Array, key: String, who: String, step: String) -> void:
 	else:
 		Game.s = Game.fresh()
 		for id: String in ["kingx", "kaliber", "rotor", "chlora", "zenith"]:
-			Game.add_arc(id, 3, "fair")
+			Game.add_arc(id, 7, "fair")
 		Game.s.step = step
 		await Story.talk(stage, who)
 	out.append({key = key, req = stage.req, lv = _level(stage.req.foes)})
@@ -130,7 +130,7 @@ func team(f: Dictionary, who: String, plus: int, fixed := []) -> Array:
 		ids = [["kaliber", "hysterio"][rng.randi() % 2], ["molok", "kingx"][rng.randi() % 2], ["trombus", "rotor"][rng.randi() % 2]]
 		if id == "sec1": ids = ids.slice(0, 1)
 		if id == "sec2": ids = ids.slice(0, 2)
-		lv = 2 if id in ["cargo2", "saboto"] else 1
+		lv = 2 if id in ["cargo1", "cargo2", "saboto"] else 1
 	else:
 		ids = [_pick(FRONT, []), _pick(DPS, []), _pick(SUP, [])]
 		while ids.size() < size:
@@ -156,7 +156,7 @@ func team(f: Dictionary, who: String, plus: int, fixed := []) -> Array:
 		var quirk: String = QuirkData.ids()[rng.randi() % QuirkData.ids().size()] if zone != "freighter" else "fair"
 		var n := 0
 		if not zone in ["freighter", "crash"] and id != "chlora":
-			n = {"klug": SkillData.rows_open(lv), "halb": SkillData.rows_open(lv) / 2, "stur": 0}[who]
+			n = {"klug": lv - 1, "halb": (lv - 1) / 2, "stur": 0}[who]
 		var nodes := SkillData.path(branch, n)
 		var ch := ""
 		if zone != "freighter" and (zone != "crash" and id != "chlora" or out.is_empty()):

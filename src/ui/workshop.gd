@@ -1,12 +1,22 @@
 class_name Workshop
 extends Control
-## Werkstatt: das Team zusammenstellen und jeden ARC zu einem eigenen Charakter formen.
-## Oben die Figur in voller Größe, unten fünf Seiten: Team, Wesen (Skilltree), Charger, Werte, Bauen.
+## Werkstatt auf zwei Ebenen (Nutzer, 28.12.2026: „Tabs intuitiver, übersichtlicher“):
+## Überblick mit Trupp (wer läuft mit, wer kämpft), Lager (wer wartet) und Schiff (Ausbau, Stufengrenze, Kapseln).
+## Einen ARC formen mit Skilltree, Charger und Werten. Links unten geht es zurück zum Überblick.
 
 signal finished
 
-const TABS := [["team", "Team", &"team"], ["skill", "Wesen", &"star"], ["charger", "Charger", &"charger"], ["stats", "Werte", &"info"], ["craft", "Bauen", &"scrap"]]
-const NEED := {"skill": "tree", "charger": "charge", "craft": "antenna"}
+## Seiten im Überblick
+const BASE := [["team", "Trupp", &"team"], ["box", "Lager", &"box"], ["ship", "Schiff", &"ship"]]
+## Seiten für einen einzelnen ARC
+const FORM := [["skill", "Skilltree", &"star"], ["charger", "Charger", &"charger"], ["stats", "Werte", &"info"]]
+const NEED := {"skill": "tree", "charger": "charge", "box": "catch", "ship": "antenna"}
+const LOCKED := {"skill": "Wie man einen ARC formt, zeigt dir jemand im Außenposten.", "charger": "Du brauchst erst einen Charger.",
+	"box": "Das Lager brauchst du, sobald du wilde ARCs fängst.", "ship": "Um dein Schiff kümmert sich jemand im Außenposten."}
+const FILTERS := [["", "Alle", &""], ["dps", "Schaden", &"dps"], ["frontliner", "Front", &"frontliner"], ["support", "Hilfe", &"support"]]
+## Höhe der Karte unter dem Skilltree. Sie bleibt gleich, sonst rutscht der Baum beim Antippen unter dem Finger weg.
+const DETAIL := 140.0
+const BENCH_WORD := {500: "die Hälfte", 750: "drei Viertel"}
 
 var stage: WorkshopStage
 var tab := "team"
@@ -19,6 +29,7 @@ var _name: Label
 var _sub: Label
 var _xp: ProgressBar
 var _res: HBoxContainer
+var _notes: VBoxContainer
 var _bottom: VBoxContainer
 var _title_box: Control
 var _node := ""
@@ -26,24 +37,36 @@ var _el := ""
 ## Material der Übungsziele auf der Charger-Seite
 var _against := &""
 var _overlay: UnitOverlay
-var _slot := -1
+## Tausch im Trupp: "in" = wer kommt für den gewählten Kämpfer, "for" = für wen kommt der gewählte
+var _swap := ""
+var _filter := ""
 var _detail: Control
 var _tree: SkillTree
 var _scroll_x := 0
+## Aus welcher Übersicht heraus wird der ARC geformt? "" = die Seite wurde direkt geöffnet
+var _from := ""
 
 
 static func create(p_uid: int, p_tab: String) -> Workshop:
 	var w := Workshop.new()
 	w.uid = p_uid
 	w.tab = p_tab
-	if Game.arc(p_uid).is_empty() and not Game.arcs().is_empty():
-		var team := Game.team_arcs(3)
-		w.uid = (team[0] if not team.is_empty() else Game.arcs()[0]).uid
+	if Game.arc(p_uid).is_empty() and not Game.crew().is_empty():
+		w.uid = Game.crew()[0].uid
 	return w
 
 
 static func open_tab(id: String) -> bool:
 	return not NEED.has(id) or Story.reached(NEED[id])
+
+
+## Wer Werkzeug hat, baut Charger und Kapseln
+static func can_craft() -> bool:
+	return Story.reached("antenna")
+
+
+static func shaping(id: String) -> bool:
+	return FORM.any(func(t: Array) -> bool: return t[0] == id)
 
 
 func _ready() -> void:
@@ -77,14 +100,15 @@ func _ready() -> void:
 	v.add_child(_top)
 	var bar := UI.row(8)
 	bar.mouse_filter = MOUSE_FILTER_IGNORE
-	bar.add_child(UI.button("Fertig", func() -> void:
-		Game.save()
-		finished.emit(), "", &"back", 46))
+	bar.add_child(UI.button("Fertig", _leave, "", &"check", 46))
 	bar.add_child(UI.spacer(true))
 	_res = UI.row(6)
 	_res.mouse_filter = MOUSE_FILTER_IGNORE
 	bar.add_child(_res)
 	_top.add_child(bar)
+	_notes = UI.col(6)
+	_notes.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(_notes)
 	_title_box = _build_title()
 	v.add_child(UI.spacer(true))
 	v.add_child(_title_box)
@@ -99,6 +123,19 @@ func _ready() -> void:
 
 func arc() -> Dictionary:
 	return Game.arc(uid)
+
+
+func _leave() -> void:
+	Game.save()
+	finished.emit()
+
+
+## Zurück-Taste am Handy: erst zum Überblick, dann hinaus
+func back() -> void:
+	if shaping(tab) and _from != "":
+		_go(_from)
+	else:
+		_leave()
 
 
 ## Name, Stufe und Charakter schweben über der Karte
@@ -131,37 +168,57 @@ func refresh() -> void:
 		var chip := UI.chip(str(e[1]), Color(UI.INK, 0.88), Color.WHITE, e[0], 17)
 		chip.custom_minimum_size.y = 34
 		_res.add_child(chip)
+	_settle()
 	_write_title()
 	UI.clear(_bottom)
 	var card := UI.card("card")
 	_bottom.add_child(card)
 	var c := UI.col(9)
-	c.custom_minimum_size.y = 470 if tab != "team" else 520
 	card.add_child(c)
-	if tab in ["skill", "charger", "stats"]:
+	if shaping(tab):
+		c.custom_minimum_size.y = 470
 		c.add_child(_strip())
 	match tab:
 		"team": _page_team(c)
+		"box": _page_box(c)
+		"ship": _page_ship(c)
 		"skill": _page_skill(c)
 		"charger": _page_charger(c)
 		"stats": _page_stats(c)
-		"craft": _page_craft(c)
 	_bottom.add_child(_nav())
-	if tab == "team" or tab == "craft":
-		var team := Game.team_arcs(count)
-		if count <= 3 and team.size() == 3:
-			team = [team[1], team[0], team[2]]
-		stage.show_arcs(team, false)
-	else:
-		stage.show_arcs([arc()], true)
+	_set_stage()
+	_title_box.visible = shaping(tab)
+	_frame()
+
+
+## Zeigt jede Seite einen ARC, den es dort auch gibt?
+func _settle() -> void:
+	match tab:
+		"team":
+			if not Game.in_crew(uid) and not Game.crew().is_empty():
+				uid = Game.crew()[0].uid
+		"box":
+			var list := _boxed()
+			if not list.any(func(a: Dictionary) -> bool: return a.uid == uid):
+				uid = list[0].uid if not list.is_empty() else -1
+
+
+func _set_stage() -> void:
 	_overlay.clear()
 	_overlay.visible = tab == "charger"
 	if tab == "charger":
+		stage.show_arcs([arc()], true)
 		stage.show_demo(arc(), StringName(_el), _against)
-	else:
-		stage.end_demo()
-	_title_box.visible = tab in ["skill", "charger", "stats"]
-	_frame()
+		return
+	stage.end_demo()
+	match tab:
+		"team":
+			var team := Game.team_arcs(count)
+			if count <= 3 and team.size() == 3:
+				team = [team[1], team[0], team[2]]
+			stage.show_arcs(team, false)
+		"ship": stage.show_ship(Game.s.ship)
+		_: stage.show_arcs([arc()] if uid >= 0 else [], true)
 
 
 func _write_title() -> void:
@@ -169,7 +226,7 @@ func _write_title() -> void:
 	if a.is_empty():
 		return
 	_name.text = a.name
-	var bits: Array[String] = ["Stufe %d" % a.level]
+	var bits: Array[String] = [level_line(a)]
 	if a.name != ArcData.arc(a.arc).name:
 		bits.push_front(ArcData.arc(a.arc).name)
 	var ch := character_line(a)
@@ -179,6 +236,11 @@ func _write_title() -> void:
 	_xp.visible = a.level < Build.MAX_LEVEL
 	_xp.max_value = maxi(1, Game.xp_need(a.level))
 	_xp.value = a.xp
+
+
+## „Stufe 7 von 12“: Die zweite Zahl ist die Grenze, die das Schiff setzt
+static func level_line(a: Dictionary) -> String:
+	return "Stufe %d von %d" % [a.level, maxi(a.level, Game.cap())] if Story.reached("antenna") else "Stufe %d" % a.level
 
 
 ## „Feuer-Wüterich“: Charger und stärkster Wesenszug in einem Wort
@@ -202,45 +264,92 @@ func _frame() -> void:
 	stage.frame(size, top, low / size.y)
 
 
+## Kurze Meldung unter der Kopfzeile: was gerade passiert ist
+func _say(text: String, glyph := &"check") -> void:
+	UI.clear(_notes)
+	var p := UI.card("dark")
+	p.mouse_filter = MOUSE_FILTER_IGNORE
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var r := UI.row(8)
+	r.add_child(Glyph.create(glyph, 22, UI.PERFECT, Color(1, 1, 1, 0.8)))
+	r.add_child(UI.fitted(text, 17, Color.WHITE, "bold", 440.0))
+	p.add_child(r)
+	_notes.add_child(p)
+	var tw := p.create_tween()
+	tw.tween_interval(2.4)
+	tw.tween_property(p, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(p.queue_free)
+
+
+# ---------------------------------------------------------------- Reiter
+
 func _nav() -> Control:
 	var g := UI.row(6)
-	for t: Array in TABS:
+	var deep := shaping(tab)
+	if deep:
+		var home: Array = BASE[1] if not Game.in_crew(uid) else BASE[0]
+		var b := PlanButton.create(&"back", home[1], func() -> void: _go(home[0]), 64)
+		b.custom_minimum_size.x = 84
+		b.size_flags_horizontal = Control.SIZE_FILL
+		g.add_child(b)
+		g.add_child(UI.spacer(false, Vector2(4, 0)))
+	for t: Array in (FORM if deep else BASE):
 		var id: String = t[0]
 		var free := open_tab(id)
 		var b := PlanButton.create(t[2], t[1], func() -> void: _go(id), 64)
 		b.on = id == tab
 		b.locked = not free
-		if id == "skill" and free and not arc().is_empty():
-			var n := 0
-			for a: Dictionary in Game.arcs():
-				n += Game.points(a)
-			b.mark = 0
-			if n > 0:
-				var dot := Control.new()
-				dot.mouse_filter = MOUSE_FILTER_IGNORE
-				dot.draw.connect(func() -> void:
-					dot.draw_circle(Vector2(12, 10), 8, UI.INK, true, -1, true)
-					dot.draw_circle(Vector2(12, 10), 6, UI.PERFECT, true, -1, true))
-				b.add_child(dot)
+		if free and _waiting(id):
+			_dot(b)
 		g.add_child(b)
 	return g
+
+
+## Wartet auf dieser Seite etwas? Dann trägt ihr Reiter einen gelben Punkt.
+func _waiting(id: String) -> bool:
+	match id:
+		"team": return open_tab("skill") and Game.crew().any(func(a: Dictionary) -> bool: return Game.points(a) > 0)
+		"ship": return not Game.next_part().is_empty()
+		"skill": return not arc().is_empty() and Game.points(arc()) > 0
+	return false
+
+
+static func _dot(b: Control) -> void:
+	var dot := Control.new()
+	dot.mouse_filter = MOUSE_FILTER_IGNORE
+	dot.draw.connect(func() -> void:
+		dot.draw_circle(Vector2(12, 10), 8, UI.INK, true, -1, true)
+		dot.draw_circle(Vector2(12, 10), 6, UI.PERFECT, true, -1, true))
+	b.add_child(dot)
 
 
 func _go(id: String) -> void:
 	if not open_tab(id):
 		var m := Modal.open(self, "Noch nicht")
-		m.body.add_child(UI.label({"skill": "Wie man das Wesen eines ARCs formt, zeigt dir jemand im Außenposten.", "charger": "Du brauchst erst einen Charger.", "craft": "Bauen kannst du, sobald dir im Außenposten jemand Werkzeug leiht."}[id], 17, UI.MUTED, "text", true))
+		m.body.add_child(UI.label(LOCKED[id], 17, UI.MUTED, "text", true))
 		return
+	if shaping(id) and not shaping(tab):
+		_from = tab
 	tab = id
-	_slot = -1
+	_swap = ""
 	refresh()
 
 
-## Leiste aller ARCs zum schnellen Wechseln
+## Den gewählten ARC formen: die erste Seite, die schon offen ist
+func _shape() -> void:
+	for t: Array in FORM:
+		if open_tab(t[0]):
+			_node = ""
+			_el = ""
+			_go(t[0])
+			return
+
+
+## Leiste zum schnellen Wechseln: der Trupp, bei einem ARC aus dem Lager das Lager
 func _strip() -> Control:
 	var r := UI.row(6)
-	for a: Dictionary in sorted_arcs():
-		var t := ArcTile.of_arc(a, 58)
+	for a: Dictionary in (Game.crew() if Game.in_crew(uid) else Game.box()):
+		var t := ArcTile.of_arc(a, 56)
 		t.on = a.uid == uid
 		t.pressed.connect(func() -> void:
 			uid = a.uid
@@ -251,7 +360,7 @@ func _strip() -> Control:
 	var s := ScrollContainer.new()
 	s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	s.custom_minimum_size.y = 60
+	s.custom_minimum_size.y = 58
 	s.add_child(r)
 	UI.pass_through(r)
 	s.get_h_scroll_bar().value_changed.connect(func(v: float) -> void: _scroll_x = int(v))
@@ -259,32 +368,403 @@ func _strip() -> Control:
 	return s
 
 
-## Team zuerst, dann nach Stufe
-static func sorted_arcs() -> Array:
-	var list := Game.arcs().duplicate()
-	var rank := func(a: Dictionary) -> int:
-		var i: int = Game.s.team.find(a.uid)
-		var k: int = Game.s.squad.find(a.uid)
-		return i if i >= 0 else (10 + k if k >= 0 else 100 - int(a.level))
-	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var ra: int = rank.call(a)
-		var rb: int = rank.call(b)
-		return ra < rb if ra != rb else a.uid < b.uid)
-	return list
+# ---------------------------------------------------------------- Trupp
+
+func _page_team(c: VBoxContainer) -> void:
+	var r := UI.row(8)
+	for e: Array in [[3, "Wilde: 3 gegen 3"], [5, "Rivalen: 5 gegen 5"]]:
+		var b := UI.button(e[1], func() -> void:
+			count = e[0]
+			_swap = ""
+			refresh(), "On" if count == e[0] else "", &"", 44)
+		b.add_theme_font_size_override("font_size", 16)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.disabled = e[0] == 5 and not Story.reached("back")
+		r.add_child(b)
+	c.add_child(r)
+	var team := Game.team_arcs(count)
+	var bench := Game.crew().filter(func(a: Dictionary) -> bool: return not team.any(func(o: Dictionary) -> bool: return o.uid == a.uid))
+	c.add_child(_team_head(team))
+	var row := UI.row(7)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in count:
+		row.add_child(_team_tile(team[i], true) if i < team.size() else _free_tile(true))
+	c.add_child(row)
+	if open_tab("box") or not bench.is_empty():
+		c.add_child(UI.line())
+		var h := UI.row(6)
+		h.add_child(UI.label("Läuft mit", 16, UI.INK, "bold"))
+		h.add_child(UI.label("und lernt %s" % BENCH_WORD[Game.BENCH_COIL_PM if Game.has_part("coil") else Game.BENCH_PM], 15, UI.MUTED))
+		h.add_child(UI.spacer(true))
+		h.add_child(UI.label("%d von %d im Trupp" % [Game.crew().size(), Game.CREW], 15, UI.MUTED))
+		c.add_child(h)
+		var row2 := UI.row(7)
+		row2.alignment = BoxContainer.ALIGNMENT_CENTER
+		for a: Dictionary in bench:
+			row2.add_child(_team_tile(a, false))
+		for i in maxi(0, Game.CREW - count - bench.size()):
+			row2.add_child(_free_tile(false))
+		c.add_child(row2)
+	c.add_child(_bonus(team))
+	if not arc().is_empty():
+		c.add_child(_arc_card(team))
 
 
-# ---------------------------------------------------------------- Wesen (Skilltree)
+## Über dem Team: Wie viele machen Schaden, halten vorn aus, helfen?
+func _team_head(team: Array) -> Control:
+	var r := UI.row(6)
+	r.add_child(UI.label("Kämpft", 16, UI.INK, "bold"))
+	var thin := Insight.lacks_damage(team, count)
+	if thin:
+		r.add_child(UI.label("Mehr Schaden wäre gut." if count > 3 else "Ohne Schaden wird es zäh.", 15, UI.MUTED))
+	r.add_child(UI.spacer(true))
+	for e: Array in [[&"dps", "Schaden"], [&"frontliner", "Front"], [&"support", "Hilfe"]]:
+		var n := 0
+		for a: Dictionary in team:
+			var k: StringName = ArcData.arc(a.arc).arc_class
+			n += 1 if k == e[0] or (e[0] == &"support" and k != &"dps" and k != &"frontliner") else 0
+		r.add_child(UI.chip("%d" % n if thin else "%s %d" % [e[1], n], UI.GOLD_SOFT if thin and e[0] == &"dps" else UI.SUNK, UI.INK, e[0], 15))
+	return r
+
+
+## Wer kämpft, steht größer da als wer mitläuft
+func _tile_size(fights: bool) -> float:
+	return (104.0 if count <= 3 else 92.0) if fights else 72.0
+
+
+func _team_tile(a: Dictionary, fights: bool) -> ArcTile:
+	var t := ArcTile.of_arc(a, _tile_size(fights))
+	t.on = a.uid == uid
+	var goal: bool = (_swap == "in" and not fights) or (_swap == "for" and fights)
+	if goal:
+		t.badge = &"swap"
+	elif _swap != "" and a.uid != uid:
+		t.modulate.a = 0.45
+	t.pressed.connect(func() -> void:
+		if goal:
+			_exchange(a)
+			return
+		_swap = ""
+		uid = a.uid
+		refresh())
+	return t
+
+
+## Freier Platz: führt ins Lager, wenn dort jemand wartet
+func _free_tile(fights: bool) -> ArcTile:
+	var t := ArcTile.create(_tile_size(fights))
+	t.disabled = not open_tab("box")
+	t.pressed.connect(func() -> void: _go("box"))
+	return t
+
+
+## a und der gewählte ARC tauschen ihre Plätze zwischen Team und Bank
+func _exchange(a: Dictionary) -> void:
+	var team := Game.team_arcs(count)
+	var out: Dictionary = arc() if _swap == "in" else a
+	var into: Dictionary = a if _swap == "in" else arc()
+	for i in team.size():
+		if team[i].uid == out.uid:
+			Game.put(count, i, into.uid)
+			break
+	uid = into.uid
+	_swap = ""
+	Sound.play("caught")
+	refresh()
+
+
+func _arc_card(team: Array) -> Control:
+	var a := arc()
+	var fights := team.any(func(o: Dictionary) -> bool: return o.uid == uid)
+	var card := UI.card("sunk")
+	var v := UI.col(6)
+	card.add_child(v)
+	if _swap != "":
+		var ask := UI.row(8)
+		ask.add_child(UI.label("Wer kommt für %s?" % a.name if _swap == "in" else "Für wen kommt %s?" % a.name, 17, UI.INK, "bold", true))
+		ask.add_child(UI.button("Abbrechen", func() -> void:
+			_swap = ""
+			refresh(), "", &"", 46))
+		v.add_child(ask)
+		return card
+	v.add_child(_who(a))
+	var r := UI.row(8)
+	var twin := team.filter(func(o: Dictionary) -> bool: return o.arc == a.arc and o.uid != a.uid)
+	if fights and team.size() < Game.crew().size():
+		r.add_child(UI.button("Auswechseln", func() -> void:
+			_swap = "in"
+			refresh(), "", &"", 48))
+	elif not fights:
+		r.add_child(UI.button("Ins Team", func() -> void:
+			if team.size() < count and twin.is_empty():
+				Game.put(count, team.size(), uid)
+			elif not twin.is_empty():
+				# Von jedem Typ kämpft nur einer: Der andere macht Platz
+				_swap = "for"
+				_exchange(twin[0])
+				return
+			else:
+				_swap = "for"
+			refresh(), "", &"", 48))
+	if open_tab("box") and Game.crew().size() > 1:
+		r.add_child(UI.button("Ins Lager", func() -> void:
+			var n: String = a.name
+			if Game.to_box(uid):
+				_say("%s wartet jetzt im Lager." % n, &"box")
+			refresh(), "", &"", 48))
+	r.add_child(UI.spacer(true))
+	r.add_child(UI.button("Formen", _shape, "Primary", &"next", 48))
+	v.add_child(r)
+	return card
+
+
+## Name, Stufe, Eigenart und Charakter in zwei Zeilen
+func _who(a: Dictionary) -> Control:
+	var c := UI.col(-1)
+	var r := UI.row(8)
+	r.add_child(UI.head(a.name, 19))
+	r.add_child(UI.chip(level_line(a), UI.SURFACE, UI.INK, &"", 14))
+	r.add_child(UI.chip(UI.CLASS_NAME[ArcData.arc(a.arc).arc_class], UI.SURFACE, UI.INK, ArcData.arc(a.arc).arc_class, 14))
+	c.add_child(r)
+	var q := QuirkData.info(a.quirk)
+	var line := character_line(a)
+	c.add_child(UI.label("%s%s: %s" % [line + "  ·  " if line != "" else "", q.name, q.text], 15, UI.MUTED, "text", true))
+	return c
+
+
+## Verbund: ARCs derselben Fraktion helfen einander
+func _bonus(team: Array) -> Control:
+	var members: Array = team.map(func(a: Dictionary) -> Dictionary:
+		var d := ArcData.arc(a.arc)
+		return {def = d, faction = d.faction})
+	var st := Traits.side_traits(members)
+	var v := UI.col(4)
+	for f: StringName in st:
+		if st[f].stage == 0 or not Traits.NAMES.has(f):
+			continue
+		var r := UI.row(8)
+		r.add_child(UI.chip("%s ×%d" % [Traits.NAMES[f], st[f].effective], UI.FACTION[f], UI.INK if f != &"solaris" else Color.WHITE, &"", 14))
+		r.add_child(UI.label(_upper(Traits.effect_text(f, st[f].stage)) + ".", 14, UI.INK, "text", true))
+		v.add_child(r)
+	if v.get_child_count() == 0:
+		v.add_child(UI.label("Ab zwei ARCs derselben Fraktion im Team gibt es einen Verbund-Bonus.", 14, UI.MUTED, "text", true))
+	return v
+
+
+static func _upper(s: String) -> String:
+	return s.left(1).to_upper() + s.substr(1)
+
+
+# ---------------------------------------------------------------- Lager
+
+## Wer im Lager wartet und zum Filter passt
+func _boxed() -> Array:
+	return Game.box().filter(func(a: Dictionary) -> bool:
+		var k: StringName = ArcData.arc(a.arc).arc_class
+		return _filter == "" or String(k) == _filter or (_filter == "support" and k != &"dps" and k != &"frontliner"))
+
+
+func _page_box(c: VBoxContainer) -> void:
+	var all := Game.box()
+	if all.is_empty():
+		c.custom_minimum_size.y = 250
+		c.add_child(UI.head("Das Lager ist leer", 21))
+		c.add_child(UI.label("Dein Trupp hat Platz für %d ARCs. Fängst du mehr, warten sie hier auf dich. Du kannst auch selbst jemanden herbringen: im Trupp antippen und „Ins Lager“ wählen." % Game.CREW, 17, UI.MUTED, "text", true))
+		return
+	c.custom_minimum_size.y = 440
+	var h := UI.row(6)
+	h.add_child(UI.label("%d %s hier" % [all.size(), "ARC wartet" if all.size() == 1 else "ARCs warten"], 16, UI.INK, "bold"))
+	h.add_child(UI.label("und lernen nichts dazu." if all.size() > 1 else "und lernt nichts dazu.", 15, UI.MUTED))
+	c.add_child(h)
+	var fr := UI.row(6)
+	for f: Array in FILTERS:
+		var b := UI.button(f[1], func() -> void:
+			_filter = f[0]
+			refresh(), "On" if _filter == f[0] else "", &"", 42)
+		b.add_theme_font_size_override("font_size", 16)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fr.add_child(b)
+	c.add_child(fr)
+	var list := _boxed()
+	var g := HFlowContainer.new()
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	for a: Dictionary in list:
+		var t := ArcTile.of_arc(a, 74)
+		t.on = a.uid == uid
+		t.pressed.connect(func() -> void:
+			uid = a.uid
+			refresh())
+		g.add_child(t)
+	if list.is_empty():
+		g.add_child(UI.label("Davon wartet hier keiner.", 16, UI.MUTED))
+	var s := UI.scroll(g)
+	s.custom_minimum_size.y = 160
+	c.add_child(s)
+	UI.pass_through(g)
+	if arc().is_empty():
+		return
+	var a := arc()
+	var card := UI.card("sunk")
+	var v := UI.col(6)
+	card.add_child(v)
+	v.add_child(_who(a))
+	var r := UI.row(8)
+	r.add_child(UI.button("", func() -> void: _ask_release(a), "", &"trash", 48))
+	r.add_child(UI.button("Ansehen", func() -> void: _shape(), "", &"", 48))
+	r.add_child(UI.spacer(true))
+	r.add_child(UI.button("In den Trupp", func() -> void: _to_crew(a), "Primary", &"team", 48))
+	v.add_child(r)
+	c.add_child(card)
+
+
+func _to_crew(a: Dictionary) -> void:
+	if Game.to_crew(a.uid):
+		_joined(a)
+		return
+	var m := Modal.open(self, "Wer geht dafür ins Lager?")
+	m.body.add_child(UI.label("Dein Trupp ist voll: %d ARCs." % Game.CREW, 16, UI.MUTED, "text", true))
+	var g := UI.grid(4, 8)
+	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for o: Dictionary in Game.crew():
+		var t := ArcTile.of_arc(o, 100)
+		if Game.s.team.has(o.uid) or Game.s.squad.has(o.uid):
+			t.badge = &"sword"
+		t.pressed.connect(func() -> void:
+			m.close()
+			Game.swap_crew(a.uid, o.uid)
+			_joined(a))
+		g.add_child(t)
+	m.body.add_child(g)
+	var r := UI.row(6)
+	r.add_child(Glyph.create(&"sword", 18, UI.MUTED))
+	r.add_child(UI.label("steht in einem deiner Teams.", 15, UI.MUTED))
+	m.body.add_child(r)
+
+
+func _joined(a: Dictionary) -> void:
+	Sound.play("caught")
+	_say("%s läuft jetzt mit." % a.name, &"team")
+	refresh()
+
+
+func _ask_release(a: Dictionary) -> void:
+	Modal.ask(self, "%s freilassen?" % a.name, "Er läuft zurück in die Wildnis und lässt %d Schrott da. Sein Charger bleibt bei dir. Das lässt sich nicht rückgängig machen." % Game.scrap_for(a), "Freilassen", func() -> void:
+		var n: String = a.name
+		var got := Game.release(a.uid)
+		uid = -1
+		_say("%s ist frei. +%d Schrott" % [n, got], &"scrap")
+		refresh(), "Behalten", "Danger")
+
+
+# ---------------------------------------------------------------- Schiff
+
+func _page_ship(c: VBoxContainer) -> void:
+	var h := UI.row(10)
+	h.add_child(UI.head("Stufengrenze %d" % Game.cap(), 24))
+	var why := UI.label("Ein ARC lernt nur so viel, wie sein Schiff verträgt.", 15, UI.MUTED, "text", true)
+	why.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(why)
+	c.add_child(h)
+	for i in ShipData.PARTS.size():
+		c.add_child(_part_row(i))
+	if Story.reached("catch"):
+		c.add_child(UI.line())
+		c.add_child(_capsule_row())
+
+
+func _part_row(i: int) -> Control:
+	var p: Dictionary = ShipData.PARTS[i]
+	var built: bool = Game.s.ship > i
+	var here: bool = Game.s.parts > i
+	var ready_: bool = here and Game.s.ship == i
+	var card := UI.card("gold" if ready_ else "sunk")
+	var r := UI.row(10)
+	card.add_child(r)
+	var bg := UI.PLAYER if built else (UI.PERFECT if here else UI.SUNK)
+	var icon := PanelContainer.new()
+	icon.add_theme_stylebox_override("panel", UI.box(bg, UI.INK if here else UI.LINE_STRONG, 2, 7, Vector4(7, 7, 7, 7)))
+	icon.add_child(Glyph.create(p.glyph, 28, Color.WHITE if built else (UI.INK if here else UI.LINE_STRONG), bg.lerp(Color.WHITE, 0.6)))
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(icon)
+	var v := UI.col(-1)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var t := UI.row(8)
+	t.add_child(UI.head(p.name, 17, UI.INK if here else UI.MUTED))
+	t.add_child(UI.chip("Stufe %d" % p.cap, UI.PLAYER_SOFT if built else UI.SURFACE, UI.INK if here else UI.MUTED, &"up", 14))
+	v.add_child(t)
+	v.add_child(UI.label(p.text if here else p.hint, 14, UI.MUTED, "text", true))
+	r.add_child(v)
+	if built:
+		r.add_child(Glyph.create(&"check", 24, UI.PLAYER))
+	elif ready_:
+		var b := UI.button("Einbauen", _install, "Gold", &"", 48)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		r.add_child(b)
+	else:
+		r.add_child(Glyph.create(&"lock", 22, UI.LINE_STRONG))
+	return card
+
+
+func _install() -> void:
+	var p := Game.next_part()
+	var ups := Game.install_part()
+	Game.save()
+	Sound.play("beacon")
+	stage.show_ship(Game.s.ship)
+	stage.cheer()
+	if ups.is_empty():
+		_say("%s sitzt. Deine ARCs lernen jetzt bis Stufe %d." % [p.name, p.cap], p.glyph)
+	else:
+		_say("%s sitzt. %s sofort eine Stufe auf." % [p.name, "%s steigt" % ups[0].name if ups.size() == 1 else "%d ARCs steigen" % ups.size()], p.glyph)
+	refresh()
+
+
+func _capsule_row() -> Control:
+	var card := UI.card("sunk")
+	var r := UI.row(10)
+	card.add_child(r)
+	var icon := PanelContainer.new()
+	icon.add_theme_stylebox_override("panel", UI.box(UI.INK, UI.INK, 2, 7, Vector4(7, 7, 7, 7)))
+	icon.add_child(Glyph.create(&"capsule", 28, Color.WHITE, Color("9fb0d8")))
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(icon)
+	var v := UI.col(-1)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(UI.head("Fangkapseln: %d von %d" % [Game.s.capsules, Game.capsules_max()], 17))
+	v.add_child(UI.label("Am Funkfeuer kostenlos. Unterwegs baust du sie aus Schrott.", 14, UI.MUTED, "text", true))
+	r.add_child(v)
+	var b := UI.button(str(Game.CAPSULE_COST), func() -> void:
+		Game.s.scrap -= Game.CAPSULE_COST
+		Game.s.capsules += 1
+		Sound.play("chest")
+		refresh(), "Gold", &"scrap", 48)
+	b.custom_minimum_size.x = 84
+	b.disabled = Game.s.scrap < Game.CAPSULE_COST or Game.s.capsules >= Game.capsules_max()
+	r.add_child(b)
+	return card
+
+
+# ---------------------------------------------------------------- Skilltree
 
 func _page_skill(c: VBoxContainer) -> void:
 	var a := arc()
 	var open := Game.points(a)
-	var rows := SkillData.rows_open(a.level)
 	var r := UI.row(8)
+	# Mit und ohne „Zurücksetzen“ gleich hoch, sonst springt der Baum von ARC zu ARC
+	r.custom_minimum_size.y = 40
 	if open > 0:
-		r.add_child(UI.chip("%d Entscheidung%s offen" % [open, "" if open == 1 else "en"], UI.PERFECT, UI.INK, &"star", 15))
-	elif rows < SkillData.NODES:
-		r.add_child(UI.chip("nächste ab Stufe %d" % SkillData.ROW_LEVEL[rows], UI.SUNK, UI.INK, &"star", 15))
-	r.add_child(UI.label("In jeder Reihe lernt er einen von dreien.", 14, UI.MUTED, "text", true))
+		r.add_child(UI.chip("1 Punkt frei" if open == 1 else "%d Punkte frei" % open, UI.PERFECT, UI.INK, &"star", 15))
+	elif a.level >= Build.MAX_LEVEL:
+		r.add_child(UI.chip("Alle Punkte vergeben", UI.SUNK, UI.INK, &"star", 15))
+	elif Game.at_cap(a):
+		r.add_child(UI.chip("Mehr verträgt dein Schiff noch nicht", UI.SUNK, UI.INK, &"ship", 15))
+	else:
+		r.add_child(UI.chip("Nächster Punkt mit Stufe %d" % (a.level + 1), UI.SUNK, UI.INK, &"star", 15))
+	r.add_child(UI.spacer(true))
+	if not a.nodes.is_empty():
+		var b := UI.button("Zurücksetzen", func() -> void: _ask_reset(a), "Quiet", &"rotate", 36)
+		r.add_child(b)
 	c.add_child(r)
 	if _node == "":
 		_node = _suggest(a)
@@ -294,81 +774,106 @@ func _page_skill(c: VBoxContainer) -> void:
 		_write_node())
 	c.add_child(_tree)
 	_detail = UI.col(0)
-	_detail.custom_minimum_size.y = 118
+	_detail.custom_minimum_size.y = DETAIL
 	c.add_child(_detail)
 	_write_node()
 
 
-## Erster Knoten einer offenen Reihe, sonst der zuletzt gelernte
+## Der nächste Knoten auf dem Weg, auf dem er am weitesten ist
 func _suggest(a: Dictionary) -> String:
-	for s in SkillData.NODES:
-		for b in SkillData.BRANCHES:
-			var id := SkillData.node_id(b, s)
-			if SkillData.in_row(a.nodes, s) == "" and Game.node_block(a, id) == "":
-				return id
-	return a.nodes.back() if not a.nodes.is_empty() else "0.0"
+	var best := 0
+	for b in SkillData.BRANCHES:
+		if SkillData.count_in(a.nodes, b) > SkillData.count_in(a.nodes, best):
+			best = b
+	for i in SkillData.BRANCHES:
+		var id := _next_on((best + i) % SkillData.BRANCHES, a)
+		if id != "" and Game.node_block(a, id) == "":
+			return id
+	var next := _next_on(best, a)
+	return next if next != "" else SkillData.node_id(best, SkillData.STAGES - 1)
 
 
+static func _next_on(b: int, a: Dictionary) -> String:
+	for id: String in SkillData.way(b):
+		if not a.nodes.has(id):
+			return id
+	return ""
+
+
+## Die Karte ist immer gleich gebaut und gleich hoch: Wesenszug, darunter Name und Knopf, darunter der Satz in voller Breite.
 func _write_node() -> void:
 	UI.clear(_detail)
 	var a := arc()
 	var n := SkillData.node(a.arc, _node)
-	var branch: Dictionary = SkillData.tree(a.arc)[SkillData.branch_of(_node)]
+	var way := Game.way_to(a, _node)
+	var why := Game.node_block(a, _node)
 	var card := UI.card("sunk")
+	card.custom_minimum_size.y = DETAIL
 	var all := UI.col(2)
 	card.add_child(all)
+	var text := SkillText.small(a, _node) if SkillData.is_small(_node) else SkillText.node(a.arc, _node)
+	# Braucht der Satz drei Zeilen, macht ihm der Satz zum Wesenszug Platz. Er steht an allen anderen Knoten daneben.
+	if UI.font("text").get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 72.0, 16).y < 58.0:
+		all.add_child(UI.label(SkillData.tree(a.arc)[SkillData.branch_of(_node)].text, 14, UI.MUTED, "text", true))
 	var r := UI.row(10)
+	r.custom_minimum_size.y = 52
 	all.add_child(r)
 	var c := UI.col(1)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.add_child(UI.label("%s: %s" % [branch.name, branch.text], 14, UI.MUTED, "text", true))
+	c.alignment = BoxContainer.ALIGNMENT_CENTER
 	c.add_child(UI.head(n[0], 19))
-	# Der Satz bekommt die volle Breite, sonst bricht er neben dem Knopf fünfmal um
-	all.add_child(UI.label(SkillText.node(a.arc, _node), 16, UI.INK, "text", true))
+	var facts := UI.row(6)
+	if why == "" and way.size() > 1:
+		facts.add_child(UI.chip("%d Punkte" % way.size(), UI.PERFECT, UI.INK, &"star", 14))
+	if why == "" and SkillData.is_key(_node) and not a.keys.has(_node):
+		facts.add_child(UI.chip("1 Energiekern", UI.GOLD_SOFT, UI.INK, &"core", 14))
 	if SkillData.needs_element(a.arc, _node) and Game.compile(a).weapon.element.is_empty():
-		all.add_child(UI.label("Wirkt nur mit einem Charger.", 14, UI.DANGER, "bold", true))
-	var lost := Game.key_lost(a, _node)
-	if lost != "":
-		all.add_child(UI.label("Dann ruht sein Schlüsselknoten %s. Der Kern bleibt eingebaut." % SkillData.node(a.arc, lost)[0], 14, UI.DANGER, "bold", true))
+		facts.add_child(UI.label("Nur mit Charger", 14, UI.DANGER, "bold"))
+	elif why == "" and way.size() > 1 and facts.get_child_count() < 2:
+		facts.add_child(UI.label("samt Weg dorthin", 14, UI.MUTED))
+	if facts.get_child_count() > 0:
+		c.add_child(facts)
 	r.add_child(c)
-	var why := Game.node_block(a, _node)
-	var cost := Game.node_cost(a, _node)
 	var side := UI.col(4)
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	if why == "":
-		var b := UI.button("Lernen" if cost == 0 else "Umlernen", func() -> void:
-			if Game.take_node(a, _node):
-				Sound.play("caught")
-				stage.cheer()
-				_node = _next_after(a, _node)
-				refresh(), "Primary" if cost == 0 else "", &"", 52)
+		var b := UI.button("Lernen", func() -> void: _learn(a), "Primary", &"", 52)
 		b.custom_minimum_size.x = 118
 		side.add_child(b)
-		if cost > 0:
-			side.add_child(UI.chip("%d Schrott" % cost, UI.SURFACE, UI.INK, &"scrap", 14))
-		if SkillData.is_key(_node) and not a.keys.has(_node):
-			side.add_child(UI.chip("1 Energiekern", UI.GOLD_SOFT, UI.INK, &"core", 14))
 	elif why == "gelernt":
 		side.add_child(UI.chip("gelernt", UI.PLAYER, Color.WHITE, &"check", 15))
 	else:
 		var l := UI.label(why, 14, UI.MUTED, "bold", true)
-		l.custom_minimum_size.x = 136
+		l.custom_minimum_size.x = 128
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		side.add_child(l)
 	r.add_child(side)
+	all.add_child(UI.label(text, 16, UI.INK, "text", true))
 	_detail.add_child(card)
 
 
-## Weiter zur nächsten offenen Reihe, dort beim selben Wesenszug
-func _next_after(a: Dictionary, id: String) -> String:
-	for row in SkillData.NODES:
-		if SkillData.in_row(a.nodes, row) != "":
-			continue
-		for b in SkillData.BRANCHES:
-			var n := SkillData.node_id((SkillData.branch_of(id) + b) % SkillData.BRANCHES, row)
-			if Game.node_block(a, n) == "":
-				return n
-	return id
+func _learn(a: Dictionary) -> void:
+	if not Game.take_node(a, _node):
+		return
+	var big := not SkillData.is_small(_node)
+	Sound.play("caught" if big else "chest")
+	if big:
+		stage.cheer()
+	if Game.points(a) > 0:
+		var next := _next_on(SkillData.branch_of(_node), a)
+		_node = next if next != "" else _suggest(a)
+	refresh()
+
+
+func _ask_reset(a: Dictionary) -> void:
+	var cost := Game.reset_cost(a)
+	if Game.s.scrap < cost:
+		Modal.ask(self, "Zurücksetzen", "Das kostet %d Schrott. Du hast gerade %d." % [cost, Game.s.scrap], "Verstanden", func() -> void: pass)
+		return
+	Modal.ask(self, "Alles zurücksetzen?", "%s bekommt alle %d Punkte zurück und lernt neu. %s Eingebaute Energiekerne bleiben eingebaut." % [a.name, a.nodes.size(), "Das kostet %d Schrott." % cost if cost > 0 else "Dieses eine Mal kostet es nichts."], "Zurücksetzen", func() -> void:
+		Game.reset_nodes(a)
+		_node = ""
+		refresh())
 
 
 # ---------------------------------------------------------------- Charger
@@ -417,7 +922,7 @@ func _page_charger(c: VBoxContainer) -> void:
 			refresh(), "", &"close", 54))
 	elif Game.s.chargers.get(_el, 0) > 0:
 		c.add_child(UI.button("%s einsetzen" % info.charger, func() -> void: _insert(a, el), "Primary", el, 54))
-	elif open_tab("craft"):
+	elif can_craft():
 		var b := UI.button("Bauen: %d Schrott" % Game.CHARGER_COST, func() -> void:
 			Game.s.scrap -= Game.CHARGER_COST
 			Game.add_charger(_el)
@@ -425,7 +930,7 @@ func _page_charger(c: VBoxContainer) -> void:
 		b.disabled = Game.s.scrap < Game.CHARGER_COST
 		c.add_child(b)
 	else:
-		var b := UI.button("Keiner im Lager", Callable(), "", &"", 54)
+		var b := UI.button("Davon hast du keinen", Callable(), "", &"", 54)
 		b.disabled = true
 		c.add_child(b)
 
@@ -472,12 +977,6 @@ func _page_stats(c: VBoxContainer) -> void:
 	v.add_child(ArcInfo._fact(&"info", d.arc_passive_name, d.arc_passive_text))
 	var from: String = " aus: " + a.from if a.from != "" else ""
 	v.add_child(ArcInfo._fact(&"flag", "Laufbahn", "%d Kämpfe, %d besiegt, %d Mal bester ARC.%s" % [a.fights, a.kills, a.mvp, (" Gefunden" + from + ".") if from != "" else ""]))
-	if Game.can_release(a):
-		v.add_child(UI.button("Freilassen (+%d Schrott)" % Game.scrap_for(a), func() -> void:
-			Modal.ask(self, "%s freilassen?" % a.name, "Er läuft zurück in die Wildnis und lässt %d Schrott da. Sein Charger bleibt bei dir. Das lässt sich nicht rückgängig machen." % Game.scrap_for(a), "Freilassen", func() -> void:
-				Game.release(a.uid)
-				uid = Game.team_arcs(3)[0].uid
-				refresh(), "Behalten", "Danger"), "", &"trash", 48))
 	var s := UI.scroll(v)
 	s.custom_minimum_size.y = 396
 	c.add_child(s)
@@ -497,170 +996,3 @@ func _rename() -> void:
 		a.name = n if n != "" else ArcData.arc(a.arc).name
 		m.close()
 		refresh(), "Primary", &"check", 52))
-
-
-# ---------------------------------------------------------------- Team
-
-func _page_team(c: VBoxContainer) -> void:
-	var r := UI.row(8)
-	for e: Array in [[3, "Wilde: 3 gegen 3"], [5, "Rivalen: 5 gegen 5"]]:
-		var b := UI.button(e[1], func() -> void:
-			count = e[0]
-			_slot = -1
-			refresh(), "On" if count == e[0] else "", &"", 44)
-		b.add_theme_font_size_override("font_size", 16)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.disabled = e[0] == 5 and not Story.reached("back")
-		r.add_child(b)
-	c.add_child(r)
-	var team := Game.team_arcs(count)
-	var row := UI.row(7)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	var px := 88.0 if count <= 3 else 84.0
-	for i in count:
-		var t := ArcTile.of_arc(team[i], px) if i < team.size() else ArcTile.create(px)
-		t.on = _slot == i
-		t.pressed.connect(func() -> void:
-			_slot = -1 if _slot == i else i
-			refresh())
-		row.add_child(t)
-	c.add_child(row)
-	c.add_child(_mix(team))
-	var chosen := arc()
-	var in_team := team.any(func(a: Dictionary) -> bool: return a.uid == uid)
-	c.add_child(UI.label("Wer soll auf diesen Platz?" if _slot >= 0 else "Tippe auf einen Platz und dann auf einen ARC. Von jedem Typ nur einer.", 15, UI.INK if _slot >= 0 else UI.MUTED, "bold" if _slot >= 0 else "text", true))
-	c.add_child(_bonus(team))
-	var g := HFlowContainer.new()
-	g.add_theme_constant_override("h_separation", 7)
-	g.add_theme_constant_override("v_separation", 7)
-	for a: Dictionary in sorted_arcs():
-		var t := ArcTile.of_arc(a, 74)
-		t.on = _slot < 0 and a.uid == uid
-		if team.any(func(o: Dictionary) -> bool: return o.uid == a.uid):
-			t.badge = &"check"
-		t.pressed.connect(func() -> void:
-			uid = a.uid
-			if _slot >= 0:
-				Game.put(count, _slot, a.uid)
-				Sound.play("caught")
-				_slot = -1
-			refresh())
-		g.add_child(t)
-	var s := UI.scroll(g)
-	s.custom_minimum_size.y = 170
-	c.add_child(s)
-	UI.pass_through(g)
-	if not chosen.is_empty():
-		var info := UI.card("sunk")
-		var ir := UI.row(8)
-		info.add_child(ir)
-		var q := QuirkData.info(chosen.quirk)
-		var ic := UI.col(-1)
-		ic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ic.add_child(UI.head(chosen.name, 18))
-		var line := character_line(chosen)
-		ic.add_child(UI.label("%s%s" % [q.name, " · " + line if line != "" else ""], 15, UI.MUTED))
-		ir.add_child(ic)
-		if in_team and team.size() > 1:
-			ir.add_child(UI.button("Raus", func() -> void:
-				for i in team.size():
-					if team[i].uid == uid:
-						Game.remove_from(count, i)
-				refresh(), "", &"", 46))
-		elif not in_team and team.size() < count and not team.any(func(o: Dictionary) -> bool: return o.arc == chosen.arc):
-			ir.add_child(UI.button("Ins Team", func() -> void:
-				Game.put(count, team.size(), uid)
-				refresh(), "", &"", 46))
-		ir.add_child(UI.button("Formen", func() -> void: _go("skill" if open_tab("skill") else ("charger" if open_tab("charger") else "stats")), "Primary", &"next", 46))
-		c.add_child(info)
-
-
-## Wie viele machen Schaden, halten vorn aus, helfen?
-func _mix(team: Array) -> Control:
-	var r := UI.row(6)
-	r.alignment = BoxContainer.ALIGNMENT_CENTER
-	var thin := Insight.lacks_damage(team, count)
-	for e: Array in [[&"dps", "Schaden"], [&"frontliner", "Front"], [&"support", "Hilfe"]]:
-		var n := 0
-		for a: Dictionary in team:
-			var k: StringName = ArcData.arc(a.arc).arc_class
-			n += 1 if k == e[0] or (e[0] == &"support" and k != &"dps" and k != &"frontliner") else 0
-		var warn: bool = thin and e[0] == &"dps"
-		r.add_child(UI.chip("%s %d" % [e[1], n], UI.GOLD_SOFT if warn else UI.SUNK, UI.INK, e[0], 15))
-	if thin:
-		r.add_child(UI.label("Mehr Schaden wäre gut." if count > 3 else "Ohne Schaden wird es zäh.", 15, UI.INK, "bold"))
-	return r
-
-
-## Verbund: ARCs derselben Fraktion helfen einander
-func _bonus(team: Array) -> Control:
-	var members: Array = team.map(func(a: Dictionary) -> Dictionary:
-		var d := ArcData.arc(a.arc)
-		return {def = d, faction = d.faction})
-	var st := Traits.side_traits(members)
-	var box := UI.card("sunk")
-	var v := UI.col(4)
-	box.add_child(v)
-	var some := false
-	for f: StringName in st:
-		if st[f].stage == 0 or not Traits.NAMES.has(f):
-			continue
-		some = true
-		var r := UI.row(8)
-		r.add_child(UI.chip("%s ×%d" % [Traits.NAMES[f], st[f].effective], UI.FACTION[f], UI.INK if f != &"solaris" else Color.WHITE, &"", 14))
-		r.add_child(UI.label(_upper(Traits.effect_text(f, st[f].stage)) + ".", 14, UI.INK, "text", true))
-		v.add_child(r)
-	if not some:
-		v.add_child(UI.label("Ab zwei ARCs derselben Fraktion gibt es einen Verbund-Bonus.", 14, UI.MUTED, "text", true))
-	return box
-
-
-static func _upper(s: String) -> String:
-	return s.left(1).to_upper() + s.substr(1)
-
-
-# ---------------------------------------------------------------- Bauen
-
-func _page_craft(c: VBoxContainer) -> void:
-	c.add_child(UI.label("Aus Schrott wird Nützliches. Schrott gibt es für jeden Sieg, in Kisten und fürs Freilassen.", 15, UI.MUTED, "text", true))
-	if Story.reached("catch"):
-		c.add_child(_craft_row(&"capsule", "Fangkapsel", "%d von %d dabei. Am Funkfeuer kostenlos." % [Game.s.capsules, Game.CAPSULES_MAX], Game.CAPSULE_COST, Game.s.capsules < Game.CAPSULES_MAX, func() -> void: Game.s.capsules += 1, UI.INK))
-	for el: StringName in ElementData.KEYS:
-		var info: Dictionary = ElementData.INFO[el]
-		var n := 0
-		for a: Dictionary in Game.arcs():
-			n += 1 if a.charger == String(el) else 0
-		c.add_child(_craft_row(el, info.charger, "%s. Im Lager %d, eingesetzt %d." % [info.does, Game.s.chargers.get(String(el), 0), n], Game.CHARGER_COST, true, func() -> void: Game.add_charger(String(el)), ElementData.color(el)))
-	c.add_child(UI.spacer(true))
-	var tip := UI.card("gold")
-	var r := UI.row(8)
-	r.add_child(Glyph.create(&"core", 26, UI.INK, UI.PERFECT))
-	r.add_child(UI.label("Energiekerne kann man nicht bauen. Rivalen und große Herausforderungen geben sie her. Jeder öffnet einen Schlüsselknoten im Wesen eines ARCs.", 15, UI.INK, "text", true))
-	tip.add_child(r)
-	c.add_child(tip)
-
-
-func _craft_row(glyph: StringName, title: String, text: String, cost: int, room: bool, cb: Callable, col: Color) -> Control:
-	var card := UI.card("sunk")
-	var r := UI.row(10)
-	card.add_child(r)
-	var icon := PanelContainer.new()
-	icon.add_theme_stylebox_override("panel", UI.box(col, UI.INK, 2, 7, Vector4(8, 8, 8, 8)))
-	icon.add_child(Glyph.create(glyph, 30, UI.INK if glyph != &"capsule" else Color.WHITE, col.lightened(0.55)))
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	r.add_child(icon)
-	var c := UI.col(0)
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.add_child(UI.head(title, 17))
-	c.add_child(UI.label(text, 14, UI.MUTED, "text", true))
-	r.add_child(c)
-	var b := UI.button(str(cost), func() -> void:
-		if Game.s.scrap >= cost:
-			Game.s.scrap -= cost
-			cb.call()
-			Sound.play("chest")
-			refresh(), "Gold", &"scrap", 46)
-	b.custom_minimum_size.x = 84
-	b.disabled = Game.s.scrap < cost or not room
-	r.add_child(b)
-	return card

@@ -44,7 +44,7 @@ func _paint() -> void:
 		draw_colored_polygon(_hex(c, 21), UI.SURFACE)
 		Glyph.paint(self, el, c, 31, UI.LINE_STRONG, UI.SUNK)
 	_text(ElementData.INFO[el].name, r.position.y + 68, 17, "head", UI.INK if have else UI.MUTED)
-	_text("eingesetzt" if used else ("%d im Lager" % count if count > 0 else "keiner da"), r.position.y + 82, 13, "bold", UI.PLAYER_INK if used else UI.MUTED)
+	_text("eingesetzt" if used else ("%d übrig" % count if count > 0 else "keiner da"), r.position.y + 82, 13, "bold", UI.PLAYER_INK if used else UI.MUTED)
 	if used:
 		var p := Vector2(r.end.x - 15, r.position.y + 15)
 		draw_circle(p, 11, UI.INK, true, -1, true)
