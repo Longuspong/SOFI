@@ -2,6 +2,15 @@
 
 Was sich in jeder Version geändert hat. Der Abschnitt zur neuesten Version erscheint auch in der App, wenn man auf „Aktualisieren“ tippt. Darum: kurze Sätze, höchstens acht Punkte.
 
+## 0.4.0 (28.12.2026)
+
+- **Aufsteigen:** 20 Stufen statt 8, in kleineren Schritten. Jede Stufe gibt einen Punkt, den du selbst verteilst.
+- **Skilltree:** Drei Wege mit kleinen Knoten für Werte und großen für neues Können. Am Ende wartet eine goldene Fähigkeit. Alles lernen geht nie.
+- **Schiff:** Der Kiel bestimmt, wie hoch deine ARCs steigen können. Rivalen geben Teile her, die du einbaust. Jedes kann noch mehr.
+- **Trupp und Lager:** Acht ARCs laufen mit, alle anderen warten im Lager.
+- **Werkstatt:** Unten stehen nur noch Trupp, Lager und Schiff. Tippe einen ARC an und auf „Formen“, um zu Skilltree, Charger und Werten zu kommen.
+- **Dein Spielstand** kommt mit: Stufen und Knoten werden umgerechnet, einmal Zurücksetzen ist geschenkt.
+
 ## 0.3.1 (28.12.2026)
 
 - **Kampf:** Schläge und Schüsse sieht man jetzt an der Figur: Ausholen, Schlagspur, Mündungsfeuer, Geschoss, Einschlag. Auf dem Boden liegt nur noch der Teamkreis.

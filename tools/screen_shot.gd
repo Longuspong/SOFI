@@ -65,13 +65,19 @@ func demo_team(lv := 4) -> void:
 
 
 func _battle(a: PackedStringArray) -> void:
-	demo_team(4 if a[1] == "win" else 1)
-	var foes: Array = [{arc = "baobab", level = 3, quirk = "stur"}, {drone = "ranged", level = 3}, {drone = "repair", level = 3}]
+	# LEVEL=8 FULL=1: Team an der Stufengrenze, Trupp voll
+	var lv := int(OS.get_environment("LEVEL")) if OS.get_environment("LEVEL") != "" else (4 if a[1] == "win" else 1)
+	demo_team(lv)
+	if OS.get_environment("FULL") != "":
+		for id: String in ["kaliber", "rotor"]:
+			Game.add_arc(id, lv, "fair")
+	var foe_lv := maxi(3, lv - 1)
+	var foes: Array = [{arc = "baobab", level = foe_lv, quirk = "stur"}, {drone = "ranged", level = foe_lv}, {drone = "repair", level = foe_lv}]
 	var req := {kind = "wild", title = "Wildes Rudel", biome = "forest", seed = 3, count = 3, foes = foes, plan = {formation = "wedge", tactic = "hunt"}, can_catch = true}
 	if a[0] == "5":
 		foes = []
 		for id: String in ["kingx", "kaliber", "hysterio", "trombus", "saboto"]:
-			foes.append({arc = id, level = 4, quirk = "fair", charger = "fire"})
+			foes.append({arc = id, level = foe_lv, quirk = "fair", charger = "fire"})
 		req.merge({kind = "rival", title = "Kapitän Rusk", who = "rusk", biome = "meadow", count = 5, foes = foes, can_catch = false, reward = {cores = 1, charger = "electro", tactic = "hunt"}}, true)
 	var b := BattleScreen.create(req)
 	root.add_child(b)

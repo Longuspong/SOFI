@@ -16,17 +16,23 @@
 | **Rivale** | Rival | Mensch mit eigenem Team aus fünf ARCs. |
 | **Kapsel** | Capsule | Damit fängt man einen angeschlagenen wilden ARC. |
 | **Eigenart** | Quirk | Angeborene Besonderheit eines gefangenen ARCs. Gibt etwas, nimmt etwas. |
-| **Stufe** | Level | 1 bis 8. Auf Stufe 2, 3, 4 und 5 öffnet sich je eine Reihe im Skilltree. |
-| **Skilltree** | Skill Tree | Vier Reihen mit je drei Knoten. Aus jeder Reihe lernt ein ARC genau einen. |
-| **Reihe** | Tier | Eine Entscheidung im Skilltree: einer von drei Knoten. |
-| **Wesenszug** | Trait Path | Eine Spalte des Skilltrees, zum Beispiel *Wüterich*. |
-| **Schlüsselknoten** | Key Node | Knoten der vierten Reihe. Ändert, wie der ARC spielt. Kostet einen Energiekern und verlangt zwei Knoten desselben Wesenszugs. |
-| **Umlernen** | Relearn | In einer Reihe einen anderen Knoten nehmen. Kostet 15 Schrott. |
+| **Stufe** | Level | In Akt 1 von 1 bis 20. Jede Stufe gibt einen Punkt für den Skilltree. |
+| **Stufengrenze** | Level Cap | So hoch können ARCs gerade steigen. Jedes eingebaute Schiffsteil hebt sie. |
+| **Punkt** | Skill Point | Kostet ein Knoten. Man bekommt einen je Stufe. |
+| **Skilltree** | Skill Tree | Drei Wesenszüge nebeneinander. Man kann nie alles lernen. |
+| **Wesenszug** | Trait Path | Ein Weg im Skilltree, zum Beispiel *Wüterich*: viermal zwei kleine Knoten und ein großer. |
+| **Kleiner Knoten** | Minor Node | Verbessert einen Wert, zum Beispiel +4 % Integrität. |
+| **Großer Knoten** | Major Node | Ändert, was der ARC kann. Verlangt die beiden kleinen davor. |
+| **Goldene Fähigkeit** | Golden Ability | Der letzte große Knoten eines Wegs. Ändert, wie der ARC spielt. Kostet zusätzlich einen Energiekern. |
+| **Zurücksetzen** | Reset | Alle Punkte eines ARCs zurückbekommen. Kostet 15 Schrott. |
+| **Trupp** | Crew | Bis zu acht ARCs, die mitlaufen. Drei davon kämpfen gegen Wilde, fünf gegen Rivalen. |
+| **Lager** | Storage | Dort warten alle anderen ARCs. Sie lernen nichts, bis man sie in den Trupp holt. |
 | **Charger** | Charger | Bauteil, das bestimmt, mit welchem Element der ARC Gegner auflädt: Feuer, Erde, Blitz oder Chaos. |
 | **Ladung** | Buildup | Wie voll das Sechseck am Gegner ist. Jeder Treffer füllt es um höchstens 42 von 100. Ist es voll, wirkt das Element. Sie läuft im Kampf nicht wieder leer. |
 | **Vorführung** | Demo | In der Werkstatt greift ein ARC Übungsziele an und zeigt, was sein Charger bewirkt. |
 | **Material** | Material | Woraus ein ARC besteht (Holz, Stahl …). Bestimmt, welches Element wirkt. |
 | **Verbund** | Faction Bond | Bonus für mehrere ARCs einer Fraktion im Team. |
+| **ARC-Lexikon** | ARC Index | Alle 14 Arten: gesehen, gefangen, Steckbrief. Im Pause-Menü. |
 | **Freilassen** | Release | Einen ARC gehen lassen. Er lässt Schrott da. |
 
 ## Planen und Kämpfen
@@ -58,10 +64,11 @@
 |---|---|---|
 | **Gegend** | Area | Zusammenhängendes Stück Welt, zum Beispiel der Wurzelhain. |
 | **Funkfeuer** | Beacon | Füllt Kapseln auf, öffnet die Werkstatt, Ziel der Schnellreise. |
-| **Kiel** | Keel | Das kleine Schiff des Monarc. Dient der Schnellreise. |
-| **Werkstatt** | Workshop | Team, Wesen, Charger, Werte, Bauen. Überall erreichbar. |
-| **Schrott** | Scrap | Währung für Kapseln, Umlernen und Charger. |
-| **Energiekern** | Energy Core | Öffnet einen Schlüsselknoten. |
+| **Kiel** | Keel | Das kleine Schiff des Monarc. Bestimmt die Stufengrenze und dient der Schnellreise. |
+| **Schiffsteil** | Ship Part | Ausbau für den Kiel: Ladespule, Triebwerksventil, Sonnensegel, Solaris-Herz. Kommt von Rivalen, Einbau kostenlos. |
+| **Werkstatt** | Workshop | Oben *Trupp, Lager, Schiff*, für einen einzelnen ARC *Skilltree, Charger, Werte*. Überall erreichbar. |
+| **Schrott** | Scrap | Währung für Kapseln, Charger und das Zurücksetzen. |
+| **Energiekern** | Energy Core | Öffnet eine goldene Fähigkeit. |
 | **Leitungs-Rätsel** | Conduit Puzzle | Leitungen drehen und Lücken füllen. Quadrat = Kisten und Abkürzung, Sechseck = große Anlagen. |
 
 ## Geändert oder gestrichen
@@ -70,13 +77,15 @@
 |---|---|
 | **Salve** (mehrere Treffer je Angriff) | heißt jetzt **Mehrfachtreffer**. *Salve* ist nur noch die Taktik. |
 | Fraktions-Trait | **Verbund** |
-| Keynode | **Schlüsselknoten** |
-| Skillpunkt | entfällt. Eine **Reihe** ist eine Entscheidung. |
+| Keynode, Schlüsselknoten | **Goldene Fähigkeit** |
+| Skillpunkt | **Punkt** |
+| Reihe (im Skilltree), Umlernen | entfallen. Es gibt **Wesenszüge** als Wege, und **Zurücksetzen** gibt alle Punkte zurück. |
+| Sammlung | **Trupp** und **Lager** für die eigenen ARCs, **ARC-Lexikon** für alle 14 Arten |
 | Glut-Charger, Beben-Charger | **Feuer-Charger**, **Erde-Charger** |
 | Waffenvariante, zweite Waffe | entfällt. Jeder ARC hat eine feste Waffe. |
 | Operator-Fähigkeit | entfällt. Es bleiben Kapsel und Taktikwechsel. |
 | Kernschmelze | **Überhitzung** |
-| Verschleiß, Naniten, Einsatz, Einsatz-Aufgebot, Hangar | entfallen |
+| Verschleiß, Naniten, Einsatz, Einsatz-Aufgebot, Hangar | entfallen. Mitläufer stehen im **Trupp**, der Rest im **Lager**. |
 | Bauplan, Bauen, Recyceln, Wrack | entfallen. Ein gefangener ARC ist sofort da. |
 | Areal, Abschnitt, Zone, Pass, Revier | **Gegend** |
 | Kern-Herausforderung, Kern-Rudel, Loot-Cache | entfallen, stattdessen feste Orte und **Kisten** |

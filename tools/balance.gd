@@ -232,8 +232,10 @@ func _quirks(rng: Rng, size: int, i: int) -> void:
 	var q: String = QuirkData.ids()[i % QuirkData.QUIRKS.size()]
 	var ids := _team(rng, size)
 	var p := _plan(rng, &"instinct")
+	# Beide Seiten tragen denselben Charger, sonst wäre „lädt schneller auf“ nichts wert
+	var ch: String = ["fire", "electro", "terra", "chaos"][rng.int_below(4)]
 	for swap in 2:
-		var me := _defs(ids, {quirk = q})
-		var foe := _defs(ids)
+		var me := _defs(ids, {quirk = q, charger = ch})
+		var foe := _defs(ids, {charger = ch})
 		var b := _fight(rng, size, me if swap == 0 else foe, foe if swap == 0 else me, p, p)
 		_note(QuirkData.info(q).name, b.outcome == (&"victory" if swap == 0 else &"defeat"), b.ms)

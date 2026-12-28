@@ -4,7 +4,7 @@ Autobattler trifft Monster-Fänger, im Hochformat fürs Handy.
 
 > Du läufst als Monarc durch Solaria, fängst wilde ARCs, formst jeden zu einem eigenen Charakter und gewinnst mit dem besseren Plan.
 
-**Stand 28.12.2026, Version 0.3.1:** komplett in **Godot 4.8** neu gebaut. Akt 1 ist von Anfang bis Ende spielbar. Viele Regeln und Zahlen sind noch Vorschläge zum Ausprobieren.
+**Stand 28.12.2026, Version 0.4.0:** komplett in **Godot 4.8** neu gebaut. Akt 1 ist von Anfang bis Ende spielbar. Viele Regeln und Zahlen sind noch Vorschläge zum Ausprobieren.
 
 ## Spielen
 
@@ -51,7 +51,8 @@ bash tools/fights.sh 10            # jeder Kampf aus Akt 1: klug, halb, stur ges
 bash tools/matrix.sh forms 3       # Aufstellungen gegeneinander, 3 Kämpfe je Paarung
 bash tools/matrix.sh tactics 3     # Taktiken gegeneinander
 bash tools/balance.sh arcs         # ARCs im Vergleich (auch: chargers, branches, quirks, length)
-ROW=0 bash tools/balance.sh nodes 280   # Skilltree: jeder Knoten einer Reihe (0 bis 3) gegen keinen Knoten
+ROW=0 bash tools/balance.sh nodes 280   # Skilltree: jeder große Knoten einer Etappe (0 bis 3) gegen keinen Knoten
+godot --headless --path . -s tools/levels.gd   # Wie schnell steigt man in Akt 1 auf?
 bash tools/teams.sh 60             # zufällige Teams gegen die Rivalen
 godot --headless --path . --fixed-fps 60 -s tools/bot.gd -- normal 1   # spielt ganz Akt 1 von selbst
 ```

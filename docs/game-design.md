@@ -1,6 +1,6 @@
 # Game Design – xARC
 
-> Stand: 28.12.2026, Version 0.3.1 (Neufassung vom 27.12. mit dem Umbau auf Godot). Die alte Fassung liegt unverändert in [`archiv/game-design-web.md`](archiv/game-design-web.md).
+> Stand: 28.12.2026, Version 0.4.0 (Neufassung vom 27.12. mit dem Umbau auf Godot). Die alte Fassung liegt unverändert in [`archiv/game-design-web.md`](archiv/game-design-web.md).
 > **Warum** sich so viel geändert hat, steht in [`design-diagnose.md`](design-diagnose.md). ARCs, Skilltrees und Charger im Einzelnen: [`arcs.md`](arcs.md). Geschichte: [`story.md`](story.md).
 
 **Wie verbindlich ist was?**
@@ -44,10 +44,10 @@ und Geschichte           ▲                                    │
    ▲                     │ „noch mal, anders“                 ▼
    │                     └──────────────── ARC formen: Skilltree, Charger
    │                                                          │
-   └────────────── Rivale besiegen (5 gegen 5) ◄──────────────┘
+Schiffsteil: höhere Stufen ◄── Rivale besiegen (5 gegen 5) ◄──┘
 ```
 
-Jeder Schritt füttert den nächsten. Beute und Erfahrung gehen immer in das Formen, und das Formen entscheidet, welche Pläne funktionieren.
+Jeder Schritt füttert den nächsten. Beute und Erfahrung gehen immer in das Formen, und das Formen entscheidet, welche Pläne funktionieren. Ein Rivale gibt das Schiffsteil her, mit dem deine ARCs weiter aufsteigen können (Abschnitt 5.5).
 
 ---
 
@@ -164,7 +164,7 @@ Neu gegenüber der Web-Fassung [ENTWURF]:
 - **Bericht:** Ein bis vier Sätze sagen, woran es lag („Dein Keil brach mitten durch die Zange.“ · „Feuer hat 6-mal gezündet: 412 Schaden. Genau richtig gegen Holz.“). Dazu wer wie viel beigetragen hat.
 - **Volle Reparatur.** Kein Verschleiß über mehrere Kämpfe.
 - **Verloren?** Man verliert nichts. „Noch mal“ führt direkt zurück zum Plan, mit einem konkreten Tipp („Euch fehlte Schaden. Nimm Zenith mit.“).
-- **Gewonnen?** Schrott, Erfahrung für alle (auch für die ARCs, die zugeschaut haben, dort die Hälfte), manchmal mehr.
+- **Gewonnen?** Schrott, Erfahrung für den ganzen Trupp (wer nur zugeschaut hat, lernt die Hälfte), manchmal mehr.
 
 ---
 
@@ -174,10 +174,11 @@ Neu gegenüber der Web-Fassung [ENTWURF]:
 
 - Fangbar ist ein wilder ARC unter **35 % Integrität**. Dann erscheint eine kleine Kapsel an seiner Lebensleiste. Drohnen lassen sich nicht fangen.
 - Am Knopf steht die **echte Chance**: 30 % Grundwert, bis +50 % für fehlendes Leben, bis +20 % für Schwächungen von dir. Die Kapsel ruckelt dreimal. [FEST: Prinzip]
-- Platzt sie auf, kämpft der ARC kurz benommen weiter. Man darf es noch einmal versuchen, **solange Kapseln da sind** (höchstens 5). [ENTWURF, bisher: ein Wurf je Kampf, danach sieben Kämpfe Pause]
+- Platzt sie auf, kämpft der ARC kurz benommen weiter. Man darf es noch einmal versuchen, **solange Kapseln da sind** (höchstens 5, mit dem Sonnensegel 8). [ENTWURF, bisher: ein Wurf je Kampf, danach sieben Kämpfe Pause]
 - **Der gefangene ARC ist sofort deiner** und kann direkt mitkämpfen. Man kann ihn umbenennen. [ENTWURF, bisher: Bauplan → bauen]
 - **Eigenart:** Jeder wilde ARC hat genau eine, zum Beispiel *Hitzig* (schlägt schneller, hält weniger aus). Sie ist **vor dem Fang** zu sehen, gibt etwas und nimmt etwas. [ENTWURF]
-- **Mehrere vom selben Typ** sind in der Sammlung erlaubt, im Team steht jeder Typ nur einmal. [ENTWURF, Frage D2]
+- **Ist der Trupp voll, kommt er ins Lager** (Abschnitt 5.6).
+- **Mehrere vom selben Typ** sind erlaubt, im Team steht jeder Typ nur einmal. [ENTWURF, Frage D2]
 - Wen man nicht braucht, lässt man frei: Er lässt Schrott da, sein Charger bleibt dir. [ENTWURF]
 - Rudel kommen nach etwa 5 Minuten Spielzeit wieder, mit neu gewürfelter Eigenart. [ENTWURF]
 
@@ -191,33 +192,41 @@ Jeder ARC besteht aus fünf Schichten. Nur die ersten zwei sind vorgegeben.
 |---|---|---|
 | **Wesen:** Klasse, Typ, zwei Passiven, Waffe | fest je ARC (14 Stück) | nein |
 | **Eigenart** | beim Fang gewürfelt | nein |
-| **Stufe** 1 bis 8 | Erfahrung aus Kämpfen | wächst: +3 % Integrität und Schaden je Stufe |
-| **Skilltree:** vier Entscheidungen | eine neue Reihe auf Stufe 2, 3, 4 und 5 | erste Wahl kostenlos, umlernen für 15 Schrott |
+| **Stufe** 1 bis 20 | Erfahrung aus Kämpfen, begrenzt durch das Schiff (5.5) | wächst: je Stufe +1,2 % Integrität und Power und **ein Punkt** für den Skilltree |
+| **Skilltree:** drei Wege | ein Punkt je Knoten | alles zurücksetzen für 15 Schrott |
 | **Charger** | gefunden, gewonnen, gebaut | jederzeit, kostenlos |
 
 ### 5.1 Skilltree: der Charakter
 
-**[FEST, Nutzer, 27.12.2026]:** „Dass man jeden Knoten im Skilltree freischalten kann, ist zu beliebig.“ Es soll also eine Entscheidung sein. Das steht auch schon in deinem Konzept vom 13.12.2026 („Upgrade 1–4 sind kleine Entscheidungen“). Beim Umbau war ich davon abgewichen, das war ein Fehler.
+**[FEST, Nutzer]:**
 
-**So ist es jetzt [ENTWURF, Vorschlag Claude]:**
+- „Dass man jeden Knoten im Skilltree freischalten kann, ist zu beliebig.“ (27.12.2026) Es soll eine Entscheidung sein.
+- Zwischen die großen Knoten kommen **kleinere Werte-Knoten** (28.12.2026).
+
+**So ist es jetzt [ENTWURF, Vorschlag Claude]:** Jeder ARC hat drei **Wesenszüge**. Bei Kingx: *Wüterich* (Schaden), *Dauerläufer* (hält durch), *Quälgeist* (schwächt andere). Jeder Wesenszug ist ein Weg nach unten:
 
 ```
-             Wüterich        Dauerläufer      Quälgeist
-Stufe 2     [  A  ]   oder   [  B  ]   oder   [  C  ]
-Stufe 3     [  A  ]   oder   [  B  ]   oder   [  C  ]
-Stufe 4     [  A  ]   oder   [  B  ]   oder   [  C  ]
-Stufe 5     ⬡ Schlüsselknoten: braucht zwei Knoten derselben Spalte
+     Wüterich            Dauerläufer          Quälgeist
+     ○      ○            ○      ○             ○      ○      kleine Knoten: +5 % Schaden, +4 % Integrität …
+   [ Scharfe Kante ]   [ Dickes Fell ]      [ Raue Scheibe ]
+     ○      ○            ○      ○             ○      ○
+   [ Im Rausch ]       [ Funkenflug ]       [ Überspannt ]  große Knoten: ändern, was der ARC kann
+     ○      ○            ○      ○             ○      ○
+   [ Nachsetzen ]      [ Nachglühen ]       [ Salz in die Wunde ]
+     ○      ○            ○      ○             ○      ○
+   ⬡ Kettenreaktion    ⬡ Zweiter Atem       ⬡ Offene Wunden   goldene Fähigkeit: ändert, wie er spielt
 ```
 
-- **Vier Reihen. Aus jeder lernt ein ARC genau einen von drei Knoten.** Die anderen beiden bleiben zu.
-- Die drei Spalten sind die **Wesenszüge**. Bei Kingx: *Wüterich* (Schaden), *Dauerläufer* (hält durch), *Quälgeist* (schwächt andere). Mischen ist erlaubt.
-- Die vierte Reihe sind die **Schlüsselknoten**. Sie ändern, *wie* der ARC spielt. Einer kostet einen **Energiekern** und verlangt **zwei Knoten desselben Wesenszugs**.
-- Auf Stufe 5 steht der Charakter fest. Stufe 6 bis 8 geben nur noch die 3 %.
-- **Umlernen kostet 15 Schrott.** Man darf sich irren, aber nicht vor jedem Kampf umbauen. Ein eingebauter Energiekern bleibt diesem Schlüsselknoten erhalten, ein anderer braucht einen neuen.
-- Das ergibt 27 fertige Charaktere je ARC, mal vier Charger.
-- **Jeder Knoten sagt, was sich wirklich ändert**, mit dem Wert vorher und nachher („Einholen zieht 4,5 statt 3 Felder weit“). Schenkt ein Knoten dem Team etwas, gilt es für **alle Verbündeten**, nicht nur für die in der Nähe: Eine unsichtbare Reichweite kann niemand einplanen.
-- Gegner halten sich an dieselbe Regel.
-- **Waffe und Fähigkeit sind fest, Waffenvarianten gibt es nicht** [FEST, Nutzer, 13. und 27.12.2026]. Ich hatte die verworfenen Waffen als Schlüsselknoten zurückgeholt. Sie sind wieder draußen, dafür gibt es 13 neue Schlüsselknoten, die die eigene Waffe des ARCs anders spielen lassen.
+- **Eine Regel: zwei kleine, dann ein großer.** Jeder Knoten kostet genau einen Punkt, jede Stufe gibt einen.
+- **Tippt man einen Knoten weiter unten an, lernt der ARC den Weg dorthin mit,** wenn die Punkte reichen. So kann man sich ein Ziel aussuchen, statt zwölfmal zu tippen.
+- **Alles geht nie.** Es sind 36 Knoten, auf der höchsten Stufe 20 hat man 19 Punkte. Das reicht für einen ganzen Weg (12) und gut die Hälfte eines zweiten. Oder für drei halbe.
+- **Die goldene Fähigkeit** am Ende eines Wegs kostet zusätzlich einen **Energiekern**.
+- **Zurücksetzen kostet 15 Schrott** und gibt alle Punkte zurück. Man darf sich irren, aber nicht vor jedem Kampf umbauen. Ein eingebauter Energiekern bleibt dieser goldenen Fähigkeit erhalten.
+- **Jeder Knoten sagt, was sich wirklich ändert**, mit dem Wert vorher und nachher: „+5 % Schaden: 44 statt 42 je Treffer“, „Einholen zieht 4,5 statt 3 Felder weit“. Schenkt ein Knoten dem Team etwas, gilt es für **alle Verbündeten**, nicht nur für die in der Nähe: Eine unsichtbare Reichweite kann niemand einplanen.
+- Gegner halten sich an dieselben Regeln.
+- **Waffe und Fähigkeit sind fest, Waffenvarianten gibt es nicht** [FEST, Nutzer, 13. und 27.12.2026].
+
+**Was vorher nicht stimmte** („Das hier macht auch kein so riiiichtigen Sinn für mich“, Nutzer, 28.12.2026): Aus jeder Reihe gab es genau einen Knoten, und der letzte verlangte zwei Knoten derselben Spalte. Wer gemischt hatte, stand vor einer Sackgasse und wusste nicht, warum. Diese Bedingung gibt es nicht mehr.
 
 ### 5.2 Charger: die Elementbelastung [FEST: Prinzip; Umsetzung ENTWURF]
 
@@ -241,13 +250,53 @@ Stufe 5     ⬡ Schlüsselknoten: braucht zwei Knoten derselben Spalte
 |---|---|---|
 | Wunsch | „ein schadensverursachender Fire Fighter“ | „lieber Sustain und Schwächen, vielleicht mit Chaos-Charger“ |
 | Charger | Feuer | Chaos |
-| Skilltree | drei Knoten *Wüterich*, Schlüsselknoten *Kettenreaktion* | *Raue Scheibe* (Quälgeist), *Funkenflug* (Dauerläufer), *Salz in die Wunde* (Quälgeist), Schlüsselknoten *Offene Wunden* |
+| Skilltree | den Weg *Wüterich* bis zur goldenen Fähigkeit *Kettenreaktion*, der Rest in *Dauerläufer* | den Weg *Quälgeist* bis zur goldenen Fähigkeit *Offene Wunden*, der Rest in *Dauerläufer* bis *Funkenflug* |
 | Spielt sich | springt rein, zündet an, jeder Kill lädt den nächsten Schlag | macht alle verwundbar, repariert sich an den Geschwächten, blockiert Fähigkeiten |
 | Gut mit | Keil + Jagd gegen Solaris | Wall + Fokus, mit starkem Schützen dahinter |
 
 ### 5.4 Kein Power-Creep
 
-Stufen sind klein (Stufe 8 ist rund 21 % über Stufe 1) und für alle gleich. Kein ARC ersetzt einen anderen. Wer unter der Stufe der Gegend liegt, lernt schneller, wer darüber liegt, langsamer. So holt ein neuer Fang schnell auf, und stures Hochspielen bringt fast nichts.
+Stufen allein sind klein (Stufe 20 ist rund 23 % über Stufe 1) und für alle gleich. Den größeren Teil macht aus, was man mit den Punkten tut. Kein ARC ersetzt einen anderen. Wer unter der Stufe der Gegend liegt, lernt schneller, wer darüber liegt, langsamer. So holt ein neuer Fang schnell auf.
+
+### 5.5 Stufengrenze: das Schiff [FEST: Prinzip, Nutzer, 28.12.2026; Umsetzung ENTWURF]
+
+> Nutzer: „so eine Art Erweiterung wie in Pokémon durch die Arenas (…), wahrscheinlich irgendwie mit Schiffs-Upgrades (…). Ansonsten werden die verschiedenen Akte sehr beliebig.“
+
+**Ein ARC lernt nur so viel, wie der Kiel verträgt.** Am Anfang ist er geflickt, dann ist auf Stufe 8 Schluss. Jeder Rivale gibt ein Teil her. Man baut es auf der Seite *Schiff* ein, sieht es danach am Schiff, und die Grenze steigt.
+
+| Teil | Von wem | Grenze | Was es noch kann |
+|---|---|---|---|
+| – (geflickter Kiel) | – | 8 | |
+| **Ladespule** | Rusk | 12 | Wer im Trupp nur zusieht, lernt drei Viertel statt der Hälfte |
+| **Triebwerksventil** | Nadir | 15 | Der Kiel fliegt: Schnellreise |
+| **Sonnensegel** | Thessa | 18 | Acht Kapseln statt fünf |
+| **Solaris-Herz** | Rahrion, am Ende von Akt 1 | 20 | Der Kiel kann Solaria verlassen |
+
+- **Der Einbau kostet nichts.** Das Teil ist der Lohn, nicht der Anfang einer Sammelaufgabe.
+- **An der Grenze** sammelt ein ARC noch Erfahrung für genau eine Stufe. Kommt das nächste Teil, steigt er sofort auf. Mehr ansparen geht nicht, endloses Kämpfen lohnt sich also nie.
+- **Tempo:** Wer jedes Rudel einmal besiegt, steigt etwa alle zwei bis drei Kämpfe auf und steht vor jedem Rivalen null bis zwei Stufen unter der Grenze. Wer nur der Geschichte folgt, steht zwei bis fünf Stufen darunter und kann trotzdem gewinnen, mit einem guten Plan (Abschnitt 9). Wer lieber trainiert, darf das: Rudel kommen wieder.
+
+### 5.6 Trupp und Lager [FEST: dass es ein Lager gibt, Nutzer, 28.12.2026; Umsetzung ENTWURF]
+
+- **Trupp: acht ARCs, die mit dir laufen.** Drei davon kämpfen gegen Wilde, fünf gegen Rivalen, die übrigen stehen zum Wechseln bereit und lernen beim Zusehen mit.
+- **Lager: alle anderen.** Dort lernt niemand etwas. Filtern lässt es sich nach Schaden, Front und Hilfe. Freilassen kann man nur, wer im Lager ist.
+- **Das Lager ist überall erreichbar.** Extra zurückzulaufen, um jemanden zu holen, wäre Weg ohne Sinn.
+- Neue Fänge kommen in den Trupp, solange dort Platz ist, sonst ins Lager.
+
+### 5.7 Die Werkstatt [FEST: „intuitiver, übersichtlicher“, Nutzer, 28.12.2026; Umsetzung ENTWURF]
+
+Zwei Ebenen, damit immer klar ist, für wen eine Seite gilt:
+
+| Ebene | Reiter | Was man dort tut |
+|---|---|---|
+| **Alle** | *Trupp* | Wer kämpft, wer läuft mit |
+| | *Lager* | Alle anderen, tauschen, freilassen |
+| | *Schiff* | Teile einbauen, Stufengrenze sehen, Kapseln bauen |
+| **Ein ARC** (antippen → „Formen“) | *Skilltree* | Punkte vergeben |
+| | *Charger* | Element wechseln, Vorführung ansehen, Charger bauen |
+| | *Werte* | Zahlen, Fähigkeit, Eigenart |
+
+Ganz links führt ein Knopf zurück zur ersten Ebene. Gebaut wird dort, wo man es braucht. Einen eigenen Reiter „Bauen“ gibt es nicht mehr.
 
 ---
 
@@ -283,10 +332,12 @@ Vier Dinge, jedes mit genau einem Zweck:
 
 | | Woher | Wofür |
 |---|---|---|
-| **Schrott** | Kämpfe, Kisten, Fundstücke, Freilassen | Kapseln (5), Umlernen (15), Charger (40) |
-| **Kapseln** | Funkfeuer füllen auf 5 auf, Kisten, Werkstatt | Fangen |
+| **Schrott** | Kämpfe, Kisten, Fundstücke, Freilassen | Kapseln (5), Skilltree zurücksetzen (15), Charger (40) |
+| **Kapseln** | Funkfeuer füllen auf (5, später 8), Kisten, Werkstatt | Fangen |
 | **Charger** | Rivalen, Kisten, Werkstatt | Element eines ARCs |
-| **Energiekerne** | Rivalen, Bosse, versteckte und verschlüsselte Kisten | Schlüsselknoten |
+| **Energiekerne** | Rivalen, Bosse, versteckte und verschlüsselte Kisten | goldene Fähigkeiten |
+
+Die **Schiffsteile** (5.5) sind keine Währung: Es gibt jedes genau einmal, und sie kosten nichts.
 
 Gestrichen: Fraktionsressourcen, Erz, Baupläne, Upgrade-Chips, Naniten, Deluxe-Caches.
 
@@ -297,19 +348,20 @@ Gestrichen: Fraktionsressourcen, Erz, Baupläne, Upgrade-Chips, Naniten, Deluxe-
 - **Du läufst als Monarc**, deine drei ARCs folgen dir sichtbar. Steuerung: Daumen irgendwo auflegen und ziehen. [Frage D1]
 - **Eine zusammenhängende, feste Gegend.** Wege, Kisten, Leute und Reviere sind immer am selben Ort. Was du öffnest, bleibt offen.
 - **Rudel sieht man vorher.** Tippen zeigt, wer es ist und welchen Plan es hat. Wer zu nah kommt, wird bemerkt.
-- **Funkfeuer:** Kapseln auffüllen, Team ordnen, Schnellreise mit dem Kiel (sobald er repariert ist).
+- **Funkfeuer:** Kapseln auffüllen, Team ordnen, Schnellreise mit dem Kiel (sobald das Triebwerksventil drin ist).
+- **Der Kiel** steht am Außenposten. Man sieht ihm an, welche Teile eingebaut sind.
 - **Rätsel** [FEST: Regeln vom 15.12.2026]: Leitungen drehen und Lücken füllen. **Quadrat** = verschlüsselte Kisten und eine Abkürzung, **Sechseck** = die großen Anlagen (Funkfeuer im Wurzelhain, Radar, Labor). Factory 10: Zahnrad-Ketten und Ablage mit Köder. Solaris: Samen wachsen nach. Großzügige Zeit, Scheitern kostet nichts.
 
 | Gegend | Gefühl | Wilde ARCs (Stufe) | Das Besondere |
 |---|---|---|---|
-| **Frachter** | Aufwachen, Missverständnis | Drohnen, Saboto (1–2) | einmalig, lehrt Kampf und Plan |
-| **Absturzstelle** | Trümmer, ein erster Blick ins Weite | Rotor, Trombus, Saboto, Molok (1–3) | erster Charger; Wellenkampf am Reaktor |
-| **Außenposten** | Zuhause | Chlora, Zenith, Flare, Rotor (2–3) | Oren, Nila, Tavi; Werkstatt; Rusk |
-| **Wurzelhain** | dichter Wald, Holz | Tendril, Baobab, Bloom, Chlora, Distolio (3–4) | Tavi suchen, das Nest |
-| **Schlachtfeld** | Wracks, Stahl | Kingx, Molok, Kaliber, Hysterio, Flare (4–5) | Nadir bewacht den Pass |
-| **Hegrakolios** | Hauptstadt, Sonnenfelder | Zenith, Chlora, Tendril, Rotor (5) | Rahrion, Thessa; danach Übungskämpfe mit immer neuen Teams |
-| **Altes Labor** | überwachsene Ruinen, gemischt | Kaliber, Hysterio, Trombus, Distolio … (6) | drei Proben, Sechseck-Rätsel |
-| **Kristallhöhle** | dunkel, still, leuchtend | Rudel aus drei ARCs (7) | Alpha-Rudel, Ende von Akt 1 |
+| **Frachter** | Aufwachen, Missverständnis | Drohnen, Saboto (1–3) | einmalig, lehrt Kampf und Plan |
+| **Absturzstelle** | Trümmer, ein erster Blick ins Weite | Rotor, Trombus, Saboto, Molok (3–5) | erster Charger; Wellenkampf am Reaktor |
+| **Außenposten** | Zuhause | Chlora, Zenith, Flare, Rotor (5–6) | Oren, Nila, Tavi; Werkstatt; **Rusk** (8) |
+| **Wurzelhain** | dichter Wald, Holz | Tendril, Baobab, Bloom, Chlora, Distolio (6–8) | Tavi suchen, das Nest |
+| **Schlachtfeld** | Wracks, Stahl | Kingx, Molok, Kaliber, Hysterio, Flare (9–11) | **Nadir** (12) bewacht den Pass |
+| **Hegrakolios** | Hauptstadt, Sonnenfelder | Zenith, Chlora, Tendril, Rotor (13–14) | Rahrion, **Thessa** (15); danach Übungskämpfe mit immer neuen Teams |
+| **Altes Labor** | überwachsene Ruinen, gemischt | Kaliber, Hysterio, Trombus, Distolio … (15–17) | drei Proben, Sechseck-Rätsel |
+| **Kristallhöhle** | dunkel, still, leuchtend | Rudel aus drei ARCs (17–18) | Alpha-Rudel, Ende von Akt 1 |
 
 **Alle 14 ARCs sind in Akt 1 fangbar.**
 
@@ -321,15 +373,17 @@ Das Ziel: **Wer nachdenkt, gewinnt fast immer. Wer immer dasselbe macht, stößt
 
 | Kampf | kluger Plan, gepflegtes Team | halb | immer derselbe Plan |
 |---|---|---|---|
-| Frachter bis Wurzelhain, ohne Rusk (22 Kämpfe) | 95–100 | 55–100 | 67–100 |
-| Rusk (5 gegen 5) | 100 | 57 | 40 |
-| Nadir (5 gegen 5) | 100 | 60 | 40 |
-| Thessa (5 gegen 5) | 95 | 42 | 7 |
-| Hüter des Labors | 100 | 55 | 7 |
-| Höhle, schwerstes Rudel | 82 | 22 | 7 |
-| Alpha-Rudel | 82 | 35 | 27 |
+| Frachter bis Wurzelhain, ohne Rusk (22 Kämpfe) | 97–100 | 57–100 | 67–100 |
+| Rusk (5 gegen 5) | 100 | 62 | 17 |
+| Nadir (5 gegen 5) | 97 | 60 | 30 |
+| Thessa (5 gegen 5) | 97 | 70 | 5 |
+| Hüter des Labors | 100 | 62 | 2 |
+| Höhle, schwerstes Rudel | 100 | 27 | 10 |
+| Alpha-Rudel | 92 | 37 | 2 |
 
-Ein automatischer Spieler hat Akt 1 mit den Regeln von 0.3.1 achtmal ganz durchgespielt, ohne stecken zu bleiben. Der umsichtige verlor keinen Kampf, der unbedachte zwei bis elf, nur gegen Nadir und Thessa und fast immer mit dem falschen Plan. Er braucht 17 bis 33 Minuten, weil er nicht liest, nicht erkundet und kaum bastelt. Ein Mensch dürfte ein Vielfaches davon brauchen.
+Gemessen mit einem Team auf der Stufe des Gegners. Mit gutem Plan gewinnt man auch zwei bis vier Stufen darunter meistens (`messungen.md`).
+
+Ein automatischer Spieler hat Akt 1 mit den Regeln von 0.4.0 achtmal ganz durchgespielt, ohne stecken zu bleiben. Der umsichtige verlor höchstens einen Kampf, der unbedachte zwei bis neun, nur gegen Rivalen und das Alpha-Rudel und fast immer mit dem falschen Plan. Er braucht 18 bis 31 Minuten, weil er nicht liest, nicht erkundet und kaum bastelt. Ein Mensch dürfte ein Vielfaches davon brauchen.
 
 ---
 
@@ -339,11 +393,13 @@ Akt 1 enthält alle drei Säulen im Kleinen. Jeder weitere Akt **vertieft** sie,
 
 | Akt | Fangen | Formen | Planen |
 |---|---|---|---|
-| **1 Solaria** | 14 ARCs, Eigenarten | 4 Charger, 3 Wesenszüge | 4 Aufstellungen, 5 Taktiken |
-| **2 Factory 10** | neue ARCs aus Stahl | eine fünfte Reihe im Skilltree | Aufstellungen mit eigenen Plätzen |
+| **1 Solaria** | 14 ARCs, Eigenarten, Lager | 4 Charger, 3 Wesenszüge, Stufe 20, 4 Schiffsteile | 4 Aufstellungen, 5 Taktiken |
+| **2 Factory 10** | neue ARCs aus Stahl | die Wege im Skilltree werden länger, neue Schiffsteile | Aufstellungen mit eigenen Plätzen |
 | **3 Ferronova, Iskaria** | Obsidian, Eisstahl | neue Elemente (Frost …), Ascension | neue Taktiken |
 | **4 Entscheidung** | Alphas fangen | – | Kämpfe mit Verbündeten |
 | **5 Freiheit** | – | ARCs entwickeln eigenen Willen | Autonomie: mehr Kraft, weniger Kontrolle |
+
+**Jeder Akt hat seine Stufen:** Akt 1 endet bei Stufe 20. Akt 2 bringt neue Schiffsteile und damit die nächsten Stufen. Das passt zur Idee des Nutzers vom 14.12.2026, dass das Schiff mit jedem Akt ein Modul der Fraktion bekommt, bei der man war (`ideen.md`). **[OFFEN]**, wie viele Stufen es am Ende werden. Damit der Skilltree eine Entscheidung bleibt, muss er mit den Stufen mitwachsen.
 
 Der Inhalt der Akte 2 bis 5 bleibt, wie der Nutzer ihn in `story.md` beschrieben hat; neu ist nur, wie die Mechanik wächst.
 
@@ -364,8 +420,8 @@ Der Inhalt der Akte 2 bis 5 bleibt, wie der Nutzer ihn in `story.md` beschrieben
 | Kernschmelze | Überhitzung ab 40 s | 10 |
 | Fraktionsfremde Exemplare, F10 zählt halb mit (Adapter) | ein ARC = eine Fraktion (beides im Code noch möglich, im Spiel aus) | 11 |
 | Schiffskampf 5 gegen 5 | Rivalen 5 gegen 5: Menschen mit Gesicht statt Schiffe | 7 |
-| Hangar, Einsatz, Aufgebot | Team (3) und Fünfer-Team, jederzeit umstellbar | 8 |
-| Upgrade-Chips | Erfahrung und Stufen | 3 |
+| Hangar, Einsatz, Aufgebot | Trupp (8) mit Team (3) und Fünfer-Team, jederzeit umstellbar; alle anderen im Lager | 8 |
+| Upgrade-Chips | Erfahrung und Stufen, begrenzt durch das Schiff | 3 |
 | Zwei Waffen je ARC | eine feste Waffe, keine Varianten [FEST, Nutzer] | 5.1 |
 
 Unverändert: alle 14 ARCs mit Grundwerten, Passiven, Waffen und Fähigkeiten · Kampfregeln · Fraktionen und Materialien · Rätselregeln · Figuren und Geschichte.
@@ -374,7 +430,7 @@ Unverändert: alle 14 ARCs mit Grundwerten, Passiven, Waffen und Fähigkeiten ·
 
 ## 12. Offene Fragen
 
-**D1 bis D7** mit meinen Annahmen stehen in [`design-diagnose.md`](design-diagnose.md#fragen-an-dich).
+**D1 bis D10** mit meinen Annahmen stehen in [`design-diagnose.md`](design-diagnose.md#fragen-an-dich). Hier steht nur die, die am meisten verändert:
 
 **D8: Wer verträgt welchen Charger?** [OFFEN; Anstoß: Nutzer, 28.12.2026, „wenn jeder ARC auf jeden Charger Zugriff hat, macht es das nicht ein kleines bisschen beliebig?“]
 Vorschlag Claude: Jeder ARC verträgt **zwei der vier**, passend zu dem, was er ist. Dann ist ein Feuerkämpfer etwas Besonderes, und wer Blitz braucht, muss den richtigen ARC fangen. Noch nicht eingebaut.

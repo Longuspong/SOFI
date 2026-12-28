@@ -1,10 +1,10 @@
 class_name Dex
 extends RefCounted
-## Sammlung: alle 14 ARCs. Wen man noch nie gesehen hat, der bleibt ein Schatten.
+## ARC-Lexikon: alle 14 Arten. Wen man noch nie gesehen hat, der bleibt ein Schatten. Die eigenen ARCs stehen in Trupp und Lager.
 
 
 static func open(parent: Node) -> Modal:
-	var m := Modal.open(parent, "Sammlung", true, 520)
+	var m := Modal.open(parent, "ARC-Lexikon", true, 520)
 	var ids := ArcData.ids()
 	var seen := 0
 	var got := 0
@@ -12,7 +12,7 @@ static func open(parent: Node) -> Modal:
 		seen += 1 if Game.s.dex.has(id) else 0
 		got += 1 if Game.s.dex.get(id, 0) > 0 else 0
 	var r := UI.row(8)
-	r.add_child(UI.chip("%d von %d bei dir" % [got, ids.size()], UI.PLAYER_SOFT, UI.PLAYER_INK, &"check", 16))
+	r.add_child(UI.chip("%d von %d gefangen" % [got, ids.size()], UI.PLAYER_SOFT, UI.PLAYER_INK, &"check", 16))
 	r.add_child(UI.chip("%d gesehen" % seen, UI.SUNK, UI.INK, &"focus", 16))
 	m.body.add_child(r)
 	for f: StringName in [&"factory10", &"solaris"]:

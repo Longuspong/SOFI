@@ -573,7 +573,7 @@ static func _thessa(stage: Object, now: String) -> void:
 			await stage.say([["thessa", "Ich bin die Wache. Keine Sorge: Ich mache nichts kaputt, was ich nicht auch reparieren kann."]])
 		var r: Dictionary = await stage.fight({
 			kind = "rival", who = "thessa", title = "Thessa", biome = "ruins", seed = 303, count = 5, can_catch = false, plan = {formation = "fan", tactic = "guard"},
-			foes = _foes(15, "baobab:1:terra zenith:0:fire chlora:0 bloom:0 flare:1", 8),
+			foes = _foes(15, "baobab:1:terra zenith:0:fire chlora:0 bloom:0 flare:1", 5),
 			reward = {cores = 1, tactic = "guard", charger = "terra", scrap = 30}, tip = "Thessa steht im [b]Fächer[/b] und schützt ihren Schützen. Ihre ARCs sind aus Holz.",
 		})
 		if r.outcome != &"victory":

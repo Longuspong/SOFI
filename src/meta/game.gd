@@ -11,8 +11,8 @@ const SQUAD := 5
 const CREW := 8
 
 ## Erfahrung von Stufe n auf n + 1: XP_BASE + n × XP_GROW
-const XP_BASE := 44
-const XP_GROW := 10
+const XP_BASE := 48
+const XP_GROW := 13
 ## Wer im Trupp nur zusieht, lernt so viel mit. Mit Ladespule mehr.
 const BENCH_PM := 500
 const BENCH_COIL_PM := 750
@@ -586,12 +586,12 @@ static func character(a: Dictionary) -> String:
 
 # ---------------------------------------------------------------- Kampf abrechnen
 
-## Teile je Kampf: Erfahrung nach Stufe und Zahl der Gegner
-static func fight_xp(foes: Array, big := false) -> int:
+## Erfahrung je Kampf nach Stufe und Zahl der Gegner. Rivalen geben nichts extra, sie stellen schon fünf auf (28.12.2026: langsamer aufsteigen).
+static func fight_xp(foes: Array) -> int:
 	var n := 0.0
 	for f: Dictionary in foes:
 		n += (10.0 + 2.0 * f.get("level", 1)) * (0.35 if f.has("drone") else 1.0)
-	return roundi(n * (1.25 if big else 1.0))
+	return roundi(n)
 
 
 static func fight_scrap(foes: Array) -> int:

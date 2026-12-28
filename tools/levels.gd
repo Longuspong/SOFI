@@ -3,7 +3,7 @@ extends SceneTree
 ## godot --headless --path . -s tools/levels.gd [-- lang]
 ##   alle       = jedes Rudel und jede Herausforderung genau einmal
 ##   Geschichte = nur, was die Geschichte verlangt
-## Ziel (28.12.2026): „alle“ kommt vor jedem Rivalen etwa an die Grenze des Schiffs, „Geschichte“ liegt zwei bis drei Stufen darunter.
+## Ziel (28.12.2026): „alle“ steht vor jedem Rivalen null bis zwei Stufen unter der Grenze des Schiffs, „Geschichte“ zwei bis fünf darunter.
 
 const Fights := preload("res://tools/fights.gd")
 ## Was man auf dem Weg durch die Geschichte mindestens kämpft. Anfänge von Namen.
@@ -50,7 +50,7 @@ func _play(way: String, list: Array, long: bool) -> void:
 		var uids: Array = team.map(func(a: Dictionary) -> int: return a.uid)
 		var low: int = team.map(func(a: Dictionary) -> int: return a.level).min()
 		var high: int = team.map(func(a: Dictionary) -> int: return a.level).max()
-		var amount := Game.fight_xp(f.req.foes, f.req.kind == "rival") * int(f.req.get("xp_pm", 1000)) / 1000
+		var amount := Game.fight_xp(f.req.foes) * int(f.req.get("xp_pm", 1000)) / 1000
 		var before := _sum(team)
 		Game.share_xp(uids, amount, f.lv)
 		var row := "%2d  %-18s Gegner %2d  Team %2d–%d  Grenze %2d  +%.2f Stufen" % [n, f.key, f.lv, low, high, Game.cap(), _sum(team) - before]

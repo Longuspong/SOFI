@@ -148,7 +148,7 @@ Das kam nach deinem ersten Spielen heraus. Es sind Fehler derselben Art wie oben
 
 **Warum das wehtut:** Wenn man fast alles bekommt, ist die Reihenfolge die einzige Wahl, und am Ende sehen zwei Kingx gleich aus. Eine Entscheidung ist es erst, wenn man für das eine auf das andere **verzichtet**. Du hattest das am 13.12. schon richtig: „Upgrade 1–4 sind kleine Entscheidungen“.
 
-**Jetzt:** Aus jeder Reihe genau einer von drei Knoten. Der Verzicht macht den Charakter.
+**Jetzt (seit 0.4.0):** 36 Knoten, aber auf der höchsten Stufe nur 19 Punkte. Wer einen Weg ganz geht, verzichtet auf einen anderen. Der Verzicht macht den Charakter. (In 0.3.0 und 0.3.1 gab es dafür aus jeder Reihe genau einen von drei Knoten, siehe D.)
 
 ### B. Eine Regel, die nie eintrat
 
@@ -165,6 +165,30 @@ Das kam nach deinem ersten Spielen heraus. Es sind Fehler derselben Art wie oben
 **Warum das wehtut:** Das Auge kann einem Ding zur Zeit folgen. Im Autobattler ist Zusehen aber die Hälfte des Spiels: Wer nicht sieht, was gewirkt hat, kann auch nichts daraus lernen.
 
 **Jetzt:** Fähigkeiten nacheinander und angesagt, alles in Teamfarbe, mehr Abstand, Zahlen nur, wenn sie wichtig sind (game-design 3.4).
+
+### D. Eine Bedingung, die niemand erklären kann (Nachtrag, 28.12.2026)
+
+**Gebaut hatte ich:** Der letzte Knoten verlangte „zwei Knoten derselben Spalte“. Wer vorher gemischt hatte, kam nie an ihn heran.
+
+**Warum das wehtut:** Dein „Das hier macht auch kein so riiiichtigen Sinn für mich“ kam genau dort. Eine Sackgasse, die man erst am Ende bemerkt, fühlt sich wie ein Fehler des Spiels an, nicht wie eine eigene Entscheidung.
+
+**Jetzt:** Ein Weg mit einem sichtbaren Ziel. Zwei kleine, dann ein großer, am Ende die goldene Fähigkeit. Man sieht vom ersten Punkt an, wohin man läuft und wie weit es noch ist.
+
+### E. Aufsteigen ohne Ziel (Nachtrag, 28.12.2026)
+
+**Gebaut hatte ich:** Acht Stufen, nur vier davon mit einer Auswahl, und keine Grenze. Wer gern kämpft, war nach zwei Dritteln von Akt 1 ganz oben.
+
+**Warum das wehtut:** Ein Aufstieg, bei dem man nichts aussucht, ist nur eine Zahl. Und wenn die höchste Stufe vor dem letzten Gegner kommt, zieht einen nichts mehr. Du hast es „zu schnell und zu wenig“ genannt, beides stimmt. Auch dein zweiter Punkt stimmt: Ohne Grenze je Abschnitt sind die Akte beliebig, man könnte überall alles hochspielen.
+
+**Jetzt:** Jede Stufe gibt einen Punkt. Das Schiff setzt die Grenze, der nächste Rivale hebt sie. So hat jeder Abschnitt ein eigenes Ziel, und Kämpfen lohnt sich bis dorthin, aber nicht endlos.
+
+### F. Alles in einer Liste (Nachtrag, 28.12.2026)
+
+**Gebaut hatte ich:** Eine einzige Übersicht für alle gefangenen ARCs und fünf Reiter nebeneinander. Zwei galten für das ganze Team, zwei für einen einzelnen ARC, einer war zum Bauen.
+
+**Warum das wehtut:** Mit vier ARCs geht das. Mit fünfzehn sucht man jedes Mal, und bei jedem Reiter muss man überlegen, um wen es gerade geht.
+
+**Jetzt:** Trupp (acht, die mitlaufen) und Lager (der Rest). Die Reiter haben zwei Ebenen: erst alle, dann einer.
 
 ## Und Botworld Adventure?
 
@@ -193,9 +217,12 @@ Ich habe überall eine Annahme getroffen, damit du etwas zum Spielen hast. Jede 
 | # | Frage | Meine Annahme |
 |---|---|---|
 | D1 | Läufst du selbst durch die Welt, oder soll es beim Schiff bleiben? | Laufen. Der Kiel wird zur Schnellreise. |
-| D2 | Mehrere ARCs desselben Typs? | Ja in der Sammlung, im Team nur einmal je Typ. |
+| D2 | Mehrere ARCs desselben Typs? | Ja, aber im Team nur einmal je Typ. |
 | D3 | Wie viel darfst du im Kampf eingreifen? | Kapseln werfen und die Taktik wechseln, sonst zuschauen. |
 | D4 | Welche Schwächen soll der Chaos-Charger anlegen? | Reihum: verwundbar, Panzerung zersetzt, Reparatur gesperrt, Fähigkeit blockiert. |
-| D5 | Kostet der Schlüsselknoten im Skilltree einen Energiekern? | Ja, und er verlangt zwei Knoten desselben Wesenszugs. **Neu nach deiner Rückmeldung:** Aus jeder Reihe gibt es nur einen von drei Knoten, Umlernen kostet 15 Schrott. |
+| D5 | Kostet die goldene Fähigkeit am Ende eines Wegs einen Energiekern? | Ja. Alles zurücksetzen kostet 15 Schrott, der Kern bleibt eingebaut. |
 | D6 | Gewürfelte Areale ganz weg? | In Akt 1 ja. Später als Zusatz (z. B. „Tiefe Wälder“) wieder denkbar. |
 | D7 | Namen der Rivalen (Rusk, Nadir, Thessa) | Platzhalter, bitte ersetzen. |
+| D8 | Verträgt jeder ARC nur zwei der vier Charger? | Noch nicht eingebaut, siehe [`game-design.md`](game-design.md#12-offene-fragen). |
+| D9 | Kommt man überall an das Lager, oder nur am Außenposten und an Funkfeuern? | Überall. Zurücklaufen wäre Weg ohne Sinn. |
+| D10 | Darf ein frisch gefangener ARC höher sein als dein bester? | Ja, er behält seine Stufe. Alternative: höchstens so hoch wie dein bester. |

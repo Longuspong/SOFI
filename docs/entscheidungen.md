@@ -1046,7 +1046,8 @@ D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingr
 
 | Punkt | Umsetzung | Warum |
 |---|---|---|
-| **Stufen 1 bis 20** in Akt 1 statt 1 bis 8 | Je Stufe +1,2 % statt +3 %, also am Ende gleich viel. Ein Aufstieg etwa alle zwei Kämpfe | Mehr Schritte, jeder kleiner. Die Gesamtstärke bleibt, wie sie war |
+| **Stufen 1 bis 20** in Akt 1 statt 1 bis 8 | Je Stufe +1,2 % statt +3 %, also am Ende gleich viel | Mehr Schritte, jeder kleiner. Die Gesamtstärke bleibt, wie sie war |
+| **Tempo** | Ein Aufstieg etwa alle zwei bis drei Kämpfe, wenn man jedes Rudel einmal besiegt. Rivalen geben keinen Zuschlag mehr. Das Ende der Stufen kommt erst mit dem Alpha-Rudel statt nach zwei Dritteln von Akt 1 | „geht zu schnell“. Gemessen mit `tools/levels.gd` |
 | **Ein Punkt je Stufe** | Jeder Knoten kostet genau einen Punkt | Jeder Aufstieg gibt etwas zum Aussuchen. Vorher war auf Stufe 5 Schluss |
 | **„Zwei kleine, dann ein großer“** | Jeder Wesenszug ist ein Weg aus vier Etappen: zwei kleine Werte-Knoten, dann ein großer. Der letzte große ist die goldene Fähigkeit | Eine einzige Regel. Man sieht von Anfang an, wohin der Weg führt, und es gibt keine Sackgasse mehr. Die alte Bedingung („zwei Knoten derselben Spalte“) war nicht zu verstehen |
 | **Nie alles** | 36 Knoten, auf Stufe 20 hat man 19 Punkte: ein ganzer Weg (12) und ein gutes Stück eines zweiten | Entscheidung des Nutzers vom 27.12.2026 |
@@ -1056,6 +1057,12 @@ D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingr
 | **Trupp (8) und Lager** | Im Trupp ist, wer mitläuft: 3 für wilde Kämpfe, 5 für Rivalen, der Rest zum Wechseln. Alle anderen warten im Lager und lernen dort nichts | Acht passen am Handy in eine Reihe, ohne zu wischen. Das Lager ist überall erreichbar: Zurücklaufen wäre sinnloser Weg |
 | **Zwei Ebenen statt fünf Reiter** | Unten: *Trupp · Lager · Schiff*. Tippt man einen ARC an, öffnet sich seine Seite mit *Skilltree · Charger · Werte* | Vorher standen Seiten für das ganze Team und Seiten für einen einzelnen ARC gleichberechtigt nebeneinander. Man wusste nie, für wen eine Seite gilt |
 | Reiter „Bauen“ aufgelöst | Charger baut man auf der Charger-Seite, Kapseln auf der Seite *Schiff* | Man baut dort, wo man es braucht |
+| **Gegner** | haben die neuen Stufen (1 bis 18) und selbst kleine Knoten. Die Rivalen haben weniger Punkte, als du haben kannst | So bleibt jeder Kampf etwa so schwer wie in 0.3.1 (`messungen.md`) |
 | Alte Spielstände | Stufen werden umgerechnet (5 → 12, 8 → 20, höchstens bis zur Grenze), Knoten übernommen, einmal kostenlos zurücksetzen | Niemand fängt von vorn an |
 
 **Nicht geändert:** Grundwerte, Waffen, Fähigkeiten und Passiven der ARCs. Die großen und die goldenen Knoten sind die alten.
+
+### Aufgefallen beim Messen (nichts davon ist geändert)
+
+- **Wer nur der Geschichte folgt, fängt im Alten Labor ARCs, die zwei bis vier Stufen über dem eigenen Team stehen.** Sie rücken dann leicht an die Stelle der ersten Begleiter. **[OFFEN]** Vorschlag Claude: erst beim Spielen anschauen. Falls es stört, könnte ein Fang höchstens so hoch sein wie dein bester ARC.
+- **Für spätere Akte** muss der Skilltree mit den Stufen wachsen, sonst kann man irgendwann doch alles lernen (`ideen.md`).

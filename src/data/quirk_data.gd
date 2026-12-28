@@ -7,7 +7,7 @@ extends RefCounted
 const QUIRKS := {
 	"hitzig": {name = "Hitzig", text = "Schlägt schneller zu, hält weniger aus.", ops = [["mul", "weapon.attack_speed", 1130], ["mul", "stats.integrity", 930]]},
 	"stur": {name = "Stur", text = "Hält viel aus, lässt sich Zeit.", ops = [["mul", "stats.integrity", 1080], ["mul", "weapon.attack_speed", 920]]},
-	"wuchtig": {name = "Wuchtig", text = "Trifft härter, aber seltener.", ops = [["mul", "weapon.damage", 1140], ["mul", "weapon.attack_speed", 880]]},
+	"wuchtig": {name = "Wuchtig", text = "Trifft härter, aber seltener.", ops = [["mul", "weapon.damage", 1200], ["mul", "weapon.attack_speed", 880]]},
 	"zappelig": {name = "Zappelig", text = "Trifft öfter, aber leichter. Gut mit einem Charger, der Schwächen anlegt.", ops = [["mul", "weapon.attack_speed", 1150], ["mul", "weapon.damage", 900]]},
 	"wach": {name = "Wach", text = "Startet mit halb geladener Fähigkeit, hat dünnere Platten.", ops = [["perk", "start_pulse_pm", 500], ["add", "stats.armor", -5], ["mul", "stats.integrity", 970]]},
 	"vorsichtig": {name = "Vorsichtig", text = "Startet mit Extraschild, trifft etwas schwächer.", ops = [["perk", "start_shield_pm", 90], ["mul", "weapon.damage", 940]]},

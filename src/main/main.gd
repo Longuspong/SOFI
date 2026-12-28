@@ -186,7 +186,7 @@ func map() -> String:
 func menu() -> void:
 	var m := Modal.open(current, Game.s.name if Game.s.name != "" else "Pause")
 	m.body.add_child(UI.button("Weiter", m.close, "Primary", &"play", 54))
-	m.body.add_child(UI.button("Sammlung", func() -> void: Dex.open(current), "", &"star", 54))
+	m.body.add_child(UI.button("ARC-Lexikon", func() -> void: Dex.open(current), "", &"star", 54))
 	m.body.add_child(UI.button("So geht das", func() -> void: Help.open(current), "", &"info", 54))
 	m.body.add_child(UI.button("Einstellungen", func() -> void: Settings.open(current), "", &"gear", 54))
 	m.body.add_child(UI.button("Zum Startbildschirm", func() -> void:

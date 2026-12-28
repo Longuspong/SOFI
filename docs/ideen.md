@@ -74,3 +74,5 @@ Konzept vom Nutzer aufgenommen (`entscheidungen.md`, 12./13.12.2026); umgesetzt 
 - Mögliche Vorteile (Beispiele des Nutzers): **mehr Reparatur-Naniten**, **schneller fliegen**, **ein Rudel verscheuchen**.
 - **Energiekerne** braucht man für das **Upgrade-System** (ab Akt 2).
 - **[OFFEN]** Welche Fraktion welches Modul gibt, kostet ein Modul Energiekerne, und hängt es am Akt-Ende oder an einem Story-Knoten?
+- **Seit 0.4.0 (28.12.2026)** gibt es in Akt 1 vier **Schiffsteile**, die auch die Stufengrenze heben (`game-design.md` 5.5). Das letzte, das *Solaris-Herz*, passt zu dieser Idee: Es kommt am Ende des Akts von der Fraktion, bei der man war.
+- **Vorschlag Claude für Akt 2 [ENTWURF]:** Factory 10 gibt die nächsten Teile her, die Grenze steigt von 20 auf etwa 32. **Der Skilltree muss dann mitwachsen,** sonst reichen die Punkte irgendwann für alles, und das willst du nicht (27.12.2026). Am einfachsten: jeder Weg bekommt nach der goldenen Fähigkeit noch eine Strecke, die man nur mit Teilen aus Factory 10 öffnet.

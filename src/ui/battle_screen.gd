@@ -866,7 +866,7 @@ func _report(outcome: StringName) -> void:
 		var best := Insight.best_unit(battle)
 		if best and not Game.arc(best.tag).is_empty():
 			Game.arc(best.tag).mvp += 1
-		var amount := Game.fight_xp(req.foes, req.kind == "rival") * int(req.get("xp_pm", 1000)) / 1000
+		var amount := Game.fight_xp(req.foes) * int(req.get("xp_pm", 1000)) / 1000
 		xp_rows = Game.share_xp(fighters, amount, Game.foe_level(req.foes))
 		gains = give_reward(req.get("reward", {}), Game.fight_scrap(req.foes))
 	Game.save()

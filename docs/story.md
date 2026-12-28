@@ -110,16 +110,16 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 | 4 | **Außenposten** | Oren und Nila. Nila biegt die Rebond-Antenne gerade. | Kapseln, Fächer |
 | 5 | Südlich vom Dorf | Der erste **Fang**. Er kommt auffällig gern mit. | Skilltree, Feuer-Charger |
 | 6 | **Wurzelhain** | Tavi ist im Wald verschwunden, um „einen eigenen ARC zu finden“. Man findet ihn am Nest. | Feuer gegen Holz |
-| 7 | **Außenposten** | Eine Armee wilder ARCs greift an (drei Wellen am Tor). Dahinter scheint **Rusk** zu stecken. 5 gegen 5. Er war es nicht: „Die liefen einfach los. Alle zur selben Zeit.“ | Fünfer-Team, Jagd |
-| 8 | **Schlachtfeld** | **Nadir** bewacht den Pass im Auftrag von jemandem, der nie sein Gesicht zeigt. | Zange, Salve, Triebwerksventil |
-| 9 | **Hegrakolios** | **Rahrion** traut dem „Cyborg“ nicht. Der Monarc antwortet richtig, aber unvollständig. **Thessa** prüft seine ARCs. | Leibwache |
+| 7 | **Außenposten** | Eine Armee wilder ARCs greift an (drei Wellen am Tor). Dahinter scheint **Rusk** zu stecken. 5 gegen 5. Er war es nicht: „Die liefen einfach los. Alle zur selben Zeit.“ | Fünfer-Team, Jagd, **Ladespule** |
+| 8 | **Schlachtfeld** | **Nadir** bewacht den Pass im Auftrag von jemandem, der nie sein Gesicht zeigt. | Zange, Salve, **Triebwerksventil** |
+| 9 | **Hegrakolios** | **Rahrion** traut dem „Cyborg“ nicht. Der Monarc antwortet richtig, aber unvollständig. **Thessa** prüft seine ARCs. | Leibwache, **Sonnensegel** |
 | 10 | **Altes Labor**, Radar | Drei Proben und die Radardaten für Rahrion. | Energiekerne |
 | 11 | Hegrakolios | Rahrions Schluss: natürliche Selektion. Der Monarc zweifelt: „Selektion marschiert nicht in Reihen.“ Ein Rudel steht am Labor und **wartet**. | – |
 | 12 | **Kristallhöhle** | Das **Alpha-Rudel**: geordnet, mit Taktik, ohne Ziel. In einer Ecke stehen Kisten von **Factory 10**. | – |
-| 13 | Hegrakolios | Abschied: „Du bist kein Cyborg, oder? … Sag es mir, wenn du zurückkommst.“ | Akt 1 geschafft, freies Spiel |
+| 13 | Hegrakolios | Abschied: „Du bist kein Cyborg, oder? … Sag es mir, wenn du zurückkommst.“ | **Solaris-Herz**, Akt 1 geschafft, freies Spiel |
 
 **Was anders ist als in der Vorlage, und warum:**
-- Der Monarc **geht zu Fuß**, statt mit dem Kiel zu fliegen. Der Kiel ist beschädigt, Nila repariert ihn (ab Hegrakolios Schnellreise).
+- Der Monarc **geht zu Fuß**, statt mit dem Kiel zu fliegen. Der Kiel ist beschädigt und wächst mit der Geschichte: Jeder Rivale gibt ein Schiffsteil her, das letzte kommt von Rahrion (`game-design.md` 5.5). Fliegen kann er ab dem Triebwerksventil.
 - Statt Schiffskämpfen gibt es **Rivalen mit Gesicht**.
 - Die Absturzstelle ist kein eigener Zusatz-Ort mehr: Die Fracht läuft dort als wilde Rudel herum, genau wie in der Vorlage begründet.
 - Neue Nebenfiguren am Außenposten, damit es dort **Leute gibt, zu denen man zurückkommt**.

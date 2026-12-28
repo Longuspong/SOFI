@@ -19,7 +19,7 @@ static func build() -> Control:
 		got += 1 if Game.s.dex[id] > 0 else 0
 	var g := UI.grid(2, 8)
 	for e: Array in [[&"clock", "%d:%02d Std." % [min_ / 60, min_ % 60], "gespielt"], [&"sword", "%d von %d" % [Game.s.wins, Game.s.fights], "Kämpfe gewonnen"],
-			[&"capsule", str(Game.s.catches), "ARCs gefangen"], [&"star", "%d von %d" % [got, ArcData.ids().size()], "Sorten in der Sammlung"]]:
+			[&"capsule", str(Game.s.catches), "Fänge"], [&"star", "%d von %d" % [got, ArcData.ids().size()], "Arten gefangen"]]:
 		var c := UI.card("sunk")
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var r := UI.row(9)

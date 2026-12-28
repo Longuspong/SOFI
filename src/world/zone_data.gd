@@ -606,7 +606,7 @@ static func _cave() -> Zone:
 	z.pack("deep1", 12.4, 43.6, 17, "saboto:0 trombus:0 kingx:1", "wall/focus", {sight = 5.0, skill = 11})
 	z.pack("deep2", 28.6, 28.4, 18, "distolio:0 tendril:0 zenith:1", "pincer/hunt", {sight = 5.0, skill = 11})
 	z.pack("side", 32.6, 49.2, 18, "kaliber rotor:0 repair", "fan/guard", {skill = 8})
-	z.pack("alpha", 21.6, 9.8, 17, "kingx:0+1 zenith:0+1 chlora:0+1", "pincer/hunt", {once = true, sight = 6.0, skill = 17, title = "Alpha-Rudel", reward = {cores = 2, scrap = 60}, show = func() -> bool: return S("cave")})
+	z.pack("alpha", 21.6, 9.8, 17, "kingx:0+1 zenith:0+1 chlora:0+1", "pincer/hunt", {once = true, sight = 6.0, skill = 11, title = "Alpha-Rudel", reward = {cores = 2, scrap = 60}, show = func() -> bool: return S("cave")})
 	z.cache("pool_box", 34.4, 45.2, {cores = 1, scrap = 30}, {rot = -0.5})
 	z.cache("dark_box", 8.0, 23.2, {charger = "chaos", scrap = 30}, {lock = "quad", rot = 0.2})
 	z.thing("crates", "look", 34.6, 9.4, {verb = "Untersuchen", glyph = &"info", reach = 2.4})

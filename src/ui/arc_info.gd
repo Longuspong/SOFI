@@ -1,6 +1,6 @@
 class_name ArcInfo
 extends RefCounted
-## Steckbrief eines ARCs: gleiche Darstellung für Gegner, Sammlung und Lexikon.
+## Steckbrief eines ARCs: gleiche Darstellung für Gegner, Werkstatt und Lexikon.
 
 
 static func faction_chip(f: StringName) -> PanelContainer:
