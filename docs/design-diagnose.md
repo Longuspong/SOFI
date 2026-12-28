@@ -188,7 +188,7 @@ Das kam nach deinem ersten Spielen heraus. Es sind Fehler derselben Art wie oben
 
 **Warum das wehtut:** Mit vier ARCs geht das. Mit fünfzehn sucht man jedes Mal, und bei jedem Reiter muss man überlegen, um wen es gerade geht.
 
-**Jetzt:** Trupp (acht, die mitlaufen) und Lager (der Rest). Die Reiter haben zwei Ebenen: erst alle, dann einer.
+**Jetzt:** Trupp (fünf, die mitlaufen) und Lager (der Rest, an Bord des Kiel). Die Reiter haben zwei Ebenen: erst alle, dann einer.
 
 ## Und Botworld Adventure?
 
@@ -224,6 +224,6 @@ Ich habe überall eine Annahme getroffen, damit du etwas zum Spielen hast. Jede 
 | D6 | Gewürfelte Areale ganz weg? | In Akt 1 ja. Später als Zusatz (z. B. „Tiefe Wälder“) wieder denkbar. |
 | D7 | Namen der Rivalen (Rusk, Nadir, Thessa) | Platzhalter, bitte ersetzen. |
 | D8 | Verträgt jeder ARC nur zwei der vier Charger? | Noch nicht eingebaut, siehe [`game-design.md`](game-design.md#12-offene-fragen). |
-| D9 | Kommt man überall an das Lager, oder nur am Außenposten und an Funkfeuern? | Überall. Zurücklaufen wäre Weg ohne Sinn. |
+| D9 | Kommt man überall an das Lager, oder nur am Außenposten und an Funkfeuern? | **Entschieden (Nutzer, 28.12.2026): an jedem Stützpunkt über den Kiel.** Stützpunkt = eingeschaltetes Funkfeuer, der Kiel landet daneben. |
 | D10 | Darf ein frisch gefangener ARC höher sein als dein bester? | Ja, er behält seine Stufe. Alternative: höchstens so hoch wie dein bester. |
 | D11 | Sollen deine ARCs zwischen zwei Wellen auf ihre Plätze zurücklaufen? | Noch nicht eingebaut, sie bleiben stehen, wo sie sind. Am Nordtor taucht darum bei etwa jeder zweiten neuen Welle ein Gegner direkt neben einem von ihnen auf (näher als 1,5 Felder). Vorschlag Claude: zurücklaufen, dann zählt deine Aufstellung in jeder Welle. |

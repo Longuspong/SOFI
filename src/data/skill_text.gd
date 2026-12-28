@@ -49,7 +49,7 @@ const VALUES := {
 	"attack_speed_aura.radius": ["Seine Schwungaura reicht {n} statt {a} Felder weit.", "field"],
 	"attack_speed_aura.value_pm": ["Verbündete in der Nähe greifen {n} statt {a} schneller an.", "pm"],
 	"short_circuit.slow_pm": ["Wessen Reparatur gesperrt ist, der lädt seine Fähigkeit {n} statt {a} langsamer.", "pm"],
-	"hold_fast.ms": ["Wen {f} trifft, der lädt {n} statt {a} lang keine Fähigkeit.", "ms"],
+	"hold_fast.ms": ["Wen {f} trifft, der kann {n} statt {a} lang seine Fähigkeit nicht einsetzen.", "ms"],
 	"trefoil.every": ["Jedes zweite Mal wirkt {f} doppelt statt jedes dritte.", ""],
 	"pulse_charge.interval_ms": ["Puls-Ladung wirkt alle {n} statt alle {a}.", "ms"],
 	"pulse_charge.time_ms": ["Puls-Ladung lädt {x} so viel auf.", ""],

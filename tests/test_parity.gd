@@ -5,6 +5,43 @@ extends RefCounted
 var t: SceneTree
 
 
+## Werte der Web-Fassung, die seitdem geändert wurden (Nutzer, 28.12.2026: „Kaliber etwas weniger schaden …, die anderen … EFFEKTIVER“).
+## null = gab es dort nicht. Die Vergleichskämpfe rechnen weiter mit den alten Zahlen.
+const WEB := {
+	"molok": {"stats.integrity": 2800, "passive.per_hit_pm": 30, "passive.decay_ms": 2000, "weapon.pulse.per_hit_taken": 5, "weapon.ability.taunt_ms": null, "weapon.ability.taunt_radius": null},
+	"kingx": {"stats.integrity": 2200, "weapon.damage": 30, "weapon.ability.damage": 36, "weapon.kill_assist_repair": 120},
+	"kaliber": {"stats.integrity": 950, "weapon.damage": 204},
+	"hysterio": {"weapon.damage": 36, "weapon.ability.damage": 48, "targeting.kind": &"nearest", "movement": &"max_range"},
+	"trombus": {"weapon.ability.amount": 180},
+	"rotor": {"stats.integrity": 1900, "arc_passive.radius": 2500, "arc_passive.value_pm": 150},
+	"saboto": {"stats.integrity": 1600, "weapon.damage": 30, "weapon.pulse.n": 5, "weapon.ability.repair_lock_ms": 4000, "weapon.ability.vuln_stacks": 1},
+	"baobab": {"passive.radius": 2000, "passive.share_pm": 250, "weapon.ability.taunt_radius": 1500},
+	"tendril": {"stats.integrity": 2300, "arc_passive.ms": 3000, "weapon.damage": 24, "weapon.pulse.n": 4, "weapon.ability.back_row": null},
+	"zenith": {"passive.per_second_pm": 50, "weapon.damage": 30},
+	"flare": {"stats.integrity": 850, "weapon.attack_speed": 60, "weapon.damage": 36, "weapon.ability.damage": 96},
+	"chlora": {"weapon.ability.amount": 20},
+	"distolio": {"stats.integrity": 1550, "arc_passive.damage": 48, "weapon.ability.damage": 36},
+}
+static var _web := {}
+
+
+## Ein ARC mit den Werten der Web-Fassung
+static func web(id: String) -> Dictionary:
+	if not _web.has(id):
+		var d: Dictionary = ArcData.arc(id).duplicate(true)
+		for path: String in WEB.get(id, {}):
+			var box: Dictionary = d
+			var parts := path.split(".")
+			for i in parts.size() - 1:
+				box = box[parts[i]]
+			if WEB[id][path] == null:
+				box.erase(parts[-1])
+			else:
+				box[parts[-1]] = WEB[id][path]
+		_web[id] = d
+	return _web[id]
+
+
 static func arena_of(d: Dictionary) -> Arena:
 	var a := Arena.new()
 	a.shape = StringName(d.shape)
@@ -19,9 +56,9 @@ static func arena_of(d: Dictionary) -> Arena:
 static func unit_of(e: Dictionary) -> Dictionary:
 	var p := {x = int(e.x), y = int(e.y)}
 	if e.has("drone"):
-		p.def = ArcData.make_drone(StringName(e.drone), StringName(e.faction), ArcData.arc(e.base), int(e.dwear))
+		p.def = ArcData.make_drone(StringName(e.drone), StringName(e.faction), web(e.base), int(e.dwear))
 	else:
-		p.def = ArcData.arc(e.arc)
+		p.def = web(e.arc)
 		p.weapon = e.weapon
 		if e.has("faction"):
 			p.faction = StringName(e.faction)

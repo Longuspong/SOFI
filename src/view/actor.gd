@@ -28,6 +28,11 @@ var last_action := -9.0
 var mark := -1
 var hook := -1
 var wind_ms := -1
+## Zahl seiner Schläge bei der letzten Fähigkeit
+var count_at_cast := 0
+## Puls im letzten Bild, und wie lange das neueste Feld noch weiß aufblitzt (s)
+var pulse_was := 0
+var pulse_new := 0.0
 var fx_t := 0.0
 var gone := false
 var fade := 1.0

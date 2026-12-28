@@ -1066,3 +1066,54 @@ D1 bis D7 in `design-diagnose.md`: Laufen oder Schiff · mehrere je Typ · Eingr
 
 - **Wer nur der Geschichte folgt, fängt im Alten Labor ARCs, die zwei bis vier Stufen über dem eigenen Team stehen.** Sie rücken dann leicht an die Stelle der ersten Begleiter. **[OFFEN]** Vorschlag Claude: erst beim Spielen anschauen. Falls es stört, könnte ein Fang höchstens so hoch sein wie dein bester ARC.
 - **Für spätere Akte** muss der Skilltree mit den Stufen wachsen, sonst kann man irgendwann doch alles lernen (`ideen.md`).
+
+---
+
+## 28.12.2026 – Trupp mit fünf, Lager am Kiel, Balancing, Puls (Version 0.4.1)
+
+> Nutzer: „mach mal nur 5 arcs im trupp und die anderen im Lager. gefangene kommen ins lager und dieses ist an jedem stützpunkt über den kiel zu erreichen.“
+> „Balancing bitte so: Kaliber etwas weniger schaden und etwas fragieler, die anderen je nach aufgabe EFFEKTIVER machen, also beim hysterio (DD) eher etwas merh schaden oder besseres positioning und beim Molok mehr Tanking epp“
+> „mach mal bitte einen bugfix bei den arcs, die puls anzeigen und der puls generell von Kinx ist total buggy, er schlägt zu aber bekommt keinen attackpuls gutgeschrieben, oder lag das an was anderem? habe gegen tendril distolio gekämpft“
+
+### Vom Nutzer entschieden
+
+| Punkt | Entscheidung |
+|---|---|
+| Trupp | **fünf** ARCs statt acht |
+| Gefangene | kommen **ins Lager** |
+| Lager | nur **am Kiel**, und zwar an **jedem Stützpunkt** (vorher überall erreichbar, das war ein Vorschlag von Claude) |
+| Kaliber | etwas weniger Schaden, etwas zerbrechlicher |
+| Alle anderen | wirksamer in dem, was ihre Aufgabe ist |
+| Puls | Ein Schlag muss gutgeschrieben werden |
+
+### So umgesetzt [ENTWURF, Vorschlag Claude; alle Zahlen PH]
+
+| Punkt | Umsetzung | Warum |
+|---|---|---|
+| **Stützpunkt = Funkfeuer** | Der Kiel landet neben jedem Funkfeuer, das man einschaltet, schon vor dem Triebwerksventil. Reisen kann man mit ihm erst danach | Sonst gäbe es bis Nadir nur den Außenposten als Stützpunkt |
+| **Gefangene immer ins Lager** | auch wenn im Trupp Platz ist | So steht es in der Vorgabe, und es gilt immer dieselbe Regel |
+| **Lagerseite** | oben der Trupp, darunter das Lager. Bei vollem Trupp tippt man an, wer geht | Tauschen ohne Umweg über ein Fenster |
+| **Alte Spielstände** | Wer im Team steht, bleibt im Trupp, der Rest geht ins Lager. Beim ersten Start sagt das Spiel es einmal | Niemand geht verloren |
+| **Werte** | Tabelle in `messungen.md`. Kaliber gewinnt jetzt 57 statt 79 %, Flare 46 statt 24 %. Alle ARCs liegen zwischen 44 und 60 % (vorher 24 bis 79) | Gemessen in gleichen Teams, 3 gegen 3 und 5 gegen 5 |
+| **Hysterio stellt sich auf** | Er geht dorthin, wo sein Strahl durch mehr Gegner geht, hält dabei Abstand | „besseres positioning“ |
+| **Molok lenkt auf sich** | Nach dem Stanzschlag greifen alle in seiner Nähe 3 s lang ihn an | „mehr Tanking“. Mehr Integrität allein half nicht: Er stand schon 95 % der Kämpfe, aber die Gegner liefen an ihm vorbei |
+| **Tendril greift nach hinten** | Er zieht zuerst Schützen und Unterstützer heran, nicht Nahkämpfer | So steht es seit jeher in seiner Beschreibung. Das allein brachte ihn von 42 auf 53 % |
+| **Bloom unverändert** | | Er verstärkt andere. Werden sie besser, wird er es mit |
+| **Nadir** hat weniger Punkte | 5 statt 9 je ARC | Vier seiner fünf ARCs sind stärker geworden, der Kampf wäre sonst kaum zu schaffen gewesen. So ist er etwa so schwer wie in 0.4.0 |
+
+### Der Puls-Fehler
+
+**Was los war:** Nachgestellt mit den Werten von 0.4.0. Gegen Tendril und Distolio ging etwa ein Drittel von Kingx' Schlägen ohne Gutschrift durch, gegen Nadirs Team fast die Hälfte. Vier Ursachen:
+
+1. *Festhalten* (Tendril) und *Fähigkeit blockiert* (Chaos-Charger) ließen den Puls stehen, während der ARC weiter zuschlug.
+2. Tendril zog fast immer Kingx heran, weil er Nahkämpfer vorzog. Kingx war darum bis zu 43 % der Zeit gesperrt.
+3. Wurde ein ARC mitten im Ausholen provoziert, fiel der Schlag weg. Ebenso, wenn das Ziel gerade fiel oder weggezogen wurde.
+4. Sabotos *Kurzschluss* schrieb nur einen Teil eines Schlags gut.
+
+**Jetzt gilt [ENTWURF, Vorschlag Claude]:**
+
+- **Ein Treffer füllt immer genau ein Feld.** Ein Test prüft das mit sieben ARCs gegen Nadirs Team (`test_every_strike_counts`).
+- **Blockiert heißt: laden ja, einsetzen nein.** Die Fähigkeit kommt, sobald die Sperre vorbei ist. Auch eine schon angesagte Fähigkeit wird jetzt wirklich aufgehalten.
+- **Provozieren bricht keinen Schlag mehr ab.** Trifft ein Schlag niemanden mehr, holt der ARC sofort neu aus.
+- **Kurzschluss:** Wer Schläge zählt, greift 15 % langsamer an, statt Bruchteile zu bekommen. Wer über Zeit lädt, lädt wie bisher 30 % langsamer.
+- **Anzeige:** Jedes neue Feld blitzt weiß auf. Ist die Fähigkeit blockiert, ist die Linie lila, und „Fähigkeit blockiert“ steht über dem ARC. Rechts und links wechseln sich immer ab, der letzte Schlag vor der Fähigkeit kommt mit beiden Armen.

@@ -2,12 +2,13 @@ extends SceneTree
 ## Misst Aufstellungen, Taktiken, Charger und Wesenszüge in vielen Kämpfen ohne Grafik.
 ## Aufruf über tools/balance.sh (parallel). Einzeln:
 ##   SHARD=0/4 godot --headless --path . -s tools/balance.gd -- <Modus> <Kämpfe> [3|5]
-## Modi: arcs, formations, tactics, chargers, nodes, small, branches, quirks, length
+## Modi: arcs, roles (LEVEL=8), formations, tactics, chargers, nodes, small, branches, quirks, length
 ## Gleiches Team auf beiden Seiten, nur eine Sache ist verschieden. 50 % heißt: gleich gut.
 
 const ALL := ["molok", "kingx", "kaliber", "hysterio", "trombus", "rotor", "saboto", "baobab", "tendril", "zenith", "flare", "chlora", "bloom", "distolio"]
 
 var out := {}
+var roles := {}
 
 
 func _initialize() -> void:
@@ -23,6 +24,8 @@ func _initialize() -> void:
 	for k in out:
 		var v: Array = out[k]
 		print("R\t%s\t%d\t%d\t%d\t%d\t%d" % [k, v[0], v[1], v[2], v[3], v[4]])
+	for k in roles:
+		print("Q\t%s\t%s" % [k, "\t".join(roles[k].map(func(x: int) -> String: return str(x)))])
 	quit()
 
 
@@ -107,6 +110,31 @@ func _arcs(rng: Rng, size: int, _i: int) -> void:
 		_note(x, b.outcome == &"victory", b.ms)
 	for x in c:
 		_note(x, b.outcome == &"defeat", b.ms)
+
+
+## Erfüllt jeder seine Aufgabe? Je ARC und Kampf: Schaden gemacht, eingesteckt, geheilt, Schild gegeben, Zeit auf dem Feld.
+## Werte je Sekunde des Kampfes, damit lange Kämpfe nicht mehr zählen.
+func _roles(rng: Rng, size: int, _i: int) -> void:
+	var a := _team(rng, size)
+	var c := _team(rng, size)
+	var lv := int(OS.get_environment("LEVEL")) if OS.has_environment("LEVEL") else 1
+	var b := _fight(rng, size, _defs(a, {level = lv}), _defs(c, {level = lv}), _plan(rng), _plan(rng))
+	for u in b.units:
+		var v: Array = roles.get(u.def.id, [0, 0, 0, 0, 0, 0, 0, 0, 0])
+		var team_taken := 0
+		for o in b.units:
+			if o.side == u.side:
+				team_taken += o.damage_taken
+		v[0] += 1
+		v[1] += 1 if (b.outcome == &"victory") == (u.side == 0) and b.outcome != &"retreat" else 0
+		v[2] += u.damage_dealt * 1000 / b.ms * 10
+		v[3] += u.damage_taken * 1000 / b.ms * 10
+		v[4] += u.damage_taken * 1000 / maxi(1, team_taken)
+		v[5] += u.repair_done * 1000 / b.ms * 10
+		v[6] += u.shield_given * 1000 / b.ms * 10
+		v[7] += 1000 if u.alive else u.died_ms * 1000 / b.ms
+		v[8] += b.ms / 100
+		roles[u.def.id] = v
 
 
 func _formations(rng: Rng, size: int, i: int) -> void:

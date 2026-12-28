@@ -568,6 +568,17 @@ func _drive(a: Actor, dt: float, alpha: float) -> void:
 			_weapon_fx(a, u)
 
 
+## Welcher Schlag der Folge: rechts, links, … und der letzte vor der Fähigkeit mit beiden Armen.
+## Gezählt werden die eigenen Schläge seit der letzten Fähigkeit, nicht der Puls: So wechseln sich die Arme immer ab.
+static func _step_of(a: Actor, u: Unit) -> int:
+	if u.pulse_kind != &"attack":
+		return u.attack_count % 2
+	var n: int = u.weapon.pulse.n
+	if not u.ability_ready and u.pulse + 1000 >= u.pulse_max:
+		return n - 1
+	return maxi(0, u.attack_count - a.count_at_cast) % maxi(1, n - 1)
+
+
 ## Schlag als Bewegung. clock: Kampfzeit, zu der das Bild gehört
 func _strike(a: Actor, u: Unit, clock: float) -> void:
 	var s := a.rig.state
@@ -576,8 +587,7 @@ func _strike(a: Actor, u: Unit, clock: float) -> void:
 			a.wind_ms = u.windup_end_ms
 			a.mark = u.windup_target
 			s.heavy = false
-			# Solange der Puls steht, wechseln sich rechts und links trotzdem ab
-			s.step = clampi(u.pulse / 1000, 0, int(u.weapon.pulse.n) - 1) if u.pulse_kind == &"attack" and u.pulse_hold_until_ms <= battle.ms else u.attack_count % 2
+			s.step = _step_of(a, u)
 		s.wind_strike((u.windup_end_ms - clock) / 1000.0, u.weapon.windup_ms / 1000.0)
 	elif u.ability_pause_until_ms > battle.ms and u.ability.kind in BLOWS:
 		s.heavy = true
@@ -791,6 +801,8 @@ func _event(e: Dictionary) -> void:
 			if a and t:
 				a.hook = e.target
 				_impact(a, t, 0.6, SHOT[a.side])
+		&"hold":
+			_say(e.target, "Fähigkeit blockiert", UnitOverlay.LOCKED, 16)
 		&"pounce":
 			var a := actor(e.source)
 			if a:
@@ -1017,6 +1029,7 @@ func _on_ability(e: Dictionary) -> void:
 	s.ability_len = clampf(ab.get("duration_ms", ab.get("anim_ms", 700)) / 1000.0, 0.45, 3.0) if e.kind in [&"beam", &"fan_beam", &"root_down"] else clampf(ab.get("anim_ms", 700) / 1000.0, 0.45, 1.0)
 	a.last_action = battle.ms / 1000.0
 	a.cast_ms = battle.ms
+	a.count_at_cast = u.attack_count
 	var col := SHOT[a.side]
 	var spark := _tone(u)
 	if not u.is_drone and not a.called:

@@ -119,7 +119,7 @@ In den Dialogen sprechen **Menschen**, teils modifiziert (Cyborgs, Helme), oder 
 | 13 | Hegrakolios | Abschied: „Du bist kein Cyborg, oder? … Sag es mir, wenn du zurückkommst.“ | **Solaris-Herz**, Akt 1 geschafft, freies Spiel |
 
 **Was anders ist als in der Vorlage, und warum:**
-- Der Monarc **geht zu Fuß**, statt mit dem Kiel zu fliegen. Der Kiel ist beschädigt und wächst mit der Geschichte: Jeder Rivale gibt ein Schiffsteil her, das letzte kommt von Rahrion (`game-design.md` 5.5). Fliegen kann er ab dem Triebwerksventil.
+- Der Monarc **geht zu Fuß**, statt mit dem Kiel zu fliegen. Der Kiel ist beschädigt und wächst mit der Geschichte: Jeder Rivale gibt ein Schiffsteil her, das letzte kommt von Rahrion (`game-design.md` 5.5). Er landet an jedem eingeschalteten Funkfeuer und hat das Lager an Bord. Mitnehmen kann er den Monarc ab dem Triebwerksventil.
 - Statt Schiffskämpfen gibt es **Rivalen mit Gesicht**.
 - Die Absturzstelle ist kein eigener Zusatz-Ort mehr: Die Fracht läuft dort als wilde Rudel herum, genau wie in der Vorlage begründet.
 - Neue Nebenfiguren am Außenposten, damit es dort **Leute gibt, zu denen man zurückkommt**.

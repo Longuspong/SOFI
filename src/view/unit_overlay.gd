@@ -9,7 +9,7 @@ const SIGNS := {
 	&"vuln": [Color("ff8f8f"), "nimmt mehr Schaden"],
 	&"corrosion": [Color("c98be0"), "weniger Panzerung"],
 	&"nofix": [Color("ff9a7a"), "keine Reparatur"],
-	&"lock": [Color("d6a8ff"), "Fähigkeit blockiert"],
+	&"lock": [LOCKED, "Fähigkeit blockiert"],
 	&"stun": [Color("ffe066"), "benommen"],
 	&"emp": [Color("8fe0ff"), "Schild ruht"],
 	&"taunt": [Color("ffc46a"), "provoziert"],
@@ -19,6 +19,10 @@ const FLOAT_LIFE := {"dmg": 0.8, "big": 0.95, "heal": 0.9, "shield": 0.9, "info"
 const CALL_LIFE := 1.35
 ## So lange blitzt im Sechseck weiß auf, was ein Treffer dazugeladen hat (s)
 const LOAD_S := 0.45
+## So lange blitzt das Feld im Puls weiß auf, das ein Schlag gerade gefüllt hat (s)
+const FIELD_S := 0.35
+## Puls eines ARCs, dessen Fähigkeit blockiert ist
+const LOCKED := Color("d6a8ff")
 const INK := Color(0.10, 0.13, 0.22)
 const PLATE: Array[Color] = [Color("2563d9"), Color("d96a00")]
 
@@ -96,6 +100,9 @@ func _process(dt: float) -> void:
 				a.pops.erase(el)
 		if a.unit and view.running:
 			_note_loads(a, step)
+			var filled := a.unit.pulse_max if a.unit.ability_ready else a.unit.pulse
+			a.pulse_new = FIELD_S if filled > a.pulse_was and a.unit.pulse_kind == &"attack" else maxf(0.0, a.pulse_new - step)
+			a.pulse_was = filled
 	queue_redraw()
 
 
@@ -215,7 +222,7 @@ func _bar(a: Actor) -> void:
 	draw_rect(Rect2(x + w * hp, y, w * sp, h), Color("7fe3f5"))
 	draw_rect(Rect2(x + w * hp, y, w * sp, h * 0.35), Color(1, 1, 1, 0.45))
 	if big and u.pulse_max > 0:
-		_pulse(u, x, y + h + 1.0, w)
+		_pulse(a, x, y + h + 1.0, w)
 	# Aufladung durch die Charger der Gegenseite: füllt sich mit jedem Treffer und platzt auf, wenn sie voll ist
 	var gx := x + w + 11.0
 	for g: Array in gauges(u, now):
@@ -234,22 +241,27 @@ func _bar(a: Actor) -> void:
 	_statuses(u, now, x + w * 0.5, y - 4.0)
 
 
-## Puls: gelbe Linie unter der Lebensleiste. Ist sie voll, kommt die Fähigkeit. Zählt sie Schläge, hat sie je Schlag ein Feld.
-func _pulse(u: Unit, x: float, y: float, w: float) -> void:
+## Puls: gelbe Linie unter der Lebensleiste. Ist sie voll, kommt die Fähigkeit. Zählt sie Schläge, hat sie je Schlag ein Feld,
+## und das neue Feld blitzt weiß auf. Lila heißt: Er lädt weiter, darf die Fähigkeit aber gerade nicht einsetzen.
+func _pulse(a: Actor, x: float, y: float, w: float) -> void:
+	var u := a.unit
 	var full := u.ability_pause_until_ms > view.battle.ms or u.ability_ready
+	var locked := u.pulse_hold_until_ms > view.battle.ms
 	var k := 1.0 if full else view.battle.pulse_fraction_pm(u) / 1000.0
-	pulse_line(self, Vector2(x, y), w, k, u.weapon.pulse.n if u.pulse_kind == &"attack" else 1, full and int(view.battle.ms / 100) % 2 == 0)
+	pulse_line(self, Vector2(x, y), w, k, u.weapon.pulse.n if u.pulse_kind == &"attack" else 1, full and not locked and int(view.battle.ms / 100) % 2 == 0, LOCKED if locked else Color("ffd23a"), a.pulse_new / FIELD_S)
 
 
-static func pulse_line(ci: CanvasItem, at: Vector2, w: float, k: float, n: int, flash: bool) -> void:
-	ci.draw_rect(Rect2(at.x - 2, at.y, w + 4, 5.0), Color(INK, 0.92))
+## flash: die ganze Linie weiß. fresh 1 → 0: Das zuletzt gefüllte Feld blitzt auf
+static func pulse_line(ci: CanvasItem, at: Vector2, w: float, k: float, n: int, flash: bool, col := Color("ffd23a"), fresh := 0.0) -> void:
+	ci.draw_rect(Rect2(at.x - 2, at.y, w + 4, 6.0), Color(INK, 0.92))
+	var last := ceili(clampf(k, 0.0, 1.0) * n - 0.001) - 1
 	var step := w / n
 	for i in n:
 		var fill := clampf(k * n - i, 0.0, 1.0)
 		var gap := 1.0 if i < n - 1 else 0.0
-		ci.draw_rect(Rect2(at.x + i * step, at.y, step - gap, 3.0), Color(0.27, 0.31, 0.42))
+		ci.draw_rect(Rect2(at.x + i * step, at.y, step - gap, 4.0), Color(0.27, 0.31, 0.42))
 		if fill > 0.0:
-			ci.draw_rect(Rect2(at.x + i * step, at.y, (step - gap) * fill, 3.0), Color.WHITE if flash else Color("ffd23a"))
+			ci.draw_rect(Rect2(at.x + i * step, at.y, (step - gap) * fill, 4.0), Color.WHITE if flash else col.lerp(Color.WHITE, fresh if i == last else 0.0))
 
 
 ## Aufladung als [Element, Füllung 0 … 1, wirkt gerade], höchstens zwei, die vollste zuerst

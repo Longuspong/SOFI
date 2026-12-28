@@ -25,8 +25,8 @@
 | **Großer Knoten** | Major Node | Ändert, was der ARC kann. Verlangt die beiden kleinen davor. |
 | **Goldene Fähigkeit** | Golden Ability | Der letzte große Knoten eines Wegs. Ändert, wie der ARC spielt. Kostet zusätzlich einen Energiekern. |
 | **Zurücksetzen** | Reset | Alle Punkte eines ARCs zurückbekommen. Kostet 15 Schrott. |
-| **Trupp** | Crew | Bis zu acht ARCs, die mitlaufen. Drei davon kämpfen gegen Wilde, fünf gegen Rivalen. |
-| **Lager** | Storage | Dort warten alle anderen ARCs. Sie lernen nichts, bis man sie in den Trupp holt. |
+| **Trupp** | Crew | Bis zu fünf ARCs, die mitlaufen. Drei davon kämpfen gegen Wilde, alle fünf gegen Rivalen. |
+| **Lager** | Storage | An Bord des Kiel. Dort warten alle anderen ARCs, auch frisch gefangene. Sie lernen nichts, bis man sie in den Trupp holt. Erreichbar nur am Kiel. |
 | **Charger** | Charger | Bauteil, das bestimmt, mit welchem Element der ARC Gegner auflädt: Feuer, Erde, Blitz oder Chaos. |
 | **Ladung** | Buildup | Wie voll das Sechseck am Gegner ist. Jeder Treffer füllt es um höchstens 42 von 100. Ist es voll, wirkt das Element. Sie läuft im Kampf nicht wieder leer. |
 | **Vorführung** | Demo | In der Werkstatt greift ein ARC Übungsziele an und zeigt, was sein Charger bewirkt. |
@@ -52,7 +52,8 @@
 | **Stärkung** | Buff | Vorteil für ein paar Sekunden, zu sehen als grüner Pfeil an der Lebensleiste: mehr Power oder Angriffstempo. |
 | **Volltreffer** | Perfect Hit | Treffer mit doppeltem Schaden. |
 | **Fähigkeit** | Ability | Besonderer Angriff, wenn der Puls voll ist. |
-| **Puls** | Pulse | Füllt sich durch Angriffe, Zeit oder Treffer, je nach ARC. Zu sehen als gelbe Linie unter der Lebensleiste. Zählt er Schläge, hat sie je Schlag ein Feld. |
+| **Puls** | Pulse | Füllt sich durch Angriffe, Zeit oder Treffer, je nach ARC. Zu sehen als gelbe Linie unter der Lebensleiste. Zählt er Schläge, hat sie je Schlag ein Feld, und jeder Treffer füllt genau eines. |
+| **Blockiert** | Locked | Die Fähigkeit darf ein paar Sekunden nicht kommen, der Puls lädt aber weiter. Die Linie ist solange lila. Verursacht durch Tendril und den Chaos-Charger. |
 | **Ansage** | Callout | Schild mit Gesicht und Namen der Fähigkeit, kurz bevor sie wirkt. In Teamfarbe. |
 | **Überhitzung** | Overheat | Ab 40 s steigt der Schaden aller. |
 | **Wellenkampf** | Wave Battle | Drei Wellen nacheinander. |
@@ -63,10 +64,11 @@
 | Begriff | EN | Bedeutung |
 |---|---|---|
 | **Gegend** | Area | Zusammenhängendes Stück Welt, zum Beispiel der Wurzelhain. |
-| **Funkfeuer** | Beacon | Füllt Kapseln auf, öffnet die Werkstatt, Ziel der Schnellreise. |
-| **Kiel** | Keel | Das kleine Schiff des Monarc. Bestimmt die Stufengrenze und dient der Schnellreise. |
+| **Funkfeuer** | Beacon | Füllt Kapseln auf, öffnet die Werkstatt, Ziel der Schnellreise. Eingeschaltet ist es ein **Stützpunkt**. |
+| **Stützpunkt** | Outpost Beacon | Ein eingeschaltetes Funkfeuer mit dem Kiel daneben. Dort kommt man an das Lager. Auch der Außenposten ist einer. |
+| **Kiel** | Keel | Das kleine Schiff des Monarc. Bestimmt die Stufengrenze, hat das Lager an Bord und dient der Schnellreise. Landet neben jedem eingeschalteten Funkfeuer. |
 | **Schiffsteil** | Ship Part | Ausbau für den Kiel: Ladespule, Triebwerksventil, Sonnensegel, Solaris-Herz. Kommt von Rivalen, Einbau kostenlos. |
-| **Werkstatt** | Workshop | Oben *Trupp, Lager, Schiff*, für einen einzelnen ARC *Skilltree, Charger, Werte*. Überall erreichbar. |
+| **Werkstatt** | Workshop | Oben *Trupp, Lager, Schiff*, für einen einzelnen ARC *Skilltree, Charger, Werte*. Überall erreichbar, nur das Lager nicht: dafür muss man am Kiel stehen. |
 | **Schrott** | Scrap | Währung für Kapseln, Charger und das Zurücksetzen. |
 | **Energiekern** | Energy Core | Öffnet eine goldene Fähigkeit. |
 | **Leitungs-Rätsel** | Conduit Puzzle | Leitungen drehen und Lücken füllen. Quadrat = Kisten und Abkürzung, Sechseck = große Anlagen. |

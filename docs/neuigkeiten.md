@@ -2,6 +2,17 @@
 
 Was sich in jeder Version geändert hat. Der Abschnitt zur neuesten Version erscheint auch in der App, wenn man auf „Aktualisieren“ tippt. Darum: kurze Sätze, höchstens acht Punkte.
 
+## 0.4.1 (28.12.2026)
+
+- **Puls repariert:** Jeder Schlag füllt jetzt immer ein Feld, auch gegen Tendril, Saboto und Chaos-Charger. Blockiert ist nur noch die Fähigkeit, nicht das Laden. Dann ist die Linie lila.
+- **Trupp:** Fünf ARCs laufen mit, alle anderen warten im Lager. Dorthin kommen auch frisch gefangene.
+- **Lager am Kiel:** Der Kiel landet neben jedem Funkfeuer, das du einschaltest. Dort tauschst du deinen Trupp.
+- **Kaliber** macht etwas weniger Schaden und hält weniger aus.
+- **Schaden:** Hysterio sucht sich den Platz, von dem aus er mehrere trifft. Zenith und Flare treffen härter.
+- **Front:** Molok lenkt Gegner auf sich, Tendril holt jemanden aus der hinteren Reihe, Kingx und Baobab halten mehr ab.
+- **Hilfe:** Trombus schützt, Chlora heilt, Rotor beschleunigt mehr. Saboto und Distolio stören stärker.
+- **Dein Spielstand** kommt mit: Wer im Team steht, bleibt, der Rest wartet im Lager.
+
 ## 0.4.0 (28.12.2026)
 
 - **Aufsteigen:** 20 Stufen statt 8, in kleineren Schritten. Jede Stufe gibt einen Punkt, den du selbst verteilst.

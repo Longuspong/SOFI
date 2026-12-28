@@ -9,10 +9,10 @@
 
 | ARC | Fraktion | Klasse | Typ | In einem Satz | Drei Wesenszüge |
 |---|---|---|---|---|---|
-| **Molok** | Factory 10 | Frontliner | Bulwark | Eine Wand aus Stahl. Wird mit jedem Treffer härter. | Mauer · Abrisskommando · Vorarbeiter |
+| **Molok** | Factory 10 | Frontliner | Bulwark | Eine Wand aus Stahl. Lenkt Angriffe auf sich und wird dabei härter. | Mauer · Abrisskommando · Vorarbeiter |
 | **Kingx** | Factory 10 | Frontliner | Berserker | Springt mitten hinein und wird mit jedem Schlag schneller. | Wüterich · Dauerläufer · Quälgeist |
 | **Kaliber** | Factory 10 | DPS | Sniper | Schießt langsam, weit und hart. Steht gern still und hinten. | Scharfschütze · Dauerfeuer · Einzelgänger |
-| **Hysterio** | Factory 10 | DPS | Lancer | Schneidet mit einem Strahl durch alle, die in einer Reihe stehen. | Schneidbrenner · Reihenmacher · Panzerskorpion |
+| **Hysterio** | Factory 10 | DPS | Lancer | Sucht den Platz, von dem aus sein Strahl durch möglichst viele schneidet. | Schneidbrenner · Reihenmacher · Panzerskorpion |
 | **Trombus** | Factory 10 | Support | Sustainer | Gibt dem Schwächsten im Team einen dicken Schild. | Schildmacher · Sanitäter · Rammwagen |
 | **Rotor** | Factory 10 | Support | Enhancer | Macht alle in seiner Nähe schneller. | Taktgeber · Klingentänzer · Standfest |
 | **Saboto** | Factory 10 | Support | Suppressor | Sucht sich Unterstützer und sperrt ihre Reparatur. | Störenfried · Kopfjäger · Fluchtkünstler |
@@ -54,11 +54,11 @@ Anfällig: Ladung und Elementschaden je ×1,35, zäh: je ×0,6. Hysterio und Zen
 | Hysterio | 3 | 2 | 2 | 3 | 3 |
 | Trombus | 8 | 4 | 4 | 8 | 5 |
 | Rotor | 6 | 3 | 3 | 6 | 4 |
-| Saboto | 6 | 4 | 4 | 6 | 5 |
+| Saboto | 6 | 4 | 4 | 6 | 4 |
 | Baobab | 4 | 2 | 2 | 4 | 3 |
 | Tendril | 4 | 2 | 2 | 4 | 3 |
-| Zenith | 8 | 4 | 5 | 12 | 7 |
-| Flare | 4 | 2 | 2 | 4 | 3 |
+| Zenith | 8 | 4 | 5 | 10 | 7 |
+| Flare | 4 | 3 | 2 | 4 | 4 |
 | Chlora | 8 | 4 | 4 | 8 | 5 |
 | Bloom | 5 | 2 | 2 | 5 | 3 |
 | Distolio | 8 | 4 | 4 | 8 | 5 |
@@ -119,15 +119,15 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 *Eine Presse auf Beinen. Steht, schlägt, schiebt.*
 
 - **Klasse / Typ:** Frontliner / Bulwark
-- **Werte:** Integrität 2800 · Schild 560 (20 %) · Panzerung 45 · Lauftempo 90
-- **Typ-Passive Verhärtung:** Jeder Treffer macht ihn zäher: bis zu 45 % weniger Schaden. Verfällt nach 2 s Ruhe.
+- **Werte:** Integrität 3200 · Schild 640 (20 %) · Panzerung 45 · Lauftempo 90
+- **Typ-Passive Verhärtung:** Jeder Treffer macht ihn zäher: bis zu 45 % weniger Schaden. Verfällt nach 2,5 s Ruhe.
 - **ARC-Passive Lastverteilung:** Je härter er wird, desto stärker schlagen er und sein Nachbar zu (bis +25 % kinetisch).
 - **Waffe Stanzhammer:** Schaden 30 · Angriffstempo 40 · Reichweite 1,0 Felder
-- **Fähigkeit Stanzschlag:** Schwerer Schlag, der das Ziel wegstößt.
+- **Fähigkeit Stanzschlag:** Schwerer Schlag, der das Ziel wegstößt. Danach greifen es und alle in Moloks Nähe nur noch ihn an.
 
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
 |---|---|---|---|---|
-| **Mauer**<br>*Steht, wenn alle anderen liegen.* | *+4 % Integrität · +8 Panzerung*<br>**Dicke Platten**<br>+10 % Integrität. | *+8 Panzerung · +4 % Integrität*<br>**Eingerastet**<br>Seine Verhärtung hält ohne neue Treffer 3,4 s statt 2 s. | *+4 % Integrität · +8 Panzerung*<br>**Nachgießen**<br>Repariert sich um 0,3 % je Sekunde. | *+4 % Integrität · +8 Panzerung*<br>**Letzte Schicht**<br>Fällt er zum ersten Mal, steht er mit 11 % Leben wieder auf. |
+| **Mauer**<br>*Steht, wenn alle anderen liegen.* | *+4 % Integrität · +8 Panzerung*<br>**Dicke Platten**<br>+10 % Integrität. | *+8 Panzerung · +4 % Integrität*<br>**Eingerastet**<br>Seine Verhärtung hält ohne neue Treffer 4,2 s statt 2,5 s. | *+4 % Integrität · +8 Panzerung*<br>**Nachgießen**<br>Repariert sich um 0,3 % je Sekunde. | *+4 % Integrität · +8 Panzerung*<br>**Letzte Schicht**<br>Fällt er zum ersten Mal, steht er mit 11 % Leben wieder auf. |
 | **Abrisskommando**<br>*Macht Platz, notfalls mit dem ganzen Körper.* | *+5 % Schaden · +4 % Integrität*<br>**Schwerer Kopf**<br>+22 % Schaden. | *+5 % Schaden · +6 % Angriffstempo*<br>**Volle Presse**<br>Stanzschlag: +50 % Schaden. | *+5 % Schaden · +8 Panzerung*<br>**Dellen**<br>Jeder Treffer zersetzt 10 Panzerung. | *+5 % Schaden · +6 % Angriffstempo*<br>**Dampframme**<br>Stanzschlag trifft auch alle direkt neben dem Ziel und stößt sie weg. Stanzschlag: +30 % Schaden. |
 | **Vorarbeiter**<br>*Gibt den Takt vor, die anderen schlagen zu.* | *+6 % Angriffstempo · +4 % Integrität*<br>**Werksschutz**<br>+8 Panzerung. Startet mit 6 % Extraschild. | *+8 Panzerung · +6 % Angriffstempo*<br>**Taktgeber**<br>Stanzschlag gibt allen Verbündeten 4 s lang +20 % Angriffstempo. | *+4 % Integrität · +6 % Angriffstempo*<br>**Alle Mann**<br>Stanzschlag gibt allen Verbündeten 70 Schild. | *+8 Panzerung · +6 % Angriffstempo*<br>**Schichtwechsel**<br>Stanzschlag macht alle Verbündeten 4 s lang 35 % stärker. |
 
@@ -138,10 +138,10 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 *Springt hinein und hört nicht mehr auf.*
 
 - **Klasse / Typ:** Frontliner / Berserker
-- **Werte:** Integrität 2200 · Schild 550 (25 %) · Panzerung 30 · Lauftempo 110
+- **Werte:** Integrität 2650 · Schild 662 (25 %) · Panzerung 30 · Lauftempo 110
 - **Typ-Passive Blutrausch:** Je weniger Leben, desto mehr Schaden und Angriffstempo (bis zusammen +60 %).
 - **ARC-Passive Anspringen:** Wird ein Gegner verschoben, springt Kingx ihn sofort an.
-- **Waffe Trennschleifer:** Schaden 30 · Angriffstempo 75 · Reichweite 1,0 Felder
+- **Waffe Trennschleifer:** Schaden 38 · Angriffstempo 75 · Reichweite 1,0 Felder
 - **Fähigkeit Drehangriff:** Rundumschlag. Jeder weitere auf dasselbe Ziel wird 15 % stärker.
 
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
@@ -157,10 +157,10 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 *Ein Schuss, ein Ziel. Braucht Ruhe.*
 
 - **Klasse / Typ:** DPS / Sniper
-- **Werte:** Integrität 950 · Schild 285 (30 %) · Panzerung 15 · Lauftempo 110
+- **Werte:** Integrität 800 · Schild 240 (30 %) · Panzerung 15 · Lauftempo 110
 - **Typ-Passive Zielerfassung:** Der erste Schuss auf jedes neue Ziel ist ein Volltreffer (doppelter Schaden).
 - **ARC-Passive Heckenschütze:** Alle 2 s ohne Bewegung: mehr Schaden und Tempo, bis dreimal.
-- **Waffe Bolzengewehr:** Schaden 204 · Angriffstempo 30 · Reichweite 7,0 Felder
+- **Waffe Bolzengewehr:** Schaden 162 · Angriffstempo 30 · Reichweite 7,0 Felder
 - **Fähigkeit Präzisionsschuss:** Der nächste Schuss ist ein Volltreffer (doppelter Schaden).
 
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
@@ -179,7 +179,7 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 - **Werte:** Integrität 1000 · Schild 350 (35 %) · Panzerung 15 · Lauftempo 115
 - **Typ-Passive Bündelung:** Trifft in einer Linie: +10 % Schaden je weiterem getroffenen Gegner.
 - **ARC-Passive Aufschneiden:** Jeder Schnitt der Fähigkeit zersetzt die Panzerung.
-- **Waffe Schneidlaser:** Schaden 36 · Angriffstempo 50 · Reichweite 5,0 Felder
+- **Waffe Schneidlaser:** Schaden 43 · Angriffstempo 50 · Reichweite 5,0 Felder
 - **Fähigkeit Dauerschnitt:** 3 s lang ein Strahl durch alle Gegner in der Linie.
 
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
@@ -214,15 +214,15 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 *Kreisel. Wer neben ihm steht, wird schneller.*
 
 - **Klasse / Typ:** Support / Enhancer
-- **Werte:** Integrität 1900 · Schild 665 (35 %) · Panzerung 25 · Lauftempo 130
+- **Werte:** Integrität 2100 · Schild 735 (35 %) · Panzerung 25 · Lauftempo 130
 - **Typ-Passive Teamgeist:** Verstärkt er andere, bekommt er selbst die Hälfte davon.
-- **ARC-Passive Schwungaura:** Verbündete in der Nähe greifen 15 % schneller an.
+- **ARC-Passive Schwungaura:** Verbündete in der Nähe greifen 22 % schneller an.
 - **Waffe Schwungrad:** Schaden 30 · Angriffstempo 80 · Reichweite 1,0 Felder
 - **Fähigkeit Zentrifugalschlag:** Schwerer Schlag, macht das Ziel verwundbar.
 
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
 |---|---|---|---|---|
-| **Taktgeber**<br>*Alle drehen mit.* | *+5 % Kraft · +4 % Integrität*<br>**Großer Kreis**<br>Seine Schwungaura reicht 3,5 statt 2,5 Felder weit. Verbündete in der Nähe greifen 19 % statt 15 % schneller an. | *+5 % Kraft · +8 Panzerung*<br>**Mehr Schwung**<br>Verbündete in der Nähe greifen 24 % statt 15 % schneller an. | *+6 % Angriffstempo · +4 % Integrität*<br>**Mitreißen**<br>Zentrifugalschlag gibt allen Verbündeten 4 s lang +22 % Angriffstempo. | *+5 % Kraft · +8 Panzerung*<br>**Volle Drehzahl**<br>Zentrifugalschlag macht alle Verbündeten 4 s lang 50 % stärker. |
+| **Taktgeber**<br>*Alle drehen mit.* | *+5 % Kraft · +4 % Integrität*<br>**Großer Kreis**<br>Seine Schwungaura reicht 4,2 statt 3 Felder weit. Verbündete in der Nähe greifen 27,9 % statt 22 % schneller an. | *+5 % Kraft · +8 Panzerung*<br>**Mehr Schwung**<br>Verbündete in der Nähe greifen 35,2 % statt 22 % schneller an. | *+6 % Angriffstempo · +4 % Integrität*<br>**Mitreißen**<br>Zentrifugalschlag gibt allen Verbündeten 4 s lang +22 % Angriffstempo. | *+5 % Kraft · +8 Panzerung*<br>**Volle Drehzahl**<br>Zentrifugalschlag macht alle Verbündeten 4 s lang 50 % stärker. |
 | **Klingentänzer**<br>*Wer zu nahe kommt, verliert Öl.* | *+5 % Schaden · +6 % Angriffstempo*<br>**Geschliffen**<br>+15 % Schaden. | *+6 % Angriffstempo · +4 % Integrität*<br>**Blutspur**<br>Jeder 5. Treffer macht verwundbar: +10 % Schaden von allen, 4 s lang. | *+5 % Schaden · +6 % Angriffstempo*<br>**Kreiselkraft**<br>Nach Zentrifugalschlag 4 s lang +30 % Angriffstempo. | *+6 % Angriffstempo · +5 % Schaden*<br>**Ölspur**<br>Jeder 3. Treffer schlitzt auf: Das Ziel verliert 3 s lang Öl, noch einmal der halbe Schaden. |
 | **Standfest**<br>*Kippt nie um.* | *+4 % Integrität · +8 Panzerung*<br>**Schwungmasse**<br>+10 % Integrität. | *+8 Panzerung · +4 % Integrität*<br>**Ablenken**<br>+12 Panzerung. | *+4 % Integrität · +6 % Angriffstempo*<br>**Aufziehen**<br>Zentrifugalschlag repariert ihn selbst um 5 %. | *+4 % Integrität · +8 Panzerung*<br>**Stehaufkreisel**<br>Fällt er zum ersten Mal, steht er mit 12 % Leben wieder auf. |
 
@@ -233,15 +233,15 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 *Einrad-Saboteur. Schaltet Heiler ab.*
 
 - **Klasse / Typ:** Support / Suppressor
-- **Werte:** Integrität 1600 · Schild 480 (30 %) · Panzerung 25 · Lauftempo 110
+- **Werte:** Integrität 1750 · Schild 525 (30 %) · Panzerung 25 · Lauftempo 110
 - **Typ-Passive Nachwirkung:** Fällt ein Gegner, springen seine Schwächungen mit halber Restzeit auf den nächsten.
-- **ARC-Passive Kurzschluss:** Gegner mit Reparatursperre laden ihre Fähigkeit 30 % langsamer.
-- **Waffe Sperrnieter:** Schaden 30 · Angriffstempo 100 · Reichweite 3,0 Felder
+- **ARC-Passive Kurzschluss:** Gegner mit Reparatursperre laden ihre Fähigkeit 30 % langsamer. Wer dafür Schläge zählt, greift 15 % langsamer an.
+- **Waffe Sperrnieter:** Schaden 34 · Angriffstempo 100 · Reichweite 3,0 Felder
 - **Fähigkeit Lockout:** Sperrt Reparatur und Schild des Ziels, macht es verwundbar.
 
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
 |---|---|---|---|---|
-| **Störenfried**<br>*Nichts funktioniert, wenn er in der Nähe ist.* | *+6 % Angriffstempo · +4 % Integrität*<br>**Festgefressen**<br>Lockout sperrt die Reparatur 6 s statt 4 s lang. Lockout macht noch verwundbarer: +20 % Schaden von allen statt +10 %. | *+6 % Angriffstempo · +8 Panzerung*<br>**Wackelkontakt**<br>Wen er trifft, der kann sich 2 s lang nicht reparieren. Wessen Reparatur gesperrt ist, der lädt seine Fähigkeit 60 % statt 30 % langsamer. | *+4 % Integrität · +6 % Angriffstempo*<br>**Sand im Getriebe**<br>Wen er trifft, der schlägt und läuft 2 s lang 20 % langsamer. | *+6 % Angriffstempo · +5 % Schaden*<br>**Dominoeffekt**<br>Lockout springt auf die 2 nächsten Gegner über, mit halbem Schaden. |
+| **Störenfried**<br>*Nichts funktioniert, wenn er in der Nähe ist.* | *+6 % Angriffstempo · +4 % Integrität*<br>**Festgefressen**<br>Lockout sperrt die Reparatur 7,5 s statt 5 s lang. Lockout macht noch verwundbarer: +30 % Schaden von allen statt +20 %. | *+6 % Angriffstempo · +8 Panzerung*<br>**Wackelkontakt**<br>Wen er trifft, der kann sich 2 s lang nicht reparieren. Wessen Reparatur gesperrt ist, der lädt seine Fähigkeit 60 % statt 30 % langsamer. | *+4 % Integrität · +6 % Angriffstempo*<br>**Sand im Getriebe**<br>Wen er trifft, der schlägt und läuft 2 s lang 20 % langsamer. | *+6 % Angriffstempo · +5 % Schaden*<br>**Dominoeffekt**<br>Lockout springt auf die 2 nächsten Gegner über, mit halbem Schaden. |
 | **Kopfjäger**<br>*Sucht sich immer den Wichtigsten.* | *+5 % Schaden · +6 % Angriffstempo*<br>**Spitze Nieten**<br>+15 % Schaden. | *+5 % Schaden · +4 % Integrität*<br>**Jagdtrieb**<br>+25 % Schaden gegen Schützen und Unterstützer. | *+6 % Angriffstempo · +5 % Schaden*<br>**Wunder Punkt**<br>+20 % Schaden gegen Ziele, die brennen oder geschwächt sind. | *+5 % Schaden · +6 % Angriffstempo*<br>**Vollstrecker**<br>+40 % Schaden gegen Ziele unter 35 % Integrität. Fällt einer seiner Gegner, ist Lockout sofort bereit. |
 | **Fluchtkünstler**<br>*War nie hier.* | *+6 % Angriffstempo · +4 % Integrität*<br>**Leichtlauf**<br>+15 % Lauftempo. +12 % Angriffstempo. | *+4 % Integrität · +8 Panzerung*<br>**Verkleidung**<br>+8 % Integrität. | *+8 Panzerung · +6 % Angriffstempo*<br>**Nebelwand**<br>Lockout gibt ihm selbst 2,5 % Schild. | *+4 % Integrität · +8 Panzerung*<br>**Doppelter Boden**<br>Fällt er zum ersten Mal, steht er mit 8 % Leben wieder auf. |
 
@@ -255,7 +255,7 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 
 - **Klasse / Typ:** Frontliner / Bastion
 - **Werte:** Integrität 2700 · Schild 1350 (50 %) · Panzerung 30 · Lauftempo 90
-- **Typ-Passive Schutzwall:** Übernimmt 25 % des Schadens von Verbündeten in der Nähe.
+- **Typ-Passive Schutzwall:** Übernimmt 30 % des Schadens von Verbündeten in der Nähe.
 - **ARC-Passive Wurzelnetz:** Während seiner Fähigkeit zieht er alle Angriffe auf Verbündete in der Nähe auf sich.
 - **Waffe Dornenschild:** Schaden 30 · Angriffstempo 40 · Reichweite 1,0 Felder
 - **Fähigkeit Dornenschild:** Verwurzelt sich, provoziert und gibt 50 % des Schadens zurück.
@@ -263,8 +263,8 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
 |---|---|---|---|---|
 | **Alter Baum**<br>*Hat schon Schlimmeres überlebt.* | *+4 % Integrität · +8 Panzerung*<br>**Dicke Rinde**<br>+8 % Integrität. | *+8 Panzerung · +4 % Integrität*<br>**Tiefe Wurzeln**<br>Dornenschild wirkt 4,5 s statt 4 s lang. Dornenschild gibt ihm selbst 5 % Schild. | *+4 % Integrität · +8 Panzerung*<br>**Saftfluss**<br>Repariert sich um 0,5 % je Sekunde. | *+8 Panzerung · +4 % Integrität*<br>**Jahresringe**<br>Jedes Mal, wenn er Dornenschild einsetzt, wird seine Rinde härter: 8 % weniger Schaden, bis viermal. |
-| **Dornenkrone**<br>*Wer ihn schlägt, schlägt sich selbst.* | *+8 Panzerung · +5 % Schaden*<br>**Dornen**<br>Nahkämpfer bekommen 22 % ihres Schadens zurück. | *+4 % Integrität · +8 Panzerung*<br>**Harte Spitzen**<br>Dornenschild gibt 75 % statt 50 % des Schadens zurück. | *+5 % Schaden · +4 % Integrität*<br>**Astschlag**<br>+30 % Schaden. | *+8 Panzerung · +5 % Schaden*<br>**Dornenwald**<br>Nahkämpfer bekommen 20 % ihres Schadens zurück. Dornenschild provoziert 3 statt 1,5 Felder weit. |
-| **Schattenspender**<br>*Unter seiner Krone ist Platz für alle.* | *+4 % Integrität · +5 % Kraft*<br>**Breite Krone**<br>Schützt Verbündete 3 statt 2 Felder weit. +10 Panzerung. | *+8 Panzerung · +4 % Integrität*<br>**Tragende Äste**<br>Übernimmt 30 % statt 25 % des Schadens von Verbündeten in der Nähe. +6 % Integrität. | *+5 % Kraft · +4 % Integrität*<br>**Blätterdach**<br>Dornenschild gibt allen Verbündeten 80 Schild. | *+8 Panzerung · +5 % Kraft*<br>**Urwald**<br>Dornenschild repariert alle Verbündeten um 10 % und macht sie 4 s lang 30 % stärker. |
+| **Dornenkrone**<br>*Wer ihn schlägt, schlägt sich selbst.* | *+8 Panzerung · +5 % Schaden*<br>**Dornen**<br>Nahkämpfer bekommen 22 % ihres Schadens zurück. | *+4 % Integrität · +8 Panzerung*<br>**Harte Spitzen**<br>Dornenschild gibt 75 % statt 50 % des Schadens zurück. | *+5 % Schaden · +4 % Integrität*<br>**Astschlag**<br>+30 % Schaden. | *+8 Panzerung · +5 % Schaden*<br>**Dornenwald**<br>Nahkämpfer bekommen 20 % ihres Schadens zurück. Dornenschild provoziert 4 statt 2 Felder weit. |
+| **Schattenspender**<br>*Unter seiner Krone ist Platz für alle.* | *+4 % Integrität · +5 % Kraft*<br>**Breite Krone**<br>Schützt Verbündete 3,8 statt 2,5 Felder weit. +10 Panzerung. | *+8 Panzerung · +4 % Integrität*<br>**Tragende Äste**<br>Übernimmt 36 % statt 30 % des Schadens von Verbündeten in der Nähe. +6 % Integrität. | *+5 % Kraft · +4 % Integrität*<br>**Blätterdach**<br>Dornenschild gibt allen Verbündeten 80 Schild. | *+8 Panzerung · +5 % Kraft*<br>**Urwald**<br>Dornenschild repariert alle Verbündeten um 10 % und macht sie 4 s lang 30 % stärker. |
 
 #### Tendril
 
@@ -273,16 +273,16 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 *Rankenjäger. Holt sich, was sich versteckt.*
 
 - **Klasse / Typ:** Frontliner / Warden
-- **Werte:** Integrität 2300 · Schild 920 (40 %) · Panzerung 25 · Lauftempo 115
+- **Werte:** Integrität 2600 · Schild 1040 (40 %) · Panzerung 25 · Lauftempo 115
 - **Typ-Passive Bindung:** Der Partner neben ihm macht +20 % Schaden an allem, was ihn angreift.
-- **ARC-Passive Festhalten:** Von der Fähigkeit getroffene Gegner laden 3 s lang keine Fähigkeit.
-- **Waffe Rankenhaken:** Schaden 24 · Angriffstempo 50 · Reichweite 2,0 Felder
-- **Fähigkeit Einholen:** Zieht den gefährlichsten Gegner heran und provoziert ihn.
+- **ARC-Passive Festhalten:** Von der Fähigkeit getroffene Gegner können 4 s lang ihre Fähigkeit nicht einsetzen.
+- **Waffe Rankenhaken:** Schaden 31 · Angriffstempo 50 · Reichweite 2,0 Felder
+- **Fähigkeit Einholen:** Zieht den gefährlichsten Gegner aus der hinteren Reihe heran und provoziert ihn.
 
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
 |---|---|---|---|---|
-| **Fallensteller**<br>*Wer hinten steht, steht nicht sicher.* | *+6 % Angriffstempo · +4 % Integrität*<br>**Lange Ranken**<br>Einholen zieht 4,5 statt 3 Felder weit. Nach Einholen 4 s lang +40 % Angriffstempo. | *+8 Panzerung · +6 % Angriffstempo*<br>**Fester Griff**<br>Wen Einholen trifft, der lädt 5,1 s statt 3 s lang keine Fähigkeit. Einholen gibt ihm selbst 4 % Schild. | *+5 % Schaden · +4 % Integrität*<br>**Widerhaken**<br>Einholen macht verwundbar: +20 % Schaden von allen, 4 s lang. | *+6 % Angriffstempo · +8 Panzerung*<br>**Schleppnetz**<br>Einholen zieht 2 Gegner auf einmal heran. |
-| **Würger**<br>*Lässt nicht los.* | *+5 % Schaden · +6 % Angriffstempo*<br>**Scharfe Dornen**<br>+45 % Schaden. | *+5 % Schaden · +4 % Integrität*<br>**Zuziehen**<br>Wen er trifft, der schlägt und läuft 2 s lang 20 % langsamer. | *+6 % Angriffstempo · +5 % Schaden*<br>**Rindenbrecher**<br>Jeder Treffer zersetzt 10 Panzerung. | *+5 % Schaden · +6 % Angriffstempo*<br>**Doppelschlinge**<br>Einholen wirkt jedes Mal gleich noch einmal. Einholen macht verwundbar: +10 % Schaden von allen, 4 s lang. Wen Einholen trifft, der lädt 4,5 s statt 3 s lang keine Fähigkeit. |
+| **Fallensteller**<br>*Wer hinten steht, steht nicht sicher.* | *+6 % Angriffstempo · +4 % Integrität*<br>**Lange Ranken**<br>Einholen zieht 4,5 statt 3 Felder weit. Nach Einholen 4 s lang +40 % Angriffstempo. | *+8 Panzerung · +6 % Angriffstempo*<br>**Fester Griff**<br>Wen Einholen trifft, der kann 6,8 s statt 4 s lang seine Fähigkeit nicht einsetzen. Einholen gibt ihm selbst 4 % Schild. | *+5 % Schaden · +4 % Integrität*<br>**Widerhaken**<br>Einholen macht verwundbar: +20 % Schaden von allen, 4 s lang. | *+6 % Angriffstempo · +8 Panzerung*<br>**Schleppnetz**<br>Einholen zieht 2 Gegner auf einmal heran. |
+| **Würger**<br>*Lässt nicht los.* | *+5 % Schaden · +6 % Angriffstempo*<br>**Scharfe Dornen**<br>+45 % Schaden. | *+5 % Schaden · +4 % Integrität*<br>**Zuziehen**<br>Wen er trifft, der schlägt und läuft 2 s lang 20 % langsamer. | *+6 % Angriffstempo · +5 % Schaden*<br>**Rindenbrecher**<br>Jeder Treffer zersetzt 10 Panzerung. | *+5 % Schaden · +6 % Angriffstempo*<br>**Doppelschlinge**<br>Einholen wirkt jedes Mal gleich noch einmal. Einholen macht verwundbar: +10 % Schaden von allen, 4 s lang. Wen Einholen trifft, der kann 6 s statt 4 s lang seine Fähigkeit nicht einsetzen. |
 | **Beschützer**<br>*Sucht sich einen Freund und bleibt.* | *+4 % Integrität · +8 Panzerung*<br>**Zähe Fasern**<br>+10 % Integrität. | *+5 % Kraft · +4 % Integrität*<br>**Enges Band**<br>Sein Partner macht +35 % statt +20 % Schaden gegen alle, die ihn angreifen. | *+8 Panzerung · +4 % Integrität*<br>**Nachwachsen**<br>Einholen repariert ihn selbst um 8 %. | *+4 % Integrität · +8 Panzerung*<br>**Rankenpanzer**<br>Unter 40 % Integrität nimmt er 18 % weniger Schaden. Nahkämpfer bekommen 10 % ihres Schadens zurück. |
 
 #### Zenith
@@ -293,9 +293,9 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 
 - **Klasse / Typ:** DPS / Heliostat
 - **Werte:** Integrität 1000 · Schild 500 (50 %) · Panzerung 10 · Lauftempo 120
-- **Typ-Passive Aufheizen:** Bleibt er auf einem Ziel, steigt der Schaden: +5 % je Sekunde, bis +40 %.
+- **Typ-Passive Aufheizen:** Bleibt er auf einem Ziel, steigt der Schaden: +7 % je Sekunde, bis +40 %.
 - **ARC-Passive Glutkern:** Voll aufgeheizt lädt er sein Element doppelt so schnell auf.
-- **Waffe Sonnenstrahl:** Schaden 30 · Angriffstempo 150 · Reichweite 5,0 Felder
+- **Waffe Sonnenstrahl:** Schaden 37 · Angriffstempo 150 · Reichweite 5,0 Felder
 - **Fähigkeit Brennpunkt:** Sofort voll aufgeheizt und 3 s lang +50 % Angriffstempo.
 
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
@@ -311,10 +311,10 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 *Blitzblume. Je enger der Gegner steht, desto besser.*
 
 - **Klasse / Typ:** DPS / Conduit
-- **Werte:** Integrität 850 · Schild 467 (55 %) · Panzerung 5 · Lauftempo 125
+- **Werte:** Integrität 1050 · Schild 577 (55 %) · Panzerung 5 · Lauftempo 125
 - **Typ-Passive Leitung:** Seine Ketten springen für jeden geschwächten Gegner einmal weiter (bis +3).
 - **ARC-Passive Aufladung:** Jeder Kettentreffer lädt das Element zusätzlich auf.
-- **Waffe Lichtbogenwerfer:** Schaden 36 · Angriffstempo 60 · Reichweite 5,0 Felder
+- **Waffe Lichtbogenwerfer:** Schaden 50 · Angriffstempo 75 · Reichweite 5,0 Felder
 - **Fähigkeit Sonnenkette:** Ein Blitz, der auf nahe Gegner überspringt.
 
 | Weg | Zuerst | Dann | Danach | Goldene Fähigkeit |
@@ -368,7 +368,7 @@ Bonus für verschiedene ARCs einer Fraktion im Team.
 *Distelkugel. Saugt Schilde leer.*
 
 - **Klasse / Typ:** Support / Suppressor
-- **Werte:** Integrität 1550 · Schild 775 (50 %) · Panzerung 15 · Lauftempo 115
+- **Werte:** Integrität 1650 · Schild 825 (50 %) · Panzerung 15 · Lauftempo 115
 - **Typ-Passive Nachwirkung:** Fällt ein Gegner, springen seine Schwächungen mit halber Restzeit auf den nächsten.
 - **ARC-Passive Distelknospe:** Endet eine seiner Schwächungen, platzt dort eine Knospe (Schaden + Erde).
 - **Waffe Saugdorn:** Schaden 30 · Angriffstempo 100 · Reichweite 3,0 Felder

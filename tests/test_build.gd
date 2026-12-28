@@ -69,7 +69,7 @@ func test_small_nodes_tell_real_values() -> void:
 ## Die Sätze nennen, was der ARC danach wirklich kann
 func test_texts_tell_real_values() -> void:
 	t.eq(SkillText.line("tendril", [["mul", "weapon.ability.pull_distance", 1500]]), "Einholen zieht 4,5 statt 3 Felder weit.", "Felder")
-	t.eq(SkillText.line("baobab", [["mul", "passive.share_pm", 1200]]), "Übernimmt 30 % statt 25 % des Schadens von Verbündeten in der Nähe.", "Schutzwall")
+	t.eq(SkillText.line("baobab", [["mul", "passive.share_pm", 1200]]), "Übernimmt 36 % statt 30 % des Schadens von Verbündeten in der Nähe.", "Schutzwall")
 	t.eq(SkillText.line("chlora", [["mul", "passive.share_pm", 1300]]), "Versorgt Verbündete mit 65 % statt 50 % seines Waffenschadens.", "derselbe Wert heißt bei der Feldversorgung anders")
 	t.eq(SkillText.line("kingx", [["mul", "weapon.damage", 1120], ["mul", "weapon.ability.damage", 1120]]), "+12 % Schaden, auch mit Drehangriff.", "gleiche Werte werden ein Satz")
 	t.eq(SkillText.line("kingx", [["perk", "kill_pulse", 1], ["perk", "kill_speed_pm", 400]]),
@@ -78,7 +78,7 @@ func test_texts_tell_real_values() -> void:
 		"Abdichten macht alle Verbündeten 4 s lang 30 % stärker und gibt ihnen 4 s lang +20 % Angriffstempo.", "zwei Geschenke, ein Satz")
 	t.eq(SkillText.line("baobab", [["perk", "team_heal_pm", 100], ["perk", "team_power_pm", 300]]),
 		"Dornenschild repariert alle Verbündeten um 10 % und macht sie 4 s lang 30 % stärker.", "alle Verbündeten, danach „sie“")
-	t.eq(SkillText.line("saboto", [["perk", "cast_vuln", 1]]), "Lockout macht noch verwundbarer: +20 % Schaden von allen statt +10 %.", "kann er schon")
+	t.eq(SkillText.line("saboto", [["perk", "cast_vuln", 1]]), "Lockout macht noch verwundbarer: +30 % Schaden von allen statt +20 %.", "kann er schon")
 
 
 ## Wer schneller schlägt, lädt auch schneller auf: Ein Treffer lädt immer gleich viel

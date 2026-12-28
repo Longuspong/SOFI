@@ -78,7 +78,7 @@ const SLOTS_5 := {
 ## heimlich wieder leer. Vorher waren es 3 s, und langsame Schützen verloren ihre Ladung zwischen zwei Schüssen.
 const RULES := {
 	matchups = true, adapter = false, meltdown = false, damage_pm = 1250, overheat_ms = 40000, time_limit_ms = 120000,
-	space_pm = 1800, cast_gap_ms = 700, quake_stacks = 1, charge_hold_ms = 1000000000,
+	space_pm = 1800, cast_gap_ms = 700, quake_stacks = 1, charge_hold_ms = 1000000000, strikes_count = true,
 }
 
 ## „+15 % Schaden, 20 % Schutz“: was der Vorteil dieser Aufstellung bringt

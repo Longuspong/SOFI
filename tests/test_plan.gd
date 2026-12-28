@@ -29,6 +29,40 @@ func test_cycle_is_closed() -> void:
 		t.eq(PlanData.matchup(PlanData.counter_of(f), f), 1, "Konter von %s stimmt" % f)
 
 
+## Nutzer, 28.12.2026, nach einem Kampf gegen Tendril und Distolio: „er schlägt zu aber bekommt keinen attackpuls gutgeschrieben“
+## Jeder Schlag füllt genau ein Feld, egal was der Gegner tut. Blockiert ist nur die Fähigkeit, nicht das Laden.
+func test_every_strike_counts() -> void:
+	var foes: Array = ["saboto", "rotor", "flare", "distolio", "tendril"].map(func(x: String) -> Dictionary: return Build.compile(x, {level = 12, charger = "chaos", nodes = SkillData.path(0, 8)}))
+	for k in 8:
+		for id: String in ["kingx", "rotor", "saboto", "distolio", "flare", "tendril", "kaliber"]:
+			if not t.mine(k):
+				continue
+			var mine: Array = [id] + ["baobab", "trombus", "bloom", "zenith"]
+			var b := fight(70 + k, mine, foes, {formation = PlanData.FORMATIONS[k % 4], tactic = &"instinct"}, {formation = &"pincer", tactic = PlanData.TACTICS[k % 5]})
+			var u: Unit = b.units.filter(func(x: Unit) -> bool: return x.side == 0 and x.def.id == id)[0]
+			var ok := true
+			var blocked := true
+			var strikes := 0
+			while b.outcome == &"" and u.alive and b.ms < 60000:
+				var before := u.pulse_max if u.ability_ready else u.pulse
+				b.events.clear()
+				var landed: Array = b.impacts.filter(func(x: Dictionary) -> bool: return x.attacker == u.id and x.heal < 0 and not x.no_pulse and x.at_ms <= b.ms and b.unit(x.target) != null)
+				var held := u.pulse_hold_until_ms > b.ms
+				b.step()
+				if not u.alive or b.outcome != &"":
+					break
+				if b.events.any(func(e: Dictionary) -> bool: return e.t == &"ability" and e.unit == u.id and not e.get("echo", false)):
+					blocked = blocked and not held
+					continue
+				var hits := landed.size() + (b.events.filter(func(e: Dictionary) -> bool: return e.t == &"fire" and e.attacker == u.id and not e.heal and e.impact_ms <= b.ms - Battle.TICK_MS).size())
+				var after := u.pulse_max if u.ability_ready else u.pulse
+				strikes += hits
+				if hits > 0 and after < mini(u.pulse_max, before + hits * 1000):
+					ok = false
+			t.ok(ok, "%s, Kampf %d: Jeder Treffer lädt den Puls (%d Treffer)" % [id, k, strikes])
+			t.ok(blocked, "%s, Kampf %d: Blockiert heißt, er setzt die Fähigkeit nicht ein" % [id, k])
+
+
 func test_slots_fit_into_arena() -> void:
 	for n in [3, 5]:
 		var ar := PlanData.arena_for(n)

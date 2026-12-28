@@ -150,6 +150,12 @@ var way_active: bool = false
 var way_x: int = 0
 var way_y: int = 0
 
+# Strahl: der Platz, von dem aus mehr Gegner in einer Linie stehen
+var spot_active: bool = false
+var spot_x: int = 0
+var spot_y: int = 0
+var spot_next_ms: int = 0
+
 # Auswertung
 var repair_done: int = 0
 var shield_given: int = 0

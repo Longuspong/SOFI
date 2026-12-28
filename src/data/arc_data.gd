@@ -1,6 +1,8 @@
 class_name ArcData
 extends RefCounted
-## Spieldaten aller 14 ARCs (Akt 1). Zahlen übernommen aus dem Web-Stand vom 17.12.2026.
+## Spieldaten aller 14 ARCs (Akt 1). Zahlen aus dem Web-Stand vom 17.12.2026, am 28.12.2026 auf Wunsch des Nutzers angepasst
+## (Kaliber etwas schwächer, alle anderen wirksamer in ihrer Aufgabe). Alt und neu nebeneinander: docs/messungen.md.
+## Die alten Werte stehen noch in tests/test_parity.gd.
 ##
 ## Einheiten: Längen in Milli-Feldern (1 Feld = 1000), Zeiten in ms, Anteile in Promille (1000 = 100 %).
 ## Aufbau eines ARCs: Klasse + Typ mit Typ-Passive, eigene ARC-Passive, feste Waffe mit einer Fähigkeit.
@@ -32,8 +34,8 @@ static func arc(id: String) -> Dictionary:
 ## Was er im Kampf tut, in einem Satz (Auswahl, Sammlung)
 const PITCH := {
 	"kaliber": "Schießt langsam, weit und hart. Steht gern still und hinten.",
-	"hysterio": "Schneidet mit einem Strahl durch alle, die in einer Reihe stehen.",
-	"molok": "Eine Wand aus Stahl. Wird mit jedem Treffer härter.",
+	"hysterio": "Sucht den Platz, von dem aus sein Strahl durch möglichst viele schneidet.",
+	"molok": "Eine Wand aus Stahl. Lenkt Angriffe auf sich und wird dabei härter.",
 	"kingx": "Springt mitten hinein und wird mit jedem Schlag schneller.",
 	"trombus": "Gibt dem Schwächsten im Team einen dicken Schild.",
 	"rotor": "Macht alle in seiner Nähe schneller.",
@@ -62,8 +64,8 @@ static func types() -> Dictionary:
 	return {
 		"bulwark": {
 			name = "Bulwark", arc_class = &"frontliner", radius = 675,
-			passive = {kind = &"hardening", per_hit_pm = 30, max_pm = 450, decay_ms = 2000},
-			passive_name = "Verhärtung", passive_text = "Jeder Treffer macht ihn zäher: bis zu 45 % weniger Schaden. Verfällt nach 2 s Ruhe.",
+			passive = {kind = &"hardening", per_hit_pm = 40, max_pm = 450, decay_ms = 2500},
+			passive_name = "Verhärtung", passive_text = "Jeder Treffer macht ihn zäher: bis zu 45 % weniger Schaden. Verfällt nach 2,5 s Ruhe.",
 			targeting = {kind = &"nearest"}, movement = &"hold_no_yield",
 		},
 		"berserker": {
@@ -82,7 +84,7 @@ static func types() -> Dictionary:
 			name = "Lancer", arc_class = &"dps", radius = 495,
 			passive = {kind = &"focusing", per_extra_pm = 100, max_pm = 400},
 			passive_name = "Bündelung", passive_text = "Trifft in einer Linie: +10 % Schaden je weiterem getroffenen Gegner.",
-			targeting = {kind = &"nearest"}, movement = &"max_range",
+			targeting = {kind = &"line_up"}, movement = &"line_up",
 		},
 		"sustainer": {
 			name = "Sustainer", arc_class = &"support", radius = 525,
@@ -104,8 +106,8 @@ static func types() -> Dictionary:
 		},
 		"bastion": {
 			name = "Bastion", arc_class = &"frontliner", radius = 690,
-			passive = {kind = &"shield_wall", radius = 2000, share_pm = 250},
-			passive_name = "Schutzwall", passive_text = "Übernimmt 25 % des Schadens von Verbündeten in der Nähe.",
+			passive = {kind = &"shield_wall", radius = 2500, share_pm = 300},
+			passive_name = "Schutzwall", passive_text = "Übernimmt 30 % des Schadens von Verbündeten in der Nähe.",
 			targeting = {kind = &"nearest"}, movement = &"advance",
 		},
 		"warden": {
@@ -116,8 +118,8 @@ static func types() -> Dictionary:
 		},
 		"heliostat": {
 			name = "Heliostat", arc_class = &"dps", radius = 510,
-			passive = {kind = &"heat_up", per_second_pm = 50, max_pm = 400},
-			passive_name = "Aufheizen", passive_text = "Bleibt er auf einem Ziel, steigt der Schaden: +5 % je Sekunde, bis +40 %.",
+			passive = {kind = &"heat_up", per_second_pm = 70, max_pm = 400},
+			passive_name = "Aufheizen", passive_text = "Bleibt er auf einem Ziel, steigt der Schaden: +7 % je Sekunde, bis +40 %.",
 			targeting = {kind = &"most_integrity"}, movement = &"max_range",
 		},
 		"conduit": {
@@ -159,14 +161,14 @@ static func _add(id: String, o: Dictionary) -> void:
 static func _build() -> void:
 	# ---------- Factory 10 (Stahl) ----------
 	_add("molok", {
-		name = "Molok", faction = &"factory10", type = "bulwark", stats = _stats(2800, 20, 45, 65, 90),
+		name = "Molok", faction = &"factory10", type = "bulwark", stats = _stats(3200, 20, 45, 65, 90),
 		motto = "Eine Presse auf Beinen. Steht, schlägt, schiebt.",
 		arc_passive = {kind = &"load_sharing", max_boost_pm = 250, range = 3000},
 		arc_passive_name = "Lastverteilung", arc_passive_text = "Je härter er wird, desto stärker schlagen er und sein Nachbar zu (bis +25 % kinetisch).",
 		weapon = {
 			id = "stanzhammer", name = "Stanzhammer", attack_speed = 40, damage = dmg(25), windup_ms = 300,
-			pulse = {kind = &"combat", per_hit_dealt = 10, per_hit_taken = 5, trigger = 100},
-			ability = {kind = &"punch_push", name = "Stanzschlag", text = "Schwerer Schlag, der das Ziel wegstößt.", damage = dmg(60), push_distance = 1250, anim_ms = 1500},
+			pulse = {kind = &"combat", per_hit_dealt = 10, per_hit_taken = 8, trigger = 100},
+			ability = {kind = &"punch_push", name = "Stanzschlag", text = "Schwerer Schlag, der das Ziel wegstößt. Danach greifen es und alle in Moloks Nähe nur noch ihn an.", damage = dmg(60), push_distance = 1250, taunt_ms = 3000, taunt_radius = 2000, anim_ms = 1500},
 		},
 		alt = {
 			id = "abrissbirne", name = "Abrissbirne", attack_speed = 40, damage = dmg(25), windup_ms = 300,
@@ -175,14 +177,14 @@ static func _build() -> void:
 		},
 	})
 	_add("kingx", {
-		name = "Kingx", faction = &"factory10", type = "berserker", stats = _stats(2200, 25, 30, 75, 110),
+		name = "Kingx", faction = &"factory10", type = "berserker", stats = _stats(2650, 25, 30, 75, 110),
 		motto = "Springt hinein und hört nicht mehr auf.",
 		arc_passive = {kind = &"pounce", range = 5000, speed_pm = 4000, duration_ms = 1200, self_damage_pm = 50},
 		arc_passive_name = "Anspringen", arc_passive_text = "Wird ein Gegner verschoben, springt Kingx ihn sofort an.",
 		weapon = {
-			id = "trennschleifer", name = "Trennschleifer", attack_speed = 75, damage = dmg(25), windup_ms = 200,
-			pulse = {kind = &"attack", n = 3}, kill_assist_repair = 120,
-			ability = {kind = &"spin_attack", name = "Drehangriff", text = "Rundumschlag. Jeder weitere auf dasselbe Ziel wird 15 % stärker.", radius = 1500, damage = dmg(30), series_pm = 150, series_max = 5, series_decay_ms = 4000, anim_ms = 400},
+			id = "trennschleifer", name = "Trennschleifer", attack_speed = 75, damage = dmg(32), windup_ms = 200,
+			pulse = {kind = &"attack", n = 3}, kill_assist_repair = 200,
+			ability = {kind = &"spin_attack", name = "Drehangriff", text = "Rundumschlag. Jeder weitere auf dasselbe Ziel wird 15 % stärker.", radius = 1500, damage = dmg(48), series_pm = 150, series_max = 5, series_decay_ms = 4000, anim_ms = 400},
 		},
 		alt = {
 			id = "poliermaschine", name = "Poliermaschine", attack_speed = 75, damage = dmg(20), windup_ms = 200,
@@ -191,12 +193,12 @@ static func _build() -> void:
 		},
 	})
 	_add("kaliber", {
-		name = "Kaliber", faction = &"factory10", type = "sniper", stats = _stats(950, 30, 15, 80, 110),
+		name = "Kaliber", faction = &"factory10", type = "sniper", stats = _stats(800, 30, 15, 80, 110),
 		motto = "Ein Schuss, ein Ziel. Braucht Ruhe.",
 		arc_passive = {kind = &"hedge_sniper", stack_ms = 2000, max_stacks = 3, kinetic_pm = 100, attack_speed_flat = 10},
 		arc_passive_name = "Heckenschütze", arc_passive_text = "Alle 2 s ohne Bewegung: mehr Schaden und Tempo, bis dreimal.",
 		weapon = {
-			id = "bolzengewehr", name = "Bolzengewehr", delivery = &"bullet", range = 7000, attack_speed = 30, damage = dmg(170),
+			id = "bolzengewehr", name = "Bolzengewehr", delivery = &"bullet", range = 7000, attack_speed = 30, damage = dmg(135),
 			penetration = 20, windup_ms = 400, projectile_speed = 30000, pulse = {kind = &"attack", n = 4},
 			ability = {kind = &"next_attack_perfect", name = "Präzisionsschuss", text = "Der nächste Schuss ist ein Volltreffer (doppelter Schaden).", anim_ms = 900},
 		},
@@ -213,9 +215,9 @@ static func _build() -> void:
 		arc_passive_name = "Aufschneiden", arc_passive_text = "Jeder Schnitt der Fähigkeit zersetzt die Panzerung.",
 		weapon = {
 			id = "schneidlaser", name = "Schneidlaser", damage_type = &"energy", delivery = &"laser", range = 5000, attack_speed = 50,
-			damage = dmg(30), buildup_ms = 400, shape = {kind = &"line", width = 400}, element = {element = &"fire", power = 25},
+			damage = dmg(36), buildup_ms = 400, shape = {kind = &"line", width = 400}, element = {element = &"fire", power = 25},
 			pulse = {kind = &"time", ms = 8000},
-			ability = {kind = &"beam", name = "Dauerschnitt", text = "3 s lang ein Strahl durch alle Gegner in der Linie.", duration_ms = 3000, tick_ms = 500, damage = dmg(40), width = 400, length = 16000},
+			ability = {kind = &"beam", name = "Dauerschnitt", text = "3 s lang ein Strahl durch alle Gegner in der Linie.", duration_ms = 3000, tick_ms = 500, damage = dmg(48), width = 400, length = 16000},
 		},
 		alt = {
 			id = "plasmabrenner", name = "Plasmabrenner", damage_type = &"energy", delivery = &"laser", range = 3000, attack_speed = 50,
@@ -232,7 +234,7 @@ static func _build() -> void:
 		weapon = {
 			id = "photonenpistole", name = "Photonenpistole", damage_type = &"energy", delivery = &"bolt", range = 3000, attack_speed = 100,
 			damage = dmg(30), windup_ms = 150, projectile_speed = 12000, pulse = {kind = &"time", ms = 10000},
-			ability = {kind = &"seal_shield", name = "Abdichten", text = "Großer Schild für den schwächsten Verbündeten.", amount = 180, shieldgate = 20, duration_ms = 4000, anim_ms = 1200},
+			ability = {kind = &"seal_shield", name = "Abdichten", text = "Großer Schild für den schwächsten Verbündeten.", amount = 200, shieldgate = 20, duration_ms = 4000, anim_ms = 1200},
 		},
 		alt = {
 			id = "phasenschweisser", name = "Phasenschweißer", damage_type = &"energy", delivery = &"bolt", range = 3000, attack_speed = 100,
@@ -241,10 +243,10 @@ static func _build() -> void:
 		},
 	})
 	_add("rotor", {
-		name = "Rotor", faction = &"factory10", type = "enhancer", stats = _stats(1900, 35, 25, 90, 130), movement = &"advance",
+		name = "Rotor", faction = &"factory10", type = "enhancer", stats = _stats(2100, 35, 25, 90, 130), movement = &"advance",
 		motto = "Kreisel. Wer neben ihm steht, wird schneller.",
-		arc_passive = {kind = &"attack_speed_aura", radius = 2500, value_pm = 150},
-		arc_passive_name = "Schwungaura", arc_passive_text = "Verbündete in der Nähe greifen 15 % schneller an.",
+		arc_passive = {kind = &"attack_speed_aura", radius = 3000, value_pm = 220},
+		arc_passive_name = "Schwungaura", arc_passive_text = "Verbündete in der Nähe greifen 22 % schneller an.",
 		weapon = {
 			id = "schwungrad", name = "Schwungrad", attack_speed = 80, damage = dmg(25), windup_ms = 200, pulse = {kind = &"attack", n = 6},
 			ability = {kind = &"strike_vulnerable", name = "Zentrifugalschlag", text = "Schwerer Schlag, macht das Ziel verwundbar.", damage = dmg(45), vuln_stacks = 1, anim_ms = 400},
@@ -255,15 +257,15 @@ static func _build() -> void:
 		},
 	})
 	_add("saboto", {
-		name = "Saboto", faction = &"factory10", type = "suppressor", stats = _stats(1600, 30, 25, 90, 110),
+		name = "Saboto", faction = &"factory10", type = "suppressor", stats = _stats(1750, 30, 25, 90, 110),
 		motto = "Einrad-Saboteur. Schaltet Heiler ab.",
 		arc_passive = {kind = &"short_circuit", slow_pm = 300},
-		arc_passive_name = "Kurzschluss", arc_passive_text = "Gegner mit Reparatursperre laden ihre Fähigkeit 30 % langsamer.",
+		arc_passive_name = "Kurzschluss", arc_passive_text = "Gegner mit Reparatursperre laden ihre Fähigkeit 30 % langsamer. Wer dafür Schläge zählt, greift 15 % langsamer an.",
 		ability_target = &"last_repaired",
 		weapon = {
-			id = "sperrnieter", name = "Sperrnieter", delivery = &"bolt", range = 3000, attack_speed = 100, damage = dmg(25), windup_ms = 150,
-			projectile_speed = 12000, pulse = {kind = &"attack", n = 5},
-			ability = {kind = &"lockout", name = "Lockout", text = "Sperrt Reparatur und Schild des Ziels, macht es verwundbar.", damage = dmg(30), repair_lock_ms = 4000, vuln_stacks = 1, anim_ms = 600},
+			id = "sperrnieter", name = "Sperrnieter", delivery = &"bolt", range = 3000, attack_speed = 100, damage = dmg(28), windup_ms = 150,
+			projectile_speed = 12000, pulse = {kind = &"attack", n = 4},
+			ability = {kind = &"lockout", name = "Lockout", text = "Sperrt Reparatur und Schild des Ziels, macht es verwundbar.", damage = dmg(30), repair_lock_ms = 5000, vuln_stacks = 2, anim_ms = 600},
 		},
 		alt = {
 			id = "stoersender", name = "Störsender", delivery = &"bolt", range = 3000, attack_speed = 100, damage = dmg(25), windup_ms = 150,
@@ -280,7 +282,7 @@ static func _build() -> void:
 		weapon = {
 			id = "dornenschild", name = "Dornenschild", damage_type = &"energy", attack_speed = 40, damage = dmg(25), windup_ms = 300,
 			pulse = {kind = &"time", ms = 10000},
-			ability = {kind = &"root_down", name = "Dornenschild", text = "Verwurzelt sich, provoziert und gibt 50 % des Schadens zurück.", duration_ms = 4000, taunt_radius = 1500, mode = &"reflect", share_pm = 500, anim_ms = 400},
+			ability = {kind = &"root_down", name = "Dornenschild", text = "Verwurzelt sich, provoziert und gibt 50 % des Schadens zurück.", duration_ms = 4000, taunt_radius = 2000, mode = &"reflect", share_pm = 500, anim_ms = 400},
 		},
 		alt = {
 			id = "blattschild", name = "Blattschild", damage_type = &"energy", attack_speed = 40, damage = dmg(25), windup_ms = 300,
@@ -289,13 +291,13 @@ static func _build() -> void:
 		},
 	})
 	_add("tendril", {
-		name = "Tendril", faction = &"solaris", type = "warden", stats = _stats(2300, 40, 25, 100, 115),
+		name = "Tendril", faction = &"solaris", type = "warden", stats = _stats(2600, 40, 25, 100, 115),
 		motto = "Rankenjäger. Holt sich, was sich versteckt.",
-		arc_passive = {kind = &"hold_fast", ms = 3000},
-		arc_passive_name = "Festhalten", arc_passive_text = "Von der Fähigkeit getroffene Gegner laden 3 s lang keine Fähigkeit.",
+		arc_passive = {kind = &"hold_fast", ms = 4000},
+		arc_passive_name = "Festhalten", arc_passive_text = "Von der Fähigkeit getroffene Gegner können 4 s lang ihre Fähigkeit nicht einsetzen.",
 		weapon = {
-			id = "rankenhaken", name = "Rankenhaken", range = 2000, attack_speed = 50, damage = dmg(20), windup_ms = 250, pulse = {kind = &"attack", n = 4},
-			ability = {kind = &"reel_in", name = "Einholen", text = "Zieht den gefährlichsten Gegner heran und provoziert ihn.", pull_distance = 3000, taunt_ms = 3000, anim_ms = 1300},
+			id = "rankenhaken", name = "Rankenhaken", range = 2000, attack_speed = 50, damage = dmg(26), windup_ms = 250, pulse = {kind = &"attack", n = 3},
+			ability = {kind = &"reel_in", name = "Einholen", text = "Zieht den gefährlichsten Gegner aus der hinteren Reihe heran und provoziert ihn.", back_row = true, pull_distance = 3000, taunt_ms = 3000, anim_ms = 1300},
 		},
 		alt = {
 			id = "dornenpeitsche", name = "Dornenpeitsche", range = 2000, attack_speed = 50, damage = dmg(20), windup_ms = 250, pulse = {kind = &"attack", n = 4},
@@ -308,7 +310,7 @@ static func _build() -> void:
 		arc_passive = {kind = &"ember_core", multiplier_pm = 2000},
 		arc_passive_name = "Glutkern", arc_passive_text = "Voll aufgeheizt lädt er sein Element doppelt so schnell auf.",
 		weapon = {
-			id = "sonnenstrahl", name = "Sonnenstrahl", damage_type = &"energy", delivery = &"beam", range = 5000, attack_speed = 150, damage = dmg(25),
+			id = "sonnenstrahl", name = "Sonnenstrahl", damage_type = &"energy", delivery = &"beam", range = 5000, attack_speed = 150, damage = dmg(31),
 			element = {element = &"fire", power = 15}, pulse = {kind = &"time", ms = 10000},
 			ability = {kind = &"focal_point", name = "Brennpunkt", text = "Sofort voll aufgeheizt und 3 s lang +50 % Angriffstempo.", duration_ms = 3000, attack_speed_pm = 500, anim_ms = 550},
 		},
@@ -319,14 +321,14 @@ static func _build() -> void:
 		},
 	})
 	_add("flare", {
-		name = "Flare", faction = &"solaris", type = "conduit", stats = _stats(850, 55, 5, 175, 125, 1050),
+		name = "Flare", faction = &"solaris", type = "conduit", stats = _stats(1050, 55, 5, 175, 125, 1050),
 		motto = "Blitzblume. Je enger der Gegner steht, desto besser.",
 		arc_passive = {kind = &"charging", extra_buildup = 40},
 		arc_passive_name = "Aufladung", arc_passive_text = "Jeder Kettentreffer lädt das Element zusätzlich auf.",
 		weapon = {
-			id = "lichtbogenwerfer", name = "Lichtbogenwerfer", damage_type = &"energy", delivery = &"bolt", range = 5000, attack_speed = 60, damage = dmg(30),
+			id = "lichtbogenwerfer", name = "Lichtbogenwerfer", damage_type = &"energy", delivery = &"bolt", range = 5000, attack_speed = 75, damage = dmg(42),
 			windup_ms = 150, projectile_speed = 14000, element = {element = &"electro", power = 0}, pulse = {kind = &"attack", n = 4},
-			ability = {kind = &"chain", name = "Sonnenkette", text = "Ein Blitz, der auf nahe Gegner überspringt.", damage = dmg(80), jumps = 2, jump_range = 2000, first_buildup = 100, anim_ms = 1000},
+			ability = {kind = &"chain", name = "Sonnenkette", text = "Ein Blitz, der auf nahe Gegner überspringt.", damage = dmg(135), jumps = 2, jump_range = 2000, first_buildup = 100, anim_ms = 1000},
 		},
 		alt = {
 			id = "erdungsstab", name = "Erdungsstab", damage_type = &"energy", delivery = &"bolt", range = 5000, attack_speed = 60, damage = dmg(30),
@@ -342,7 +344,7 @@ static func _build() -> void:
 		weapon = {
 			id = "samenschleuder", name = "Samenschleuder", delivery = &"bolt", range = 2000, attack_speed = 100, damage = dmg(25), windup_ms = 150,
 			projectile_speed = 12000, pulse = {kind = &"time", ms = 5000},
-			ability = {kind = &"sowing", name = "Aussaat", text = "Heilende Fläche unter dem schwächsten Verbündeten.", radius = 2000, duration_ms = 4000, tick_ms = 500, amount = 20, anim_ms = 1000},
+			ability = {kind = &"sowing", name = "Aussaat", text = "Heilende Fläche unter dem schwächsten Verbündeten.", radius = 2000, duration_ms = 4000, tick_ms = 500, amount = 28, anim_ms = 1000},
 		},
 		alt = {
 			id = "kapselwerfer", name = "Kapselwerfer", delivery = &"mortar", range = 2000, attack_speed = 100, damage = dmg(25), windup_ms = 150,
@@ -367,15 +369,15 @@ static func _build() -> void:
 		},
 	})
 	_add("distolio", {
-		name = "Distolio", faction = &"solaris", type = "suppressor", stats = _stats(1550, 50, 15, 150, 115),
+		name = "Distolio", faction = &"solaris", type = "suppressor", stats = _stats(1650, 50, 15, 150, 115),
 		motto = "Distelkugel. Saugt Schilde leer.",
-		arc_passive = {kind = &"thistle_bud", delay_ms = 1500, radius = 1000, damage = dmg(40), terra = 40},
+		arc_passive = {kind = &"thistle_bud", delay_ms = 1500, radius = 1000, damage = dmg(65), terra = 40},
 		arc_passive_name = "Distelknospe", arc_passive_text = "Endet eine seiner Schwächungen, platzt dort eine Knospe (Schaden + Erde).",
 		ability_target = &"most_shield",
 		weapon = {
 			id = "saugdorn", name = "Saugdorn", damage_type = &"energy", delivery = &"bolt", range = 3000, attack_speed = 100, damage = dmg(25), windup_ms = 150,
 			projectile_speed = 12000, pulse = {kind = &"attack", n = 5},
-			ability = {kind = &"infest", name = "Befall", text = "Reißt den Schild des Ziels herunter und sperrt ihn 7 s.", damage = dmg(30), anim_ms = 600},
+			ability = {kind = &"infest", name = "Befall", text = "Reißt den Schild des Ziels herunter und sperrt ihn 7 s.", damage = dmg(45), anim_ms = 600},
 		},
 		alt = {
 			id = "sporenwolke", name = "Sporenwolke", damage_type = &"energy", delivery = &"bolt", range = 3000, attack_speed = 100, damage = dmg(25), windup_ms = 150,

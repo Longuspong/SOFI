@@ -534,7 +534,7 @@ static func _nadir(stage: Object, now: String) -> void:
 			["nadir", "Jemand, der pünktlich zahlt und nie sein Gesicht zeigt. Mehr will ich gar nicht wissen. Fünf gegen fünf?"]])
 	var r: Dictionary = await stage.fight({
 		kind = "rival", who = "nadir", title = "Nadir", biome = "field", seed = 202, count = 5, can_catch = false, plan = {formation = "pincer", tactic = "volley"},
-		foes = _foes(12, "saboto:0:chaos rotor:1 flare:0:electro distolio:0 tendril:0:chaos", 9),
+		foes = _foes(12, "saboto:0:chaos rotor:1 flare:0:electro distolio:0 tendril:0:chaos", 5),
 		reward = {cores = 1, formation = "pincer", tactic = "volley", scrap = 25}, tip = "Nadir kommt in der [b]Zange[/b]. Und spart die Fähigkeiten für einen großen Schlag auf.",
 	})
 	if r.outcome != &"victory":

@@ -1,6 +1,6 @@
 # Game Design – xARC
 
-> Stand: 28.12.2026, Version 0.4.0 (Neufassung vom 27.12. mit dem Umbau auf Godot). Die alte Fassung liegt unverändert in [`archiv/game-design-web.md`](archiv/game-design-web.md).
+> Stand: 28.12.2026, Version 0.4.1 (Neufassung vom 27.12. mit dem Umbau auf Godot). Die alte Fassung liegt unverändert in [`archiv/game-design-web.md`](archiv/game-design-web.md).
 > **Warum** sich so viel geändert hat, steht in [`design-diagnose.md`](design-diagnose.md). ARCs, Skilltrees und Charger im Einzelnen: [`arcs.md`](arcs.md). Geschichte: [`story.md`](story.md).
 
 **Wie verbindlich ist was?**
@@ -139,7 +139,8 @@ Dazu Tempo ×1 oder ×2 und Pause (weiter, neu planen, Rückzug). Mehr nicht: De
 | **Rückwärts statt umdrehen** [FEST, Nutzer]. | Wer zurückweicht, geht rückwärts und behält seinen Gegner im Blick. |
 | **Wenige Zahlen.** | Nur Fähigkeiten und Volltreffer zeigen eine Zahl. |
 | **Wenige Zeichen.** | An einem ARC stehen höchstens zwei Ladungen (Sechseck), drei Schwächungen (rund) und ein grüner Pfeil, solange ihn eine Fähigkeit stärkt. Die Hilfe („So geht das“, Seite Elemente) erklärt jedes Zeichen. |
-| **Wer ist gleich dran?** | Eine gelbe Linie unter der Lebensleiste füllt sich mit dem Puls, genauso die gelbe Leiste auf der Kachel. Zählt der Puls Schläge, hat sie für jeden Schlag ein Feld: bei Kingx drei. |
+| **Wer ist gleich dran?** | Eine gelbe Linie unter der Lebensleiste füllt sich mit dem Puls, genauso die gelbe Leiste auf der Kachel. Zählt der Puls Schläge, hat sie für jeden Schlag ein Feld: bei Kingx drei. Das neue Feld blitzt weiß auf. |
+| **Jeder Schlag zählt.** [FEST: Fehlermeldung des Nutzers, 28.12.2026; Umsetzung ENTWURF] | Ein Treffer füllt immer genau ein Feld, egal was der Gegner tut. „Fähigkeit blockiert“ (Tendril, Chaos-Charger) heißt: Der Puls lädt weiter, die Fähigkeit wartet, bis die Sperre vorbei ist. Solange ist die Linie **lila**. |
 | **Das Schild verdeckt den Schlag nicht.** | Der Name der Fähigkeit steht auf der Seite der Figur, auf der nicht gekämpft wird. |
 
 ### 3.5 Kampfregeln
@@ -175,9 +176,9 @@ Neu gegenüber der Web-Fassung [ENTWURF]:
 - Fangbar ist ein wilder ARC unter **35 % Integrität**. Dann erscheint eine kleine Kapsel an seiner Lebensleiste. Drohnen lassen sich nicht fangen.
 - Am Knopf steht die **echte Chance**: 30 % Grundwert, bis +50 % für fehlendes Leben, bis +20 % für Schwächungen von dir. Die Kapsel ruckelt dreimal. [FEST: Prinzip]
 - Platzt sie auf, kämpft der ARC kurz benommen weiter. Man darf es noch einmal versuchen, **solange Kapseln da sind** (höchstens 5, mit dem Sonnensegel 8). [ENTWURF, bisher: ein Wurf je Kampf, danach sieben Kämpfe Pause]
-- **Der gefangene ARC ist sofort deiner** und kann direkt mitkämpfen. Man kann ihn umbenennen. [ENTWURF, bisher: Bauplan → bauen]
+- **Der gefangene ARC ist sofort deiner.** Man kann ihn umbenennen. [ENTWURF, bisher: Bauplan → bauen]
 - **Eigenart:** Jeder wilde ARC hat genau eine, zum Beispiel *Hitzig* (schlägt schneller, hält weniger aus). Sie ist **vor dem Fang** zu sehen, gibt etwas und nimmt etwas. [ENTWURF]
-- **Ist der Trupp voll, kommt er ins Lager** (Abschnitt 5.6).
+- **Er wartet im Lager**, auch wenn im Trupp noch Platz ist [FEST, Nutzer, 28.12.2026]. Von dort holt man ihn am Kiel ab (Abschnitt 5.6).
 - **Mehrere vom selben Typ** sind erlaubt, im Team steht jeder Typ nur einmal. [ENTWURF, Frage D2]
 - Wen man nicht braucht, lässt man frei: Er lässt Schrott da, sein Charger bleibt dir. [ENTWURF]
 - Rudel kommen nach etwa 5 Minuten Spielzeit wieder, mit neu gewürfelter Eigenart. [ENTWURF]
@@ -276,12 +277,21 @@ Stufen allein sind klein (Stufe 20 ist rund 23 % über Stufe 1) und für alle gl
 - **An der Grenze** sammelt ein ARC noch Erfahrung für genau eine Stufe. Kommt das nächste Teil, steigt er sofort auf. Mehr ansparen geht nicht, endloses Kämpfen lohnt sich also nie.
 - **Tempo:** Wer jedes Rudel einmal besiegt, steigt etwa alle zwei bis drei Kämpfe auf und steht vor jedem Rivalen null bis zwei Stufen unter der Grenze. Wer nur der Geschichte folgt, steht zwei bis fünf Stufen darunter und kann trotzdem gewinnen, mit einem guten Plan (Abschnitt 9). Wer lieber trainiert, darf das: Rudel kommen wieder.
 
-### 5.6 Trupp und Lager [FEST: dass es ein Lager gibt, Nutzer, 28.12.2026; Umsetzung ENTWURF]
+### 5.6 Trupp und Lager [FEST, Nutzer, 28.12.2026]
 
-- **Trupp: acht ARCs, die mit dir laufen.** Drei davon kämpfen gegen Wilde, fünf gegen Rivalen, die übrigen stehen zum Wechseln bereit und lernen beim Zusehen mit.
-- **Lager: alle anderen.** Dort lernt niemand etwas. Filtern lässt es sich nach Schaden, Front und Hilfe. Freilassen kann man nur, wer im Lager ist.
-- **Das Lager ist überall erreichbar.** Extra zurückzulaufen, um jemanden zu holen, wäre Weg ohne Sinn.
-- Neue Fänge kommen in den Trupp, solange dort Platz ist, sonst ins Lager.
+> Nutzer: „mach mal nur 5 arcs im trupp und die anderen im Lager. gefangene kommen ins lager und dieses ist an jedem stützpunkt über den kiel zu erreichen.“
+
+- **Trupp: fünf ARCs, die mit dir laufen.** Drei davon kämpfen gegen Wilde, die anderen zwei lernen beim Zusehen mit. Gegen Rivalen kämpfen alle fünf.
+- **Lager: alle anderen.** Es ist an Bord des Kiel. Dort lernt niemand etwas. Filtern lässt es sich nach Schaden, Front und Hilfe. Freilassen kann man nur, wer im Lager ist.
+- **Gefangene kommen immer ins Lager.**
+- **Ins Lager kommt man nur am Kiel.** Er steht am Außenposten und an jedem Stützpunkt. Unterwegs ist der Reiter *Lager* gesperrt und sagt, wo der Kiel steht.
+
+**So ist es umgesetzt [ENTWURF, Vorschlag Claude]:**
+
+- **Stützpunkt = eingeschaltetes Funkfeuer.** Schaltet man eines ein, landet der Kiel daneben. Er kommt also von selbst nach, auch bevor man mit ihm reisen kann. Mitnehmen kann er einen erst mit dem Triebwerksventil.
+- Das gilt ab Nilas Auftrag nach dem ersten Fang. Vorher ist der Kiel noch kaputt.
+- **Das Lager zeigt oben die fünf aus dem Trupp und darunter alle anderen.** Ist der Trupp voll, tippt man oben an, wer dafür geht.
+- **Alte Spielstände mit acht im Trupp:** Wer im Team steht, bleibt. Der Rest wartet im Lager, niemand geht verloren.
 
 ### 5.7 Die Werkstatt [FEST: „intuitiver, übersichtlicher“, Nutzer, 28.12.2026; Umsetzung ENTWURF]
 
@@ -290,13 +300,36 @@ Zwei Ebenen, damit immer klar ist, für wen eine Seite gilt:
 | Ebene | Reiter | Was man dort tut |
 |---|---|---|
 | **Alle** | *Trupp* | Wer kämpft, wer läuft mit |
-| | *Lager* | Alle anderen, tauschen, freilassen |
+| | *Lager* (nur am Kiel) | Alle anderen, tauschen, freilassen |
 | | *Schiff* | Teile einbauen, Stufengrenze sehen, Kapseln bauen |
 | **Ein ARC** (antippen → „Formen“) | *Skilltree* | Punkte vergeben |
 | | *Charger* | Element wechseln, Vorführung ansehen, Charger bauen |
 | | *Werte* | Zahlen, Fähigkeit, Eigenart |
 
 Ganz links führt ein Knopf zurück zur ersten Ebene. Gebaut wird dort, wo man es braucht. Einen eigenen Reiter „Bauen“ gibt es nicht mehr.
+
+### 5.8 Jeder in seiner Aufgabe [FEST: Richtung, Nutzer, 28.12.2026; Zahlen PH]
+
+> Nutzer: „Kaliber etwas weniger schaden und etwas fragieler, die anderen je nach aufgabe EFFEKTIVER machen, also beim hysterio (DD) eher etwas mehr schaden oder besseres positioning und beim Molok mehr Tanking“
+
+| Aufgabe | ARC | Was sich geändert hat |
+|---|---|---|
+| **Schaden** | Kaliber | weniger Schaden, weniger Integrität |
+| | Hysterio | mehr Schaden, und er **sucht sich den Platz**, von dem aus sein Strahl durch mehrere Gegner geht |
+| | Zenith | mehr Schaden, heizt schneller auf |
+| | Flare | schießt öfter und härter, hält mehr aus |
+| **Front** | Molok | hält mehr aus, härtet schneller. Sein Stanzschlag **lenkt alle in der Nähe auf ihn** |
+| | Kingx | hält mehr aus, schlägt härter, repariert sich bei jedem Kill stärker |
+| | Baobab | nimmt Verbündeten mehr Schaden ab, provoziert weiter |
+| | Tendril | holt jetzt wirklich jemanden **aus der hinteren Reihe**, und das öfter |
+| **Hilfe** | Trombus | größerer Schild |
+| | Chlora | heilt mehr |
+| | Rotor | mehr Tempo für mehr Verbündete, hält mehr aus |
+| | Saboto | sperrt öfter und länger, macht doppelt verwundbar |
+| | Distolio | Knospen und Befall machen mehr Schaden, hält mehr aus |
+| | Bloom | unverändert: Er verstärkt andere und wird mit ihnen besser |
+
+Tendrils Beschreibung sagte schon immer „aus der hinteren Reihe“, er griff aber zuerst nach Nahkämpfern, also fast immer nach Kingx. Alle Zahlen alt und neu stehen in [`messungen.md`](messungen.md), die Werte je ARC in [`arcs.md`](arcs.md).
 
 ---
 
@@ -348,8 +381,8 @@ Gestrichen: Fraktionsressourcen, Erz, Baupläne, Upgrade-Chips, Naniten, Deluxe-
 - **Du läufst als Monarc**, deine drei ARCs folgen dir sichtbar. Steuerung: Daumen irgendwo auflegen und ziehen. [Frage D1]
 - **Eine zusammenhängende, feste Gegend.** Wege, Kisten, Leute und Reviere sind immer am selben Ort. Was du öffnest, bleibt offen.
 - **Rudel sieht man vorher.** Tippen zeigt, wer es ist und welchen Plan es hat. Wer zu nah kommt, wird bemerkt.
-- **Funkfeuer:** Kapseln auffüllen, Team ordnen, Schnellreise mit dem Kiel (sobald das Triebwerksventil drin ist).
-- **Der Kiel** steht am Außenposten. Man sieht ihm an, welche Teile eingebaut sind.
+- **Funkfeuer = Stützpunkt:** Kapseln auffüllen, Team ordnen, und der Kiel landet daneben.
+- **Der Kiel** steht am Außenposten und an jedem eingeschalteten Funkfeuer. An Bord: das Lager, der Einbau der Schiffsteile und die Schnellreise (sobald das Triebwerksventil drin ist). Man sieht ihm an, welche Teile eingebaut sind.
 - **Rätsel** [FEST: Regeln vom 15.12.2026]: Leitungen drehen und Lücken füllen. **Quadrat** = verschlüsselte Kisten und eine Abkürzung, **Sechseck** = die großen Anlagen (Funkfeuer im Wurzelhain, Radar, Labor). Factory 10: Zahnrad-Ketten und Ablage mit Köder. Solaris: Samen wachsen nach. Großzügige Zeit, Scheitern kostet nichts.
 
 | Gegend | Gefühl | Wilde ARCs (Stufe) | Das Besondere |
@@ -373,17 +406,17 @@ Das Ziel: **Wer nachdenkt, gewinnt fast immer. Wer immer dasselbe macht, stößt
 
 | Kampf | kluger Plan, gepflegtes Team | halb | immer derselbe Plan |
 |---|---|---|---|
-| Frachter bis Wurzelhain, ohne Rusk (22 Kämpfe) | 97–100 | 57–100 | 67–100 |
-| Rusk (5 gegen 5) | 100 | 62 | 17 |
-| Nadir (5 gegen 5) | 97 | 60 | 30 |
-| Thessa (5 gegen 5) | 97 | 70 | 5 |
+| Frachter bis Wurzelhain, ohne Rusk (22 Kämpfe) | 100 | 90–100 | 95–100 |
+| Rusk (5 gegen 5) | 100 | 55 | 20 |
+| Nadir (5 gegen 5) | 98 | 51 | 11 |
+| Thessa (5 gegen 5) | 100 | 60 | 2 |
 | Hüter des Labors | 100 | 62 | 2 |
-| Höhle, schwerstes Rudel | 100 | 27 | 10 |
-| Alpha-Rudel | 92 | 37 | 2 |
+| Höhle, schwerstes Rudel | 100 | 20 | 0 |
+| Alpha-Rudel | 97 | 42 | 2 |
 
 Gemessen mit einem Team auf der Stufe des Gegners. Mit gutem Plan gewinnt man auch zwei bis vier Stufen darunter meistens (`messungen.md`).
 
-Ein automatischer Spieler hat Akt 1 mit den Regeln von 0.4.0 achtmal ganz durchgespielt, ohne stecken zu bleiben. Der umsichtige verlor höchstens einen Kampf, der unbedachte zwei bis neun, nur gegen Rivalen und das Alpha-Rudel und fast immer mit dem falschen Plan. Er braucht 18 bis 31 Minuten, weil er nicht liest, nicht erkundet und kaum bastelt. Ein Mensch dürfte ein Vielfaches davon brauchen.
+Ein automatischer Spieler hat Akt 1 mit den Regeln von 0.4.1 viermal ganz durchgespielt, ohne stecken zu bleiben. Der umsichtige verlor keinen Kampf, der unbedachte zwei bis vier, alle gegen Rivalen und fast immer mit dem falschen Plan. Er braucht 19 bis 23 Minuten, weil er nicht liest, nicht erkundet und kaum bastelt. Ein Mensch dürfte ein Vielfaches davon brauchen.
 
 ---
 
@@ -420,11 +453,11 @@ Der Inhalt der Akte 2 bis 5 bleibt, wie der Nutzer ihn in `story.md` beschrieben
 | Kernschmelze | Überhitzung ab 40 s | 10 |
 | Fraktionsfremde Exemplare, F10 zählt halb mit (Adapter) | ein ARC = eine Fraktion (beides im Code noch möglich, im Spiel aus) | 11 |
 | Schiffskampf 5 gegen 5 | Rivalen 5 gegen 5: Menschen mit Gesicht statt Schiffe | 7 |
-| Hangar, Einsatz, Aufgebot | Trupp (8) mit Team (3) und Fünfer-Team, jederzeit umstellbar; alle anderen im Lager | 8 |
+| Hangar, Einsatz, Aufgebot | Trupp (5) mit Team (3), jederzeit umstellbar; alle anderen im Lager am Kiel | 8 |
 | Upgrade-Chips | Erfahrung und Stufen, begrenzt durch das Schiff | 3 |
 | Zwei Waffen je ARC | eine feste Waffe, keine Varianten [FEST, Nutzer] | 5.1 |
 
-Unverändert: alle 14 ARCs mit Grundwerten, Passiven, Waffen und Fähigkeiten · Kampfregeln · Fraktionen und Materialien · Rätselregeln · Figuren und Geschichte.
+Unverändert: alle 14 ARCs mit Passiven, Waffen und Fähigkeiten (Zahlen am 28.12.2026 angepasst, Abschnitt 5.8) · Kampfregeln · Fraktionen und Materialien · Rätselregeln · Figuren und Geschichte.
 
 ---
 

@@ -52,7 +52,7 @@ static func _tactic(box: Node) -> void:
 		box.add_child(ArcInfo._fact(f if known else &"lock", i.name if known else "???", "%s %s" % [i.text, i.tip] if known else "Manche Gegner verraten dir ihre Taktik, wenn du sie besiegst."))
 	var r := UI.row(10)
 	r.add_child(PulseSign.new())
-	var t := UI.rich("[b]Gelbe Linie:[/b] Ist sie voll, kommt seine Fähigkeit. Hat sie Felder, füllt jeder Schlag eines davon.", 15, UI.INK)
+	var t := UI.rich("[b]Gelbe Linie:[/b] Ist sie voll, kommt seine Fähigkeit. Hat sie Felder, füllt jeder Schlag eines davon. Lila heißt: Seine Fähigkeit ist gerade blockiert, geladen wird trotzdem.", 15, UI.INK)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(t)
 	box.add_child(r)

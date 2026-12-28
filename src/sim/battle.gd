@@ -85,6 +85,11 @@ const RETREAT_SPEED_PM := 500
 const RETARGET_EVERY_MS := 500
 const PRESS_DIST := 1200
 const KITE_SPEED_PM := 750
+## Strahl sucht sich einen besseren Platz: wie oft, wie weit, in welche Richtungen, wie viel Abstand zu Gegnern (PH)
+const SPOT_EVERY_MS := 500
+const SPOT_STEPS: Array[int] = [600, 1200, 1800, 2400]
+const SPOT_DIRS: Array[Vector2i] = [Vector2i(1000, 0), Vector2i(-1000, 0), Vector2i(707, 707), Vector2i(-707, 707), Vector2i(707, -707), Vector2i(-707, -707), Vector2i(0, 1000), Vector2i(0, -1000)]
+const SPOT_SAFE := 1500
 
 # Fangkapsel (Werte PH)
 const CATCH_THRESHOLD_PM := 350
@@ -198,6 +203,8 @@ var overheat_ms: int = NEVER
 ## Lesbarkeit: Abstand, den ARCs von allein halten (Promille ihrer Körpergröße, 0 = aus), und Pause zwischen zwei Fähigkeiten
 var space_pm: int = 0
 var cast_gap_ms: int = 0
+## Jeder Schlag zählt: Er lädt den Puls immer. „Fähigkeit blockiert“ hält nur die Fähigkeit zurück, nicht das Laden.
+var strikes_count: bool = false
 ## So viele volle Erde-Ladungen braucht ein Beben. In der Web-Fassung drei, im Spiel eine: voll = Wirkung, wie bei allen.
 var quake_stacks: int = TERRA_STACKS_FOR_QUAKE
 var charge_hold_ms: int = BUILDUP_DECAY_DELAY_MS
@@ -270,6 +277,7 @@ func _setup(s: Dictionary) -> void:
 	matchups = s.get("matchups", false)
 	space_pm = s.get("space_pm", 0)
 	cast_gap_ms = s.get("cast_gap_ms", 0)
+	strikes_count = s.get("strikes_count", false)
 	quake_stacks = s.get("quake_stacks", TERRA_STACKS_FOR_QUAKE)
 	charge_hold_ms = s.get("charge_hold_ms", BUILDUP_DECAY_DELAY_MS)
 	# Wer zuerst darf, entscheidet der Startwert, sonst hätte immer die eigene Seite den Vortritt
@@ -536,12 +544,16 @@ func _short_circuit_pm(u: Unit, now: int) -> int:
 	return slow
 
 
-func _add_pulse(u: Unit, amount: int, now: int) -> void:
+## strike: ein eigener Treffer mit der Waffe
+func _add_pulse(u: Unit, amount: int, now: int, strike := false) -> void:
 	if not u.alive or u.ability_ready or amount <= 0:
 		return
-	if now < u.ability_anim_until_ms or u.channel_end_ms >= 0 or now < u.pulse_hold_until_ms or now < u.stun_until_ms:
+	if not (strike and strikes_count) and (now < u.ability_anim_until_ms or u.channel_end_ms >= 0 or now < u.stun_until_ms):
 		return
-	var slow := _short_circuit_pm(u, now)
+	if not strikes_count and now < u.pulse_hold_until_ms:
+		return
+	# Ein Schlag füllt immer ein ganzes Feld. Wer Schläge zählt, wird stattdessen langsamer (_phase_attacks)
+	var slow := 0 if strikes_count and u.pulse_kind == &"attack" else _short_circuit_pm(u, now)
 	u.pulse += amount * (1000 - slow) / 1000 if slow > 0 else amount
 	if u.pulse >= u.pulse_max:
 		u.pulse = 0
@@ -1144,7 +1156,7 @@ func _choose_target(u: Unit) -> int:
 	for e in units:
 		if not e.alive or e.side == u.side:
 			continue
-		var k := _target_priority(u.def.targeting, e) if ai != &"natural" else []
+		var k := _target_priority(u, u.def.targeting, e) if ai != &"natural" else []
 		k.append(int(edge_dist(u, e)))
 		k.append(e.hp_pm())
 		k.append(e.id)
@@ -1158,8 +1170,10 @@ static func _danger(u: Unit) -> int:
 	return u.weapon.damage * u.weapon.hits * u.weapon.attack_speed * u.power / 1000
 
 
-func _target_priority(tg: Dictionary, e: Unit) -> Array:
+func _target_priority(u: Unit, tg: Dictionary, e: Unit) -> Array:
 	match tg.kind:
+		&"line_up":
+			return [-_line_count(u, u.x, u.y, e) if in_reach(u, e) else 0]
 		&"class_priority":
 			return [tg.order.find(e.arc_class)]
 		&"dangerous_melee":
@@ -1300,6 +1314,68 @@ func _plan_retarget(now: int) -> void:
 		var n := _natural_retarget(u)
 		if n >= 0 and (u.melee or tac != &"hunt"):
 			u.target_id = n
+		elif u.movement == &"line_up" and tac != &"hunt" and _nearest_threat(u) == null:
+			_line_retarget(u)
+
+
+## Wie viele Gegner träfe ein Strahl von hier durch dieses Ziel?
+func _line_count(u: Unit, x: int, y: int, t: Unit) -> int:
+	var dx: float = t.x - x
+	var dy: float = t.y - y
+	var length := maxf(1, sqrt(dx * dx + dy * dy))
+	var half: float = int(u.weapon.shape.get("width", 400)) / 2.0
+	var n := 0
+	for e in units:
+		if not e.alive or e.side == u.side:
+			continue
+		var rx: float = e.x - x
+		var ry: float = e.y - y
+		var along := (rx * dx + ry * dy) / length
+		if along >= 0 and along <= u.w_range + u.radius + e.radius and absf(rx * dy - ry * dx) / length <= half + e.radius:
+			n += 1
+	return n
+
+
+## Strahl: Steht durch einen anderen Gegner in Reichweite eine längere Reihe, nimmt er den
+func _line_retarget(u: Unit) -> void:
+	var cur := unit(u.target_id)
+	var best := _line_count(u, u.x, u.y, cur) if cur != null and in_reach(u, cur) else 0
+	for e in units:
+		if e.alive and e.side != u.side and in_reach(u, e):
+			var n := _line_count(u, u.x, u.y, e)
+			if n > best:
+				best = n
+				u.target_id = e.id
+
+
+## Strahl: ein Platz in der Nähe, von dem aus mehr Gegner hintereinander stehen. Niemandem direkt vor die Füße.
+func _line_goal(u: Unit, t: Unit, now: int) -> bool:
+	if now >= u.spot_next_ms:
+		u.spot_next_ms = now + SPOT_EVERY_MS
+		u.spot_active = false
+		var best := _line_count(u, u.x, u.y, t)
+		for r: int in SPOT_STEPS:
+			for d: Vector2i in SPOT_DIRS:
+				var g := arena.contain(u.x + d.x * r / 1000, u.y + d.y * r / 1000, u.radius)
+				if dist(g.x, g.y, t.x, t.y) - u.radius - t.radius > u.w_range:
+					continue
+				var n := _line_count(u, g.x, g.y, t)
+				if n <= best:
+					continue
+				var safe := true
+				for e in units:
+					if e.alive and e.side != u.side and dist(g.x, g.y, e.x, e.y) - u.radius - e.radius < SPOT_SAFE:
+						safe = false
+						break
+				if safe:
+					best = n
+					u.spot_active = true
+					u.spot_x = g.x
+					u.spot_y = g.y
+	if not u.spot_active or dist(u.x, u.y, u.spot_x, u.spot_y) < 60:
+		return false
+	_goal(u.spot_x, u.spot_y, 0, 1000)
+	return true
 
 
 func _steer(u: Unit, gx: float, gy: float, d: float) -> Array:
@@ -1511,7 +1587,7 @@ func _move_goal(u: Unit, now: int) -> bool:
 			return false
 		_goal(t.x, t.y, chase_stop, 1000)
 		return true
-	if u.movement == &"max_range" and t != null and not natural:
+	if (u.movement == &"max_range" or u.movement == &"line_up") and t != null and not natural:
 		var threat := _nearest_threat(u)
 		if threat != null and edge_dist(u, t) < u.w_range - 300:
 			var cd := maxf(1, dist(u.x, u.y, threat.x, threat.y))
@@ -1521,6 +1597,8 @@ func _move_goal(u: Unit, now: int) -> bool:
 				return true
 	if t == null:
 		return false
+	if in_range and u.movement == &"line_up":
+		return _line_goal(u, t, now)
 	_goal(t.x, t.y, chase_stop, 1000)
 	if natural:
 		if not in_range:
@@ -1745,8 +1823,11 @@ func _phase_attacks(now: int) -> void:
 					_fire(u, bt, now, 1 if bt.id != u.target_id else 0, true, true)
 				u.burst_next_ms = now + u.burst_gap_ms
 			continue
-		if u.ability_ready and u.windup_end_ms < 0 and u.ability_pause_until_ms == 0 and _can_cast(u, now) and _volley_allows(u, now) and _cast_turn(u, now):
+		if u.ability_ready and u.windup_end_ms < 0 and u.ability_pause_until_ms == 0 and not (strikes_count and now < u.pulse_hold_until_ms) and _can_cast(u, now) and _volley_allows(u, now) and _cast_turn(u, now):
 			u.ability_pause_until_ms = now + ABILITY_PAUSE_MS
+		if strikes_count and u.ability_pause_until_ms > 0 and now < u.pulse_hold_until_ms:
+			# Beim Ausholen blockiert: Der Puls bleibt voll, die Fähigkeit kommt danach
+			u.ability_pause_until_ms = 0
 		if u.ability_pause_until_ms > 0 and now < u.ability_pause_until_ms:
 			continue
 		var pause_done := u.ability_pause_until_ms > 0
@@ -1774,8 +1855,14 @@ func _phase_attacks(now: int) -> void:
 						_fire_heal(u, wt, now)
 					else:
 						_fire(u, wt, now)
+				elif strikes_count:
+					# Ziel gefallen oder weggezogen: Der Schlag ist nicht verloren, er holt sofort neu aus
+					u.attack_progress = 100000
 			continue
-		u.attack_progress = mini(100000, u.attack_progress + TICK_MS * attack_speed_of(u, now))
+		var pace := attack_speed_of(u, now)
+		if strikes_count and u.pulse_kind == &"attack" and u.lock_until_ms > now:
+			pace = pace * (1000 - _short_circuit_pm(u, now) / 2) / 1000
+		u.attack_progress = mini(100000, u.attack_progress + TICK_MS * pace)
 		if u.attack_progress < 100000:
 			continue
 		var ally := _heal_target(u, now)
@@ -2036,12 +2123,16 @@ func _try_cast(u: Unit, now: int) -> bool:
 			var t := _ability_target(u)
 			if t == null:
 				return false
-			_hits.append(_ability_hit(u, t, a.damage))
+			_hits.append(_ability_hit(u, t, a.damage, {taunt_ms = a.taunt_ms} if a.has("taunt_ms") else {}))
 			_push_away(u, t, a.push_distance, now)
+			if a.has("taunt_radius"):
+				for e in _enemies_in(u, u.x, u.y, a.taunt_radius + u.radius):
+					_apply_taunt(e, u, a.taunt_ms, now)
+					_touch(e, u, now)
 			if u.perks.has("sweep_pm"):
 				for e in _enemies_in(u, t.x, t.y, t.radius + SWEEP_RANGE):
 					if e.id != t.id:
-						_hits.append(_ability_hit(u, e, a.damage * int(u.perks.sweep_pm) / 1000))
+						_hits.append(_ability_hit(u, e, a.damage * int(u.perks.sweep_pm) / 1000, {taunt_ms = a.taunt_ms} if a.has("taunt_ms") else {}))
 						_push_away(u, e, a.push_distance, now)
 			return true
 		&"wrecking_spin":
@@ -2177,7 +2268,7 @@ func _try_cast(u: Unit, now: int) -> bool:
 			var keys: Array = []
 			for e in units:
 				if e.alive and e.side != u.side:
-					keys.append([0 if e.melee else 1, -_danger(e), int(edge_dist(u, e)), e.id])
+					keys.append([0 if e.melee != a.get("back_row", false) else 1, -_danger(e), int(edge_dist(u, e)), e.id])
 			if keys.is_empty():
 				return false
 			keys.sort_custom(lex_less)
@@ -2318,12 +2409,14 @@ func _apply_taunt(t: Unit, by: Unit, dur: int, now: int) -> void:
 	t.taunt_by = by.id
 	t.taunt_until_ms = now + dur
 	t.target_id = by.id
-	t.windup_end_ms = -1
+	if not strikes_count:
+		t.windup_end_ms = -1
 
 
 func _apply_hold(src: Unit, t: Unit, now: int) -> void:
 	if src.arc_kind == &"hold_fast":
 		t.pulse_hold_until_ms = now + src.arc_passive.ms
+		events.append({t = &"hold", ms = now, source = src.id, target = t.id})
 
 
 func _charge_pulses(u: Unit, now: int) -> void:
@@ -2468,7 +2561,7 @@ func _phase_impacts(now: int) -> void:
 			else:
 				_heal(a, ht, imp.heal, now)
 			if a.pulse_kind == &"attack":
-				_add_pulse(a, 1000, now)
+				_add_pulse(a, 1000, now, true)
 			elif a.pulse_kind == &"combat":
 				_add_pulse(a, w.pulse.per_hit_dealt * 1000, now)
 			continue
@@ -2495,7 +2588,7 @@ func _phase_impacts(now: int) -> void:
 						if e.id != t.id:
 							_hits.append(_mk_hit(a, e, w.damage * int(a.perks.splash_pm) / 1000, w.damage_type == &"energy", 0, w.element, false, {}, 0))
 		if n > 0 and not imp.no_pulse and a.pulse_kind == &"attack":
-			_add_pulse(a, 1000, now)
+			_add_pulse(a, 1000, now, true)
 
 
 # ---------- Schaden ----------
