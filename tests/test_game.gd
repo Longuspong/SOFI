@@ -238,8 +238,9 @@ func test_experience() -> void:
 	Game.start_new(1)
 	var a := Game.add_arc("kingx", 1, "fair")
 	var bench := Game.add_arc("kaliber", 1, "fair")
-	Game.share_xp([a.uid], 60)
-	t.eq([a.level, a.xp, bench.level, bench.xp], [2, 60 - Game.xp_need(1), 1, 30], "Kämpfer voll, Bank halb")
+	var xp := Game.xp_need(1) + 7
+	Game.share_xp([a.uid], xp)
+	t.eq([a.level, a.xp, bench.level, bench.xp], [2, 7, 1, xp / 2], "Kämpfer voll, Bank halb")
 	for lv in range(1, Build.MAX_LEVEL - 1):
 		t.ok(Game.xp_need(lv + 1) > Game.xp_need(lv), "Jede Stufe braucht mehr als die davor (%d)" % lv)
 

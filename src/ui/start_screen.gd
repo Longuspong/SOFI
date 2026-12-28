@@ -124,7 +124,7 @@ func _new(n: int) -> void:
 	m.body.add_child(UI.button("Ohne Tutorial", func() -> void: _begin(m, n, "crash"), "", &"next", 50))
 	m.body.add_child(UI.label("Start an der Absturzstelle mit Kaliber, Kingx und Trombus.", 15, UI.MUTED, "text", true))
 	m.body.add_child(UI.button("Testlabor", func() -> void: _begin(m, n, "lab"), "", &"star", 50))
-	m.body.add_child(UI.label("Alle 14 ARCs auf Stufe 8, alle Pläne, volles Lager. Zum Ausprobieren von Teams und Werten.", 15, UI.MUTED, "text", true))
+	m.body.add_child(UI.label("Alle 14 ARCs auf Stufe %d, alle Pläne und Charger, voll ausgebautes Schiff. Zum Ausprobieren von Teams und Werten." % Build.MAX_LEVEL, 15, UI.MUTED, "text", true))
 
 
 func _begin(m: Modal, n: int, kind: String) -> void:
