@@ -716,7 +716,7 @@ func _install() -> void:
 	if ups.is_empty():
 		_say("%s sitzt. Deine ARCs lernen jetzt bis Stufe %d." % [p.name, p.cap], p.glyph)
 	else:
-		_say("%s sitzt. %s sofort eine Stufe auf." % [p.name, "%s steigt" % ups[0].name if ups.size() == 1 else "%d ARCs steigen" % ups.size()], p.glyph)
+		_say("%s sitzt. %s gleich auf." % [p.name, "%s steigt" % ups[0].name if ups.size() == 1 else "%d ARCs steigen" % ups.size()], p.glyph)
 	refresh()
 
 
